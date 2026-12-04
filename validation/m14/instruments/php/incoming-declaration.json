@@ -39,6 +39,16 @@
         3.63
       ],
       "generatedAt": "2026-12-04T01:37:28.347Z"
+    },
+    "causeRulingsNote": "EVERY RULING IS KEYED `kind·cause` SO THE SAME 14-EDGE MAP ANSWERS BOTH CLAUSES WITHOUT BEING COUNTED TWICE. Clause 3 sums the cells (exactly the residual); clause 6 reads the `kind·` prefix (exactly that kind's residual). A SEPARATE 8-cause map beside a 14-kind map is the defect the previous round measured: clause 3 summed both and read 163,226 of an 81,613 residual — 2.00x — while its `<` test PASSED. Written by script/m14/php-write-declaration.ts, which REFUSES a partition that does not close.",
+    "rulingsSummary": {
+      "residual": 87587,
+      "cells": 29,
+      "kindsAnswered": 14,
+      "kindsProduced": 11,
+      "kindsMeasuredZero": 3,
+      "kindsNotExpressible": 0,
+      "note": "NO KIND IS RULED notExpressible. MEASURED: php's own 405-node grammar vocabulary refutes a notExpressible claim for 13 of the 14 kinds (every one except `exports`, whose refuter sees no `export`/`package` node — and `exports` IS produced anyway). `renders` was the one claim expected to survive and it does not: the vocabulary carries `element` inside `property_element` and `tag` inside `php_tag`, so the refuter refutes it. A notExpressible ruling here would pass only by the refuter's blind spot, which is the hollow pass this programme has already produced five times."
     }
   },
   "rules": {
@@ -50,85 +60,305 @@
   },
   "causeRulingsNote": "EVERY CAUSE BELOW IS A RULING OVER THE WHOLE ADMITTED POPULATION, WITH A COUNT AND A FALSIFIER — the completion gate's condition (D) refuses a hollow one. PHP's analyzer emits NO `baseBeyondRunScope`-style marker, so causeOK/causeFAIL are 0 in TABLE 1 and these rulings are about WHAT THE UNRESOLVED EDGES ARE rather than about a marker the analyzer never writes (the scala lane's honest form). Authored from the arm's own --dump in validation/m14/instruments/php/cause-rulings.json.",
   "causeRulings": {
-    "bareNameDeclaredNowhereMultiRepo": {
-      "cause": "bareNameDeclaredNowhereMultiRepo",
-      "label": "bareName · declared nowhere in the project · reported from >= 2 repos (EXTERNAL EVIDENCE)",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "calls·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 25707,
+      "statement": "[calls] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php php,phpt 0 --index --dump ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "ANY row in this class whose target is DECLARED IN ONE OF THE REPOSITORIES THAT REPORTS IT UNRESOLVED. A same-project declaration would have resolved by the name model, so the row would not be unresolved there. The verifier recomputes declCount per row and REFUTES the row if decls > 0 — one such row refutes the class, and the refutation is a lookup, not a judgement."
-      },
-      "edges": 15366
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
     },
-    "bareNameDeclaredNowhereSingleRepo": {
-      "cause": "bareNameDeclaredNowhereSingleRepo",
-      "label": "bareName · declared nowhere in the project · reported from exactly 1 repo (THE HONEST REMAINDER)",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "calls·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 29442,
+      "statement": "[calls] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php php,phpt 0 --index --dump ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "A target in this class that the reporting repo's OWN project key space declares — the gate resolves a bare name with exactly one declaration, so such a target would not have been unresolved. The verifier REFUTES the row if decls > 0."
-      },
-      "edges": 9481
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
     },
-    "qualifiedNameDeclaredNowhere": {
-      "cause": "qualifiedNameDeclaredNowhere",
-      "label": "qualifiedName · backslash-qualified spelling with no declaration in the project",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "calls·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 12446,
+      "statement": "[calls] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/php-cause-census.ts --from .scratch-php-gate-fresh.txt ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php php,phpt 0 --index --dump ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "A declaration whose `metadata.fqn` (the published qualified name) equals one of these targets, published by an admitted file of the reporting project. The gate's strategy 1 resolves exactly that, so one such declaration refutes the row and the tool is the same arm that produced it."
-      },
-      "edges": 3017
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
     },
-    "partOfPathNotClaimable": {
-      "cause": "partOfPathNotClaimable",
-      "label": "part_of · path target the file claim cannot place",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "decorates·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 4433,
+      "statement": "[decorates] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
       "falsifier": {
-        "run": "npx tsx validation/m14/fixtures/php/tools/include-claim-crosstab.mts ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/php-cause-census.ts --from .scratch-php-gate-fresh.txt",
-        "wouldFail": "ANY of the 68 acquiring a VERIFIED projectFile claim on a re-run (the cross-tab's verify count moving by one refutes that row's placement here, and a REFUTE count above zero indicts the claim rule itself)."
-      },
-      "edges": 68
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
     },
-    "declaredButWithdrawn": {
-      "cause": "declaredButWithdrawn",
-      "label": "bareName · THE PROJECT DECLARES THE NAME, and production still holds it NULL (WITHDRAWN BINDING — NOT external)",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "decorates·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 77,
+      "statement": "[decorates] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 bun run script/m14/incoming-gate.ts php php,phpt 0 --index --dump ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "ANY row in this class whose target is declared ZERO times in the reporting project — then it is external evidence and belongs in `bareNameDeclaredNowhereMultiRepo`/`SingleRepo`, not here. The verifier recomputes declCount per row and REFUTES the row if decls === 0. ⇒ AND A SECOND FALSIFIER: a fix that closes the owner channel's withdrawal gap (a production change that binds the member) would move these 23,188 rows out of the residual entirely — the class shrinks, and a lane that still reports it has not applied the fix."
-      },
-      "edges": 23188
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
     },
-    "ambiguousBareName": {
-      "cause": "ambiguousBareName",
-      "label": "ambiguous · bare name with MORE THAN ONE declaration in the project",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "decorates·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 1464,
+      "statement": "[decorates] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/php-cause-census.ts --from .scratch-php-gate-fresh.txt ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "A row in this class whose target has ONE declaration or ZERO in the reporting project — the name model resolves exactly one and leaves zero external, so neither is ambiguous. The verifier REFUTES the row if decls <= 1. ⇒ OR an instrument that produces a verified same-file or owner-channel binding for a row and does not reduce this column refutes the claim that the column is arbitrary."
-      },
-      "edges": 30255
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
     },
-    "ambiguousQualifiedName": {
-      "cause": "ambiguousQualifiedName",
-      "label": "ambiguous · qualified name with MORE THAN ONE declaration in the project",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "extends·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 79,
+      "statement": "[extends] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/php-cause-census.ts --from .scratch-php-gate-fresh.txt ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "A row in this class whose target has ONE declaration or ZERO in the reporting project. The verifier REFUTES the row if decls <= 1."
-      },
-      "edges": 218
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
     },
-    "ambiguousMemberTarget": {
-      "cause": "ambiguousMemberTarget",
-      "label": "ambiguous · dotted member target with MORE THAN ONE declaration in the project",
-      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=yes",
+    "extends·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 132,
+      "statement": "[extends] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
       "falsifier": {
-        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/php-cause-census.ts --from .scratch-php-gate-fresh.txt ; BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx validation/m14/fixtures/php/tools/residual-class-verifier.mts .scratch-php-gate-fresh.txt",
-        "wouldFail": "A row in this class whose target has ONE declaration or ZERO in the reporting project. The verifier REFUTES the row if decls <= 1."
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "extends·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 43,
+      "statement": "[extends] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "implements·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 8,
+      "statement": "[implements] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
+    },
+    "implements·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 60,
+      "statement": "[implements] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "implements·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 107,
+      "statement": "[implements] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "imports·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 605,
+      "statement": "[imports] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
+    },
+    "imports·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 16,
+      "statement": "[imports] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "imports·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 443,
+      "statement": "[imports] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "imports·qualifiedNameNowhere": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 3017,
+      "statement": "[imports] A BACKSLASH-QUALIFIED NAME naming no declaration in the project — `use Some\\Vendor\\Type;`-shaped vendor dependencies. The gate's FIRST resolution strategy is an exact qualified_name match in the project, so a declared FQN resolves; this class is a statement about the PROJECT's declarations, not about the spelling.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A declaration whose `metadata.fqn` (the published qualified name) equals one of these targets, published by an admitted file of the reporting project. Strategy 1 resolves exactly that, so one such declaration refutes the row."
+      }
+    },
+    "instantiates·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 382,
+      "statement": "[instantiates] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
+    },
+    "instantiates·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 26,
+      "statement": "[instantiates] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "instantiates·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 283,
+      "statement": "[instantiates] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "mixes_in·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 22,
+      "statement": "[mixes_in] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "overrides·ambiguousMember": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 20,
+      "statement": "[overrides] A DOTTED MEMBER TARGET whose owner has MORE THAN ONE candidate declaration in the project, so the member name names several different members. The dot only says the resolver saw a receiver; the ambiguity is the same corpus collision a bare name has.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A row in this cell whose owner resolves to ONE declaration in its own project (then the member is unqualified for a different reason), or whose target is not dotted at all."
+      }
+    },
+    "part_of·partOfPathUnclaimed": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 68,
+      "statement": "[part_of] A `part_of` PATH TARGET THE FILE CLAIM CANNOT PLACE: the row carries NO `metadata.importProjectFile` claim. The claim guard composes `__DIR__`/`__FILE__`/`dirname(__FILE__)` project-relative, refuses a path outside the project boundary, requires an admitted extension and `statSync`s — so these name something the PROJECT cannot confirm.",
+      "falsifier": {
+        "run": "npx tsx validation/m14/fixtures/php/tools/include-claim-crosstab.mts ; bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY of these rows acquiring a VERIFIED projectFile claim on a re-run (the cross-tab's verify count moving by one refutes that row's placement here), or a REFUTE count above zero, which indicts the claim rule itself."
+      }
+    },
+    "references·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 61,
+      "statement": "[references] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
+    },
+    "references·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 615,
+      "statement": "[references] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "references·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 572,
+      "statement": "[references] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "uses·ambiguous": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 3631,
+      "statement": "[uses] THE TARGET IS DECLARED IN THE PROJECT MORE THAN ONCE, so no name-keyed rule can choose between the declarations without picking by a rule nobody chose. This is TABLE 1's amb(decl) column: a statement about the CORPUS's name collisions inside ONE project, not about the analyzer.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target has EXACTLY ONE declaration in the reporting project. The gate resolves a bare name whose count in the project is exactly 1, so such a row could not have read ambiguous; one refutes the cell by lookup, not by judgement."
+      }
+    },
+    "uses·bareNameMultiRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 249,
+      "statement": "[uses] A BARE NAME unresolved from TWO OR MORE repositories that NEITHER declares — the fleet's external-evidence shape. The per-file analyzer cannot know whether a name is a vendor API or a declaration it failed to publish, but two independent projects each failing to declare it is the strongest evidence the corpus can provide that it belongs to neither.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "ANY row in this cell whose target IS declared in one of the repositories that reports it unresolved — the gate resolves per project and the dump carries EVERY non-resolved row of that project, so a same-project declaration would have left no row here."
+      }
+    },
+    "uses·bareNameSingleRepo": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 1481,
+      "statement": "[uses] A BARE NAME unresolved from exactly ONE repository — the HONEST REMAINDER. With one project reporting it the corpus cannot distinguish a vendor/library name from a publication miss, so it is carried as a counted class rather than assumed external.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json",
+        "wouldFail": "A target in this cell that its reporting repo's OWN key space declares (a qualified name in an admitted file, or a bare name with exactly one declaration) — the gate resolves both, so the row would not be unresolved."
+      }
+    },
+    "uses·memberReceiverUnknown": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 2098,
+      "statement": "[uses] A DOTTED MEMBER TARGET whose receiver's TYPE one file cannot state: `$value->member` where the value was assigned, returned or passed in. The per-file analyzer knows a receiver's class only for `$this->`, `self::`, `static::`, `parent::` and a NAMED receiver; for everything else the name cannot say which declaration is meant.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json ; npx tsx validation/m14/fixtures/php/owner-resolution-gate.mts",
+        "wouldFail": "A row in this cell whose OWN FILE publishes the receiver's CLASS (so the type IS stated in the file) — then the owner channel could have qualified the target and the row would resolve. Any such row is a MISS of the qualification rule, not a boundary."
+      }
+    },
+    "contains": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 0,
+      "edges": 35441,
+      "expressibility": {
+        "verdict": "produced"
       },
-      "edges": 20
+      "statement": "`contains` is STRUCTURAL and fully resolved: every containment row names a declaration in its own file, so the project key space answers it by construction. It holds real edges and ZERO residual, which is a measured zero and not a silence.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json ; bun run validation/m14/fixtures/php/mutant-check.mts",
+        "wouldFail": "A non-zero residual for `contains` in the cross-tab (then this row is NOT a zero and must be priced as its own cause), or the kind disappearing from TABLE 1 (then it is absent, not measured)."
+      }
+    },
+    "exports": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 0,
+      "edges": 59,
+      "expressibility": {
+        "verdict": "produced"
+      },
+      "statement": "`exports` fires on `define('NAME', ...)` and fires ZERO times at this corpus. It is PRODUCED — the fixture php/define-exports pins both resolution shapes including the absolute-FQ `\\define(...)` — so this is a measured zero over a population that contains no such call, not an absent kind.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json ; bun run validation/m14/fixtures/php/mutant-check.mts",
+        "wouldFail": "A non-zero residual for `exports` in the cross-tab (then this row is NOT a zero and must be priced as its own cause), or the kind disappearing from TABLE 1 (then it is absent, not measured)."
+      }
+    },
+    "renders": {
+      "population": "parsed=6404/6404 admitted=6404 exts=php,phpt index=no",
+      "count": 0,
+      "edges": 0,
+      "expressibility": {
+        "verdict": "produced"
+      },
+      "statement": "★ `renders` is the ONE kind where a genuine `notExpressible` ruling was argued (PHP echoes; it has no component-rendering construct) — AND IT WAS MEASURED FALSE RATHER THAN ASSUMED. PHP's own 405-node grammar vocabulary carries `element` (inside `property_element`, `const_element`) and `tag` (inside `php_tag`), so the grammar refuter REFUTES a notExpressible claim for this kind. The honest state is therefore PRODUCED-MEASURED-ZERO, recorded with the reason the stronger claim could not be made — NOT a notExpressible ruling that would pass only by the refuter's blind spot.",
+      "falsifier": {
+        "run": "bun run script/m14/php-kind-cause-crosstab.ts --from validation/m14/measurements/php-r3/run3.log --json validation/m14/measurements/php-r3/crosstab3.json ; bun run validation/m14/fixtures/php/mutant-check.mts",
+        "wouldFail": "A non-zero residual for `renders` in the cross-tab (then this row is NOT a zero and must be priced as its own cause), or the kind disappearing from TABLE 1 (then it is absent, not measured)."
+      }
     }
   },
   "types": {
