@@ -35,6 +35,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { toolCallers, toolSummary } from "./tool-envelope.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const DATA_ROOT = mkdtempSync(path.join(tmpdir(), "m59-cap-data-"))
@@ -145,8 +146,8 @@ async function main() {
 
   // ── 1. declaration on a capped answer ───────────────────────────────────────
   const hot = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
-  const hs = hot.parsed?.summary ?? {}
-  const hotEdges: any[] = hot.parsed?.callers ?? []
+  const hs = toolSummary(hot.parsed)
+  const hotEdges: any[] = toolCallers(hot.parsed)
   check("capped: tool answered", !hot.isError && hotEdges.length > 0, `edges=${hotEdges.length} err=${hot.isError}`)
   check("capped: returned edges reach the declared limit", hotEdges.length === hs.edgeLimit && hs.edgeLimit === 200, `edges=${hotEdges.length} edgeLimit=${hs.edgeLimit}`)
   check("capped: truncated is TRUE", hs.truncated === true, `truncated=${hs.truncated}`)
@@ -162,8 +163,8 @@ async function main() {
 
   // ── 2. no false alarm on an uncapped answer, under the declared filter ─────
   const cold = await call("bb_graph", { symbol: "cold", ...CALLS_ONLY })
-  const cs = cold.parsed?.summary ?? {}
-  const coldEdges: any[] = cold.parsed?.callers ?? []
+  const cs = toolSummary(cold.parsed)
+  const coldEdges: any[] = toolCallers(cold.parsed)
   check("uncapped: answers all sites", coldEdges.length === storedCold.n && storedCold.n === COLD_CALLS, `edges=${coldEdges.length} stored=${storedCold.n}`)
   check("uncapped: no total is invented", cs.callersIfUncapped === null && cs.calleesIfUncapped === null, `callersIfUncapped=${cs.callersIfUncapped}`)
   check("uncapped: zero capped queries", cs.cappedQueries === 0, `cappedQueries=${cs.cappedQueries}`)
@@ -189,8 +190,8 @@ async function main() {
 
   // ── 2b. the DEFAULT filter: every stored kind, checked against the store ───
   const defaultCold = await call("bb_graph", { symbol: "cold" })
-  const dcEdges: any[] = defaultCold.parsed?.callers ?? []
-  const dcScope: string[] = defaultCold.parsed?.summary?.scope?.relationshipTypes ?? []
+  const dcEdges: any[] = toolCallers(defaultCold.parsed)
+  const dcScope: string[] = toolSummary(defaultCold.parsed).scope?.relationshipTypes ?? []
   const coldVisible = storedVisibleAllKinds("cold")
   const coldStoredKinds = storedVisibleKinds("cold")
   check(
@@ -205,13 +206,13 @@ async function main() {
   )
   check(
     "uncapped: truncated is FALSE (the flag can be false)",
-    defaultCold.parsed?.summary?.truncated === false,
-    `truncated=${defaultCold.parsed?.summary?.truncated} reason=${defaultCold.parsed?.summary?.truncationReason}`,
+    toolSummary(defaultCold.parsed).truncated === false,
+    `truncated=${toolSummary(defaultCold.parsed).truncated} reason=${toolSummary(defaultCold.parsed).truncationReason}`,
   )
 
   // ── 3. determinism (the #885 sibling) ──────────────────────────────────────
   const again = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
-  const key = (p: any) => (p?.callers ?? []).map((e: any) => `${e.callSite?.file}:${e.callSite?.line}`).join("|")
+  const key = (p: any) => toolCallers(p).map((e: any) => `${e.callSite?.file}:${e.callSite?.line}`).join("|")
   check("deterministic: same question, same site set (two calls, one process)", key(hot.parsed) === key(again.parsed) && key(hot.parsed).length > 0, `equal=${key(hot.parsed) === key(again.parsed)}`)
 
   // ── 4. the gate can fail: delete rows, the positive expectation MUST break ──
@@ -243,21 +244,21 @@ async function main() {
   const placeholders = writableCols.map(() => "?").join(",")
   for (const v of victims) db.prepare(`DELETE FROM brain_relationship WHERE id = ?`).run(v.id)
   const mutated = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
-  const mutatedEdges: any[] = mutated.parsed?.callers ?? []
-  const mutatedTotal = mutated.parsed?.summary?.callersIfUncapped
-  const mutatedExpectation = mutatedEdges.length === 200 && mutated.parsed?.summary?.truncated === true
+  const mutatedEdges: any[] = toolCallers(mutated.parsed)
+  const mutatedTotal = toolSummary(mutated.parsed).callersIfUncapped
+  const mutatedExpectation = mutatedEdges.length === 200 && toolSummary(mutated.parsed).truncated === true
   check(
     `mutation: with ${MUTATION_DELETES} rows deleted the capped expectation breaks`,
     mutatedExpectation === false,
-    `edges=${mutatedEdges.length} truncated=${mutated.parsed?.summary?.truncated} total=${mutatedTotal} (stored now ${storedHot.n - victims.length})`,
+    `edges=${mutatedEdges.length} truncated=${toolSummary(mutated.parsed).truncated} total=${mutatedTotal} (stored now ${storedHot.n - victims.length})`,
   )
   // Below the cap there is nothing to declare: no total is invented (this is the
   // same rule as the uncapped case above, and the first version of this gate
   // wrongly demanded 160 here).
   check(
     "mutation: below the cap, no total is invented and the cap reason is gone",
-    mutatedTotal === null && !String(mutated.parsed?.summary?.truncationReason ?? "").includes("site-limit"),
-    `callersIfUncapped=${mutatedTotal} reason=${mutated.parsed?.summary?.truncationReason}`,
+    mutatedTotal === null && !String(toolSummary(mutated.parsed).truncationReason ?? "").includes("site-limit"),
+    `callersIfUncapped=${mutatedTotal} reason=${toolSummary(mutated.parsed).truncationReason}`,
   )
 
   // PARTIAL restore, so the count crosses the cap from below: 160 stored → 210.
@@ -268,23 +269,23 @@ async function main() {
   const partial = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
   check(
     "mutation: the declared total tracks the data across the cap boundary",
-    partial.parsed?.summary?.callersIfUncapped === storedHot.n - 50 && partial.parsed?.summary?.truncated === true,
-    `callersIfUncapped=${partial.parsed?.summary?.callersIfUncapped} expected=${storedHot.n - 50}`,
+    toolSummary(partial.parsed).callersIfUncapped === storedHot.n - 50 && toolSummary(partial.parsed).truncated === true,
+    `callersIfUncapped=${toolSummary(partial.parsed).callersIfUncapped} expected=${storedHot.n - 50}`,
   )
 
   for (const v of victims.slice(50)) insert.run(...writableCols.map((c) => v[c]))
   const restored = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
-  const restoredEdges: any[] = restored.parsed?.callers ?? []
+  const restoredEdges: any[] = toolCallers(restored.parsed)
   check(
     "mutation: restoring the rows restores the declared answer",
-    restoredEdges.length === 200 && restored.parsed?.summary?.truncated === true && restored.parsed?.summary?.callersIfUncapped === storedHot.n,
-    `edges=${restoredEdges.length} total=${restored.parsed?.summary?.callersIfUncapped}`,
+    restoredEdges.length === 200 && toolSummary(restored.parsed).truncated === true && toolSummary(restored.parsed).callersIfUncapped === storedHot.n,
+    `edges=${restoredEdges.length} total=${toolSummary(restored.parsed).callersIfUncapped}`,
   )
 
   // ── 5. a caller can ask for more instead of guessing ───────────────────────
   const wider = await call("bb_graph", { symbol: "hot", edgeLimit: 1000, ...CALLS_ONLY })
-  const wideEdges: any[] = wider.parsed?.callers ?? []
-  const wideSummary = wider.parsed?.summary ?? {}
+  const wideEdges: any[] = toolCallers(wider.parsed)
+  const wideSummary = toolSummary(wider.parsed)
   check(
     "raiseable: edgeLimit=1000 returns EVERY site, and the site cap no longer fires",
     wideEdges.length === storedHot.n && wideSummary.edgeLimit === 1000 && !String(wideSummary.truncationReason ?? "").includes("site-limit"),
@@ -299,7 +300,10 @@ async function main() {
   )
   check(
     "no bare truncation: every truncated answer names a bound",
-    [hot, cold, defaultCold, mutated, partial, restored, wider].every((r) => r.parsed?.summary?.truncated !== true || typeof r.parsed?.summary?.truncationReason === "string"),
+    [hot, cold, defaultCold, mutated, partial, restored, wider].every((r) => {
+      const s = toolSummary(r.parsed)
+      return s.truncated !== true || typeof s.truncationReason === "string"
+    }),
     "checked 7 answers",
   )
 
