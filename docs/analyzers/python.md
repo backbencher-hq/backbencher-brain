@@ -2272,3 +2272,61 @@ in the `bindOK` column. `resolved` does not move; claims are never merged into r
 `local-callee` reason code. Fixtures: `python/local-callee-is-a-binding-not-a-guess`,
 `python/comprehension-target-is-a-local`, `python/with-except-as-binds-a-local`,
 `python/multi-target-assignment-binds-names`, `python/module-binder-binds-a-module-name`.
+
+## R1 — the lane was STOPPED PARTIAL (2026-12-04), and no number here was re-measured
+
+**Every figure above this section is the 2026-11-27 run's.** This round produced NO complete
+measurement, so this section deliberately changes no number — it records the partial and the two
+defects the round found by reading the contract. Full record:
+`validation/m14/verification/PYTHON-R1-PARTIAL-2026-12-04.md`.
+
+The lane was dispatched out of order into the top-15 wave while the documented priority queue
+(php, julia, scala) was still open — 10 lanes on a cap-8 box at ~2 GB free, the memory pressure that
+produces degraded runs. Both declared-arm runs were cut:
+
+- run 1, the DECLARED arm (`index=no`, correctly no `--index`): **PARTIAL at 8,000/11,489 parsed,
+  `failed 0`, `degraded 0`, no final table** (`… 8000/11489 parsed (0 failed, 0 degraded) 1628s`).
+  A truncated prefix is not a measurement of this lane and is not quoted as one. **Its rate is
+  0.20 s/file (1,628 s / 8,000), so the whole population is ~39 min** at this box's load — longer
+  than the 2,400 s ceiling the run was given. (An earlier draft of this section read "3.3 s/file";
+  that was arithmetic error, not measurement, and 3.3 s/file would be 26,400 s, ~7× the ceiling.)
+- run 2: killed before its first progress line, empty log.
+
+### Two defects found by reading, with the call sites
+
+**DEFECT A — the declaration's `corpusRoot` names a population its numbers did not come from.**
+`meta.corpusRoot` reads `$PWD/.corpus`. EXECUTED this round: `BB_CORPUS_ROOT=$PWD/.corpus` gives
+`population: 158 parsed of 158 sampled (corpus has 158 .py,pyi,pyw files across 2 repos)`, and the
+gate itself prints that an overridden root is *"a DIFFERENT population from the default
+`<corpus-root>/bb_tests/repositories`; a rate measured here is not comparable"*. The admitted set the
+declaration's numbers describe (**11,489 across 49**) is under
+`<corpus-root>/bb_tests/repositories`, measured by the same gate. The field is wrong as committed,
+and the gate's own `DEFAULT_CORPUS_ROOT` (`:311`) is the literal placeholder string
+`"<corpus-root>/bb_tests/repositories"` — so the right root is only ever named by `BB_CORPUS_ROOT`.
+
+**DEFECT B — `grammarVocabulary` is never assigned, so clause 6's grammar refuter NEVER RUNS.**
+`clause6Check` reads `(rep as any).grammarVocabulary` (`incoming-gate.ts`, at `clause6Check(rep.lang`), and no assignment of
+that field exists anywhere in the tree — the two grep hits are the reader and an unrelated shape in
+`script/m12/yaml-node-types-compare.ts:88`. `KIND_CANDIDATES` has all **14** entries and
+`grammarVocabulary()` (`:3573`) is correct; nothing feeds them. The gate's own words in
+`clause6Check`'s comment on the `vocab === undefined` path:
+`undefined` vocabulary is reported as **"the refuter did not run"** — a refuter that does not run
+cannot refute, and cannot certify either. Clause 6 therefore currently rests on `reason`/`falsifier`
+presence alone with its only falsifiable arm inert, which is the "check that cannot fail" category.
+
+### The fingerprints do not match, and that is why the 6 rulings are uncounted
+
+`meta.population` still reads `parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no`; this
+corpus measures **11,489 admitted / 49 repos**. `populationFingerprint()` builds that
+string and the `declaredRuled` reduce in `clauseResults` (`:3932` at HEAD) counts only rulings whose
+`population` **equals it exactly**, so
+the lane's 6 rulings contribute **0** to clause 3 over the live corpus.
+
+**And they do not partition the residual even over their own population** — computed from the
+declaration's own `types` closure: residual `amb(decl)+unresolved` = **577,375**; the six counts sum
+to **264,246**, of which only `W1` (149,274) + `W2` (42,424) = **191,698** are residual edges. The
+other 72,548 are not: `W3` counts `ext?`, `W5` counts `bindOK`, `W12` counts `decorates.resolved`, and
+`W4` counts rows its own `countFrom` says were MOVED **out** of ambiguity by the tie-break. Adding
+them to reach the residual would count a resolution as a non-resolution. **385,677 residual edges
+carry no named cause.** Re-issue the population string from a fresh run *before* re-issuing any
+ruling, then price the uncovered 385,677.

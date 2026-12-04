@@ -1,0 +1,3 @@
+rep.grammarVocabulary ASSIGNED anywhere: NO
+read sites: 1
+planted assignment detected: YES (probe can fire)
