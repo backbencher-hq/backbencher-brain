@@ -3653,9 +3653,28 @@ export function clause6Check(
   let refuted = 0
   let declaredInexpressible = 0
   const where = source ?? "validation/m14/instruments/" + lang + "/incoming-declaration.json (NOT FOUND)"
-  if (rulings.__byKind !== undefined) {
-    // no-op: reserved marker, never set by any writer
-  }
+  // ★★★ R112 — `__byKind` IS NOW IMPLEMENTED, AND IT ENDS A REAL COLLISION.
+  //
+  // The marker has been reserved since clause 6 was written ("reserved marker, never set by any
+  // writer") with no implementation, so a lane had to state its per-KIND counts in the SAME key space
+  // as its per-CAUSE rulings. Those namespaces genuinely collide: css's cause
+  // `imports_targets_outside_the_admitted_set` (62 unresolved edges AMONG the imports) begins with the
+  // kind name `imports`, so the gate read it as a rival kind count of 62 against the kind's real 109
+  // and refused with "carries BOTH a bare key (109) and 1 prefixed key(s) (62) that DISAGREE".
+  // ⇒ MEASURED on css: 3 of its 14 kinds (imports, references, part_of) were refused this way, and
+  // every one of the three was a CORRECT pair of numbers being read as a contradiction.
+  //
+  // THE TWO QUESTIONS ARE DIFFERENT AND MUST LIVE IN DIFFERENT PLACES:
+  //   causeRulings  "why is this edge unresolved?"          -> clause 3, keyed by CAUSE
+  //   __byKind      "how many edges does this KIND have?"   -> clause 6, keyed by KIND
+  //
+  // PRECEDENCE IS EXPLICIT: when `__byKind` carries a kind, it IS that kind's ruling and the cause
+  // namespace is not consulted for it — so a lane that migrates cannot be refused for its legacy
+  // cause names still being present. A kind absent from `__byKind` falls back to the old behaviour,
+  // so every lane that has NOT migrated keeps working exactly as before.
+  const byKind = (rulings.__byKind && typeof rulings.__byKind === "object")
+    ? rulings.__byKind as Record<string, CauseRuling>
+    : undefined
   for (const kind of SYNTACTIC_RELATIONSHIP_KINDS) {
     // ‼ THE KEY SPACE IS HETEROGENEOUS ACROSS THE FLEET, AND THIS READ MEASURED IT RATHER THAN
     // ASSUMED ONE SPELLING. Measured on the four merged lanes:
@@ -3665,7 +3684,9 @@ export function clause6Check(
     // whose declaration carries three kinds with counts — a check that would have refused every
     // correctly-declared lane except one. Both spellings are read; the counts AGREE across them
     // or the disagreement is itself reported below, never silently summed.
-    const bare = rulings[kind]
+    // R112: a kind stated under `__byKind` is AUTHORITATIVE and the cause namespace is not consulted
+    // for it, so legacy cause names that merely begin with the kind cannot be read as rival counts.
+    const bare = byKind && typeof byKind[kind] === "object" ? byKind[kind] : rulings[kind]
     // ★★★ R107 — THIS READ MATCHED ONLY `kind_` AND SO COULD NOT SEE 3 OF THE FLEET'S SPELLINGS.
     //
     // MEASURED across seven lanes' OWN declarations, by execution:
@@ -3702,7 +3723,7 @@ export function clause6Check(
       unruled.push(kind)
       continue
     }
-    if (bare && typeof bare === "object" && prefixed.length > 0) {
+    if (!(byKind && typeof byKind[kind] === "object") && bare && typeof bare === "object" && prefixed.length > 0) {
       const bared = rulingCount(bare as CauseRuling)
       const summed = prefixed.reduce((n, [, v]) => n + rulingCount(v as CauseRuling), 0)
       if (bared !== summed) {

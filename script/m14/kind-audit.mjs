@@ -45,14 +45,19 @@ for (const lang of langs) {
   try { j = JSON.parse(readFileSync(`${DIR}/${lang}/incoming-declaration.json`, "utf8")) }
   catch (e) { rows.push({ lang, error: String(e).slice(0, 60), produced: [], notExpr: [], silent: [...KINDS] }); continue }
   const cr = j.causeRulings ?? {}
-  const objEntries = Object.entries(cr).filter(([, v]) => v && typeof v === "object")
+  // R112: a kind stated under `__byKind` is AUTHORITATIVE — it is clause 6's own namespace, kept
+  // apart from clause 3's cause rulings so a cause named `imports_targets_…` cannot be misread as a
+  // rival count for the kind `imports`. Mirrors the gate exactly.
+  const byKind = (cr.__byKind && typeof cr.__byKind === "object") ? cr.__byKind : undefined
+  const objEntries = Object.entries(cr).filter(([k, v]) => k !== "__byKind" && v && typeof v === "object")
   const produced = [], notExpr = [], silent = []
   for (const kind of KINDS) {
     const bare = cr[kind]
     const pref = objEntries.filter(([key]) => SEPARATORS.some((s) => key.startsWith(kind + s)))
     // A BARE KEY WINS over a prefixed one — the gate resolves them the same way (:3631), so this
     // audit and the gate can never disagree about which ruling is the kind's.
-    const ruling = (bare && typeof bare === "object") ? bare : (pref.length ? pref[0][1] : null)
+    const prefer = byKind && typeof byKind[kind] === "object" ? byKind[kind] : null
+    const ruling = prefer ?? ((bare && typeof bare === "object") ? bare : (pref.length ? pref[0][1] : null))
     if (!ruling) { silent.push(kind); continue }
     const ex = ruling.expressibility
     if (ex && ex.verdict === "notExpressible") {
