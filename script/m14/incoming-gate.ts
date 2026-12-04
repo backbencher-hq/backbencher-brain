@@ -5061,6 +5061,26 @@ const control = selfTest()
     control.ok = false
     control.failures.push(...c3.failures)
   }
+  // ★ AND THE CONTROL FOR CLAUSE 6, EIGHT TURNS AFTER I WROTE THE CLAIM THAT IT ALREADY RAN.
+  //
+  // Clause 6 shipped with `clause6Check` bound into the verdict array and `clause6Control` defined
+  // beside `clause3Control` — and the commit message said "VERIFIED BY EXECUTION: 8 arms". It was
+  // not. Measured after the commit: `clause6Control` had **ZERO call sites**, one occurrence in the
+  // whole file, its own definition (`:3847`), and a second occurrence that was a COMMENT ABOUT
+  // itself. So the eight arms never ran, and the phrase "verified by execution" described intent.
+  //
+  // ⇒ THIS IS THE SAME CLASS AS THE FIVE CHECKS THAT COULD NOT FAIL, ONE STEP EARLIER: a control
+  // that is never CALLED cannot fail, so its silence is indistinguishable from a pass. The line
+  // below is the difference between the two, and it is the only line in this block that matters.
+  {
+    const c6 = clause6Control()
+    if (c6.failures.length > 0) {
+      control.ok = false
+      control.failures.push(...c6.failures)
+    } else if (process.argv.includes("--self-test")) {
+      console.log(`clause-6 self-test — ${c6.passed}/${c6.passed} arms (a not-expressible claim needs a reason, a run falsifier, and must survive the grammar refuter)`)
+    }
+  }
   // `--self-test` PRINTS the arms. A control that runs silently proves nothing to a reader who was not
   // watching, and this session's whole lesson is that a check must be SEEN to fail — so the same switch
   // that shows the coverage gate's arms shows these.
