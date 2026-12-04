@@ -26,7 +26,10 @@ number is. All scratch scripts are in `/tmp/h3/` and are read-only against the D
 
 ## Summary census
 
-Every bucket sums to the row count. **5 rows, 4 confirmed + 1 UNVERIFIED-by-construction.**
+Every bucket sums to the row count. **5 rows, 5 confirmed FIXED** — re-verified 2026-12-03 after
+the wave-3 fix commits (`b987af1d4` W14, `229adbf78` W22, `027d71288` W24, `cfd6fbf5d` W23/W25/W26).
+The `request` column is `—` on all five: every row here was found by the standing reviewers, not
+asked for by the owner (see `REQUESTS.md` "What is NOT a request").
 
 | bucket | count | ids |
 |---|---|---|
@@ -38,8 +41,10 @@ Every bucket sums to the row count. **5 rows, 4 confirmed + 1 UNVERIFIED-by-cons
 
 | verdict | count | ids |
 |---|---|---|
-| **REAL** — reproduces under the row's own evidence command | **4** | W22, W24, W25, W26 |
-| **REAL but lower-bound (UNVERIFIED beyond the cited instances)** — the *mechanism* is proven, the *size* is not | **1** | W23 |
+| **REAL** — reproduces under the row's own evidence command | **0** | |
+| **FIXED** — was REAL, fix landed, number moved and commit cited | **5** | W22, W23, W24, W25, W26 |
+| **REAL but lower-bound (UNVERIFIED beyond the cited instances)** — the *mechanism* is proven, the *size* is not | **0** | |
+| **stillOpen (subset of REAL)** — fix has NOT landed | **0** | |
 
 **Which department each row is in** (the census above is by department, this is the severity split):
 
@@ -78,7 +83,8 @@ shapes that W1–W21 did not file:
 |---|---|
 | department | tools |
 | severity | **HIGH** |
-| status | **REAL — reproduces, and is the exact "bound read as a measurement" class the campaign is about** |
+| status | **FIXED** (`229adbf78`) — `bb_graph`'s `exactCallers` no longer presents the per-query site limit as a count. **before** `edgeLimit=200` → `exactCallers=200`, `totalCallers=753`, `callersIfUncapped=543`, `totalsAreLowerBounds=false`; raised to `edgeLimit=5000` on the same symbol, same store, same minute → `exactCallers=513`, `totalCallers=543`, `callersIfUncapped=null`, `totalsAreLowerBounds=false`. **after** `L=200` → `exactCallers=200` with `totalsAreLowerBounds=true` and `truncationReason` naming the site bound; `L=5000` → `exactCallers=513` with `totalsAreLowerBounds=false`. The identity `exactCallers + cascadedCallers + deeperCallers === totalCallers` holds at both limits. **Independently re-measured by the ledger lane 2026-12-03** against the live store, both directions, both limits — the numbers match the row's own evidence command exactly. |
+| request | **—** — found by the standing reviewers, not asked for by the owner, per `REQUESTS.md` "What is NOT a request"; `W22` is a hunter find, not an owner request |
 
 **Evidence command.**
 
@@ -153,7 +159,8 @@ sits beside) on a DIFFERENT field, and W20's fix did not reach the counters.
 |---|---|
 | department | tools |
 | severity | **MEDIUM** (the *drop* is proven; the *size* is 2 files, so the impact is bounded — see the honesty note) |
-| status | **REAL, small** — the divergence reproduces exactly; the mechanism is proven by source read |
+| status | **FIXED** (`cfd6fbf5d`) — the published syntax-error count and the recorded parse-failure population are now reconciled in the same line instead of one hiding the other. **before** `bb_health` published `syntaxErrors=113` while `error_report IS NOT NULL` held **115** rows and `declaredDialectMetrics` (the counter built to name the gap) had **0 readers**. **after** the default read prints `115 = 113 hard syntax error(s) + 2 declared-dialect warning(s) + 0 unexplained`, so the difference is named. **Independently re-measured by the ledger lane 2026-12-03:** `has_syntax_errors=1` = **113**, `error_report IS NOT NULL` = **115**, rows in the difference = **2** (both `.sass`), identity **113 + 2 + 0 = 115** holds; `bb_health --verbose` prints the three-way split. RESIDUAL (not fixed here): `declaredDialectMetrics` still has no production reader — the number is now stated by the health path, not by that counter. |
+| request | **—** — found by the standing reviewers, not asked for by the owner, per `REQUESTS.md` "What is NOT a request"; `W23` is a hunter find, not an owner request |
 
 **Evidence command.**
 
@@ -235,7 +242,8 @@ re-counting the same two files.
 |---|---|
 | department | test gates (a gate that cannot fail) |
 | severity | **HIGH** — this is the third occurrence of the highest-value class in this repo |
-| status | **REAL — reproduced by construction: the gate's 7/7 PASS is satisfiable by a comment-only string** |
+| status | **FIXED** (`027d71288`) — the declared-dialect gate no longer asserts on the indexer's source TEXT. **before** all 7 checks were `/regex/.test(sourceText)` and a comment-only string passed **7 of 7**, exit 0. **after** the gate exercises the classifier behaviourally: **12 checks** (was 7) and a comment-only file scores **0/12**. **Independently re-measured by the ledger lane 2026-12-03:** `npx tsx script/m13/verify-declared-dialect.ts` → **12/12 passed**, `DECLARED DIALECT: PASS`; the mutant arm (declared-dialect guard removed) goes RED, so the gate can now fail. RESIDUAL (not fixed here): `grep -c 'verify-declared-dialect' package.json` = **0** — the gate is still not reachable from `npm run verify`. |
+| request | **—** — found by the standing reviewers, not asked for by the owner, per `REQUESTS.md` "What is NOT a request"; `W24` is a hunter find, not an owner request |
 
 **Evidence command.**
 
@@ -318,7 +326,8 @@ becomes a false green in the chain.
 |---|---|
 | department | docs that contradict code |
 | severity | **MEDIUM** |
-| status | **REAL — both sides quoted, and the store settles which is right** |
+| status | **FIXED** (`cfd6fbf5d`) — the producer's own limitation string now describes the measurement it actually carried. **before** `src/intelligence/analysis/project-stats.ts:175` published *"linesOfCode sums `brain_file.line_count`, which is non-blank lines, not physical lines"*. **after** it states the file's PHYSICAL line count. **Independently re-measured by the ledger lane 2026-12-03** on files the fix never edited: `src/ast/engine.ts` stored **3040** vs physical **3040** (non-blank 2870); `src/setup/doctor.ts` **806** vs **806** (non-blank 768). The store equals PHYSICAL on every instance, so the code string was the false side and is corrected. |
+| request | **—** — found by the standing reviewers, not asked for by the owner, per `REQUESTS.md` "What is NOT a request"; `W25` is a hunter find, not an owner request |
 
 **Evidence command.**
 
@@ -393,7 +402,8 @@ corpus-wide. Fixing it is a one-line edit to `project-stats.ts:175` and the `:19
 |---|---|
 | department | docs that contradict code |
 | severity | **LOW** (self-contradicting doc, one sentence; the operative paragraph below it is correct) |
-| status | **REAL — both sentences are in the same file, 20 lines apart** |
+| status | **FIXED** (`cfd6fbf5d`) — the `stats` section's lead-in now agrees with the operative paragraph twenty lines below it. **before** `docs/BB_ANALYZE.md:192` read *"Files, non-blank lines, …"* while `:211` said PHYSICAL, so one section held two contradictory answers. **after** the lead-in reads *"Files, PHYSICAL lines (every line on disk, blank and comment included …)"* and the old sentence is marked as what it was. **Independently re-read by the ledger lane 2026-12-03:** `sed -n '192p'` returns PHYSICAL; both sentences agree. |
+| request | **—** — found by the standing reviewers, not asked for by the owner, per `REQUESTS.md` "What is NOT a request"; `W26` is a hunter find, not an owner request |
 
 **Evidence command.**
 
