@@ -376,8 +376,30 @@ export async function probeEmbeddingDiagnosis(diagnosis: EmbeddingDiagnosis, env
  */
 function readApiKeyForProbe(layer: EmbeddingChainLayer, env: NodeJS.ProcessEnv): string {
   if (layer.keyState === "absent") return ""
-  if (layer.source.startsWith("env:")) return env.BB_EMBEDDING_API_KEY ?? ""
-  return "" // file-backed keys are never read back here; a probe without one reports 401, which is the honest answer
+  // ── E-T1: READ THE KEY SEGMENT OF `source`, NOT THE WHOLE STRING ──────
+  //
+  // This guard used to test `layer.source.startsWith("env:")`. Every `source` is
+  // built as `url <src> · model <src> · key <src>`, so it begins with "url " and
+  // the guard was false for every layer, in every configuration. The probe was
+  // therefore always sent WITH NO Authorization header, and the 401 that came back
+  // was reported as "the provider rejected the API key — set a valid key" to users
+  // whose key was fine. A verdict that can only ever be the one its own bug
+  // produces is not a verdict.
+  //
+  // The key's origin is the third segment. `sourceLabel` spells an env-backed
+  // origin `env:<NAME>` and a file-backed one `file:<tier>`, so the segment names
+  // the variable to read rather than assuming which one it is — which fixes the
+  // second half of this defect in the same line: the previous body returned
+  // BB_EMBEDDING_API_KEY for EVERY layer, including the fallback tier whose key
+  // lives in BB_EMBEDDING_FALLBACK_API_KEY and was never read here at all.
+  const keySegment = layer.source.split(" · key ")[1]?.trim() ?? ""
+  if (keySegment.startsWith("env:")) {
+    const name = keySegment.slice("env:".length).trim()
+    if (name) return env[name] ?? ""
+  }
+  // File-backed keys are never read back here; a probe without one reports 401,
+  // which is the honest answer for a key this function is not allowed to see.
+  return ""
 }
 
 /** Severity mapping for surfaces that have three levels (doctor: fail/warn/info). */
