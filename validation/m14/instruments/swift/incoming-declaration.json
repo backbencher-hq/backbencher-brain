@@ -1,484 +1,635 @@
 {
-  "meta": {
-    "lang": "swift",
-    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
-    "sample": 1507,
-    "corpusTotal": 1507,
-    "parsed": 1507,
+ "meta": {
+  "lang": "swift",
+  "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
+  "sample": 1507,
+  "corpusTotal": 1507,
+  "parsed": 1507,
+  "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+  "populationRule": {
+   "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
+  },
+  "analyzer": "src/ast/real-swift-analyzer.ts",
+  "analyzerDigest": "sha256:976e6e84f6bfe2a1",
+  "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: the overrides target spelling (77566408c), the base-kind presumption disclosure (95a339e5a), the receiver-typing REVERT (f28e32740), generic type-parameter symbols (48df06994) and the `decorates` emitter plus its attribute citation (this round) all landed AFTER these counts. Three of the numbers in this file are therefore SUPERSEDED and must not be quoted as current: decorates reads 0 here but the fresh gate reads 1,913 edges on --repo=alamofire (1,573 extOK); renders reads 0 and the fresh gate reads 1-12 depending on the repository (a REAL corpus shortage \u2014 only 72 files corpus-wide contain `var body: some View`); overrides reads 0 resolved and the fresh ghostty run reads 155/155. The references/imports `resolved 3` columns are NOT a failure rate: those types are ~99% extOK by design (references 3,953 = 3 resolved + 3,917 extOK + 4 ext? + 29 ambiguous), and that is closed accounting, not 3,950 unresolved rows. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt (149,952 edges over the same 1,507 files).",
+  "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
+  "measuredEdges": 139595,
+  "slices": 1,
+  "closure": {
+   "resolved": 49501,
+   "external": 7608,
+   "ambiguous": 63086,
+   "otherUnresolved": 19395,
+   "unclassed": 0,
+   "exact": true
+  },
+  "generatedBy": "script/m14/sliced-declaration.ts"
+ },
+ "types": {
+  "calls": {
+   "edges": 42887,
+   "resolved": 7069,
+   "external": 0,
+   "ambiguous": 28116,
+   "otherUnresolved": 7702,
+   "unclassed": 0,
+   "_ambKind": 8773,
+   "_collRes": 0,
+   "closure": {
+    "edges": 42887,
+    "resolved": 7069,
+    "collRes": 0,
+    "ambDecl": 28116,
+    "ambKind": 8773,
+    "unresolved": 7702,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "uses": {
+   "edges": 37970,
+   "resolved": 7232,
+   "external": 0,
+   "ambiguous": 26423,
+   "otherUnresolved": 4315,
+   "unclassed": 0,
+   "_ambKind": 9040,
+   "_collRes": 0,
+   "closure": {
+    "edges": 37970,
+    "resolved": 7232,
+    "collRes": 0,
+    "ambDecl": 26423,
+    "ambKind": 9040,
+    "unresolved": 4315,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "contains": {
+   "edges": 30629,
+   "resolved": 30629,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 20982,
+   "closure": {
+    "edges": 30629,
+    "resolved": 30629,
+    "collRes": 20982,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "imports": {
+   "edges": 3703,
+   "resolved": 3,
+   "external": 3671,
+   "ambiguous": 29,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 29,
+   "_collRes": 0,
+   "closure": {
+    "edges": 3703,
+    "resolved": 3,
+    "collRes": 0,
+    "ambDecl": 29,
+    "ambKind": 29,
+    "unresolved": 0,
+    "extOK": 3671,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "references": {
+   "edges": 3953,
+   "resolved": 3,
+   "external": 3921,
+   "ambiguous": 29,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 29,
+   "_collRes": 0,
+   "closure": {
+    "edges": 3953,
+    "resolved": 3,
+    "collRes": 0,
+    "ambDecl": 29,
+    "ambKind": 29,
+    "unresolved": 0,
+    "extOK": 3917,
+    "extUnk": 4,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "exports": {
+   "edges": 592,
+   "resolved": 202,
+   "external": 21,
+   "ambiguous": 369,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 307,
+   "_collRes": 0,
+   "closure": {
+    "edges": 592,
+    "resolved": 202,
+    "collRes": 0,
+    "ambDecl": 369,
+    "ambKind": 307,
+    "unresolved": 0,
+    "extOK": 20,
+    "extUnk": 1,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "extends": {
+   "edges": 1713,
+   "resolved": 443,
+   "external": 0,
+   "ambiguous": 495,
+   "otherUnresolved": 775,
+   "unclassed": 0,
+   "_ambKind": 439,
+   "_collRes": 0,
+   "closure": {
+    "edges": 1713,
+    "resolved": 443,
+    "collRes": 0,
+    "ambDecl": 495,
+    "ambKind": 439,
+    "unresolved": 775,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "implements": {
+   "edges": 2744,
+   "resolved": 309,
+   "external": 0,
+   "ambiguous": 582,
+   "otherUnresolved": 1853,
+   "unclassed": 0,
+   "_ambKind": 444,
+   "_collRes": 0,
+   "closure": {
+    "edges": 2744,
+    "resolved": 309,
+    "collRes": 0,
+    "ambDecl": 582,
+    "ambKind": 444,
+    "unresolved": 1853,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "overrides": {
+   "edges": 820,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 820,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 820,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 820,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "instantiates": {
+   "edges": 14584,
+   "resolved": 3611,
+   "external": 0,
+   "ambiguous": 7043,
+   "otherUnresolved": 3930,
+   "unclassed": 0,
+   "_ambKind": 5240,
+   "_collRes": 0,
+   "closure": {
+    "edges": 14584,
+    "resolved": 3611,
+    "collRes": 0,
+    "ambDecl": 7043,
+    "ambKind": 5240,
+    "unresolved": 3930,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "decorates": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "renders": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "mixes_in": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  },
+  "part_of": {
+   "edges": 0,
+   "resolved": 0,
+   "external": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "unclassed": 0,
+   "_ambKind": 0,
+   "_collRes": 0,
+   "closure": {
+    "edges": 0,
+    "resolved": 0,
+    "collRes": 0,
+    "ambDecl": 0,
+    "ambKind": 0,
+    "unresolved": 0,
+    "extOK": 0,
+    "extUnk": 0,
+    "extFAIL": 0,
+    "bindOK": 0,
+    "bindUnk": 0,
+    "bindFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   }
+  }
+ },
+ "causeRulings": {
+  "calls_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 35818,
+   "what": "calls: 7069 of 42887 edges resolved; the remaining 35818 are 28116 ambiguous + 7702 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry \u2014 so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `cancel`, `awakeFromNib`, `refresh`, `responseString`, `trimmingCharacters`, `lowercased`, `cString`, `lengthOfBytes`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
+    "wouldFail": "a run in which one of those 35818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "uses_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 30738,
+   "what": "uses: 7232 of 37970 edges resolved; the remaining 30738 are 26423 ambiguous + 4315 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `queryItem`, `request`, `description`, `refresh`, `whitespaces`, `utf8`, `Encoding`, `scale`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
+    "wouldFail": "a run in which one of those 30738 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "imports_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 29,
+   "what": "imports: 3 of 3703 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
+    "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "references_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 29,
+   "what": "references: 3 of 3953 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
+    "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "exports_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 369,
+   "what": "exports: 202 of 592 edges resolved; the remaining 369 are 369 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `AFError`, `DataRequest`, `DataStreamRequest`, `DataStreamSerializer`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
+    "wouldFail": "a run in which one of those 369 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "extends_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 1270,
+   "what": "extends: 443 of 1713 edges resolved; the remaining 1270 are 495 ambiguous + 775 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Request`, `EventMonitor`, `DataRequest`, `URLRequestConvertible`, `UIResponder`, `UIViewController`, `UICollectionViewCell`, `UITableViewController`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
+    "wouldFail": "a run in which one of those 1270 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "implements_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 2435,
+   "what": "implements: 309 of 2744 edges resolved; the remaining 2435 are 582 ambiguous + 1853 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Error`, `DataStreamSerializer`, `ParameterEncoder`, `Lock`, `UIApplicationDelegate`, `UICollectionViewDataSource`, `UICollectionViewDelegate`, `UISplitViewControllerDelegate`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for implements are the count",
+    "wouldFail": "a run in which one of those 2435 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "overrides_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 820,
+   "what": "overrides: 0 of 820 edges resolved; the remaining 820 are 0 ambiguous + 820 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `UIViewController.viewDidLoad`, `UIViewController.didReceiveMemoryWarning`, `UICollectionViewCell.prepareForReuse`, `UITableViewController.awakeFromNib`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
+    "wouldFail": "a run in which one of those 820 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "instantiates_targets_not_decidable_from_the_published_name": {
+   "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+   "count": 10973,
+   "what": "instantiates: 3611 of 14584 edges resolved; the remaining 10973 are 7043 ambiguous + 3930 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Protected`, `Request`, `DataResponse`, `Result`, `CC_LONG`, `CC_MD5`, `URLQueryItem`, `URLComponents`.",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for instantiates are the count",
+    "wouldFail": "a run in which one of those 10973 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
+   }
+  },
+  "__byKind": {
+   "calls": {
+    "count": 48024,
+    "degraded": 0,
     "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-    "populationRule": {
-      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions swift from the router's one table, files present on disk and at most 1 MiB"
-    },
-    "analyzer": "src/ast/real-swift-analyzer.ts",
-    "analyzerDigest": "sha256:976e6e84f6bfe2a1",
-    "analyzerDigestNote": "sha256(src/ast/real-swift-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: the overrides target spelling (77566408c), the base-kind presumption disclosure (95a339e5a), the receiver-typing REVERT (f28e32740), generic type-parameter symbols (48df06994) and the `decorates` emitter plus its attribute citation (this round) all landed AFTER these counts. Three of the numbers in this file are therefore SUPERSEDED and must not be quoted as current: decorates reads 0 here but the fresh gate reads 1,913 edges on --repo=alamofire (1,573 extOK); renders reads 0 and the fresh gate reads 1-12 depending on the repository (a REAL corpus shortage \u2014 only 72 files corpus-wide contain `var body: some View`); overrides reads 0 resolved and the fresh ghostty run reads 155/155. The references/imports `resolved 3` columns are NOT a failure rate: those types are ~99% extOK by design (references 3,953 = 3 resolved + 3,917 extOK + 4 ext? + 29 ambiguous), and that is closed accounting, not 3,950 unresolved rows. The current arm is validation/m14/measurements/swift-arm-2026-11-29.txt (149,952 edges over the same 1,507 files).",
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
-    "measuredEdges": 139595,
-    "slices": 1,
-    "closure": {
-      "resolved": 49501,
-      "external": 7608,
-      "ambiguous": 63086,
-      "otherUnresolved": 19395,
-      "unclassed": 0,
-      "exact": true
-    },
-    "generatedBy": "script/m14/sliced-declaration.ts"
-  },
-  "types": {
-    "calls": {
-      "edges": 42887,
-      "resolved": 7069,
-      "external": 0,
-      "ambiguous": 28116,
-      "otherUnresolved": 7702,
-      "unclassed": 0,
-      "_ambKind": 8773,
-      "_collRes": 0,
-      "closure": {
-        "edges": 42887,
-        "resolved": 7069,
-        "collRes": 0,
-        "ambDecl": 28116,
-        "ambKind": 8773,
-        "unresolved": 7702,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "uses": {
-      "edges": 37970,
-      "resolved": 7232,
-      "external": 0,
-      "ambiguous": 26423,
-      "otherUnresolved": 4315,
-      "unclassed": 0,
-      "_ambKind": 9040,
-      "_collRes": 0,
-      "closure": {
-        "edges": 37970,
-        "resolved": 7232,
-        "collRes": 0,
-        "ambDecl": 26423,
-        "ambKind": 9040,
-        "unresolved": 4315,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "contains": {
-      "edges": 30629,
-      "resolved": 30629,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 20982,
-      "closure": {
-        "edges": 30629,
-        "resolved": 30629,
-        "collRes": 20982,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "imports": {
-      "edges": 3703,
-      "resolved": 3,
-      "external": 3671,
-      "ambiguous": 29,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 29,
-      "_collRes": 0,
-      "closure": {
-        "edges": 3703,
-        "resolved": 3,
-        "collRes": 0,
-        "ambDecl": 29,
-        "ambKind": 29,
-        "unresolved": 0,
-        "extOK": 3671,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "references": {
-      "edges": 3953,
-      "resolved": 3,
-      "external": 3921,
-      "ambiguous": 29,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 29,
-      "_collRes": 0,
-      "closure": {
-        "edges": 3953,
-        "resolved": 3,
-        "collRes": 0,
-        "ambDecl": 29,
-        "ambKind": 29,
-        "unresolved": 0,
-        "extOK": 3917,
-        "extUnk": 4,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "exports": {
-      "edges": 592,
-      "resolved": 202,
-      "external": 21,
-      "ambiguous": 369,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 307,
-      "_collRes": 0,
-      "closure": {
-        "edges": 592,
-        "resolved": 202,
-        "collRes": 0,
-        "ambDecl": 369,
-        "ambKind": 307,
-        "unresolved": 0,
-        "extOK": 20,
-        "extUnk": 1,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "extends": {
-      "edges": 1713,
-      "resolved": 443,
-      "external": 0,
-      "ambiguous": 495,
-      "otherUnresolved": 775,
-      "unclassed": 0,
-      "_ambKind": 439,
-      "_collRes": 0,
-      "closure": {
-        "edges": 1713,
-        "resolved": 443,
-        "collRes": 0,
-        "ambDecl": 495,
-        "ambKind": 439,
-        "unresolved": 775,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "implements": {
-      "edges": 2744,
-      "resolved": 309,
-      "external": 0,
-      "ambiguous": 582,
-      "otherUnresolved": 1853,
-      "unclassed": 0,
-      "_ambKind": 444,
-      "_collRes": 0,
-      "closure": {
-        "edges": 2744,
-        "resolved": 309,
-        "collRes": 0,
-        "ambDecl": 582,
-        "ambKind": 444,
-        "unresolved": 1853,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "overrides": {
-      "edges": 820,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 820,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 820,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 820,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "instantiates": {
-      "edges": 14584,
-      "resolved": 3611,
-      "external": 0,
-      "ambiguous": 7043,
-      "otherUnresolved": 3930,
-      "unclassed": 0,
-      "_ambKind": 5240,
-      "_collRes": 0,
-      "closure": {
-        "edges": 14584,
-        "resolved": 3611,
-        "collRes": 0,
-        "ambDecl": 7043,
-        "ambKind": 5240,
-        "unresolved": 3930,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "decorates": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "renders": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "mixes_in": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
-    },
-    "part_of": {
-      "edges": 0,
-      "resolved": 0,
-      "external": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "unclassed": 0,
-      "_ambKind": 0,
-      "_collRes": 0,
-      "closure": {
-        "edges": 0,
-        "resolved": 0,
-        "collRes": 0,
-        "ambDecl": 0,
-        "ambKind": 0,
-        "unresolved": 0,
-        "extOK": 0,
-        "extUnk": 0,
-        "extFAIL": 0,
-        "bindOK": 0,
-        "bindUnk": 0,
-        "bindFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      }
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
     }
-  },
-  "causeRulings": {
-    "calls_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 35818,
-      "what": "calls: 7069 of 42887 edges resolved; the remaining 35818 are 28116 ambiguous + 7702 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry \u2014 so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `cancel`, `awakeFromNib`, `refresh`, `responseString`, `trimmingCharacters`, `lowercased`, `cString`, `lengthOfBytes`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
-        "wouldFail": "a run in which one of those 35818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "uses_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 30738,
-      "what": "uses: 7232 of 37970 edges resolved; the remaining 30738 are 26423 ambiguous + 4315 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `queryItem`, `request`, `description`, `refresh`, `whitespaces`, `utf8`, `Encoding`, `scale`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
-        "wouldFail": "a run in which one of those 30738 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "imports_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 29,
-      "what": "imports: 3 of 3703 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
-        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "references_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 29,
-      "what": "references: 3 of 3953 edges resolved; the remaining 29 are 29 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Ghostty`, `System`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 29 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "exports_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 369,
-      "what": "exports: 202 of 592 edges resolved; the remaining 369 are 369 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `AFError`, `DataRequest`, `DataStreamRequest`, `DataStreamSerializer`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
-        "wouldFail": "a run in which one of those 369 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "extends_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 1270,
-      "what": "extends: 443 of 1713 edges resolved; the remaining 1270 are 495 ambiguous + 775 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Request`, `EventMonitor`, `DataRequest`, `URLRequestConvertible`, `UIResponder`, `UIViewController`, `UICollectionViewCell`, `UITableViewController`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
-        "wouldFail": "a run in which one of those 1270 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "implements_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 2435,
-      "what": "implements: 309 of 2744 edges resolved; the remaining 2435 are 582 ambiguous + 1853 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Error`, `DataStreamSerializer`, `ParameterEncoder`, `Lock`, `UIApplicationDelegate`, `UICollectionViewDataSource`, `UICollectionViewDelegate`, `UISplitViewControllerDelegate`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for implements are the count",
-        "wouldFail": "a run in which one of those 2435 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "overrides_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 820,
-      "what": "overrides: 0 of 820 edges resolved; the remaining 820 are 0 ambiguous + 820 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `UIViewController.viewDidLoad`, `UIViewController.didReceiveMemoryWarning`, `UICollectionViewCell.prepareForReuse`, `UITableViewController.awakeFromNib`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
-        "wouldFail": "a run in which one of those 820 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
-    },
-    "instantiates_targets_not_decidable_from_the_published_name": {
-      "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
-      "count": 10973,
-      "what": "instantiates: 3611 of 14584 edges resolved; the remaining 10973 are 7043 ambiguous + 3930 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `Protected`, `Request`, `DataResponse`, `Result`, `CC_LONG`, `CC_MD5`, `URLQueryItem`, `URLComponents`.",
-      "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts swift 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for instantiates are the count",
-        "wouldFail": "a run in which one of those 10973 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
+   },
+   "imports": {
+    "count": 3703,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
     }
-  },
-  "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
-    "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
-    "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
-    "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",
-    "THE WALL COUNTS ARE TABLE 1's EXACT COLUMNS, summed over the slices; the NAMES quoted in each ruling are the arm's own 25-name-capped worklist, cited as evidence of WHICH cause and never as a count."
-  ]
+   },
+   "extends": {
+    "count": 1713,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
+    }
+   },
+   "implements": {
+    "count": 2744,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+    }
+   },
+   "uses": {
+    "count": 41985,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
+    }
+   },
+   "references": {
+    "count": 3953,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+    }
+   },
+   "contains": {
+    "count": 30737,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+    }
+   },
+   "instantiates": {
+    "count": 15666,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
+    }
+   },
+   "overrides": {
+    "count": 820,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+    }
+   },
+   "exports": {
+    "count": 592,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
+    }
+   },
+   "renders": {
+    "count": 15,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "source": "validation/m14/measurements/swift-arm-2026-11-29.txt",
+    "falsifier": {
+     "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+     "wouldFail": "TABLE 1's renders row reports a different edge count for this population"
+    }
+   },
+   "decorates": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "The grammar's hits are `directive`, `type_annotation` and `precedence_group_attributes` \u2014 a COMPILER DIRECTIVE (#if), a TYPE ANNOTATION (`x: Int`) and operator PRECEDENCE attributes. None is a decorator: a decorator attaches behaviour to a declaration, and Swift's nearest mechanism is a property wrapper (`@Published`), which the grammar models as an attribute on a declaration rather than as a separate decorate relation. Because the refuter fires on `directive`, this is PRODUCED-MEASURED-ZERO, not inexpressible.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+      "wouldFail": "a decorates edge appears in TABLE 1 for this population"
+     }
+    }
+   },
+   "mixes_in": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "Swift's grammar carries `extension` \u2014 measured \u2014 and a Swift `extension` IS member injection into an existing type, which is what `mixes_in` names. It measures 0, so this is an ANALYZER GAP, not a language limitation: the relation exists in the language and in the grammar, and this lane does not emit it. Recorded as a measured zero with this reason rather than ruled inexpressible.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+      "wouldFail": "a mixes_in edge appears in TABLE 1 for this population"
+     }
+    }
+   },
+   "part_of": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=1507/1507 admitted=1507 exts=swift index=no",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "The grammar's hits are `#file`, `#fileid` and `#filepath` \u2014 MAGIC IDENTIFIERS that evaluate to the current file's name, not a part_of relation between declarations. A Swift type belongs to a module and to a file, so the relation is expressible; it measures 0 because the analyzer does not emit it. A DEFECT, recorded as a measured zero.",
+     "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts swift swift 0",
+      "wouldFail": "a part_of edge appears in TABLE 1 for this population"
+     }
+    }
+   }
+  }
+ },
+ "resolution_caveats": [
+  "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+  "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
+  "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
+  "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",
+  "THE WALL COUNTS ARE TABLE 1's EXACT COLUMNS, summed over the slices; the NAMES quoted in each ruling are the arm's own 25-name-capped worklist, cited as evidence of WHICH cause and never as a count."
+ ]
 }
