@@ -153,7 +153,12 @@ async function main() {
   check("capped: truncationReason names the site limit", String(hs.truncationReason ?? "").includes("caller-site-limit"), `reason=${hs.truncationReason}`)
   check("capped: the TRUE total is reported", hs.callersIfUncapped === storedHot.n, `callersIfUncapped=${hs.callersIfUncapped} stored=${storedHot.n}`)
   check("capped: the total is not the returned count", hs.callersIfUncapped !== hotEdges.length, `${hs.callersIfUncapped} vs ${hotEdges.length}`)
-  check("capped: returned count is labelled a floor", hs.totalsAreLowerBounds === false || hs.totalsAreLowerBounds === true, `totalsAreLowerBounds=${hs.totalsAreLowerBounds} (declared, not silent)`)
+  // W22: this was `=== false || === true`, which is a TAUTOLOGY for any boolean — no value could
+  // make it fail, so the gate that exists to prove the cap is declared could not see that the
+  // declaration was missing. Measured: on the pre-fix tree `exactCallers` pinned to the limit
+  // (200 of a true 543) with `totalsAreLowerBounds: false`, and this check still passed.
+  // A site clip makes the counts FLOORS, so the flag must be TRUE when the cap fired.
+  check("capped: returned count is labelled a floor", hs.totalsAreLowerBounds === true, `totalsAreLowerBounds=${hs.totalsAreLowerBounds} (declared, not silent)`)
 
   // ── 2. no false alarm on an uncapped answer, under the declared filter ─────
   const cold = await call("bb_graph", { symbol: "cold", ...CALLS_ONLY })
@@ -162,6 +167,15 @@ async function main() {
   check("uncapped: answers all sites", coldEdges.length === storedCold.n && storedCold.n === COLD_CALLS, `edges=${coldEdges.length} stored=${storedCold.n}`)
   check("uncapped: no total is invented", cs.callersIfUncapped === null && cs.calleesIfUncapped === null, `callersIfUncapped=${cs.callersIfUncapped}`)
   check("uncapped: zero capped queries", cs.cappedQueries === 0, `cappedQueries=${cs.cappedQueries}`)
+  // W22, the NEGATIVE CONTROL and the half a callers-only fix would miss. Without this, a fix
+  // that set `totalsAreLowerBounds = true` unconditionally would pass the capped check above and
+  // publish "these are floors" on an answer that answered ALL sites — the same defect inverted,
+  // now over-claiming incompleteness. An uncapped answer has NO bound, so the flag must be false.
+  check(
+    "uncapped: is NOT labelled a floor",
+    cs.totalsAreLowerBounds === false,
+    `totalsAreLowerBounds=${cs.totalsAreLowerBounds} (an uncapped answer has no bound to floor)`,
+  )
   // The filter is a declared narrowing in its OWN channel (bb_graph review D5).
   // It used to be funnelled through `truncationReason`, which set
   // `truncated: true` for a request — so this gate's own scoping argument
@@ -213,7 +227,20 @@ async function main() {
     )
     .all()
   const cols = victims.length > 0 ? Object.keys(victims[0]) : []
-  const placeholders = cols.map(() => "?").join(",")
+  // A generated column cannot be INSERTed into, and `SELECT r.*` brings two of them
+  // along (`target_basis`, `evidence_class` — hidden=2/3 in `pragma_table_xinfo`), so the
+  // restore below died with `SQLITE_ERROR: cannot INSERT into generated column
+  // "target_basis"` and the checks after it NEVER RAN. A gate that crashes before its
+  // assertions is a gate that reported nothing, which is how this survived unnoticed:
+  // the crash is a PRE-EXISTING defect on HEAD, not a regression from W22.
+  let generatedCols: Set<string> = new Set()
+  try {
+    for (const r of db.prepare(`SELECT name FROM pragma_table_xinfo('brain_relationship') WHERE hidden > 0`).all() as Array<{ name: string }>) {
+      generatedCols.add(r.name)
+    }
+  } catch { generatedCols = new Set() }
+  const writableCols = cols.filter((c) => !generatedCols.has(c))
+  const placeholders = writableCols.map(() => "?").join(",")
   for (const v of victims) db.prepare(`DELETE FROM brain_relationship WHERE id = ?`).run(v.id)
   const mutated = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
   const mutatedEdges: any[] = mutated.parsed?.callers ?? []
@@ -236,8 +263,8 @@ async function main() {
   // PARTIAL restore, so the count crosses the cap from below: 160 stored → 210.
   // The declared total must follow the data to 210 — not stay 160, and not jump
   // straight back to 260 — which is what proves it is counted, not remembered.
-  const insert = db.prepare(`INSERT INTO brain_relationship (${cols.join(",")}) VALUES (${placeholders})`)
-  for (const v of victims.slice(0, 50)) insert.run(...cols.map((c) => v[c]))
+  const insert = db.prepare(`INSERT INTO brain_relationship (${writableCols.join(",")}) VALUES (${placeholders})`)
+  for (const v of victims.slice(0, 50)) insert.run(...writableCols.map((c) => v[c]))
   const partial = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
   check(
     "mutation: the declared total tracks the data across the cap boundary",
@@ -245,7 +272,7 @@ async function main() {
     `callersIfUncapped=${partial.parsed?.summary?.callersIfUncapped} expected=${storedHot.n - 50}`,
   )
 
-  for (const v of victims.slice(50)) insert.run(...cols.map((c) => v[c]))
+  for (const v of victims.slice(50)) insert.run(...writableCols.map((c) => v[c]))
   const restored = await call("bb_graph", { symbol: "hot", ...CALLS_ONLY })
   const restoredEdges: any[] = restored.parsed?.callers ?? []
   check(
