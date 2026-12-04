@@ -1,0 +1,92 @@
+{
+  "probe": "W14 resolvable-import evidence",
+  "planted": {
+    "ran": true,
+    "plantedUsedCleared": true,
+    "plantedUnusedStillFlagged": true,
+    "candidatesTotal": 2,
+    "importResolution": {
+      "rowsSeen": 1,
+      "attributedToASourceFile": 0,
+      "unattributed": 1,
+      "resolvedToAFile": 0,
+      "filesClearedByImport": 0
+    }
+  },
+  "database": "/home/ishaq2321/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db",
+  "projectId": "1d3d57103be91b8f9716d70199fe28a3f39245d9",
+  "gaps": {
+    "gap1": {
+      "relativeImportRows": 10791,
+      "relativeUnresolved": 1717,
+      "relativeUnresolvedNamingAnIndexedFile": 1182
+    },
+    "gap1b": {
+      "rowsWhereImportedNameEqualsImportPath": 7566,
+      "ofThoseWithAnAlias": 3809,
+      "ofThoseUnresolved": 7566
+    },
+    "gap2": {
+      "totalImportRows": 33047,
+      "rowsWithNonNullIsDynamic": 0,
+      "isDynamicHasAWriter": false
+    },
+    "gap3": {
+      "poolWorkerImportRows": 24,
+      "poolWorkerResolved": 7,
+      "poolWorkerImportsEdgesOut": 0
+    }
+  },
+  "engine": {
+    "candidatesTotal": 13662,
+    "importResolution": {
+      "rowsSeen": 33063,
+      "attributedToASourceFile": 91,
+      "unattributed": 32972,
+      "resolvedToAFile": 0,
+      "filesClearedByImport": 0
+    },
+    "top5": [
+      {
+        "rule": "orphaned_function",
+        "symbol": "deriveElixirTruthEdges",
+        "file": "script/m14/elixir-truth.ts",
+        "line": 223,
+        "confidence": 0.7
+      },
+      {
+        "rule": "orphaned_function",
+        "symbol": "deriveSwiftTruth",
+        "file": "script/m14/oracles/swift-contains-exports-imports.ts",
+        "line": 258,
+        "confidence": 0.7
+      },
+      {
+        "rule": "orphaned_class",
+        "symbol": "JavaAnalyzerSemanticOracle",
+        "file": "validation/m14/verification/JavaAnalyzerSemanticOracle.java",
+        "line": 18,
+        "confidence": 0.7
+      },
+      {
+        "rule": "orphaned_class",
+        "symbol": "JavaM12CompilerAdjudication",
+        "file": "validation/m14/verification/JavaM12CompilerAdjudication.java",
+        "line": 25,
+        "confidence": 0.7
+      },
+      {
+        "rule": "orphaned_function",
+        "symbol": "deriveCleanContainsTruth",
+        "file": "script/m14/oracles/clean-contains.ts",
+        "line": 126,
+        "confidence": 0.7
+      }
+    ],
+    "namedStillInTop5": [],
+    "namedCleared": [
+      "TaintAnalyzer",
+      "populateOverrideCompanion"
+    ]
+  }
+}
