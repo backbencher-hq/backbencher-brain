@@ -409,6 +409,164 @@
         "run": "bun script/m14/java-extended-types-census.ts (the lane's committed whole-population census instrument)",
         "wouldFail": "a Java annotation argument containing a call or lambda (measured 0/42,958), a construct composing behaviour without declared conformance (0), a directive naming a part file (0), a render production in a newer published build"
       }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 356498,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 209100,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 6863,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 5260,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 99344,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 554563,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 160970,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 41811,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 34067,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 10762,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+          "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO THAT IS AN ANALYZER GAP, NOT A LANGUAGE LIMITATION. Java's served grammar carries the annotation family - annotation, marker_annotation, annotation_argument_list, annotation_type_declaration (18 candidate nodes) - and @Annotation is the canonical decorator syntax in the JVM ecosystem. The syntax is present and this analyzer does not emit the kind. Ruled notExpressible it would be REFUTED by the vocabulary; ruled a language limit it would be false about Java. So it is recorded as produced-and-unexercised with the gap named. Note the kind's own contract (src/ast/types.ts) says the edge points at what the annotation was APPLIED TO, which the grammar can express directly from an annotated_typified declaration node.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+            "wouldFail": "a decorates row appears in TABLE 1 with a non-zero edge count for this population"
+          }
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, ANALYZER GAP. The earlier lane doc ruled this notExpressible on the ground that '0 of 143 NAMED types is a render production'. That denominator was wrong: 143 is the subset of grammar nodes carrying a shape entry, while the served grammar exposes 322 ids, and among them the refuter finds template_expression, element_value_pair and record_pattern_component. Java has no JSX, so the STRAINED reading of this kind has no target - but the kind's contract is 'a component renders another component', and a Java build that emits markup (Spring view names, Thymeleaf templates, servlet writes) is not something this per-file analyzer can attribute to a component symbol. Recording it as notExpressible would be REFUTED by the vocabulary; recording it as produced-and-unexercised states the truth: the analyzer does not emit it, and this corpus does not exercise it.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+            "wouldFail": "a renders row appears in TABLE 1 with a non-zero edge count for this population"
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "THE ONE JAVA KIND THE GRAMMAR REFUTER CANNOT REFUTE, and the ruling is still written as UNREFUTED rather than PROVEN. Measured over the served vocabulary (322 ids, 320 distinct after lowercasing): there is NO node whose name contains mixin, trait or include. Java has no language-level mixin construct - no `with`-clause, no trait composition operator. The strongest candidate was Java 8+ interface DEFAULT METHODS, which genuinely ship a method BODY into every implementor without the implementor declaring it; that is the closest thing Java has to member injection, and it was measured on real admitted code (16 default-method declarations across 800 sampled files). It is rejected as a mixin on the kind's own discriminator, which src/ast/types.ts states verbatim: 'it is not implements (no conformance is declared)'. A Java class that inherits a default method has DECLARED implements on that interface, and this analyzer already publishes that edge (5,260 implements rows). Emitting mixes_in alongside it would double-count one construct under two kinds. Dart's `class C with M` composes members with no conformance clause; Java's default method is reached only THROUGH a conformance clause, so the discriminator separates them cleanly. THE FLOOR IS STATED: a node list can refute an inexpressibility claim but never prove one.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+            "wouldFail": "a mixes_in row appears in TABLE 1 with a non-zero edge count for this population, or a served java grammar node name contains mixin/trait/include"
+          }
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, ANALYZER GAP - and the earlier lane doc's notExpressible ruling is REFUTED by the grammar. That doc argued 'no Java directive names another .java file', leaning on package_declaration being namespace membership. The refuter finds 15 candidate nodes, including module_declaration, module_body and package_declaration. Java's module system is exactly a part-of mechanism at the compilation-unit level: a module-info.java DECLARES which packages it contains (exports/opens), which is a unit composing other units. The analyzer emits 0 part_of, so the honest record is produced-and-unexercised with the gap named, not a language limitation.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
+            "wouldFail": "a part_of row appears in TABLE 1 with a non-zero edge count for this population"
+          }
+        }
+      }
     }
   },
   "resolution_caveats": [

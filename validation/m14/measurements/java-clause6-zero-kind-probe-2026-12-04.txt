@@ -1,0 +1,4 @@
+decorates  notExpressible -> gate REFUTES: true  (matches: 18) _annotation,marker_annotation,annotation,annotation_argument_list,module_directive
+renders    notExpressible -> gate REFUTES: true  (matches: 7) template_expression,record_pattern_component,element_value_pair,_element_value,element_value_array_initializer
+mixes_in   notExpressible -> gate REFUTES: false (matches: 0) 
+part_of    notExpressible -> gate REFUTES: true  (matches: 15) module,package,module_declaration,module_body,module_directive
