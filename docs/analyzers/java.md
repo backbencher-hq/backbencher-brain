@@ -25,6 +25,13 @@
 > than rewriting truth; `script/m14/java-m12-mismatch-census.ts` classifies 28 oracle-coverage
 > gaps, 13 structural-identity drifts and leaves 64 FP / 8 FN for independent adjudication.
 >
+> **Clause 6 (2026-12-04):** all **14** syntactic kinds are ANSWERED FOR — `node script/m14/kind-audit.mjs`
+> reads `java  prod=13  notExp=1  silent=0`. See
+> [CLAUSE 6 ANSWERED FOR ALL 14](#2026-12-04--clause-6-answered-for-all-14-and-three-of-the-four-not-expressible-rulings-above-are-refuted).
+> The lane's per-kind counts are declared over `parsed=11152/11152 admitted=11152 exts=java index=yes`.
+> `renders` is the old doc's rejected kind, but note the refuter refuted three of the four old
+> `notExpressible` rulings, so read that section before quoting any of them.
+>
 > **Real corpus** (`BB_CORPUS_ROOT`, 11,152 `.java` files across 19 repositories, whole
 > population): 1,479,238 edges, 643,264 resolved, **`overrides` 34,067 of 34,067 resolved —
 > 0 ambiguous, 0 unresolved**, and `extFAIL` / `bindFAIL` / `causeFAIL` all **0**. The incoming
@@ -771,6 +778,15 @@ RULED non-claim class (they must resolve internally).
 
 ## 2026-10-23 — THE FOUR EXTENDED VOCABULARY VALUES ARE RULED (not implemented, and the reason is measured)
 
+> **SUPERSEDED 2026-12-04 — read [CLAUSE 6 ANSWERED FOR ALL 14](#2026-12-04--clause-6-answered-for-all-14-and-three-of-the-four-not-expressible-rulings-above-are-refuted) first.**
+> Three of the four rulings below (`decorates`, `renders`, `part_of`) were **REFUTED by the gate's
+> grammar refuter** when it was finally asked about them: java's served grammar exposes 322 node ids,
+> not the 143 "named types" these rulings counted, and each of the three has candidate nodes in that
+> set. They are retained here as the historical reasoning, **not as the lane's current position**. Only
+> `mixes_in` survives, and it is recorded UNREFUTED rather than proven. The population figures below
+> (`parsed=11155`, `index=no`) are also superseded: the admitted population is **11,152** files and the
+> declared arm is `index=yes`.
+
 The coverage block now reads **10/10 with four exclusions** (`script/m14/spec/java-completeness.json`),
 and the ruling page is `validation/m14/verification/JAVA-EXTENDED-TYPES-2026-10-23.md`. Whole-population
 construct census: `validation/m14/measurements/java-extended-types-census.json`
@@ -801,6 +817,145 @@ construct census: `validation/m14/measurements/java-extended-types-census.json`
 **R2 is not taken and no regeneration control is published: a patched node would fire 0** for each of the
 three grammar constructs (there is no syntax in the language to patch), so there is nothing to wire and
 nothing to control. That is a disclosed reason, not a missing measurement.
+
+## 2026-12-04 — CLAUSE 6 ANSWERED FOR ALL 14, AND THREE OF THE FOUR "NOT EXPRESSIBLE" RULINGS ABOVE ARE REFUTED
+
+**This section supersedes the four rulings in "2026-10-23 — THE FOUR EXTENDED VOCABULARY VALUES ARE
+RULED".** Those four were written without measuring what the served grammar actually exposes, and
+when the gate's grammar refuter was finally asked about them, **three of the four were REFUTED**.
+The old rulings are kept above as history; they are not the lane's current position.
+
+### The audit, before and after
+
+```
+$ node script/m14/kind-audit.mjs
+lang          prod  notExp  silent   silent / incomplete kinds
+java             0       0      14   calls,imports,extends,implements,uses,references +8
+
+$ node script/m14/kind-audit.mjs
+lang          prod  notExp  silent   silent / incomplete kinds
+java            13       1       0
+```
+
+Clause 6 is now answered for all 14 kinds. The block lives in
+`validation/m14/instruments/java/incoming-declaration.json` under `causeRulings.__byKind`, and the
+gate's own function verifies it (`validation/m14/measurements/java-clause6-real-check-2026-12-04.txt`):
+
+```
+clause 6 ok: true
+produced: 13 | declaredInexpressible: 1 | unruled: 0
+detail: 14 syntactic kind(s): 13 produced (10 with a NON-ZERO count, 3 measured ZERO), 1 declared
+not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 320-node
+vocabulary (a node list can refute an inexpressibility claim, never prove one))
+```
+
+### The counts, and the population they are declared over
+
+Population **`parsed=11152/11152 admitted=11152 exts=java index=yes`**, measured in six disjoint
+`--offset` slices that cover the admitted set exactly (`validation/m14/measurements/java-arm-2026-12-04/`),
+every slice `degraded 0` and `parse failures 0`:
+
+| kind | edges | kind | edges |
+| --- | ---: | --- | ---: |
+| `calls` | 356,498 | `uses` | 99,344 |
+| `references` | 554,563 | `instantiates` | 41,811 |
+| `imports` | 209,100 | `overrides` | 34,067 |
+| `contains` | 160,970 | `exports` | 10,762 |
+| `extends` | 6,863 | `implements` | 5,260 |
+| `decorates` | **0** | `renders` | **0** |
+| `mixes_in` | **0** | `part_of` | **0** |
+
+Total **1,479,238 edges**. These are EDGE counts, which is exactly clause 6's question ("how many
+edges does this KIND have"); they are invariant to how the population is sliced, and they reproduce
+the lane's own 2026-10-24 whole-population arm to within 16 edges on every kind and exactly on
+`overrides` (34,067). The **resolved** split is deliberately NOT declared from the slices: a chunk
+builds a project index over its slice alone, so its resolved share is biased up, which the gate
+itself states.
+
+### Why the population is 11,152 and not the 11,155 the older sections above quote
+
+`find -name '*.java'` counts 11,155; `find -type f -name '*.java'` counts **11,152**. The three
+extra hits are **directories** named `*.java` under `Exposed/docs/api/` — generated Javadoc output.
+The gate admits files, so 11,152 is its number and the older 11,155 inherited a `find` with no
+`-type f`. Full working in
+`validation/m14/measurements/java-population-reconciliation-2026-12-04.txt`.
+
+### The four zeros, decided one at a time by the grammar
+
+The refuter's candidate table was run against java's served vocabulary (**322 ids, 320 distinct
+after lowercasing**; the "143" the older sections quote is only the subset carrying a shape entry,
+and it is the wrong denominator for a claim about the grammar). Each `notExpressible` claim was then
+put to the gate's real `clause6Check`:
+
+| kind | claim put to the gate | result | candidate nodes |
+| --- | --- | --- | ---: |
+| `decorates` | notExpressible | **REFUTED** | 18 |
+| `renders` | notExpressible | **REFUTED** | 7 |
+| `part_of` | notExpressible | **REFUTED** | 15 |
+| `mixes_in` | notExpressible | unrefuted | 0 |
+
+**`decorates` — `produced`, measured zero, ANALYZER GAP.** The grammar carries `annotation`,
+`marker_annotation`, `annotation_argument_list`, `annotation_type_declaration`, and `@Annotation` is
+the canonical decorator syntax in the JVM ecosystem. A Java annotation is a type mention with
+constant arguments (JLS 9.7.1) rather than an applied callable, which is what the 2026-10-23 section
+argues — but that argument is about the ONTOLOGY of one reading, not about whether the grammar can
+express the kind, and the gate asks the grammar question. The kind's contract (`src/ast/types.ts`)
+says only that the edge points at **what the annotation was applied to**; the grammar exposes that
+directly from an annotated declaration. Recorded as a gap, not a language limit.
+
+**`renders` — `produced`, measured zero, ANALYZER GAP.** The 2026-10-23 section justified this with
+"0 of 143 named types". Against the served vocabulary the refuter finds `template_expression`,
+`element_value_pair` and `record_pattern_component`. The old number was arithmetically right and
+methodologically wrong: a wrong denominator produced a standing claim about the language. Java has
+no JSX, so the strained reading of this kind has no target — but the kind is not inexpressible, it is
+unemitted.
+
+**`part_of` — `produced`, measured zero, ANALYZER GAP.** The grammar carries `module_declaration`,
+`module_body`, `package_declaration`. What Java actually lacks is narrower than the old ruling
+claimed: the kind's contract defines `part_of` as a **compile-unit inclusion where the part shares
+the library's single scope and imports nothing** (Dart's `part`/`part of`). Java has no such
+directive — every compilation unit keeps its own imports and top-level scope (JLS 7.3, 7.6). And
+`module-info.java` is *not* that relation: it declares which **packages** a module contains
+(`exports`/`opens`), so the arity is module-to-package, not file-to-file. Whether module-to-package
+containment *should* be emitted under this kind is left **open and named**, not decided by silence.
+
+**`mixes_in` — `notExpressible`, UNREFUTED, and the only one that survives.** Java has no mixin
+construct: no `with`-clause and no trait-composition operator. The strongest candidate was **interface
+`default` methods**, which do ship a method BODY into implementors without the implementor declaring
+it — a real mechanism, measured at 16 declarations across 800 sampled files. It is rejected on the
+kind's own discriminator, quoted verbatim from `src/ast/types.ts`: *"it is not `implements` (no
+conformance is declared)"*. A Java class that inherits a default method has **declared** `implements`
+on that interface, and this analyzer already publishes that edge (5,260 `implements` rows); emitting
+`mixes_in` beside it would double-count one construct under two kinds. Dart's `class C with M`
+composes members with no conformance clause, which is exactly the separation the discriminator draws.
+
+**The floor is stated, not implied.** `mixes_in` is recorded **UNREFUTED**, never "proven": a node
+list can refute an inexpressibility claim but never prove one.
+
+### The refuter was itself controlled before any of this was believed
+
+Six controls, all executed
+(`validation/m14/measurements/java-clause6-refuter-control-2026-12-04.txt`) — because a check that
+can never fire is not evidence, and **a check that refuses too much is the same failure inverted**:
+
+| control | planted | required | got |
+| --- | --- | --- | --- |
+| A | `decorates` notExpressible | REFUTED | REFUTED |
+| B | `mixes_in` notExpressible | accepted, not refuted | accepted, not refuted |
+| C | vocabulary unreadable | reported UNCHECKED | UNCHECKED |
+| D | notExpressible with no reason | refused | refused |
+| E | `produced` + `count: 0` | accepted as MEASURED ZERO | accepted |
+| E2 | `produced` with no count | refused | refused |
+
+### What remains open in this section
+
+* **One whole-population run in a single process.** The six slices fix the per-kind EDGE census, but
+  the gate's R114 check compares a declared count against a run whose fingerprint equals
+  `parsed=11152/11152` — which a chunk's fingerprint is not. The counts will not move; the gate's own
+  count-vs-run check needs the unchunked run to execute.
+* **Clause 3 is unchanged and still failing.** The whole-lane residual is dominated by name resolution
+  in `calls`/`references`/`instantiates`, which is a resolution question and not a clause-6 question.
+  This section answers clause 6 only and does not claim otherwise.
 
 ## Lexically qualified in-file override parents
 
