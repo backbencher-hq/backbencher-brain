@@ -1,0 +1,53 @@
+SCALA CLAUSE-3 PARTITION — NEGATIVE CONTROLS, RUN BY EXECUTION, 2026-12-04
+=======================================================================
+
+C1  THE CLASS LABELS ARE DISJOINT FROM SINGLY-DECLARED NAMES
+    claim under test: `companionObjectPair` and `nameCollisionAcrossFiles` are classes that a
+    name declared EXACTLY ONCE can never fall into.
+    run     : npx tsx .tmp-scala/control-fix.mts validation/m14/measurements/scala-r4/dump1.txt
+    result  : 61,315 singly-declared (name, repo) pairs checked
+              0 landed in a collision class
+    NOTE    : the FIRST version of this control reported 18 of 200 failing, and it was the
+              CONTROL that was wrong twice over:
+                (a) it pooled names ACROSS repos, so a name declared once in cats-effect and
+                    twice in scala3 legitimately lands in scala3's collision class;
+                (b) it counted `files.size === 1 && kinds.size === 1` as "singly declared",
+                    while the gate counts DECLARATIONS — two `def options` in one file is n=2.
+              With (a) per-repo and (b) on the gate's own count the control reads 0.
+              ⚠ THE SECOND VERSION SILENTLY CHECKED NOTHING (`0 pairs checked, 0 failures`) —
+              the field it filtered on did not exist, so `undefined === 1` was never true. A
+              check that cannot fail is not evidence; the population size is why it is printed.
+
+C2  THE MAP AGREES WITH THE GATE ON AMBIGUITY
+    claim under test: the census's rebuilt declaration map sees the SAME ambiguity the gate
+    recorded, rather than re-deriving a different world.
+    run     : npx tsx .tmp-scala/disagree.mts validation/m14/measurements/scala-r4/dump1.txt
+    result  : 360,577 ambiguous rows · map agrees 360,577 (100.00%)
+              map sees FEWER than 2 : 0 (0.00%)
+              map sees NO declaration: 0
+
+C3  A TRUNCATED DUMP IS FLAGGED, NOT SUMMED
+    claim under test: a dump cut short cannot be read as the whole residual.
+    run     : head -2000 <dump> + a BOUND marker  ->  scala-residual-partition.ts
+    result  : residual rows 1680 · classified 1680 · PARTITION CLOSES EXACTLY
+              dump truncated: true          <- the flag, not the closure, is what catches it
+    ⚠ THIS IS WHY THE FILE REPORTS `dumpTruncated` SEPARATELY FROM `closesExactly`: a truncated
+      dump CLOSES PERFECTLY over the rows it contains. Closure is not completeness.
+
+C4  A DOTTED TARGET CANNOT BE A PROJECT DECLARATION'S OWN NAME
+    claim under test: the `dottedNotDeclared` class rests on "declarations are keyed BARE".
+    run     : count ambiguous rows whose target contains a dot
+    result  : 0 of 360,577 (the premise holds, so a dotted unresolved row is genuinely
+              undeclared rather than misplaced by the key space)
+
+C5  `part_of` AND `renders` HAVE NO EMITTER AT ALL
+    claim under test: the two zeros are missing EMITTERS, not an unexercised construct.
+    run     : grep -c 'RelationshipType.Renders|RelationshipType.PartOf' \
+                     src/ast/real-scala-analyzer.ts
+    result  : 0        <- no emission site exists to fire
+    run     : npx tsx .tmp-scala/refuter-probe.mts
+    result  : grammar vocabulary 433 node types
+              renders REFUTED-able by 10 nodes (xml_element, template_body, …)
+              part_of REFUTED-able by 12 nodes (package_clause, namespace_selectors, …)
+    ⇒ BOTH `notExpressible` claims are REFUTED by scala's own grammar. The honest verdict is
+      PRODUCED-MEASURED-ZERO (an emitter is missing), never inexpressibility.

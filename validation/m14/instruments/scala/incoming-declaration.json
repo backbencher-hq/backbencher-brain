@@ -2,20 +2,20 @@
  "meta": {
   "lang": "scala",
   "instrument": "script/m14/incoming-gate.ts (single measurement; no second instrument)",
-  "generator": "script/m14/scala-declaration.ts \u2014 transcribes the arm's TABLE 1 and REFUSES a sample",
-  "sample": 19347,
-  "corpusTotal": 19347,
-  "corpusRepos": 4,
-  "parsed": 19347,
-  "population": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no",
+  "generator": "script/m14/scala-declaration.ts — transcribes the arm's TABLE 1 and REFUSES a sample",
+  "sample": 19345,
+  "corpusTotal": 19345,
+  "corpusRepos": 3,
+  "parsed": 19345,
+  "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
   "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
   "analyzer": "src/ast/real-scala-analyzer.ts",
-  "analyzerDigest": "sha256:82d08f924046b936",
-    "analyzerDigestNote": "sha256(src/ast/real-scala-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: SDJ-14 (overrides leaf spelling), SDJ-15 (type-parameter symbols), SDJ-19 (bare platform names cited strict-absent), the `*` kind-projector screen, and the SDJ-20 `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh cats-effect run reads **416 edges** (73 ambiguous, 343 unresolved, 0 claimed \u2014 the external-annotation half was deliberately NOT claimed); `overrides` reads 0 resolved and the same run reads **1,012/1,012** (the arm figure 1,415/1,415 is a 729-file read); and the type-parameter symbols do not appear in these counts although the analyzer now publishes them. The fresh arms are validation/m14/measurements/scala-arm-star-cats-effect-2026-11-29.txt and the cats-effect gate runs.",
-  "generated": "2026-10-23",
+  "analyzerDigest": "sha256:d314224c9f1542a3",
+  "analyzerDigestNote": "sha256(src/ast/real-scala-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: SDJ-14 (overrides leaf spelling), SDJ-15 (type-parameter symbols), SDJ-19 (bare platform names cited strict-absent), the `*` kind-projector screen, and the SDJ-20 `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh cats-effect run reads **416 edges** (73 ambiguous, 343 unresolved, 0 claimed — the external-annotation half was deliberately NOT claimed); `overrides` reads 0 resolved and the same run reads **1,012/1,012** (the arm figure 1,415/1,415 is a 729-file read); and the type-parameter symbols do not appear in these counts although the analyzer now publishes them. The fresh arms are validation/m14/measurements/scala-arm-star-cats-effect-2026-11-29.txt and the cats-effect gate runs.",
+  "generated": "2026-12-04",
   "measurementForm": "one arm run over the whole admitted population",
-  "populationNote": "THE POPULATION IS THE WHOLE ADMITTED SET. MEASURED over BB_CORPUS_ROOT=$PWD/.corpus on 2026-10-22: 19347 admitted files of 19347 paths, 4 repositories (scala3 18,616 \u00b7 cats-effect 462 \u00b7 gql-sangria 267 \u00b7 pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the 1 MiB cap. THE RULE: the admitted set is the GIT-TRACKED set, `git ls-files` per repository under the cap, extensions .scala/.sc/.sbt \u2014 NOT a disk walk. THE SCOPE: index=no, the PER-FILE population: resolution is per project (the repository a file belongs to), which is production's scope. THE ARM PARSED 19347 OF 19347 FILES, so the whole population was measured and no stride or subsample is involved. \u21d2 THE PREVIOUS DECLARATION'S corpusTotal: 18964 IS SUPERSEDED: it was generated 2026-10-10 with corpusRepos: 2, and the 383-file delta is the net of corpus growth that this lane does not decompose from a number alone.",
-  "classMapping": "THE FIVE DECLARATION BUCKETS ARE THE GATE'S CLASSES, MAPPED ONCE, HERE, SO NOTHING IS HIDDEN: resolved = resolved (collRes is a SUBSET of resolved and is never added); ambiguous = amb(decl) (amb(kind) is a SUBSET of amb(decl), reported beside it and never added); otherUnresolved = unresolved + bindOK + bind? + bindFAIL + causeOK + causeFAIL (a causeOK edge is STATED, not resolved \u2014 the gate says 'NEVER folded into resolved'); external = extOK + ext? + extFAIL; unclassed = 0, ALWAYS, and it is a CEILING. THE CLOSURE: resolved + ambiguous + otherUnresolved + external + unclassed = edges, EXACTLY, and this generator CHECKS it before it writes.",
+  "populationNote": "THE POPULATION IS THE WHOLE ADMITTED SET. MEASURED over BB_CORPUS_ROOT=$PWD/.corpus on 2026-10-22: 19347 admitted files of 19347 paths, 4 repositories (scala3 18,616 · cats-effect 462 · gql-sangria 267 · pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the 1 MiB cap. THE RULE: the admitted set is the GIT-TRACKED set, `git ls-files` per repository under the cap, extensions .scala/.sc/.sbt — NOT a disk walk. THE SCOPE: index=no, the PER-FILE population: resolution is per project (the repository a file belongs to), which is production's scope. THE ARM PARSED 19347 OF 19347 FILES, so the whole population was measured and no stride or subsample is involved. ⇒ THE PREVIOUS DECLARATION'S corpusTotal: 18964 IS SUPERSEDED: it was generated 2026-10-10 with corpusRepos: 2, and the 383-file delta is the net of corpus growth that this lane does not decompose from a number alone.",
+  "classMapping": "THE FIVE DECLARATION BUCKETS ARE THE GATE'S CLASSES, MAPPED ONCE, HERE, SO NOTHING IS HIDDEN: resolved = resolved (collRes is a SUBSET of resolved and is never added); ambiguous = amb(decl) (amb(kind) is a SUBSET of amb(decl), reported beside it and never added); otherUnresolved = unresolved + bindOK + bind? + bindFAIL + causeOK + causeFAIL (a causeOK edge is STATED, not resolved — the gate says 'NEVER folded into resolved'); external = extOK + ext? + extFAIL; unclassed = 0, ALWAYS, and it is a CEILING. THE CLOSURE: resolved + ambiguous + otherUnresolved + external + unclassed = edges, EXACTLY, and this generator CHECKS it before it writes.",
   "closure": {
    "edges": 1039857,
    "resolved": 513138,
@@ -32,7 +32,7 @@
   },
   "analyzerDigestAtClosure": "sha256:348a48e3afbfd0c9",
   "analyzerDigestAtClosureNote": "THE DIGEST THAT DESCRIBES THE NUMBERS IN THIS FILE. The closure below was measured 2026-10-23 with the analyzer at sha256:348a48e3afbfd0c9. It is kept rather than overwritten, because overwriting it with today's digest would attribute a pre-fix measurement to post-fix code.",
-  "analyzerDigestMeaning": "THE ANALYZER AS IT STANDS AFTER THE 2026-11-29 FINAL ROUND (SDJ-14 overrides leaf, SDJ-15 type-parameter symbols, the `scala` platform root considered and REFUSED). It is NOT the digest the closure numbers were measured under \u2014 see analyzerDigestAtClosure. A reader must not attribute the closure's 513,138 resolved to this code: the post-fix arms are validation/m14/measurements/scala-arm-postfix-full-2026-11-29.txt (729 files, cats-effect+gql-sangria, 115,587 edges / 54,912 resolved / overrides 1,415 of 1,415) and validation/m14/measurements/scala-arm-typeparams-cats-effect-2026-11-29.txt (462 files, references 3,402 -> 7,365 resolved). The whole-population arm has NOT been re-run since these changes and this lane says so rather than implying the 19,347-file numbers describe today's code.",
+  "analyzerDigestMeaning": "THE ANALYZER AS IT STANDS AFTER THE 2026-11-29 FINAL ROUND (SDJ-14 overrides leaf, SDJ-15 type-parameter symbols, the `scala` platform root considered and REFUSED). It is NOT the digest the closure numbers were measured under — see analyzerDigestAtClosure. A reader must not attribute the closure's 513,138 resolved to this code: the post-fix arms are validation/m14/measurements/scala-arm-postfix-full-2026-11-29.txt (729 files, cats-effect+gql-sangria, 115,587 edges / 54,912 resolved / overrides 1,415 of 1,415) and validation/m14/measurements/scala-arm-typeparams-cats-effect-2026-11-29.txt (462 files, references 3,402 -> 7,365 resolved). The whole-population arm has NOT been re-run since these changes and this lane says so rather than implying the 19,347-file numbers describe today's code.",
   "finalRound20261129": {
    "analyzer": "src/ast/real-scala-analyzer.ts",
    "changes": [
@@ -76,7 +76,7 @@
     "docVsInstrument": "dead citations 0, digest current",
     "signoff": "PASS on the four conditions it owns"
    },
-   "notRerun": "the 19,347-file whole-population arm (box memory; see FINAL-ROUND-JVM-SWIFT-2026-11-29.md \u00a77)"
+   "notRerun": "the 19,347-file whole-population arm (box memory; see FINAL-ROUND-JVM-SWIFT-2026-11-29.md §7)"
   },
   "instrumentReconciliation20261129": {
    "what": "The per-type numbers in `types` are a WHOLE-POPULATION reading measured 2026-10-23, BEFORE this round's fixes. They are kept as the closure record and are NOT today's analyzer's output. This block carries the post-fix readings so a reader cannot attribute a pre-fix number to post-fix code.",
@@ -138,7 +138,7 @@
      ]
     },
     "imports": {
-     "note": "census, not a fix \u2014 no claim is possible; `cats` is a SHARED root",
+     "note": "census, not a fix — no claim is possible; `cats` is a SHARED root",
      "artifacts": [
       "validation/m14/measurements/scala-imports-classes-2026-11-29.txt"
      ]
@@ -189,7 +189,7 @@
      "residual": 701,
      "claimable": 9,
      "closure": "EXACT",
-     "finding": "`cats` is a SHARED root \u2014 the project owns cats.effect, cats-core owns cats.syntax, so a root claim trades 124 correct rows for 198 wrong ones"
+     "finding": "`cats` is a SHARED root — the project owns cats.effect, cats-core owns cats.syntax, so a root claim trades 124 correct rows for 198 wrong ones"
     }
    },
    "fallbackRate20261129": {
@@ -197,14 +197,14 @@
     "astPath": 462,
     "degraded": 0,
     "errorNodes": 0,
-    "note": "0 over-5MB, 0 over-1MB structural, 0 engine throws \u2014 this population is 100% analyzer output. The 3 files that parse and publish zero symbols are .sbt build scripts with no declarations.",
+    "note": "0 over-5MB, 0 over-1MB structural, 0 engine throws — this population is 100% analyzer output. The 3 files that parse and publish zero symbols are .sbt build scripts with no declarations.",
     "artifact": "validation/m14/measurements/scala-fallback-rate-2026-11-29.txt"
    },
    "typeVerdicts20261129": {
     "decorates": "was a MISSING EMITTER, fixed (416 edges)",
-    "renders": "REAL ABSENCE in substance \u2014 4 toHTML declarations all in ONE file (scaladoc-js, 22 files of 19,182), each building DOM elements rather than naming a component; no emitter built",
-    "part_of": "REAL ABSENCE \u2014 a DART-ONLY concept (types.ts:162-190, part/part of with mandatory metadata.partRole); not remapped onto contains",
-    "depends": "FLEET-WIDE ABSENCE \u2014 0 emitters across all analyzers; the doc row claiming it was corrected",
+    "renders": "REAL ABSENCE in substance — 4 toHTML declarations all in ONE file (scaladoc-js, 22 files of 19,182), each building DOM elements rather than naming a component; no emitter built",
+    "part_of": "REAL ABSENCE — a DART-ONLY concept (types.ts:162-190, part/part of with mandatory metadata.partRole); not remapped onto contains",
+    "depends": "FLEET-WIDE ABSENCE — 0 emitters across all analyzers; the doc row claiming it was corrected",
     "mixes_in": "emits (4 sites), measured 5,742 edges / 4,556 resolved"
    },
    "gates": {
@@ -214,6 +214,14 @@
     "docVsInstrument": "dead citations 0, digest current",
     "signoff": "11/11 PASS"
    }
+  },
+  "populationDrift20261204": {
+   "declaredBefore": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no · corpusRepos 4 (scala3 18,616 · cats-effect 462 · gql-sangria 267 · pixie 2)",
+   "measuredNow": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no · corpusRepos 3 (scala3 18,616 · cats-effect 462 · gql-sangria 267)",
+   "delta": 2,
+   "what": "**THE `pixie` REPOSITORY IS GONE FROM BB_CORPUS_ROOT**, and its 2 files were the whole of the difference. The declared fingerprint `parsed=19347/19347` therefore CANNOT BE REPRODUCED ON THIS BOX, and the previous declaration priced a residual over a population that no longer exists.",
+   "whyItMatters": "Clause 3 compares a ruling's `population` to the run's fingerprint, so a ruling quoting 19347 would be refused by name against any run this box can produce. The numbers above are the 19345 population and say so; they are NOT the round-3 numbers wearing a new label.",
+   "rule": "A number that does not say which population produced it cannot be compared. This one says."
   }
  },
  "rules": {
@@ -222,7 +230,7 @@
   "direction": "resolved/external are FLOORS (may not decrease). ambiguous/otherUnresolved/unclassed are CEILINGS (may not increase).",
   "elevenTerms": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges, and this lane's arm measured each of the eleven per type; the five buckets above are a declared coarsening of them, so no term is hidden by the coarsening."
  },
- "causeRulingsNote": "THIS LANE'S ARM MEASURED causeOK: 0 AND causeFAIL: 0, AND THAT IS THE HONEST STATE OF ITS CAUSES: the scala analyzer does NOT emit a `baseBeyondRunScope` marker, so no edge DECLARES a cause and none can be refuted. \u21d2 THE UNRESOLVED EDGES ARE THEREFORE UNSTATED, NOT CAUSED, and the ruling below is about WHAT THEY ARE rather than about a marker the analyzer never writes. \u21d2 A LANE THAT PUBLISHED A causeOK COUNT IT HAD NOT MEASURED WOULD BE FABRICATING A DISPOSITION; this one rules the absence.",
+ "causeRulingsNote": "THIS LANE'S ARM MEASURED causeOK: 0 AND causeFAIL: 0, AND THAT IS THE HONEST STATE OF ITS CAUSES: the scala analyzer does NOT emit a `baseBeyondRunScope` marker, so no edge DECLARES a cause and none can be refuted. ⇒ THE UNRESOLVED EDGES ARE THEREFORE UNSTATED, NOT CAUSED, and the ruling below is about WHAT THEY ARE rather than about a marker the analyzer never writes. ⇒ A LANE THAT PUBLISHED A causeOK COUNT IT HAD NOT MEASURED WOULD BE FABRICATING A DISPOSITION; this one rules the absence.",
  "types": {
   "calls": {
    "edges": 247731,
@@ -372,26 +380,306 @@
   "note": "recorded at token take, before the arm"
  },
  "causeRulings": {
-  "noDeclaredCauseMarker": {
+  "companionObjectPair": {
+   "count": 189326,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The name is declared at least once as a class-like symbol (class/trait/interface/enum) AND at least once as a module-like symbol (object/module) in the same project — Scala's class-companion pair. Scala's companion object makes `IO` (class) and `IO` (object) two REAL declarations of one name, so no tie-break can be correct for both. Narrowing this in the gate alone would report resolved rows the product still leaves NULL.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if the class-like and the module-like symbols of the name turning out to be ONE declaration (a single entity that carries two kinds). The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 189326."
+   }
+  },
+  "nameCollisionAcrossFiles": {
+   "count": 130902,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The name is declared TWO OR MORE TIMES in DIFFERENT FILES of the same project, with no class+object pair and no type-parameter shadow among them. Production's `_res_name` is COUNT(*) OVER (PARTITION BY name) and strategy 2 binds only cnt = 1 (parallel-indexer.ts:6717/:6879/:6998), so the store leaves these NULL too. This is a PRODUCT limit, not a gate artifact.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if a bare name declared 2+ times in 2+ files that the project-specific count still reports as ONE (production's cnt=1 bind would apply). The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 130902."
+   }
+  },
+  "dottedNotDeclared": {
+   "count": 50994,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The target is a DOTTED spelling (a.b.C) and its project declares NOTHING under that spelling. Declarations are keyed BARE, so a dotted target can never be a declaration's own name — measured: 0 of 360,577 ambiguous targets contain a dot, so a dotted target that does not resolve is genuinely absent rather than misplaced by the key space. These name external or not-yet-seen members of a package path.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if any DOTTED target being reported ambiguous anywhere in this run (the bare-key premise). The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 50994."
+   }
+  },
+  "typeParameterShadow": {
+   "count": 25840,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "One of the colliding declarations is a TYPE PARAMETER (SymbolKind.Type) — a binding that shadows an outer declaration inside the scope where it is written. SDJ-15 published type parameters as real symbols, which is CORRECT (they are declarations) and which makes the shadow visible as an ambiguity rather than resolving it silently.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if type parameters ceasing to be declarations — i.e. SDJ-15 being reverted. The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 25840."
+   }
+  },
+  "memberLeafOrLocal": {
+   "count": 22737,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The target is a lowercase-initial bare spelling the project declares NOWHERE — a MEMBER LEAF (`obj.method` reduced to `method`) or a local. The receiver's type is what would separate them, and that is a type-checker's answer, not an AST's. Measured top of this class: `be` (1005), `forAll` (767), `assertEquals` (373) — test-framework vocabulary whose owner is imported.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if the receiver's inferred type becoming available to the AST (then these are resolvable and the class empties). The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 22737."
+   }
+  },
+  "bareTypeNotDeclared": {
+   "count": 21474,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The target is a bare capitalized spelling the project declares NOWHERE. In this corpus these are the Scala/Java standard library and test-framework names the project does not vendor (Some, Map, Vector, Option, Right, Seq, Left). They are NOT certified external: SDJ-19's `strict-absent` claim covers only the 16 BARE PRIMITIVE spellings, and scala3 DECLARES `package scala.*` in 1,001 files, so a wider claim would certify project declarations as external.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if SDJ-19's closed platform list being widened to cover these spellings, or the project declaring one of them. The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 21474."
+   }
+  },
+  "annotationNameCollisionWithProjectDeclaration": {
+   "count": 10154,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "A `decorates` target that the project DOES declare two or more times. The Scala compiler's own sources declare `Test`, `inline`, `deprecated`, `tailrec`, `native` as definitions, so an annotation of the same spelling is ambiguous THERE. ★ THIS CLASS EXISTS BECAUSE ROUND 3 GOT IT WRONG: the previous census labelled every `decorates` residual row `externalAnnotation`, including these 10,154 that the same dump records as ambBoth/ambDeclOnly — and an ambiguous row is one the project demonstrably declares. A class name that contradicts the outcome column it was derived from is a relabel, not a cause.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if a run where these 10,154 rows are NOT ambiguous (the project declaring the name once). The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 10154."
+   }
+  },
+  "overloadInOneFile": {
+   "count": 4335,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The name is declared twice or more and EVERY declaration is in ONE file — a method overload or two members of the same type. A language without overload resolution at the AST level cannot pick one body from a name alone.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if the analyzer publishing a distinct binding per overload body, so the name answers to exactly one callable. The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 4335."
+   }
+  },
+  "annotationExternalToProject": {
+   "count": 1132,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "A `decorates` target the project declares NOWHERE and which is UNRESOLVED — external annotation vocabulary (@Benchmark, @Param, @BenchmarkMode, @OutputTimeUnit from JMH; @tailrec/@deprecated/@inline/@native from the JVM). The analyzer emits the edge and the target names no declaration in the project, which is the truth about a compiler-supplied annotation.",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if one of these targets resolving to a project declaration. The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 1132."
+   }
+  },
+  "kindProjectorPlaceholder": {
+   "count": 20,
+   "degraded": 0,
+   "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+   "source": "validation/m14/measurements/scala-r4/cause-partition.json (per-class counts) over validation/m14/measurements/scala-r4/dump1.txt (the gate's own --dump of the run)",
+   "what": "The target is the kind-projector placeholder `*`. SDJ-17 removed the 230 FABRICATED rows on cats-effect alone in round 3; what remains are the rows the analyzer still publishes where `*` sits in a position it cannot screen. The project declares no `*` (as a TYPE — `def *` exists but arrives through `method_value` and never reaches the `type_identifier` branch).",
+   "falsifier": {
+    "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump",
+    "wouldFail": "This ruling FAILS if the project declaring `*` as a type. The census that produced the count is script/m14/scala-residual-partition.ts, which REFUSES to write a partition that does not close exactly; re-running it over the same dump reproduces 20."
+   }
+  },
+  "__superseded_noDeclaredCauseMarker": {
    "population": "parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no",
    "edges": 120487,
    "what": "the unresolved edges of every type, as ONE ruling, because this analyzer declares no cause marker: causeOK = 0 and causeFAIL = 0 over the whole population, so the disposition is that these targets name nothing the PER-PROJECT key space could answer, not that they were excused.",
    "falsifier": {
     "run": "BB_CORPUS_ROOT=$PWD/.corpus bun run script/m14/scala-declaration.ts --self-test && BB_CORPUS_ROOT=$PWD/.corpus bun run script/m14/incoming-gate.ts scala scala,sc,sbt 0 --dump",
-    "wouldFail": "THIS RULING FAILS IF ANY of two things is true, and both are checked by the run above: (1) causeOK > 0 or causeFAIL > 0 in TABLE 1 \u2014 then the analyzer DOES declare causes and this ruling's premise (it declares none) is false, and the edges must be re-ruled cause by cause; or (2) the five buckets do not sum to the edge count, or unclassed is not 0 \u2014 then some edges are outside every disposition and the 'unresolved' row is not the whole of the unexplained set. \u21d2 NOTE WHAT IS NOT A FALSIFIER HERE: a target being unresolvable. That is the claim."
+    "wouldFail": "THIS RULING FAILS IF ANY of two things is true, and both are checked by the run above: (1) causeOK > 0 or causeFAIL > 0 in TABLE 1 — then the analyzer DOES declare causes and this ruling's premise (it declares none) is false, and the edges must be re-ruled cause by cause; or (2) the five buckets do not sum to the edge count, or unclassed is not 0 — then some edges are outside every disposition and the 'unresolved' row is not the whole of the unexplained set. ⇒ NOTE WHAT IS NOT A FALSIFIER HERE: a target being unresolvable. That is the claim."
+   }
+  },
+  "__partition": {
+   "instrument": "script/m14/scala-residual-partition.ts",
+   "dump": "validation/m14/measurements/scala-r4/dump1.txt",
+   "residual": "the gate's ambiguousByDecl + unresolved over the whole population",
+   "residualEdges": 456914,
+   "closedSum": 456914,
+   "closesExactly": true,
+   "dumpTruncated": false,
+   "note": "THE PARTITION CLOSES EXACTLY: the ten classes sum to 456,914, which is the gate's own residual over this population. ⚠ CLOSURE IS NOT COMPLETENESS: a TRUNCATED dump also closes perfectly over the rows it contains. That is why the instrument reports `dumpTruncated` SEPARATELY and this run reads false (477,568 dump rows, 0 BOUND markers). The controls are validation/m14/measurements/scala-r4/controls.txt."
+  },
+  "__byKind": {
+   "calls": {
+    "count": 247710,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"calls\" row reports a different EDGE count for this population"
+    }
+   },
+   "imports": {
+    "count": 31614,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"imports\" row reports a different EDGE count for this population"
+    }
+   },
+   "extends": {
+    "count": 22281,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"extends\" row reports a different EDGE count for this population"
+    }
+   },
+   "implements": {
+    "count": 571,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"implements\" row reports a different EDGE count for this population"
+    }
+   },
+   "uses": {
+    "count": 64394,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"uses\" row reports a different EDGE count for this population"
+    }
+   },
+   "references": {
+    "count": 322249,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"references\" row reports a different EDGE count for this population"
+    }
+   },
+   "contains": {
+    "count": 236819,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"contains\" row reports a different EDGE count for this population"
+    }
+   },
+   "instantiates": {
+    "count": 77580,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"instantiates\" row reports a different EDGE count for this population"
+    }
+   },
+   "overrides": {
+    "count": 15601,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"overrides\" row reports a different EDGE count for this population"
+    }
+   },
+   "exports": {
+    "count": 57636,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"exports\" row reports a different EDGE count for this population"
+    }
+   },
+   "decorates": {
+    "count": 13891,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"decorates\" row reports a different EDGE count for this population"
+    }
+   },
+   "mixes_in": {
+    "count": 5742,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "TABLE 1's \"mixes_in\" row reports a different EDGE count for this population"
+    }
+   },
+   "renders": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "producedMeasuredZero": true,
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "a renders edge appears in TABLE 1 on a whole-population run"
+    },
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "SCALA'S GRAMMAR REFUTES `notExpressible` FOR THIS KIND, AND THE ZERO IS A MISSING EMITTER. The refuter's own 433-node vocabulary (script/m14/incoming-gate.ts:kindHasGrammarCandidate, reproduced BY EXECUTION at .tmp-scala/refuter-probe.mts) carries `xml_element`, `template_body`, `_xml_open_tag` and 7 more candidates, so the claim 'scala cannot say this' is REFUTED. And the emitter is absent, not merely unexercised: `grep -c 'RelationshipType.Renders' src/ast/real-scala-analyzer.ts` returns 0 — there is NO emission site to fire. ⇒ PRODUCED-MEASURED-ZERO. The construct question is answered separately and does not rescue the ruling: the lane's real absence argument (docs/analyzers/scala.md, the `renders` row) is SUBSTANCE — scala has XML literals (979 sites over 8 xml-stem node types, validation/m14/measurements/scala-node-census.json) and 4 `toHTML` methods, but an XML literal's tag is a markup NAME in an expression, not a reference to a component DECLARATION, and all 4 toHTML declarations live in ONE file and build DOM elements rather than naming a component. That argument says the SHAPE has no referent HERE; it does NOT say scala cannot express it. Two different claims, and clause 6 asks the second.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+      "wouldFail": "the verdict flips to notExpressible only if `kindHasGrammarCandidate('renders', vocab)` returns false on scala's 433-node vocabulary — i.e. if the probe prints NO CANDIDATE. Measured: 10 candidate nodes, so it returns true."
+     }
+    }
+   },
+   "part_of": {
+    "count": 0,
+    "degraded": 0,
+    "population": "parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no",
+    "source": "validation/m14/measurements/scala-r4/gate1.txt",
+    "producedMeasuredZero": true,
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+     "wouldFail": "a part_of edge appears in TABLE 1 on a whole-population run"
+    },
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "SAME SHAPE AS `renders`, AND THE ZERO IS AGAIN A MISSING EMITTER. The refuter's vocabulary carries `package_clause`, `package_identifier`, `package_object`, `namespace_selectors` and 8 more candidates — `true`, so `notExpressible` is REFUTED. The emitter is absent: `grep -c 'RelationshipType.PartOf' src/ast/real-scala-analyzer.ts` returns 0. ⇒ PRODUCED-MEASURED-ZERO. ⚠ THE SUBSTANCE ARGUMENT IS REAL BUT IT ANSWERS A DIFFERENT QUESTION, and it is the one thing on this lane that most needs saying clearly, because scala is a language with PACKAGES and a zero there is suspicious: the fleet's `part_of` (types.ts, PartOf) is a construct naming ANOTHER UNIT AS A PART, with a MANDATORY metadata.partRole — it was measured on Dart's `part`/`part of` and extended to rust's `include!`, and the rust precedent (L-2026-10-21-06) ruled module composition OWNERSHIP, not part-of. A Scala `package` clause is ownership (it is compiled into `contains`/ownership, not a part link), so mapping packages onto `part_of` would be the CONFLATION the rust ruling forbids. That is why the count is 0 — but 'we deliberately do not emit it' is a MAPPING decision, not inexpressibility.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0",
+      "wouldFail": "the verdict flips to notExpressible only if the refuter finds no candidate node for `part_of` on scala's 433-node vocabulary. Measured: 12 candidate nodes. The SUBSTANCE claim is separately falsified by `part_directive`/`part_of_directive` appearing in scala's grammar — measured absent, which is why the mapping argument is sound and the inexpressibility argument is not."
+     }
+    }
    }
   }
  },
  "resolution_caveats": {
-  "collResSubset": "`collRes` \u2014 a resolved edge whose target has MORE THAN ONE declaration in the project \u2014 is a SUBSET of `resolved` and is NEVER added to it. It is concentrated in ONE type: `contains`, where every member of a project answers to the owner's name, so the tie-break is doing real work on almost every row. \u21d2 READ `contains`'s resolved column AS A FLOOR ON CORRECTNESS, not as a count of correct edges: the fleet's own indexer measures a large share of such tie-break picks as wrong. The number is published per row above so no reader has to guess which types carry it.",
+  "collResSubset": "`collRes` — a resolved edge whose target has MORE THAN ONE declaration in the project — is a SUBSET of `resolved` and is NEVER added to it. It is concentrated in ONE type: `contains`, where every member of a project answers to the owner's name, so the tie-break is doing real work on almost every row. ⇒ READ `contains`'s resolved column AS A FLOOR ON CORRECTNESS, not as a count of correct edges: the fleet's own indexer measures a large share of such tie-break picks as wrong. The number is published per row above so no reader has to guess which types carry it.",
   "ambKindSubset": "`amb(kind)` is a SUBSET of `amb(decl)` (it counts distinct KINDS among the colliding declarations, where `amb(decl)` counts distinct DECLARATIONS), reported beside it and never added. Two orders of magnitude separate them on this lane, which is the fleet's standing reason for counting by declaration.",
-  "perFileScope": "THE RESOLUTION SCOPE IS PER PROJECT \u2014 the repository a file belongs to \u2014 which is production's scope: `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1. A name declared in the corpus but in ANOTHER repository therefore reads unresolved HERE and would not necessarily read so in a pooled scope. \u21d2 THE ARM PRINTS BOTH TABLES for exactly this reason and this lane publishes the PER-PROJECT one as the verdict's, because it is the scope production runs in.",
-  "implementsIsTheSelfType": "\u2605 THE `implements` ROWS COME FROM THE SELF TYPE (`this: Logging =>`), AND THAT IS THE CONSTRUCT THAT LOOKS UNIMPLEMENTED AND IS NOT. Scala's heritage clause says a trait may REQUIRE a type of its implementor; the requirement is an obligation on whatever mixes the trait in, which is what `implements` means. MEASURED over the whole admitted population: 1,017 `self_type` sites in 636 files, of which 669 in 398 files carry a REQUIRED TYPE (348 in 253 files are a bare self NAME and publish nothing). The X\u2192X case is suppressed by the INFORMATION test \u2014 `Pure { this: Pure => }` says nothing \u2014 and a `structural_type` (`this: { def f: Int }`) publishes NOTHING because a structural type names no declaration (4 sites). \u21d2 A reader who sees `implements` on a Scala lane and expects a Java-style `implements` keyword will under-read this row; the window `self_type` is the whole of the evidence. Artefacts: `validation/m14/measurements/scala-implements-agreement.json` (571 analyzer rows against 571 oracle rows, 0 disagreements on either side, over all 19,347 files) and `script/m14/scala-implements-red-proof.ts`.",
-  "rendersAndXmlLiterals": "\u2605 SCALA **HAS** XML LITERALS AND THEY ARE **NOT** RENDERING SITES, SO THE ABSENCE OF `renders` MUST NOT BE READ AS A BLIND SPOT. MEASURED over the whole admitted population by a PARSE-ONLY census: 979 sites across the 8 `xml`-stem node types (`xml_text` 668/17, `xml_name` 187/25, `xml_element` 60/15, `xml_expression` 39/14, `xml_pattern` 10/4, `xml_attribute` 7/3, `xml_string` 7/3, `xml_comment` 1/1). The fleet's `renders` contract (VOCABULARY-EXTENSION-PROPOSAL \u00a72.1) fires on a CAPITALIZED COMPONENT NAME at a rendering site and its MUST-NOT list excludes string and namespaced tags; a Scala XML literal's tag is a markup name in an EXPRESSION, not a reference to a component declaration. \u21d2 THE LARGEST NEAR MISS ON THIS LANE IS NOT XML AT ALL: `template_body` is 44,952 sites in 16,303 files, and a Scala 3 `template` is a POLYMORPHIC MEMBER BODY, not a rendering site. Artefact: `validation/m14/measurements/scala-node-census.json`.",
-  "partOfIsOwnership": "\u2605 A PACKAGE IS OWNERSHIP AND NOT PART-OF, AND SCALA HAS NOTHING PART-ISH AT ALL \u2014 which is why this lane's `part_of` basis is the GRAMMAR'S ABSENCE while the csharp lane's was not (csharp has `partial`, whose row would be X\u2192X). The fleet's `part_of` is a construct that names ANOTHER UNIT AS A PART (L-2026-10-21-06, the rust `mod` precedent: module composition is ownership). MEASURED: `package_clause` 6,704/4,790, `package_identifier` 6,705/4,790, `package_object` 168/163, `import_declaration` 26,879/8,840, `export_declaration` 271/153, `extension_definition` 1,709/716; the `part`/`partial`/`include`/`fragment` stems have 0 of the grammar's 189 named node types.",
-  "importSourceIsRoot": "\u2605 THE `references` ROWS CARRYING `isImportDep` ARE ATTRIBUTED TO `root`, AND `root` IS A **MEASURED** ATTRIBUTION, NOT A PLACEHOLDER. `validation/m12/ground-truth/scala.json` carries all six of the hand-audited `references` rows with `sourceId: \"root\"` and was verified on both sides of a branch consolidation; the evidence decided, and a file-level import genuinely has no declaring symbol as its source. \u21d2 A reader must not read `root` as 'un-attributed' and must not 'fix' it: the same import is published a SECOND time as an `imports` row with `source: \"(file)\"`, which is where a per-file reader should look.",
-  "populationIsTracked": "\u2605 THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: `git ls-files` per repository under the 1 MiB cap, over `.scala`/`.sc`/`.sbt`. MEASURED 2026-10-22: 19347 admitted of 19347 paths, 4 repositories (scala3 18,616 \u00b7 cats-effect 462 \u00b7 gql-sangria 267 \u00b7 pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the cap. \u21d2 THE PREVIOUS DECLARATION'S `corpusTotal: 18964` IS SUPERSEDED, NOT CONTRADICTED: it was generated 2026-10-10 against a corpus whose `corpusRepos` was 2. The 383-file delta is the NET of that growth and is NOT decomposed here, because a decomposition needs the old tree and this lane does not carry a 2026-10-10 checkout. \u21d2 A number that does not say which rule produced it cannot be compared (FLEET-RULINGS-2026-10-22.md), and a date plus a repo count is the smallest thing that makes two numbers comparable.",
-  "measuredOnAHealthyBox": "\u2605 THE CLOSURE ABOVE IS A NUMBER ABOUT THE POPULATION ONLY IF IT WAS MEASURED ON A MACHINE THAT COULD MEASURE IT, AND THIS LANE CAN NOW SAY WHICH MACHINE IT WAS. On 2026-10-22 the host hit 167 MB of 15,860 MB available with 19,956 MB of swap FULL, because four lanes' arms were resident at once; the kernel would have OOM-killed the next large allocation and chosen the victim itself. \u21d2 **A WHOLE-POPULATION CLOSURE MEASURED WHILE THE BOX THRASHES SWAP IS A NUMBER ABOUT THE BOX** \u2014 a truncated or timed-out slice that still prints a TABLE looks identical to a complete one, which is THIS LANE'S OWN finding (`implements` before the R3 fix, and the seven near-miss censuses) in its general form. \u21d2 THE DEFENCE IS THE INSTRUMENT, NOT THE PROSE: `script/m14/arm-token.sh take` now REFUSES below a memory floor and names `MemAvailable` and `SwapFree`, so the arm cannot start into an exhausted machine, and this generator records the memory state the arm ran in (`meta.runEnvironment`) so a reader can check the condition instead of trusting a sentence. \u21d2 **A MEASUREMENT THAT CANNOT DISTINGUISH ITSELF FROM A BROKEN ONE IS NOT A MEASUREMENT, AND THE MEMORY GATE IS WHAT MAKES THAT CHECKABLE RATHER THAN RHETORICAL.**",
-  "sampleRefusedByTheGenerator": "\u2605 THIS DECLARATION IS WRITTEN BY `script/m14/scala-declaration.ts`, WHICH REFUSES A SAMPLE BY NAME: it will not write a declaration whose arm output parsed fewer files than the population holds, and it refuses a population that disagrees with the tracked-set walk. \u21d2 THE LANE'S PREVIOUS DECLARATION WAS A 200-FILE SAMPLE and every other field in it looked exactly like a whole-population one \u2014 that is the failure mode the completion gate exists for, and the defence chosen here is an instrument that cannot emit it."
+  "perFileScope": "THE RESOLUTION SCOPE IS PER PROJECT — the repository a file belongs to — which is production's scope: `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1. A name declared in the corpus but in ANOTHER repository therefore reads unresolved HERE and would not necessarily read so in a pooled scope. ⇒ THE ARM PRINTS BOTH TABLES for exactly this reason and this lane publishes the PER-PROJECT one as the verdict's, because it is the scope production runs in.",
+  "implementsIsTheSelfType": "★ THE `implements` ROWS COME FROM THE SELF TYPE (`this: Logging =>`), AND THAT IS THE CONSTRUCT THAT LOOKS UNIMPLEMENTED AND IS NOT. Scala's heritage clause says a trait may REQUIRE a type of its implementor; the requirement is an obligation on whatever mixes the trait in, which is what `implements` means. MEASURED over the whole admitted population: 1,017 `self_type` sites in 636 files, of which 669 in 398 files carry a REQUIRED TYPE (348 in 253 files are a bare self NAME and publish nothing). The X→X case is suppressed by the INFORMATION test — `Pure { this: Pure => }` says nothing — and a `structural_type` (`this: { def f: Int }`) publishes NOTHING because a structural type names no declaration (4 sites). ⇒ A reader who sees `implements` on a Scala lane and expects a Java-style `implements` keyword will under-read this row; the window `self_type` is the whole of the evidence. Artefacts: `validation/m14/measurements/scala-implements-agreement.json` (571 analyzer rows against 571 oracle rows, 0 disagreements on either side, over all 19,347 files) and `script/m14/scala-implements-red-proof.ts`.",
+  "rendersAndXmlLiterals": "★ SCALA **HAS** XML LITERALS AND THEY ARE **NOT** RENDERING SITES, SO THE ABSENCE OF `renders` MUST NOT BE READ AS A BLIND SPOT. MEASURED over the whole admitted population by a PARSE-ONLY census: 979 sites across the 8 `xml`-stem node types (`xml_text` 668/17, `xml_name` 187/25, `xml_element` 60/15, `xml_expression` 39/14, `xml_pattern` 10/4, `xml_attribute` 7/3, `xml_string` 7/3, `xml_comment` 1/1). The fleet's `renders` contract (VOCABULARY-EXTENSION-PROPOSAL §2.1) fires on a CAPITALIZED COMPONENT NAME at a rendering site and its MUST-NOT list excludes string and namespaced tags; a Scala XML literal's tag is a markup name in an EXPRESSION, not a reference to a component declaration. ⇒ THE LARGEST NEAR MISS ON THIS LANE IS NOT XML AT ALL: `template_body` is 44,952 sites in 16,303 files, and a Scala 3 `template` is a POLYMORPHIC MEMBER BODY, not a rendering site. Artefact: `validation/m14/measurements/scala-node-census.json`.",
+  "partOfIsOwnership": "★ A PACKAGE IS OWNERSHIP AND NOT PART-OF, AND SCALA HAS NOTHING PART-ISH AT ALL — which is why this lane's `part_of` basis is the GRAMMAR'S ABSENCE while the csharp lane's was not (csharp has `partial`, whose row would be X→X). The fleet's `part_of` is a construct that names ANOTHER UNIT AS A PART (L-2026-10-21-06, the rust `mod` precedent: module composition is ownership). MEASURED: `package_clause` 6,704/4,790, `package_identifier` 6,705/4,790, `package_object` 168/163, `import_declaration` 26,879/8,840, `export_declaration` 271/153, `extension_definition` 1,709/716; the `part`/`partial`/`include`/`fragment` stems have 0 of the grammar's 189 named node types.",
+  "importSourceIsRoot": "★ THE `references` ROWS CARRYING `isImportDep` ARE ATTRIBUTED TO `root`, AND `root` IS A **MEASURED** ATTRIBUTION, NOT A PLACEHOLDER. `validation/m12/ground-truth/scala.json` carries all six of the hand-audited `references` rows with `sourceId: \"root\"` and was verified on both sides of a branch consolidation; the evidence decided, and a file-level import genuinely has no declaring symbol as its source. ⇒ A reader must not read `root` as 'un-attributed' and must not 'fix' it: the same import is published a SECOND time as an `imports` row with `source: \"(file)\"`, which is where a per-file reader should look.",
+  "populationIsTracked": "★ THE POPULATION IS THE GIT-TRACKED SET, NOT THE DISK: `git ls-files` per repository under the 1 MiB cap, over `.scala`/`.sc`/`.sbt`. MEASURED 2026-10-22: 19347 admitted of 19347 paths, 4 repositories (scala3 18,616 · cats-effect 462 · gql-sangria 267 · pixie 2), 199 symlinked directories followed over 202 corpus entries, 0 files over the cap. ⇒ THE PREVIOUS DECLARATION'S `corpusTotal: 18964` IS SUPERSEDED, NOT CONTRADICTED: it was generated 2026-10-10 against a corpus whose `corpusRepos` was 2. The 383-file delta is the NET of that growth and is NOT decomposed here, because a decomposition needs the old tree and this lane does not carry a 2026-10-10 checkout. ⇒ A number that does not say which rule produced it cannot be compared (FLEET-RULINGS-2026-10-22.md), and a date plus a repo count is the smallest thing that makes two numbers comparable.",
+  "measuredOnAHealthyBox": "★ THE CLOSURE ABOVE IS A NUMBER ABOUT THE POPULATION ONLY IF IT WAS MEASURED ON A MACHINE THAT COULD MEASURE IT, AND THIS LANE CAN NOW SAY WHICH MACHINE IT WAS. On 2026-10-22 the host hit 167 MB of 15,860 MB available with 19,956 MB of swap FULL, because four lanes' arms were resident at once; the kernel would have OOM-killed the next large allocation and chosen the victim itself. ⇒ **A WHOLE-POPULATION CLOSURE MEASURED WHILE THE BOX THRASHES SWAP IS A NUMBER ABOUT THE BOX** — a truncated or timed-out slice that still prints a TABLE looks identical to a complete one, which is THIS LANE'S OWN finding (`implements` before the R3 fix, and the seven near-miss censuses) in its general form. ⇒ THE DEFENCE IS THE INSTRUMENT, NOT THE PROSE: `script/m14/arm-token.sh take` now REFUSES below a memory floor and names `MemAvailable` and `SwapFree`, so the arm cannot start into an exhausted machine, and this generator records the memory state the arm ran in (`meta.runEnvironment`) so a reader can check the condition instead of trusting a sentence. ⇒ **A MEASUREMENT THAT CANNOT DISTINGUISH ITSELF FROM A BROKEN ONE IS NOT A MEASUREMENT, AND THE MEMORY GATE IS WHAT MAKES THAT CHECKABLE RATHER THAN RHETORICAL.**",
+  "sampleRefusedByTheGenerator": "★ THIS DECLARATION IS WRITTEN BY `script/m14/scala-declaration.ts`, WHICH REFUSES A SAMPLE BY NAME: it will not write a declaration whose arm output parsed fewer files than the population holds, and it refuses a population that disagrees with the tracked-set walk. ⇒ THE LANE'S PREVIOUS DECLARATION WAS A 200-FILE SAMPLE and every other field in it looked exactly like a whole-population one — that is the failure mode the completion gate exists for, and the defence chosen here is an instrument that cannot emit it."
  }
 }
