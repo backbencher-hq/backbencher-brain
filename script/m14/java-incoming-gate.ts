@@ -724,8 +724,31 @@ if (!m.instrumentSelfTest?.ok) {
   for (const f of m.instrumentSelfTest?.failures ?? []) console.error(`  ${f}`)
   process.exit(3)
 }
-if (Number(m.population?.degraded ?? 0) > 0) {
-  console.error(`FATAL: the measurement includes ${m.population.degraded} degraded (regex fallback) parse(s).`)
+// ★ R101 — THIS GUARD COULD NOT FIRE, AND IT WAS THE ONE WATCHING FOR THE FLEET'S WORST FAILURE.
+//
+// `m.population` is a STRING (`"parsed=11155/11155 … index=yes"`), not an object. So
+// `m.population?.degraded` is **undefined on every census file in the fleet**, `?? 0` turns that
+// undefined into a **clean 0**, and `Number(0) > 0` is **false forever** — on a degraded run exactly
+// as on a clean one. PROBED BY EXECUTION on java's own real census:
+//
+//   meta.population is a string · m.population?.degraded = undefined · Number(… ?? 0) = 0 -> PASSES
+//
+// ⇒ THE GUARD THAT GUARDS CLAUSE 3'S "did not DEGRADE" CONDITION WAS ITSELF INCAPABLE OF FAILING.
+// That is the sixth check in this programme with that shape, and unlike the other five this one was
+// protecting the very number the whole round is about.
+//
+// AND ITS FALLBACK WAS THE TRAP: `?? 0` reads "unparseable" as "clean". A log that cannot say its
+// degrade count is UNKNOWN, not clean — so the unknown case now REFUSES rather than passing.
+const degLine = typeof m.population === "string"
+  ? m.population.match(/degraded: (\d+)/)
+  : undefined
+const degraded = degLine ? Number(degLine[1]) : (typeof m.degraded === "number" ? m.degraded : undefined)
+if (degraded === undefined) {
+  console.error(`FATAL: this census carries NO degrade count (population is a ${typeof m.population} with no degrad field) — UNKNOWN is not clean, and a declaration may not rest on it.`)
+  process.exit(5)
+}
+if (degraded > 0) {
+  console.error(`FATAL: the measurement includes ${degraded} degraded (regex fallback) parse(s).`)
   console.error("A number about the fallback is not a number about the analyzer. Refusing to ratchet it.")
   process.exit(3)
 }
