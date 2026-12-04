@@ -3526,3 +3526,93 @@ so that claim was STALE — the wave made it true by replacing both with charact
 prefix-order bug (`if` matching before `ifdef`), caught by the cap-50 AFTER arm reading `exports 1 -> 0`
 and fixed; final state is byte-identical on that population to the pre-change arm (TABLE 1 TOTAL
 5,181 / resolved 2,135 / unresolved 2,411 / extOK 495 / extFAIL 0) and the fixtures stay 47/3.
+
+## Clause 6 — all 14 syntactic kinds answered for (2026-12-04)
+
+BOOM condition 6 asks a lane to be **silent about no syntactic relationship kind**. Before this
+section C read `prod=10 notExp=0 silent=4 — contains, decorates, renders, mixes_in`, and C was one of
+**20 of 50 lanes silent about every one of the 14**. It now reads:
+
+```
+$ node script/m14/kind-audit.mjs | grep '^c '
+c               13       1       0
+```
+
+**The four "silences" had three different causes, and only one was a language fact.**
+
+### `contains` was never silent about production — it was never STATED
+
+`contains` has **527,917 edges** in `validation/m14/instruments/c/incoming-declaration.json`
+(`types.contains.edges`) — the **largest kind in the lane**. It had no entry in `causeRulings`, so
+clause 6 correctly read it as unanswered. This is the "a real count that nobody wrote down reads
+exactly like a missing one" defect, and it is the cheapest of the four.
+
+The counts for the 11 non-zero kinds are sourced from that declaration's own per-type measurement
+**after checking its arithmetic, not trusting its TOTAL**: every one of the 14 per-type closures
+satisfies `edges = resolved + external + ambiguous + otherUnresolved + unclassed`, and the fleet
+identity holds exactly —
+`1,572,278 = 1,113,582 + 39,784 + 179,410 + 239,502 + 0`. The artifact's summary field
+`closure.otherUnresolved` reads 239,500 against the summed 239,502; a 2-edge discrepancy in the
+summary, which is why the per-type rows were sourced rather than the summary.
+
+### The grammar decides two of the three zeros, and it contradicted the obvious ruling
+
+`docs/analyzers/c.md` and the brief both suggest a blanket `notExpressible` for `decorates`
+(no decorators) and `mixes_in` (no mixins). **Both claims are REFUTED by C's own grammar** — measured,
+not assumed, via `script/m14/incoming-gate.ts`'s refuter over the lane's
+`getParser("c").language.nodeTypeCount`, 326 node types:
+
+| kind | refuter | matching node names |
+| --- | --- | --- |
+| `renders` | **false** (0 candidates) | — |
+| `decorates` | **true** | `attribute_specifier`, `attribute_declaration`, `attributed_declarator`, `attributed_statement`, `preproc_directive`, `__attribute__`, … (10) |
+| `mixes_in` | **true** | `#include`, `preproc_include`, `preproc_include_token2` (3) |
+
+A raw parse of a file carrying `__attribute__((noreturn))` and `__declspec(dllexport)` yields
+`attribute_specifier=2, ms_declspec_modifier=1, __attribute__=2`. **C is not incapable of decoration in
+the grammar's terms**, so `notExpressible` for `decorates` is a false claim.
+
+The honest state for both is `count: 0` with `expressibility.verdict: "produced"`:
+
+- **`decorates`** — a **producer gap**. `grep -c 'RelationshipType.Decorates' src/ast/real-c-analyzer.ts`
+  is **0**. Attributes are parsed and are consumed only to *suppress* false call edges
+  (`ATTRIBUTE_NODES`, `real-c-analyzer.ts:337`) and for export detection; they are never published as a
+  decoration. Real C code uses them for visibility/noreturn/alignment, so writing the path is possible.
+- **`mixes_in`** — the zero is correct and the *reason* is the narrow claim: `#include` is **file
+  inclusion**, a textual splice performed before any type is formed. A mixin contributes **members
+  into a type's method resolution**; `#include` shares none of that. Those nodes are already emitted as
+  `imports` (**41,796 edges** measured). The grammar's `include` node is real — it is simply the wrong
+  relation.
+- **`renders`** — `notExpressible`, and the refuter leaves it **UNREFUTED** (0 of 326 node types match
+  any candidate). A translation unit declares functions and types; there is no template language, no
+  component tree and no markup sink. `#include` splices text at compile time and emits `imports`.
+
+**The distinction that matters, and the reason this section exists:** *"the grammar can hold it and our
+producer never writes it"* (`count: 0` + `produced`) is a **different state** from *"the language cannot
+say it"* (`notExpressible`). Collapsing the two is exactly what clause 6 was written to prevent, and for
+`decorates` the collapse would also have been **false**.
+
+### Verified by execution, in both directions
+
+```
+node script/m14/kind-audit.mjs | grep '^c '   ->  c  13  1  0     (silent was 4)
+gate --repo=jq                                 ->  clause 6 ok
+CONTROL A  plant contains=999999, matching population
+   -> cause "contains" states count 999999, but this run MEASURED 633   -> clause 6 FAIL
+CONTROL B  plant decorates as notExpressible
+   -> cause "decorates" is declared NOT EXPRESSIBLE, but this language's OWN GRAMMAR carries a
+      candidate node for it                                          -> clause 6 FAIL
+```
+
+⚠ **Control A was VACUOUS on its first attempt and nearly recorded as a pass.** Planting a wrong count
+on a slice whose population differs from the declared one leaves clause 6 reading `ok` — *correctly*,
+because R114c gates the comparison on population match, so the plant was never examined. A green light
+that could not have gone red is not evidence. Control A only counts because the declared population was
+set to the slice's own fingerprint so the comparison actually ran.
+
+### What this does NOT claim
+
+Clause 6 audits **declarations, not truth**: it asks whether each kind is answered for, never whether
+the answer is right. The refuter can **refute** an inexpressibility claim and can never **prove** one, so
+`renders` is **UNREFUTED**, not proven. Clause 3 (every residual edge ruled over the same population) is
+a **separate, still-failing** condition and this section does not move it.
