@@ -3605,6 +3605,12 @@ export function clause6Check(
   const failures: string[] = []
   const unruled: string[] = []
   let produced = 0
+  // ★ A KIND THAT HOLDS EDGES AND A KIND MEASURED AT ZERO ARE BOTH "PRODUCED", AND THE DETAIL MUST
+  //   NOT LET THE FIRST HIDE THE SECOND (R98). Before this counter the six html kinds a stated zero
+  //   answered for were folded into `produced` and the line read "14 produced" — true, and it hid
+  //   that 6 of the 14 hold NO edges at all. The split is named only when it is non-zero, so a lane
+  //   with no zeros prints the same sentence it printed before.
+  let measuredZero = 0
   let refuted = 0
   let declaredInexpressible = 0
   const where = source ?? "validation/m14/instruments/" + lang + "/incoming-declaration.json (NOT FOUND)"
@@ -3660,6 +3666,26 @@ export function clause6Check(
       continue
     }
     if (ex.verdict === "produced") {
+      // ★ A STATED ZERO IS NOT AN ABSENT COUNT (R98, 2026-12-04). `rulingCount` is `n > 0 ? n : 0`,
+      //   so `count: 0` and "no count at all" BOTH read 0 — and this branch then refused the honest
+      //   state of a kind that IS produced by the analyzer and exercised ZERO times in this corpus.
+      //   Measured on html: its six such kinds (decorates/implements/renders/mixes_in/extends/
+      //   part_of) hold 0 of the 107,236-edge residual, the six OTHER kinds hold all of it, and the
+      //   fixtures prove all six ARE published through the embedded-script seam. The honest ruling
+      //   is "produced, measured zero", and before this line the gate had NO STATE IN WHICH TO SAY
+      //   IT — a lane could pass only by writing a count the corpus does not support.
+      //   ⇒ THE FIELD ITSELF IS THE DISTINGUISHER: a `count`/`edges` key present and equal to 0 is a
+      //   MEASUREMENT; an absent key is the html defect this branch was written to catch.
+      const statedZero =
+        (Object.prototype.hasOwnProperty.call(r, "count") && r.count === 0) ||
+        (Object.prototype.hasOwnProperty.call(r, "edges") && r.edges === 0)
+      if (statedZero) {
+        // produced, and the count is a measured zero — counted in `produced` so the denominator
+        // stays 14, and counted again in `measuredZero` so the sentence can say WHICH produced.
+        produced++
+        measuredZero++
+        continue
+      }
       // says produced but carries no count — the html defect, named rather than accepted.
       failures.push(
         'cause "' + kind + '" is declared PRODUCED with NO edge count — a claimed production with nothing to count is the html defect (its 6 rulings carried no count at all)',
@@ -3694,8 +3720,9 @@ export function clause6Check(
   return {
     ok: failures.length === 0,
     detail: failures.length === 0
-      ? SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s): " + produced + " produced, " +
-        declaredInexpressible + " declared not-expressible (each with a reason, a falsifier" +
+      ? SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s): " + produced + " produced" +
+        (measuredZero > 0 ? " (" + (produced - measuredZero) + " with a NON-ZERO count, " + measuredZero + " measured ZERO)" : "") +
+        ", " + declaredInexpressible + " declared not-expressible (each with a reason, a falsifier" +
         (vocab ? ", and survived the grammar refuter" : ", grammar vocabulary UNREADABLE so the refuter did not run") + ")"
       : failures.length + " problem(s) over " + SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s) (" +
         produced + " produced, " + declaredInexpressible + " declared not-expressible, " + refuted + " REFUTED by grammar)",

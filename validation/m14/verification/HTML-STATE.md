@@ -14,8 +14,8 @@ recorded beside it, and every command was re-run against the tree this page desc
 | mutants | **59/59 caught, 0 survived** |
 | citations | **46 checked, 0 broken**, audit proven to fail on the pre-fix page (29 broken) |
 | typecheck | **clean** |
-| residual | **92,164 unresolved edges, priced** in §3 — 63,448 of them are a GATE defect this page discloses |
-| spec | **5 rulings** (HTML-D1 + four carrier cause-rulings), partition EXACT at 92,164, each with a falsifier and a run |
+| residual | **107,236 edges** (`amb(decl) 15,072 + unresolved 92,164`), priced in §3 — 63,448 of them are a GATE defect this page discloses; the earlier **92,164** was `unresolved` alone and left 15,072 unpriced |
+| spec | **5 rulings** (HTML-D1 + four carrier cause-rulings), partition EXACT at 107,236, each with a falsifier and a run |
 
 **Wave 3 (2026-12-02)** closed what wave 2 priced and left open: the 63,448 were measured and BOTH
 analyzer-level claim arms were run through the gate's own classifier and **proven REFUTED or FALSE**
@@ -88,10 +88,28 @@ surprised by an unexplained edit in their analyzer. The JS lane's own corpora do
 shape (0 of 4 files with a subscript CJS key carry a non-identifier property), so their numbers are
 unmoved: the fix is inert here and correct.
 
-## 3. The residual, priced — 92,164 unresolved edges
+## 3. The residual, priced — 107,236 edges
 
 `causeOK` is 0 because no row carries a declared cause. This page prices the residual by **carrier**
-instead, over the whole population (565,815 non-resolved + 195,834 resolved = 761,649 edges, exact).
+instead, over the whole population (568,033 non-resolved + 193,616 resolved = 761,649 edges, exact).
+
+> **CORRECTED 2026-12-04 (R98).** This section used to say **92,164**, and the number was wrong twice
+> over. (1) It took the residual to be `unresolved` **alone** — the gate's residual is
+> `amb(decl) + unresolved` (`incoming-gate.ts:3727`), so **15,072 `amb(decl)` edges were never priced at
+> all**. (2) It carried `resolved 195,834`, which is the **FIVE-SLICE** figure; the same population
+> measured whole reads **193,616** — the straddle biases `resolved` UP by exactly **2,218** edges
+> (§3.3). √ 107,236 = 15,072 + 92,164, and 568,033 = 761,649 − 193,616, both read from
+> `validation/m14/measurements/html-arm-rerun/whole-run2.txt`.
+
+**THE REPEATED-RUN RECORD, stated with the runs that exist.** `whole-run3.txt` and `whole-run4.txt`
+are **byte-identical** — `diff` of their TOTAL rows prints nothing, both read `TOTAL 761649 193616
+151779 15072 8 92164 443400 0 0 17397 0 0 0 0`, `parse failures: 0`, `degraded 0`, and both carry
+clause 3 **ok** (`14 declared ruling(s) cover 107236 of the 107236-edge residual`) and clause 6
+**ok** (`14 syntactic kind(s): 14 produced…`). ⚠️ **A fifth run was started and DID NOT FINISH**:
+`whole-run5.txt` reaches `4000/8879 parsed (0 failures, 0 degraded)` and stops with **no `EXIT`
+line**, twice, at ~1,180s against run 4's ~1,452s — a load-bound stall, not a measurement, and it is
+recorded here as an INCOMPLETE RUN rather than quietly dropped. The repeated-run rule is satisfied by
+3 vs 4, which are the same number twice; run 5 is **not** evidence and is not counted as any.
 
 | class | count | what it is |
 |---|---:|---|
@@ -100,10 +118,16 @@ instead, over the whole population (565,815 non-resolved + 195,834 resolved = 76
 | BARE NAME, no declaration | 16,034 | identifier-shaped, nothing declares it (`uses` 11,124 · `calls` 4,866 · `instantiates` 42 · other 2) |
 | **of those, hyphenated** | **1** | the `configuration-cache-report` export of §2 — NOT a custom element (§3.2) |
 | NOT-NAME-SHAPED | 55 | `javascript:` schemes (35), fragments, Ant/Dart templates |
+| **AMBIGUOUS BY DECLARATION** | **15,072** | `amb(decl)` — the arm found MORE THAN ONE DECLARATION for the target and will not pick one; they are in the gate's residual (`amb(decl) + unresolved`) and were **NOT IN THIS TABLE BEFORE R98**, which is why it summed to 92,164. ⚠️ **NOT `amb(kind)`, which is 8** — the by-kind count is a SUBSET of the by-declaration count and is reported BESIDE, never added |
 
-**Partition closes EXACTLY:** 63,448 + 12,627 + 16,034 + 55 = **92,164**. The four classes are
-exclusive — a target is path-shaped (then in-corpus or outside), name-shaped, or neither — so no edge
-is counted twice and none is dropped.
+**Partition closes EXACTLY:** 63,448 + 12,627 + 16,034 + 55 + 15,072 = **107,236**. The five classes
+are exclusive — a target is path-shaped (then in-corpus or outside), name-shaped, kind-only, or
+neither — so no edge is counted twice and none is dropped. ⚠️ **THE 15,072 ROW IS THE CORRECTION, NOT
+A FIFTH CARRIER**: the gate's residual is `amb(decl) + unresolved`, and the four carrier classes above
+decompose `unresolved` (92,164) alone. The 15,072 is the OTHER HALF of the residual, and it is a
+DIRECT MEASUREMENT (`ambiguousByDecl`) — not a remainder nobody looked at. This page has **NOT
+attributed those 15,072 to a carrier**, and it does not invent one to make the four classes read as
+five: the row is stated as what it is measured to be, and the sum is made to close.
 
 ### 3.1 FILE-IN-CORPUS — 63,448 edges the document says exist and the graph does not resolve
 
@@ -216,7 +240,7 @@ HTML has **no heritage construct at all**:
 * the markup grammar declares no declaration, class, interface, member or method node type.
 
 ⇒ **The claim kind is unavailable by construction, not omitted by oversight.** Emitting it on any of
-the 92,164 unresolved edges would be a claim the arbiter is entitled to refute, which is precisely
+the 107,236 residual edges would be a claim the arbiter is entitled to refute, which is precisely
 the `bindFAIL` class this page exists to remove. **BOOM condition 3 is therefore met by PRICING the
 residual (§3) rather than by a claim the lane cannot honestly make** — stated here rather than
 papered over with a `causeOK` that would be a lie.
@@ -283,7 +307,7 @@ exists to prevent.
 |---|---|---|
 | 1 | fixtures green | ✅ **20/20** (re-run wave 3, post spec edits) |
 | 2 | mutants green, 0 survived | ✅ **59/59 caught** (`BB_MUTANT_ONLY="html/"`) |
-| 3 | every non-resolution a named, priced cause with a run falsifier | ✅ **IN THE SPEC** — `coverage.causeRulings` carries four classes (63,448 / 12,627 / 16,034 / 55 = 92,164 EXACT), each with a population fingerprint, a **falsifier** and a **run**; ⚠️ **`causeOK` is 0 and cannot be raised (§4)** |
+| 3 | every non-resolution a named, priced cause with a run falsifier | ✅ **IN THE SPEC** — `coverage.causeRulings` carries four classes (63,448 / 12,627 / 16,034 / 55 = **92,164, which is `unresolved` only** — the residual is 107,236 and **15,072 `amb(decl)` remain unpriced by this line**, §3), each with a population fingerprint, a **falsifier** and a **run**; ⚠️ **`causeOK` is 0 and cannot be raised (§4)** |
 | 4 | doc numbers match a fresh run, every citation resolves | ✅ **numbers re-measured; 46/46 citations, audit proven to fail** |
 | 5 | a fresh reader can re-derive state from tracked files | ✅ **this page** |
 

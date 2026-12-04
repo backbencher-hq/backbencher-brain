@@ -1,0 +1,2512 @@
+{
+  "lang": "html",
+  "population": {
+    "sampled": 8879,
+    "parsed": 8879,
+    "failed": 0,
+    "corpusTotal": 8879,
+    "repos": 93,
+    "degraded": 0,
+    "degradedFiles": [],
+    "qualifiedNameAliases": 22550,
+    "excluded": {
+      "absent": 2,
+      "overCap": 2,
+      "overCapLargest": 2619858,
+      "sizeCapBytes": 1048576
+    }
+  },
+  "verdict": "FAIL",
+  "reason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 107236 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): 105018 ruled of 107236 — the lane's declared rulings account for 105018 edge(s) of a 107236-edge residual — 2218 are UNRULED; clause 3 requires every unresolved/ambiguous edge priced  ||  CLAUSE 6 (every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter) FAILS — 1 problem(s) over 14 syntactic kind(s) (6 produced, 0 declared not-expressible, 0 REFUTED by grammar) — 8 of 14 syntactic kind(s) are NOT ANSWERED FOR at all: extends, implements, contains, overrides, decorates, renders, mixes_in, part_of — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier  --  15072 ambiguous + 92164 unresolved of 761649 edges, resolved against the file's OWN PROJECT (production's scope)",
+  "ambiguityMetric": "declarations (distinct-kind shown for comparison only)",
+  "resolutionScope": "per project (the repository a file belongs to) — parallel-indexer.resolveRelationships' scope",
+  "instrumentSelfTest": {
+    "ok": true,
+    "failures": []
+  },
+  "perType": {
+    "calls": {
+      "type": "calls",
+      "edges": 43128,
+      "project": {
+        "resolved": 707,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 4219,
+        "ambiguousByKind": 3,
+        "unresolved": 4866,
+        "markedExternal": 30617,
+        "externalVerified": 30617,
+        "externalVerifiedByOwner": 30617,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 2719,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "replace",
+            "declarations": 4,
+            "kinds": "module"
+          },
+          {
+            "name": "run",
+            "declarations": 3,
+            "kinds": "class|constant"
+          },
+          {
+            "name": "add",
+            "declarations": 4,
+            "kinds": "class|function|method"
+          },
+          {
+            "name": "createApp",
+            "declarations": 3,
+            "kinds": "constant"
+          },
+          {
+            "name": "fetch",
+            "declarations": 2,
+            "kinds": "method"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "spec",
+            "type": "calls"
+          },
+          {
+            "name": "update",
+            "type": "calls"
+          },
+          {
+            "name": "push",
+            "type": "calls"
+          },
+          {
+            "name": "getTime",
+            "type": "calls"
+          },
+          {
+            "name": "getElementsByTagName",
+            "type": "calls"
+          },
+          {
+            "name": "createElement",
+            "type": "calls"
+          },
+          {
+            "name": "insertBefore",
+            "type": "calls"
+          },
+          {
+            "name": "set",
+            "type": "calls"
+          },
+          {
+            "name": "state",
+            "type": "calls"
+          },
+          {
+            "name": "implement",
+            "type": "calls"
+          },
+          {
+            "name": "load",
+            "type": "calls"
+          },
+          {
+            "name": "unescape",
+            "type": "calls"
+          },
+          {
+            "name": "_getTracker",
+            "type": "calls"
+          },
+          {
+            "name": "_trackPageview",
+            "type": "calls"
+          },
+          {
+            "name": "getElementById",
+            "type": "calls"
+          },
+          {
+            "name": "scrollTo",
+            "type": "calls"
+          },
+          {
+            "name": "test",
+            "type": "calls"
+          },
+          {
+            "name": "addEventListener",
+            "type": "calls"
+          },
+          {
+            "name": "setTargeting",
+            "type": "calls"
+          },
+          {
+            "name": "addService",
+            "type": "calls"
+          },
+          {
+            "name": "defineSlot",
+            "type": "calls"
+          },
+          {
+            "name": "pubads",
+            "type": "calls"
+          },
+          {
+            "name": "enableSyncRendering",
+            "type": "calls"
+          },
+          {
+            "name": "enableServices",
+            "type": "calls"
+          },
+          {
+            "name": "display",
+            "type": "calls"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 3692,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 4206,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 4,
+            "ownFileSilent": 0,
+            "notApplicable": 0
+          }
+        }
+      },
+      "pooled": {
+        "resolved": 656,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 18376,
+        "ambiguousByKind": 13420,
+        "unresolved": 3553,
+        "markedExternal": 17824,
+        "externalVerified": 17824,
+        "externalVerifiedByOwner": 17824,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 2719,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "spec",
+            "declarations": 3,
+            "kinds": "constant|module|variable"
+          },
+          {
+            "name": "update",
+            "declarations": 9,
+            "kinds": "class|module"
+          },
+          {
+            "name": "parse",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "replace",
+            "declarations": 7,
+            "kinds": "class|module"
+          },
+          {
+            "name": "add",
+            "declarations": 15,
+            "kinds": "class|function|method|module"
+          },
+          {
+            "name": "set",
+            "declarations": 16,
+            "kinds": "method|module"
+          },
+          {
+            "name": "load",
+            "declarations": 4,
+            "kinds": "function|module"
+          },
+          {
+            "name": "test",
+            "declarations": 10,
+            "kinds": "class|module"
+          },
+          {
+            "name": "display",
+            "declarations": 6,
+            "kinds": "module"
+          },
+          {
+            "name": "exists",
+            "declarations": 4,
+            "kinds": "module"
+          },
+          {
+            "name": "manage",
+            "declarations": 3,
+            "kinds": "module"
+          },
+          {
+            "name": "init",
+            "declarations": 13,
+            "kinds": "class|function|module"
+          },
+          {
+            "name": "call",
+            "declarations": 3,
+            "kinds": "function|module"
+          },
+          {
+            "name": "substring",
+            "declarations": 3,
+            "kinds": "module"
+          },
+          {
+            "name": "escape",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "post",
+            "declarations": 2,
+            "kinds": "module"
+          },
+          {
+            "name": "html",
+            "declarations": 23,
+            "kinds": "class|type"
+          },
+          {
+            "name": "find",
+            "declarations": 4,
+            "kinds": "class|module"
+          },
+          {
+            "name": "on",
+            "declarations": 2,
+            "kinds": "module"
+          },
+          {
+            "name": "submit",
+            "declarations": 12,
+            "kinds": "class"
+          },
+          {
+            "name": "alert",
+            "declarations": 2,
+            "kinds": "module"
+          },
+          {
+            "name": "show",
+            "declarations": 18,
+            "kinds": "constant|function|module"
+          },
+          {
+            "name": "data",
+            "declarations": 13,
+            "kinds": "class|constant|method|module|variable"
+          },
+          {
+            "name": "height",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "match",
+            "declarations": 3,
+            "kinds": "module"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "push",
+            "type": "calls"
+          },
+          {
+            "name": "getTime",
+            "type": "calls"
+          },
+          {
+            "name": "getElementsByTagName",
+            "type": "calls"
+          },
+          {
+            "name": "createElement",
+            "type": "calls"
+          },
+          {
+            "name": "insertBefore",
+            "type": "calls"
+          },
+          {
+            "name": "implement",
+            "type": "calls"
+          },
+          {
+            "name": "unescape",
+            "type": "calls"
+          },
+          {
+            "name": "_getTracker",
+            "type": "calls"
+          },
+          {
+            "name": "_trackPageview",
+            "type": "calls"
+          },
+          {
+            "name": "getElementById",
+            "type": "calls"
+          },
+          {
+            "name": "scrollTo",
+            "type": "calls"
+          },
+          {
+            "name": "addEventListener",
+            "type": "calls"
+          },
+          {
+            "name": "setTargeting",
+            "type": "calls"
+          },
+          {
+            "name": "addService",
+            "type": "calls"
+          },
+          {
+            "name": "defineSlot",
+            "type": "calls"
+          },
+          {
+            "name": "pubads",
+            "type": "calls"
+          },
+          {
+            "name": "enableSyncRendering",
+            "type": "calls"
+          },
+          {
+            "name": "enableServices",
+            "type": "calls"
+          },
+          {
+            "name": "replaceChild",
+            "type": "calls"
+          },
+          {
+            "name": "appendChild",
+            "type": "calls"
+          },
+          {
+            "name": "require",
+            "type": "calls"
+          },
+          {
+            "name": "$",
+            "type": "calls"
+          },
+          {
+            "name": "initCategories",
+            "type": "calls"
+          },
+          {
+            "name": "bindToLink",
+            "type": "calls"
+          },
+          {
+            "name": "initZipCode",
+            "type": "calls"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 1004,
+          "unresolved": 2105,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 16993,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 694,
+        "arbitraryTwin": 18399,
+        "noDeclaration": 24035
+      },
+      "noTarget": 0
+    },
+    "uses": {
+      "type": "uses",
+      "edges": 541816,
+      "project": {
+        "resolved": 21002,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 6541,
+        "ambiguousByKind": 4,
+        "unresolved": 87241,
+        "markedExternal": 412747,
+        "externalVerified": 412747,
+        "externalVerifiedByOwner": 37615,
+        "externalVerifiedByProjectFacts": 375132,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 14285,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "mw-head",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-search",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-2",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-3",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-5",
+            "declarations": 6,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-8",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-9",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-15",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-22",
+            "declarations": 6,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-25",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-26",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-28",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-30",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-32",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-33",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-34",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-35",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-36",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-37",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-38",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-42",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-43",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-45",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-46",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-47",
+            "declarations": 5,
+            "kinds": "class"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Client.styles.css",
+            "type": "uses"
+          },
+          {
+            "name": "_framework/blazor.webassembly.js",
+            "type": "uses"
+          },
+          {
+            "name": "_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js",
+            "type": "uses"
+          },
+          {
+            "name": "vg",
+            "type": "uses"
+          },
+          {
+            "name": "../images/logo-icon.svg",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/sourceset_dependencies.js",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/style.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/main.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/prism.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/logo-styles.css",
+            "type": "uses"
+          },
+          {
+            "name": "../ui-kit/ui-kit.min.css",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/safe-local-storage_blocking.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/navigation-loader.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/platform-content-handler.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/main.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/prism.js",
+            "type": "uses"
+          },
+          {
+            "name": "../ui-kit/ui-kit.min.js",
+            "type": "uses"
+          },
+          {
+            "name": "matches",
+            "type": "uses"
+          },
+          {
+            "name": "classList",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-core/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-crypt/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-dao/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-gradle-plugin/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-java-time/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-jdbc/",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 6423,
+          "unresolved": 76150,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 18,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 10,
+            "ownFileSilent": 0,
+            "notApplicable": 0
+          }
+        }
+      },
+      "pooled": {
+        "resolved": 9943,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 32136,
+        "ambiguousByKind": 13790,
+        "unresolved": 86184,
+        "markedExternal": 399268,
+        "externalVerified": 399268,
+        "externalVerifiedByOwner": 32633,
+        "externalVerifiedByProjectFacts": 366635,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 14285,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "parse",
+            "declarations": 2,
+            "kinds": "function"
+          },
+          {
+            "name": "main",
+            "declarations": 4269,
+            "kinds": "class|module|type"
+          },
+          {
+            "name": "content",
+            "declarations": 4311,
+            "kinds": "class|module"
+          },
+          {
+            "name": "storage",
+            "declarations": 4209,
+            "kinds": "constant|module"
+          },
+          {
+            "name": "index.html",
+            "declarations": 6,
+            "kinds": "module"
+          },
+          {
+            "name": "mw-head",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-search",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-2",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "Notes",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "References",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-3",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-5",
+            "declarations": 6,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-8",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-9",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-15",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-22",
+            "declarations": 6,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-25",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-26",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-28",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-30",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-32",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-33",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-34",
+            "declarations": 5,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-35",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "cite_note-36",
+            "declarations": 4,
+            "kinds": "class"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Client.styles.css",
+            "type": "uses"
+          },
+          {
+            "name": "_framework/blazor.webassembly.js",
+            "type": "uses"
+          },
+          {
+            "name": "_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js",
+            "type": "uses"
+          },
+          {
+            "name": "vg",
+            "type": "uses"
+          },
+          {
+            "name": "../images/logo-icon.svg",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/sourceset_dependencies.js",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/style.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/main.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/prism.css",
+            "type": "uses"
+          },
+          {
+            "name": "../styles/logo-styles.css",
+            "type": "uses"
+          },
+          {
+            "name": "../ui-kit/ui-kit.min.css",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/safe-local-storage_blocking.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/navigation-loader.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/platform-content-handler.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/main.js",
+            "type": "uses"
+          },
+          {
+            "name": "../scripts/prism.js",
+            "type": "uses"
+          },
+          {
+            "name": "../ui-kit/ui-kit.min.js",
+            "type": "uses"
+          },
+          {
+            "name": "matches",
+            "type": "uses"
+          },
+          {
+            "name": "classList",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-core/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-crypt/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-dao/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-gradle-plugin/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-java-time/",
+            "type": "uses"
+          },
+          {
+            "name": "../exposed-jdbc/",
+            "type": "uses"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 10949,
+          "unresolved": 75093,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "projectFile": {
+            "verified": 8460,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 0,
+            "notApplicable": 0
+          },
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 283,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 27444,
+        "arbitraryTwin": 14641,
+        "noDeclaration": 499731
+      },
+      "noTarget": 0
+    },
+    "contains": {
+      "type": "contains",
+      "edges": 171254,
+      "project": {
+        "resolved": 171254,
+        "resolvedAmongCollision": 151779,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 171254,
+        "resolvedAmongCollision": 152570,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 171002,
+        "sameFileUnproven": 252,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "imports": {
+      "type": "imports",
+      "edges": 13,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 13,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "./:*",
+            "type": "imports"
+          },
+          {
+            "name": "wkx:*",
+            "type": "imports"
+          },
+          {
+            "name": "site.css",
+            "type": "imports"
+          },
+          {
+            "name": "https://esm.sh/mermaid@11.16.1:mermaid",
+            "type": "imports"
+          },
+          {
+            "name": "./src/bundle.tsx:*",
+            "type": "imports"
+          },
+          {
+            "name": "https://rsms.me/inter/inter.css",
+            "type": "imports"
+          },
+          {
+            "name": "firebug.css",
+            "type": "imports"
+          },
+          {
+            "name": "bar:foo",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:mount",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:hydrate",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:unmount",
+            "type": "imports"
+          },
+          {
+            "name": "/src/App.svelte:App",
+            "type": "imports"
+          },
+          {
+            "name": "https://unpkg.com/favicon-mode-switcher@1.0.4/dist/index.min.mjs:faviconSwitcher",
+            "type": "imports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 13,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "./:*",
+            "type": "imports"
+          },
+          {
+            "name": "wkx:*",
+            "type": "imports"
+          },
+          {
+            "name": "site.css",
+            "type": "imports"
+          },
+          {
+            "name": "https://esm.sh/mermaid@11.16.1:mermaid",
+            "type": "imports"
+          },
+          {
+            "name": "./src/bundle.tsx:*",
+            "type": "imports"
+          },
+          {
+            "name": "https://rsms.me/inter/inter.css",
+            "type": "imports"
+          },
+          {
+            "name": "firebug.css",
+            "type": "imports"
+          },
+          {
+            "name": "bar:foo",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:mount",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:hydrate",
+            "type": "imports"
+          },
+          {
+            "name": "svelte:unmount",
+            "type": "imports"
+          },
+          {
+            "name": "/src/App.svelte:App",
+            "type": "imports"
+          },
+          {
+            "name": "https://unpkg.com/favicon-mode-switcher@1.0.4/dist/index.min.mjs:faviconSwitcher",
+            "type": "imports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 13
+      },
+      "noTarget": 0
+    },
+    "references": {
+      "type": "references",
+      "edges": 5143,
+      "project": {
+        "resolved": 645,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 4312,
+        "ambiguousByKind": 1,
+        "unresolved": 1,
+        "markedExternal": 36,
+        "externalVerified": 36,
+        "externalVerifiedByOwner": 36,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 149,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "platform-tags-listbox",
+            "declarations": 4206,
+            "kinds": "class"
+          },
+          {
+            "name": "p-personal-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-namespaces-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-variants-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-views-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-cactions-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-navigation-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-interaction-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "p-tb-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-coll-print_export-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "p-lang-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu",
+            "declarations": 3,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu2",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu3",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu4",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu5",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu6",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu7",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "Sql-tab",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "Csv-tab",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "Open_Document-tab",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "Sql_queries-tab",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "Sql_box-tab",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "navbar#2",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "mfa-form",
+            "declarations": 2,
+            "kinds": "class|module"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Function",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 2,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 555,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 4404,
+        "ambiguousByKind": 10,
+        "unresolved": 1,
+        "markedExternal": 34,
+        "externalVerified": 34,
+        "externalVerifiedByOwner": 34,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 149,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [
+          {
+            "name": "platform-tags-listbox",
+            "declarations": 4206,
+            "kinds": "class"
+          },
+          {
+            "name": "p-personal-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-namespaces-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-variants-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-views-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-cactions-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-navigation-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-interaction-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "p-tb-label",
+            "declarations": 8,
+            "kinds": "class"
+          },
+          {
+            "name": "p-coll-print_export-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "p-lang-label",
+            "declarations": 7,
+            "kinds": "class"
+          },
+          {
+            "name": "navbarsExampleDefault",
+            "declarations": 4,
+            "kinds": "class"
+          },
+          {
+            "name": "collapseOne",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "headingOne",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "collapseTwo",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "headingTwo",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "collapseThree",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "headingThree",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "navbarResponsive",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu",
+            "declarations": 3,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu2",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu3",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu4",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu5",
+            "declarations": 2,
+            "kinds": "class"
+          },
+          {
+            "name": "dropdown-menu6",
+            "declarations": 2,
+            "kinds": "class"
+          }
+        ],
+        "unresolvedNames": [
+          {
+            "name": "Function",
+            "type": "references"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 90,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {
+          "owner": {
+            "verified": 0,
+            "unverified": 0,
+            "refuted": 0,
+            "contradicted": 0,
+            "ownFileSilent": 16,
+            "notApplicable": 0
+          }
+        },
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 4941,
+        "arbitraryTwin": 18,
+        "noDeclaration": 184
+      },
+      "noTarget": 0
+    },
+    "exports": {
+      "type": "exports",
+      "edges": 3,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 1,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 2,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "configuration-cache-report",
+            "type": "exports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 1,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 2,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "configuration-cache-report",
+            "type": "exports"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 2,
+        "noDeclaration": 1
+      },
+      "noTarget": 0
+    },
+    "extends": {
+      "type": "extends",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "implements": {
+      "type": "implements",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "overrides": {
+      "type": "overrides",
+      "edges": 8,
+      "project": {
+        "resolved": 8,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 8,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 8,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "instantiates": {
+      "type": "instantiates",
+      "edges": 284,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 42,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 242,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "Deferred",
+            "type": "instantiates"
+          },
+          {
+            "name": "HoverBubble",
+            "type": "instantiates"
+          },
+          {
+            "name": "TimedText",
+            "type": "instantiates"
+          },
+          {
+            "name": "Popover",
+            "type": "instantiates"
+          },
+          {
+            "name": "Tooltip",
+            "type": "instantiates"
+          },
+          {
+            "name": "Modal",
+            "type": "instantiates"
+          },
+          {
+            "name": "Toast",
+            "type": "instantiates"
+          },
+          {
+            "name": "Terminal",
+            "type": "instantiates"
+          },
+          {
+            "name": "FitAddon",
+            "type": "instantiates"
+          },
+          {
+            "name": "DataTable",
+            "type": "instantiates"
+          },
+          {
+            "name": "ColumnChart",
+            "type": "instantiates"
+          },
+          {
+            "name": "D3SymbolTreeMap",
+            "type": "instantiates"
+          },
+          {
+            "name": "ActiveXObject",
+            "type": "instantiates"
+          },
+          {
+            "name": "XSLTProcessor",
+            "type": "instantiates"
+          },
+          {
+            "name": "UserAgentApplication",
+            "type": "instantiates"
+          },
+          {
+            "name": "EventSource",
+            "type": "instantiates"
+          },
+          {
+            "name": "NumberFormat",
+            "type": "instantiates"
+          },
+          {
+            "name": "View",
+            "type": "instantiates"
+          },
+          {
+            "name": "InlinePanel",
+            "type": "instantiates"
+          },
+          {
+            "name": "MultipleChooserPanel",
+            "type": "instantiates"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 1,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 41,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 242,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [
+          {
+            "name": "Deferred",
+            "type": "instantiates"
+          },
+          {
+            "name": "HoverBubble",
+            "type": "instantiates"
+          },
+          {
+            "name": "TimedText",
+            "type": "instantiates"
+          },
+          {
+            "name": "Popover",
+            "type": "instantiates"
+          },
+          {
+            "name": "Tooltip",
+            "type": "instantiates"
+          },
+          {
+            "name": "Toast",
+            "type": "instantiates"
+          },
+          {
+            "name": "Terminal",
+            "type": "instantiates"
+          },
+          {
+            "name": "FitAddon",
+            "type": "instantiates"
+          },
+          {
+            "name": "DataTable",
+            "type": "instantiates"
+          },
+          {
+            "name": "ColumnChart",
+            "type": "instantiates"
+          },
+          {
+            "name": "D3SymbolTreeMap",
+            "type": "instantiates"
+          },
+          {
+            "name": "ActiveXObject",
+            "type": "instantiates"
+          },
+          {
+            "name": "XSLTProcessor",
+            "type": "instantiates"
+          },
+          {
+            "name": "UserAgentApplication",
+            "type": "instantiates"
+          },
+          {
+            "name": "EventSource",
+            "type": "instantiates"
+          },
+          {
+            "name": "NumberFormat",
+            "type": "instantiates"
+          },
+          {
+            "name": "View",
+            "type": "instantiates"
+          },
+          {
+            "name": "InlinePanel",
+            "type": "instantiates"
+          },
+          {
+            "name": "MultipleChooserPanel",
+            "type": "instantiates"
+          }
+        ],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 1,
+        "noDeclaration": 283
+      },
+      "noTarget": 0
+    },
+    "decorates": {
+      "type": "decorates",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "renders": {
+      "type": "renders",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "mixes_in": {
+      "type": "mixes_in",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    },
+    "part_of": {
+      "type": "part_of",
+      "edges": 0,
+      "project": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "pooled": {
+        "resolved": 0,
+        "resolvedAmongCollision": 0,
+        "ambiguousByDecl": 0,
+        "ambiguousByKind": 0,
+        "unresolved": 0,
+        "markedExternal": 0,
+        "externalVerified": 0,
+        "externalVerifiedByOwner": 0,
+        "externalVerifiedByProjectFacts": 0,
+        "externalUnverified": 0,
+        "externalRefuted": 0,
+        "bindingVerified": 0,
+        "bindingRefuted": 0,
+        "bindingUnverified": 0,
+        "causeDeclared": 0,
+        "causeRefuted": 0,
+        "ambiguousNames": [],
+        "unresolvedNames": [],
+        "refutedNames": [],
+        "causeNames": [],
+        "namesOmitted": {
+          "ambiguous": 0,
+          "unresolved": 0,
+          "refuted": 0,
+          "cause": 0
+        },
+        "ambiguousWithClaim": {},
+        "resolvedWithClaim": {}
+      },
+      "marks": {},
+      "intent": {
+        "intended": 0,
+        "sameFileUnproven": 0,
+        "arbitraryTwin": 0,
+        "noDeclaration": 0
+      },
+      "noTarget": 0
+    }
+  },
+  "totals": {
+    "resolved": 193616,
+    "resolvedAmongCollision": 151779,
+    "ambiguousByDecl": 15072,
+    "ambiguousByKind": 8,
+    "unresolved": 92164,
+    "markedExternal": 443400,
+    "externalVerified": 443400,
+    "externalVerifiedByOwner": 68268,
+    "externalVerifiedByProjectFacts": 375132,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 17397,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  },
+  "totalsPooled": {
+    "resolved": 182417,
+    "resolvedAmongCollision": 152570,
+    "ambiguousByDecl": 54916,
+    "ambiguousByKind": 27220,
+    "unresolved": 89793,
+    "markedExternal": 417126,
+    "externalVerified": 417126,
+    "externalVerifiedByOwner": 50491,
+    "externalVerifiedByProjectFacts": 366635,
+    "externalUnverified": 0,
+    "externalRefuted": 0,
+    "bindingVerified": 17397,
+    "bindingRefuted": 0,
+    "bindingUnverified": 0,
+    "causeDeclared": 0,
+    "causeRefuted": 0,
+    "ambiguousNames": [],
+    "unresolvedNames": [],
+    "refutedNames": [],
+    "causeNames": [],
+    "namesOmitted": {
+      "ambiguous": 0,
+      "unresolved": 0,
+      "refuted": 0,
+      "cause": 0
+    },
+    "ambiguousWithClaim": {},
+    "resolvedWithClaim": {}
+  }
+}
