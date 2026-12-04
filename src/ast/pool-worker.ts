@@ -1949,9 +1949,21 @@ export async function parseFile(filePath: string, projectPath: string, context?:
           securityFlows: (s as any).securityFlows,
           decorators: s.decorators,
           genericParameters: s.genericParameters,
-          isStatic: s.isStatic,
-          isAsync: s.isAsync,
-          isAbstract: s.isAbstract,
+          // AN-T4: the SAME two-seam problem DB-T1 fixed for is_override/getter/setter.
+          // The store binds `brain_symbol.is_static` / `is_abstract` from these
+          // top-level fields, and the languages disagree about where they publish:
+          // java emits them top-level (`:1330`, `:1638`), typescript emits isStatic
+          // top-level, and C# emits BOTH only inside `metadata`
+          // (`real-csharp-analyzer.ts:2266-2272`). A reader that consulted only the
+          // top-level field therefore stored NULL for every C# symbol — measured:
+          // csharp is_static=1 on 0 of 81, is_abstract=1 on 0 of 81, while the java
+          // control in the same store had 19 and 1 of 82.
+          //
+          // `metadata` is read as the FALLBACK, so a top-level value always wins and
+          // a language that puts the flag in either place is carried.
+          isStatic: s.isStatic ?? (s as any).metadata?.isStatic,
+          isAsync: s.isAsync ?? (s as any).metadata?.isAsync,
+          isAbstract: s.isAbstract ?? (s as any).metadata?.isAbstract,
           // M35 pre-work: carry the analyzer-extracted docstring across the
           // worker boundary. It was dropped here AND never bound in the
           // brain_symbol INSERT, so brain_symbol.docstring was always NULL.
