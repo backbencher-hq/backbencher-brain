@@ -550,7 +550,20 @@ export async function enrichRelationships(
     // value came from — this edge's two endpoints and the fan-in group the
     // criticality/frequency were counted over — so the stamp moves when and
     // only when an input moves.
-    meta.inferredAt = computed.inputVersions.stamp ?? now
+    // EN-T1: `stamp` is a SIBLING of `inputVersions` on this type (:446-449), never
+    // a key inside it. Reading `computed.inputVersions.stamp` therefore always
+    // produced `undefined`, so `?? now` fired on every row and the field recorded
+    // the PASS clock rather than the clock of the data it describes — the exact
+    // inversion this block exists to prevent (the comment above says "the stamp
+    // moves when and only when an input moves"; it moved on every pass instead).
+    //
+    // `tsc` could not see it: `inputVersions` is `Record<string, string | number>`,
+    // whose index signature makes any key access legal and types the result as
+    // possibly-present. Measured before the fix: `inputVersions` carried a `stamp`
+    // key on 0 of 526,705 rows and `inferredAt` was later than the source symbol's
+    // own `time_updated` on 526,705 of 526,705 (100.00%). The typed field is the
+    // one to read; the index signature is not a substitute for it.
+    meta.inferredAt = computed.stamp ?? now
     return { meta, existing }
   }
 
