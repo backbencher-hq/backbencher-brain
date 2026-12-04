@@ -56,12 +56,21 @@ interface Mutant {
   to: string
 }
 
-const CONTAINS_ANCHOR = `    for (const s of symbols) {
-      const owner = s.ownerName
-      if (owner && owner !== s.name) {
-        relationships.push({
+// ★ RE-ANCHORED 2026-12-04, AND THE REASON MATTERS MORE THAN THE CHANGE.
+//
+// The old anchor stopped appearing EXACTLY ONCE when the `contains` pass gained its construct label
+// (the `membership` triple). The instrument REFUSED to apply the mutant — which is the correct
+// behaviour of a stale anchor, and exactly why it refused to apply silently: an anchor that appears
+// zero times means the code it meant to mutate has MOVED, so applying "the same" replacement would
+// be mutating something else, or nothing.
+//
+// ⇒ BUT A MUTANT THAT CANNOT BE APPLIED CANNOT FAIL, SO IT IS NOT EVIDENCE — the eighth shape of the
+// "a check that cannot fail is not a check" defect, on this lane's own instrument. The anchor is now
+// the CURRENT text, and the mutant is re-proven by execution below.
+const CONTAINS_ANCHOR = `        relationships.push({
           source: owner,
-          target: s.name,`
+          target: s.name,
+          type: ASTEngine.RelationshipType.Contains,`
 
 const PASS_ANCHOR = `    // 6. OwnerName contains pass (Rust M12.18 contract): every symbol with an`
 
