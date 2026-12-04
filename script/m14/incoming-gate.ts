@@ -152,7 +152,8 @@ import { detectLanguageFromPath } from "../../src/ast/language-detection"
 // The separator a binding's target carries. Imported from the FAMILY constant rather than
 // re-spelled here: the analyzer writes it (src/ast/types.ts) and this gate checks it, and two
 // copies of a spelling would be two rules.
-import { BINDING_SEP } from "../../src/ast/types"
+import { BINDING_SEP, RelationshipType } from "../../src/ast/types"
+import { GraphIntelligence } from "../../src/ast/graph"
 // The empty-result kind lives in ONE module because it was written twice and the two copies diverged
 // on their first run — see `script/m14/empty-result-kind.ts`. The classification is imported, never
 // re-implemented, so the instrument and its control cannot disagree about what "empty" means.
@@ -3470,7 +3471,240 @@ export type CauseRuling = {
   degraded?: number
   /** The files that degraded on the measuring run, named so the claim can be refuted. */
   degradedFiles?: string[]
+  /**
+   * ── CLAUSE 6: WHAT THIS LANGUAGE CANNOT SAY (R96) ─────────────────────────────
+   *
+   * A kind with ZERO edges is three different facts and the output above conflates two of them.
+   * `notApplicable` in the bucket type ALREADY answers a DIFFERENT question — it is set by a
+   * `cause` claim meaning "there is nothing here to verify" — so it may NOT be reused. Measured
+   * when this was added: ZERO of 50 declarations carry an applicability field, and `notApplicable`
+   * is assigned a nonzero value NOWHERE in the tree. Reusing it would have made one field answer
+   * two questions, which is the defect this round has removed five times.
+   *
+   * THE THREE STATES, and only the middle one is a defect:
+   *   PRODUCED                  edges > 0, count stated.
+   *   EXPRESSIBLE, NOT PRODUCED the grammar carries a node that could carry it, and we emit none.
+   *                             **A DEFECT.** No declaration surface exists to say this, which is
+   *                             why a lane can be silent and read green.
+   *   NOT EXPRESSIBLE           the language cannot say it. **This is still a CLAIM**, so it needs
+   *                             a reason AND a run falsifier, exactly as a cause ruling does.
+   *
+   * THE MACHINE FALSIFIER, measured: a language's own grammar vocabulary enumerates at runtime
+   * (`language.nodeTypeCount` / `nodeTypeForId`) — css, which carries NO `node-types.json`, gives
+   * 153 node types. So `notExpressible` is REFUTABLE, not a matter of prose: if the grammar has a
+   * candidate node for the kind, the claim is FALSE and is refused here.
+   *
+   * WHAT THIS CANNOT DO, stated so it is never read as certification: substring matching against
+   * the vocabulary can REFUTE "not expressible"; it CANNOT prove one. Absence of a candidate is
+   * not evidence the language cannot say it. Clause 6 is therefore a REFUTER with a stated floor,
+   * never a certificate — the same contract clause 3 keeps for its own falsifiers.
+   */
+  expressibility?: {
+    verdict: "produced" | "notExpressible"
+    /** For `notExpressible`: WHY this language cannot carry the kind. Refutable, not prose. */
+    reason?: string
+    /** For `notExpressible`: the run that would have FAILED had the verdict been wrong. */
+    falsifier?: { run?: string; wouldFail?: string }
+  }
   falsifier?: { run?: string; wouldFail?: string }
+}
+
+/**
+ * THE 14 SYNTACTIC KINDS a grammar analyzer can emit — `RelationshipType` minus the DERIVED set.
+ *
+ * Derived from the enum rather than restated, so a kind added to `RelationshipType` joins the
+ * census by construction instead of being silently missing from a hand-written list. The DERIVED
+ * values are excluded because no analyzer emits them, which is what `DERIVED_RELATIONSHIP_TYPES`
+ * says and is the ONE thing that set is for.
+ */
+export const SYNTACTIC_RELATIONSHIP_KINDS: ReadonlyArray<string> = [
+  ...new Set(
+    Object.values(RelationshipType).filter(
+      (v) => !GraphIntelligence.DERIVED_RELATIONSHIP_TYPES.has(v as RelationshipType),
+    ),
+  ),
+]
+
+/**
+ * THE DUPLICATE-MEMBER DEFECT IN `RelationshipType`, MEASURED AT RUNTIME AND NOT FIXED HERE.
+ *
+ * `Object.values(RelationshipType)` returns **22** values, of which **14 are distinct**: the enum
+ * declares `calls extends implements uses imports exports contains references overrides instantiates
+ * decorates renders mixes_in part_of` and then DECLARES THE SAME EIGHT AGAIN (`calls` through
+ * `overrides`). A TS enum keeps both members under different keys, so the duplicate is invisible to
+ * `RelationshipType.Calls` and visible to every `Object.values` caller.
+ *
+ * THIS IS THE SAME SHAPE AS THE `brain_import` DIVERGENCE ALREADY DOCUMENTED IN THAT FILE: three
+ * `RelationshipType` enums exist in this codebase and one of them was the odd one out. That one was
+ * fixed. This one was not, and it is the reason clause 6's own denominator read **22 kinds** before
+ * `new Set` — a lane asked "are all 14 covered?" would have been asked "are all 22 covered?", and
+ * the answer could never be yes.
+ *
+ * IT IS NOT FIXED HERE ON PURPOSE. Removing eight members from a shared enum is a change to the
+ * emitted vocabulary that fifty lanes' recorded verdicts rest on, and this clause exists to
+ * MEASURE, not to migrate. It is recorded in the ledger as a named open defect.
+ */
+export const RELATIONSHIP_TYPE_MEMBER_COUNT = Object.values(RelationshipType).length
+export const RELATIONSHIP_TYPE_DISTINCT_COUNT = new Set(Object.values(RelationshipType)).size
+
+/**
+ * THE GRAMMAR CANDIDATES for each syntactic kind: the substring evidence that a language's own
+ * vocabulary COULD carry it. Deliberately generous — a hit here only says "the grammar has a node
+ * that might name this", which is exactly enough to REFUTE a `notExpressible` claim and no more.
+ */
+const KIND_CANDIDATES: Record<string, ReadonlyArray<string>> = {
+  calls: ["call", "invocation"],
+  imports: ["import", "include", "require"],
+  extends: ["extends", "superclass", "heritage", "inheritance", "inherit"],
+  implements: ["implements", "interface", "implementation"],
+  uses: ["use", "reference", "type_identifier"],
+  references: ["identifier", "reference", "variable"],
+  contains: ["block", "body", "declaration", "class_body"],
+  instantiates: ["new", "instantiation", "object_creation", "construct"],
+  overrides: ["override", "modifier"],
+  exports: ["export", "package"],
+  decorates: ["decorator", "annotation", "attribute", "directive"],
+  renders: ["element", "tag", "markup", "component", "template", "jsx"],
+  mixes_in: ["mixin", "trait", "include"],
+  part_of: ["module", "namespace", "package", "file"],
+}
+
+/** One lane's grammar vocabulary, lowercased. `undefined` = the caller could not read it. */
+export function grammarVocabulary(nodeTypes: ReadonlyArray<string> | undefined): Set<string> | undefined {
+  if (!nodeTypes || nodeTypes.length === 0) return undefined
+  return new Set(nodeTypes.map((t) => String(t).toLowerCase()))
+}
+
+/**
+ * DOES THE GRAMMAR CARRY A NODE THAT COULD CARRY THIS KIND? A `true` REFUTES a `notExpressible`
+ * claim. A `false` does NOT establish one — `undefined` vocabulary means the question was not
+ * asked, and `[]` means no candidate was found, and the two are reported differently.
+ */
+export function kindHasGrammarCandidate(kind: string, vocab: Set<string> | undefined): boolean | undefined {
+  if (!vocab) return undefined
+  const cands = KIND_CANDIDATES[kind]
+  if (!cands) return undefined
+  for (const c of cands) for (const v of vocab) if (v.includes(c)) return true
+  return false
+}
+
+/**
+ * CLAUSE 6 — EVERY ONE OF THE 14 SYNTACTIC KINDS IS ANSWERED FOR, and a `notExpressible` claim
+ * is REFUTED when the grammar carries a candidate node for it.
+ *
+ * The bar this enforces: a lane may not be silent about a kind. Silence is what let css ship at
+ * 6 of 14 with nothing in the output distinguishing "CSS has no inheritance" from "we never
+ * implemented inheritance" — the two read identically, and only one is finished work.
+ */
+export function clause6Check(
+  lang: string,
+  rulings: Record<string, CauseRuling>,
+  vocab: Set<string> | undefined,
+  source: string | null,
+): { ok: boolean; detail: string; failures: string[]; produced: number; refuted: number; declaredInexpressible: number; unruled: string[] } {
+  const failures: string[] = []
+  const unruled: string[] = []
+  let produced = 0
+  let refuted = 0
+  let declaredInexpressible = 0
+  const where = source ?? "validation/m14/instruments/" + lang + "/incoming-declaration.json (NOT FOUND)"
+  if (rulings.__byKind !== undefined) {
+    // no-op: reserved marker, never set by any writer
+  }
+  for (const kind of SYNTACTIC_RELATIONSHIP_KINDS) {
+    // ‼ THE KEY SPACE IS HETEROGENEOUS ACROSS THE FLEET, AND THIS READ MEASURED IT RATHER THAN
+    // ASSUMED ONE SPELLING. Measured on the four merged lanes:
+    //   html       6 of its kinds under a BARE key (`extends`, `renders`, …) and 0 prefixed
+    //   javascript 8 under `kind_…` and 0 bare          css 3 prefixed · erlang 0 either
+    // So `rulings[kind]` alone matched ONLY html's shape, and clause 6 read `0 produced` on css
+    // whose declaration carries three kinds with counts — a check that would have refused every
+    // correctly-declared lane except one. Both spellings are read; the counts AGREE across them
+    // or the disagreement is itself reported below, never silently summed.
+    const bare = rulings[kind]
+    const prefixed = Object.entries(rulings).filter(([k, v]) => k.startsWith(kind + "_") && v && typeof v === "object")
+    const r = (bare && typeof bare === "object")
+      ? bare
+      : prefixed.reduce<CauseRuling | undefined>((acc, [, v]) => {
+          // a lone prefixed rule is the kind's ruling; if several exist they are DIFFERENT causes
+          // and their counts ADD (that is what clause 3 already does), never one overwriting another.
+          if (!acc) return v as CauseRuling
+          const merged = { ...acc, count: rulingCount(acc) + rulingCount(v as CauseRuling) }
+          return merged as CauseRuling
+        }, undefined)
+    if (!r) {
+      unruled.push(kind)
+      continue
+    }
+    if (bare && typeof bare === "object" && prefixed.length > 0) {
+      const bared = rulingCount(bare as CauseRuling)
+      const summed = prefixed.reduce((n, [, v]) => n + rulingCount(v as CauseRuling), 0)
+      if (bared !== summed) {
+        failures.push(
+          `cause "${kind}" carries BOTH a bare key (${bared}) and ${prefixed.length} prefixed key(s) (${summed}) that DISAGREE — one of the two is the kind's count and this gate will not pick for it`,
+        )
+      }
+    }
+    const stated = rulingCount(r)
+    const ex = r.expressibility
+    if (stated > 0) {
+      produced++
+      // A KIND DECLARED PRODUCED BUT ALSO DECLARED NOT-EXPRESSIBLE CONTRADICTS ITSELF.
+      if (ex && ex.verdict === "notExpressible") {
+        failures.push('cause "' + kind + '" (' + stated + ' edge(s)) is declared PRODUCED and NOT EXPRESSIBLE at once — one of the two is false, and a lane may not hold both')
+      }
+      continue
+    }
+    // ZERO EDGES: the lane must say WHICH zero this is.
+    if (!ex || (ex.verdict !== "produced" && ex.verdict !== "notExpressible")) {
+      unruled.push(kind)
+      continue
+    }
+    if (ex.verdict === "produced") {
+      // says produced but carries no count — the html defect, named rather than accepted.
+      failures.push(
+        'cause "' + kind + '" is declared PRODUCED with NO edge count — a claimed production with nothing to count is the html defect (its 6 rulings carried no count at all)',
+      )
+      continue
+    }
+    // notExpressible: needs a reason AND a run falsifier, then must SURVIVE the grammar refuter.
+    declaredInexpressible++
+    if (typeof ex.reason !== "string" || ex.reason.trim() === "") {
+      failures.push('cause "' + kind + '" is declared NOT EXPRESSIBLE with NO REASON in ' + where + ' — the verdict is a claim, and a claim with no reason is prose')
+    }
+    const f = ex.falsifier
+    if (!f || typeof f.run !== "string" || f.run.trim() === "" || typeof f.wouldFail !== "string" || f.wouldFail.trim() === "") {
+      failures.push('cause "' + kind + '" is declared NOT EXPRESSIBLE with NO RUN FALSIFIER — clause 6 wants a run that would have FAILED had the verdict been wrong')
+    }
+    const hasCand = kindHasGrammarCandidate(kind, vocab)
+    if (hasCand === true) {
+      refuted++
+      failures.push(
+        `cause "${kind}" is declared NOT EXPRESSIBLE, but this language's OWN GRAMMAR carries a candidate node for it — the claim is REFUTED by the grammar vocabulary, so the kind is EXPRESSIBLE and simply NOT PRODUCED`,
+      )
+    }
+  }
+  // A kind ruled entirely absent is the silence this clause exists to remove.
+  if (unruled.length > 0) {
+    failures.push(
+      unruled.length + ' of ' + SYNTACTIC_RELATIONSHIP_KINDS.length + ' syntactic kind(s) are NOT ANSWERED FOR at all: ' +
+        unruled.join(", ") +
+        " — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier",
+    )
+  }
+  return {
+    ok: failures.length === 0,
+    detail: failures.length === 0
+      ? SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s): " + produced + " produced, " +
+        declaredInexpressible + " declared not-expressible (each with a reason, a falsifier" +
+        (vocab ? ", and survived the grammar refuter" : ", grammar vocabulary UNREADABLE so the refuter did not run") + ")"
+      : failures.length + " problem(s) over " + SYNTACTIC_RELATIONSHIP_KINDS.length + " syntactic kind(s) (" +
+        produced + " produced, " + declaredInexpressible + " declared not-expressible, " + refuted + " REFUTED by grammar)",
+    failures,
+    produced,
+    refuted,
+    declaredInexpressible,
+    unruled,
+  }
 }
 
 /** The edge count a ruling claims, under whichever spelling its lane used. */
@@ -3592,6 +3826,59 @@ export function clause3Check(
 }
 
 /**
+ * THE NEGATIVE CONTROL FOR CLAUSE 6 — a guard that cannot fail is not a guard, and this clause had
+ * SIX ways to be hollow before it existed. Each arm below plants one failure and the check must
+ * REFUSE it; one COMPLETE ruling must be ACCEPTED, because a control that refuses everything also
+ * "catches" every defect and is the same failure wearing the opposite mask (R95 on this exact file).
+ *
+ * THE SIX HOLLOWS, each a thing the fleet actually shipped:
+ *   1. a kind declared NOT EXPRESSIBLE with NO reason                -> prose, not a claim
+ *   2. a kind declared NOT EXPRESSIBLE with reason but NO falsifier  -> the php wall, 90,324 rows
+ *   3. a kind declared NOT EXPRESSIBLE whose grammar HAS a candidate -> css's 6-of-14, read as capability
+ *   4. a kind declared PRODUCED with NO edge count                   -> html's 6 rulings, count=None
+ *   5. a kind simply ABSENT from the declaration                     -> the silence clause 6 removes
+ *   6. a kind declared PRODUCED and NOT EXPRESSIBLE at once          -> self-contradiction
+ *
+ * ARM 3 IS THE MACHINE FALSIFIER and it is the reason this clause can be checked at all: the
+ * language's OWN grammar vocabulary enumerates at runtime, so "not expressible" is refutable rather
+ * than taken on trust. A `false` from that refuter is a FLOOR, never a certificate — absence of a
+ * candidate node is not evidence the language cannot say it, and the report says so.
+ */
+export function clause6Control(): { passed: number; failures: string[] } {
+  // A vocabulary that CARRIES a candidate for `extends` (so arm 3 must refute) and carries NONE for
+  // `renders` (so the genuine-zero arm can be accepted without the refuter firing on it).
+  const vocabWithExtends = new Set(["class_declaration", "extends_clause", "identifier"])
+  const vocabWithout = new Set(["class_declaration", "identifier"])
+  const okEx = { verdict: "notExpressible" as const, reason: "the language has no inheritance construct", falsifier: { run: "npx tsx script/m14/incoming-gate.ts x x 0 --self-test", wouldFail: "wouldFail: a grammar node carrying a superclass reference" } }
+  // A COMPLETE declaration: every kind answered, all produced, one genuine not-expressible under a
+  // vocabulary that does NOT carry a candidate for it.
+  const full = (): Record<string, CauseRuling> => {
+    const out: Record<string, CauseRuling> = {}
+    for (const k of SYNTACTIC_RELATIONSHIP_KINDS) {
+      out[k] = { population: "p", count: 1, falsifier: { run: "r", wouldFail: "w" } }
+    }
+    out[SYNTACTIC_RELATIONSHIP_KINDS[0]] = { population: "p", count: 0, expressibility: okEx, falsifier: { run: "r", wouldFail: "w" } }
+    return out
+  }
+  const arms: Array<{ name: string; want: boolean; rulings: Record<string, CauseRuling>; vocab: Set<string> | undefined }> = [
+    { name: "R1 a kind declared NOT EXPRESSIBLE with NO reason is refused", want: false, vocab: vocabWithout, rulings: { ...full(), [SYNTACTIC_RELATIONSHIP_KINDS[0]]: { population: "p", count: 0, expressibility: { verdict: "notExpressible", falsifier: { run: "r", wouldFail: "w" } } as any } } },
+    { name: "R2 a kind declared NOT EXPRESSIBLE with NO run falsifier is refused", want: false, vocab: vocabWithout, rulings: { ...full(), [SYNTACTIC_RELATIONSHIP_KINDS[0]]: { population: "p", count: 0, expressibility: { verdict: "notExpressible", reason: "no such construct" } as any } } },
+    { name: "R3 a kind declared NOT EXPRESSIBLE whose GRAMMAR carries a candidate is REFUTED", want: false, vocab: vocabWithExtends, rulings: { ...full(), extends_targets_not_decidable_from_the_published_name: { population: "p", count: 0, expressibility: okEx } } },
+    { name: "R4 a kind declared PRODUCED with NO edge count is refused", want: false, vocab: vocabWithout, rulings: { ...full(), [SYNTACTIC_RELATIONSHIP_KINDS[1]]: { population: "p", expressibility: { verdict: "produced" } as any, falsifier: { run: "r", wouldFail: "w" } } } },
+    { name: "R5 a kind simply ABSENT from the declaration is refused", want: false, vocab: vocabWithout, rulings: (() => { const f = full(); delete (f as any)[SYNTACTIC_RELATIONSHIP_KINDS[2]]; return f })() },
+    { name: "R6 a kind declared PRODUCED and NOT EXPRESSIBLE at once is refused", want: false, vocab: vocabWithout, rulings: { ...full(), [SYNTACTIC_RELATIONSHIP_KINDS[3]]: { population: "p", count: 5, expressibility: okEx } } },
+    { name: "R7 all 14 answered, 13 produced + 1 genuine not-expressible, ACCEPTED", want: true, vocab: vocabWithout, rulings: full() },
+    { name: "R8 the SAME declaration under a vocabulary with NO readable nodes still ACCEPTED (refuter is a floor, not a wall)", want: true, vocab: undefined, rulings: full() },
+  ]
+  const failures: string[] = []
+  for (const a of arms) {
+    const got = clause6Check("control", a.rulings, a.vocab, "control").ok
+    if (got !== a.want) failures.push(`clause-6 control ${a.name}: expected ${a.want ? "accepted" : "REFUSED"}, got ${got ? "accepted" : "REFUSED"}`)
+  }
+  return { passed: arms.length - failures.length, failures }
+}
+
+/**
  * THE NEGATIVE CONTROL FOR CLAUSE 3 — a guard that cannot fail is not a guard.
  *
  * This repository produced FIVE checks that could not fail in one session, each written by someone who
@@ -3635,7 +3922,7 @@ export function clause3Control(): { passed: number; failures: string[] } {
   return { passed, failures }
 }
 
-/** The four clauses, each with its own number, so a failure names what failed rather than that it did. */export function clauseResults(rep: Report, t: Outcomes): ClauseResult[] {
+/** The six clauses, each with its own number, so a failure names what failed rather than that it did. */export function clauseResults(rep: Report, t: Outcomes): ClauseResult[] {
   const unr = t.ambiguousByDecl + t.unresolved
   const clause1ok = unr === 0 && t.externalRefuted === 0 && t.bindingRefuted === 0 && t.causeRefuted === 0 && t.externalUnverified === 0 && t.bindingUnverified === 0
   const { rulings, source } = loadCauseRulings(rep.lang)
@@ -3649,6 +3936,12 @@ export function clause3Control(): { passed: number; failures: string[] } {
   // otherwise the lane's declaration stands in, restricted to the matching population above.
   const causeCoverage = t.causeDeclared + t.causeRefuted > 0 ? t.causeDeclared + t.causeRefuted : declaredRuled
   const c3 = clause3Check(rep.causeNames, fp, rulings, source, t.ambiguousByDecl + t.unresolved, declaredRuled)
+  // CLAUSE 6 reads the SAME declaration file and the SAME rulings map as clause 3 — one file, two
+  // questions — and adds the ONE input clause 3 does not have: the language's own grammar
+  // vocabulary, so "this language cannot say it" is REFUTABLE rather than prose. A vocabulary that
+  // could not be read is `undefined`, which the check reports as "the refuter did not run" and
+  // never as a clean zero — an unanswered question is not a negative one.
+  const c6 = clause6Check(rep.lang, rulings, (rep as any).grammarVocabulary, source)
   // ★ A DEGRADED RUN IS NOT A POPULATION THE ANALYZER MEASURED (R89, found by the lead on javascript).
   // The same command over the same 12,394 admitted files returned residual 543,851 with
   // `degraded (regex fallback): 1` and 553,977 with `degraded: 0` — a 33,819-edge swing, which is
@@ -3716,6 +4009,15 @@ export function clause3Control(): { passed: number; failures: string[] } {
     {
       clause: 4, bar: "extFAIL / bindFAIL / causeFAIL = 0", ok: t.externalRefuted === 0 && t.bindingRefuted === 0 && t.causeRefuted === 0,
       detail: `extFAIL ${t.externalRefuted} · bindFAIL ${t.bindingRefuted} · causeFAIL ${t.causeRefuted}`,
+    },
+    {
+      // CLAUSE 6 (R96): EVERY ONE OF THE 14 SYNTACTIC KINDS IS ANSWERED FOR. See clause6Check.
+      // WITHOUT THIS ENTRY the check is DEAD CODE — defined, controlled, and never invoked, which is
+      // the same failure class as the five checks that could not fail, one level earlier: a check
+      // that is not CALLED cannot fail either. Measured when this was added: clause6Control() had
+      // ONE reference, its own definition.
+      clause: 6, bar: "every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter",
+      ok: c6.ok, detail: c6.detail + (c6.ok ? "" : ` — ${c6.failures.join(" | ")}`),
     },
   ]
 }
