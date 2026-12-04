@@ -863,10 +863,18 @@ export function renderIndexSummary(input: IndexSummaryInput, color = colorEnable
   // count above still read clean.
   const phases = input.phases ?? []
   if (phases.length > 0) {
-    const width = phases.reduce((max, p) => Math.max(max, p.name.length), 0)
+    // THE RECORDED KEY IS NOT THE LABEL. `stats.phases[].name` is the indexer's internal spelling
+    // (`crossLanguage`, `contentFts`, `vectorBlobs`); PHASE_NAMES maps it to the same label the
+    // spinner announced. This module exports PHASE_NAMES for exactly this table, and the table used
+    // to print `p.name` raw — so the closing report named phases in a vocabulary the run never
+    // showed the user, and `crossLanguage` read as an internal token rather than
+    // "cross-language evidence". A key POST_PHASES does not mention has no label; it falls back to
+    // the recorded spelling rather than being dropped, so an unlabelled phase stays VISIBLE.
+    const labelOf = (key: string): string => PHASE_NAMES[key] ?? key
+    const width = phases.reduce((max, p) => Math.max(max, labelOf(p.name).length), 0)
     for (const [i, p] of phases.entries()) {
       const mark = p.outcome === "ok" ? green("✓", color) : p.outcome === "failed" ? red("✗", color) : dim("-", color)
-      const name = p.name.padEnd(width)
+      const name = labelOf(p.name).padEnd(width)
       const ms = p.outcome === "skipped" ? dim("skipped", color) : formatPhaseMs(p.ms)
       const pair = `${mark} ${p.outcome === "failed" ? red(name, color) : name}  ${ms}`
       lines.push(i === 0 ? row("phases", pair) : `${cont}${pair}`)

@@ -11,10 +11,10 @@ import { existsSync, mkdirSync, realpathSync, renameSync, statSync } from "fs"
 import path from "path"
 import type { EmbeddingDrainProgress } from "../ast/parallel-indexer"
 import { exitWhenDone } from "./exit-guard"
-import { formatEmbeddingDrainLine, isDerivedPhaseLine, phaseFromLine, renderIndexSummary, renderNothingToIndex } from "./index-progress"
+import { formatEmbeddingDrainLine, phaseFromLine, renderIndexSummary, renderNothingToIndex } from "./index-progress"
 import { BrainDatabase } from "../brain/database"
 import { indexProjectParallel, ParallelIndexerConfig } from "../ast/parallel-indexer"
-import { IndexProgressRenderer, SUPPORT_EMAIL, PHASE_NAMES, type PostPhaseKey } from "./index-progress"
+import { IndexProgressRenderer, SUPPORT_EMAIL } from "./index-progress"
 import { bold, colorEnabled, cyan, dim, green, red, yellow } from "./terminal-style"
 import { acquireIndexLock, IndexLockHeldError, type IndexLockHandle } from "../ast/index-lock"
 import { BrainTools } from "../ast/tools"
@@ -272,16 +272,53 @@ async function cmdIndex(
   // `[k/10]` line switches the progress display from the parse bar to the derived spinner and is
   // then passed through unchanged, and everything else is passed through unchanged. The bytes of
   // non-phase lines are preserved exactly — this is a staging change, not a repaint.
+  // BOTH METHODS MUST BE INSPECTED, NOT JUST `write`.
+  //
+  // This hook used to live only on `write`, but the indexer narrates the ten post-processing phases
+  // through `_log.log(...)` (parallel-indexer.ts runPostProcessing: `_log.log("  [1/10] …")`). So the
+  // phase lines never reached it: measured on a 49-file fixture, a run printed all ten `[k/10]` lines
+  // while the display hook fired ZERO times (enterDerived=0, phase=0 across two runs). The parse bar
+  // still read `100% … eta=finishing` and the derived half printed underneath it as plain text —
+  // exactly the silent half this staging change exists to end.
+  //
+  // `phaseFromLine`/`isDerivedPhaseLine` live in index-progress.ts so the display's idea of a phase
+  // is not a second copy kept here.
+  //
+  // A PHASE LINE IS CONSUMED, NOT FORWARDED. The commit that added this staging scoped its promise
+  // to this exact case: "The bytes of NON-PHASE lines are preserved exactly — this is a staging
+  // change, not a repaint." `progress.phase()` already renders the same label plus the elapsed
+  // clock, so also forwarding the raw line printed every phase TWICE (measured: `[1/10] resolving
+  // cross-file relationships…  elapsed 15s` immediately followed by the bare
+  // `[1/10] resolving cross-file relationships…`). Returning true here is what makes the display
+  // replace the narration instead of doubling it.
+  //
+  // The old `else if (isDerivedPhaseLine(out))` branch is gone because it could never run:
+  // `isDerivedPhaseLine` is defined as `phaseFromLine(line) !== null`, so it is true exactly when
+  // `phase` is non-null. `progress.phase()` calls `enterDerived()` itself on the first phase.
+  const observeLine = (out: string): boolean => {
+    const phase = phaseFromLine(out)
+    if (!phase) return false
+    progress.phase(phase.step, phase.total, phase.label)
+    return true
+  }
   const indexLogger = {
-    log: (...args: any[]) => console.log(...args),
+    log: (...args: any[]) => {
+      // A logged line is a full line (the indexer ends each with `…` and the console adds the
+      // newline), so inspect the joined text before printing it.
+      let consumed = false
+      try {
+        consumed = observeLine(args.map((a) => (typeof a === "string" ? a : "")).join(" "))
+      } catch {}
+      if (!consumed) console.log(...args)
+    },
     write: (out: string) => {
-      // A logger `write` may carry a `\r`-prefixed redraw or a full line; inspect it for a phase
-      // announcement, then forward the bytes. `isDerivedPhaseLine`/`phaseFromLine` live in
-      // index-progress.ts so the display's idea of a phase is not a second copy kept here.
-      const phase = phaseFromLine(out)
-      if (phase) progress.phase(phase.step, phase.total, phase.label)
-      else if (isDerivedPhaseLine(out)) progress.enterDerived()
-      process.stdout.write(out)
+      // A logger `write` may carry a `\r`-prefixed redraw or a full line; inspect it, then forward
+      // the bytes unchanged unless the display consumed it as a phase announcement.
+      let consumed = false
+      try {
+        consumed = observeLine(out)
+      } catch {}
+      if (!consumed) process.stdout.write(out)
     },
   }
   const indexOpts: Parameters<typeof indexProjectParallel>[2] = { onProgress: (s) => {}, logger: indexLogger }
@@ -1614,7 +1651,12 @@ Examples:
     .option("--force", "force a full in-place reindex (implies --refresh)")
     .option("--no-wait", "do not wait for the refresh to finish")
     .option("--complete", "check freshness for all files (not just a sample)")
-    .option("--integrity", "run the 12-point index integrity check")
+    // NO COUNT IN THIS TEXT. It said "12-point" while the battery had grown to 20 checks
+    // (measured: 19 scored + 1 informational, `bb health --integrity`), so the help named a
+    // number that did not measure what it described — the same defect class as the ETA that
+    // excluded the derived half. A hardcoded 20 would drift again on the next check added, so
+    // the wording names the battery and lets `bb health --integrity` report the live count.
+    .option("--integrity", "run the index integrity check battery (bb health --integrity reports the live check count)")
     .option("--sample-size <n>", "freshness sample size (default: 200)", "200")
     .option("--verbose-config", "show effective embedding config + per-field source (M40.A8)")
     .action(async (dir: string | undefined, opts: any) => {

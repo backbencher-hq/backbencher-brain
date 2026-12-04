@@ -36,6 +36,30 @@ const census = JSON.parse(readFileSync(censusPath, "utf8"))
 // ── population, from the arm's own line ───────────────────────────────────────
 const pop = log.match(/population: (\d+) parsed of (\d+) sampled \(corpus has (\d+) \.css,less,sass files across (\d+) repos/)
 if (!pop) { console.error("REFUSED (4): the arm log carries no population line"); process.exit(4) }
+// ★ R100 — THE DEGRADE COUNT THE RUN PRINTED AND THIS WRITER THREW AWAY.
+//
+// The arm's own log carries `0 parse failures, 0 degraded (regex fallback)` — measured, printed,
+// and READ BY NOBODY. Measured across the fleet: **3 of 35** declaration writers parse it, and
+// **49 of 50** declarations carry no `degraded` field at all. So a declaration cannot say which
+// population its numbers came from, which is exactly the `index=no` vs `index=yes` defect one
+// level down: a number whose MEASURING CONDITION is unrecorded cannot be re-derived.
+//
+// css is the fleet's ONLY genuine BOOM — 317 residual, clause 3 ok, twice on a clean run. **Its
+// declaration could not have said so.**
+// ‼ THE COUNT IS AFTER THE LABEL, NOT BEFORE IT. My first regex read `\b(\d+) degraded
+// \(regex fallback\)` — digits BEFORE the label — and the arm prints
+// `degraded (regex fallback): 0`, digits AFTER the colon. Measured: that regex matched **no**
+// line in any arm log, so the guard would have REFUSED EVERY RUN INCLUDING CLEAN ONES. **A guard
+// that refuses too much is the same failure inverted** — and it would have looked like diligence.
+const deg = log.match(/degraded \(regex fallback\): (\d+)/)
+// A LOG WITH NO DEGRADE LINE IS NOT A CLEAN LOG. The arm always prints it, so its absence means
+// this is not the arm's output — and a declaration derived from unknown text must not be written.
+if (!deg) { console.error("REFUSED (5): the arm log carries no degrade line, so the run's measuring condition is UNKNOWN — a declaration may not be derived from it"); process.exit(5) }
+const degraded = Number(deg[1])
+// A DEGRADED RUN IS NOT A MEASUREMENT. Same contract clause 3 keeps: the parse fell back to regex,
+// so the edges are not the analyzer's, and a declaration resting on them would be a green over the
+// wrong population.
+if (degraded > 0) { console.error(`REFUSED (5): this run DEGRADED ${degraded} file(s) — a regex-shaped edge is not the analyzer's, so no declaration may be derived from it`); process.exit(5) }
 const parsed = Number(pop[1]), sampled = Number(pop[2]), corpusTotal = Number(pop[3]), repos = Number(pop[4])
 if (parsed !== sampled) { console.error(`REFUSED (4): parsed ${parsed} != sampled ${sampled} — a sample cannot back a whole-population declaration`); process.exit(4) }
 if (parsed !== corpusTotal) { console.error(`REFUSED (4): parsed ${parsed} != the corpus total ${corpusTotal} — the run did not cover the population`); process.exit(4) }
@@ -107,6 +131,8 @@ const ambTotal = Number(verdict[1]), unresTotal = Number(verdict[2])
 const causeRulings: Record<string, any> = {
   imports_targets_outside_the_admitted_set: {
     population: POP,
+    // THE MEASURING CONDITION, RECORDED SO THE NUMBER CAN BE RE-DERIVED RATHER THAN TRUSTED.
+    degraded,
     count: rows.imports.unresolved,
     what: "the `imports` row's unresolved targets are stylesheet specifiers whose files are NOT in the admitted set (a relative path out of the repository, or a bare package name). An `@import` names a stylesheet the run cannot open, so no declaration in this population can answer it — the count is the arm's own unresolved column for the type.",
     falsifier: { run: "npx tsx script/m14/incoming-gate.ts css 0 (the whole-population arm; TABLE 1's imports unresolved column is the count)", wouldFail: "a run in which one of those specifiers resolves — that would mean the target IS in the admitted set and the row belongs in resolved." },
