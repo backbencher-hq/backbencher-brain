@@ -1,0 +1,11 @@
+java vocab size: 320
+A decorates notExpressible -> refuter FIRED: true
+B mixes_in notExpressible  -> refuter FIRED: false | gate ok: true (must be false/true)
+C vocab undefined          -> detail says UNREADABLE: true
+D no reason                -> refused: true
+E produced-zero w/ count:0 -> accepted: true | measuredZero counted: true
+E2 produced w/ NO count    -> refused (html defect): true
+
+ALL CONTROLS PASS: refuter fires on a refutable claim (A), leaves an irrefutable one alone (B),
+an unread vocab is UNCHECKED (C), a hollow ruling is refused (D), a stated zero is a MEASUREMENT (E),
+and a produced claim with no count is the html defect (E2).

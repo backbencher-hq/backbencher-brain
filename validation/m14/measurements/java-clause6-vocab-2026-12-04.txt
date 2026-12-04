@@ -1,0 +1,15 @@
+vocab size = 322
+calls          candidate=YES  invocation->method_invocation invocation->explicit_constructor_invocation
+imports        candidate=YES  import->import import->import_declaration require->requires require->requires_module_directive require->requires_modifier require->requires_module_directive_repeat1
+extends        candidate=YES  extends->extends extends->extends_interfaces superclass->superclass
+implements     candidate=YES  implements->implements interface->@interface interface->interface interface->super_interfaces interface->interface_declaration interface->extends_interfaces interface->interface_body interface->interface_body_repeat1
+uses           candidate=YES  use->uses use->catch_clause use->finally_clause use->uses_module_directive reference->method_reference type_identifier->scoped_type_identifier type_identifier->type_identifier
+references     candidate=YES  identifier->identifier identifier->scoped_identifier identifier->scoped_type_identifier identifier->_reserved_identifier identifier->type_identifier reference->method_reference variable->_variable_declarator_list variable->variable_declarator
+contains       candidate=YES  block->block_comment block->switch_block block->switch_block_statement_group block->block block->switch_block_repeat1 block->switch_block_repeat2 block->switch_block_statement_group_repeat1 block->switch_block_statement_group_repeat2
+instantiates   candidate=YES  new->new object_creation->object_creation_expression object_creation->_unqualified_object_creation_expression construct->constructor_declaration construct->_constructor_declarator construct->constructor_body construct->explicit_constructor_invocation construct->compact_constructor_declaration
+overrides      candidate=YES  modifier->requires_modifier modifier->modifiers modifier->modifiers_repeat1
+exports        candidate=YES  export->exports export->exports_module_directive export->exports_module_directive_repeat1 package->package package->package_declaration
+decorates      candidate=YES  annotation->_annotation annotation->marker_annotation annotation->annotation annotation->annotation_argument_list annotation->annotation_type_declaration annotation->annotation_type_body annotation->annotation_type_element_declaration annotation->annotation_argument_list_repeat1
+renders        candidate=YES  element->element_value_pair element->_element_value element->element_value_array_initializer element->annotation_type_element_declaration element->element_value_array_initializer_repeat1 component->record_pattern_component template->template_expression
+mixes_in       candidate=NO   
+part_of        candidate=YES  module->module module->module_declaration module->module_body module->module_directive module->requires_module_directive module->exports_module_directive module->opens_module_directive module->uses_module_directive
