@@ -14,7 +14,21 @@
       "censusAgreement": "the lane's own admission rule independently: 11,437 tracked -> 11,155 admitted \u2014 agrees with the arm's discovery; 282 tracked-but-absent, 0 over cap"
     },
     "measurementForm": "ONE arm run over the whole admitted population (11,155 files, index=yes, the INDEX arm per the fleet's form-15 rule that an indexed population must be measured unchunked) \u2014 completed under the nohup pattern after two window kills (4,000 and 2,000 files), exit 0",
-    "generator": "script/m14/java-declaration.ts"
+    "generator": "script/m14/java-declaration.ts",
+    "populationDrift": {
+      "currentAdmitted": 11152,
+      "currentFingerprint": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "legacyAdmitted": 11155,
+      "legacyFingerprint": "parsed=11155/11155 admitted=11155 exts=java index=yes",
+      "cause": "find -name '*.java' counts 11,155 but find -type f -name '*.java' counts 11,152. The three extra hits are DIRECTORIES named *.java under Exposed/docs/api/ (generated Javadoc). The gate admits files, so 11,152 is its number and every fresh run prints it. Working: validation/m14/measurements/java-population-reconciliation-2026-12-04.txt",
+      "whichRulingsUseWhich": {
+        "__byKind (clause 6)": "11152 - measured 2026-12-04 in six disjoint --offset slices, twice, identical",
+        "R1_qualified_and_foreign_targets": "11155 - measured 2026-10-24 over the OLD population",
+        "R2_ambiguous_declarations": "11155 - measured 2026-10-24 over the OLD population",
+        "R3_extended_types_grammar_absence": "11155 - count 0, measured 2026-10-24 over the OLD population"
+      },
+      "consequence": "Clause 3's rulings R1/R2/R3 are NOT re-measured over 11,152, so they cannot match a current run's population fingerprint and clause 3 will keep reporting them as ruled over a DIFFERENT population. That is the honest state: re-stating those counts over the new population without re-running their classifier would be a carried-forward magnitude, which is the defect this programme has caught five times. Recorded as OWED WORK, not silently rewritten."
+    }
   },
   "types": {
     "calls": {
