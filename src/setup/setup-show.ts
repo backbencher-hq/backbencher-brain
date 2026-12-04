@@ -198,7 +198,7 @@ export function renderSetupShow(state: SetupShowState): string {
     const w = state.winner as TierId
     lines.push(`Winner: ${tierLabel[w]}`)
   } else {
-    lines.push("Winner: none — semantic search will use local vectors (weaker). Setup: bb setup")
+    lines.push("Winner: none — semantic search will answer from keyword search (no vectors). Setup: bb setup")
   }
 
   // The chain, in the order bb resolves it. `bb setup show` is where a user goes

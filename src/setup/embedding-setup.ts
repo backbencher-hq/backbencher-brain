@@ -585,7 +585,7 @@ export async function maybeRunEmbeddingSetup(opts: FirstRunOpts = {}): Promise<F
   if (state.skipped) return { prompted: false, reason: "skipped" }
   if (!process.stdin.isTTY) {
     if (!opts.quiet) {
-      console.log("note: no embedding key — semantic search will use local vectors (weaker). Setup: bb setup")
+      console.log("note: no embedding key — semantic search will answer from keyword search (no vectors). Setup: bb setup")
     }
     return { prompted: false, reason: "non-tty" }
   }
