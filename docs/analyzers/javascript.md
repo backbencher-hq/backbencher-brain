@@ -57,7 +57,7 @@ has been run since they landed.
 | Relationship type | Emitted? | Count / files | How resolved | Confidence model |
 | --- | --- | --- | --- | --- |
 | calls | **EMITTED** | svelte 31,940 / 3,371 files; lodash 12,555 / 47; ts corpus 64,557 / 6,516 | `call_expression` → callee leaf (member expressions reduce to leaf: `obj.method()` → `method`); source = enclosing function/method leaf name; `console.*` leaf methods filtered; `super()` filtered (language keyword); `require()` handled as import; computed/dynamic calls (`o[key]()`) filtered. **A member call whose receiver type the file STATES carries `metadata.owner` = that type, plus `metadata.ownerEvidence` ∈ {new, assignment, this, jsdoc}** — the STORE channel (`src/ast/member-owner-resolution.ts`, `claimOwnerCarryingTargets` + `resolveMemberTargetsByOwner`, read by BOTH resolution paths in `parallel-indexer.ts`) that binds the member inside the owner. The four proofs: `new` (`const c = new Widget()`), `assignment` (`this.x = new Widget()`, `x = new W()`, class field `x = new Widget()`), `this` (`this.m()` inside a class DECLARATION — a class expression names no class-like symbol here, and a plain function's dynamic `this` gets nothing) and `jsdoc` (`/** @type {Widget} */` on a declarator, a scoped `@param {Widget} w`, or the constructor-parameter propagation `this.dep = dep`). A wrong owner is worse than none: the store WITHDRAWS the name binding for an owner-carrying row and then declines. **Coverage cap-50 triage (2026-10-18): 4 of 921 member-receiver calls (0.4%) — new 2, assignment 1, jsdoc 1**; the sample contains no class-declaration `this`-call (every `this.*` call there is a dynamic-`this` callback). Host-global claims: see "External claims" below. MEASURED END-TO-END through the production index (`indexProjectParallel`): with two classes Foo and Bar each declaring `run()`, `c.run()` bound to **Bar.run** (the alphabetically-first WRONG declaration) without the metadata and to **Foo.run** (the intended one) with it — the only place in this lane where a store channel has been shown to change a resolution. Controls pinned by `javascript/receiver-owner-from-new`: a non-`new` initialiser (`const d = make()`) states no type and carries no owner, and two different constructors for one name are refused, not guessed | 0.9 |
-| extends | **EMITTED** | svelte 15 / 14; ts corpus 3,575 / 1,031; **lodash 0** (ES5 has no `class`) | `class_heritage` → base class leaf name | 1.0 |
+| extends | **EMITTED** | svelte 15 / 14; ts corpus 3,575 / 1,031; **lodash 0** (ES5 has no `class`) | `class_heritage` → base class leaf name, AND the same spelling published on the class symbol's `metadata.superTypes` (**2026-12-03**). The EDGE and the COLUMN are one reading: before this round the heritage was read AFTER the symbol was pushed, so `metadata.superTypes` was absent on **every** class in this language while the edge arrived intact — the 0-of-4,940 shape the php lane measured (`brain_symbol.super_types` NULL, so `member-owner-resolution.ts`'s `superTypesById` walk could never start). MEASURED by `.jsaudit/supertype-probe.mts`: `superTypes=null` on 3 of 3 classes with 2 `extends` edges emitted, and by `.jsaudit/supertype-probe2.mts` after the fix, the column carries the same spelling the edge does (`["B"]`, `["Lib.Base"]`). The consumer's `parentByName` now also strips the local-binding separator `\u0000` the same way it strips php's backslash; whole population **666** owner-carrying calls/uses rows move declined->resolved across **12** repos (**1.40%** of 47,486), verified on a four-arm fixture built from the SPEC (`.jsaudit/heritage-arms-fixture.mts`: raw separator DECLINES, stripped RESOLVES, negative control moves 0 — the check can fail) | 1.0 |
 | implements | **EMITTED** (2026-11-13) — via **JSDoc `@implements`**, the only way JavaScript states conformance. The earlier RULED verdict is **SUPERSEDED**: its six instruments correctly proved the language has no `implements` CLAUSE and no analyzer path emitted the label, but neither asked how JS code states the relationship. Measured in real production code: `svelte/.../compile_diagnostic.js` carries `@typedef {{…}} ICompileDiagnostic` then `@implements {ICompileDiagnostic}` on `export class CompileDiagnostic` | svelte 600-file draw: truth **1** / analyzer **1** / covered **1** / FABRIC **0** | the JSDoc block preceding a `class_declaration`; text-scan (no regex); forms `{IFoo}`, bare `IFoo`, `{Iterable<T>}`→`Iterable`, `{A\|B}`→both, `{ns.IFoo}`→leaf. Source = the class, target = the interface name, `viaJSDoc: true`, resolved later by the store exactly as a base is | 1.0 |
 | instantiates | **EMITTED** | svelte 140 / 72; lodash 586 / 21; ts corpus 6,415 / 1,264 | `new_expression` → constructor leaf name; 55 global runtime constructors filtered (`JS_GLOBAL_CONSTRUCTORS`) | 0.95 |
 | imports | **EMITTED** | svelte 7,120 / 3,317; lodash 78 / 27; ts corpus 12,842 / 2,030 | ESM `import_statement` → per item. **A LOCAL relative/absolute module's NAMED specifier targets the DECLARED name** (`import { draw as render } from "./lib"` → `draw`), because the local binding is a name in THIS file and publishing it lets the store's name pass attach the row to an unrelated same-named declaration (measured: it bound `Widget.render`). The local binding is kept in `imports[]` and `metadata.declaredName`. **A LOCAL DEFAULT specifier keeps `<module>:<binding>`** (`import Def from "./lib"` → `./lib:Def`) plus `metadata.declaredKind = "default"`, which is the exact key the production store's default-export rule reads (`src/ast/import-resolution.ts:452`). ⚠ **CORRECTED 2026-11-29 (deep review F1/F7): the arbiter does not read `declaredKind` at all** (`grep -c declaredKind script/m14/incoming-rule.ts` → 0), so in every GATE run these rows read `unresolved` however well they resolve in production. The two-file proof: `import { Named } from "./b.js"` resolves and `import Widget from "./b.js"` does not, in the same file, against the same module. Scale: 354 default imports per 529-file draw (≈8,300 whole population). The row is NOT respelled to satisfy the gate — the disagreement is the store's to settle (`validation/m14/verification/JAVASCRIPT-DEEP-REVIEW.md`, F1/F7). **A namespace specifier keeps `<module>:*`**. An EXTERNAL specifier keeps `<specifier>:<binding>`. **A named re-export now publishes ONE row per written member** (`export { readFile as read } from "fs"` → `fs:readFile` at 1.0 with `metadata {isReExport, declaredName, exportedAs}`), and `export *` / `export * as ns` / `export {}` keep `<module>:*` at 0.6, marked `unresolved`, discriminated by `metadata.starForm` (`all` vs `namespace`). Re-export and `exports` rows are sourced at the family sentinel `(file)` with `metadata.fileLevel`, not the module basename (a basename is a legal identifier; 155 of the first 250 admitted files declare a symbol equal to their module name — `visitors/Attribute.js` → `function Attribute`). **DEBT, stated: the differential's import oracle still spells the OLD contract and is master-owned — see Open finding §5** | 1.0 named/default, 0.6 for a `*` leaf (JD-J12: `*` names no symbol) |
@@ -1069,3 +1069,79 @@ ASCII-only rule reported them as defects, which was a defect in the instrument).
 `script/m14/javascript-name-shape-audit.ts` (name-shape, whole population) ·
 `script/m14/javascript-wall-census.ts` (every `calls`/`uses` row by its own reason) ·
 `script/m14/javascript-part-of-census.ts` (the `part_of` near-misses).
+
+---
+
+## 2026-12-03 (late) — the +3, NAMED: a FLIP, not edges, and the blamed arm is EXONERATED
+
+**The residual is 553,980. The declaration accounts for 553,977. Clause 3 is 3 short.**
+Quoted verbatim from the gate's own verdict line (`BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts
+javascript 'js,mjs,cjs,jsx' 0 --index`, run twice, **both runs byte-identical, `degraded 0`, `failed 0`,
+`parse failures 0`, 12,394/12,394 parsed, 93 repos**):
+
+```
+FAIL — CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each
+ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): 553977 ruled of
+553980 — the lane's declared rulings account for 553977 edge(s) of a 553980-edge residual — 3 are
+UNRULED; clause 3 requires every unresolved/ambiguous edge priced
+```
+
+### The +3 is a FLIP, not new rows — measured by subtraction, twice
+
+| | declaration | HEAD run 1 | HEAD run 2 | delta |
+| --- | --- | --- | --- | --- |
+| `calls` **edges** | 740,325 | 740,325 | 740,325 | **0** |
+| `calls` resolved | 109,723 | 109,720 | 109,720 | **−3** |
+| `calls` unresolved | 278,327 | 278,330 | 278,330 | **+3** |
+| `calls` amb(decl) | 73,884 | 73,884 | 73,884 | 0 |
+| five-bucket partition vs edges | 740,325 | 740,325 | 740,325 | **EXACT** |
+
+**R92 said the merge "GROWS the residual by exactly 3 … 3 new `calls` edges". THERE ARE NO NEW
+EDGES.** Three rows that used to RESOLVE stopped resolving. That distinction is the whole finding:
+a new row is a fabrication to go and check; a flip is a **lost resolution** — the merge took three
+bindings away, and a count alone cannot tell the two apart. The number happened to be right; the
+quantity named beside it was wrong.
+
+### The arm R92 blamed moves ONE row, and it is a different mechanism
+
+R92 named HEAD's **call-shaped heritage arm** (`extends Base.extend(M)` publishing `superTypes`).
+`.jsaudit/merge-ab.mjs` measures it by A/B: it runs **`04475c42d`'s analyzer blob verbatim** — the
+tree the declaration was derived from — beside **HEAD's**, over the **same 12 repos** the
+declaration's own `perRepo` names as carrying movement, one parser, one tree per file, each tree's
+records through `ownerChannelVerdict` for that tree's edges:
+
+```
+population: 12 repo(s), 6,038 files parsed, 0 failed
+  pre-merge (04475c42d): resolved 5,766
+  HEAD               : resolved 5,765
+  rows that flip     : 1   — redwood  calls Category.build
+                              resolved/inherited -> declined/chainAmbiguous
+```
+
+So the blamed arm accounts for **1 of 3**, and it moves that row through the **ancestor walk**
+(`chainAmbiguous`), not through a newly emitted edge.
+
+**The first version of this probe was DISCARDED, not reported.** It read `r.callShaped` on a record
+that never carries that field, so its "S1 drop the call-shaped `superTypes`" branch was **dead** and
+it printed **0 moved for every config** — a check that could not fail, which is this programme's own
+first rule. The shipped probe has **no config switches**: there is nothing to toggle, so nothing to
+be dead.
+
+### The remaining 2 are NOT attributed, and are not silently absorbed
+
+**2 of the 3 are unexplained by either merged arm.** The declaration is therefore **left at
+553,977** — it is not re-trued to 553,980 by raising a ruling's count. A ruling's `count` is the
+analyzer's residual for that label; editing it to match a number that no mechanism accounts for is
+the same defect as the 543,851: a green over a population nobody measured.
+
+| item | state |
+| --- | --- |
+| the +3 is edges? | **NO** — 0 new edges, 3 resolving rows lost |
+| attributed to the call-shaped heritage arm (R92's claim) | **1 of 3** (redwood `Category.build`, `chainAmbiguous`) |
+| attributed so far | **1 of 3** |
+| open | **2 of 3**, unpriced by mechanism — the next instrument's question |
+| declaration | **553,977, unchanged** — still 3 short |
+| gates | fixtures **104/104** · mutants **68/68** · `tsc` **0** · self-test **PASS (control fired)** |
+
+**Evidence:** `.jsaudit/head-run1.out` and `.jsaudit/head-run2.out` (identical), `.jsaudit/merge-ab.json`
+(the A/B's per-row disagreement set), `.jsaudit/merge-ab.mjs` (the instrument).

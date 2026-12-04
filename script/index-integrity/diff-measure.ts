@@ -102,7 +102,6 @@ const DIRECTION: DirectionRule[] = [
   { section: "scope", match: "*", direction: "auto", why: "corpus composition moves with what is indexed" },
 
   // ── stderr-level stores: zero rows are the defect, so up is better ─────
-  { section: "stores", match: "brain_query_cache", direction: "auto", why: "B4: 0 rows is the defect, but a cache is an optimisation" },
   { section: "stores", match: "brain_taint_flow", direction: "auto", why: "C4: 0 rows is the defect; population is not correctness" },
   { section: "stores", match: "*", direction: "auto", why: "store row counts are evidence, not a score" },
 

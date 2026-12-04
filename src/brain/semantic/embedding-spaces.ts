@@ -108,8 +108,13 @@ export function planEmbeddingSpaces(input: EmbeddingSpacePlanInput): EmbeddingSp
   const configuredEntities = configuredSpace?.entities ?? 0
   const configuredCoverage = symbolCount > 0 ? configuredEntities / symbolCount : 0
   const mostPopulated = dense[0] ?? null
-  const localSpace = dense.find((space) => space.model === input.localModel) ?? null
-  const localCoverage = localSpace && symbolCount > 0 ? localSpace.entities / symbolCount : 0
+  // `localSpace` / `localCoverage` were computed here and are DELETED with the
+  // space they measured. They fed the only fallback arm this planner had, and
+  // that arm is gone: a populated `local-word-vectors-v3` space is a legacy
+  // artifact to be replaced by a backfill, never a comparison space to offer.
+  // Leaving the variables computed would compile, and would be exactly the
+  // "advertises a space the product cannot fill" defect this wave removes.
+  void input.localModel // still part of the input contract; no longer selects a space
   // TWO QUESTIONS, TWO ANSWERS — they were one boolean and that is why doctor and
   // health disagreed. Measured on 0.1.8: configured coverage was 20.7% with 44,250
   // symbols still missing, and health reported NO pending backfill because 20.7%
@@ -126,26 +131,43 @@ export function planEmbeddingSpaces(input: EmbeddingSpacePlanInput): EmbeddingSp
 
   let compareModel: string | null
   if (input.configuredModel === null) {
-    // No remote provider configured: the engine embeds locally and the local
-    // space is the configured one in practice. No fallback is declared.
-    compareModel = mostPopulated?.model ?? null
+    // No remote provider configured. This used to say "the engine embeds locally
+    // and the local space is the configured one in practice", and to return the
+    // most populated (local) space so the read path could compare in it. Both
+    // halves are gone: the engine does not embed locally any more (local-embed.ts
+    // — the space covered 367 of 214,235 symbols = 0.17%), so there is no query
+    // vector to produce and no space to compare in. The read path answers
+    // lexically over FTS (214,122 = 99.9%) and DECLARES it.
+    //
+    // Returning null is the honest value: "no dense answer is possible". It is
+    // not an error — it is keyword-only mode, which is fully supported.
+    compareModel = null
   } else if (configuredSpaceUsable) {
     compareModel = input.configuredModel
   } else {
-    // The configured space is under-covered. Fall back ONLY to a space this
-    // process can produce a query vector for: the local model. Any other stored
-    // remote space is not embeddable without its own provider, so it is named in
-    // the pending detail but never silently compared.
-    compareModel = localSpace && localCoverage >= minCoverage ? input.localModel : null
+    // The configured space is under-covered. The ONLY other dense space this
+    // process could compare in is the local word-vector space, and that is
+    // REMOVED — nothing can embed a query into it (see local-embed.ts; it held
+    // 367 of 214,235 symbols = 0.17% and answered anyway when the provider timed
+    // out, which is the harm this removal exists to end). Any OTHER stored remote
+    // space is not embeddable without its own provider, so it is named in the
+    // pending detail but never silently compared.
+    //
+    // So there is no fallback space: answer null and let the read path declare
+    // the degradation. `localSpace`/`localCoverage` are deliberately no longer
+    // read here — a populated legacy space is a backfill gap to report, never a
+    // comparison space to offer.
+    compareModel = null
   }
 
   const fallbackDeclared =
     compareModel !== null && input.configuredModel !== null && compareModel !== input.configuredModel
-  const fallbackReason = fallbackDeclared
-    ? "configured-model-space-under-covered"
-    : !configuredSpaceUsable && compareModel === null
-      ? "configured-model-space-under-covered"
-      : null
+  // The reason survives because the DEGRADATION is real and must be named: there
+  // is a configured space and it is not usable. What changed is that there is no
+  // longer a fallback SPACE behind it, so this now always accompanies
+  // `compareModel === null` rather than a comparison in another model's space.
+  const fallbackReason =
+    !configuredSpaceUsable && input.configuredModel !== null ? "configured-model-space-under-covered" : null
 
   const configuredLabel = input.configuredModel ?? "none"
   const pct = symbolCount > 0 ? Math.round((configuredCoverage * 1000) / 10) : 0

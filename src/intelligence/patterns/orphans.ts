@@ -23,6 +23,34 @@
 //   [0.30,0.70] for symbols and [0.30,0.55] for files, self-loop/inferred/low-confidence
 //   rows are never usage, every suppression counted in summary.suppressedByReason, and
 //   the census (candidatesTotal) is independent of the page (maxResults).
+//
+// THE IMPORT-EVIDENCE RULE (W14), stated once and in full:
+//
+//   A symbol declared in a file that is the target of a resolved-or-resolvable import
+//   from another file is NOT orphaned, when THAT importer also NAMES the declaration.
+//
+// It matters because a module import names a FILE, not a declaration. The engine's
+// file channel can only conclude "some other file imports this module", which proves
+// the module was reached and nothing about a named export: using it at symbol
+// granularity would suppress every export of every imported module. So the symbol
+// channel is separate and additive, and every one of its clauses REFUSES a weaker
+// claim (name declared once here, once project-wide, not also declared by the
+// importer, exactly one imported module may declare it, and it must be this file).
+// The maps come from `brain_import` — whose `file_id` is the importer on 33,047 of
+// 33,047 rows, where the relationship row's `source_symbol_id` is set on 91 — and
+// from ALL symbol types, not the six the report ranks, because a `const`, a class
+// field or a type alias is a legitimate import target.
+//
+// WHAT IT CANNOT DECIDE, and does not report as decided:
+//   · a symbol reached only through a DEFAULT or NAMESPACE binding
+//     (`import * as ns`, `const { X } = await import("./m")`) whose importer names an
+//     ALIAS: a NUL-keyed row carries the module PATH in `imported_name` (GAP1b), so no
+//     bound declaration name survives to match on. Those symbols stay candidates.
+//   · a symbol used only via dynamic dispatch, reflection, a string lookup, or a
+//     re-export that this engine's path-walk cannot reconstruct.
+//   · a name imported under an alias whose local spelling differs from the
+//     declaration, when the importer never names the declaration root.
+// The residual rate is MEASURED rather than assumed — see the probe below.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { BrainDatabase } from "../../brain/database"
@@ -660,6 +688,36 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   let importRowsSeen = 0
   let importRowsResolved = 0
   let importRowsUnattributed = 0
+  // W14 — THE HALF OF EACH IMPORT ROW THE FILE CHANNEL THROWS AWAY.
+  //
+  // A file-level `imports` row is NOT proof that every symbol the imported module
+  // declares is used. A module import names a FILE; only the imported BINDING names a
+  // DECLARATION. The engine had no way to say that, because it could not say which file
+  // made an import at all: it reads the importer from
+  // `brain_relationship.source_symbol_id`, set on 91 of 33,063 rows, where
+  // `brain_import.file_id` is the importer on 33,047 of 33,047. On the other 32,972 the
+  // read is `undefined`, the row falls into the stem fallback, and that fallback clears
+  // FILES and never a SYMBOL. `TaintAnalyzer` is imported AND instantiated at
+  // `src/ast/pool-worker.ts:1725-1726`, the store holds the row, and the symbol was
+  // still reported as this repository's #1 dead class.
+  //
+  // These four maps are built from `brain_import` and are PURELY ADDITIVE — they change
+  // no existing decision, and the file channel's inputs are left byte-identical:
+  //
+  //   importersOfFile          target file id -> { importer file ids }
+  //   rootsOfFile              importer file id -> { root identifier each
+  //                                                qualified_calls entry names: `a.b` -> `a` }
+  //   importTargetsByImporter  importer file id -> { target file ids } (the inverse, so
+  //                            unambiguous attribution needs no scan of every module)
+  //   declaredNamesByFile      file id -> name -> declaring symbol id, or `null` when the
+  //                            name is declared TWICE in that file: "which of these two
+  //                            did the import bind?" is unanswerable from the file alone,
+  //                            and answering it is the over-claim the project-wide
+  //                            ambiguity rule already refuses.
+  const importersOfFile = new Map<string, Set<string>>()
+  const rootsOfFile = new Map<string, Set<string>>()
+  const importTargetsByImporter = new Map<string, Set<string>>()
+  const declaredNamesByFile = new Map<string, Map<string, string | null>>()
   {
     const indexedPaths = new Set<string>()
     const fileDirById = new Map<string, string>()
@@ -729,6 +787,75 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
       // "Some OTHER file imports this one" is now expressible, which the
       // previous code's comment claimed and its query could not do.
       if (resolvedId && resolvedId !== row.srcFile) importReferencedFiles.add(resolvedId)
+    }
+
+    // ---- W14: the importer half, read from brain_import ---------------------------
+    //
+    // `brain_import.file_id` is the importer on every row and `.import_path` is the
+    // CLEAN specifier. The relationship row's `target_external` instead packs
+    // `<importer>\x00<specifier>:<binding>`, so a FIRST-colon slice of it yields the
+    // importer's own directory rather than the specifier (GAP1b) — the resolving side
+    // therefore must not be that column. Above, `resolveAgainst` is the walk that agrees
+    // with the file channel; reusing it here is the point. Nothing in this block writes
+    // any variable the code above reads.
+    // OVER EVERY SYMBOL TYPE, not the six the report ranks. A module-level `const`, a
+    // class field or a type alias is a perfectly good import target, and a name declared
+    // as BOTH a `function` and a `property` in one file is ambiguous even though only the
+    // first is in the reporting scope: 467 (file name) pairs in this corpus hold a
+    // reported type beside a non-reported one, so a six-type map would call `read`
+    // unique and clear it on an importer that is naming the property.
+    const allDeclRows = raw.prepare(
+      "SELECT id, name, file_id AS fileId FROM brain_symbol WHERE project_id = ?",
+    ).all(projectId) as Array<{ id: string; name: string; fileId: string }>
+    for (const d of allDeclRows) {
+      const map = declaredNamesByFile.get(d.fileId) ?? new Map<string, string | null>()
+      map.set(d.name, map.has(d.name) ? null : d.id)
+      declaredNamesByFile.set(d.fileId, map)
+    }
+    {
+      const callRows = raw.prepare(
+        "SELECT file_id AS fileId, qualified_calls AS calls FROM brain_symbol " +
+          "WHERE project_id = ? AND qualified_calls IS NOT NULL",
+      ).all(projectId) as Array<{ fileId: string; calls: string | null }>
+      for (const c of callRows) {
+        if (!c.calls) continue
+        let parsed: unknown
+        try { parsed = JSON.parse(c.calls) } catch { continue }
+        if (!Array.isArray(parsed)) continue
+        const set = rootsOfFile.get(c.fileId) ?? new Set<string>()
+        for (const entry of parsed) {
+          if (typeof entry !== "string") continue
+          const head = entry.split("(", 1)[0]
+          const dot = head.indexOf(".")
+          if (head) set.add(dot > 0 ? head.slice(0, dot) : head)
+        }
+        rootsOfFile.set(c.fileId, set)
+      }
+    }
+    {
+      const imports = raw.prepare(
+        "SELECT file_id AS fileId, import_path AS importPath FROM brain_import WHERE project_id = ?",
+      ).all(projectId) as Array<{ fileId: string; importPath: string }>
+      for (const imp of imports) {
+        if (!imp.importPath) continue
+        // Only a RELATIVE specifier names a local module. A bare one ("express", "fs",
+        // "node:fs") is a package or namespace reference and says nothing about which
+        // local file, if any, was meant — the mistake the old flat stem set made.
+        const importerPath = fileById.get(imp.fileId)?.relativePath
+        if (importerPath === undefined) continue
+        const importerDir = fileDirById.get(imp.fileId)
+        if (importerDir === undefined) continue
+        const target = resolveAgainst(imp.importPath, importerDir)
+        if (target === null) continue
+        const targetId = fileIdByPath.get(target)
+        if (targetId === undefined || targetId === imp.fileId) continue
+        const back = importersOfFile.get(targetId) ?? new Set<string>()
+        back.add(imp.fileId)
+        importersOfFile.set(targetId, back)
+        const fwd = importTargetsByImporter.get(imp.fileId) ?? new Set<string>()
+        fwd.add(targetId)
+        importTargetsByImporter.set(imp.fileId, fwd)
+      }
     }
   }
 
@@ -901,6 +1028,56 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   }
 
   // ---- symbol candidates ---------------------------------------------------
+  /**
+   * Channel B (W14), stated once: did a file that IMPORTS this symbol's own module
+   * also NAME this symbol?
+   *
+   * Every clause refuses a weaker claim, in the order the weaker claim is made:
+   *
+   *  1. `fileIncomingUsage` is NOT consulted. A file-level edge proves the MODULE was
+   *     reached, not that this DECLARATION was used; counting it here would suppress
+   *     every export of every imported module — the over-clear this rule must not be.
+   *  2. The name must be declared exactly once in the reporting scope (the caller
+   *     checks `ambiguousNames`) and exactly once in this file. A shared name cannot be
+   *     attributed to either declaration, so it stays a candidate — the same rule
+   *     Channel A already applies.
+   *  3. The importer must not declare the name itself, or it is naming its OWN
+   *     declaration rather than the imported one. Real shape in this tree:
+   *     `src/ast/engine.ts` imports a module and also declares its own
+   *     `extractSfcScriptBlocks`.
+   *  4. Among the modules THAT importer imports, exactly ONE may declare the name, and
+   *     it must be this file. An importer importing two modules that both declare
+   *     `Foo` names one of them and the index cannot say which, so neither is cleared.
+   *
+   * What this still cannot decide, and must not pretend to:
+   *  · a symbol reached only through a DEFAULT or NAMESPACE binding
+   *    (`const { X } = await import("./m")`, `import * as ns`) where the importer's
+   *    root is an ALIAS, not the declaration. Those stay candidates.
+   *  · a symbol used only via dynamic dispatch, reflection or a string lookup, which
+   *    no channel in this file can see.
+   *  · a name imported under an alias whose local spelling differs from the
+   *    declaration, when the importer never names the declaration root.
+   */
+  const importedAndNamed = (sym: SymRow): boolean => {
+    const importerIds = importersOfFile.get(sym.fileId)
+    if (importerIds === undefined || importerIds.size === 0) return false
+    // Clause 2: this declaration must be the file's own single owner of the name.
+    if (declaredNamesByFile.get(sym.fileId)?.get(sym.name) !== sym.id) return false
+    for (const importerId of importerIds) {
+      // Clause 3: an importer naming its own declaration is not naming this one.
+      if (declaredNamesByFile.get(importerId)?.has(sym.name)) continue
+      const named = rootsOfFile.get(importerId)
+      if (named === undefined || !named.has(sym.name)) continue
+      // Clause 4: unambiguous attribution across the modules this importer imports.
+      const declaringModules: string[] = []
+      for (const targetId of importTargetsByImporter.get(importerId) ?? []) {
+        if (declaredNamesByFile.get(targetId)?.has(sym.name)) declaringModules.push(targetId)
+      }
+      if (declaringModules.length === 1 && declaringModules[0] === sym.fileId) return true
+    }
+    return false
+  }
+
   for (const sym of symbols) {
     if (!includeTests && isTestFile(sym.file)) { suppressed.testPath++; continue }
     if (isNoiseFile(sym.file)) { suppressed.hardNoise++; continue }
@@ -909,7 +1086,14 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
     if (isNonCodeFile(sym.language)) { suppressed.nonCodeFile++; continue }
     if (isUnreferencableByDesign(sym.file, sym.language)) { suppressed.unreferencableByDesign++; continue }
 
-    const used = usedIds.has(sym.id) || (usedNames.has(sym.name) && !ambiguousNames.has(sym.name))
+    const usedByResolvedOrName = usedIds.has(sym.id) || (usedNames.has(sym.name) && !ambiguousNames.has(sym.name))
+    // W14, the additive fourth channel: a file that IMPORTS this symbol's module also
+    // NAMES this declaration. `usedNames` above cannot see it, because a module import
+    // names a FILE and carries the module path as its binding (GAP1b), so no bound
+    // declaration name survives to match on. `importedAndNamed` carries the clauses and
+    // the residual unknowns; every clause is a refusal of a weaker claim.
+    const usedByImport = !usedByResolvedOrName && !ambiguousNames.has(sym.name) && importedAndNamed(sym)
+    const used = usedByResolvedOrName || usedByImport
     if (used) continue
 
     const rule = CLASS_LIKE_TYPES.has(sym.symbolType) ? "orphaned_class" : "orphaned_function"

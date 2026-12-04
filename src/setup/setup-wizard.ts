@@ -479,8 +479,15 @@ export async function runSetupWizard(io: WizardIo = { input: process.stdin, outp
   }
 
   if (choice === providers.length + 1) {
-    out.write("Continuing with local word vectors. They give weaker results;\n")
-    out.write("when you add a real model, refresh the index with `bb index --force`.\n")
+    // NOT "continuing with local word vectors — they give weaker results" any
+    // more. That space is REMOVED (local-embed.ts: 367 of 214,235 symbols = 0.17%
+    // coverage, and it answered as semantic whenever the provider timed out).
+    // Retyping this line is not cosmetic: it named a space the product can no
+    // longer fill and framed a fully supported mode as a fallback with a caveat.
+    out.write("Continuing in KEYWORD-ONLY mode — fully supported.\n")
+    out.write("bb_ask answers from the full-text index (214,122 of 214,235 symbols = 99.9%) with\n")
+    out.write("lexical matches, and reports similarity as null rather than a number.\n")
+    out.write("When you add a real model, refresh the index with `bb index --force`.\n")
     // Remember the explicit skip (M30.S1 follow-up): the wizard runs once.
     // Entering a key later via `bb setup` clears the marker automatically
     // (saveEmbeddingConfig merges, and a real config outranks the flag).

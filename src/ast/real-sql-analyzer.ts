@@ -4802,11 +4802,18 @@ private markDeclaration(node: Node, state: ParseState): boolean {
   private range(node: Node, state: ParseState): SqlSymbol["range"] {
     const slice = state.slice
     const startRow = node.startPosition.row + slice.rowOffset
+    // W1: the end row is one past the last line when the node ends at the START of the row
+    // after its final token — which is exactly what a whole-document node does in a file whose
+    // last line is terminated. A symbol ending at the start of line L does not occupy L, so the
+    // end is clamped by one. Measured: all 17 `sql` pool fixtures stored their `module` symbol
+    // as `1-<line_count + 1>`, breaking `line_end <= file.line_count` by exactly one.
     const endRow = node.endPosition.row + slice.rowOffset
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > slice.rowOffset
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       startLine: startRow + 1,
       startColumn: node.startPosition.row === 0 ? node.startPosition.column + slice.columnOffset + 1 : node.startPosition.column + 1,
-      endLine: endRow + 1,
+      endLine: endLine + 1,
       endColumn: node.endPosition.row === 0 ? node.endPosition.column + slice.columnOffset + 1 : node.endPosition.column + 1,
       startIndex: node.startIndex + slice.byteOffset,
       endIndex: node.endIndex + slice.byteOffset,

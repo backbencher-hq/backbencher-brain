@@ -85,7 +85,20 @@ if (existsSync(distDir) && existsSync(bin)) {
   check("the compiled launcher runs", compiled.status === 0, `status=${compiled.status} ${compiled.out.slice(0, 200)}`)
   check("compiled and source report the same version", compiledVersionLine === sourceVersionLine && sourceVersionLine.length > 0, `source=${sourceVersionLine} compiled=${compiledVersionLine}`)
 
-  // stale-build warning: dist mtime vs newest tracked src file
+  // stale build: dist mtime vs newest tracked src file.
+  //
+  // THIS WAS A WARNING AND THAT WAS THE DEFECT. During this campaign a real fix looked ABSENT
+  // FOUR TIMES because `dist/` was not rebuilt -- the source carried the fix, `bin/bb` ran the old
+  // bundle, and the measured number did not move. Each time the honest reading was "the fix failed"
+  // and each time the truth was "it was never compiled". A warning is advisory; nobody was blocked;
+  // it happened four times. `bin/bb` is what a consumer actually runs, so a compiled path that
+  // predates tracked source is not a note, it is a stale product.
+  //
+  // It is safe to fail here because the whole block is already guarded by
+  // `existsSync(distDir) && existsSync(bin)`: when there is no build at all this check does not run,
+  // so a fresh clone is not convicted. When a build DOES exist, it must not lie about the source it
+  // claims to be. Rebuilding stays the release pipeline's job; this gate only refuses to certify a
+  // stale one.
   const newestSrc = run("git", ["ls-files", "src"]).out
     .split("\n")
     .filter(Boolean)
@@ -97,11 +110,14 @@ if (existsSync(distDir) && existsSync(bin)) {
       }
     }, 0)
   const distMtime = statSync(distDir).mtimeMs
-  if (newestSrc > distMtime) {
-    warnings.push(
-      `compiled dist/ is OLDER than the newest tracked src file (dist ${new Date(distMtime).toISOString()}, src ${new Date(newestSrc).toISOString()}) — bin/bb runs the old bundle until \`npm run build\`; the source entry (bun/npx tsx) is authoritative in a dev checkout`,
-    )
-  }
+  check(
+    "the compiled path does not predate tracked source",
+    !(newestSrc > distMtime),
+    `dist=${new Date(distMtime).toISOString()} newest-src=${new Date(newestSrc).toISOString()} ` +
+      `(delta=${Math.round((newestSrc - distMtime) / 1000)}s) — bin/bb runs the OLD bundle until ` +
+      "`npm run build`; a fix that is in src/ and not in dist/ is not shipped, and a measurement " +
+      "taken through bin/bb is a measurement of the old product",
+  )
 } else {
   check("compiled dist/ and bin/bb exist for the shipped-path parity check", false, `dist=${existsSync(distDir)} bin=${existsSync(bin)}`)
 }

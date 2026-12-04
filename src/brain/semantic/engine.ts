@@ -5,7 +5,10 @@ import * as fs from "fs"
 import * as path from "path"
 import { Config } from "../../config/config"
 import { Provider } from "../../provider/provider"
-import { initLocalModel, embedLocal, projectVocabulary } from "./local-embed"
+// The local-embed module used to be imported here for its word-vector embedder.
+// Nothing on the read or write path may construct a local-space vector any more,
+// so this file imports NOTHING from it: the removal is visible as the absence of
+// the import, which is the one form a reviewer cannot misread.
 import { isEmbeddingConfigured, getEmbeddingConfig, embedOpenAICompatible } from "./openai-embed"
 import { readRuntimeOptions } from "./embedding-config"
 
@@ -31,25 +34,32 @@ export namespace SemanticEngine {
   /** Last provider failure message, for callers that need to report WHY a batch failed. */
   let _lastEmbeddingError: string | null = null
   let _checked = false
-  let _localAvailable: boolean | null = null
-  // Canonical label for offline word-vector embeddings. Distinct from any API
-  // model name so the vector search never compares across vector spaces.
+  // Canonical label for offline word-vector embeddings — LEGACY ONLY.
   //
-  // The version suffix is load-bearing, not decoration:
-  //   v2  tokenizes identifiers (camelCase, snake_case, scope) where v1
-  //       tokenized on whitespace alone;
-  //   v3  derives each word's vector from the word itself, so a project
-  //       vocabulary is a pure coverage increase and both sides of a
-  //       comparison can use different vocabularies.
-  // A v1/v2 vector and a v3 vector are points in different spaces even though
-  // all are 50-dimensional. Bumping the label lets the model-consistency guard
-  // refuse to compare them, which reports an honest
-  // `no-matching-model-embeddings` until a project is re-embedded. Reusing an
-  // old label would have produced confident garbage: real-looking cosines
-  // between two unrelated vector constructions, for every existing index, with
-  // no way to tell.
+  // This space is no longer produced, no longer read, and no longer advertised.
+  // `local-word-vectors-v3` (50 dims) held 367 of 214,235 symbols = 0.17%
+  // coverage, and semantic-search.ts used it as the answer whenever the provider
+  // exceeded the read path's 2 s ceiling (measured provider latency on this
+  // machine: 425 ms / 4,304 ms / 700 ms — roughly half of queries). The ranking
+  // it produced looked exactly like a semantic answer computed over almost
+  // nothing. Removing it is a REPLACEMENT, not a loss: `keywordFallback()` over
+  // brain_symbol_content_fts covers 214,122 symbols = 99.9%.
+  //
+  // The string is kept because old indexes still HOLD rows under it, and the
+  // model-consistency guard must be able to NAME them (as foreign, unusable
+  // vectors awaiting a configured-model backfill) instead of comparing them.
+  // The version suffix is load-bearing: v2 tokenized identifiers, v3 derives a
+  // word's vector from the word itself, so a v1/v2 vector and a v3 vector are
+  // points in different spaces even at the same width. Nothing writes a new one.
   let _lastModel: string | null = null
-  export const LOCAL_MODEL_LABEL = "local-word-vectors-v3"
+  export const LEGACY_LOCAL_MODEL_LABEL = "local-word-vectors-v3"
+  /**
+   * @deprecated The local space was removed (wave 2). This name survives only so
+   * importers keep compiling; new code must treat it as a LEGACY ROW LABEL to be
+   * refused, never as a space a query can be embedded into. Use
+   * `LEGACY_LOCAL_MODEL_LABEL`, which says what it is.
+   */
+  export const LOCAL_MODEL_LABEL = LEGACY_LOCAL_MODEL_LABEL
 
   /**
    * Asymmetric embedding models need different `input_type` on the two sides.
@@ -66,24 +76,34 @@ export namespace SemanticEngine {
     return undefined
   }
 
-  /** Model name that produced the most recent embedding (API model or local). */
+  /** Model name that produced the most recent embedding (API model, or
+   *  "none" when no embedding has succeeded in this process). */
   export function lastEmbeddingError(): string | null {
     return _lastEmbeddingError
   }
 
+  /**
+   * The model that produced the most recent embedding.
+   *
+   * It used to default to the local label, which meant "no provider embedding
+   * ever succeeded" read as "the local model produced this" — and the read path
+   * would then filter the embedding table to the local space and rank over its
+   * 0.17%. There is no local fallback any more, so the absence of a model is
+   * reported as `"none"` and every consumer must treat that as NO VECTOR SPACE,
+   * not as a space named "none".
+   */
   export function getLastEmbeddingModel(): string {
-    return _lastModel || LOCAL_MODEL_LABEL
+    return _lastModel || "none"
   }
 
   export async function isEmbeddingAvailable(): Promise<boolean> {
     if (_checked) return _embeddingAvailable === true
     _checked = true
-    // Check word vectors first (embedded in binary, always works)
-    if (_localAvailable === null) {
-      try { _localAvailable = await initLocalModel() } catch { _localAvailable = false }
-    }
-    if (_localAvailable) { _embeddingAvailable = true; return true }
-    // Fall back to API-based embeddings (OpenAI-compatible config)
+    // The provider is the ONLY source of a query vector now. The local word-vector
+    // space was removed (see LEGACY_LOCAL_MODEL_LABEL), so this reports
+    // availability only when a remote provider is configured. A false answer is
+    // not an error: it is the supported keyword-only mode, and the caller declares
+    // it as such.
     try {
       const config = await loadConfig()
       if (!isEmbeddingConfigured(config)) { _embeddingAvailable = false; return false }
@@ -253,59 +273,21 @@ export namespace SemanticEngine {
         log.debug("API embedding failed", { error: e?.message?.slice(0, 80) })
       }
     }
-    // Layer 2: local word vectors (always available, offline)
-    try {
-      if (_localAvailable === null) _localAvailable = await initLocalModel()
-      if (_localAvailable) {
-        // The cache key carries the project, because the LOCAL vector space
-        // depends on the project's vocabulary: one key shared across projects
-        // would hand project B a vector computed against project A's words.
-        const key = embedCacheKey(projectId ? `${LOCAL_MODEL_LABEL}|${projectId}` : LOCAL_MODEL_LABEL, text)
-        const cachedLocal = embedCacheGet(key)
-        if (cachedLocal) {
-          _embeddingAvailable = true; _checked = true
-          _lastModel = LOCAL_MODEL_LABEL
-          return cachedLocal
-        }
-        const localResult = await embedLocal([text], await localVocabulary(projectId))
-        if (localResult.length > 0 && localResult[0].length > 0) {
-          _embeddingAvailable = true; _checked = true
-          _lastModel = LOCAL_MODEL_LABEL
-          embedCachePut(key, localResult[0])
-          return localResult[0]
-        }
-      }
-    } catch {}
+    // LAYER 2 IS GONE. There used to be an offline word-vector fallback here
+    // (`local-word-vectors-v3`, 50 dimensions, 367/214,235 symbols = 0.17%
+    // coverage) that answered whenever the provider failed or exceeded the
+    // caller's wait ceiling. It is removed entirely — see local-embed.ts header
+    // for the measurement — because its rankings were presented as semantic
+    // similarity while covering 0.17% of the index.
+    //
+    // Returning [] is the honest outcome: `embed` could not represent this text
+    // in the configured model's space, so the caller declares a degradation. The
+    // read path turns that into `keywordFallback()` over brain_symbol_content_fts
+    // (214,122 symbols, 99.9%), which is a DECLARED lexical answer rather than a
+    // similarity silently computed in a different space. `localQueryVector()` in
+    // semantic-search.ts is gone for the same reason: no code path may construct
+    // a query vector in a space this product no longer fills.
     return []
-  }
-
-  /**
-   * The project's own vocabulary, or null when there is no project or its
-   * index cannot be read.
-   *
-   * This is what makes an identifier representable at all. The base vocabulary
-   * is 190 common programming words, so `CpuCounter` -> `cpu`, `counter` is all
-   * zeros and the dense path never runs for it — measured at 8 of 14 real
-   * symbol names on rake before this and 0 of 14 after. The project vocabulary
-   * is a SUPERSET of the base one and word vectors are position-independent,
-   * so adding it cannot change a vector the base vocabulary already produced;
-   * the index side gets the same treatment, so both sides agree on the space.
-   */
-  async function localVocabulary(projectId?: string): Promise<Record<string, number> | null> {
-    if (!projectId) return null
-    try {
-      const { BrainDatabase } = await import("../../brain/database")
-      // READ path: the vocabulary is read to embed a QUESTION, never to build
-      // the index. Opening read-write ran the additive migrations and moved the
-      // WAL on every ask (measured: one ask created a 32,992-byte WAL), which
-      // made a lookup a write on the filesystem. A readonly open is exactly what
-      // this function needs: read rows, validate the index, and fail loudly when
-      // there is none instead of creating an empty database.
-      const raw = await BrainDatabase.getRawInstance(projectId as any, { readonly: true })
-      return projectVocabulary(raw, String(projectId))
-    } catch {
-      return null
-    }
   }
 
   // Q1 rate-limit resilience: NO process-wide latch. A failed API batch
@@ -565,31 +547,22 @@ export namespace SemanticEngine {
     }
 
     // A caller repairing an existing index must not replace a good provider vector
-    // with a local fallback just because the provider was rate-limited: the local
-    // vector is a DIFFERENT space, so writing it under the old row would lose the
+    // with a fallback vector just because the provider was rate-limited: the local
+    // vector was a DIFFERENT space, so writing it under the old row would lose the
     // old model's vector and still not produce the new one. Such callers pass
     // allowLocalFallback:false and keep the old row until the provider succeeds.
     if (opts.allowLocalFallback === false) return []
 
-    // Layer 2: Word vectors (always available, offline)
-    try {
-      if (_localAvailable === null) _localAvailable = await initLocalModel()
-      if (_localAvailable) {
-        // Built ONCE for the batch, not per document: the vocabulary is a
-        // per-project constant, so re-deriving it per text would dominate the
-        // cost of embedding a whole file.
-        const vocabulary = await localVocabulary(projectId)
-        const localResult = await embedLocal(texts, vocabulary)
-        if (localResult.length > 0) {
-          _embeddingAvailable = true; _checked = true
-          _lastModel = LOCAL_MODEL_LABEL
-          return localResult
-        }
-      }
-    } catch (e: any) {
-      log.debug("local embedding failed", { error: e?.message })
-    }
-
+    // LAYER 2 IS GONE — the offline word-vector space was removed entirely (see
+    // the `embed()` note above and local-embed.ts's header for the 0.17%
+    // measurement). Nothing below can produce a local-model vector.
+    //
+    // The consequence for a caller that DID allow the fallback: a failed batch
+    // now returns [], which `drainBackgroundEmbeddings` already treats as a
+    // provider failure and routes to the TF-IDF fallback (`tfidf-v1`, a sparse
+    // token list, never fed to dense cosine) with honest `fallback`/`failed`
+    // counters. So this removes a 0.17%-coverage DENSE space without removing
+    // the index's ability to record a symbol lexically.
     return []
   }
 

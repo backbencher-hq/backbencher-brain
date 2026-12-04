@@ -1825,6 +1825,22 @@ export class RealCSharpAnalyzer implements ASTEngine.LanguageAnalyzer {
             genericTypes: genericTypes.length > 0 ? genericTypes : undefined,
             fullName,
             isInterface,
+            // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+            //
+            // `metadata.superTypes` is the field pool-worker copies into
+            // `brain_symbol.super_types`, and that column is the ancestry the resolution
+            // machinery walks (`superTypesById` -> `ancestorsOf` in
+            // `member-owner-resolution.ts`; `override-retarget.ts` opens with
+            // `if (supertypes.size === 0) return out`).
+            //
+            // The base list was already parsed into `parents` a few lines above — the
+            // SAME list the `extends`/`implements` edges are pushed from — and the symbol
+            // dropped it one key short. Measured on this corpus: 16 heritage edges across
+            // csharp and ZERO super_types rows. Publishing the value the edges already
+            // use is the java lane's one-source-of-truth rule; nothing is re-derived here
+            // and no base is invented. A type whose base list is absent or unnameable
+            // omits the key, so `Object` is never claimed and no `""` parent is written.
+            ...(parents.length > 0 ? { superTypes: [...parents] } : {}),
           },
         }
         symbols.push(sym)
@@ -5157,10 +5173,18 @@ export class RealCSharpAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   private nodeToRange(node: Node) {
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       startLine: node.startPosition.row + 1,
       startColumn: node.startPosition.column + 1,
-      endLine: node.endPosition.row + 1,
+      endLine,
       endColumn: node.endPosition.column + 1,
       startIndex: node.startIndex,
       endIndex: node.endIndex,

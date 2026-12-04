@@ -21,6 +21,24 @@
   `script/m14/clojure/false-resolution-census.ts` + `script/m14/clojure/edge-truth-audit.ts`, gated by
   `script/m14/clojure/correctness-ratchet.ts` — **485 wrong-bound rows · 1 audited violation**
 
+## Language
+
+- Analyzer file: `src/ast/real-clojure-analyzer.ts` (**4,829** lines at this HEAD)
+- Parser: `@yogthos/tree-sitter-clojure` 0.0.14 (WASM, via project pipeline `engine.ts resolveWasm`; `wasm/tree-sitter-clojure.wasm` + `~/.bb/wasm` cache)
+- Language detection: extensions `.clj` / `.cljc` / `.cljs` → `language-detection.ts`
+- Wired in: `engine.ts getAnalyzer` → `RealClojureAnalyzer`
+- Review record: `reviews/clojure/deep-review-2026-09-28.md` · rulings: `script/m14/spec/clojure-completeness.json` (CLJ-D1…D29)
+
+**Grammar provenance (M12.04):** the previously wired `tree-sitter-clojure` 0.4.0 failed on
+128/141 corpus files because it could not parse `^Type` type hints and `^{:meta}` metadata maps.
+Upgraded to `@yogthos/tree-sitter-clojure` 0.0.14, which parses the whole corpus with zero
+errors. Its vocabulary is field-rich: every parenthesized form is `list_lit` with `value:`
+children; a symbol is `sym_lit` carrying structured `name:` (`sym_name`) and optional
+`namespace:` (`sym_ns`) fields; metadata is `meta_lit`; vectors/maps/keywords are
+`vec_lit`/`map_lit`/`kwd_lit`; `#(...)` is `anon_fn_lit`. There are **no interop or
+qualified_symbol nodes** — dotted names (`com.example.foo`) and constructor idioms (`Date.`,
+`->ClojureService`) are single `sym_lit` nodes. **The analyzer is zero-regex** (see below).
+
 ## The population every number on this page is measured over
 
 **646 admitted files in 3 repositories** (`clj-kondo` 503 · `clojure` 142 · `nvim-treesitter` 1) over the corpus root the checkout
@@ -71,6 +89,47 @@ now and `script/m14/tmp/clj-regex-equiv.ts` proves the equivalence over 187,678 
 `validation/m14/measurements/clojure-census-whole.json` is the absolute census behind those cells (all 14 values, whole population).
 The coverage gate reads this lane as **`clojure yes 11 11 3`** with **0 block problems**, and `renders`' zero is *counted* (a stated
 zero with a population and a doability study), not silently absent.
+
+## Supported constructs
+
+- Namespace declaration with `require`/`use`/`import`/`require-macros` clauses, reader-conditional
+  clauses, and prefix lists — `Service.clj`, `prefix-require`, `cljc-aliases`, `lib-rules`
+- `defprotocol` / `definterface` with method signatures, **including members named like core
+  functions** (`alength`, `identity`, `key`, `count`) — `proto-members`
+- `defrecord` / `deftype` with fields, protocol implementation, docstring before the fields
+  vector, and method bodies; `^:private` honoured — `proto-members`, `record-doc`
+- Constructor idioms `(->ClojureService prefix)`, `(Date. …)`, `(new java.util.Date …)`,
+  and Clojure 1.12 record/class literals `#Foo[…]`, `#pkg.Rec{…}` — `ctors`, `tagged-ctors`
+- `defmulti` + `defmethod`, including the 1.12 docstring form — `defmethod-forms`
+- `(declare a b)` — a Variable per name, with `isForwardDeclaration`, no export — `lib-rules`
+- `letfn` local functions, with the shadow ranges that make their names shadow correctly
+- Threading macros `-> ->> some-> some->> cond-> cond->> doto as->` with thread-adjusted arity
+  and bare-symbol steps — `threading`
+- A file with **two `(ns …)` forms**: alias table and refer table are both per-namespace, and the
+  refer table is **positional**, so a call before the second `ns` resolves against the first
+  clause and a call after it does not — `two-namespaces`
+- `s/def` / `s/fdef`, with an auto-resolved `::kw` name qualified against the current namespace
+  (`:my.ns/kw`) — `two-namespaces`
+- Qualified library calls through an alias, including a name that itself contains a slash
+  (`h2x//`) — `qualified-names`
+- Interop member/field access → Uses, never calls — `Negative.clj`, `dotdot`
+- Anonymous function shorthand `#(f a b)`, whose head is the anon node's first named child —
+  `anon-fn-calls`, `anon-shorthand`
+- Framework/pattern detection is AST-driven from require forms plus structural patterns
+  (Protocol Polymorphism, Multimethods, Threading, HOF, STM, Lazy Evaluation, Java Interop,
+  Metaprogramming)
+
+## Unsupported / explicit-unknown constructs
+
+- **`defmethod` override family** (documented non-goal): source and target share one var identity.
+- **`^Type` / `^{:meta}` metadata** parses cleanly, is never walked as code, and never leaks into
+  a name; it is read only for `:private`.
+- **Multi-arity parameter structure**: arity clauses are merged by name (W23-c, registered).
+- **`:refer :all`**: names a whole library, so there is no name list to read and no individual
+  name to register; the import row carries `["*"]`, which is the honest whole-lib reading.
+- **`:rename` inside a quoted top-level directive** is read by the same code path as the ns-clause
+  form, but is not separately pinned.
+- **`promote`/`demote` and other reader-level directives** are data.
 
 ## Relationship ontology — how each type is produced and resolved
 
@@ -202,6 +261,56 @@ table and both dedupe sets. Two whole-tree pre-passes (the shadow/core/**local-b
 both O(n). The shadow table is now indexed for EVERY binding (not only core-named ones), which is what makes the local-binding
 spelling (CLJ-D73) a map seek rather than a scan. Measured over the census population with the current analyzer: **71.0 s for 646 files = 109.9 ms/file**
 (parse + construct walk + analyze, one process; the figure moves with machine load — the census prints its own).
+
+## Differential ground truth
+
+- Truth side: **`script/m14/clojure-truth.ts`**, read by `script/m14/tmp/clj-full-f5.ts`,
+  which OWNS the derivation rather than importing it. `differential.ts` used to supply
+  `deriveClojureEdges`, and delegating to the derived oracle from there worked twice
+  before a co-agent's commit reverted it — silently turning every measurement back into
+  a measurement of the legacy oracle while the harness printed numbers that looked
+  fine. A truth oracle belongs in a file its owner keeps; one a co-agent's commit can
+  revert is not a gate, it is a report. It imports `CLOJURE_CORE_BUILTINS` and
+  `isAnonArgShorthand` **by reference** so the core surface cannot drift.
+- **The canonical differential artifact at this HEAD does NOT pass, and the number is
+  reported as it stands**: `validation/m12/results/clojure-differential.json` reads
+  `passed: false`, expected **49**, truePositive **49**, falsePositive **19**, falseNegative
+  **0**, unknown **0**, precision **0.721**, recall **1.000**.
+
+  The 19 false positives are the lane's own unresolved classes, named rather than
+  suppressed: `typescript -> graphql`-style external targets and out-of-project JVM
+  classes (`org.objectweb.asm.*`, `jsr166y.*`) that the truth side cannot derive from
+  this population. **A `passed: false` left standing is the honest label** — it is what
+  says the lane has 19 rows it has not yet adjudicated, and it is why this section is
+  measured on every run rather than trusted.
+
+  **This line used to claim `passed: true` with `falsePositive 0`.** It was written
+  against the legacy hand-rolled oracle, before `calls` was derived at all, and nothing
+  had re-measured it since — a stale number in a documentation table is
+  indistinguishable from a true one, which is the whole reason it has to be measured
+  rather than remembered.
+- **F1 at scale**: 35 distinct node types over metabase's 4,253 files, every one classified
+  against the spec's handled/silent sets, **0 unclassified**, 0 placeholder names, 0 empty names.
+- **The core-suppression claim, measured rather than asserted**
+  (`script/m14/tmp/clj-gate-census.ts`): every emitted `calls` edge naming a real clojure.core
+  var is classified independently as FILE-DECLARED / REGION-BOUND / REFERRED / **RESIDUAL**.
+  Result on three corpora: **0 RESIDUAL** (`clojure` 2,941 + 6, `clj-kondo` 64 + 11,
+  `core.async` 27 + 2).
+- Ground truth: `validation/m12/ground-truth/clojure.json`; differential result
+  `validation/m12/results/clojure-differential.json`; corpus sample
+  `validation/m12/results/clojure-corpus-sample.txt`; complexity
+  `validation/m12/results/clojure-complexity.json`.
+- Fixtures: `validation/m14/fixtures/clojure/` (**90** expectation files, all passing);
+  mutants: `script/m14/mutate-analyzer.ts` (**114/114** clojure mutants CAUGHT, 0 survived —
+  re-run at this HEAD: `all 114 mutants caught - the gates can fail`). Both numbers verified
+  at this HEAD; the previous values here were 89 and 114, and before that 42 and 63.
+
+## Corpus validation
+
+- Corpus `validation/m12/results/clojure-corpus-errors.json`: `<corpus-root>`, extensions `*.clj` / `*.cljc` / `*.cljs` / `*.edn`, **0** error files, **0** crash files (re-measured at this HEAD).
+- Differential `validation/m12/results/clojure-differential.json`: `passed: false`, expected 49, truePositive 49, falsePositive **19**, falseNegative 0, unknown 0, precision **0.721**, recall **1.000** (manual audit). Reported as it stands — see §The differential ground truth for the 19 named false-positive classes and why a `passed: false` is left standing rather than laundered into a pass.
+- Complexity `validation/m12/results/clojure-complexity.json`: fixtures **2** files / **21** symbols / **29** relationships / **141.9 ms**; corpus subset **141** files / **4,450** symbols / **8,708** relationships / **2,047.7 ms** (peak RSS not recorded in this artifact).
+- Fixtures on disk: `validation/m14/fixtures/clojure/` — **90** `.expectation.json` files (measured by `ls`), all passing; **114/114** clojure mutants caught, 0 survived.
 
 ## Regex inventory
 

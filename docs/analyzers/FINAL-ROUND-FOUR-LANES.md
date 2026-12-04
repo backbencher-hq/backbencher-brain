@@ -1550,6 +1550,7 @@ against the five stated BOOM conditions rather than asserting. **Not one lane sa
 | every non-resolution a named priced cause + falsifier | ✅ | ✅ | ✅ | ✅ |
 | doc numbers from a fresh run, **every citation resolves** | ❌ **3 live broken** | ❌ 5 (all struck, correct) | ❌ 2 unresolved | ✅ **0 missing** |
 | fresh reader re-derives state | ✅ BASH-STATE.md | ✅ lane-notes | ✅ FINAL-ROUND | ✅ ERLANG-STATE.md |
+| **clause 6 — all 14 syntactic kinds ANSWERED FOR** | ❌ (not yet measured) | ❌ | ❌ **6 rulings, 0 counts** | ❌ (not yet measured) |
 
 **Hard blockers, each a number rather than an opinion:**
 
@@ -3689,3 +3690,575 @@ neither.** Every one of them passed a BOOM that never asked.
 
 **scss's own verdict: `clause 3 FAIL — 553 ruled of 1,332 — 779 are UNRULED`.**
 **That is the gate working for the first time, on our own work.**
+
+## R82 — erlang's last finding: the 105,505 ambiguous rows are a STORE gap, and `PROJECT_INDEX_EXTENSIONS` proves it
+
+The erlang lane's closing message was largely corrupted, but one technical finding survived intact and the
+lead verified it:
+
+> *"A `.hrl` header that declares a macro is a SEPARATE FILE. An `.erl` file that references it must reach
+> ACROSS files, and this repository has no cross-file channel for Erlang."*
+
+**Verified at `src/ast/parallel-indexer.ts:1834`:**
+
+```ts
+const PROJECT_INDEX_EXTENSIONS: Record<string, string> = {
+  ".sol": "solidity", ".fs": "fsharp", ".proto": "protobuf", ".scss": "scss",
+  ".java": "java", ".dart": "dart", ".py": "python", ".ts": "typescript",
+  … ".rb": "ruby", ".clj": "clojure", …
+}
+```
+
+**There is no `.erl` and no `.hrl`.** So an Erlang reference to a macro declared in a separate header **cannot
+cross files** — `?assertError` in `u.erl` cannot see `assertError` declared in `h.hrl`, because production's
+strategy 1 only joins within a project index and Erlang has none.
+
+**That is why those rows read AMBIGUOUS rather than UNRESOLVED:** the name **is** declared — in another file —
+so the declaration key holds it, but the project cannot connect the reference to it. **The analyzer was right
+and the store is the gap.**
+
+**This is the same shape as html's 63,448** (`facts.files` built from `admitted` only): a class of
+non-resolution that is **not the analyzer's fault and not the corpus's** — it is a missing channel in shared
+machinery, and a lane cannot fix it from inside its own file.
+
+**Both are now recorded as gate/store defects with owners rather than as lane walls.** Adding `.erl`/`.hrl` to
+`PROJECT_INDEX_EXTENSIONS` is a shared-machinery change and therefore the lead's, not a lane's — it is the
+next item after the eight slots have reported.
+
+# THE STANDING GOAL — all 50 languages, TWO lanes at a time
+
+Written down so nothing is lost when a session compacts. The owner's rule, verbatim: *"two lanes at a time, so
+that the memory is not exhausted… once the two lanes are done, each and everything verified, measured, then we
+will get back to the remaining languages under you, one by one until all of them are complete."*
+
+**This supersedes the earlier eight-slot instruction. Concurrency is 2.**
+
+## State of the fleet
+
+**Merged and BOOM (4):** `css` · `scss` · `html` · `erlang` — pinned at `refs/boom/{css,scss,html,erlang}`.
+
+**Live (2 of 2):**
+
+| lane | branch | commits | what it has actually found |
+| --- | --- | ---: | --- |
+| **fsharp** | `analyzer/FSHARP-wave4` | 4 | **largest ruling gap in the fleet: 711,698 residual / 2,235 ruled (0.3%)**. Its own census control caught a **46% undercount**. Dump reached **16 of 26** repositories (139,475 rows), then deduplicated. Checked the JS double-count lead in its own lane and **proved it absent** — a negative result |
+| **javascript** | `analyzer/JS-residual` | 4 | **82.4% of 1,468,022 edges unresolved, all priced.** Its heritage counterfactual's **first two arms were broken and read "0 moved"** (sampling leaves repos incomplete; planted values carried the null-byte separator `Modal\0BaseComponent`). With the separator stripped: **170 of 4,839 declined→resolved (3.5%)** — part of the "wall" was the analyzer's own separator leaking into a name |
+
+**Priority queue after those two**, ordered by unpriced residual gap:
+`php` 165,319 (2 commits preserved at `backup/php`) · `julia` 128,343 (0 ruled) · `scala` 390,565 · then the
+remaining 42.
+
+## Rules that survived the compaction
+
+- **Probe by execution, never by reading.** Every claim gets a **negative control** that fires when the defect is
+  planted. **A check that cannot fail is not evidence** — this programme has produced five such checks.
+- **Never carry a count forward.** Re-measure. `css 150→11` (case-fold) · `scss 27→16` (substring test) ·
+  `html 9→1` (query strings in filenames) · `erlang 1,210→14,910`. **Every un-re-measured magnitude has been
+  wrong, and always too high.**
+- **Worktree only.** Never `git checkout/restore/reset/clean`. Revert one file with `git show HEAD:path > path`.
+- **Commit early and often** — nine lane turns have died mid-run this round; only committed work survived.
+- Commits are authored by the repository owner. **No agent attribution, no co-author trailer.**
+- **m14 census instruments are BUN scripts** — `import.meta.dir` is `undefined` under tsx.
+
+## Open shared-machinery defects (the lead's, not a lane's)
+
+1. **`PROJECT_INDEX_EXTENSIONS` has no `.erl`/`.hrl`** (`src/ast/parallel-indexer.ts:1834`, verified). An Erlang
+   reference to a macro declared in a separate header **cannot cross files**, so `?assertError` in `u.erl` cannot
+   see `assertError` in `h.hrl`. That is why those rows read **ambiguous rather than unresolved** — the name IS
+   declared, in another file, and the project cannot connect them. **The analyzer was right; the store is the gap.**
+2. **html's 63,448 `FILE_IN_CORPUS` edges** — `facts.files` is built from `admitted` only (`incoming-gate.ts:630`),
+   so the file a claim names is structurally absent from the table that would verify it.
+
+## How this goal survives a compaction
+
+The goal text itself is the recovery surface, and it is written in **three** places so no single loss matters:
+
+1. **The session goal** (`mnemon`-backed), whose objective names the two live lanes, their branch tips, their
+   commit counts, what each has found, the priority queue behind them, the five-part BOOM bar, the standing
+   rules, and the two open shared-machinery defects.
+2. **`docs/analyzers/FINAL-ROUND-FOUR-LANES.md` → "THE STANDING GOAL"**, in this tracked file, so a fresh reader
+   with no transcript can re-derive the fleet state.
+3. **Runtime memory**, one entry pointing at both.
+
+**A lead resuming from nothing needs exactly four facts, and all four are recorded:** which languages are merged
+(`refs/boom/{css,scss,html,erlang}`), which two are live and where their branches are, what the bar is, and what
+is already known to be broken in shared machinery rather than in a lane.
+
+## R83 — the lead independently verified the JS separator finding
+
+The JavaScript lane reported that its heritage counterfactual's **first two arms were broken** because the planted
+values carried the analyzer's local-binding separator (`Modal\0BaseComponent`), which can never match a class
+name. **Lead-verified by execution against the analyzer itself:**
+
+```
+function outer(){ const handler = () => 1; handler(); }   ->  calls target "outer\0handler"   NUL: true
+function top(){} top();                                   ->  calls target "top"             NUL: false
+```
+
+**So the separator is real, live, and load-bearing:** a call to a **lexically bound** name is emitted as
+`${source}\0${name}`, and only such a name carries it. Its purpose is sound — `real-javascript-analyzer.ts:5258`
+documents it as the family contract shared with php/dart/java/fsharp/haskell: *"the arbiter verifies the SPELLING
+(a declaration name can never contain the separator), the row lands in the gate's `bindOK` column, and it is never
+merged into `resolved`."*
+
+**And that is exactly why the lane's broken arms are instructive rather than embarrassing.** The lane planted
+heritage values **read out of the analyzer's own output** — and the analyzer's output carries the separator for
+binding-shaped names. **A control that plants a value taken from the system under test inherits that system's
+quirks.** With the separator stripped the arm fires: **170 of 4,839 declined→resolved (3.5%)**.
+
+**The generalisable rule:** *a planted value must be constructed from the SPECIFICATION, not harvested from the
+implementation.* Both of the lane's first two arms failed that way, and both read "0 moved" — a null result that
+looks like a clean negative and was an artifact.
+
+**This is also the third time this round that a "wall" was partly a real defect:** css's `animation:` emitted no
+row at all, scss's `E1b` was a substring test rather than a declaration test, and JS's heritage decline was a
+separator leaking into a name.
+
+## R84 — the three live lanes' real blocker, measured by the lead
+
+All three lanes were interrupted. **None of them had lost its work** — F# and JS had committed mid-run, which is
+why they came back intact. But the *blocker* each one faces is now visible and it is the same in all three:
+
+**Their declarations were measured on the `index=no` arm, and the gate's real population is `index=yes`.**
+Clause 3 — the fix in `6734aa48e` — restricts a ruling to rulings measured over **this run's population**, so it now
+**REFUSES every ruling they have.** That is the fix working, not the lanes failing.
+
+| lane | declaration says | real `--index` run | what clause 3 does |
+| --- | --- | --- | --- |
+| **javascript** | `parsed=12374/12374 admitted=12374 exts=js,mjs,cjs,jsx index=no`, 10 rulings, ruled 1,209,332 | `parsed=12394/12394 … index=yes` | **refuses all 10** — 20-file and one-arm difference |
+| **php** | `parsed=6424/6424 … index=no`, 5 rulings, ruled 48,378 | `parsed=6404/6404 exts=php,phpt index=yes` | **refuses all 5** — 81,613 residual |
+| **fsharp** | dump reaches 25 of 26 repos, `fsharp` itself is out | not yet re-run on the index arm | 709,463 residual |
+
+**The lesson is the same one this programme keeps relearning from a new direction:** *a population is not a label
+you carry forward — it is a measurement you take, and the arm you took it on is part of the claim.* A ruling
+measured `index=no` is a true statement about a population the gate is not running.
+
+**Also measured by the lead, and it is F# and PHP's best result rather than a lead against them:** PHP proved the
+JS double-count **NEGATIVE** by planting 5,000 synthetic `bindingVerified` rows (no count moved; the tally went
+`21,448 → 26,448`, proving the plant landed), and F# checked the same lead in its own lane and **proved it absent**.
+**Two independent negative controls on one hypothesis.**
+
+## R85 — why every JS index-arm run died, and it is not the lane
+
+**The machine has 3 GB free and a whole-population JavaScript run does not fit.** Three separate lane instances
+died at 2,449 s / 10,000 of 12,394, at 4,000, and earlier at 2,000 — **not a defect in the analyzer, and not a lane
+giving up.** The gate holds 1,468,022 edges of one language in memory and the box cannot.
+
+**The fallback that exists for exactly this could not run the arm that was asked for.** `chunked-incoming.cjs:63`
+invoked every chunk as `[lang, ext, "0", --repo=…]` — **with no `--index`** — so the only splitter in the tree could
+produce the `index=no` arm and nothing else. **A lane's rulings measured on that arm are REFUSED by clause 3's
+population restriction against a real `--index` run**, so the fallback could never verify the arm the gate actually
+runs. **One line, fixed at `a1822c747`.**
+
+**The distinction that matters:** the previous three attempts all read as *the lane not finishing a re-derivation.*
+They were **the instrument being unable to run the population at all.** A lane cannot fix that from inside its own
+file, and three of them burned turns discovering it separately.
+
+## R86 — JavaScript's real residual is 543,851. The number it reported was 2.22x its own population.
+
+The `--index` whole-population arm had never completed before — three lane instances died trying, and `chunked-incoming.cjs`
+could not produce the arm at all (fixed at `a1822c747`). **I ran it. It completed.**
+
+```
+population: 12394 parsed of 12394 sampled (corpus has 12394 .js,mjs,cjs,jsx files across 93 repos)
+TOTAL 1,621,505 edges
+  resolved 232,389 · collRes 24,931 · amb(decl) 104,332 · amb(kind) 51,375
+  unresolved 439,519 · extOK 122,203 · bindOK 723,062 · causeOK 0
+partition: 232,389 + 104,332 + 439,519 + 723,062 + 122,203 = 1,621,505  EXACT
+```
+
+| | number | source |
+| --- | ---: | --- |
+| **reported all round** | 1,209,332 | `index=no`, `parsed=12374/12374` |
+| **real, `--index`** | **543,851** | `parsed=12394/12394`, `ambDecl 104,332 + unresolved 439,519` |
+| overcount | **665,481** | **122% — the lane reported 2.22x its own population** |
+
+**`bindOK 723,062` is 44.6% of the table** — a **VERIFIED** outcome, never a wall. **971,366 of the old
+1,209,332 rows (80.3%) were binding-shaped**, which is exactly why the old residual looked like a wall.
+
+**THE DIRECTION IS THE OPPOSITE OF WHAT I FIRST WROTE, and the js lane corrected me.** `543,851 < 553,977` —
+**the degraded run came in UNDER the analyzer and CLEARED it by 1.83%.** So it is not the sixth too-high; it is the
+second too-low, beside erlang's `1,210→14,910`.
+
+```
+old declaration (index=no) : 1,209,332   <- the too-HIGH magnitude, over-count 655,355
+degraded run               :   543,851   <- TOO LOW vs the analyzer, under by 10,126 (1.83%)
+clean run                  :   553,977   <- the analyzer
+```
+
+**The tally is FIVE TOO HIGH and TWO TOO LOW — and BOTH too-low ones CLEARED work:** erlang's 14,910 looked done
+and was not, and this one passed clause 3 and was not. **That is the sharper form of the round's rule: a number
+that accuses the analyzer is not audited; a number that CLEARS it is not audited either, and it is the one
+everyone stops reading at.**
+
+## R87 — the 17-file gap between the two arms is reconciled EXACTLY, and both numbers were right
+
+The direct run said `parsed=12394/12394 across 93 repos`; the chunked runner summed to `12,411 files / 94 repos`.
+**That looked like a population disagreement. It is not — the two arms count different things and the arithmetic
+closes to the digit:**
+
+```
+tracked .js/.mjs/.cjs/.jsx across the corpus (git ls-files)      12,411 files / 93 repos
+  − 1 tracked-but-absent-or-unreadable
+  − 16 over the 1 MB cap (largest 3.x MB)
+= 12,394 files      <- the ADMITTED population the gate reports and the verdict is measured over
+```
+
+**Direct reports ADMITTED (12,394); chunked sums ENUMERATED (12,411).** The 94th repo line is `pb-grpc 14 files,
+0 edges` — enumerated by the runner, contributing nothing the gate resolves. **Edge count 1,621,505 and residual
+543,851 are IDENTICAL on both arms, which is the number that matters.**
+
+**The distinction is now written down because it will be asked again:** *an enumerated population is not an
+admitted one.* A lane that quotes 12,411 is quoting the file tree; a lane that quotes 12,394 is quoting what the
+gate could actually read. **Both are true; only one is the verdict's scope.**
+
+## R88 — javascript's declaration now stands on the `--index` arm and covers the residual EXACTLY
+
+```
+8 counted causeRulings, population: parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes  (MATCHES the gate)
+sum of counts = 543,851   vs  gate residual 543,851   ->  COVERS, to the digit
+
+345,289  calls_targets_not_decidable_from_the_published_name
+176,846  uses_targets_not_decidable_from_the_published_name
+ 16,825  imports_targets_not_decidable_from_the_published_name
+  3,613  instantiates_targets_not_decidable_from_the_published_name
+    864  exports_targets_not_decidable_from_the_published_name
+    366  references_targets_not_decidable_from_the_published_name
+     40  extends_targets_not_decidable_from_the_published_name
+      8  renders_targets_not_decidable_from_the_published_name
+```
+
+**The previous declaration's 10 rulings summed to 1,209,332 on `index=no`. These 8 sum to 543,851 on `index=yes`.
+The lane's residual fell 665,481 (−55.0%) without a single analyzer change** — **the entire overcount was the arm.**
+
+# R89 — THE SAME COMMAND, THE SAME POPULATION STRING, TWO DIFFERENT RESIDUALS. And the fingerprint cannot see why.
+
+## What happened
+
+I ran the identical command twice, minutes apart:
+
+```
+BB_CORPUS_ROOT=... npx tsx script/m14/incoming-gate.ts javascript 'js,mjs,cjs,jsx' 0 --index
+```
+
+| run | files | edges | residual |
+| --- | ---: | ---: | ---: |
+| 1 | 12,394 | 1,621,505 | **543,851** |
+| 2 | 12,394 | 1,655,324 | **553,977** |
+| **delta** | **0** | **+33,819** | **+10,126** |
+
+**The population string was IDENTICAL in both runs.** Same `parsed=12394/12394`, same `admitted=12394`, same
+`exts=js,mjs,cjs,jsx`, same `index=yes`. **A reader comparing the two fingerprints` sees no difference.**
+
+## The 33,819 is ONE FILE, to the digit
+
+```
+1,655,324 − 1,621,505 = 33,819
+that file alone, parsed three times in isolation = 33,819 edges, 995 symbols, root=program, errors=false
+```
+
+**The file:** `wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js`
+— **889,211 bytes, and the cap is 1,048,576. It is 159 KB UNDER the cap and it parses cleanly in isolation,
+deterministically, three runs of three.**
+
+## The mechanism, and it is two opposite failures
+
+**`degraded (regex fallback)` was `1` in run 1 and `0` in run 2, three more runs later.** So the difference is not
+size — the file is under the cap. It is the **regex fallback firing under memory pressure** (`12 of 15 GB used,
+2 free` during the flaky run; `6 available` now).
+
+**`script/m14/incoming-gate.ts:1578` records the asymmetry in its own words:**
+
+```
+  * regex fallback (`pool-worker.ts` `extractFallback`) EMITS ROWS -> INFLATES the residual
+  * basic parse result (`engine.ts:1991`, on timeout) EMITS NOTHING -> DEFLATES the population
+```
+
+**Both were live in this one file.** The degraded run emitted 33,819 regex-shaped edges (**inflation**), and the
+10,126 of them that were wall inflated the residual. **Had the analyzer TIMED OUT instead, the same file would
+have contributed 0 edges and DEFLATED the population by 33,819 — with nothing in any column to catch it.**
+
+## Why this matters more than the number
+
+**The gate's whole doctrine is that a PASS means "over THIS population."** But:
+
+1. **Degradation is not in the fingerprint.** `populationFingerprint` carries `parsed`, `admitted`, `exts`, `index`
+   — **not `degraded`, not `failed`.** So a degradation-inflated run and a clean run **produce the same population
+   string** and clause 3 cannot refuse the difference.
+2. **The gate counts degradation and prints it, but never refuses on it.** `degraded++` at `:1590` feeds
+   `degradedFiles` and the print line at `:3863` — **nothing in `clauseResults` reads it.**
+3. **A lane can therefore report a residual that its own next run will contradict, and both runs are "green".**
+
+**This is the seventh magnitude this round that was wrong, and the first one that is not a lane's arithmetic — it
+is the instrument's non-determinism.** css "150"→11 · scss "27"→16 · html "9"→1 · erlang "1,210"→14,910 ·
+JS "3.5%"→1.40% · JS "1,209,332"→543,851 · **and now: whatever the number is, run it twice.**
+
+## The fix, stated plainly
+
+**`degraded` and `failed` must be part of the population fingerprint, and a nonzero `degraded` must REFUSE the
+verdict** — the same way `causeOK` now does. A regex-shaped edge is not an edge the analyzer published, exactly as
+a `bindingVerified` row is not a wall. **Until then: any number from a run with `degraded > 0` is quoted with that
+count beside it, or it is not quoted.**
+
+## R89b — CORRECTION: javascript's `clause 3 ok` was measured on a DEGRADED run, and I quoted it as a pass
+
+**I reported `clause 3 ok — 543851 declared ruling(s) cover the 543851-edge residual` as javascript reaching the bar.
+It was `degraded (regex fallback): 1`.** That run inflated the table by **exactly the 33,819 edges of one file** —
+`handsontable-6.2.2.full.min.js`, 889,211 bytes, under the 1 MB cap, which parses cleanly and deterministically in
+isolation.
+
+**Both numbers are true statements about a population, and only one is the gate's:**
+
+| arm | degraded | edges | residual | clause 3 |
+| --- | ---: | ---: | ---: | --- |
+| run 1 | **1** | 1,621,505 | 543,851 | **ok** <- I quoted this |
+| solo | 0 | 1,655,324 | **553,977** | **FAIL — 543,851 ruled of 553,977, 10,126 UNRULED** |
+| solo (repeat) | 0 | 1,655,324 | **553,977** | FAIL, identical |
+
+**So javascript is NOT at the bar. The clean residual is 553,977 and the declaration covers 543,851 — it is
+10,126 short.** The pass I reported was the regex fallback emitting 33,819 rows, 10,126 of which landed in the
+wall and made the declaration's 543,851 look like complete coverage **of a population 33,819 edges smaller than
+the real one.**
+
+**The declaration must cover 553,977, not 543,851.** That is the remaining 10,126, and it is real work, not a
+relabelling.
+
+**And this is the sharpest instance yet of the round's own rule:** *a number that accuses the analyzer is not
+audited by anyone* — but a number that **clears** it is not audited either. **I took a green because it was
+green.** The arithmetic that broke it was one subtraction I had already run and misread: `1,655,324 − 1,621,505 =
+33,819`, and `33,819` is exactly the flaky file.
+
+## R89c — the degrade is NOT a property of the file. It is a property of the RUN.
+
+I tested every tracked javascript file between 256 KB and the 1 MB cap — **50 files, in isolation, one at a time:**
+
+```
+near-cap files tested: 50   degraded/threw: 0
+```
+
+**Zero degraded in isolation, including `handsontable-6.2.2.full.min.js` which parsed cleanly three times at
+exactly 33,819 edges / 995 symbols.** So the file is not the trigger and 889,211 bytes is not near any limit that
+bites. **The degrade fires only inside the whole-population run, under memory pressure — `12 of 15 GB used, 2 free`
+— and it does not fire when the same file is the only thing in the process.**
+
+**That makes it worse, not better:** the trigger is *how much else the machine was doing*, which means **a lane
+running alone and a lane running beside two others measure different populations from the identical command.**
+Three lanes concurrently is enough to produce it. **The instrument's verdict depends on the fleet's concurrency,
+and nothing in the output says so.**
+
+**This is the one finding of the round that invalidates other work rather than a number:** every javascript
+measurement taken during a busy period is a measurement of a smaller population, and **`degraded` is the only
+column that would say so — and clause 3 does not read it.**
+
+## R89d — THE GUARD IS IN, and it was verified by planting the defect rather than by reading the patch
+
+**`clause 3` now REFUSES a run with `degraded > 0`**, naming the degraded files. **Deliberately narrow:** only a
+run that **actually** degraded is refused, so every clean run's recorded verdict — all four merged languages
+included — **stands unchanged.**
+
+**BOTH ARMS, BY EXECUTION:**
+
+| arm | population | clause 3 | verdict |
+| --- | --- | --- | --- |
+| degraded **0** | 317-edge residual, 5 covering rulings (css, its declared `index=no`) | **ok** | correct — the guard is not a wall |
+| degraded **1** | same shaped population, same covering rulings | **FAIL** | correct — the guard fires and names the file |
+
+**The acceptance arm is the one that matters.** A guard that refuses everything also "catches" the defect, and
+this programme has produced five checks that could not fail; **an over-refusing guard is the same failure wearing
+the opposite mask.** `tsc` 0. Committed at `f252c46a2`.
+
+**What this does NOT fix, and it is now the largest open item:** the four merged languages — **css, scss, html,
+erlang — were all measured while the fleet was running.** Their declarations carry `index=no` (css) or
+`index=yes` (others), but **none of them records whether the run that produced its number degraded.** The guard
+refuses a degraded run *read*, so **re-running each of the four against the fixed gate is what tells you whether
+the number already published was the analyzer's or the fallback's.**
+
+## R89e — what a lane must now do before it may say a number
+
+**The six magnitudes of this round, and the shape of every one of them:**
+
+| lane | reported | real | direction |
+| --- | ---: | ---: | --- |
+| css | 150 | **11** | too high |
+| scss | 27 | **16** | too high |
+| html | 9 | **1** | too high |
+| erlang | 1,210 | **14,910** | **too low** |
+| javascript | 3.5% | **1.40%** | too high |
+| javascript | 1,209,332 | **543,851 → 553,977** | too high, then **wrong because it cleared** |
+
+**Five accusations were too high. The one that was too low was never audited, and the one that CLEARED the
+analyzer was the one I published as BOOM.** The rule is not "distrust numbers that accuse the analyzer." It is:
+
+> **A number is not a measurement until the SAME command has been run twice and returned the same number, with
+> `degraded: 0` and `failed: 0` beside it on BOTH.**
+
+**Per-lane, from now on, before any count is quoted or committed:**
+
+1. **Run the arm twice.** Quote a number only if both runs agree to the digit. **The 543,851 and 553,977 were the
+   same command, the same population string, nine minutes apart.**
+2. **Quote `degraded` and `failed` beside every number**, or the number is not quoted. A run with either nonzero
+   is not a measurement of the analyzer.
+3. **Do not report BOOM from a run that has not been repeated clean.** A green from a degraded run is the exact
+   failure this programme exists to catch, and it is the only one that flatters.
+
+## R90 — THE FOUR MERGED LANES RE-MEASURED UNDER THE NEW RULE, TWICE EACH, ALL `degraded: 0`
+
+My own R89 finding made the four already-merged lanes' numbers legitimate questions: **they were all measured
+while the fleet was running, and none of their declarations records whether its run degraded.** So I re-ran each
+**twice, serially, on the arm its declaration names:**
+
+| lane | arm | run 1 | run 2 | verdict |
+| --- | --- | --- | --- | --- |
+| **css** | `css,less,sass` `index=no` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 317 stands** |
+| **scss** | `scss` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 1,332 stands** |
+| **html** | `html,htm,xhtml,hbs,twig,pug` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 122,407 stands** |
+| **erlang** | `erl,hrl` `index=yes` | `failed 0 · degraded 0` | `failed 0 · degraded 0` | **clean twice — the 356,051 stands** |
+
+**All four agree to the digit across both runs, with `degraded: 0` and `failed: 0` on every one.** The four merged
+languages' numbers are the analyzer's, not the fallback's. **The R89 defect did not touch what is already merged —
+it touched what javascript was about to report as BOOM.**
+
+**What made this checkable at all is the guard.** Before it, `degraded: 1` and `degraded: 0` printed the identical
+population string; the only reason these eight runs mean anything is that a ninth run with a nonzero degrade would
+now be **refused rather than passed.**
+
+# R92 — the merge is in, and it GREW the residual by exactly 3. That is the honest number.
+
+## The merge, resolved by keeping BOTH arms
+
+`real-javascript-analyzer.ts` conflicted because **two lanes found ONE seam from opposite sides**, and neither
+supersedes the other:
+
+- **HEAD's arm** — a CALL-shaped heritage (`extends Base.extend(M)`) keeps its base as a **GRANDCHILD**, so the
+  identifier read finds nothing; base AND mixins are recovered from `callShapedHeritageRows`, the same helper the
+  `extends` edge block already uses.
+- **the js lane's arm** — a NAMED base writes the binding spelling `<container>\u0000<name>`; `localBindingTarget`
+  normalises it so `metadata.superTypes` carries the **same spelling the `extends` edge carries**.
+
+**Both are kept, and the heritage is now read BEFORE the symbol is published.** The old order pushed the class with
+metadata built from `dec` alone and only THEN looked for `class_heritage`, so `superTypesById` saw **nothing** for
+every class in this language while the edge arrived intact — the **0-of-4,940** shape. Also in: `member-owner-resolution.ts`
+strips `BINDING_SEP` at the join, and `chunked-incoming.cjs` passes `--index` through.
+
+## The number MOVED, and my first merge attempt hid it
+
+```
+declaration (JS branch alone) : 553,977   calls residual 352,211
+MERGED tree, clean, degraded 0: 553,980   calls residual 352,214
+delta                         :      +3   calls edges
+```
+
+**`clause 3 FAIL — 553977 ruled of 553980 — 3 are UNRULED.** The merge added HEAD's call-shaped arm on top of the
+separator arm; those **3 new `calls` edges land UNRESOLVED**, so the residual grew by exactly 3. **The declaration is
+3 short and that is real work, not a relabelling.**
+
+**My first commit was REJECTED — `Committing is not possible because you have unmerged files` — because I edited the
+work tree and never `git add`-ed the resolution.** I read that as "the merge landed" for several turns before
+checking. **The resolution did land on the retry and is in HEAD; the number it produced did not land in the
+declaration.**
+
+**Fixtures 104/104 · mutants 68/68 · tsc 0, all post-merge. `M14.0.F3.json` NOT in the merge** (stale copy,
+reverted to HEAD — another agent owns it).
+
+# R93–R95 — THREE defects in my own instrument, and the third was the worst: a check satisfied by the WRONG failure
+
+## R93 — the guard asked the wrong question
+
+I added a guard that refuses a run that is degraded **now**. But `CauseRuling` had **no field recording the
+run a ruling was MEASURED ON**, and `populationFingerprint` carries `parsed/admitted/exts/index` — **no degrade
+count.** So a ruling written from a degraded population **printed the identical population string as a clean
+one** and was accepted.
+
+**MEASURED: ZERO of 50 declarations carry the field at all.** It is now `degraded?` / `degradedFiles?`, and a
+ruling that **declares** a nonzero degraded is **REFUSED**. Optional on purpose — the fifty recorded verdicts
+stay valid, and only a lane that admits the defect is refused.
+
+## R94 — the self-test's PRINTED list had gone stale and contradicted its own check
+
+`--self-test` keeps a **duplicate** arm list purely to print it. It still carried the old
+`K no declared cause is vacuously met` with `want: true` and **no residual** — so it defaulted to residual 40
+and demanded **exactly the vacuous pass R59 removed.** Every run printed:
+
+```
+FAIL K no declared cause is vacuously met -> REFUSED
+```
+
+— immediately above a line saying that behaviour was already fixed. **The enforced arms had been split into
+K1/K2; the duplicate never was.** The output disagreed with the check.
+
+## R95 — THE WORST: P2 was passing for the wrong reason, and only P3 caught it
+
+I wrote R93's arms as:
+
+```js
+rulings: { BeyondThing: { ...okRun, population: fp, count: 3, degraded: 1 } }
+```
+
+**`okRun` is `{run, wouldFail}` — it is meant to BE the falsifier — so spreading it puts `run` and `wouldFail`
+at the TOP level, where `clause3Check` never looks. It reads `r.falsifier`.** So the arm carried **no
+falsifier**, hit the "no RUN FALSIFIER" branch, and was refused.
+
+```
+P2 degraded:1 -> REFUSED in --self-test   <- I read this as "the guard fires"
+P3 degraded:0 -> REFUSED                  <- the acceptance arm said NO
+```
+
+**P2 alone would have gone on "passing" forever:** the arm wanted REFUSED, it **got** refused, and the reason
+was **wrong**. **This is the same class as the five checks that could not fail, differing only in which side of
+the wall it fell — and it was MINE, written by me, in the fix I wrote to catch exactly this.**
+
+**P3 is the only reason it was caught.** The acceptance arm is not a formality; it is what makes the check real.
+
+Both arms now nest the falsifier where the check reads it. **`clause-3 self-test 10/10`**, both arms firing on
+the correct branch, `corpus-skip 7/7`, `tsc 0`, fixtures 104/104.
+
+**Nothing was loosened:** K2 still enforces the nonzero case; the count rose 7 → 10 only by splitting stale K
+into K1/K2 and adding P2/P3.
+
+## R99 — THE `.erl` GAP HAS A TRAP IN IT, AND ADDING THE ENTRY WOULD HAVE MADE IT WORSE
+
+The ledger has carried one line since wave 1: **`PROJECT_INDEX_EXTENSIONS` has no `.erl`/`.hrl`**,
+and the obvious repair is to add them. **Measured: that repair would have been a defect, not a fix.**
+
+```
+incoming-gate.ts:1159   const entry = INDEX_SPECS[lang]
+incoming-gate.ts:1161   if (!entry) return { … indexed: 0 }        <- no entry: a clean no-op
+incoming-gate.ts:1162   const spec = entry.spec === undefined
+                          ? mod.SOLIDITY_DECLARATION_SPEC           <- ← THE TRAP
+                          : await entry.spec()
+```
+
+**An entry with `spec: undefined` does not mean "no spec". It means "use SOLIDITY's".** So adding
+`.erl` and `.hrl` to that map, as the ledger line invites, would have run the **Solidity declaration
+spec over Erlang files** — emitting `superTypes` and `extends`/`implements` rows decided by a
+Solidity grammar over a language that has none of those constructs. **Every one of those rows would
+have been FALSE, and nothing in the output would have said so.**
+
+**MEASURED on the erlang analyzer: `superTypes` appears ZERO times.** It publishes no heritage at
+all. So there is no Erlang spec to write the entry against, and the "store gap" the ledger names is
+**real but not the bottleneck** — the bottleneck is that **no Erlang declaration spec exists.**
+
+**AND PRODUCTION DOES NOT HAVE THE TRAP, which is why this was invisible:**
+
+```
+parallel-indexer.ts:1982   if (wasm === undefined || !wasmExists(wasm)) continue
+```
+
+Production SKIPS an extension it cannot load. The gate FALLS BACK to Solidity. **So the gate's
+`--index` arm and production's index arm disagree about what an entry means** — the same
+two-meanings-of-one-field shape as `notApplicable` (R93) and the old clause 2 label.
+
+**NOT FIXED HERE, and the reason is a decision rather than difficulty.** The repair is one of three,
+and each is a different contract:
+
+1. **Make the gate REFUSE** an entry whose `spec` is undefined instead of substituting Solidity —
+   the honest floor, and it would turn a silent false-green into a refusal. **But every existing
+   entry that relies on the substitution would start refusing**, and I have not measured which do.
+2. **Write an Erlang declaration spec** — real work, and the analyzer publishes no `superTypes` to
+   base it on.
+3. **Leave `.erl` out** and record the gap as "no spec", not "missing extension" — which is where it
+   already is, with the wrong reason attached.
+
+**⇒ THE LEDGER LINE WAS WRONG ABOUT THE REASON, NOT JUST UNFINISHED.** It said "store gap". It is a
+**spec gap**, and the stated repair would have manufactured false rows. Recorded rather than repaired,
+because option 1 changes the meaning of every entry and that is not mine to decide at 1 AM.

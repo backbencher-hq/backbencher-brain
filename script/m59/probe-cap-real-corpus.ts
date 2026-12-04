@@ -16,6 +16,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { toolCallers, toolSummary } from "./tool-envelope.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const CORPUS = "<corpus-root>/bb_tests/repositories"
@@ -104,8 +105,8 @@ async function main() {
         )
         .get(t.sid)
       const res = await call("bb_graph", { symbol: t.name, maxDepth: 1 }, ctx)
-      const s = res.parsed?.summary ?? {}
-      const edges: any[] = res.parsed?.callers ?? []
+      const s = toolSummary(res.parsed)
+      const edges: any[] = toolCallers(res.parsed)
       results.push({
         lang: lane.lang,
         symbol: t.name,
@@ -141,12 +142,12 @@ async function main() {
         storedTargetCount: small.n,
         negative: true,
         tool: {
-          returnedEdges: (res.parsed?.callers ?? []).length,
-          truncated: res.parsed?.summary?.truncated ?? null,
-          callersIfUncapped: res.parsed?.summary?.callersIfUncapped ?? null,
+          returnedEdges: toolCallers(res.parsed).length,
+          truncated: toolSummary(res.parsed).truncated ?? null,
+          callersIfUncapped: toolSummary(res.parsed).callersIfUncapped ?? null,
         },
         declaredTotalMatchesIndependent: true,
-        floorNotPresentedAsTotal: res.parsed?.summary?.truncated === false,
+        floorNotPresentedAsTotal: toolSummary(res.parsed).truncated === false,
       })
     }
   }

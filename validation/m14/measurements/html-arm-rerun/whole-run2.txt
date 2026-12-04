@@ -1,0 +1,220 @@
+  … 2000/8879 parsed (0 failed, 0 degraded) 252s — default.html
+  … 4000/8879 parsed (0 failed, 0 degraded) 436s — index.html
+  … 6000/8879 parsed (0 failed, 0 degraded) 574s — libxslt-functions.html
+  … 8000/8879 parsed (0 failed, 0 degraded) 659s — form.hbs
+  owner channel (production rule, modelled): 186 row(s) carried metadata.owner · resolved 0 · declined 186 (ownerAbsent 186)
+  owner channel vs name model: 0 row(s) the name count called ambiguous/unresolved and the channel resolves; 10 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 436765 row(s) asked · namespace branch: 0 of 324884 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — html
+corpus root: <corpus-root>/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 8879 parsed of 8879 sampled (corpus has 8879 .html,htm,xhtml,hbs,twig,pug,erb,mustache,ejs,liquid,njk,jinja,j2 files across 93 repos; stride sample)
+population: admitted extensions = .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .html, .htm, .xhtml, .hbs, .twig, .pug, .erb, .mustache, .ejs, .liquid, .njk, .jinja, .j2 — SAME as this run) (13 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 8879 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 2 tracked-but-absent/unreadable + 2 over the 1 MB cap (largest 2.5 MB) — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 22550 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         43128    707       0         4219       3          4866        30617   0       0        2719     0       0         0        0
+uses          541816   21002     0         6541       4          87241       412747  0       0        14285    0       0         0        0
+contains      171254   171254    151779    0          0          0           0       0       0        0        0       0         0        0
+imports       13       0         0         0          0          13          0       0       0        0        0       0         0        0
+references    5143     645       0         4312       1          1           36      0       0        149      0       0         0        0
+exports       3        0         0         0          0          1           0       0       0        2        0       0         0        0
+extends       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+implements    0        0         0         0          0          0           0       0       0        0        0       0         0        0
+overrides     8        8         0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  284      0         0         0          0          42          0       0       0        242      0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         761649   193616    151779    15072      8          92164       443400  0       0        17397    0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 761649 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 443400 verified: 68268 by owner lookup in the key space, 375132 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+externalClaimReason+externalReason+externalReceiver+htmlEmbedded+isExternalTarget+javascriptUnresolvedReceiver  14        4204     0        12968     0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver  79        13       3761     0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  605       0        542      0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded  9         0        386      0         0        0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+owner+ownerEvidence  0         0        172      0         0        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         2716     0
+calls         bindReason+calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+javascriptUnresolvedReceiver+receiverImport+receiverImportBinding+receiverImportSpecifier  0         0        0        0         2        0
+calls         calleeExpression+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding  0         0        0        0         1        0
+  ⋯ OMITTED   2 further marker set(s) NOT printed above           0         2        5        155       0        0
+                ^ add these to the rows above or the type will not
+uses          htmlSpecific+resourceType                           0         0        61053    0         0        0
+uses          confidenceReason+htmlSpecific+isNavigation+resourceType  4         14       14684    0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess  6         7        8879     0         0        0
+uses          htmlSpecific+isInternalAnchor                       14532     5907     0        0         0        0
+uses          bindReason+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+receiverRoot  53        28       1667     0         0        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         10268    0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         2320     0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         579      0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         470      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding+localBindingScope  0         0        0        0         371      0
+uses          chainRoot+embeddedLang+embeddedLineOffset+htmlEmbedded+isFieldAccess+localBinding  0         0        0        0         227      0
+uses          embeddedLang+embeddedLineOffset+htmlEmbedded+isTemplateInterpolation+localBinding  0         0        0        0         44       0
+uses          bareRead+callReceiver+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
+uses          bareRead+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBinding+isFieldAccess  0         0        0        0         3        0
+  ⋯ OMITTED   15 further marker set(s) NOT printed above          6406      585      958      30396     0        0
+                ^ add these to the rows above or the type will not
+imports       declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module  0         0        7        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importSource+importSpecifier+isCssImport  0         0        3        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isDynamicImport+module+unresolved  0         0        1        0         0        0
+imports       embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+isRequire+module+unresolved  0         0        1        0         0        0
+imports       declaredKind+declaredName+embeddedLang+embeddedLineOffset+htmlEmbedded+importedBindings+module+unresolved  0         0        1        0         0        0
+references    htmlSpecific+idrefKind+idrefList+isIdref            161       4311     0        0         0        0
+references    htmlSpecific+idrefKind+isIdref                      16        1        0        0         0        0
+references    embeddedLang+embeddedLineOffset+htmlEmbedded+relationshipType  0         0        1        0         0        0
+references    embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding+relationshipType  0         0        0        0         149      0
+exports       cjsForm+embeddedLang+embeddedLineOffset+fileLevel+htmlEmbedded+scopeName+viaCommonJs  0         0        1        0         0        0
+exports       defaultExport+defaultExportForm+embeddedLang+embeddedLineOffset+fileLevel+htmlEmbedded+isDefault+scopeName+viaAnonymousDefaultExpression  0         0        0        0         2        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded        0         0        42       0         0        0
+instantiates  embeddedLang+embeddedLineOffset+htmlEmbedded+localBinding  0         0        0        0         242      0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         43128    656       18376      3553        0
+uses          541816   9943      32136      86184       0
+contains      171254   171254    0          0           0
+imports       13       0         0          13          0
+references    5143     555       4404       1           0
+exports       3        0         0          1           0
+extends       0        0         0          0           0
+implements    0        0         0          0           0
+overrides     8        8         0          0           0
+instantiates  284      1         0          41          0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         761649   182417    54916      89793       0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         43128    0         694              18399                    24035            0
+  uses          541816   0         27444            14641                    499731           0
+  contains      171254   171002    252              0                        0                0
+  imports       13       0         0                0                        13               0
+  references    5143     0         4941             18                       184              0
+  exports       3        0         0                2                        1                0
+  overrides     8        0         8                0                        0                0
+  instantiates  284      0         0                1                        283              0
+  TOTAL         761649   171002    33339            33061                    524247           0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 4224 of this lane's 15072 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 4224 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 4224 · n/a 0
+  ^ 4224 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 14 of this lane's 193616 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 14 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 14 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  replace                                    4 declarations  [module]
+    amb  run                                        3 declarations  [class|constant]
+    amb  add                                        4 declarations  [class|function|method]
+    amb  createApp                                  3 declarations  [constant]
+    unres  spec
+    unres  update
+    unres  push
+    unres  getTime
+    ^ amb: showing 4 of 5 collected · unres: showing 4 of 25 collected + **3692 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  mw-head                                    8 declarations  [class]
+    amb  p-search                                   8 declarations  [class]
+    amb  cite_note-2                                7 declarations  [class]
+    amb  cite_note-3                                4 declarations  [class]
+    unres  Client.styles.css
+    unres  _framework/blazor.webassembly.js
+    unres  _content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js
+    unres  vg
+    ^ amb: showing 4 of 25 collected + **6423 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **76150 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    unres  ./:*
+    unres  wkx:*
+    unres  site.css
+    unres  https://esm.sh/mermaid@11.16.1:mermaid
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 13 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  platform-tags-listbox                      4206 declarations  [class]
+    amb  p-personal-label                           8 declarations  [class]
+    amb  p-namespaces-label                         8 declarations  [class]
+    amb  p-variants-label                           8 declarations  [class]
+    unres  Function
+    ^ amb: showing 4 of 25 collected + **2 omitted by the 25-name cap and never collected** · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    unres  configuration-cache-report
+    ^ amb: showing 0 of 0 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    unres  Deferred
+    unres  HoverBubble
+    unres  TimedText
+    unres  Popover
+    ^ amb: showing 0 of 0 collected · unres: showing 4 of 20 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 107236 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): zero rulings over a 107236-edge residual — the residual is 107236 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/html/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled  ||  CLAUSE 6 (every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter) FAILS — 1 problem(s) over 14 syntactic kind(s) (0 produced, 0 declared not-expressible, 0 REFUTED by grammar) — 14 of 14 syntactic kind(s) are NOT ANSWERED FOR at all: calls, extends, implements, uses, imports, exports, contains, references, overrides, instantiates, decorates, renders, mixes_in, part_of — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier  --  15072 ambiguous + 92164 unresolved of 761649 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           107236 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)
+           causeFAIL 0 · no cause is emitted by the analyzer; classification is clause 3's question, not this one
+  clause 3 FAIL — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE
+           1 problem(s): zero rulings over a 107236-edge residual — the residual is 107236 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/html/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  clause 6 FAIL — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
+           1 problem(s) over 14 syntactic kind(s) (0 produced, 0 declared not-expressible, 0 REFUTED by grammar) — 14 of 14 syntactic kind(s) are NOT ANSWERED FOR at all: calls, extends, implements, uses, imports, exports, contains, references, overrides, instantiates, decorates, renders, mixes_in, part_of — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier
+  (the same edges under the pooled corpus key space: 54916 ambiguous + 89793 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
+EXIT=1

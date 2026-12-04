@@ -1513,12 +1513,20 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       } else if (node.type === "extern_crate_declaration") {
         const name = this.extractIdentifier(node, "name")
         if (name) {
+          // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+          // of the row after its final token — which is exactly what a whole-document node does in
+          // a file whose last line is terminated. A symbol ending at the start of line L does not
+          // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+          // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+          const endRow = node.endPosition.row + 1
+          const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+          const endLine = endsAtLineStart ? endRow - 1 : endRow
           ctx.imports.push({
             module: name,
             items: ["*"],
             range: {
               startLine: node.startPosition.row + 1, startColumn: node.startPosition.column + 1,
-              endLine: node.endPosition.row + 1, endColumn: node.endPosition.column + 1,
+              endLine, endColumn: node.endPosition.column + 1,
               startIndex: node.startIndex, endIndex: node.endIndex,
             },
             metadata: { rustSpecific: true, externalCrate: true },
@@ -3649,6 +3657,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       ownerKind = ASTEngine.SymbolKind.Interface
     }
 
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     const symbol: ASTEngine.UniversalSymbol = {
       name,
       kind,
@@ -3658,7 +3674,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         startLine: node.startPosition.row + 1,
         // Columns are 1-based family-wide (+1 was missing).
         startColumn: node.startPosition.column + 1,
-        endLine: node.endPosition.row + 1,
+        endLine,
         endColumn: node.endPosition.column + 1,
         startIndex: node.startIndex,
         endIndex: node.endIndex,

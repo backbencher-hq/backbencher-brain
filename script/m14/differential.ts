@@ -1581,6 +1581,44 @@ const ORACLE_HTML_TAGS = new Set(["a","abbr","address","area","article","aside",
 function deriveVueComponentUsages(root: any): { label: string; from: string; target: string }[] {
   const edges: { label: string; from: string; target: string }[] = []
   const seen = new Set<string>()
+  /**
+   * ★ VUE'S `resolveAsset` IS A THREE-STEP LOOKUP AND THIS ORACLE MODELLED ONLY THE FIRST.
+   *
+   * Vue resolves a component name by trying **the written spelling**, then `camelize(name)`, then
+   * `capitalize(camelize(name))` — all three name the SAME registry entry. This oracle emitted the
+   * as-written spelling and nothing else, so a kebab tag published under its registry name read as
+   * a disagreement in BOTH directions at once.
+   *
+   * MEASURED (2026-12-02, pass 3) on `element-plus`, 40 files. **The lane's own vue-core arm reads
+   * 100% and hid this completely**: that corpus writes PascalCase tags inline, so the as-written and
+   * registry spellings coincide. On a real component library:
+   *
+   *     83.3% covered · MISSING=81 (every one `renders`) · unexplained=80 (every one `renders`)
+   *
+   * `<el-button>` is written in `docs/examples/config-provider/usage.vue`; the corpus declares
+   * `export const ElButton` (`packages/components/button/index.ts`) and never `el-button`. **The
+   * ANALYZER's target was the only one that names anything** — the truth row named a spelling that
+   * is a declaration nowhere.
+   *
+   * NOT importing the analyzer's answer: this re-derives Vue's PUBLISHED resolution rule from the
+   * language, which is what an oracle of a specification does — the same basis the compiler-regex
+   * comment above records. The comparison stays two-sided: the analyzer must still produce a row,
+   * and its spelling must still be one of the three the language accepts.
+   *
+   * A single all-lowercase word stays AS WRITTEN — the measured deviation the analyzer also
+   * documents (`vueRegistryName`): capitalizing one word gains 8 and loses 20 on the draw, because
+   * `<loading/>` names the component whose file is `loading.vue`. Re-derived, not read across.
+   */
+  const vueResolveAssetSpelling = (tag: string): string => {
+    const kebab = tag.includes("-")
+    let camel = false
+    if (!kebab) for (let ci = 1; ci < tag.length; ci++) { const cc = tag.charCodeAt(ci); if (cc >= 65 && cc <= 90) { camel = true; break } }
+    if (!kebab && !camel) return tag
+    const pascal = kebab
+      ? tag.split("-").filter(Boolean).map((pc: string) => pc.charAt(0).toUpperCase() + pc.slice(1)).join("")
+      : tag.charAt(0).toUpperCase() + tag.slice(1)
+    return pascal.length === 0 || pascal === tag ? tag : pascal
+  }
   const stack: any[] = [root]
   while (stack.length > 0) {
     const n = stack.pop()!
@@ -1593,8 +1631,10 @@ function deriveVueComponentUsages(root: any): { label: string; from: string; tar
       const name = tag?.text
       // vue framework builtins are rendering primitives, not components
       const VUE_BUILTINS = new Set(["component", "transition", "transition-group", "keep-alive", "teleport", "suspense", "fragment"])
-      if (name && !ORACLE_HTML_TAGS.has(name) && !VUE_BUILTINS.has(name) && !seen.has(name)) {
-        seen.add(name)
+      // THE TARGET IS THE REGISTRY NAME — see `vueResolveAssetSpelling` above for the measurement.
+      const resolvedTarget = name ? vueResolveAssetSpelling(name) : ""
+      if (name && !ORACLE_HTML_TAGS.has(name) && !VUE_BUILTINS.has(name) && !seen.has(resolvedTarget)) {
+        seen.add(resolvedTarget)
         // RENDERS, NOT INSTANTIATES (2026-10-24): moved WITH the analyzer's relabel
         // (src/ast/real-vue-analyzer.ts template pass — the svelte precedent, Lead-ruled).
         // The oracle and the analyzer must agree on the LABEL for the same construct or
@@ -1604,7 +1644,8 @@ function deriveVueComponentUsages(root: any): { label: string; from: string; tar
         // replaces — only the label changed, and the cross-check that no edge was
         // gained or lost (pre 2,251+26 = post 16+2,261 = 2,277 for the two labels) is
         // recorded in validation/m14/measurements/vue-extended-census.json.
-        edges.push({ label: "renders", from: "(expr)", target: name })
+        // THE TARGET IS NOW THE REGISTRY NAME — see `vueResolveAssetSpelling` above.
+        edges.push({ label: "renders", from: "(expr)", target: resolvedTarget })
       }
       if (n.type === "self_closing_tag") continue
     }

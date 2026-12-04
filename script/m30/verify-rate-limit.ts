@@ -235,8 +235,35 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   })
   check("Q1: storm fixture runs cleanly", res.ok && !res.timedOut, res.stderr.slice(0, 200))
   const j = Object.fromEntries(fixtureJSON(res).map((o) => [o.step, o]))
-  check("Q1: 429 batch falls back to local word vectors (batch degrades, run does not)", j.b1?.model === SemanticEngineLocalLabel() && j.b1?.count === 2, JSON.stringify(j.b1))
-  check("Q1: immediate retry inside backoff window stays local (no API hammering)", j.b2?.model === SemanticEngineLocalLabel(), JSON.stringify(j.b2))
+  // ── WHAT THESE CHECKS ASSERTED, AND WHY THE ASSERTION WAS WRONG ───────────
+  //
+  // They required `model === "local-word-vectors-v3"` and `count === 2`: i.e. a
+  // rate-limited batch must write 50-dimension LOCAL vectors into the store. That
+  // space is REMOVED product-wide — it covered 367 of 214,235 symbols (0.17%) and
+  // the rows it wrote were unreachable by any dense query, yet still counted as
+  // EMBEDDED coverage. Writing them was the defect, not the contract.
+  //
+  // The BEHAVIOUR the original check names is still what matters and is still
+  // asserted: "batch degrades, RUN DOES NOT". A 429 must not abort indexing, the
+  // backoff window must not be hammered, and the next batch must recover. What
+  // changed is that a degraded batch now reports model "none" / count 0 — the
+  // symbols stay UNEMBEDDED, to be backfilled by a later run, instead of being
+  // filled with vectors no query can use.
+  check(
+    "Q1: 429 batch degrades to NO vectors, and the run does not fail",
+    res.ok && !res.timedOut && j.b1?.model === "none" && j.b1?.count === 0,
+    JSON.stringify(j.b1),
+  )
+  check(
+    "Q1: immediate retry inside backoff window writes nothing (no API hammering)",
+    j.b2?.model === "none" && j.b2?.count === 0,
+    JSON.stringify(j.b2),
+  )
+  check(
+    "Q1: no removed local space is written on a 429",
+    j.b1?.model !== SemanticEngineLocalLabel() && j.b2?.model !== SemanticEngineLocalLabel(),
+    JSON.stringify([j.b1, j.b2]),
+  )
   check("Q1: after backoff window the API is used again (no permanent latch)", j.b3?.model === "mock-embed-4d" && j.b3?.dim === 4, JSON.stringify(j.b3))
   check("Q1: storm made exactly 2 API calls (b1 429 + b3 success; b2 skipped)", calls === 2, `calls=${calls}`)
 }
@@ -249,7 +276,11 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   })
   check("Q1: blip fixture runs cleanly", res.ok && !res.timedOut, res.stderr.slice(0, 200))
   const j = Object.fromEntries(fixtureJSON(res).map((o) => [o.step, o]))
-  check("Q1: 5xx batch falls back to local word vectors", j.b1?.model === SemanticEngineLocalLabel(), JSON.stringify(j.b1))
+  check(
+    "Q1: 5xx batch degrades to NO vectors (no local-space write) and the run does not fail",
+    res.ok && !res.timedOut && j.b1?.model === "none" && j.b1?.model !== SemanticEngineLocalLabel(),
+    JSON.stringify(j.b1),
+  )
   check("Q1: next batch retries the API and succeeds (per-batch fallback, no latch)", j.b2?.model === "mock-embed-4d" && j.b2?.dim === 4, JSON.stringify(j.b2))
   check("Q1: blip made exactly 2 API calls (b1 500 + b2 success)", calls === 2, `calls=${calls}`)
 }
@@ -328,14 +359,24 @@ const mutants: Mutant[] = [
     probe: (m) => m.storm.b3?.model !== "mock-embed-4d",
   },
   {
-    name: "per-batch fallback removed (failed batch returns empty)",
+    // ── RETIRED MUTANT, AND THE REASON IS A FINDING ──────────────────────────
+    //
+    // It used to plant `return []` where the degraded batch logs and continued,
+    // and detect it by requiring local vectors on b1. After the local space was
+    // removed, the REAL code also returns [] on a failed batch — so the plant and
+    // the implementation are now the same program. An equivalent mutant cannot
+    // fail, and keeping it would have made this suite pass by accident forever
+    // while asserting nothing. A gate must be able to FAIL.
+    //
+    // The contract that still has teeth is the next one: a failed batch degrades
+    // the BATCH, not the RUN. So this mutant plants exactly that violation.
+    name: "a failed batch ABORTS THE RUN instead of degrading",
     mutate: (src) => src.replace(
       "log.debug(\"API embedding failed for this batch; next batch retries\", { error: e?.message?.slice(0, 60) })",
-      "return []",
+      "throw e",
     ),
-    // A failed batch must still produce local vectors (count 2, local label),
-    // not an empty array that silently drops the documents.
-    probe: (m) => m.blip.b1?.count !== 2 || m.blip.b1?.model !== SemanticEngineLocalLabel(),
+    // Measured through the same blip fixture: the run must still complete.
+    probe: (m) => m.blip.b2?.model !== "mock-embed-4d",
   },
 ]
 

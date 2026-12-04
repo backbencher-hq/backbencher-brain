@@ -33,7 +33,7 @@ const indexes = (raw.prepare("SELECT name FROM sqlite_master WHERE type='index' 
 // drizzle-declared tables
 const EXPECTED_TABLES = [
   "brain_file", "brain_symbol", "brain_relationship", "brain_import",
-  "brain_taint_flow", "brain_query_cache",
+  "brain_taint_flow",
   "brain_project_health", "brain_index_status", "brain_semantic_embedding",
   "brain_analysis_run", "brain_analysis_finding", "brain_analysis_occurrence",
   // M72: the spec-engine lead store (replacement for the retired security writer)
@@ -44,6 +44,10 @@ for (const t of EXPECTED_TABLES) check(`table ${t}`, tables.includes(t))
 // no dead git/pattern tables
 check("no brain_git_cooccurrence table", !tables.includes("brain_git_cooccurrence"))
 check("no brain_pattern table (dead: nothing wrote it; SR detection is live)", !tables.includes("brain_pattern"))
+// WAVE-2 tables lane: brain_query_cache had no writer and no reader (every column
+// unwritten; only DELETEs touched it) and was removed. Guard the removal so a
+// re-added DDL cannot slip back in unnoticed.
+check("no brain_query_cache table (dead: no writer, no reader)", !tables.includes("brain_query_cache"))
 
 // drizzle-declared indexes (from brain.sql.ts)
 const EXPECTED_INDEXES = [
@@ -62,7 +66,7 @@ const EXPECTED_INDEXES = [
   "brain_import_name_idx", "brain_import_external_idx",
   "brain_taint_project_idx", "brain_taint_source_idx", "brain_taint_sink_idx",
   "brain_taint_vuln_idx", "brain_taint_severity_idx",
-  "brain_cache_project_idx", "brain_cache_query_type_idx", "brain_cache_hash_idx",
+  // brain_cache_* indexes removed with brain_query_cache (WAVE-2 tables, 2026-12-03).
   "brain_embed_project_idx", "brain_embed_entity_idx", "brain_embed_type_idx",
   "brain_embed_model_idx", "brain_embed_hash_idx",
   "brain_analysis_finding_identity_idx", "brain_analysis_run_project_idx",

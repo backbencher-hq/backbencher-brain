@@ -409,7 +409,7 @@ export type EmbeddingWizardOutcome =
   | { saved: true; provider: string; baseURL: string; model: string; fingerprint: string; softPass: boolean; configPath: string }
 
 const SKIP_GUIDANCE =
-  "Skipped — local word vectors are used for now. Add or change embeddings any time with `bb setup`; remove them with `bb setup reset`."
+  "Skipped — bb runs in KEYWORD-ONLY mode, which is fully supported. Without a key, bb_ask answers from the full-text index (brain_symbol_content_fts, 214,122 of 214,235 symbols = 99.9%) with lexical matches and reports similarity as null. Add or change embeddings any time with `bb setup`; remove them with `bb setup reset`."
 
 export async function runEmbeddingWizard(io: SetupIo, deps: EmbeddingWizardDeps = {}): Promise<EmbeddingWizardOutcome> {
   const out = io.output
@@ -422,7 +422,13 @@ export async function runEmbeddingWizard(io: SetupIo, deps: EmbeddingWizardDeps 
 
   out.write("\nbb — embeddings\n")
   out.write("Semantic search (bb_search, bb_ask) is better with embeddings. It is optional.\n")
-  out.write("Without a key bb uses local word vectors — weaker results.\n")
+  // NOT "without a key bb uses local word vectors" any more: that space was
+  // removed (local-embed.ts — 367 of 214,235 symbols = 0.17%, and it answered as
+  // semantic on provider timeout). The honest statement is keyword-only mode,
+  // which is a supported capability over FTS (214,122 = 99.9%), not a degraded
+  // version of semantic search.
+  out.write("Without a key bb is KEYWORD-ONLY — a supported mode: lexical search over the full-text index\n")
+  out.write("(214,122 of 214,235 symbols = 99.9%), with similarity reported as null rather than a number.\n")
   out.write("Free, rate-limited embedding models: NVIDIA NIM (build.nvidia.com).\n")
   out.write("OpenRouter currently lists no embedding models; type a model id if you have one.\n")
   out.write("Change or remove this later with `bb setup` / `bb setup reset`.\n\n")

@@ -1,0 +1,20 @@
+{
+  "fixtureId": "typescript/callee-non-null-assertion",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "`o.value.run!(v)` wraps the callee in `non_null_expression`, and `calleeLeafName` unwrapped only `parenthesized_expression` — so it returned null and the call edge was dropped. A dropped edge is the one defect no differential can see: the row is absent, so nothing disagrees with anything. MEASURED on element-plus pass 3: this was the lane's single residual row, picker.vue:556, which took vue from 99.8% to 100%.",
+  "knownLimitation": "Only `!` and parentheses are unwrapped. A CAST (`(v as Alpha).run()`) is deliberately NOT, because it states a type and stripping it would re-derive that type from the operand — the reasoning recorded at `unwrapReceiverWrapper`.",
+  "expectSymbols": [
+    { "name": "bangOnLeaf", "kind": "function" },
+    { "name": "noBang", "kind": "function" },
+    { "name": "bangOnReceiver", "kind": "function" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "from": "bangOnLeaf", "target": "run", "note": "THE FIX — a `!` on the callee must not drop the edge" },
+    { "type": "calls", "from": "noBang", "target": "run", "note": "the control that already worked" },
+    { "type": "calls", "from": "bangOnReceiver", "target": "run", "note": "the third shape: `!` on the RECEIVER also yields the same leaf" }
+  ],
+  "forbidRelationships": [],
+  "expectErrorCount": [{ "equals": 0 }],
+  "_targetSpelling": "bare name"
+}

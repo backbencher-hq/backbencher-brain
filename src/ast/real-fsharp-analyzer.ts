@@ -854,9 +854,17 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
       // graph (their declarations are missing from it), not a cause of the incoming residual —
       // and those are different findings that a count of "0 symbols" alone cannot tell apart.
       if (type === "ERROR") {
+        // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+        // of the row after its final token — which is exactly what a whole-document node does in
+        // a file whose last line is terminated. A symbol ending at the start of line L does not
+        // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+        // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+        const endRow = node.endPosition.row + 1
+        const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+        const endLine = endsAtLineStart ? endRow - 1 : endRow
         errors.push({
           message: "parse recovery region: the tree here is the parser's reconstruction, not the source",
-          range: { startLine: node.startPosition.row + 1, startColumn: node.startPosition.column, endLine: node.endPosition.row + 1, endColumn: node.endPosition.column },
+          range: { startLine: node.startPosition.row + 1, startColumn: node.startPosition.column, endLine, endColumn: node.endPosition.column },
           severity: "warning",
         })
         // Do NOT descend. The whole subtree is recovery, and descending would re-derive
@@ -864,9 +872,17 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
         continue
       }
       if (node.isMissing) {
+        // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+        // of the row after its final token — which is exactly what a whole-document node does in
+        // a file whose last line is terminated. A symbol ending at the start of line L does not
+        // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+        // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+        const endRow = node.endPosition.row + 1
+        const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+        const endLine = endsAtLineStart ? endRow - 1 : endRow
         errors.push({
           message: `missing ${node.type} — the parser inserted this token`,
-          range: { startLine: node.startPosition.row + 1, startColumn: node.startPosition.column, endLine: node.endPosition.row + 1, endColumn: node.endPosition.column },
+          range: { startLine: node.startPosition.row + 1, startColumn: node.startPosition.column, endLine, endColumn: node.endPosition.column },
           severity: "warning",
         })
         continue
@@ -4765,10 +4781,18 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   private nodeToRange(node: Node) {
+    // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+    // of the row after its final token — which is exactly what a whole-document node does in
+    // a file whose last line is terminated. A symbol ending at the start of line L does not
+    // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+    // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+    const endRow = node.endPosition.row + 1
+    const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+    const endLine = endsAtLineStart ? endRow - 1 : endRow
     return {
       startLine: node.startPosition.row + 1,
       startColumn: node.startPosition.column + 1,
-      endLine: node.endPosition.row + 1,
+      endLine,
       endColumn: node.endPosition.column + 1,
       startIndex: node.startIndex,
       endIndex: node.endIndex,

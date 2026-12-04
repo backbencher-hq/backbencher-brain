@@ -40,12 +40,45 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // was wired to nothing, and its persister would have LABELLED name collisions
 // cross-language had it ever run (its only predicate was
 // `source.language !== target.language`, and its `bridge_mechanism` came from a
-// free-text `metadata.communicationMechanism`). The import is gone; the engine
-// is not wired in because `CrossLanguageIntelligence.analyzePolyglotProjectFromDB`
-// reconstructs every relation's language as the literal `"unknown"`
-// (`language: "unknown"` in the mapper), so persisting it would have written
-// `is_cross_language = 0` on every row plus a `null` bridge — a no-op dressed as
-// a derivation.
+// free-text `metadata.communicationMechanism`). The import is gone.
+//
+// ── THE REASON ONCE RECORDED HERE IS NO LONGER THE REASON (ledger I4) ────────
+//
+// This block used to say the engine could not be wired because
+// `CrossLanguageIntelligence.analyzePolyglotProjectFromDB` reconstructed every
+// relation's language as the literal `"unknown"`, so persisting it would have
+// been a no-op. THAT SPECIFIC BLOCKER IS GONE and the sentence was kept here past
+// the date it stopped being true: I9 (`411e342f5`) made the mapper read the real
+// `s.language`, and `71012c224` restricted the flag predicate to pairs where BOTH
+// sides name a language and the two differ — measured on the live index,
+// 473,811 candidate edges became **1,191** real ones (one-unknown 472,620,
+// both-unknown 182,881, same-known 127,033; sums to 783,725) and
+// `validation/m14/verify-cross-language-label.ts` holds it at **18/18**.
+//
+// So the engine is not unwired because it cannot see languages. It is unwired
+// because WIRING IT WOULD DESTROY THIS MODULE'S OUTPUT, measured on a copy:
+//
+//   * BOTH writers stamp the same two columns (`is_cross_language`,
+//     `bridge_mechanism`), and `CrossLanguageIntelligencePersister` matches rows
+//     on `(source_symbol_id, target_symbol_id, relationship_type)` — the SAME
+//     identity this pass marks on. Handed the 18 evidenced pairs it UPDATEd all
+//     18: `bridge_mechanism` stayed in-vocabulary, but `metadata.evidenceClass`
+//     and `metadata.xlDerived` — the fields step 5 reads back and the backbone
+//     gate asserts — were REPLACED with `{crossLanguageData:{...}}`, and
+//     `confidence` was rewritten 0.9 -> 0.8 on every one.
+//   * Its vocabulary is FREE TEXT, not this module's closed set. Its own
+//     `metadata.communicationMechanism` arm emits `"HTTP"`, `"Kafka"`,
+//     `"JNI"`, `"data_transfer"`, … — NONE of the six declared mechanisms — so
+//     it cannot even express the mechanism this pass writes.
+//   * It fails on 215,526 symbol rows (`definition.context.annotations is not
+//     iterable`) and its data-flow phase reads `dataFlow.dataFlows` while the
+//     reconstruction builds `flows`, so it does not complete either.
+//
+// Only and exactly ONE of the two may own the columns, and that is this pass:
+// it is the declared contract, it is idempotent, and it is the one the gate
+// reads. Wiring the persister is therefore not a pending task to be picked up —
+// it is a change that would have to delete this writer first. The measurement
+// that settles it lives in validation/m14/results/cross-language-wiring.json.
 import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cross-language-evidence"
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
@@ -9618,6 +9651,59 @@ export async function indexProjectParallel(
     } catch (e: any) {
       log.warn("G6 documentation/config backfill failed", { error: e?.message })
     }
+    // ── ORPHAN EMBEDDINGS: A VECTOR FOR A SYMBOL THAT NO LONGER EXISTS ─────────
+    //
+    // Every write path that deletes symbols removes the embeddings it can name, but nothing
+    // owns the general case: a symbol removed by a path that did not carry its file id, a
+    // worktree that vanished, a re-parse that renamed something. The residue is silent
+    // because every READER joins through `brain_symbol` — so the vectors are unreachable,
+    // yet they still count toward every coverage figure computed as `COUNT(DISTINCT
+    // entity_id) FROM brain_semantic_embedding`.
+    //
+    // Measured on this index: **11,297 orphan vectors** (9,827 nemotron + 1,449 tfidf + 21
+    // local) against 214,227 symbols, which made the published coverage read **105.0%** — a
+    // number that cannot be true and that no reader can act on.
+    //
+    // Bounded by the embedding-table row count and indexed on entity_id, so it is one
+    // anti-join per run rather than per file. `DELETE ... NOT EXISTS` against the symbol
+    // table is also what keeps this correct as the symbol population changes: it cannot
+    // delete a vector whose symbol exists in a DIFFERENT project, because the join is
+    // scoped by project_id and the ids are project-prefixed.
+    try {
+      const orphDb = await BrainDatabase.getRawInstance(projectId)
+      const swept = orphDb
+        .prepare(
+          `DELETE FROM brain_semantic_embedding
+            WHERE project_id = ?
+              AND NOT EXISTS (SELECT 1 FROM brain_symbol s WHERE s.id = brain_semantic_embedding.entity_id)`,
+        )
+        .run(projectId)
+      const removed = Number((swept as any)?.changes ?? 0)
+      if (removed > 0) _log.log(`  embeddings: swept ${removed} orphan vector(s) whose symbol no longer exists`)
+
+      // ── AND THE ROWS OF A SPACE THE PRODUCT NO LONGER HAS ───────────────────
+      //
+      // The anti-join above cannot see these: their SYMBOL still exists, so they are
+      // not orphans — they are VECTORS IN A REMOVED SPACE. `local-word-vectors-v3`
+      // (50-dim) was deleted product-wide because it covered 367 of 214,235 symbols
+      // and, on a provider timeout, returned a confident ranking over that 0.17%.
+      // No read path can compare against them any more, but every coverage figure
+      // that counts `brain_semantic_embedding` rows still counts them, so the store
+      // keeps reporting an embedding space that cannot answer.
+      //
+      // Measured before this sweep: 367 such rows. Measured after: 0.
+      // `LEGACY_LOCAL_MODEL_LABEL` is the single source of truth for the label, so
+      // this cannot drift from the name the read paths refuse.
+      const legacy = orphDb
+        .prepare(`DELETE FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ?`)
+        .run(projectId, SemanticEngine.LEGACY_LOCAL_MODEL_LABEL)
+      const legacyRemoved = Number((legacy as any)?.changes ?? 0)
+      if (legacyRemoved > 0) {
+        _log.log(`  embeddings: removed ${legacyRemoved} row(s) of the retired ${SemanticEngine.LEGACY_LOCAL_MODEL_LABEL} space`)
+      }
+    } catch (e: any) {
+      log.warn("orphan embedding sweep failed", { error: e?.message })
+    }
     const coveredFiles = await countCoveredFiles(projectId)
     // G7: BOTH censuses, read from the store rather than from an in-flight tally, so a resumed
     // or incremental run reports the PROJECT's census and not this run's slice.
@@ -11330,6 +11416,42 @@ export async function runBoundedPostProcessing(
     } catch (e: any) {
       recordPhase("enrichment", Date.now() - _t, "failed")
       log.warn("bounded enrichment failed", { error: e?.message })
+    }
+  }
+
+  // ── 3a. THE BINDING GATES, WHICH THIS ARM NEVER RAN (L1/W2) ────────────────
+  //
+  // The full pass runs `applyP02PackageScopedBinding` then `applyP02BindingGates`
+  // BEFORE `applyCrossLanguageEvidence` (lines ~7999/8001), so a name-coincidence
+  // binding is withdrawn before anything certifies it. This bounded arm resolved
+  // rows at ~11300 and marked cross-language evidence at ~11385 and never called
+  // EITHER gate — so a `--changed` run stored and then CERTIFIED the bindings the
+  // full pass refuses.
+  //
+  // MEASURED on this index (7,291 files / 776,577 edges): `is_cross_language = 1`
+  // on 2 edges, but the population whose ENDPOINTS sit in different languages is
+  // 763 — dominated by exactly what the gate exists to refuse:
+  //   - 74 bash -> typescript, every one a shell BUILTIN bound to a TS symbol
+  //     (`cat` 28, `tail` 37, `dirname` 3, `basename` 2, `cp` 2, HOME, TS)
+  //   - 266 typescript -> markdown, the literal string `Number` binding to the
+  //     TypeScript `Number` type (edge count 298 on the `references` label)
+  //   - 232 typescript -> javascript build artifacts
+  // Replaying this gate's own predicate over the current store returns 314 `calls`
+  // rows it WOULD unbind — they are bound because this arm never asked.
+  //
+  // Called here, in the full pass's own order and as the same functions (not a
+  // copy), scoped to the changed files and their importers. Idempotent.
+  // The full pass records no separate phase for the gates — they are part of the
+  // relationships phase's own accounting, so this arm records none either.
+  if (touchedFileIds.length > 0) {
+    try {
+      applyP02PackageScopedBinding(rawDb as any, projectId)
+      const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
+      if (boundedGateStats.unbound > 0) {
+        _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
+      }
+    } catch (e: any) {
+      log.warn("bounded binding gates failed", { error: e?.message })
     }
   }
 

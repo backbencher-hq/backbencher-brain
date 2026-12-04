@@ -559,11 +559,32 @@ function callHeadName(text: string): string | null {
  */
 function calleeLeafName(node: Node | null | undefined): string | null {
   let n: Node | null = node ?? null
-  // PARENTHESES ONLY. `(readNegated)("k")` names `readNegated`; every other wrapper is
-  // either name-changing or receiver-dropping, and the measurement above is why it refuses.
+  // PARENTHESES, AND — SINCE 2026-12-02 — THE NON-NULL ASSERTION ON THE CALLEE.
+  //
+  // `(readNegated)("k")` names `readNegated`. **`o.value.parseUserInput!(v)` names
+  // `parseUserInput`:** the `!` is a TYPE-level assertion that the value is non-null, so the
+  // grammar wraps the ENTIRE member chain in `non_null_expression` and the callee node is no
+  // longer a `member_expression` at all. This function returned `null`, so the edge was dropped.
+  //
+  // MEASURED (pass 3, element-plus, 40 files): this was the lane's LAST residual row —
+  // `packages/components/time-picker/src/common/picker.vue:556`, one MISSING of 484 — and it was
+  // the ANALYZER's, not the oracle's. The three-shape probe isolates it exactly:
+  //
+  //     o.value.parseUserInput!(v)   → NO edge        ← the defect
+  //     o.value.parseUserInput(v)    → parseUserInput ← correct
+  //     o!.value.parseUserInput(v)   → parseUserInput ← correct (the `!` is on the receiver)
+  //
+  // Why `!` and not every wrapper: the file already records why `as_expression` is refused —
+  // a cast STATES a type, and stripping it re-derives the type from the operand, which is
+  // backwards. `!` states no type; it asserts non-nullness of the SAME value, so it changes
+  // neither the callable nor the receiver. That is `unwrapReceiverWrapper`'s own rule (`:838`,
+  // *"a parenthesis and a `!` are wrappers that do not change what the receiver IS"*), and this
+  // function was the one place that rule was not applied.
   for (
     let guard = 0;
-    guard < 8 && n && n.type === "parenthesized_expression";
+    guard < 8 &&
+    n &&
+    (n.type === "parenthesized_expression" || n.type === "non_null_expression");
     guard++
   ) {
     n = n.namedChild(0)
@@ -3508,12 +3529,20 @@ class TypeScriptAnalysisRunner {
     if (rootNode.hasError) {
       const collectErrors = (node: Node) => {
         if (node.type === "ERROR" || node.type === "MISSING") {
+          // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+          // of the row after its final token — which is exactly what a whole-document node does in
+          // a file whose last line is terminated. A symbol ending at the start of line L does not
+          // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+          // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+          const endRow = node.endPosition.row + 1
+          const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+          const endLine = endsAtLineStart ? endRow - 1 : endRow
           errors.push({
             message: `Syntax ${node.type} detected. The Brain Engine is bypassing this broken node.`,
             range: {
               startLine: node.startPosition.row + 1,
               startColumn: node.startPosition.column + 1,
-              endLine: node.endPosition.row + 1,
+              endLine,
               endColumn: node.endPosition.column + 1,
               startIndex: node.startIndex,
               endIndex: node.endIndex,
@@ -4204,6 +4233,29 @@ class TypeScriptAnalysisRunner {
         extendsLines: heritage.extendsLines,
         implements: heritage.implements,
         implementsLines: heritage.implementsLines,
+        // M60/SDJ-8 (wave 2, symbol columns): THE DIRECT SUPER TYPES, PUBLISHED.
+        //
+        // `metadata.superTypes` is the field pool-worker copies into
+        // `brain_symbol.super_types`, and that column is the ancestry the resolution
+        // machinery walks: `member-owner-resolution.ts` builds its ancestor frontier from
+        // it (`superTypesById` -> `ancestorsOf`) and `override-retarget.ts` opens with
+        // `if (supertypes.size === 0) return out`.
+        //
+        // TypeScript is 60.6% of this corpus (129,898 of 214,235 symbols) and published
+        // this key on ZERO of them: the heritage was EXTRACTED right here — the
+        // `extends`/`implements` EDGES were emitted and arrived intact — and then dropped
+        // at this emit site, one key short. The column was empty because of a missing key,
+        // not a missing parse: measured through the production path, the whole corpus held
+        // 12 super_types rows, all of them java/php/python/ruby/kotlin/scala/groovy.
+        //
+        // The list is the SAME parent list the `extends`/`implements` edges already use,
+        // concatenated in source order (extends first, then implements) — one source of
+        // truth, published one level lower, which is the java lane's rule. Nothing is
+        // invented here and `Object` is never claimed for a class that writes no heritage:
+        // omitting the key IS the "no ancestry" fact, and the store writes NULL for it.
+        ...(heritage.extends?.length || heritage.implements?.length
+          ? { superTypes: [...(heritage.extends ?? []), ...(heritage.implements ?? [])] }
+          : {}),
         decoratorLines:
           modifiers.decoratorLines.length > 0
             ? modifiers.decoratorLines
@@ -4335,6 +4387,11 @@ class TypeScriptAnalysisRunner {
         isDefault: exportStatus.isDefault,
         extends: extendsClause?.names,
         extendsLines: extendsClause?.lines,
+        // M60/SDJ-8 (wave 2, symbol columns): interface ancestry, same contract as the
+        // class emit above. An interface's `extends` list IS its direct super types —
+        // `extractInterfaceExtends` resolved each base to a clean type head already, so
+        // this is a copy, not a second resolution.
+        ...(extendsClause?.names?.length ? { superTypes: [...extendsClause.names] } : {}),
       },
     }
 
@@ -12927,6 +12984,14 @@ class TypeScriptAnalysisRunner {
       const key = `${node.startPosition.row}:${node.startPosition.column}:${message}`
       if (!!seen[key]) return
       seen[key] = true
+      // W1: `endPosition.row + 1` is one past the last line when the node ends at the START
+      // of the row after its final token — which is exactly what a whole-document node does in
+      // a file whose last line is terminated. A symbol ending at the start of line L does not
+      // occupy L, so the end is clamped by one. Measured: every such file stored its `module`
+      // symbol as `1-<line_count + 1>`, breaking the invariant `line_end <= file.line_count`.
+      const endRow = node.endPosition.row + 1
+      const endsAtLineStart = node.endPosition.column === 0 && endRow > 1
+      const endLine = endsAtLineStart ? endRow - 1 : endRow
       errors.push({
         message: `React Hook "${callee}" ${message}`,
         range: {
@@ -12935,7 +13000,7 @@ class TypeScriptAnalysisRunner {
           // hook warning by a line next to 1-based syntax errors.
           startLine: node.startPosition.row + 1,
           startColumn: node.startPosition.column + 1,
-          endLine: node.endPosition.row + 1,
+          endLine,
           endColumn: node.endPosition.column + 1,
           startIndex: node.startIndex,
           endIndex: node.endIndex,

@@ -1,0 +1,94 @@
+{
+  "label": "bettercap",
+  "db": "/tmp/xl-bettercap/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db",
+  "project_id": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "counts": {
+    "brain_file": 1985,
+    "brain_symbol": 54799,
+    "brain_relationship": 92665,
+    "brain_import": 2057
+  },
+  "languages": {
+    "xml": 1527,
+    "go": 384,
+    "css": 26,
+    "scss": 18,
+    "javascript": 11,
+    "yaml": 9,
+    "markdown": 5,
+    "python": 1,
+    "objective-c": 1,
+    "make": 1,
+    "json": 1,
+    "html": 1
+  },
+  "edges_by_type": {
+    "contains": {
+      "total": 34325,
+      "resolved": 3054,
+      "unresolved": 31271
+    },
+    "uses": {
+      "total": 26179,
+      "resolved": 5303,
+      "unresolved": 20876
+    },
+    "calls": {
+      "total": 20381,
+      "resolved": 3160,
+      "unresolved": 17221
+    },
+    "references": {
+      "total": 4371,
+      "resolved": 2685,
+      "unresolved": 1686
+    },
+    "instantiates": {
+      "total": 3945,
+      "resolved": 2889,
+      "unresolved": 1056
+    },
+    "imports": {
+      "total": 2017,
+      "resolved": 0,
+      "unresolved": 2017
+    },
+    "exports": {
+      "total": 1315,
+      "resolved": 1278,
+      "unresolved": 37
+    },
+    "mixes_in": {
+      "total": 96,
+      "resolved": 87,
+      "unresolved": 9
+    },
+    "part_of": {
+      "total": 36,
+      "resolved": 0,
+      "unresolved": 36
+    }
+  },
+  "xl_by_pair": [],
+  "xl_by_pair_type": [],
+  "flags": {},
+  "imports_by_lang": {
+    "go": 1991,
+    "scss": 17,
+    "css": 17,
+    "yaml": 13,
+    "html": 7,
+    "xml": 6,
+    "python": 4,
+    "objective-c": 2
+  },
+  "unresolved": 74209,
+  "notes": [],
+  "xl_population": 0,
+  "resolved_total": 17784,
+  "flagged_total": 0,
+  "flagged_no_mechanism": 0,
+  "mechanism_without_flag": 0,
+  "imports_with_path": 2057,
+  "edges": []
+}

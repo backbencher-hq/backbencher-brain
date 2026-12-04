@@ -62,6 +62,7 @@ import { createHash } from "node:crypto"
 import { tmpdir } from "node:os"
 import { execSync } from "node:child_process"
 import path from "node:path"
+import { toolCallers, toolData, toolSummary } from "./tool-envelope.ts"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const CORPUS = "<corpus-root>/bb_tests/repositories"
@@ -722,14 +723,13 @@ async function main() {
       mark("bb_graph", { lang: spec.lang, callee: c.name })
       const graph = await withBound(callTool("bb_graph", { symbol: c.name, maxDepth: 1 }), GRAPH_BOUND_MS)
       const graphTimedOut = graph === BOUND
-      const edges: any[] = graphTimedOut ? [] : (((graph as any).parsed?.callers ?? []) as any[])
+      const edges: any[] = graphTimedOut ? [] : toolCallers((graph as any).parsed)
       // The engine nests it: graphTraversal returns summary.{truncated,truncationReason}
       // (graph-engine.ts:341-350). Reading the top level made every capped cell look
       // complete — 200 returned vs 3,437 real call lines for `ret1` with no signal.
-      const truncated = !graphTimedOut && (graph as any).parsed?.summary?.truncated === true
-      const truncationReason = graphTimedOut
-        ? undefined
-        : ((graph as any).parsed?.summary?.truncationReason ?? undefined)
+      const graphSummary = graphTimedOut ? {} : toolSummary((graph as any).parsed)
+      const truncated = graphSummary.truncated === true
+      const truncationReason = graphTimedOut ? undefined : (graphSummary.truncationReason ?? undefined)
       const sites = edges
         .filter((e) => e.callSite && e.callSite.file)
         .map((e) => ({ rel: String(e.callSite.file).replace(/^\.\//, ""), line: e.callSite.line, from: e.from }))
@@ -784,7 +784,12 @@ async function main() {
       if (analyze.text === "__TIMEOUT__") analyzeNote = "NO ANSWER within 20s (maxDepth=3 traversal on a common name)"
       else if (!analyze.parsed) analyzeNote = `output is not JSON (${analyze.text.slice(0, 60)}…)`
       else {
-        const n = analyze.parsed?.nodes ? Object.keys(analyze.parsed.nodes).length : null
+        // The node table is `parsed.data.nodes` (the rows). `n` stays null when the
+        // envelope carried NO node table at all, and is the real key count when it
+        // did — the absent-vs-empty distinction the old read got by accident of
+        // reading a field that never existed.
+        const rawNodes = toolData(analyze.parsed).nodes
+        const n = rawNodes && typeof rawNodes === "object" ? Object.keys(rawNodes).length : null
         const anySite = JSON.stringify(analyze.parsed).match(/callSite/g)?.length ?? 0
         analyzeNote = `nodes=${n ?? "?"} callSite fields=${anySite}`
       }
@@ -865,7 +870,7 @@ async function main() {
           mark("mutation-audit", { callee: sample.callee })
           const g = await withBound(callTool("bb_graph", { symbol: sample.callee, maxDepth: 1 }), GRAPH_BOUND_MS)
           if (g === BOUND) throw new Error(`bb_graph exceeded the ${GRAPH_BOUND_MS}ms bound`)
-          return auditEdges((g as any).parsed?.callers ?? [], sample.callee, linesOf)
+          return auditEdges(toolCallers((g as any).parsed), sample.callee, linesOf)
         }
         try {
           const before = await auditNow()
