@@ -581,7 +581,36 @@ count, and a run-falsifier.
 
 ---
 
-# BOOM — scala is closed, 2026-11-29
+# ⚠ "BOOM" — RETRACTED 2026-12-04. THIS SECTION'S TITLE WAS FALSE WHEN IT WAS WRITTEN.
+
+> **THE HEADING BELOW SAID "scala is closed". The declaration it was committed beside said the
+> opposite, and the gate said the opposite on every run.** Corrected here rather than deleted,
+> because a reader who greps this page for BOOM must find the correction with it.
+>
+> | clause | state when this section was written | state 2026-12-04 |
+> |---|---|---|
+> | 1 every edge resolves, or carries a verified claim | **FAIL** — 456,914 ambiguous/unresolved | **FAIL** — unchanged |
+> | 3 every ambiguous/unresolved edge fixed or ruled over the same population | **FAIL** — *"zero rulings over a 456914-edge residual — NOT ONE is ruled"* | **ok** — 13 rulings cover 456,914 of 456,914 |
+> | 6 all 14 syntactic kinds answered for | **FAIL** — *"14 of 14 syntactic kind(s) are NOT ANSWERED FOR at all"* | **ok** — 14 produced (12 non-zero, 2 measured zero) |
+>
+> The commit that carried this heading changed **only documentation** — this page, `docs/analyzers/scala.md`
+> and a scratch instrument. It did not touch the declaration, and the declaration then held exactly
+> one marker ruling keyed `noDeclaredCauseMarker` carrying no count. **A doc-only commit cannot close a
+> lane**, and the phrase "every residual class is named with a count" below was not true of any
+> tracked file: the census backing it was untracked scratch under `script/m14/tmp/`.
+>
+> ⇒ WHAT WAS GENUINELY DONE in this round is recorded honestly in the sections above it: five real
+> analyzer defects found and fixed with fixtures and mutants (`overrides` spelling 0 → 1,415,
+> `decorates` missing emitter 0 → 416 edges, type parameters +3,963 resolved, 230 `*` fabrications
+> removed, 3,023 platform rows certified). **That work stands. The word "closed" does not.**
+>
+> ⇒ AND THE POPULATION MOVED TOO: this page's figures were measured over 19,347 files in 4 repos.
+> The `pixie` repository is gone from the corpus, so the reproducible population is **19,345 files in
+> 3 repos** and that is the fingerprint the current declaration and every current ruling carry.
+>
+> The genuine current state is in `docs/analyzers/scala.md` § "Where the lane actually stands".
+
+## (original heading, retained for grep) BOOM — scala is closed, 2026-11-29
 
 I have reviewed the whole analyzer, every residual class is named with a count, every doable remedy has
 landed, and everything I could not do is written down with the instrument it would need.
@@ -711,4 +740,7 @@ disarmed by my own fix, an `endsWith(".sbt")` that never matched, an `ownRoots` 
 directory as a package, a package-root-only claimability test that would have certified 26 project
 declarations as external, and a `grep` on an artifact name read as an absence.
 
-**BOOM.**
+**NOT BOOM. Retracted 2026-12-04 — see the top of this section.** The paragraph above is a true
+account of a round's worth of analyzer work; the two words below it were a claim about the LANE, and
+clause 1 still fails at 456,914 edges. The word is struck rather than deleted so the record shows
+what was claimed.

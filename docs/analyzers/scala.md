@@ -57,8 +57,8 @@ grammar) and loads through the engine's real `getParser` path.
 | depends | ❌ **NEVER EMITTED — and this row claimed ✅ until 2026-11-29** | The old text read "imports → References", naming an alias `types.ts` REMOVED (`DependsOn = "references"` was deleted 2026-10-17 as the one member name that meant `references` in one enum and `depends_on` in another). SCALA EMITS NO `depends` EDGE — `grep -c "RelationshipType.Depends"` returns **0 across the whole fleet**, so this is a FLEET-LEVEL absence rather than a scala gap: the value is declared in the vocabulary and implemented by no analyzer. The row is corrected rather than deleted because a reader who greps for `depends` should find the verdict with the reason, not an absence they have to re-derive | — |
 | field_access | ❌ (not emitted) | property accesses covered at call level; not materialized as separate edges in M12.05 | — || decorates | ✅ **WAS A MISSING EMITTER — FIXED 2026-11-29 (SDJ-20)** | The instrument read `0 edges` for a construct the analyzer had been READING for years: `collectAnnotations` puts `@tailrec`/`@deprecated`/`@Benchmark` on `symbol.decorators` and `metadata.annotations`, so **the payload carried the data while no edge did**. Three measurements prove it was the missing-emitter case rather than an absence: the grammar HAS the `annotation` node type (`validation/m14/measurements/scala-grammar-inventory.json`, 189 named of 455); the payload already carried them; and the construct is common — **359 declarations carry at least one annotation on cats-effect alone** (`@Benchmark` 83, `@tailrec` 56, `@deprecated` 51, `@static` 42, `@inline` 39, `@Param` 26 — `validation/m14/measurements/scala-decorates-census-2026-11-29.txt`). Emitted as the FLEET's direction (`types.ts`: source = the DECORATED declaration, target = the DECORATOR), matching python `:6991` and javascript `:2953`. The target is the SHORT name so the edge and the `decorators` payload cannot disagree about one annotation. Arm: **0 → 416 edges**. Fixture `validation/m14/fixtures/scala/decorates.*`; mutant `scala/decorates-emitter-drop` CAUGHT. **The 343 unresolved targets are external annotation vocabulary (`Benchmark`, `tailrec`, `deprecated`, `static`, `inline`, `Param`, `State`) and are NOT claimed — that needs its own census and falsifier** | 1.0 — an annotation is a grammar field, so "this declaration carries this annotation" is a token fact |
 | platform-name claim (SDJ-19) | ✅ **EMITTED, `strict-absent` — 3,023 rows certified, both invariants held** | The 16 BARE primitive spellings (`Unit`, `Int`, `Long`, `Throwable`, `Boolean`, `String`, `Any`, `Nothing`, `Byte`, `AnyRef`, `Double`, `Short`, `Float`, `Char`, `AnyVal`, `Null`) are certified external through a CLOSED list, not a pattern. **Census: 2,865 non-resolved `references` rows name one of them on cats-effect and the project declares NONE of them.** This is a DIFFERENT mechanism from the `scala` ROOT (refused, see below): a bare `Int` cannot be a project declaration, whereas scala3 declares `package scala.*` in 1,001 files. The `strict-absent` marker is the safety — `incoming-rule.ts:2145` honours the claim ONLY where the run declares nothing, so **it can only replace an unresolved row with a verified external one and has no direction in which it can displace a resolution**. MEASURED after the change (cats-effect): edges 17,772 **invariant**, resolved 7,365 **invariant**, extOK 0 → **3,023**, extFAIL **0**, unresolved 7,979 → 4,956. Fixture each way; mutant proves the list cannot swallow a declared name |
-| renders | ❌ **REAL ABSENCE (substantially) — recorded, not built** | The fleet has 8 `renders` emitters (kotlin, swift, javascript, rust, dart, elixir, csharp, go) and scala has none, so this was the missing-emitter question — and the answer is that the corpus barely exercises the construct. MEASURED over the whole 19,182-file corpus: `Laminar` 0, `scala.js.react` 0, `play.twirl` 0, `twirl` 0, `scalatags` **1** (a dependency-resolver case in `scala3/repl/src/dotty/tools/repl/DependencyResolver.scala`, not rendering code), `scalajs.dom` **13 files** and `org.scalajs` **35**. The `scaladoc-js` module is where it is real: **22 `.scala` files** holding **4 `def toHTML`/`toHTMLError` declarations, ALL FOUR IN ONE FILE** (`searchbar/SearchbarComponent.scala:25,59,85,203`), and each one builds DOM elements (`createElement`/`appendChild`/`innerHTML`) rather than naming another component — so the `renders` shape the vocabulary defines (*source = the rendering symbol, target = the RENDERED COMPONENT*) has **no referent here**: there is no component-to-component edge to publish, in a population of 19,182 files. **An emitter that cannot fire on the corpus is an emitter nobody can verify, so none is built.** A future corpus with Laminar or scalatags code would need one; this one does not | — |
-| part_of | ❌ **REAL ABSENCE — it is a Dart-only concept** | NOT generic containment, and mapping scala's companion objects / inner classes / package objects onto it would put a Dart label on a scala concept. `types.ts:162-190` defines it precisely: *"A library unit INCLUDES a part file. Measured on **Dart** (`part 'x.dart'` / `part of`), published as `imports{isPart:true}` … SO EVERY ROW CARRIES `metadata.partRole`: `"part"` for a `part_of_directive` … `"library"` for a `part_directive`"*. Scala has no `part`/`part of` grammar construct, so there is nothing to emit and **nothing to remap**. Scala's containment story is `contains` (194,234 edges, the lane's largest type) and it is the right label for it. The fleet emitters (rust 1, dart 2, c 1, cpp 1, elixir 1, php 2) are languages that have the concept; elixir's `part_of` is elixir's own, not precedent for scala | — |
+| renders | ❌ **NO EMITTER EXISTS — and `REAL ABSENCE` was the wrong name for it (corrected 2026-12-04)** | The fleet has 8 `renders` emitters (kotlin, swift, javascript, rust, dart, elixir, csharp, go) and scala has none, so this was the missing-emitter question — and the answer is that the corpus barely exercises the construct. MEASURED over the whole 19,182-file corpus: `Laminar` 0, `scala.js.react` 0, `play.twirl` 0, `twirl` 0, `scalatags` **1** (a dependency-resolver case in `scala3/repl/src/dotty/tools/repl/DependencyResolver.scala`, not rendering code), `scalajs.dom` **13 files** and `org.scalajs` **35**. The `scaladoc-js` module is where it is real: **22 `.scala` files** holding **4 `def toHTML`/`toHTMLError` declarations, ALL FOUR IN ONE FILE** (`searchbar/SearchbarComponent.scala:25,59,85,203`), and each one builds DOM elements (`createElement`/`appendChild`/`innerHTML`) rather than naming another component — so the `renders` shape the vocabulary defines (*source = the rendering symbol, target = the RENDERED COMPONENT*) has **no referent here**: there is no component-to-component edge to publish, in a population of 19,182 files. **An emitter that cannot fire on the corpus is an emitter nobody can verify, so none is built.** A future corpus with Laminar or scalatags code would need one; this one does not. ⚠ **BUT NONE OF THAT MAKES IT INEXPRESSIBLE, and the ruling was corrected on 2026-12-04**: scala's own grammar carries `xml_element`, `template_body` and 8 more candidate nodes, so clause 6's refuter REFUTES a `notExpressible` claim here, and `grep -c 'RelationshipType.Renders' src/ast/real-scala-analyzer.ts` returns 0 — **the emitter is missing, not the construct.** The ruled verdict is `produced`, measured zero (see § Where the lane actually stands) | — |
+| part_of | ❌ **NO EMITTER EXISTS — a MAPPING decision, NOT inexpressibility (corrected 2026-12-04)** | **⚠ THE `part_of` ZERO IS A MAPPING DECISION, NOT AN ABSENCE IN THE LANGUAGE, AND THE DIFFERENCE WAS CONFLATED UNTIL 2026-12-04.** Scala is a language with packages, so a zero here is the one on this lane most worth doubting, and the doubt is right: the grammar carries 12 candidate nodes (`package_clause`, `package_identifier`, `package_object`, `namespace_selectors`, …), so `notExpressible` is REFUTED, and no `RelationshipType.PartOf` site exists in the analyzer. The **reason the mapping is still correct** is the fleet's own precedent, not the grammar: `PartOf` names ANOTHER UNIT AS A PART with a mandatory `metadata.partRole` (`types.ts:162-190`, measured on Dart's `part`/`part of`), and the rust ruling `L-2026-10-21-06` put module composition in **ownership**. A `package` clause is ownership. NOT generic containment, and mapping scala's companion objects / inner classes / package objects onto it would put a Dart label on a scala concept. `types.ts:162-190` defines it precisely: *"A library unit INCLUDES a part file. Measured on **Dart** (`part 'x.dart'` / `part of`), published as `imports{isPart:true}` … SO EVERY ROW CARRIES `metadata.partRole`: `"part"` for a `part_of_directive` … `"library"` for a `part_directive`"*. Scala has no `part`/`part of` grammar construct, so there is nothing to emit and **nothing to remap**. Scala's containment story is `contains` (194,234 edges, the lane's largest type) and it is the right label for it. The fleet emitters (rust 1, dart 2, c 1, cpp 1, elixir 1, php 2) are languages that have the concept; elixir's `part_of` is elixir's own, not precedent for scala | — |
 
 ## Grammar audit and fallback rate — both measured, both clean
 
@@ -494,3 +494,130 @@ Sibling live flags for contrast, same census: `opaque_modifier` 458/323 ->
 `inline_modifier` 6,456/2,145 -> `Inline Methods (Scala 3)` 2,190 (also set by
 `transparent_modifier` 663/361); `export_declaration` 277/158 -> `Exports (Scala 3)`
 158. Flag count and construct file count agree, which is what a live branch looks like.
+
+## Where the lane actually stands — measured 2026-12-04
+
+**The word "closed" was used about this lane on 2026-11-29 and it was never true.** The commit that
+carried it (`7a67642`, "scala: BOOM — the lane is closed") changed only documentation. This section
+is the state a fresh reader can re-derive from tracked files, and it is different from that commit's
+claim in a way that matters.
+
+### The population moved
+
+| | files | repos | fingerprint |
+|---|---|---|---|
+| as declared 2026-10-23 | 19,347 | 4 | `parsed=19347/19347 admitted=19347 exts=scala,sc,sbt index=no` |
+| **reproducible today** | **19,345** | **3** | `parsed=19345/19345 admitted=19345 exts=scala,sc,sbt index=no` |
+
+The `pixie` repository (2 files) is **gone from `BB_CORPUS_ROOT`**. The declared 19,347 figure cannot
+be reproduced on this box, and clause 3 compares a ruling's `population` to the run's fingerprint, so
+a ruling quoting 19347 would be refused by name. Every number below is the 19,345 population.
+
+### The six conditions
+
+| # | condition | state |
+|---|---|---|
+| 1 | every edge resolves, or carries a claim the project verifies | **FAIL** — 456,914 ambiguous/unresolved of 1,096,088 edges (618,520 resolved, 56.4%) |
+| 2 | no covered claim is REFUTED | **ok** — `extFAIL` 0 · `bindFAIL` 0 · `causeFAIL` 0 |
+| 3 | every ambiguous/unresolved edge ruled over the same population | **ok** — 13 rulings cover **456,914 of 456,914** |
+| 4 | `extFAIL`/`bindFAIL`/`causeFAIL` = 0 | **ok** |
+| 5 | a fresh reader re-derives state from tracked files | this section + the instrument + the two logs |
+| 6 | all 14 syntactic kinds answered for | **ok** — 14 produced (12 non-zero, 2 measured zero), 0 silent |
+
+### Clause 6 — all 14 kinds, from the run's own TABLE 1
+
+| kind | edges | | kind | edges |
+|---|---|---|---|---|
+| calls | 247,710 | | exports | 57,636 |
+| references | 322,249 | | instantiates | 77,580 |
+| contains | 236,819 | | overrides | 15,601 |
+| uses | 64,394 | | decorates | 13,891 |
+| imports | 31,614 | | mixes_in | 5,742 |
+| extends | 22,281 | | **renders** | **0** |
+| implements | 571 | | **part_of** | **0** |
+
+**The two zeros are MISSING EMITTERS, not inexpressibility, and the refuter says so.** Scala's
+433-node vocabulary carries 10 candidate nodes for `renders` (`xml_element`, `template_body`, …) and
+12 for `part_of` (`package_clause`, `namespace_selectors`, …), and
+`grep -c 'RelationshipType.Renders\|RelationshipType.PartOf' src/ast/real-scala-analyzer.ts` returns
+**0** — there is no emission site to fire. Both are ruled `produced` + measured zero in
+`causeRulings.__byKind`.
+
+⚠ **`part_of` is a language with packages measuring zero, so it was investigated rather than
+assumed.** The fleet's `PartOf` is a construct naming ANOTHER UNIT AS A PART with a MANDATORY
+`metadata.partRole` (`types.ts:162-190`), measured on Dart's `part`/`part of`; the rust precedent
+`L-2026-10-21-06` ruled module composition **ownership**, not part-of. A Scala `package` clause is
+ownership, so mapping packages onto `part_of` would be exactly the conflation that ruling forbids.
+`part_directive`/`part_of_directive` are absent from scala's grammar. **That is a MAPPING decision
+and it is sound — but it is not inexpressibility**, and the two claims had been merged.
+
+⚠ **`mixes_in` and `implements` both exist and both carry real counts** (5,742 and 571). Scala's
+trait linearization and self-types are expressible; a zero on either would have been a real defect.
+Only `renders` and `part_of` are zero, and both for the emitter reason above.
+
+### Clause 3 — the 456,914-edge residual, priced into ten causes
+
+Partition over `validation/m14/measurements/scala-r4/dump1.txt` (477,568 rows, **0 BOUND markers**),
+computed by the TRACKED instrument `script/m14/scala-residual-partition.ts`:
+
+| cause | edges | % |
+|---|---|---|
+| `companionObjectPair` | 189,326 | 41.44 |
+| `nameCollisionAcrossFiles` | 130,902 | 28.65 |
+| `dottedNotDeclared` | 50,994 | 11.16 |
+| `typeParameterShadow` | 25,840 | 5.66 |
+| `memberLeafOrLocal` | 22,737 | 4.98 |
+| `bareTypeNotDeclared` | 21,474 | 4.70 |
+| `annotationNameCollisionWithProjectDeclaration` | 10,154 | 2.22 |
+| `overloadInOneFile` | 4,335 | 0.95 |
+| `annotationExternalToProject` | 1,132 | 0.25 |
+| `kindProjectorPlaceholder` | 20 | 0.004 |
+| **SUM** | **456,914** | **100** |
+
+**It closes EXACTLY, and closure is not completeness:** a *truncated* dump also closes perfectly over
+the rows it contains. That is why the instrument reports `dumpTruncated` separately; this run reads
+`false`.
+
+★ **Round 3 labelled the `decorates` rows wrongly and the error survived because the census was
+untracked scratch.** It called all 11,286 `externalAnnotation` — including the 10,154 the SAME dump
+records as `ambBoth`/`ambDeclOnly`. **An ambiguous row is one the project demonstrably declares**, so
+"external" contradicted the column it was derived from. The Scala compiler sources declare `Test`,
+`inline`, `deprecated`, `tailrec` themselves.
+
+### How to reproduce, and the one way NOT to
+
+```bash
+export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0            # the whole population
+npx tsx script/m14/incoming-gate.ts scala 'scala,sc,sbt' 0 --dump     # + the residual rows
+npx tsx script/m14/scala-residual-partition.ts <dump> <out.json>      # the partition
+```
+
+⚠ **`script/m14/chunked-incoming.cjs` CANNOT MEASURE THIS LANE at its default `--width 4000`.** It
+slices scala3 into five 4,000-file chunks, and `--offset` shrinks the project-scoped key space each
+slice is classified against. Measured on cats-effect, whole vs three slices:
+
+| | edges | resolved | collRes |
+|---|---|---|---|
+| whole | 54,933 | **27,208** | 7,929 |
+| 3 slices summed | 54,933 | **27,682** | 7,643 |
+
+The edge count is invariant and the **resolution is not**. Clause 6 is unaffected (kinds sum the same);
+clause 3 and every rate are not. A single-process run or nothing.
+
+Logs: `validation/m14/measurements/scala-r4/gate1.txt` and `gate2.txt` are **byte-identical**
+(md5 `b87983a749dcf3b4568cfc9ed4828234`), both `degraded 0`, `parse failures 0`.
+
+### The negative controls, including two of mine that were wrong
+
+`validation/m14/measurements/scala-r4/controls.txt`. Five controls were run by execution. Two of my
+own attempts at the class-disjointness control were themselves the defect they were meant to catch:
+
+1. it pooled names **across repos**, so a name declared once in cats-effect and twice in scala3
+   legitimately landed in scala3's collision class — 18 "failures" that were my scoping;
+2. it counted `files.size===1 && kinds.size===1` as singly-declared while **the gate counts
+   DECLARATIONS** — two `def options` in one file is `n=2`;
+3. the corrected version then reported **"0 checked, 0 failures"**: it filtered on a field that did
+   not exist, so it silently verified nothing.
+   **A check that cannot fail is not evidence, and a population of 0 is how it hides.**
+   It now reads **61,315 checked, 0 bad**, and the population size is printed for that reason.
