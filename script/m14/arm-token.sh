@@ -330,7 +330,24 @@ case "$cmd" in
     # beat is FRESH, never prunes the head by name from a caller, and a pruned lane may re-queue.
     if [ -n "$head" ]; then
       head_beat="$TOKEN_DIR.daemon-$head"
-      if [ -f "$head_beat" ]; then
+      # ★★ R105b — MY R105 PRUNED A STALE BEAT BUT NOT A *MISSING* ONE, so the queue could block
+      # FOREVER and no lane could clear it. PROVEN in isolation: with `ghostlane` queued as head and
+      # no `.daemon-ghostlane` file, `take otherlane` answers "the QUEUE is not empty and otherlane is
+      # not at the head" and exits — and NOTHING can ever change that, because the lane that would
+      # have written a beat never started, so its beat never ages and the `-f` test never fires again.
+      # Reported by the C lane, which lost an entire pass to a head that had never started a daemon.
+      #
+      # A MISSING BEAT FILE IS THEREFORE STALE, and that is the SAFE direction because:
+      #   * a lane that IS running writes a beat within 120 s of taking the token, so a live head is
+      #     never pre-empted by this branch;
+      #   * a queue entry whose owner died before starting is EXACTLY the entry that must be cleared;
+      #   * a pruned lane may re-queue, so clearing a live-but-slow lane costs one retry.
+      # Treating absence as alive makes the queue unbreakable by construction, which is worse.
+      if [ ! -f "$head_beat" ]; then
+        echo "ARM TOKEN: pruning the QUEUE HEAD '$head' — it has NO daemon beat file at all, so it never started a daemon and cannot release the queue; $lane may proceed"
+        queue_remove "$head"
+        head="$(queue_head)"
+      elif [ -f "$head_beat" ]; then
         head_age=$(( $(now) - $(stat -c %Y "$head_beat" 2>/dev/null || echo 0) ))
         if [ "$head_age" -gt "${BB_ARM_DAEMON_STALE:-300}" ]; then
           echo "ARM TOKEN: pruning the DEAD QUEUE HEAD '$head' — its daemon beat is ${head_age}s old, past the ${BB_ARM_DAEMON_STALE:-300}s stale mark, and no lane is holding the token."
