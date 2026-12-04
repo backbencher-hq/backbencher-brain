@@ -132,3 +132,44 @@ gap between them is the entire distance between a green gate and a working featu
 
 **A fixture that goes RED proves the detector CAN see. It never proves the detector DOES see the
 product.** Those need separate numbers, and only the second one is the product.
+
+---
+
+## THE SAME QUESTION ASKED OF `confidence` — and it is the same answer
+
+The question was "even those you claim works, do they actually?" I asked it of the one field the
+campaign reported as the HEALTHY 100%:
+
+```
+$ distinct confidence values on all 783,725 edges
+    0.9   472506
+    1.0   207303
+    0.8    34575
+    0.85   32945
+    0.95   29459
+    0.6     6522
+```
+
+That looks like a spread. It is not. Restricted to the `calls` kind — the kind with the most
+independent evidence:
+
+```
+calls edges:                 463,461
+at exactly confidence=0.9:   459,735  =  99.20%
+```
+
+**99.20% of `calls` edges carry the identical value, and that value is a constant literal in the
+source:**
+
+```
+src/lsp/type_inference_surface.ts:128:  export const ENGINE_CONFIDENCE_FLOOR = 0.9
+```
+
+So "confidence populated on 100% of edges" answers *"is the column non-NULL"*. It was read as
+*"has each edge's confidence been measured"*. **Those are different questions.** The field is
+populated and hollow — the same shape as `context` (populated nowhere) and `bridge_mechanism`
+(populated only by fixtures), one level more convincing because the number looks like data.
+
+**`confidence` is a floor assigned to almost every edge, not a measurement of almost every edge.**
+A field that reports the constant it was initialised to is the definition of asserting a
+measurement never taken.
