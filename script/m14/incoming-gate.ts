@@ -3643,6 +3643,7 @@ export function clause6Check(
   // ★ R114 — THE MEASURED PER-KIND EDGE COUNTS FROM THIS VERY RUN, so a declared kind count can be
   // checked against the population it claims instead of being accepted as a number in a file.
   measured?: ReadonlyMap<string, number> | null,
+  measuredPopulation?: string | null,
 ): { ok: boolean; detail: string; failures: string[]; produced: number; refuted: number; declaredInexpressible: number; unruled: string[] } {
   const failures: string[] = []
   const unruled: string[] = []
@@ -3744,7 +3745,15 @@ export function clause6Check(
     // MEASURED, and this is why it matters: php's `calls` kind keys sum to 67,595 edges while the
     // lane's whole residual is 87,587 — a kind holding most of the residual is counting AMBIGUOUS
     // edges, not edges. Nothing in the gate could see the difference before this line.
-    if (measured && measured.size > 0 && stated > 0) {
+    // ★★ AND MY FIRST VERSION OF THIS COMPARED A WHOLE-POPULATION DECLARATION TO A SLICE — a guard
+    // that refuses too much, which is the same failure inverted. MEASURED: on a 100-file php slice it
+    // refused with `cause "calls" states count 67595, but this run MEASURED 1043` — correct arithmetic,
+    // wrong question, because 67,595 is the whole-population count and 1,043 is a partial run's.
+    // THE COMPARISON IS ONLY VALID WHEN THE RUN **IS** THE DECLARED POPULATION, so it is gated on the
+    // exact fingerprint match clause 3 already uses. A ruling measured elsewhere cannot be checked
+    // here, and a slice is not evidence against a whole-population claim in either direction.
+    const samePopulation = !measuredPopulation || !r.population || r.population === measuredPopulation
+    if (measured && measured.size > 0 && stated > 0 && samePopulation) {
       const actual = measured.get(kind)
       if (actual === undefined) {
         failures.push(`cause "${kind}" states count ${stated}, but this run produced NO ROW for the kind "${kind}" — a count for a kind the measurement never saw`)
@@ -4119,7 +4128,11 @@ export function clause3Control(): { passed: number; failures: string[] } {
   if (process.env.BB_GATE_DEBUG_MEASURED) {
     process.stderr.write(`  [R114] measured kinds populated: ${measuredKinds.size}\n`)
   }
-  const c6 = clause6Check(rep.lang, rulings, (rep as any).grammarVocabulary, source, measuredKinds)
+  // ★ `populationFingerprint` is a FUNCTION, not a field — passing `(rep as any).populationFingerprint`
+  // yields `undefined`, which DISABLES the gate I had just written and made every slice refuse again.
+  // Calling it is the difference between the guard working and the guard being absent.
+  const c6 = clause6Check(rep.lang, rulings, (rep as any).grammarVocabulary, source, measuredKinds,
+    populationFingerprint(rep))
   // ★ A DEGRADED RUN IS NOT A POPULATION THE ANALYZER MEASURED (R89, found by the lead on javascript).
   // The same command over the same 12,394 admitted files returned residual 543,851 with
   // `degraded (regex fallback): 1` and 553,977 with `degraded: 0` — a 33,819-edge swing, which is
