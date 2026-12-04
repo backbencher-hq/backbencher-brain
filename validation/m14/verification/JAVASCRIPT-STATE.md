@@ -358,3 +358,66 @@ population measurement.
    `implements`, `overrides`, `decorates`, `mixes_in`, `part_of`). `bindOK` is a **verified outcome**
    (the gate's own legend) and `causeOK` is bucket 3 — **a stated cause is not a wall.** The repaired
    formula is the residual only: **8 rulings, 553,977, EXACT.**
+
+---
+
+## 2026-12-03 (late) — R92 CORRECTED: the +3 is a FLIP, and the arm it blamed moves 1 of 3
+
+**R92 is WRONG ABOUT THE QUANTITY AND WRONG ABOUT THE MECHANISM, and both are corrected here.**
+Everything else in R92 stands (both arms kept, the heritage read moved before the symbol push, the
+join-site separator strip, `--index` passed through `chunked-incoming.cjs`, `M14.0.F3.json` not
+touched).
+
+**The merge did NOT "GROW the residual by exactly 3 — 3 new `calls` edges".** Measured twice at HEAD
+over the whole admitted population, **both runs byte-identical** (`degraded 0`, `failed 0`, `parse
+failures 0`, 12,394/12,394 parsed, 93 repos):
+
+| | declaration | HEAD run 1 | HEAD run 2 | delta |
+| --- | --- | --- | --- | --- |
+| `calls` **edges** | 740,325 | 740,325 | 740,325 | **0** |
+| `calls` resolved | 109,723 | 109,720 | 109,720 | **−3** |
+| `calls` unresolved | 278,327 | 278,330 | 278,330 | **+3** |
+| `calls` amb(decl) | 73,884 | 73,884 | 73,884 | 0 |
+| five buckets vs edges | EXACT | EXACT | EXACT | — |
+
+**Three rows stopped RESOLVING; no row was added.** A flip at a constant edge count is a different
+finding from a fabrication: the merge took three bindings away. The number was right; the quantity
+named beside it was not.
+
+**Clause 3, verbatim from the gate's own verdict line (identical on both runs):**
+
+```
+FAIL — CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each
+ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): 553977 ruled of
+553980 — the lane's declared rulings account for 553977 edge(s) of a 553980-edge residual — 3 are
+UNRULED; clause 3 requires every unresolved/ambiguous edge priced
+```
+
+### R92's named cause accounts for 1 of the 3, measured by A/B
+
+R92 named HEAD's **call-shaped heritage arm**. `.jsaudit/merge-ab.mjs` runs **`04475c42d`'s analyzer
+blob verbatim** beside **HEAD's** over the **same 12 repos** the declaration's own `perRepo` names,
+one parser, one tree per file, each tree's records through `ownerChannelVerdict` for that tree's
+edges — so the difference between the two verdict sets IS the merge's movement, by construction:
+
+```
+12 repo(s), 6,038 files parsed, 0 failed
+  pre-merge (04475c42d): resolved 5,766      HEAD: resolved 5,765
+  rows that flip: 1 — redwood `calls` Category.build,
+                      resolved/inherited -> declined/chainAmbiguous
+```
+
+**The arm R92 blamed moves 1 row, through the ANCESTOR WALK (`chainAmbiguous`), not through a new
+edge.** The remaining **2 of 3 are NOT attributed** by either merged arm. The declaration is
+therefore **left at 553,977 and not re-trued to 553,980** — raising a ruling's count to cover rows no
+mechanism accounts for is the same defect as the 543,851, a green over a population nobody measured.
+
+**The probe's first version was DISCARDED, not reported.** It read `r.callShaped` on a record that
+never carries the field, so its "drop the call-shaped `superTypes`" arm was **dead** and printed
+**0 moved for every config** — a check that could not fail. The shipped probe has **no config
+switches**: there is nothing to toggle, so nothing to be dead. Recorded because this is the same
+defect class this lane found in its own `sliced-declaration.ts` twice.
+
+**Gates, post-merge, at HEAD: fixtures 104/104 · mutants 68/68 · `tsc` 0 · self-test PASS (control
+fired).** Evidence: `.jsaudit/head-run1.out`, `.jsaudit/head-run2.out` (identical),
+`.jsaudit/merge-ab.json`, `.jsaudit/merge-ab.mjs`.

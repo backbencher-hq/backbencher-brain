@@ -1069,3 +1069,79 @@ ASCII-only rule reported them as defects, which was a defect in the instrument).
 `script/m14/javascript-name-shape-audit.ts` (name-shape, whole population) ·
 `script/m14/javascript-wall-census.ts` (every `calls`/`uses` row by its own reason) ·
 `script/m14/javascript-part-of-census.ts` (the `part_of` near-misses).
+
+---
+
+## 2026-12-03 (late) — the +3, NAMED: a FLIP, not edges, and the blamed arm is EXONERATED
+
+**The residual is 553,980. The declaration accounts for 553,977. Clause 3 is 3 short.**
+Quoted verbatim from the gate's own verdict line (`BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts
+javascript 'js,mjs,cjs,jsx' 0 --index`, run twice, **both runs byte-identical, `degraded 0`, `failed 0`,
+`parse failures 0`, 12,394/12,394 parsed, 93 repos**):
+
+```
+FAIL — CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each
+ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): 553977 ruled of
+553980 — the lane's declared rulings account for 553977 edge(s) of a 553980-edge residual — 3 are
+UNRULED; clause 3 requires every unresolved/ambiguous edge priced
+```
+
+### The +3 is a FLIP, not new rows — measured by subtraction, twice
+
+| | declaration | HEAD run 1 | HEAD run 2 | delta |
+| --- | --- | --- | --- | --- |
+| `calls` **edges** | 740,325 | 740,325 | 740,325 | **0** |
+| `calls` resolved | 109,723 | 109,720 | 109,720 | **−3** |
+| `calls` unresolved | 278,327 | 278,330 | 278,330 | **+3** |
+| `calls` amb(decl) | 73,884 | 73,884 | 73,884 | 0 |
+| five-bucket partition vs edges | 740,325 | 740,325 | 740,325 | **EXACT** |
+
+**R92 said the merge "GROWS the residual by exactly 3 … 3 new `calls` edges". THERE ARE NO NEW
+EDGES.** Three rows that used to RESOLVE stopped resolving. That distinction is the whole finding:
+a new row is a fabrication to go and check; a flip is a **lost resolution** — the merge took three
+bindings away, and a count alone cannot tell the two apart. The number happened to be right; the
+quantity named beside it was wrong.
+
+### The arm R92 blamed moves ONE row, and it is a different mechanism
+
+R92 named HEAD's **call-shaped heritage arm** (`extends Base.extend(M)` publishing `superTypes`).
+`.jsaudit/merge-ab.mjs` measures it by A/B: it runs **`04475c42d`'s analyzer blob verbatim** — the
+tree the declaration was derived from — beside **HEAD's**, over the **same 12 repos** the
+declaration's own `perRepo` names as carrying movement, one parser, one tree per file, each tree's
+records through `ownerChannelVerdict` for that tree's edges:
+
+```
+population: 12 repo(s), 6,038 files parsed, 0 failed
+  pre-merge (04475c42d): resolved 5,766
+  HEAD               : resolved 5,765
+  rows that flip     : 1   — redwood  calls Category.build
+                              resolved/inherited -> declined/chainAmbiguous
+```
+
+So the blamed arm accounts for **1 of 3**, and it moves that row through the **ancestor walk**
+(`chainAmbiguous`), not through a newly emitted edge.
+
+**The first version of this probe was DISCARDED, not reported.** It read `r.callShaped` on a record
+that never carries that field, so its "S1 drop the call-shaped `superTypes`" branch was **dead** and
+it printed **0 moved for every config** — a check that could not fail, which is this programme's own
+first rule. The shipped probe has **no config switches**: there is nothing to toggle, so nothing to
+be dead.
+
+### The remaining 2 are NOT attributed, and are not silently absorbed
+
+**2 of the 3 are unexplained by either merged arm.** The declaration is therefore **left at
+553,977** — it is not re-trued to 553,980 by raising a ruling's count. A ruling's `count` is the
+analyzer's residual for that label; editing it to match a number that no mechanism accounts for is
+the same defect as the 543,851: a green over a population nobody measured.
+
+| item | state |
+| --- | --- |
+| the +3 is edges? | **NO** — 0 new edges, 3 resolving rows lost |
+| attributed to the call-shaped heritage arm (R92's claim) | **1 of 3** (redwood `Category.build`, `chainAmbiguous`) |
+| attributed so far | **1 of 3** |
+| open | **2 of 3**, unpriced by mechanism — the next instrument's question |
+| declaration | **553,977, unchanged** — still 3 short |
+| gates | fixtures **104/104** · mutants **68/68** · `tsc` **0** · self-test **PASS (control fired)** |
+
+**Evidence:** `.jsaudit/head-run1.out` and `.jsaudit/head-run2.out` (identical), `.jsaudit/merge-ab.json`
+(the A/B's per-row disagreement set), `.jsaudit/merge-ab.mjs` (the instrument).
