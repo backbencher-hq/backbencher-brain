@@ -213,9 +213,10 @@ removed — only facts that exist in the AST are emitted.
 
 One row per `RelationshipType` value, in the canonical register order of `src/ast/types.ts`
 (`calls · extends · implements · uses · imports · exports · contains · references · overrides ·
-instantiates · decorates · renders · mixes_in · part_of`). The analyzer publishes the twelve
-emitted kinds; the two ruled values are excluded in `script/m14/spec/php-completeness.json` on
-counted measurements. "How resolved" states the construct and the resolution rule in the
+instantiates · decorates · renders · mixes_in · part_of`). **ALL FOURTEEN are now answered and
+twelve hold edges.** `decorates` became emitted on 2026-12-04 (6,455 edges) after its ontological
+ruling was measured wrong; `renders` is PRODUCED-MEASURED-ZERO — not a `notExpressible` ruling,
+because the grammar refuter refutes that claim and a plant proved it does. "How resolved" states the construct and the resolution rule in the
 analyzer's own terms, with the confidence value and `evidenceClass` the code carries.
 Whole-population counts are the **2026-11-28** arm
 (`validation/m14/measurements/php-gate-whole-2026-11-28.txt`; the earlier counts were the
@@ -235,15 +236,18 @@ rates quoted elsewhere in this page name their own instrument; the production co
 | references | ✅ emitted | the R9 declared-type graph ONLY: property types, typed class-constant types (PHP 8.3), parameter types and return types; wrappers descend (`?Dep`, `Dep\|Other`); primitives are silent; `self` → enclosing class and `parent` → declared base; `static` retains unresolved late binding; `metadata.relationshipType` is `declared_type` or `return_type`, `metadata.declaredOn` names the position (`:3711`); 10,296 edges / 2026-11-28 arm | 0.9 · `import_based` |
 | overrides | ✅ emitted | The analyzer publishes verified in-file/companion edges (`resolveOverrides`), and **the project pass `reconcilePhpProjectOverrides` owns the final facts**: it walks the stored hierarchy with modifier, calling-shape and bounded variance checks, writes `reasonCode: project-declaration-hierarchy` at 0.85, and withdraws analyzer rows it cannot confirm. MEASURED on the phpunit production index (2026-11-28): **593 rows, 593 resolved, 588 cross-file**. Unknown type compatibility is declared unchecked. | Local/companion: 0.85/0.65 inferred · project pass: 0.85 inferred |
 | instantiates | ✅ emitted | `object_creation_expression` (`new C(...)`, incl. `new self/static/parent`); `self` → the enclosing class, `parent` → its declared base; `static` is a late-bound candidate with no concrete stored type target; 13,850 edges / 2026-11-28 arm | 0.9 concrete / 0.65 late-bound inferred |
-| decorates | ❌ **not emitted** | **0** `RelationshipType.Decorates` references in the analyzer (the whole-file grep) and no edge is published: PHP 8 attributes parse and are PASSIVE, lazily-instantiated metadata, not an applied callable. RULED ONTOLOGICAL with the pre-registered counter measured: **0 of 6,507 attributes over 1,799 files** had a call-shaped direct argument (`validation/m14/measurements/php-attribute-census.json`); excluded in `script/m14/spec/php-completeness.json` | — (ruled; no confidence to state) |
-| renders | ❌ **not emitted** | **0** `RelationshipType.Renders` references. RULED GRAMMAR-ABSENCE: **0 of 177** named types are a component/element/render family, R2 has nothing to lex (no component syntax — the EMPTY form), and the near misses are counted: inline HTML `text` **1,407** sites + `text_interpolation` **85** sites over 1,327 files (`validation/m14/measurements/php-emission-census.json`); excluded in the spec | — (ruled; no confidence to state) |
+| decorates | ✅ **emitted (2026-12-04)** | `#[Foo]` attribute on a class / interface / trait / enum / method / function / parameter → the attribute's class name; source = the **annotated declaration** (read off the attribute list's own parent, not the frame, because a class-level attribute's frame owner is still the namespace). Emitted from **both** walks (`attribute_group` in the extractive walk and in `walkBody`), because a callable's attribute list is reached only through `walkCallableHeader` → `walkBody` — measured: hooking one walk published `#[Attribute]` on a class and ZERO for `#[Inject]` on a method and `#[FromBody]` on a parameter. Metadata `isAttribute`, `attributeArgumentCount`; the ARGUMENTS are still walked, so `#[Foo(RUN_NAME)]` keeps its `uses` edge (fixture `php/bare-value-reads`). **6,455 edges** (2026-12-04 arm), 0.9 → 1.0 · `structural` (evidence tier `structural`: a declaration-header clause). PREVIOUSLY RULED ONTOLOGICAL AND MEASURED WRONG: the 6,507 attributes were being parsed and dropped, which is clause 6's "expressible but not produced" defect, not a language boundary | 1.0 · `structural` |
+| renders | ⬜ **produced, measured zero** | Measured 2026-12-04 over the whole population: **0 edges**. THIS IS NOT A `notExpressible` RULING AND THE CLAIM WAS TESTED, NOT ASSUMED — PHP's own **405-node** grammar vocabulary (read through the live parser, R109) carries `element` inside `property_element`/`const_element` and `tag` inside `php_tag`, so the grammar refuter **REFUTES** a notExpressible claim for this kind. Proved by plant: declaring `renders` notExpressible made the gate print `1 REFUTED by grammar`. The honest state is a measured zero — PHP echoes rather than renders and the corpus exercises no component syntax — and the near misses are counted in (`validation/m14/measurements/php-emission-census.json`): inline HTML `text` 1,407 + `text_interpolation` 85 sites over 1,327 files | — (measured zero; no edge to state a confidence for) |
 | mixes_in | ✅ emitted | trait `use` inside a class body (and trait-in-trait): source = the composing type, target = the trait's leaf, `metadata.isTraitUse` retained (`:1200`); the 1:1 relabel of the rows that were `uses` before 2026-10-23, evidence tier structural because the construct is a declaration-header clause; 38 edges / 2026-11-28 arm | 1.0 · `structural` |
 | part_of | ✅ emitted | `include` / `require` / `include_once` / `require_once` of a statically known path: source = file scope `global`, target = the written path, `metadata.partRole: "library"` plus `includeType` keeping the written form and `relationshipType: "include_path"` (`:3089`); an `ImportInfo[]` record is also pushed; the 1:1 relabel of the include rows that were `imports`, 2026-10-23; 208 edges / 2026-11-28 arm | 0.9 · `import_based` |
 
-**Twelve emitted, two ruled** — the table is the checkable statement. The ruled values carry their
-own counts and falsifiers in §"`decorates`" and §"`renders`" of the lane page
-`validation/m14/verification/PHP-EXTENDED-ADJUDICATION-2026-10-23.md`; the register's other twelve
-values are all emitted and all compared by the differential.
+**Fourteen answered, twelve holding edges** — the table is the checkable statement, and clause 6
+reads it keyed `kind·cause` in `validation/m14/instruments/php/incoming-declaration.json` (32
+rulings over an 87,587-edge residual, EXACT in both directions). THE EX-`decorates` RULING IS KEPT AS
+FALSIFIED HISTORY: its count of 0 was true of the emitted edges and false as a statement about the
+language — the attributes were being parsed and dropped, which is exactly the defect clause 6 exists
+to catch. `renders` carries its count and the reason the stronger claim could not be made in
+`validation/m14/verification/PHP-EXTENDED-ADJUDICATION-2026-10-23.md`.
 
 **Falsified-ruling history, KEPT.** `exports` was previously PHPD33, RULED on a parse-tree count;
 that count read 0 because the probe tested the `argument` wrapper node instead of the string literal
