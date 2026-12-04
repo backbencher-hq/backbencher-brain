@@ -1,7 +1,7 @@
 
 
 import { BrainDatabase } from "../brain/database"
-import { BrainSymbolTable, BrainFileTable, BrainProjectHealthTable } from "../brain/brain.sql"
+import { BrainSymbolTable, BrainFileTable, BrainProjectHealthTable, BrainImportTable } from "../brain/brain.sql"
 import type { ProjectID } from "../project/schema"
 import { eq, sql, and, desc } from "drizzle-orm"
 import * as Log from "../tool/brain-log"
@@ -58,6 +58,17 @@ export async function computeAndStoreProjectHealth(projectId: ProjectID): Promis
     .from(BrainSymbolTable)
     .where(eq(BrainSymbolTable.project_id, projectId))
     .groupBy(BrainSymbolTable.symbol_type)
+
+  // DB-T7: the real external-import population, counted rather than assumed.
+  // `is_external` is set by the import resolver at parse time.
+  const externalImports = Number(
+    (
+      await db
+        .select({ count: sql<number>`count(*)` })
+        .from(BrainImportTable)
+        .where(and(eq(BrainImportTable.project_id, projectId), eq(BrainImportTable.is_external, true)))
+    )[0]?.count ?? 0,
+  )
 
   // Get file counts by language
   const langCounts: LangCountRow[] = await db
@@ -154,7 +165,17 @@ export async function computeAndStoreProjectHealth(projectId: ProjectID): Promis
     // The values are now passed as the objects they are and Drizzle encodes them once.
     language_distribution: langDist,
     service_metrics: [],
-    dependency_metrics: { total: totalSymbols, external: 0 },
+    // DB-T7: `external` was the literal 0, on every project, forever — a stored
+    // metric that was confident rather than absent. The column is what a reader
+    // checks to find out how much of the surface is third-party, and the same
+    // database held 22,197 external imports while this said none. A hardcoded
+    // zero is indistinguishable from a measured zero, which is why nothing ever
+    // flagged it.
+    //
+    // Measured from the same table the resolver writes. `total` stays the symbol
+    // count it has always been (it is the dependency-node total, not the import
+    // total); only the fabricated member is replaced.
+    dependency_metrics: { total: totalSymbols, external: externalImports },
     circular_dependencies: [],
     contract_drift: [],
     performance_bottlenecks: bottlenecks,
