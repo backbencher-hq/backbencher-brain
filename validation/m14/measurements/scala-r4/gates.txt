@@ -1,0 +1,36 @@
+SCALA — THE SIX BOOM CONDITIONS, MEASURED 2026-12-04
+===================================================
+
+1. FIXTURES        npx tsx script/m14/run-fixtures.ts --lang scala
+                   -> {"scala":{"pass":88,"fail":0}}   all fixtures pass
+2. MUTANTS         npx tsx script/m14/mutate-analyzer.ts --lang scala
+                   -> "all 50 mutants caught - the gates can fail"
+3. CLAUSE 3        clause 3 ok — 13 declared ruling(s) cover 456914 of the 456914-edge residual
+                   over this run's population, each with a run falsifier.
+                   Whole population, non-degraded (degraded 0, parse failures 0), run TWICE:
+                   gate1.txt and gate2.txt are BYTE-IDENTICAL (md5 b87983a749dcf3b4568cfc9ed4828234).
+4. DOC NUMBERS     every number in docs/analyzers/scala.md § "Where the lane actually stands" and
+                   validation/m14/verification/SCALA-STATE.md is read from gate1.txt's TABLE 1 or
+                   from cause-partition.json. Every cited path checked to resolve before commit.
+5. FRESH READER    SCALA-STATE.md names the population, the six clause states, the instrument for
+                   each number and the command that re-measures it. Nothing lives only in a log.
+6. ALL 14 KINDS    clause 6 ok — 14 syntactic kind(s): 14 produced (12 with a NON-ZERO count,
+                   2 measured ZERO), 0 declared not-expressible, 0 REFUTED by grammar.
+                   UNDER THE R98 RULING: a zero needs an `expressibility` verdict; BOTH zeros are
+                   ruled `produced` WITH A REASON, because the refuter refutes `notExpressible`
+                   for both (10 and 12 candidate grammar nodes) and no emitter exists to fire.
+
+CLAUSE 1 STILL FAILS. 456,914 of 1,096,088 edges (41.7%) are ambiguous/unresolved. Pricing them
+answers clause 3's question. Clause 1's question — every edge resolves or carries a verified
+claim — is not answered, and this lane does not claim otherwise.
+
+REMAINING WORK, AND ITS PRICE
+  companionObjectPair 189,326   product: _res_name counts by name, strategy 2 binds only cnt=1
+                                (parallel-indexer.ts:6717/:6879/:6998). Needs a receiver/owner
+                                identity channel — PRODUCT code, not a lane patch.
+  nameCollisionAcrossFiles 130,902 + memberLeafOrLocal 22,737
+                                the receiver's INFERRED type. Needs a type-checker; an AST cannot
+                                supply it. Groovy's equivalent proof case: 1 of 804 rows claimable.
+  renders 0 / part_of 0         two missing EMITTERS. part_of additionally needs the fleet to decide
+                                whether packages are parts — the rust precedent says no.
+  annotationNameCollision 10,154  genuinely ambiguous inside a compiler checkout. Nothing to fix.
