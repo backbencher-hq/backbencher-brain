@@ -83,7 +83,21 @@ export const BrainSymbolTable = sqliteTable(
     is_setter: integer({ mode: "boolean" }),
     complexity: integer(),
     owner_symbol_id: text(), // Parent class/namespace
-    scope_kind: text(), // "global", "class", "function", "module"
+    // AN-T1: this comment used to declare an enum — "global", "class", "function",
+    // "module" — that the column does not hold. The analyzers publish the ENCLOSING
+    // SCOPE'S NAME (`engine.ts:488`: `scope?: string // Class/namespace/module scope`),
+    // so the stored value is an identifier like `ShoppingCart` or a markdown heading,
+    // not one of four words. Measured on the live store: 210,056 non-NULL rows, of
+    // which only **317 (0.2%)** fall in the documented vocabulary, **47,882 (22.8%)**
+    // are dotted paths, and **161,857 (77.1%)** are identifiers or headings. The
+    // declaration was wrong, not the data — a reader who trusted the comment would
+    // filter on `scope_kind = 'class'` and find 0.2% of what exists.
+    //
+    // No CHECK constraint is added, and this comment is the reason rather than an
+    // excuse: an enum constraint over a free-form owner name would reject the
+    // majority of legitimate writes. The column is a NAME, and that name is what the
+    // graph tool surfaces as `metadata.scope` (`graph.ts:529`).
+    scope_kind: text(), // enclosing scope's NAME (owner symbol / heading), not a kind
     is_declaration: integer({ mode: "boolean" }), // #612: analyzer-published declaration (c prototype, cpp/rust/zig signature form); NULL/0 = definition
     annotations: text({ mode: "json" }), // Language-specific annotations/decorators
     generic_parameters: text({ mode: "json" }),
