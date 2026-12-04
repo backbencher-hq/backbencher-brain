@@ -421,3 +421,128 @@ defect class this lane found in its own `sliced-declaration.ts` twice.
 **Gates, post-merge, at HEAD: fixtures 104/104 · mutants 68/68 · `tsc` 0 · self-test PASS (control
 fired).** Evidence: `.jsaudit/head-run1.out`, `.jsaudit/head-run2.out` (identical),
 `.jsaudit/merge-ab.json`, `.jsaudit/merge-ab.mjs`.
+
+---
+
+## 2026-12-04 — CLAUSE 6 ANSWERED (silent=6 → silent=0). The 3 edges remain OPEN, and the degrading file is NAMED.
+
+### Clause 6: all 14 syntactic kinds answered
+
+The defect was structural and the brief named it exactly: the 8 rulings were keyed by **kind prefix**
+(`calls_…`, `uses_…`), which answers clause 6's first 8 and leaves 6 kinds **totally unstated** —
+`implements`, `contains`, `overrides`, `decorates`, `mixes_in`, `part_of`. A prefix-keyed ruling cannot
+cover a kind; `causeRulings.__byKind` can, and it is a separate namespace (R112) so a cause name that
+begins with a kind cannot be misread as a rival count.
+
+**Every count is READ FROM THE LOG, never typed.** `.jsaudit/write-bykind.mjs` takes them from
+`script/m14/kind-block.mjs` over the committed whole-population log `.jsaudit/head-run1.out`
+(`degraded 0`, `failed 0`, sha `53a089c1…`):
+
+| kind | count | | kind | count |
+| --- | ---: | --- | --- | ---: |
+| `uses` | 787,386 | | `overrides` | 8,759 |
+| `calls` | 740,325 | | `decorates` | 4,814 |
+| `imports` | 43,812 | | `extends` | 1,806 |
+| `contains` | 31,700 | | `renders` | 1,759 |
+| `instantiates` | 17,543 | | `references` | 1,459 |
+| `exports` | 15,877 | | `mixes_in` | 83 |
+| `implements` | 1 | | `part_of` | **0** |
+
+⇒ **14 of 14: 13 with a NON-ZERO count, 1 MEASURED ZERO.** The existing 8 prefixed rulings are
+**untouched** (they still sum to 553,977) because `__byKind` is authoritative only for the kinds it
+names and the rest fall back to the prefix lookup. The diff is additive: 132 insertions, 0 deletions.
+
+**`part_of` is `produced` with `count: 0` — NOT `notExpressible`, and the REFUTER decided it.**
+`.jsaudit/vocab-probe.mjs` runs the gate's **own** `KIND_CANDIDATES` table against this grammar's real
+vocabulary — 271 raw node ids of which 12 are exact duplicates, i.e. **259 distinct names**, the size
+the gate's `grammarVocabulary` dedupes to. It reports `part_of: REFUTED`: the vocabulary carries `_module_export_name` (plus
+`namespace_export` / `namespace_import`), and `part_of`'s candidates are
+`["module","namespace","package","file"]`. An inexpressibility ruling would therefore be refused **by
+the grammar** however good its prose — writing one would have repeated the css mistake, where three
+`notExpressible` rulings were refuted and the honest state was "producible, measured zero". The reason
+field still records WHY the count is zero (ECMAScript has no inclusion directive and every module keeps
+its own scope), but the verdict is the one the evidence supports.
+
+**Verified by EXECUTION, not by reading the declaration:**
+
+```
+  bun .jsaudit/clause6-harness.mjs
+    CLAUSE 6 PASS — 14 produced (13 with a NON-ZERO count, 1 measured ZERO),
+                    0 declared not-expressible, UNREFUTED by the 259-name vocabulary
+  bun .jsaudit/clause6-harness.mjs --plant
+    NEGATIVE CONTROL (kind "contains" removed): FIRED — the harness can fail
+  node script/m14/kind-audit.mjs | grep javascript
+    javascript      14       0       0
+```
+
+The harness **runs the gate's own functions**, extracted from `script/m14/incoming-gate.ts` at run time
+and with the 14-kind list computed from the shipped `RelationshipType` enum, so it cannot drift from the
+rule it tests. It refused three times before it ran — the kind list sliced to 0 names, the function
+slicer taking a return annotation's `{` for the body and extracting `clause6Check` with no body, and a
+kind count of 0 being indistinguishable from an empty extraction. Each is now a refusal with its own
+message, so a broken harness cannot read as a broken declaration.
+
+### Clause 3: the 3 edges are LOCALISED and still NOT ATTRIBUTED
+
+Two clean runs (`degraded 0`, `failed 0`, byte-identical) leave exactly ONE cell pair moved across all
+14 types: `calls` resolved 109,723 → 109,720 and unresolved 278,327 → 278,330. The owner channel's
+per-reason breakdown gives their shape — **`inherited` −3, `chainAmbiguous` +3, every other reason
+FLAT**. `chainAmbiguous` means the ancestor chain yielded MORE THAN ONE declaration for one member
+name, i.e. those rows GAINED a name rather than losing a base.
+
+**Three candidate mechanisms were refuted by their own negative controls, and are recorded rather than
+deleted:**
+
+1. **the missing `BINDING_SEP` strip** — the divergence is REAL (HEAD publishes `Child\u0000Base`;
+   `ownerChannelVerdict`'s `parentByKey` strips only PHP's backslash while production's
+   `member-owner-resolution.ts:352` strips `BINDING_SEP`), and planting the strip moves the row
+   `declined/noMember → resolved/inherited` with the control **FIRED**. But that moves `noMember`,
+   which is FLAT, so the reason signature does not match. **Attribution withdrawn.**
+2. **the call-shaped mixin arm** — `.jsaudit/gap3-fixture.mjs` / `gap3-mechanism.mjs`: the control did
+   NOT fire, so they attribute nothing.
+3. **`.jsaudit/merge-ab.mjs`'s "before" arm was the wrong blob** — it used the merge's BRANCH parent
+   `04475c42d`, but the declaration was measured at 16:04:56 and the merge landed at 16:13:12, so the
+   branch the declaration measured is the MAINLINE parent `2c14eec40` (`6f11c80a…` vs `969484a8…`).
+   `.jsaudit/gap3-ab.mjs` re-runs it against the correct blob and does NOT reproduce the single
+   redwood row. Its "1 of 3" is withdrawn with it.
+
+**The declaration stays at 553,977 and clause 3 stays FAILING by 3.** Raising a count to 553,980 would
+price rows no mechanism accounts for — the 543,851 defect again. **Price of closing it:** a per-edge
+dump keyed to the owner channel's verdict (the gate prints only aggregates and a bounded `--dump` of
+NON-RESOLVED rows, so the 3 rows cannot currently be named individually), then a store-side question:
+what makes the ancestor chain yield two declarations for one member name.
+
+### The degrading file, NAMED — an INSTRUMENT finding, not a lane defect
+
+The `degraded (regex fallback): 1` arm is `.jsaudit/index-arm/index-arm.out`, and its stderr names one
+file:
+
+```
+[ERROR] [03:04:10] [ast-engine] analyzer timeout - forcefully aborting
+  {"filePath":"…/wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js"}
+```
+
+**`wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js`**
+— 889,211 bytes, **159 KB UNDER** the 1 MiB cap (so it is admitted), a **vendored minified bundle** and
+the only file in its `vendor/` directory.
+
+**It is not the file and not its size.** That file parses cleanly in isolation (33,819 edges, 995
+symbols, 0 errors), and 0 of the 50 tracked JS files between 256 KB and the cap degrade when parsed
+alone. The fallback fires on an **analyzer TIMEOUT under whole-population memory pressure**. In this
+lane's history the two arms differ by exactly that file's contribution: `1,655,324 − 1,621,505 =
+33,819` edges and `553,977 − 543,851 = 10,126` residual — and the too-LOW one is the degraded run.
+
+⇒ **A degraded run CLEARS work that was not done.** It is not a slow measurement; it is a different
+population printed with the SAME fingerprint (`populationFingerprint` carries no degrade count), so the
+only thing distinguishing the two is the separate `degraded` line. Three concurrent lanes are enough to
+trigger it.
+
+### Gates and open items
+
+| item | state |
+| --- | --- |
+| clause 6 | **PASS — 14 of 14 answered**, verified by `.jsaudit/clause6-harness.mjs` and `kind-audit.mjs` |
+| clause 3 | **FAILS by 3** — localised to one `calls` cell pair; mechanism NOT attributable with the current instruments |
+| declaration | 553,977 — **unchanged**, deliberately not inflated to 553,980 |
+| degraded file | **named above**; an instrument-pressure finding, not an analyzer defect |
+| open | the store-side ancestor-chain question, and a per-edge owner-channel dump to name the 3 rows |

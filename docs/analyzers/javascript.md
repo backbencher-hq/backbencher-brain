@@ -1145,3 +1145,114 @@ the same defect as the 543,851: a green over a population nobody measured.
 
 **Evidence:** `.jsaudit/head-run1.out` and `.jsaudit/head-run2.out` (identical), `.jsaudit/merge-ab.json`
 (the A/B's per-row disagreement set), `.jsaudit/merge-ab.mjs` (the instrument).
+
+---
+
+## 2026-12-04 — the 3 edges: LOCALISED to one cell, and STILL NOT ATTRIBUTED. The degrading file is NAMED.
+
+### The 3 edges, localised as tightly as the instruments allow
+
+Two CLEAN whole-population runs (`degraded 0`, `failed 0`, `parse failures 0`, 12,394/12,394 parsed,
+93 repos; `head-run1.out` and `head-run2.out` are **byte-identical**, sha `53a089c1…`) bracket the
+movement, and a log-to-log diff of TABLE 1 over **all 14 types** leaves exactly ONE cell pair moved:
+
+```
+  arm the declaration measured (.jsaudit/solo-verify.out)   HEAD (.jsaudit/head-run1.out)
+    calls   edges 740325   resolved 109723   unresolved 278327
+    calls   edges 740325   resolved 109720   unresolved 278330        <-- the ONLY difference
+  every other cell of every other type: IDENTICAL
+```
+
+So the 3 are **3 `calls` edges** (0 new edges; a flip, not a fabrication), and the owner channel's own
+per-reason breakdown names their shape:
+
+```
+  solo-verify: resolved 27426 · declined 20029 (… inherited 222 · chainAmbiguous 14 · noMember 6604 …)
+  head-run1  : resolved 27423 · declined 20032 (… inherited 219 · chainAmbiguous 17 · noMember 6604 …)
+                ⇒ inherited −3, chainAmbiguous +3, EVERY other reason FLAT
+```
+
+**What that signature means.** `chainAmbiguous` is returned only when `inherited.size > 1` — the
+ancestor chain yields MORE THAN ONE declaration for the same member name. Those 3 rows did not lose
+their base; their chain **gained a name**. That is the opposite direction from a dropped heritage.
+
+### Refuted this round, and kept as evidence
+
+**1. The missing `BINDING_SEP` strip — REFUTED as the cause, though the divergence is real.**
+HEAD publishes a function-scoped heritage base in its BOUND spelling (`Child\u0000Base`) while
+`ownerChannelVerdict`'s `parentByKey` normalises only PHP's backslash; production's
+`member-owner-resolution.ts:352` does strip `BINDING_SEP`. Measured by planting the strip in a copy of
+the gate's model (`.jsaudit/gap3-strip.mjs`, control **FIRED**):
+
+```
+  gate model AS SHIPPED : declined/noMember
+  gate model WITH STRIP : resolved/inherited
+```
+
+That movement is `inherited → noMember`, which would push `noMember` from 6604 to 6607. **`noMember` is
+FLAT**, so these are not the 3 rows. **The reason signatures do not match and the attribution is
+withdrawn.** The divergence itself is real and worth a fleet decision (see below), but it is not this.
+
+**2. The call-shaped mixin arm — REFUTED.** `.jsaudit/gap3-fixture.mjs` and `.jsaudit/gap3-mechanism.mjs`
+vary only the heritage shape, each arm asserting its own expected verdict. The negative control **did
+not fire**: no arm moved between the two blobs. A fixture whose control cannot fire attributes nothing.
+
+**3. `.jsaudit/merge-ab.mjs`'s "before" arm was THE WRONG BLOB, so its "1 of 3" is withdrawn too.** It
+priced HEAD against `04475c42d` — the merge's BRANCH parent. But the declaration's 553,977 was measured
+by `solo-verify.out` at **16:04:56**, and the merge landed at **16:13:12**; the mainline parent
+`2c14eec40` landed at **16:00:56**. So the arm the declaration actually measured is the MAINLINE parent,
+and it is a DIFFERENT analyzer blob (`6f11c80a…` vs `04475c42d`'s `969484a8…`). `.jsaudit/gap3-ab.mjs`
+re-runs the A/B against the correct blob (`mainline-js-analyzer.ts`), and its result does **not**
+reproduce the single redwood row.
+
+### Verdict: NOT attributed, and the declaration is NOT moved
+
+| item | state |
+| --- | --- |
+| the 3 are edges? | **NO** — 0 new edges; 3 resolving rows lost |
+| localised to | `calls`, the marker set `bindReason+calleeExpression+owner+ownerEvidence` |
+| their verdict movement | `inherited → chainAmbiguous` (`noMember` flat, so not a dropped base) |
+| attributed to a mechanism | **NONE that survives its own negative control** |
+| declaration | **553,977, unchanged** — still 3 short |
+| clause 3 | **FAILS by 3** — stated plainly, not closed by inventing a cause |
+
+**Why it stays open rather than being closed.** Raising a ruling's count to 553,980 would price 3 rows
+that no mechanism accounts for — the same defect as the 543,851, a green over a population nobody
+measured. The remaining question is a **store-side** one: what makes the ancestor chain yield two
+declarations for one member name on those 3 rows. That needs a per-edge dump keyed to the owner
+channel's verdict, which the gate does not currently emit.
+
+### The degrading file, NAMED (the instrument finding the lead asked for)
+
+The `degraded (regex fallback): 1` arm is `.jsaudit/index-arm/index-arm.out`. Its own stderr names the
+file, and it is one line:
+
+```
+[ERROR] [03:04:10] [ast-engine] analyzer timeout - forcefully aborting
+  {"filePath":"…/wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/handsontable-6.2.2.full.min.js"}
+```
+
+```
+file   wagtail/wagtail/contrib/table_block/static/table_block/js/vendor/
+         handsontable-6.2.2.full.min.js
+size   889,211 bytes — 159 KB UNDER the 1 MiB cap, so it is admitted
+kind   a VENDORED MINIFIED bundle, the only file in that vendor/ directory
+```
+
+**It is not size and not the file.** That same file parses cleanly in isolation (33,819 edges, 995
+symbols, 0 errors), and 0 of the 50 tracked JS files between 256 KB and the cap degrade when parsed
+alone. The fallback fires on an **analyzer timeout** under **whole-population memory pressure** —
+`incoming-gate.ts:1578` records the asymmetry in its own words: *"regex fallback EMITS ROWS → INFLATES
+the residual; basic parse result (on timeout) EMITS NOTHING → DEFLATES the population"*. The lead's own
+reading is the same: three concurrent lanes is enough.
+
+⇒ **This is a finding about the INSTRUMENT, not about javascript.** A lane measuring on a loaded box
+gets a residual that is not the analyzer's, and the two runs are indistinguishable in the printed
+population string (`populationFingerprint` carries no degrade count — only the separate `degraded`
+line distinguishes them). The standing rule stands: **`degraded: 0` and the verdict must come from the
+SAME run, or the number is not quoted.**
+
+**Evidence:** `.jsaudit/solo-verify.out`, `.jsaudit/head-run1.out`, `.jsaudit/head-run2.out` (identical),
+`.jsaudit/index-arm/index-arm.out` + `.err` (the degraded arm, and the file), `.jsaudit/gap3-strip.mjs`,
+`.jsaudit/gap3-ab.mjs` + `.json`, `.jsaudit/gap3-fixture.mjs`, `.jsaudit/gap3-mechanism.mjs`,
+`.jsaudit/vocab-probe.mjs`, `.jsaudit/clause6-harness.mjs`.
