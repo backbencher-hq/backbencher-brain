@@ -4214,3 +4214,51 @@ the correct branch, `corpus-skip 7/7`, `tsc 0`, fixtures 104/104.
 
 **Nothing was loosened:** K2 still enforces the nonzero case; the count rose 7 → 10 only by splitting stale K
 into K1/K2 and adding P2/P3.
+
+## R99 — THE `.erl` GAP HAS A TRAP IN IT, AND ADDING THE ENTRY WOULD HAVE MADE IT WORSE
+
+The ledger has carried one line since wave 1: **`PROJECT_INDEX_EXTENSIONS` has no `.erl`/`.hrl`**,
+and the obvious repair is to add them. **Measured: that repair would have been a defect, not a fix.**
+
+```
+incoming-gate.ts:1159   const entry = INDEX_SPECS[lang]
+incoming-gate.ts:1161   if (!entry) return { … indexed: 0 }        <- no entry: a clean no-op
+incoming-gate.ts:1162   const spec = entry.spec === undefined
+                          ? mod.SOLIDITY_DECLARATION_SPEC           <- ← THE TRAP
+                          : await entry.spec()
+```
+
+**An entry with `spec: undefined` does not mean "no spec". It means "use SOLIDITY's".** So adding
+`.erl` and `.hrl` to that map, as the ledger line invites, would have run the **Solidity declaration
+spec over Erlang files** — emitting `superTypes` and `extends`/`implements` rows decided by a
+Solidity grammar over a language that has none of those constructs. **Every one of those rows would
+have been FALSE, and nothing in the output would have said so.**
+
+**MEASURED on the erlang analyzer: `superTypes` appears ZERO times.** It publishes no heritage at
+all. So there is no Erlang spec to write the entry against, and the "store gap" the ledger names is
+**real but not the bottleneck** — the bottleneck is that **no Erlang declaration spec exists.**
+
+**AND PRODUCTION DOES NOT HAVE THE TRAP, which is why this was invisible:**
+
+```
+parallel-indexer.ts:1982   if (wasm === undefined || !wasmExists(wasm)) continue
+```
+
+Production SKIPS an extension it cannot load. The gate FALLS BACK to Solidity. **So the gate's
+`--index` arm and production's index arm disagree about what an entry means** — the same
+two-meanings-of-one-field shape as `notApplicable` (R93) and the old clause 2 label.
+
+**NOT FIXED HERE, and the reason is a decision rather than difficulty.** The repair is one of three,
+and each is a different contract:
+
+1. **Make the gate REFUSE** an entry whose `spec` is undefined instead of substituting Solidity —
+   the honest floor, and it would turn a silent false-green into a refusal. **But every existing
+   entry that relies on the substitution would start refusing**, and I have not measured which do.
+2. **Write an Erlang declaration spec** — real work, and the analyzer publishes no `superTypes` to
+   base it on.
+3. **Leave `.erl` out** and record the gap as "no spec", not "missing extension" — which is where it
+   already is, with the wrong reason attached.
+
+**⇒ THE LEDGER LINE WAS WRONG ABOUT THE REASON, NOT JUST UNFINISHED.** It said "store gap". It is a
+**spec gap**, and the stated repair would have manufactured false rows. Recorded rather than repaired,
+because option 1 changes the meaning of every entry and that is not mine to decide at 1 AM.
