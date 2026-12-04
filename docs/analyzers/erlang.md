@@ -91,6 +91,40 @@ non-claim headings, because they carry the numbers and the probes this table cit
 `## Ontology measurements — …`. Where a measured body still describes the pre-ER-D46
 reading of an include (it was a `references` row), the ER-D46 note beside it is current.
 
+### Clause 6 — the same table, declared per KIND (2026-12-04)
+
+The fleet census `script/m14/kind-audit.mjs` read this lane at **`silent=14`** while it carried
+**seven counted rulings**, and both were true. They are two views of one dataset:
+`causeRulings` is keyed by **CAUSE** (`Q1_qualified_remote_call`, `F1_file_inclusion_path`, …),
+which is what **clause 3** asks, and **clause 6** matches a key that STARTS with one of the 14 kind
+names. Seven rulings, none visible to clause 6. The declaration now carries a second map,
+`kindRulings`, beside the causes — never replacing them. The seven cause rulings are unchanged.
+
+Counts are TABLE 1 of `erlang-r69b.txt` (4465/4465, **degraded 0, failed 0**, 1,028,057 edges),
+derived by `node script/m14/kind-block.mjs` — **re-measured, not carried forward**.
+
+| kind | ruling | count |
+|---|---|---|
+| `calls` · `uses` · `references` · `contains` · `instantiates` | produced | 481,112 · 57,992 · 201,585 · 199,810 · 10,644 |
+| `imports` · `implements` · `part_of` | produced | 314 · 655 · 4,340 |
+| `exports` | produced | 71,605 — `-export([...])` is real syntax here |
+| `extends` · `overrides` | **notExpressible, UNREFUTED** | 0 |
+| `decorates` · `renders` · `mixes_in` | **produced, measured ZERO** | 0 |
+
+**The five zeros are three different facts, and the grammar refuter (R109) separated them.** A
+blanket `notExpressible` over all five is FALSE: probed by execution against the real gate with a
+planted declaration, `decorates` (`attribute`, `_preprocessor_directive`), `renders` (`bin_element`)
+and `mixes_in` (`include`, `include_lib`) are **REFUTED by this language's own vocabulary**. Only
+`extends` and `overrides` survive — 0 of the grammar's 300 distinct type names carries
+extend/superclass/heritage/inherit/override. For the refuted three the honest field is the
+**measured zero**, because a node list can refute an absence claim and never establish one; their
+ontology is still recorded above (ER-D47, ER-D48, ER-D49) but the CLAIM is the count.
+
+**A blanket claim is not a check, and a check that cannot fail is not evidence** — so both
+directions are run. Deleting one kind ruling makes clause 6 FAIL naming that kind (audit returns to
+`silent=1`); faking `calls` as `notExpressible` makes clause 6 FAIL with `1 REFUTED by grammar`.
+Clause 3 reads `residual is 0` before and after, unchanged.
+
 ### Type dependencies: an applied name, never a bare one (ER3, 2026-09-25)
 
 In Erlang type syntax a **bare unquoted atom is the atom LITERAL of that name**
