@@ -1,0 +1,284 @@
+  memory gate: MemAvailable 4174 MB >= 1200 MB floor, swap free 11402 MB
+ARM TOKEN HELD by scala (last beat 1196s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:04:52 attempt 1
+  memory gate: MemAvailable 3405 MB >= 1200 MB floor, swap free 11427 MB
+ARM TOKEN HELD by scala (last beat 1241s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:05:37 attempt 2
+  memory gate: MemAvailable 3639 MB >= 1200 MB floor, swap free 11248 MB
+ARM TOKEN HELD by scala (last beat 1286s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:06:22 attempt 3
+  memory gate: MemAvailable 3588 MB >= 1200 MB floor, swap free 10917 MB
+ARM TOKEN HELD by scala (last beat 1332s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:07:08 attempt 4
+  memory gate: MemAvailable 2912 MB >= 1200 MB floor, swap free 10832 MB
+ARM TOKEN HELD by scala (last beat 1377s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:07:53 attempt 5
+  memory gate: MemAvailable 4225 MB >= 1200 MB floor, swap free 10852 MB
+ARM TOKEN HELD by scala (last beat 1422s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:08:38 attempt 6
+  memory gate: MemAvailable 3765 MB >= 1200 MB floor, swap free 10981 MB
+ARM TOKEN HELD by scala (last beat 6s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:09:23 attempt 7
+  memory gate: MemAvailable 5641 MB >= 1200 MB floor, swap free 12631 MB
+ARM TOKEN: pruning the QUEUE HEAD 'java' — it has NO daemon beat file at all, so it never started a daemon and cannot release the queue; python may proceed
+QUEUE AUDIT — removed 'java' · before: java  · after: （empty）
+ARM TOKEN HELD by scala (last beat 51s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:10:08 attempt 8
+  memory gate: MemAvailable 4861 MB >= 1200 MB floor, swap free 12682 MB
+ARM TOKEN HELD by scala (last beat 96s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:10:53 attempt 9
+  memory gate: MemAvailable 4650 MB >= 1200 MB floor, swap free 12710 MB
+ARM TOKEN HELD by scala (last beat 141s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:11:38 attempt 10
+  memory gate: MemAvailable 5113 MB >= 1200 MB floor, swap free 12744 MB
+ARM TOKEN HELD by scala (last beat 187s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:12:24 attempt 11
+  memory gate: MemAvailable 6320 MB >= 1200 MB floor, swap free 12769 MB
+ARM TOKEN HELD by scala (last beat 232s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:13:09 attempt 12
+  memory gate: MemAvailable 7195 MB >= 1200 MB floor, swap free 12791 MB
+ARM TOKEN HELD by scala (last beat 277s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:13:54 attempt 13
+  memory gate: MemAvailable 6149 MB >= 1200 MB floor, swap free 12833 MB
+ARM TOKEN HELD by scala (last beat 322s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:14:39 attempt 14
+  memory gate: MemAvailable 5158 MB >= 1200 MB floor, swap free 13067 MB
+ARM TOKEN HELD by scala (last beat 367s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:15:24 attempt 15
+  memory gate: MemAvailable 4669 MB >= 1200 MB floor, swap free 13230 MB
+ARM TOKEN HELD by scala (last beat 412s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:16:09 attempt 16
+  memory gate: MemAvailable 4315 MB >= 1200 MB floor, swap free 13190 MB
+ARM TOKEN HELD by scala (last beat 457s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:16:54 attempt 17
+  memory gate: MemAvailable 4684 MB >= 1200 MB floor, swap free 13129 MB
+ARM TOKEN HELD by scala (last beat 503s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:17:40 attempt 18
+  memory gate: MemAvailable 4472 MB >= 1200 MB floor, swap free 13101 MB
+ARM TOKEN HELD by scala (last beat 548s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:18:25 attempt 19
+  memory gate: MemAvailable 4057 MB >= 1200 MB floor, swap free 12984 MB
+ARM TOKEN HELD by scala (last beat 593s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:19:10 attempt 20
+  memory gate: MemAvailable 5230 MB >= 1200 MB floor, swap free 13005 MB
+ARM TOKEN HELD by scala (last beat 638s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:19:55 attempt 21
+  memory gate: MemAvailable 4417 MB >= 1200 MB floor, swap free 13031 MB
+ARM TOKEN HELD by scala (last beat 683s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:20:40 attempt 22
+  memory gate: MemAvailable 4278 MB >= 1200 MB floor, swap free 13048 MB
+ARM TOKEN HELD by scala (last beat 728s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:21:25 attempt 23
+  memory gate: MemAvailable 3910 MB >= 1200 MB floor, swap free 13091 MB
+ARM TOKEN HELD by scala (last beat 773s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:22:10 attempt 24
+  memory gate: MemAvailable 3812 MB >= 1200 MB floor, swap free 13093 MB
+ARM TOKEN HELD by scala (last beat 821s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:22:58 attempt 25
+  memory gate: MemAvailable 3776 MB >= 1200 MB floor, swap free 13120 MB
+ARM TOKEN HELD by scala (last beat 866s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:23:43 attempt 26
+  memory gate: MemAvailable 4624 MB >= 1200 MB floor, swap free 13124 MB
+ARM TOKEN HELD by scala (last beat 912s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:24:29 attempt 27
+  memory gate: MemAvailable 5414 MB >= 1200 MB floor, swap free 13130 MB
+ARM TOKEN HELD by scala (last beat 957s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:25:14 attempt 28
+  memory gate: MemAvailable 6463 MB >= 1200 MB floor, swap free 13143 MB
+ARM TOKEN HELD by scala (last beat 1002s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:25:59 attempt 29
+  memory gate: MemAvailable 6102 MB >= 1200 MB floor, swap free 13149 MB
+ARM TOKEN HELD by scala (last beat 1047s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:26:44 attempt 30
+  memory gate: MemAvailable 5492 MB >= 1200 MB floor, swap free 13150 MB
+ARM TOKEN HELD by scala (last beat 1092s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:27:29 attempt 31
+  memory gate: MemAvailable 5813 MB >= 1200 MB floor, swap free 13153 MB
+ARM TOKEN HELD by scala (last beat 1137s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:28:14 attempt 32
+  memory gate: MemAvailable 5269 MB >= 1200 MB floor, swap free 13153 MB
+ARM TOKEN HELD by scala (last beat 1182s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:28:59 attempt 33
+  memory gate: MemAvailable 5385 MB >= 1200 MB floor, swap free 13155 MB
+ARM TOKEN HELD by scala (last beat 1228s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:29:45 attempt 34
+  memory gate: MemAvailable 4521 MB >= 1200 MB floor, swap free 13157 MB
+ARM TOKEN HELD by scala (last beat 1273s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:30:30 attempt 35
+  memory gate: MemAvailable 4548 MB >= 1200 MB floor, swap free 13161 MB
+ARM TOKEN HELD by scala (last beat 1318s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:31:15 attempt 36
+  memory gate: MemAvailable 3604 MB >= 1200 MB floor, swap free 13165 MB
+ARM TOKEN HELD by scala (last beat 1363s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:32:00 attempt 37
+  memory gate: MemAvailable 4705 MB >= 1200 MB floor, swap free 13169 MB
+ARM TOKEN HELD by scala (last beat 1408s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:32:45 attempt 38
+  memory gate: MemAvailable 3918 MB >= 1200 MB floor, swap free 13173 MB
+ARM TOKEN HELD by scala (last beat 1453s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:33:30 attempt 39
+  memory gate: MemAvailable 5199 MB >= 1200 MB floor, swap free 13176 MB
+ARM TOKEN HELD by scala (last beat 1498s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:34:15 attempt 40
+  memory gate: MemAvailable 4643 MB >= 1200 MB floor, swap free 13179 MB
+ARM TOKEN HELD by scala (last beat 1544s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:35:01 attempt 41
+  memory gate: MemAvailable 4954 MB >= 1200 MB floor, swap free 13218 MB
+ARM TOKEN HELD by scala (last beat 1589s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:35:46 attempt 42
+  memory gate: MemAvailable 4307 MB >= 1200 MB floor, swap free 13231 MB
+ARM TOKEN HELD by scala (last beat 1634s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:36:31 attempt 43
+  memory gate: MemAvailable 5660 MB >= 1200 MB floor, swap free 13238 MB
+ARM TOKEN HELD by scala (last beat 1679s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:37:16 attempt 44
+  memory gate: MemAvailable 6445 MB >= 1200 MB floor, swap free 13393 MB
+ARM TOKEN HELD by scala (last beat 1724s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:38:01 attempt 45
+  memory gate: MemAvailable 5974 MB >= 1200 MB floor, swap free 13409 MB
+ARM TOKEN HELD by scala (last beat 1769s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:38:46 attempt 46
+  memory gate: MemAvailable 6993 MB >= 1200 MB floor, swap free 13417 MB
+ARM TOKEN HELD by scala (last beat 1814s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:39:31 attempt 47
+  memory gate: MemAvailable 6597 MB >= 1200 MB floor, swap free 13423 MB
+ARM TOKEN HELD by scala (last beat 1859s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:40:16 attempt 48
+  memory gate: MemAvailable 7835 MB >= 1200 MB floor, swap free 15099 MB
+ARM TOKEN HELD by scala (last beat 1904s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:41:01 attempt 49
+  memory gate: MemAvailable 6821 MB >= 1200 MB floor, swap free 15102 MB
+ARM TOKEN HELD by scala (last beat 1949s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:41:46 attempt 50
+  memory gate: MemAvailable 6013 MB >= 1200 MB floor, swap free 15107 MB
+ARM TOKEN: the QUEUE is not empty and python is not at the head.
+  head: java
+  queue:
+    java
+  WAIT for java. Your arm runs when the head releases it; do not poll — the queue is the order.
+take refused at 16:42:31 attempt 51
+  memory gate: MemAvailable 5296 MB >= 1200 MB floor, swap free 15114 MB
+ARM TOKEN: the QUEUE is not empty and python is not at the head.
+  head: java
+  queue:
+    java
+  WAIT for java. Your arm runs when the head releases it; do not poll — the queue is the order.
+take refused at 16:43:16 attempt 52
+  memory gate: MemAvailable 5981 MB >= 1200 MB floor, swap free 15127 MB
+ARM TOKEN: pruning the QUEUE HEAD 'java' — it has NO daemon beat file at all, so it never started a daemon and cannot release the queue; python may proceed
+QUEUE AUDIT — removed 'java' · before: java  · after: （empty）
+ARM TOKEN HELD by scala (last beat 2084s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:44:01 attempt 53
+  memory gate: MemAvailable 4498 MB >= 1200 MB floor, swap free 15134 MB
+ARM TOKEN HELD by scala (last beat 2130s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:44:47 attempt 54
+  memory gate: MemAvailable 4672 MB >= 1200 MB floor, swap free 15142 MB
+ARM TOKEN HELD by scala (last beat 2175s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:45:32 attempt 55
+  memory gate: MemAvailable 4030 MB >= 1200 MB floor, swap free 15147 MB
+ARM TOKEN HELD by scala (last beat 2220s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:46:17 attempt 56
+  memory gate: MemAvailable 4625 MB >= 1200 MB floor, swap free 15150 MB
+ARM TOKEN HELD by scala (last beat 2265s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:47:02 attempt 57
+  memory gate: MemAvailable 4017 MB >= 1200 MB floor, swap free 15151 MB
+ARM TOKEN HELD by scala (last beat 2310s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:47:47 attempt 58
+  memory gate: MemAvailable 3926 MB >= 1200 MB floor, swap free 15152 MB
+ARM TOKEN HELD by scala (last beat 2355s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:48:32 attempt 59
+  memory gate: MemAvailable 5041 MB >= 1200 MB floor, swap free 15157 MB
+ARM TOKEN HELD by scala (last beat 2400s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:49:17 attempt 60
+  memory gate: MemAvailable 7374 MB >= 1200 MB floor, swap free 15164 MB
+ARM TOKEN HELD by scala (last beat 2445s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:50:02 attempt 61
+  memory gate: MemAvailable 7168 MB >= 1200 MB floor, swap free 15177 MB
+ARM TOKEN HELD by scala (last beat 2490s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:50:47 attempt 62
+  memory gate: MemAvailable 6654 MB >= 1200 MB floor, swap free 15183 MB
+ARM TOKEN HELD by scala (last beat 2535s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:51:32 attempt 63
+  memory gate: MemAvailable 6384 MB >= 1200 MB floor, swap free 15193 MB
+ARM TOKEN HELD by scala (last beat 2581s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:52:18 attempt 64
+  memory gate: MemAvailable 4743 MB >= 1200 MB floor, swap free 15194 MB
+ARM TOKEN HELD by scala (last beat 2626s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:53:03 attempt 65
+  memory gate: MemAvailable 4988 MB >= 1200 MB floor, swap free 15197 MB
+ARM TOKEN HELD by scala (last beat 2671s ago) — do NOT start an arm.
+Keep working on analyzer/fixture/page work, and retry. Current holder: script/m14/arm-token.sh status
+take refused at 16:53:48 attempt 66
+  memory gate: MemAvailable 3900 MB >= 1200 MB floor, swap free 15097 MB
+ARM TOKEN RECLAIMED by python — the previous holder (scala, pid 3) stopped beating 2716s ago.
+TOKEN ACQUIRED 16:54:33
+=== run 1 start 16:54:33 ===
+=== run 1 exit=1 bytes=26357 17:14:53 ===
+=== run 2 start 17:14:53 ===
+=== run 2 exit=1 bytes=26357 17:32:34 ===
+QUEUE AUDIT — added 'python' · before: （empty） · after: python 
+ARM TOKEN RELEASED by python
+TOKEN RELEASED 17:32:35
