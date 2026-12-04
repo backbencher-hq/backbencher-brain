@@ -1,0 +1,16 @@
+  … 2000/19345 parsed (0 failed, 0 degraded) 110s — Ordering.scala
+  … 4000/19345 parsed (0 failed, 0 degraded) 148s — wiki-tests.scala
+  … 6000/19345 parsed (0 failed, 0 degraded) 174s — andTypes.scala
+  … 8000/19345 parsed (0 failed, 0 degraded) 195s — i14401.scala
+  … 10000/19345 parsed (0 failed, 0 degraded) 218s — foo_2.scala
+  … 12000/19345 parsed (0 failed, 0 degraded) 242s — i13461-c.scala
+  … 14000/19345 parsed (0 failed, 0 degraded) 284s — t7818.scala
+  … 16000/19345 parsed (0 failed, 0 degraded) 313s — i5997.scala
+  … 18000/19345 parsed (0 failed, 0 degraded) 352s — Unrolled_1.scala
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 189 row(s) asked · namespace branch: 0 of 838333 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+EXIT=1
