@@ -5431,8 +5431,29 @@ const insertFile = rawDb.prepare(`
                // the named parent is not a storeable row, leave the owner NULL.
                if (!ownerSymbolId && parentSymbol && parentSymbol.name !== symbol.name) {
                  const parentStartLine = parentSymbol.startLine ?? parentSymbol.range?.startLine ?? 0
+                 // IX-T1: `parentSymbol` came from `nameToSymbol.get(_ownerName)`, a FIRST-WINS map
+                 // over bare NAMES. Nothing above checked that it actually CONTAINS the child, so a
+                 // repeated name made an unrelated declaration the owner. The branch above
+                 // (`enclosingStoreableIdByName`) does exactly that containment test; this fallback
+                 // was the one path that skipped it.
+                 //
+                 // Concretely: the typescript analyzer publishes `scope` as the module leaf name, so
+                 // every top-level function in `fingerprint.ts` carries scope="fingerprint". The file
+                 // also declares an interface PROPERTY named `fingerprint` (line 208), so the bare-name
+                 // lookup returned that property, and all 8 top-level functions plus the interface
+                 // itself became its children — an owner at line 208 owning a function at line 25.
+                 // Measured before: 15,293 of 104,842 owned symbols (14.6%) named an owner that does
+                 // not contain them; 222 had the owner START after the child, collapsing onto 28
+                 // owners with common names (`fingerprint`, `run`, `handler`, `server`).
+                 //
+                 // Tested on the child's naming line, matching the branch above; a parent that does
+                 // not cover it leaves the owner NULL, and M51.A1 below already prefers that to an
+                 // invented owner.
                  if (storeableName(parentSymbol.name, parentStartLine)) {
-                   ownerSymbolId = symbolStorageId(parentSymbol)
+                   const parentEndLine = typeof parentSymbol.endLine === "number" ? parentSymbol.endLine : null
+                   const covers = parentStartLine > 0 && symbolStartLine >= parentStartLine &&
+                     (parentEndLine === null || symbolStartLine <= parentEndLine)
+                   if (covers) ownerSymbolId = symbolStorageId(parentSymbol)
                  }
                }
              } else {
