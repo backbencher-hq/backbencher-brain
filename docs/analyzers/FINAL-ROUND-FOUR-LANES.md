@@ -3832,7 +3832,16 @@ Those are the right names for **clause 3**. They are **invisible to clause 6**, 
 that STARTS with one of the 14 kind names — so `bareNameSingleRepo` scores SILENT however good the
 cause is. ⇒ **Clause 6 needs a SECOND view of the same numbers, never a replacement for the causes.**
 
-### The refuter is live for the first time (R109)
+### The refuter is live for the first time (R109) — and proved end-to-end on a real lane
+
+**VERIFIED ON A WHOLE GATE RUN, not only by the planted control:** rust's clause 6 now passes with
+`14 syntactic kind(s): 14 produced (10 with a NON-ZERO count, 4 measured ZERO) … and UNREFUTED by the
+grammar's own 327-node vocabulary`. Before R109 that sentence said `grammar vocabulary UNREADABLE so
+the refuter did not run` on **every lane in the fleet**. Both the vocabulary SIZE and the word
+**UNREFUTED** are now printed, so "checked and survived" can never again be confused with "never
+checked".
+
+### The mechanism that makes it a claim
 
 `grammarVocabulary` had **0 assignment sites**, so the arm that turns "not expressible" into a
 refutable claim reported `did not run` on **every lane, always**, while printing `0 REFUTED` as though
