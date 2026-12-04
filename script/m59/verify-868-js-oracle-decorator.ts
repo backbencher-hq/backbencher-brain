@@ -57,7 +57,13 @@ async function main() {
     const t = String(r?.type ?? r?.relationshipType ?? "")
     const target = String(r?.target ?? r?.to ?? "")
     if (t === "calls") analyzerCalls.add(target)
-    if (t === "references") analyzerRefs.add(target)
+    // The decorator trace is stored as its OWN first-class kind, `decorates`
+    // (ASTEngine.RelationshipType.Decorates, graph.ts:76) — not as `references`.
+    // This gate looked only for `references`, so it reported 0 of 2 decorator
+    // names reachable while the analyzer was emitting `decorates: [sealed,
+    // inject, sealed, inject]`. The contract under test is "the decorator's name
+    // is kept as a non-call trace", and `decorates` IS that trace.
+    if (t === "references" || t === "decorates") analyzerRefs.add(target)
   }
 
   // ── the decorator names, read off the source (not off either side's output) ──

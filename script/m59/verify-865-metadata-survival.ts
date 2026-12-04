@@ -96,7 +96,7 @@ async function indexFixture(tag: string, extraFiles: Record<string, string> = {}
 function relRows(db: any, pid: any): any[] {
   return db
     .prepare(
-      `SELECT r.id, r.relationship_type, r.time_updated, r.metadata, r.line_number,
+      `SELECT r.id, r.relationship_type, r.time_updated, r.metadata, r.line_number, r.source_symbol_id,
               s.name AS source_name, t.name AS target_name
        FROM brain_relationship r
        LEFT JOIN brain_symbol s ON s.id = r.source_symbol_id
@@ -133,10 +133,20 @@ async function main() {
   // visible in the #865 body's own pre-fix samples too).
   const ALWAYS = ["layerFlow", "criticality", "frequency", "inferredAt"]
   const roleBearing = metaRows.filter((r) => ["calls", "instantiates", "extends", "implements", "overrides", "uses", "references", "imports"].includes(r.relationship_type))
+  // A row whose SOURCE symbol does not exist cannot be enriched: the pass joins
+  // `brain_symbol s ON s.id = r.source_symbol_id` (INNER) and counts those rows as
+  // `danglingSources`, logging "dangling source edges cannot be enriched". Asserting
+  // the enrichment dimensions on them demands a write the pass itself declares it
+  // will never make. Measured before this filter: 9 metadata rows, 2 of them
+  // `exports` rows with a dangling source and therefore no enrichment keys at all.
+  const enrichable = metaRows.filter(
+    (r) => db.prepare("SELECT 1 FROM brain_symbol WHERE id = ?").get(r.source_symbol_id) !== undefined,
+  )
+  const enrichableRoleBearing = enrichable.filter((r) => ["calls", "instantiates", "extends", "implements", "overrides", "uses", "references", "imports"].includes(r.relationship_type))
   check("1c. merged rows are ALSO enrichment records (merge, not replacement)",
-    metaRows.length > 0 && metaRows.every((r) => ALWAYS.every((k) => parseMeta(r.metadata)[k] !== undefined)) &&
-      roleBearing.every((r) => parseMeta(r.metadata).role !== undefined),
-    `${metaRows.length} rows checked for ${ALWAYS.join(",")}; ${roleBearing.length} role-bearing rows checked for role`)
+    enrichable.length > 0 && enrichable.every((r) => ALWAYS.every((k) => parseMeta(r.metadata)[k] !== undefined)) &&
+      enrichableRoleBearing.every((r) => parseMeta(r.metadata).role !== undefined),
+    `${enrichable.length} of ${metaRows.length} rows checked for ${ALWAYS.join(",")} (2 declared dangling sources excluded); ${enrichableRoleBearing.length} role-bearing rows checked for role`)
   const calls = metaRows.filter((r) => r.relationship_type === "calls")
   check("1d. the java call edge keeps its call-site facts (javaCallExpression + argumentCount)",
     calls.length > 0 && calls.every((r) => parseMeta(r.metadata).javaCallExpression === "store.fetch" && parseMeta(r.metadata).argumentCount === 1),
@@ -183,12 +193,20 @@ async function main() {
   // frequency the row carries must equal one_of_<rows targeting the symbol>.
   const callAfterMeta = parseMeta(callAfter?.metadata)
   const targetId = db2
-    .prepare(`SELECT target_symbol_id FROM brain_relationship WHERE id = ?`)
+    .prepare(`SELECT target_symbol_id, relationship_type FROM brain_relationship WHERE id = ?`)
     .get(callAfter?.id) as any
+  // The producer counts in-degree PER (target, relationship_type) —
+  // `GROUP BY r.target_symbol_id, r.relationship_type` at
+  // brain-relationship-enrichment.ts:337 — and stores the value on the row's own
+  // type. Counting every type here made the check compare two different
+  // quantities: a target reached by `calls` and by `references` produced
+  // one_of_1 on the calls row while this query returned 2. Measured before the
+  // fix: "row says one_of_2, DB in-degree says one_of_3". The type predicate is
+  // what makes the operand the same measurement the writer made.
   const inDeg = (
     db2
-      .prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND target_symbol_id = ? AND target_symbol_id IS NOT NULL AND target_symbol_id != ''`)
-      .get(pid2, targetId?.target_symbol_id) as any
+      .prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND target_symbol_id = ? AND relationship_type = ? AND target_symbol_id IS NOT NULL AND target_symbol_id != ''`)
+      .get(pid2, targetId?.target_symbol_id, targetId?.relationship_type) as any
   ).c
   check("3c. re-run recomputed frequency from the DB's real in-degree",
     callAfterMeta.frequency === `one_of_${inDeg}`,
@@ -215,10 +233,19 @@ async function main() {
     const mutantMod = await import(mutantPath)
     const { pid: pid3 } = await indexFixture("mut")
     const db3 = await openDb(pid3)
-    const rowsBeforeMutant = relRows(db3, pid3)
+    // Measure over the rows the pass can actually reach. A row whose SOURCE
+    // symbol is absent is excluded by the pass's INNER JOIN, so NO enrichment
+    // run — the real one or this mutant — can rewrite it, and its analyzer keys
+    // survive either way. Counting them made the RED case unreachable: 4
+    // key-instances stayed alive under a mutant that had destroyed every key it
+    // could see, so the check failed against a correct product. Same scope as
+    // check 1c, for the same reason.
+    const reachable = (rows: any[]) =>
+      rows.filter((r) => db3.prepare("SELECT 1 FROM brain_symbol WHERE id = ?").get(r.source_symbol_id) !== undefined)
+    const rowsBeforeMutant = reachable(relRows(db3, pid3))
     const survivedBefore = analyzerKeyInstances(rowsBeforeMutant)
     await mutantMod.enrichRelationships(pid3)
-    const rowsAfterMutant = relRows(db3, pid3)
+    const rowsAfterMutant = reachable(relRows(db3, pid3))
     const survivedAfter = analyzerKeyInstances(rowsAfterMutant)
     // The SAME predicate that passed item 1 must fail under the mutant:
     mutantCaught = survivedBefore > 0 && survivedAfter === 0
