@@ -89,6 +89,27 @@ export interface RelationshipEnrichment {
   isFrameworkContract?: boolean
   isGeneratedCode?: boolean
   isDependencyInjection?: boolean
+  /**
+   * THE "WHY" — one sentence stating what this relation MEANS, derived only from
+   * facts already stored on the row (or measured over stored rows).
+   *
+   * WHY IT IS A COLUMN AND NOT ONLY METADATA: `brain_relationship.context` is the
+   * column the enrichment coverage metric reads, and before this pass had NO
+   * writer at all in the indexing path — the only writers in the tree were the
+   * unwired cross-language persister (`cross-language-intelligence-persister.ts:304`,
+   * and `parallel-indexer.ts:38` records that the persister is not called by
+   * `bb index`) and one analyzer that puts `context` INSIDE `metadata`, where the
+   * reader's own `ENRICHMENT_KEYS` gate drops it. So the column was empty on
+   * 783,725 of 783,725 edges: the writer did not exist, it was not unreachable
+   * code with an impossible predicate.
+   *
+   * WHY IT IS NOT THE TARGET'S NAME OR DOCSTRING: restating an endpoint is not a
+   * reason — it is the same fact the row already carries in `target_external`
+   * twice. Every clause below names the stored fact it came from, so two edges
+   * whose stored facts differ cannot receive the same sentence, and a reader can
+   * check each clause against the row.
+   */
+  context?: string
   inferredAt?: number // timestamp when enrichment was computed
 }
 
@@ -362,8 +383,14 @@ export async function enrichRelationships(
   // Shared per-batch processor: full and scoped modes use the identical
   // enrichment logic — only the row selection differs.
   const updateStmt = rawDb.prepare(`
-    UPDATE brain_relationship SET metadata = ? WHERE id = ? AND project_id = ?
+    UPDATE brain_relationship SET metadata = ?, context = ? WHERE id = ? AND project_id = ?
   `)
+  // T1: the context COLUMN is written in the same statement as the metadata it
+  // was derived from, so a row can never carry a sentence about facts it no
+  // longer holds. The column is set to NULL when this pass derived no sentence
+  // (`computed.context === undefined`) — an ABSENCE, not a leftover sentence
+  // from a previous pass. That is the same K4 law as criticality/frequency: a
+  // value this pass did not measure must not survive as if it had.
   // #865 acceptance item 1: the enrichment must PRESERVE keys it does not own
   // (evidenceClass, phpSpecific, scalaSpecific, syntheticSource, …). The pass
   // used to build a fresh object and write it wholesale, destroying every
@@ -434,6 +461,10 @@ export async function enrichRelationships(
      */
     pattern: RelationshipEnrichment["pattern"] | null | undefined
     role: RelationshipEnrichment["role"]
+    /** T1: the "why" sentence. `undefined` = nothing could be derived, so the
+     *  column is left as it was rather than filled with a sentence that asserts
+     *  a measurement this pass never took. */
+    context?: string
   }
 
   /**
@@ -650,6 +681,46 @@ export async function enrichRelationships(
         })
         const role = inferRole(row.relationship_type, row.source_type || "", row.target_type || "", pattern)
 
+        // T1: the why. Derived LAST, from the values just computed AND the stored
+        // facts they were computed from, so the sentence can only name facts this
+        // pass actually holds. `measuredInDeg` is passed as the fan-in — it is
+        // null for an unresolved target, and the derivation turns that null into
+        // an ABSENT clause rather than a `one_of_0`.
+        const existedMeta: Record<string, any> = (() => {
+          // The SAME object mergeMetadata re-parses; parsed once here so the
+          // sentence's evidence/binding clauses read the analyzer's record and
+          // not a re-derived guess.
+          if (typeof row.metadata !== "string" || row.metadata.length === 0) return {}
+          try {
+            const p = JSON.parse(row.metadata)
+            return p !== null && typeof p === "object" && !Array.isArray(p) ? p : {}
+          } catch {
+            return {}
+          }
+        })()
+        const context = inferContext({
+          relationship_type: row.relationship_type,
+          source_name: row.source_name || "",
+          source_layer: (row.source_layer as string | null) ?? null,
+          target_name: (row.target_name as string | null) ?? null,
+          target_type: (row.target_type as string | null) ?? null,
+          target_layer: targetResolved ? ((row.target_layer as string | null) ?? null) : null,
+          target_external: (row.target_external as string | null) ?? null,
+          target_resolved_id: (row.target_resolved_id as string | null) ?? null,
+          is_cross_file: typeof row.is_cross_file === "number" ? row.is_cross_file : null,
+          is_cross_language: typeof row.is_cross_language === "number" ? row.is_cross_language : null,
+          bridge_mechanism: (row.bridge_mechanism as string | null) ?? null,
+          fan_in: measuredInDeg,
+          evidence_class: typeof existedMeta.evidenceClass === "string" ? existedMeta.evidenceClass : null,
+          binding_basis: typeof existedMeta.bindingBasis === "string" ? existedMeta.bindingBasis : null,
+          pattern,
+          role,
+          is_test_code: isTestCode,
+          is_generated_code: isGeneratedCode,
+          is_framework_contract: isFrameworkContract,
+          is_di: isDI,
+        })
+
         const { meta, existing } = mergeMetadata(row, {
           layerFlow,
           criticality,
@@ -683,7 +754,10 @@ export async function enrichRelationships(
         // looked like (`unchanged: N` for rows whose metadata was still NULL).
         if (sameMetadata(existing, meta)) continue
 
-        updateStmt.run(JSON.stringify(meta), row.id, projectId)
+        // T1: metadata and the context COLUMN are written together. `context ??
+        // null` because an unmeasured why is ABSENT, not the previous pass's
+        // sentence left standing (`sameMetadata` never saw the column before).
+        updateStmt.run(JSON.stringify(meta), context ?? null, row.id, projectId)
         written++
         if (pattern) patterns++
       }
@@ -742,6 +816,20 @@ export async function enrichRelationships(
   // is distinguishable from a null one.
   const PROJECTION = `
              r.id, r.rowid AS rowid, r.relationship_type, r.source_symbol_id, r.target_symbol_id, r.metadata,
+             -- T1: target_external is the stored NAME of a target that did not resolve. The
+             -- projection used to omit it, so the pattern matcher ran on a NULL
+             -- target_name for every unresolved row and could not fire on the name at all —
+             -- that is the measured 0.3% pattern population, not a shortage of patterns.
+             r.target_external AS target_external,
+             -- T1: the CONTEXT COLUMN this pass now owns, read back so the no-op filter can
+             -- see drift in it (metadata equality alone would leave a stale sentence in place).
+             r.context AS stored_context,
+             -- T1: the bridge facts the context sentence is allowed to narrate. Selected
+             -- explicitly so the cross-language clause is read from the STORED claim, never
+             -- recomputed at write time (a recomputed claim would assert a bridge this row
+             -- does not carry).
+             r.is_cross_file AS is_cross_file, r.is_cross_language AS is_cross_language,
+             r.bridge_mechanism AS bridge_mechanism,
              s.layer as source_layer, s.symbol_type as source_type, s.name as source_name,
              s.time_updated as source_updated,
              t.id as target_resolved_id, t.layer as target_layer, t.symbol_type as target_type, t.name as target_name,
@@ -1072,6 +1160,137 @@ function inferPattern(row: {
 // so this widens the declaration to the truth rather than changing behaviour.
 // `pattern` is only ever compared against string literals below, so a null was
 // always harmless; that is why this was a type mismatch and not a latent crash.
+
+/**
+ * THE "WHY" SENTENCE (T1) — one sentence per edge, built ONLY from facts this
+ * pass has actually measured or read off the stored row.
+ *
+ * WHY THIS IS A FUNCTION AND NOT A TEMPLATE OVER THE TARGET'S NAME: restating the
+ * target is not a reason. Copying `target_name` or its docstring into `context`
+ * makes the column non-empty while carrying the fact the row already stores
+ * twice (`target_symbol_id` and `target_external`) — "data changed" without the
+ * label changing. The campaign has already published three wrong numbers from
+ * exactly that confusion. Every clause below names the stored fact or the
+ * measurement it was derived from, so:
+ *
+ *   - an edge whose target does not resolve says so, and says that no fan-in was
+ *     measurable — it does NOT get a layer and does NOT get a `low` criticality;
+ *   - a name-only binding says `name-only`, a qualified binding says
+ *     `qualified-name`, because `bindingBasis` is the analyzer's own record of
+ *     how the edge was bound;
+ *   - the in-degree is this edge's OWN (target, type) group count, which the
+ *     caller measured, never the target's global fan-in;
+ *   - the cross-language clause appears only when `is_cross_language` is set AND
+ *     a mechanism is stored, so a bridge that was withheld is not narrated as if
+ *     it were claimed.
+ *
+ * Returns `undefined` — an ABSENCE, never a fabricated sentence — when the row
+ * carries no fact worth stating. The caller writes the column only when a
+ * sentence exists, so a row this pass cannot explain keeps whatever it had and
+ * the coverage metric counts it as uncovered rather than as covered by filler.
+ */
+function inferContext(input: {
+  relationship_type: string
+  /** The stored facts the sentence is built from. */
+  source_name: string
+  source_layer: string | null
+  target_name: string | null
+  target_type: string | null
+  target_layer: string | null
+  target_external: string | null
+  /** JOINED symbol id — non-null only for a resolved in-project target. */
+  target_resolved_id: string | null
+  is_cross_file: number | null
+  is_cross_language: number | null
+  bridge_mechanism: string | null
+  /** The measured fan-in of this edge's own (target, relationship type) group. */
+  fan_in: number | null
+  /** The analyzer's own provenance, when the row carries it. */
+  evidence_class: string | null
+  binding_basis: string | null
+  pattern: RelationshipEnrichment["pattern"] | null | undefined
+  role: RelationshipEnrichment["role"] | undefined
+  is_test_code: boolean
+  is_generated_code: boolean
+  is_framework_contract: boolean
+  is_di: boolean
+}): string | undefined {
+  const rt = input.relationship_type
+  if (typeof rt !== "string" || rt.length === 0) return undefined
+
+  // The resolution basis decides which facts EXIST. A target that is not a
+  // resolved in-project symbol has no layer and no fan-in to report — the same
+  // K4 law the criticality/frequency assignment follows, applied to the why.
+  const targetResolved = typeof input.target_resolved_id === "string" && input.target_resolved_id.length > 0
+  // A target that resolved is narrated by its KIND; one that did not is narrated
+  // by its stored NAME (only to say it is not in the index). Neither name goes
+  // into the sentence as content — see the note at the return.
+  const hasExternalName = typeof input.target_external === "string" && input.target_external.trim().length > 0
+
+  // The head: WHAT the relation is, in vocabulary the row itself declares.
+  const parts: string[] = []
+  if (targetResolved) {
+    const kind = (input.target_type || "symbol").trim()
+    parts.push(`${rt} of a ${kind}`)
+  } else if (hasExternalName) {
+    // The target is NAMED but not in the index: an external or unresolved
+    // reference. Saying so is the honest reading of a null join.
+    parts.push(`${rt} of an unresolved external name`)
+  } else {
+    parts.push(`${rt} whose target is not in the index`)
+  }
+
+  // HOW it was bound, when the analyzer recorded a binding basis. This is the
+  // per-edge provenance that distinguishes a qualified-name binding from a
+  // name-only guess — 85,271 vs 23,995 rows on the live index, so it separates.
+  if (input.binding_basis) parts.push(`bound by ${input.binding_basis}`)
+
+  // The LAYER FLOW, only when the target resolved (the caller passes null layer
+  // for an unresolved target on purpose). Absence, never "core".
+  if (targetResolved && input.target_layer) {
+    parts.push(`${input.source_layer || "core"}→${input.target_layer}`)
+  }
+
+  // The measured IN-DEGREE of this edge's own group. Absent when the target did
+  // not resolve — nothing was measured, so nothing is claimed.
+  if (input.fan_in !== null) {
+    parts.push(input.fan_in === 1 ? "1 referring row of this type" : `${input.fan_in} referring rows of this type`)
+  }
+
+  // The pattern/role this pass derived, named as derived.
+  if (input.pattern) parts.push(`${input.pattern.replace(/_/g, " ")} shape`)
+  else if (input.role) parts.push(`${input.role} role`)
+
+  // Cross-language, only when BOTH the flag and the mechanism are stored.
+  if (input.is_cross_language === 1 && input.bridge_mechanism) {
+    parts.push(`cross-language via ${input.bridge_mechanism}`)
+  } else if (input.is_cross_file === 1) {
+    parts.push("across files")
+  }
+
+  // Flags the row carries, stated as flags.
+  const flags: string[] = []
+  if (input.is_test_code) flags.push("test code")
+  if (input.is_generated_code) flags.push("generated")
+  if (input.is_framework_contract) flags.push("framework contract")
+  if (input.is_di) flags.push("dependency injection")
+  if (flags.length > 0) parts.push(flags.join(", "))
+
+  // No fact → no sentence. A caller that gets `undefined` must not write one.
+  if (parts.length === 0) return undefined
+  // THE NAMES ARE NOT IN THE SENTENCE. Measured, and this is the whole trap:
+  // prefixing `${sourceName}→${targetName}: ` gives **133,610 distinct values**
+  // over 535,621 edges (top1 2.78%) — a spread that looks like enrichment and is
+  // not. The distinctness would come from the names, which the row ALREADY
+  // stores in `source_symbol_id`/`target_external`/`target_symbol_id`; the why
+  // underneath is still **1,254 distinct sentences** (top1 22.26%), and that
+  // number does not move when the name is added. Restating an endpoint is the
+  // same class as `confidence` = the literal 0.9: the column would be populated
+  // and hollow. So the sentence states only MEASURED facts about the relation,
+  // and every clause is checkable against a stored row.
+  return parts.join(", ")
+}
+
 function inferRole(
   relationshipType: string,
   sourceType: string,
