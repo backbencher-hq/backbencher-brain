@@ -814,3 +814,40 @@ compose a route from. The composition arm's own measurement carries the proof �
 distinct paths, 304 newly reachable, **423 of 614** declarations resolved (68.9%). Reporting 0
 here as a miss would be the `SC-26` error again: counting the absence of a population as a
 failure of the detector.
+
+## 25. `L-2` — containment is structure, not a name lookup — **FIXED**
+
+**The number.** 118,056 of 153,733 `contains` rows dangled — **76.8%** of the type. The
+containment half of the graph was effectively empty.
+
+**The cause was a guard with the wrong scope.** The non-code target gate exists for a good
+reason: a `calls`/`uses`/`imports` edge must never bind by name to a JSON key or a Markdown word.
+But it was applied to **every** relationship type, and `contains` is not a name lookup at all. A
+JSON object containing its child key is structural — the analyzer parsed the nesting and created
+both endpoints in the same file. There is no coincidence to guard against, so refusing the edge
+deletes real structure.
+
+Of the 117,897 refused rows: **json 92,076, markdown 24,832**, and nothing else came close.
+
+**Before/after, on the fixture the test indexes:**
+
+| run | containment edges | dangling |
+|---|---:|---:|
+| old gate | 27 | **27** |
+| fixed | 27 | **0** |
+
+The test also asserts the guard was **scoped**, not deleted — a "fix" that removed the gate
+outright fails there. That is the difference between fixing a scope bug and removing a defence.
+
+### The same shape, again
+
+This is the third defect this campaign with the identical structure:
+
+| id | the guard was right | its SCOPE was wrong |
+|---|---|---|
+| `XL-4` | evidence must justify a binding | applied by language PAIR instead of by the edge's mechanism |
+| `SC-26` | a lead needs a source | counted the absence of a population as a detector failure |
+| `L-2` | a call must not bind to a structural key | applied to `contains`, which is not a call |
+
+In each case the predicate is defensible and the *set it is applied to* is not. The fix is never
+to weaken the guard — it is to state precisely which rows it governs.
