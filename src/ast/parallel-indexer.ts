@@ -917,32 +917,6 @@ function boundSourceText(snippet: string | undefined | null, startLine: number, 
 }
 
 /**
- * Tokenize code snippet + name for TF-IDF semantic embedding.
- * Splits camelCase, PascalCase, snake_case, kebab-case identifiers
- * and returns token-weight pairs for similarity matching.
- */
-function tokenizeCodeForEmbedding(snippet: string, name: string): { token: string; weight: number }[] {
-  const tokens = name.split(/(?=[A-Z])|_|-|\.|\s+/)
-    .filter(t => t.length > 1)
-    .map(t => t.toLowerCase())
-  // Add tokens from snippet (first 500 chars for performance)
-  const snippetTokens = snippet.slice(0, 500)
-    .split(/[^a-zA-Z0-9_]+/)
-    .filter(t => t.length > 1 && t.length < 40)
-    .map(t => t.toLowerCase())
-  tokens.push(...snippetTokens)
-  // Count frequencies
-  const freq = new Map<string, number>()
-  for (const t of tokens) freq.set(t, (freq.get(t) ?? 0) + 1)
-  // Return weighted tokens
-  const total = tokens.length || 1
-  return [...freq.entries()]
-    .filter(([, c]) => c > 1) // At least 2 occurrences for signal
-    .slice(0, 32) // Cap at 32 tokens
-    .map(([token, count]) => ({ token, weight: count / total }))
-}
-
-/**
  * M64.C: the files this project WOULD index, under the indexer's own rules.
  *
  * Exported for bb_health, which needs to answer "is my new file in the index?"
@@ -3686,46 +3660,23 @@ async function drainBackgroundEmbeddings() {
           }
           continue
         }
-        // Fall back to TF-IDF for the unaccounted remainder of the batch.
-        // Items already embedded/failed in committed chunks must not be
-        // re-processed (that would double-count AND write duplicate
-        // :embed/:tfidf rows for the same symbol).
-        try {
-          const { createHash } = await import("crypto")
-          const { existsSync } = await import("node:fs")
-          if (!existsSync(job.projectPath) || !existsSync(BrainDatabase.getDbPath(job.projectId))) {
-            log.debug("dropping fallback embeddings for removed project", { projectId: job.projectId })
-            backgroundEmbedMetrics.skipped += job.items.length - accounted
-            accounted = job.items.length
-            continue
-          }
-          const fallbackDb = await BrainDatabase.getRawInstance(job.projectId)
-          const tfidfInsert = fallbackDb.prepare(`
-            INSERT OR REPLACE INTO brain_semantic_embedding
-            (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `)
-          for (let k = accounted; k < job.items.length; k++) {
-            const item = job.items[k]
-            const tokens = tokenizeCodeForEmbedding(item.snippet, item.name)
-            // A symbol with no tokenizable content exits the queue as
-            // `skipped` — it must still be counted (conservation), it is
-            // just not a failure.
-            if (tokens.length === 0) { backgroundEmbedMetrics.skipped++; continue }
-            backgroundEmbedMetrics.fallback++
-            const contentHash = createHash("sha256").update(item.snippet).digest("hex")
-            tfidfInsert.run(
-              `${item.symbolId}:tfidf`, job.projectId, item.symbolId, item.kind || "symbol",
-              "tfidf-v1", JSON.stringify(tokens), tokens.length, contentHash,
-              JSON.stringify({ name: item.name, kind: item.kind }), 0.15, Date.now(), Date.now(), Date.now(),
-            )
-          }
-          accounted = job.items.length
-        } catch (fallbackErr: any) {
-          log.warn("TF-IDF fallback also failed", { error: fallbackErr?.message })
-          backgroundEmbedMetrics.failed += job.items.length - accounted
-          accounted = job.items.length
-        }
+        // NO LOCAL FALLBACK IS WRITTEN (owner decision; ledger SEM-16).
+        //
+        // This block used to write `tfidf-v1` rows — sparse token lists derived from the
+        // snippet's own identifiers — for every symbol the provider failed to embed. It was
+        // added as "the index's ability to record a symbol lexically", but nothing reads it:
+        // `semantic-search.ts` lists `tfidf-v1` in `NON_DENSE_MODELS` and the ONLY thing it
+        // does with a non-dense model is route to `keywordFallback`, which queries the FTS
+        // index — not these rows. So the write produced 20,135 unreadable rows on this store
+        // (against 10,373 real dense vectors) and made every coverage number a lie, because
+        // a row that exists and cannot answer still counts as coverage.
+        //
+        // The owner removed local embeddings for a reason. A silent pseudo-embedding that is
+        // neither "the user's own key" nor "no embeddings" is exactly the third state that
+        // decision eliminated, so it is gone. A provider failure is now recorded as a failure
+        // — honestly — and the keyword path answers, which is a supported mode.
+        backgroundEmbedMetrics.failed += job.items.length - accounted
+        accounted = job.items.length
       }
       // Yield to the event loop between jobs so the indexer is never starved.
       await new Promise((r) => setTimeout(r, 0))

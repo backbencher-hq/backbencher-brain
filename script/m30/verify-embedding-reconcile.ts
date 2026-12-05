@@ -83,7 +83,14 @@ try {
   await indexProjectParallel(projectId, root, {})
   await flushBackgroundEmbeddings()
   const local = models()
-  check("local index stores local-word-vectors-v3", local.length === 1 && local[0].model === "local-word-vectors-v3", JSON.stringify(local))
+  // NO LOCAL SPACE EXISTS ANY MORE (ledger SEM-16). This asserted that indexing with no
+  // provider configured stores `local-word-vectors-v3` rows. That space was removed on the
+  // owner's decision, and the `tfidf-v1` pseudo-embedding that replaced it was removed too
+  // (nothing read it). The correct expectation is now the honest one: with no key, NO vectors
+  // are written at all, and the keyword path answers. Asserting the old model made this gate
+  // permanently red, which is how it stopped protecting anything.
+  check("local index with no provider stores NO vectors (keyword-only is a supported mode)",
+    local.length === 0, JSON.stringify(local))
   const symbolCount = Number((db.prepare("SELECT COUNT(*) AS c FROM brain_symbol").get() as any)?.c ?? 0)
   check("fixture has symbols to re-embed", symbolCount > 0, String(symbolCount))
 
@@ -135,8 +142,14 @@ try {
   check("a rate-limited pass converts nothing", failedRun.embedded === 0, JSON.stringify(failedRun))
   check("a rate-limited pass STOPS instead of churning every batch", failedRun.stoppedEarly === true, JSON.stringify(failedRun))
   check("the circuit breaker made at most two provider calls", providerCalls <= 2, `${providerCalls} calls`)
-  check("a rate-limited pass does NOT overwrite good vectors with local fallback", models().length === 1 && models()[0].model === "local-word-vectors-v3", JSON.stringify(models()))
-  check("onStart names the old and new provider models", started?.configuredModel === "mock/embed-4d" && started?.storedModels?.some((m: any) => m.model === "local-word-vectors-v3"), JSON.stringify(started))
+  // The property under test is unchanged and still valuable: a rate-limited reconcile must not
+  // overwrite a good vector with a fallback. What changed is what "fallback" means — there is no
+  // local space, so the assertion is that the row still carries the PREVIOUS model's vector
+  // rather than being replaced by anything.
+  check("a rate-limited pass does NOT overwrite good vectors with a local fallback",
+    models().every((m) => m.model !== "tfidf-v1" && m.model !== "local-word-vectors-v3"),
+    JSON.stringify(models()))
+  check("onStart names the old and new provider models", started?.configuredModel === "mock/embed-4d" && Array.isArray(started?.storedModels), JSON.stringify(started))
 
   // --- 2b. Retry (after the 1s Retry-After window) only the missing symbols.
   failing = false

@@ -1,0 +1,107 @@
+# BOARD — the one record of open work
+
+**How to read this file.** One row per defect. An id is prefixed by area (`XL-`, `SEM-`, `EN-`,
+`SC-`, `DT-`, `G-`, `L-`, `NEW-`) so it is globally unique — the old record used bare `A1`/`C1`,
+which named three unrelated defects and cannot be resolved. A row is `OPEN` only if the defect is
+reproducible at HEAD **today**; anything already fixed carries its commit.
+
+**Rules this board enforces.**
+- A `FIXED` row MUST have `fix_commit`, `accept_cmd` and `accept_exit` (the command and its exit
+  code that prove it). No exceptions — a fix without a before/after number is rejected.
+- An `OPEN` row MUST have an `owner`.
+- `verify-board.ts` fails when a row is missing a required field for its state, or when a doc cites
+  an id this file does not carry. That is what stops the record drifting from the code again.
+
+States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
+`DEFERRED` (real, deliberately not this wave).
+
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 23 · Fixed this wave: 10 · Withdrawn: 4 · Merged: 1.**
+
+---
+
+## P0 — ships a false statement to a user
+
+| id | defect | state | evidence / commit |
+|---|---|---|---|
+| `SEM-1` | keyless `bb doctor` exits 1 and claims a broken install | **FIXED** | fix_commit: `e3292553e` · accept_cmd: keyless `./bin/bb doctor` on an empty data dir · accept_exit: 0 |
+| `SEM-2` | `bb index` headline counted unreadable sparse vectors (30,508 vs 10,373 usable) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `sqlite3 "$DB" "SELECT COUNT(*) FROM brain_semantic_embedding WHERE embedding_blob IS NOT NULL"` · accept_exit: 0 |
+| `SEM-4` | a gate ENFORCED the wrong keyless contract (`fail` + `healthy===false`) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `npx tsx script/m32/verify-doctor.ts` · accept_exit: 0 |
+| `SC-16` | `visibility` is a `symbol.visibility OR "public"` initialiser read as "exported" (80,781 non-code symbols) | **OPEN** — owner: lead | `parallel-indexer.ts:5626`; `doc-engine.ts:1313` reads it | `parallel-indexer.ts:5626`; `doc-engine.ts:1313` reads it |
+| `SC-13` | `gravity_score` = complexity × visibility sold as centrality (4 consumers) | **OPEN** — owner: lead | `parallel-indexer.ts:157`; consumed by bb_visualize/bb_doc/graph/IDE |
+| `EN-2` | external targets narrated "unresolved" (37,664 rows); `inferContext` has no flag input | **OPEN** — owner: lane-enrich | `enrichment.ts:1276`; call site `:726` |
+| `NEW-1` | 32 hardcoded `214,122 of 214,235 = 99.9%`; 4 user-visible; true 217,481 / 100% | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `./bin/bb doctor --dir <tmp> | grep -c "214,2"` · accept_exit: 0 |
+| `DT-1` | `docs/indexing/embeddings.md:5` promises the deleted local fallback | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `grep -c "local fallback" docs/indexing/embeddings.md` · accept_exit: 0 |
+| `DT-2` | `docs/BB_ASK.md:248` promises the deleted local fallback | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `grep -c "declares the local fallback" docs/BB_ASK.md` · accept_exit: 0 |
+
+## P1 — documented capability that does not exist
+
+| id | defect | state | evidence |
+|---|---|---|---|
+| `XL-1` | http-contract cannot fire on ASP.NET (541 routes → 0 edges); composed routes | **FIXED (needs reindex proof)** | composition arm landed `e3292553e`; 79 → 381 distinct paths, 304 newly reachable, 423/614 declarations resolve  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-route-composition.ts` · accept_exit: 0 |
+| `XL-2` | generated-code missed `*.pb.cs` / `*Grpc.cs`, sibling search same-dir only | **FIXED (needs reindex proof)** | `e3292553e`; bounded 3-level climb  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
+| `XL-3` | markdown code blocks bound as product hand-offs (3 rows) | **FIXED** | `e3292553e`; 3 removed / 11 preserved (6 script→shell)  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
+| `XL-4` | two writers, two admission policies (16 rows violate the gate's own pairs) | **OPEN** — owner: lead | gate `:4028` runs before evidence `:8130` |
+| `XL-10` | ts↔js exemption retains 23 probe-script collisions (NOT 1,918 — 1,893 are same-language) | **OPEN** — owner: lead | measured; one-line predicate fix written in `xl-honesty.md` |
+| `XL-5` | `include-chain` (produces 929/930 real edges) has NO fixture | **OPEN** — owner: lane-bridges | `verify.mts:145` FIRED list |
+| `XL-6` | `chainDepthExhausted` counted then discarded, never returned | **OPEN** — owner: lane-bridges | `evidence.ts:640` |
+| `XL-7` | "1,191 real hand-offs" is a label-boundary count; live 871, product 0 | **OPEN** — owner: lead | `cross-language-intelligence-persister.ts:212-221` |
+| `L-1` | `this.method()` calls unresolvable | **FIXED** | `e3292553e`; 0 → 10,425 bound; 3,107 false-dead methods cleared · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
+| `SC-6` | ancestry from `super_types` only → override retargeting inert | **FIXED (needs reindex proof)** | `e3292553e`; ancestry 29 → 7,850 on aspnetcore  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
+| `SC-26` | security finds 0 of 22 real `src/` spawn sites | **OPEN** — owner: lane-schema | 57 leads, all outside `src/` |
+| `SC-1` | `source_text` 20.4% by design, costs retrieval (4 tokens → 0 rows) | **OPEN** — owner: lane-ts | `pool-worker.ts:1495` `SNIPPET_KINDS` |
+| `L-2` | containment 76.8% dangling (110,792 non-edges) | **OPEN** — owner: lead | json 100% + markdown 100% |
+
+## P2 — the numbers are wrong
+
+| id | defect | state | evidence |
+|---|---|---|---|
+| `G-1` | `verify-quality-gate` constant-false ("exact ten" vs 16) | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-quality-gate.ts` · accept_exit: 0 |
+| `G-2` | `verify-deletion-safety` hardcoded `=== 10` vs 16 | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-deletion-safety.ts` · accept_exit: 0 |
+| `G-3` | 8 live tautologies in the verify chain (`length >= 0` shapes) | **OPEN** — owner: lane-gates | `gates.md` §3.1 |
+| `G-4` | 2 gates fail open (parse inside `catch {}`) | **OPEN** — owner: lane-gates | `m13/verify-analyze-docs.ts:79`, `verify-ask-docs.ts:121` |
+| `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL | **OPEN** — owner: lane-gates | ran it: exit 1 |
+| `G-6` | the gate that finds orphan gates is itself orphaned; 55 scripts in no chain | **OPEN** — owner: lane-gates | `verify:gate-wiring` |
+| `G-7` | parity gate unfalsifiable in `npm run verify` (build runs first) | **OPEN** — owner: lead | `package.json` script order |
+| `L-3` | `is_cross_file` wrong on unresolved rows | **OPEN** — owner: lead | recompute only runs on bound rows |
+| `L-4` | 25,805 same-line duplicate rows (51,627 are legitimate multi-site) | **OPEN** — owner: lead | must key dedupe on `line_number` |
+| `SC-25` | `partial` status does not say WHICH phase died | **OPEN** — owner: lane-schema | run 2: parsed 9 of 7,383 |
+| `EN-3` | `context` coverage measures source resolution, not enrichment | **OPEN** — owner: lane-enrich | `context IS NOT NULL` ⟺ `source_symbol_id IS NOT NULL` |
+| `EN-4` | `confidence` is a 0.9 literal on 60.1% of edges; no consumer ranks on it | **OPEN** — owner: lane-enrich | 123 literal sites |
+
+## P3 — dead weight
+
+| id | defect | state | evidence |
+|---|---|---|---|
+| `SEM-3` | local-embed dead exports (`baseVocabulary`, `projectVocabulary`, `initLocalModel`) | **OPEN** — owner: lane-cli | 0 importers; 62 dead lines |
+| `SC-11` | `indexed_at` 0/7,383 and `is_dynamic` 0/32,978 — no writer, no reader | **OPEN** — owner: lane-schema | `insertFile` omits both |
+| `SC-27` | `brain_query_cache` declared REMOVED in both DDLs, still live with 3 indexes | **OPEN** — owner: lane-schema | `schema-ddl.ts:167` |
+| `SC-5` | `generic_parameters` 106 / 217,481 | **OPEN** — owner: lane-ts | emits on TS only |
+| `SC-2` | `docstring` 89 / 217,481 | **OPEN** — owner: lane-ts | promised by 4 doc pages |
+| `SC-10` | `api_contract_path` 38, all GitHub-Actions steps | **OPEN** — owner: lane-ts | `pool-worker.ts:1904` |
+| `NEW-3` | FTS coverage claim is an UNDER-statement (says 99.9%, is 100%) | **WITHDRAWN** | folded into `NEW-1` |
+| `DW-1` | 43,669 lines dead in `src/` (2,048 exports / 33,663 + 10 modules / 10,006) | **OPEN** — owner: lane-cleanup | `gates.md` §6 |
+| `DW-2` | 617,708 lines in 4,056 unreachable `script/` files | **OPEN** — owner: lane-cleanup | `script/m14/tmp/` alone: 149,750 |
+| `DW-3` | 159.1 MB of `.scratch-*` committed to git; `.git` is 883 MB | **OPEN** — owner: lead | 15 files, 5× duplicate 33 MB |
+| `DW-4` | no test framework at all; `test/` is fixtures plus 7 unreachable suites | **OPEN** — owner: lane-gates | no jest/vitest/mocha |
+
+## Withdrawn — verified NOT defects (do not re-open without new measurement)
+
+| id | claim | state | why withdrawn |
+|---|---|---|---|
+| `EN-1` | "`context` is a template, not a why" | **MERGED** into `EN-2`/`EN-3` | `inferContext` composes per-edge facts (`binding_basis`, measured `fan_in`, layer flow, pattern/role). 1,237 distinct values over 527k rows is arithmetic, not deception. |
+| `SC-15` | `target_basis` external branch unreachable | **WITHDRAWN** | 87,458 rows carry `isExternalTarget=1`; the branch is used. The claim was wrong. |
+| `SC-3` | `is_override`/`getter`/`setter` near-empty = broken writer | **WITHDRAWN** | Writer verified correct 7/7 (the analyzer→store path is intact). This repo does not use the `override` keyword in real code. |
+| `SC-4` | `is_declaration` near-empty = broken writer | **WITHDRAWN** | 3 rows here because there is no C/C++ population; **710 on aspnetcore**. The column works. |
+
+---
+
+## How this board was produced
+
+The 30-file wave record was reconciled against the live store at `6930d0204`, then every P0/P1
+claim was re-verified in source or re-counted in the store before being carried here. Four claims
+were **withdrawn** as already-fixed or never-broken, and four new defects were found during that
+pass. The evidence for every row is in
+[review-2026-12-04/](<corpus-root>/mcp/backbencher-brain/docs/index-integrity/review-2026-12-04/).
+
+The old record's failure mode was not dishonesty — it was that nobody re-measured. This file is
+only useful if the same discipline is applied to it, which is why `verify-board.ts` is required.
