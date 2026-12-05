@@ -1,0 +1,24 @@
+bash grammar vocabulary: 280 node types (nodeTypeCount=280)
+control 1: scanner returned false on all 14 kinds over a candidate-free vocabulary — PASSED
+control 2: candidate table vs the gate's own text — PASSED
+
+kind           refutable   candidate hits in the bash grammar
+calls              false   
+imports            false   
+extends            false   
+implements         false   
+uses                true   elif_clause (use) · else_clause (use)
+references          true   special_variable_name (variable) · variable_assignment (variable) · variable_assignments (variable) · variable_assignments_repeat1 (variable) · variable_name (variable)
+contains            true   _expansion_body (body) · _expansion_body_repeat1 (body) · _for_body (body) · _for_body_repeat1 (body) · _heredoc_body (body) +6
+instantiates       false   
+overrides          false   
+exports             true   export (export)
+decorates          false   
+renders            false   
+mixes_in           false   
+part_of             true   file_descriptor (file) · file_redirect (file)
+
+REFUTABLE (a notExpressible claim would be refused): 5 of 14
+UNREFUTABLE by this vocabulary (a notExpressible claim could SURVIVE): calls, imports, extends, implements, instantiates, overrides, decorates, renders, mixes_in
+
+NOTE: surviving is not proof. This list is evidence of presence, never of absence.

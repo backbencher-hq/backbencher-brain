@@ -1,0 +1,109 @@
+{
+  "language": "bash",
+  "nodeTypeCount": 280,
+  "enumerated": 280,
+  "controls": {
+    "barrenVocabularyHits": 0,
+    "driftOk": true,
+    "driftDetail": []
+  },
+  "kinds": [
+    {
+      "kind": "calls",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "imports",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "extends",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "implements",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "uses",
+      "refutable": true,
+      "hits": [
+        "elif_clause (use)",
+        "else_clause (use)"
+      ]
+    },
+    {
+      "kind": "references",
+      "refutable": true,
+      "hits": [
+        "special_variable_name (variable)",
+        "variable_assignment (variable)",
+        "variable_assignments (variable)",
+        "variable_assignments_repeat1 (variable)",
+        "variable_name (variable)"
+      ]
+    },
+    {
+      "kind": "contains",
+      "refutable": true,
+      "hits": [
+        "_expansion_body (body)",
+        "_expansion_body_repeat1 (body)",
+        "_for_body (body)",
+        "_for_body_repeat1 (body)",
+        "_heredoc_body (body)",
+        "_heredoc_body_beginning (body)",
+        "_simple_heredoc_body (body)",
+        "declaration_command (declaration)",
+        "declaration_command_repeat1 (declaration)",
+        "heredoc_body (body)",
+        "heredoc_body_repeat1 (body)"
+      ]
+    },
+    {
+      "kind": "instantiates",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "overrides",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "exports",
+      "refutable": true,
+      "hits": [
+        "export (export)"
+      ]
+    },
+    {
+      "kind": "decorates",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "renders",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "mixes_in",
+      "refutable": false,
+      "hits": []
+    },
+    {
+      "kind": "part_of",
+      "refutable": true,
+      "hits": [
+        "file_descriptor (file)",
+        "file_redirect (file)"
+      ]
+    }
+  ],
+  "note": "a candidate hit REFUTES a notExpressible claim; its absence does NOT establish one — UNREFUTED, never proven"
+}
