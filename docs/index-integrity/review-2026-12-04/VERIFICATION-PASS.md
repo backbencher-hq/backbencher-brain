@@ -724,3 +724,43 @@ In each case the change was correct in isolation and wrong in position. The coun
 actually caught them was the same every time: **measure the population after the change, not the
 code path you changed** — which is why every fix here carries a before/after number taken from a
 store, not from reading the diff.
+
+## 22. `SC-26` — WITHDRAWN, not fixed: the "miss" was correct behaviour
+
+The claim was that the security surface finds **0 of 22** real `src/` spawn sites. It does find
+zero, and that is right.
+
+Every one of those sites passes a **constant** program and constant arguments:
+
+```
+execFileSync("git", ["status", "--porcelain", "--untracked-files=all"])
+spawnSync("go", ["version"], { timeout: 3000 })
+```
+
+and **not one** of the five files contains a `req.*`/`request.*` source anywhere. A
+command-injection lead requires a caller-influenced value *reaching the sink*. Emitting 22 leads
+here would be **22 false positives** — exactly the class the spec engine's receiver-based rules
+were written to eliminate.
+
+**The control arm is the part worth keeping.** `verify-sc26.mts` asserts both directions:
+
+- a constant-command spawn yields **no** lead, and
+- `execSync(req.query.cmd)` **does** yield one.
+
+Asserting only the first would also pass on a detector that never fires at all. And the control
+immediately caught my own error: my first version handed the engine the payload shape that
+`pool-worker` builds *before* calling it (`body`/`filePath`/`name`) rather than the engine's own
+`{ language, source }`. The engine saw an empty `source`, returned nothing, and the control failed.
+Without it, I would have "proved" that a dead detector emits no leads.
+
+That is the second time this session a control has caught me, and both times the lesson is the
+same: **a test that only asserts absence proves nothing about the thing being absent.**
+
+## 23. Board after wave 8
+
+**25 fixed · 17 open · 1 deferred · 5 withdrawn · 1 merged.**
+
+The withdrawn set is now five rows: `EN-1`, `SC-15`, `SC-3`, `SC-4`, `SC-26`. Each was carried as
+a defect by the review and each is demonstrably not. That is not a failure of the review — it is
+the review being *measured*, which is the whole reason the board exists as a machine-checked file
+instead of a prose summary.
