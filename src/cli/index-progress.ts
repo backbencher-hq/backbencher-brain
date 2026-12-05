@@ -931,7 +931,19 @@ export function renderIndexSummary(input: IndexSummaryInput, color = colorEnable
       partial: "at least one derived phase FAILED, so the derived data is incomplete",
     }
     const pass = input.derivedPass
-    lines.push(row("derived:", `${pass} (${note[pass] ?? pass})`))
+    // NOT `row()`: this is a CONTRACT LINE, not a summary-table row.
+    //
+    // `row()` pads the key to 13 columns, so `"derived:"` (8 chars) came out with
+    // FIVE trailing spaces — `derived:      bounded`. Every documented spelling and
+    // every gate that pins this line expects ONE space, because the pre-refactor code
+    // was a bare `console.log(`  derived: ${derived} (...)`)`. Padding is cosmetic for
+    // the table rows and load-bearing here, so the row is emitted verbatim.
+    //
+    // Measured: with `row()` the line was
+    //   "  derived:      bounded (derived data re-processed for touched files (bounded pass))"
+    // and ALL FOUR gates stayed red (`/derived: bounded/` false,
+    // `/derived: bounded \(/` false, and docs' quoted `derived: deferred (...)` unreachable).
+    lines.push(`  derived: ${pass} (${note[pass] ?? pass})`)
   }
   if (input.unresolvedRelationships !== undefined && input.unresolvedRelationships > 0) {
     lines.push(
