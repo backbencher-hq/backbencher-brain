@@ -130,20 +130,24 @@ Every live row is a bare member name and every one is **ambiguous**, not unresol
 is structural: Go methods have no package-scope name (see JOB 1), so `Match` is declared 29
 times in caddy, `UnmarshalCaddyfile` 103 times.
 
-### 3. `overrides` RESOLVES on a run at HEAD
+### 3. `overrides` is NOT a broken derivation, but its live resolution is worse than the stride says
 
-The bounded gate run's own TABLE 1 (1,000-file stride):
+The bounded gate run's own TABLE 1 (1,000-file stride) reads `overrides` **15 edges, 15
+resolved**. **That figure is an artifact of the stride and is not the honest reading.** The
+gate prints the warning itself on this very run:
 
-```
-overrides     15       15        0     0  0  0  0  0  0  0  0  0  0  0
-              edges    resolved
-```
+> *"A stride sample truncates each project's symbol table too, so its project-scoped RESOLVED
+> share is biased UP — a name whose collision lives in an unsampled file of the same repository
+> reads unique here."*
 
-**15 of 15, 100 %.** The declaration's `0 of 1,001` and this run's `15 of 15` are different
-populations *and* different analyzer revisions; neither is the whole-population number, and no
-figure in this file is. What they establish together is that **`overrides` is not a broken
-derivation** — it is a rare kind (15 edges in a 1,000-file stride, so ~0.03 edges/file) whose
-only problem was a stale declaration.
+So the stride resolves `overrides` by truncation, not by evidence. The honest bounded reading is
+the **whole-repository** one on caddy (section 2 above): **0 of 7 resolve, 7 of 7 ambiguous.**
+The correction runs in the conservative direction and is recorded rather than dropped.
+
+What survives from the stride is only this: `overrides` **fires** (15 rows), so the
+declaration's `0 of 1,001` is not a description of a silent kind — it is a description of a
+different analyzer revision. The kind is rare (~0.03 edges/file) and its live rows are
+ambiguous-by-multiplicity, not missing.
 
 ### 4. The remaining live wall, if any, has an existing verified channel
 
@@ -155,8 +159,15 @@ evidence shape. Re-filing these rows onto it is a candidate fix; it is **not shi
 because a claim that moves a wall between columns needs the owner-absence truth table
 measured first, and that measurement was not completed in this session.
 
-**Verdict: the 0 % IS A STALE READING, not `overrides` being broken. Reported, root cause
-named, no analyzer change required.**
+**Verdict: the 0 % IS A STALE READING, not `overrides` being broken.** The emitter fires, the
+target is now a NAME (the 2026-11-04 fix), and the remaining rows are ambiguous-by-multiplicity
+because Go methods have no package-scope name. No analyzer change is required; the declaration
+must be re-measured at HEAD.
+
+Negative control for the multiplicity probe, FIRED by execution (`npx tsx .tmp-go/ov-control.ts`):
+a planted target absent from caddy reads **`no declaration`** (decls=0), and a planted target
+caddy declares exactly once (`testCertMagicStorageOverride`) reads **`would RESOLVE`** (decls=1).
+The probe therefore counts declarations correctly in both directions.
 
 ---
 
@@ -262,6 +273,7 @@ node .tmp-go/import-multiplicity.mjs .tmp-go/bounded1.log
 # JOB 2 — overrides
 git log -S 'target: em.name' -- src/ast/real-go-analyzer.ts
 npx tsx .tmp-go/ov-gate.ts caddy
+npx tsx .tmp-go/ov-control.ts                                                      # control fires
 
 # JOB 3/4 — the same-file defect split and its control
 npx tsx .tmp-go/wallsplit.ts caddy
