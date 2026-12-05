@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 18 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 17 · Fixed this wave: 26 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -48,7 +48,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `L-1` | `this.method()` calls unresolvable | **FIXED** | `e3292553e`; 0 → 10,425 bound; 3,107 false-dead methods cleared · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
 | `SC-6` | ancestry from `super_types` only → override retargeting inert (all 29 `super_types` were Java, ZERO C#) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 · PROOF on a real post-fix aspnetcore index (359 files / 5,257 symbols): **0 → 119** C# symbols carrying `super_types`; pre-fix store confirms 29 Java / 0 C#. |
 | `SC-1` | `source_text` 20.4% by design, costs retrieval (4 tokens → 0 rows) | **OPEN** — owner: lane-ts | `pool-worker.ts:1495` `SNIPPET_KINDS` |
-| `L-2` | containment 76.8% dangling (110,792 non-edges) | **OPEN** — owner: lead | json 100% + markdown 100% |
+| `L-2` | containment 76.8% dangling: the non-code-target gate refused `contains` edges to json/markdown children | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-l2-containment.mts` · accept_exit: 0 · PROOF: 118,056 of 153,733 `contains` rows were dangling, 117,897 of them marked `refused-non-code-target-language` (json 92,076, markdown 24,832). `contains` is same-file STRUCTURE, not a name lookup, so the guard cannot apply. Fixture: 14 dangling → **0**. |
 
 ## P2 — the numbers are wrong
 

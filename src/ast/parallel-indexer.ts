@@ -4039,10 +4039,29 @@ export function applyP02BindingGates(
     // 1. A target in a structural-key language (YAML key, Makefile target, JSON
     //    property, Markdown word) is never a call/use/import target — the same
     //    vocabulary analysis-exclusions.ts already declares has no callers.
+    //
+    //    L-2: THIS GATE MUST NOT APPLY TO `contains`. A JSON object containing its
+    //    child key, or a Markdown heading containing its subheading, is a STRUCTURAL
+    //    fact about that file — the nesting the analyzer actually parsed — not a name
+    //    lookup that might have landed on a structural-key symbol by coincidence. The
+    //    gate's premise ("this vocabulary has no callers") is true and irrelevant here:
+    //    nothing is being called.
+    //
+    //    Measured on this project's live store: 117,897 `contains` rows carried
+    //    `refused-non-code-target-language`, leaving 118,056 of 153,733 containment
+    //    edges dangling — 76.8% of the type, with json (92,076) and markdown (24,832)
+    //    accounting for all but a thousand. Every one of those is a same-file parent ->
+    //    child edge whose two endpoints the analyzer created together, so there is no
+    //    coincidence to guard against. Refusing them deletes real structure from the
+    //    graph and leaves the containment half of it empty.
+    //
+    //    The remaining types keep the gate unchanged: the guard exists for calls, uses,
+    //    imports and the rest, and for those it is still right.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-non-code-target-language")}
      WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
+       AND relationship_type <> 'contains'
        AND EXISTS (
          SELECT 1 FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
          WHERE ts.id = brain_relationship.target_symbol_id
