@@ -1,0 +1,8 @@
+JSON written: validation/m14/measurements/sql-arm-2026-12-04/sql-resolution-causes.json
+══════════════════════════════════════════════════════════════════════════════
+SQL — THE RESOLUTION CAUSES, MEASURED OVER THE WHOLE ADMITTED POPULATION
+══════════════════════════════════════════════════════════════════════════════
+  admitted 1981 files · parsed 1981 · failures 0 · 20 repos · symlinked dirs FOLLOWED 183 (1 top-level checkouts + 182 inside repos)
+  distinct declared names: 9384
+══════════════════════════════════════════════════════════════════════════════
+EXIT=0

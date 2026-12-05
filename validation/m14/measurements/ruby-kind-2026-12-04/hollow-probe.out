@@ -1,0 +1,6 @@
+carrying __byKind : 24
+HOLLOW-flagged    : 24
+flagged WITHOUT the marker: 0 
+carrying the marker but NOT flagged: 0 
+
+=> flagged === carries-__byKind: true

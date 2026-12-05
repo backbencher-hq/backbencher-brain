@@ -1,0 +1,114 @@
+{
+  "calls": {
+    "count": 3930,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+    }
+  },
+  "imports": {
+    "count": 53,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
+    }
+  },
+  "extends": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "implements": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "uses": {
+    "count": 9214,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+    }
+  },
+  "references": {
+    "count": 6043,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+    }
+  },
+  "contains": {
+    "count": 12180,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+    }
+  },
+  "instantiates": {
+    "count": 21,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
+    }
+  },
+  "overrides": {
+    "count": 8,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "falsifier": {
+      "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+      "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+    }
+  },
+  "exports": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "decorates": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "renders": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "mixes_in": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  },
+  "part_of": {
+    "count": 0,
+    "population": "1981 parsed of 1981 sampled (corpus has 1981 .sql files across 20 repos; stride sample)",
+    "source": "validation/m14/measurements/sql-arm-2026-12-04/gate-run-3-final.log",
+    "decision": "UNRESOLVED",
+    "why": "edges = 0. Decide: produced-but-unexercised (keep count 0) or notExpressible (replace with expressibility{verdict,reason,falsifier}). This tool will not guess."
+  }
+}

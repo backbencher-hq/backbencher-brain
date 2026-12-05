@@ -158,9 +158,22 @@ if (existsSync(DUMP)) {
     if (!line.startsWith("DUMP\t")) continue
     const p = line.split("\t")
     if (p.length < 5 || p[1] === "BOUND") continue
-    const src = p[4]
-    const parts = src.split("/")
-    const repo = parts[parts.indexOf(".corpus") + 1] ?? "?"
+    // ★ THE SOURCE COLUMN IS `<abs path>:<line|null>` — SEVEN COLUMNS IN, AND IT WAS READ AS A PATH.
+    //
+    // MEASURED 2026-12-04: the gate emits `DUMP\t<label>\t<outcome>\t<target>\t<srcFile>:<line>\t…`
+    // (incoming-gate.ts:2239), so `p[4]` is `/…/boundary/…/schema_reset.sql:null` and NOT the path.
+    // THIS SCRIPT WAS WRITTEN AGAINST `./.corpus` and derived the project key with
+    // `parts.indexOf(".corpus") + 1`; with the corpus rooted anywhere else (this lane measures
+    // `BB_CORPUS_ROOT=…/bb_tests/repositories`) that index is -1, `parts[0]` is `""`, and EVERY row
+    // lands in one project called `""`. ⇒ THE DECLARATION LOOKUP WAS THEREFORE ALWAYS A MISS:
+    // the corpus's own handbook claims 3,960 ambiguous + 342 kind-ambiguous + 854 unresolved + 139
+    // path, and this script printed MULTIPLICITY {"0": N} AND caseFoldedMatch equal to the count for
+    // nigh-on every row — a cause census that can only ever say "declared nowhere".
+    //
+    // SO THE PROJECT IS TAKEN FROM THE CORPUS ROOT THE RUN MEASURED, and the `:line|null` tail is
+    // stripped before any path/key arithmetic, because `repo` is a KEY, not a display string.
+    const src = p[4].replace(/:(?:null|\d+)$/, "")
+    const repo = (relative(CORPUS, src).split("/")[0]) || "?"
     rows.push({ label: p[1], outcome: p[2], target: p[3], src, repo })
   }
 }

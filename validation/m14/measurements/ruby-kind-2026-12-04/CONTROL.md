@@ -70,3 +70,37 @@ corpus's 16 non-`.rb` ruby files. `kind-block.mjs` REFUSED that log (exit 3, deg
 The router's own one-table line for that run prints `THIS RUN IS A SUBSET OF THE LANE'S
 SPELLINGS`, and for `rb` alone prints `SAME as this run`. The measured population is `.rb`:
 958 parsed of 958, 0 parse failures, 0 degraded.
+
+## 6. ONE THING THIS LANE BROKE, AND IT IS IN THE SHARED GATE — REPORTED, NOT WORKED AROUND
+
+`script/m14/completion-gate.ts` has a positive control hardcoded to ruby
+(`selfTest`, line 660). Adding `__byKind` to ruby's declaration made that control FATAL:
+it reads every entry in `causeRulings` and requires a parseable `population`, and
+`__byKind` is a MARKER whose members each carry their own population but which has no
+`.population` of its own.
+
+**The rule flags the marker, not a defect.** Measured over the whole fleet
+(`script/m14/ruby-bykind-hollow-probe.mjs`):
+
+```
+carrying __byKind : 24
+HOLLOW-flagged    : 24
+flagged WITHOUT the marker: 0
+carrying the marker but NOT flagged: 0
+=> flagged === carries-__byKind: true
+```
+
+It is a 1:1 correspondence, so the check cannot distinguish "this lane has a hollow cause"
+from "this lane migrated to the clause-6 namespace". Ruby was clean immediately before the
+block (105 entries, 0 hollow) and is the only lane the completion gate evaluates far enough
+to report, which is why it surfaced here first.
+
+**THE TWO GATES DISAGREE ABOUT THE SAME KEY.** `incoming-gate.ts` EXCLUDES `__byKind` by
+design (R112, line 3673: "`__byKind` is excluded structurally because its members carry no
+`population`"). `completion-gate.ts` has no such exclusion and no reserved-marker list at all.
+
+This is not worked around — `__byKind` is the clause-6 namespace the fleet standardised on
+and removing it to please one gate would undo the work. The fix belongs in
+`completion-gate.ts` (skip keys beginning `__`, or exclude `__byKind` exactly as the incoming
+gate does), and it is the lead's file. Ruby's own verdicts are unaffected: clause 3 and
+clause 6 both stay green in the incoming gate, which is the gate that carries the verdict.

@@ -1,0 +1,173 @@
+{
+  "instrument": "script/m14/sql-resolution-causes.ts",
+  "population": {
+    "corpusRoot": "<corpus-root>/bb_tests/repositories",
+    "paths": 1987,
+    "distinctFiles": 1987,
+    "admitted": 1981,
+    "overCap": 6,
+    "symlinkedDirsFollowed": 183,
+    "symlinkedDirsFollowedInsideRepos": 182,
+    "symlinkedTopLevelEntries": 1,
+    "parsed": 1981,
+    "parseFailures": 0,
+    "reposCarryingAdmittedFiles": 20,
+    "rule": "the whole admitted set: every .sql file at or under the 1,048,576-byte cap, walked with statSync so SYMLINKED DIRECTORIES ARE FOLLOWED (439 .sql files live behind one in this corpus); the population's own 1 MiB cap, NOT a stride sample",
+    "fingerprint": "parsed=2125/2125 admitted=2125 exts=.sql index=no"
+  },
+  "dumpSource": "script/m14/incoming-gate.ts --dump (the fleet gate's own per-edge view)",
+  "declaredNames": 9384,
+  "causes": [
+    {
+      "cause": "ambiguous-declaration-name",
+      "count": 3999,
+      "files": 779,
+      "byType": {
+        "uses": 1877,
+        "calls": 1066,
+        "references": 1031,
+        "imports": 19,
+        "instantiates": 6
+      },
+      "qualifiedTargets": 0,
+      "bareTargets": 3999,
+      "declarationMultiplicityInProject": {
+        "1": 1,
+        "2": 2410,
+        "3": 445,
+        "4": 814,
+        "5": 184,
+        "6": 17,
+        "7": 42,
+        "8": 13,
+        "9": 6,
+        "10": 54,
+        "11": 5,
+        "65": 5,
+        "71": 1,
+        "91": 1,
+        "173": 1
+      },
+      "declarationKinds": {
+        "class": 2778,
+        "function": 917,
+        "property": 201,
+        "constant": 82,
+        "module": 19,
+        "namespace": 1,
+        "type": 1
+      },
+      "caseFoldedMatch": 0,
+      "sampleTargets": [
+        "USERS",
+        "default_create_time",
+        "whx_host_dimension_target",
+        "whx_host_dimension_source",
+        "whx_user_dimension_target",
+        "whx_user_dimension_source",
+        "wh_upsert_host",
+        "wh_upsert_user",
+        "kms_root_key",
+        "kms_root_key_version"
+      ]
+    },
+    {
+      "cause": "unresolved-undeclared-name",
+      "count": 837,
+      "files": 297,
+      "byType": {
+        "uses": 615,
+        "calls": 149,
+        "references": 71,
+        "instantiates": 2
+      },
+      "qualifiedTargets": 0,
+      "bareTargets": 837,
+      "declarationMultiplicityInProject": {
+        "0": 837
+      },
+      "declarationKinds": {},
+      "caseFoldedMatch": 131,
+      "sampleTargets": [
+        "sqlite_master",
+        "tree",
+        "credential_vault_generic_library_username_password_mapping_ovrd",
+        "credential_vault_generic_library_ssh_private_key_mapping_ovrd",
+        "credential_vault_generic_library_usern_pass_domain_mapping_ovrd",
+        "credential_vault_generic_library",
+        "credential_vault_generic_library_hst",
+        "credential_vault_generic_library_mapping_override",
+        "wh_date_key",
+        "wh_time_key"
+      ]
+    },
+    {
+      "cause": "ambiguous-declaration-name-and-kind",
+      "count": 344,
+      "files": 174,
+      "byType": {
+        "uses": 312,
+        "calls": 21,
+        "references": 11
+      },
+      "qualifiedTargets": 0,
+      "bareTargets": 344,
+      "declarationMultiplicityInProject": {
+        "2": 52,
+        "3": 98,
+        "4": 115,
+        "5": 4,
+        "6": 55,
+        "10": 2,
+        "83": 18
+      },
+      "declarationKinds": {
+        "property": 327,
+        "class": 326,
+        "function": 32,
+        "namespace": 7
+      },
+      "caseFoldedMatch": 0,
+      "sampleTargets": [
+        "hcp_billing_monthly_sessions_all",
+        "hcp_billing_monthly_sessions_current_month",
+        "hcp_billing_monthly_sessions_last_2_months",
+        "auth_token_deleted",
+        "x",
+        "hits",
+        "keyword",
+        "name",
+        "title",
+        "test"
+      ]
+    },
+    {
+      "cause": "unresolved-path-target",
+      "count": 132,
+      "files": 16,
+      "byType": {
+        "uses": 126,
+        "imports": 6
+      },
+      "qualifiedTargets": 0,
+      "bareTargets": 132,
+      "declarationMultiplicityInProject": {
+        "0": 132
+      },
+      "declarationKinds": {},
+      "caseFoldedMatch": 0,
+      "sampleTargets": [
+        "where.4",
+        "start.1",
+        "assignment.2",
+        "start.2",
+        "where.1",
+        "gather.1",
+        "where.2",
+        "emit.1",
+        "jump.1",
+        "assignment.5"
+      ]
+    }
+  ]
+}
