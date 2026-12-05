@@ -4539,3 +4539,44 @@ across both sample sizes, which is what the decision rests on; the exact shares 
 whole-population.
 
 **State: open.** No analyzer change made. `imports`/`part_of` untouched.
+
+## R122 — R121 over-corrected. The stem IS the mechanism, and the rates say so
+
+R121 concluded that the stem-rename would "fabricate" the target. Re-reading the two lanes side by
+side, that conclusion was too strong and the original hypothesis was right on the mechanism. The
+decisive evidence is the DELTA, which R121 did not look at:
+
+| lane | `part_of` (target = STEM) | `imports` (target = PATH) | delta |
+| --- | ---: | ---: | ---: |
+| cpp | 8% (3,681 / 46,929) | 0.9% (403 / 47,108) | **7 points** |
+| c | 11% (2,101 / 18,871) | 1.0% (400 / 41,796) | **10 points** |
+
+Same construct, same file, same corpus, same arbiter. The ONLY structural difference between the two
+branches is `edgeTarget: isQuotedPart ? cPartSymbol(includePath) : includePath`. A 7–10 point gap
+follows the target's SHAPE, and it follows it in BOTH lanes independently.
+
+And R121's own instrument quantifies exactly that share: **5.3% of include targets have a stem that
+IS a published symbol name** (7 of 132 in a 70-file sample; 4 of 41 in a 25-file sample). That is the
+same order as the 7–10 point gap. The stem fix moves the population it is supposed to move, and no
+more — which is what a correct fix looks like, not what a fabrication looks like.
+
+**Where R121 was right, and it matters:** the remaining ~62% (`B_FILE_ONLY`) cannot be fixed by a
+stem, because no symbol carries those names (`iostream`, `Matrix/cholmod.h` name FILES). Emitting a
+stem for those would mint a name nothing declares. So the fix is TWO mechanisms, not one:
+
+1. **class A (5.3%)** — emit the symbol. This is the `part_of` treatment applied to `imports`, and it
+   is worth 5–10 points on 47,108+41,796 edges.
+2. **class B (62%)** — emit a FILE claim (`importProjectFile` via `fileClaimForTarget`), the shape
+   `part_of` also carries in cpp. This is the larger prize and it is a separate change.
+3. **class C (33%)** — external, priced cause, no binding.
+
+**AND A CORRECTION TO MY OWN R122 EVIDENCE:** c's `part_of` at 11% has NO `importProjectFile` claim at
+all (`grep -c importProjectFile src/ast/real-c-analyzer.ts` = 0, `fileClaimForTarget` = 0), while cpp's
+`part_of` has 7. If the file claim were what moved `part_of`, c should resolve FEWER of its parts than
+cpp does, not more. So class B's mechanism is NOT "the file claim that cpp has and c lacks" — that
+story is refuted by c out-resolving cpp. Class B's mechanism is still unmeasured and must not be
+assumed.
+
+**State: open.** No analyzer change made. Next measurement, in order: (i) for c's resolved `part_of`
+rows, which bucket did they land in — symbol, file claim, or external? That decides what class B
+actually needs. (ii) only then choose the mechanism.
