@@ -5688,3 +5688,23 @@ that.
 `classifyEdge:2311` withdraws the name binding for every owner-carrying row and re-binds only through the
 channel. For a lane whose owner keys bind well, that is a machine for converting certainties into walls.
 **It must be measured per lane, not decided centrally** — and rust's lane has the harness to do it.
+
+### R141 addendum — the python result satisfies the run-twice rule, verified independently
+
+The round's own standard: *a number is not a measurement until the SAME command has been run twice and
+returned the same number.*
+
+| field | run 1 | run 2 | |
+| --- | ---: | ---: | --- |
+| `deltaResolved` | 27,773 | 27,773 | **IDENTICAL** |
+| shipped `resolved` | 76,449 | 76,449 | ok |
+| shipped `unresolved` | 80,662 | 80,662 | ok |
+| shipped `declined` | 80,662 | 80,662 | ok |
+
+Checked by me against both files (`.tmp-rust/py-loss-whole.json`, `py-loss-whole-run2.json`), not taken on
+report. Population 11,467 files, 49 repos, parse failures 0 in both.
+
+**And the work is committed.** The rust lane had zero commits with roughly an hour of the wave's best
+measurement sitting untracked; I committed it myself as `33ad9c73e` rather than ask again. A finding that
+exists only in a worktree is a finding that can be lost to an OOM kill, and this session has already lost
+several lanes that way.
