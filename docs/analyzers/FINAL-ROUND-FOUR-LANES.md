@@ -5430,3 +5430,39 @@ to one list and call it fixed** — the go measurement showed the list is load-b
 (`parallel-indexer.ts:3711`, `:5349`), so admitting it to `CLASS_LIKE` makes the resolver agree with the
 indexer it reads. That is a consistency fix, not a new claim, and the go lane bounded its blast radius over
 18 lanes. The other five need their own measurement first.
+
+### R137 second addendum — RUST is the lane the `impl` omission should predict, and rust's `calls` is at 29%
+
+Rust publishes `SymbolKind.Impl` for every `impl` block (`real-rust-analyzer.ts:3964-3967`, *"Use
+SymbolKind.Impl for Rust impl blocks"*), and every Rust method lives inside one. `CLASS_LIKE` excludes
+`impl`, so **the owner resolver cannot bind a Rust method to its type through this channel at all.**
+
+Rust's measured rates:
+
+| kind | edges | resolved | rate |
+| --- | ---: | ---: | ---: |
+| calls | 180,486 | 52,694 | **29%** |
+| uses | 27,717 | 20,219 | 73% |
+| references | 39,278 | 17,676 | 45% |
+
+**`calls` at 29% is exactly where the omission should bite:** a Rust call is `self.method()` or
+`Type::assoc_fn()` inside an `impl`, and an `impl` is not class-like, so neither the receiver nor the
+associated function has an owner to bind to. The other kinds are less affected, which is the shape the
+hypothesis predicts.
+
+**Stated as a hypothesis, not a finding.** Three things must be measured before it is believed:
+1. Whether the owner channel is even attempted on rust `calls` rows (rust publishes **1** `owner:` — the
+   count R136 could not resolve).
+2. Whether admitting `impl` to `CLASS_LIKE` resolves rust calls or merely re-prices them — go's data showed
+   an owner the channel cannot bind is *worse* than none, losing 1,936 rows, so this is not a safe edit by
+   analogy.
+3. Whether `impl` should be class-like at all: an `impl` block **attaches to** a type rather than declaring
+   one, so the correct owner of `impl Foo`'s members may be `Foo`, not the `impl` itself. **If so, the fix
+   is not to add `impl` to `CLASS_LIKE` — it is to make the analyzer publish `Foo` as the owner of its
+   impl's members.**
+
+Number (3) is the one I would check first, because it makes the other two moot and it is a producer-side
+question rust's own lane can answer without touching shared machinery.
+
+For the record: rust's `calls` is the largest single lane-level deficit remaining in the wave after go's.
+229,000 unresolved edges at 29% — and no lane has been dispatched to it yet.
