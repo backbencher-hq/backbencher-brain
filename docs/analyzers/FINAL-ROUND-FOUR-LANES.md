@@ -4933,3 +4933,28 @@ claims is not evidence that the files are absent.
 parameters. None of them currently imports `fileClaimForTarget`, so the *present* impact is nil — but
 they also cannot ever state a file claim until this is fixed, and "0 uses" today is not "0 need"
 tomorrow. Whether each needs `context` is a per-lane measurement, not a blanket edit.
+
+### R130 addendum — the dropped `context` does NOT cost every lane, and the rate says which
+
+The temptation after R130 is to treat all five as broken. The measurement refuses that:
+
+| analyzer | `imports` edges | resolved | rate |
+| --- | ---: | ---: | ---: |
+| bash | 0 | 0 | — (emits none) |
+| **c** | 41,796 | 400 | **1.0%** ← the defect |
+| clojure | 0 | 732 | — (its 732 sit under another kind) |
+| **haskell** | 32,704 | 19,802 | **60.5%** ← NOT a defect |
+| objective-c | no declaration | — | unmeasured |
+
+**Haskell resolves 60.5% of 32,704 imports with NO `context` at all.** So a dropped parameter is not by
+itself a resolution failure — haskell's import targets must already be name-shaped (module qualified
+names), which the arbiter can bind without any file claim. The defect only bites where the target is
+FILE-shaped, which is exactly C and C++'s `#include`.
+
+**So the rule is conditional, not universal:** a lane needs `context` when it emits FILE-shaped targets
+(include/require/path). A lane emitting NAME-shaped targets does not, and editing it would be churn on a
+working lane. This is the same distinction R126 drew for the hardcoded-extension list — the divergence is
+the bug, not the code's shape.
+
+**Corrected state:** one lane fixed (c). haskell needs nothing. bash/clojure emit no `imports` edges and
+objective-c has no declaration — the three are **unmeasured for this defect**, not cleared.
