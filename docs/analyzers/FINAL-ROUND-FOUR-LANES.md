@@ -5938,3 +5938,39 @@ price is self-checking rather than checked after the fact.
 82,663 collide on bare names where the store's `LIMIT 1` picks by `s.id` as TEXT. **DEFECT = 0 across all
 185,071 walls** with the three-term control at 0. Neither is an analyzer defect, and the lane says so with a
 mechanism rather than a shrug.
+
+## R147 — TypeScript's declaration now carries the new price AND the old totals. That is a defect in the declaration, and it is mine to name.
+
+R146 recorded clause 3 and 6 passing. Checking the merged file exposes an inconsistency R146 missed:
+
+| field | value | what it is |
+| --- | ---: | --- |
+| `causeRulings` priced sum | **185,071** | the new price, correct, matches the gate's residual |
+| `totals.ambiguous + totals.otherUnresolved` | **320,579** | the PRE-R138 arm's wider figure, still in the file |
+
+**Both are in the declaration at once.** The gate reads `causeRulings`, so clause 3 passes correctly — but
+anyone reading `totals` gets the superseded number and the two disagree by 135,508. A declaration that
+contains two populations' answers is the same defect class as a ruling that outlives its measurement.
+
+**And the lane's report corrected me on a second number I had told it:** I said TS's `bindOK` was 0. The lane
+measured **130,899**, and the arithmetic follows: `otherUnresolved = bindOK + unresolved` is this lane's own
+generator's stated mapping (`ts-declaration.ts:20`), so its real unresolved set is **102,212**, not 237,224.
+**Pricing 320,579 would have booked 130,899 already-verified edges as unfixed work.** I had read
+`closure.bindOK` (summing to 0 in the file) and reported that as the lane's binding count, when the lane's
+`totals` mapping puts them inside `otherUnresolved` instead.
+
+**That is the fourth time this round I have been corrected on the same accounting**, and all four are the same
+mistake: `bindOK`/`bindingVerified` is a **verified outcome** that some fields net out and others do not, and I
+have now read it three different ways across c/go/cpp/ts. The rule that actually holds is the one go's lane
+stated: **`otherUnresolved = bindOK + unresolved`, so unresolved is `otherUnresolved − bindOK`**, and
+`closure.bindOK` may legitimately be 0 in a file that carries the bindings inside `otherUnresolved`.
+
+**Two things still to fix, neither done:**
+1. Regenerate `totals` for TS from the same arm the causes were measured on, so the declaration has one
+   population's answers.
+2. Keep the lane's own generator refusal in place — it refuses to write unless the causes sum to the residual
+   exactly, which is what makes the 185,071 trustworthy while `totals` is not.
+
+**Also noted, cosmetic and self-reported:** one commit message lost words to unescaped backticks and
+`decorates`' cause text carries a leftover interpolation fragment. No count, population or falsifier is
+affected. Recording it because a cause's prose is part of the artefact a fresh reader checks.
