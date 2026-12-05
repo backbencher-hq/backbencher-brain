@@ -2122,3 +2122,62 @@ These reproduce round 5's `crossFile` 1,885 and `nothingAnywhere` 1,743 **exactl
 The `imports` refusal, the `overrides` stale-reading correction, the `part_of` priced GAP and the
 `decorates` not-expressible ruling are untouched. `causeRulings.__byKind` remains blocked on a
 single-process whole-population run (this session: 1–4 GB available of 15 GB, load 15–16).
+
+---
+
+## ROUND 7 — are the unresolved edges correctly CHARACTERISED? (`validation/m14/go/GO-R7-UNRESOLVED-CHARACTERISATION.md`)
+
+Three bounded clause-3 answers, whole-repo `caddy` (361/361), no whole-population run, self-test PASS,
+parse failures 0, degraded 0. Each one overturns or reprices a number carried from rounds 5–6.
+
+| # | question | measured answer | verdict |
+| --- | --- | --- | --- |
+| a | is there a STATED outcome for the 376 INTERNAL imports? | the only channel available moves all 376 into **`externalVerified`** — the false claim that an in-project package is external | **REFUSED — a ruling is owed at the gate's vocabulary, not a claim against the project's facts** |
+| b | price the `part_of` GAP | under the **real** rule **361 of 361 resolve, 0 walls**. R128's "11 resolve / 350 ambiguous" was the round-6 proxy error again | **NOT A GAP by cost — the "expensive" justification is measured false** |
+| c | would a cross-file channel resolve `crossFile` 1,885? | **90 would resolve, 1,795 re-price into `ambiguous`**. And **0 rows carry `metadata.owner`**, so the owner channel the gate already has reaches none of them | **re-priced, not resolved** |
+
+### (a) the false-externality refusal
+
+`go.mod` module is `github.com/caddyserver/caddy/v2`; 376 emitted imports name a directory of this
+project (all 376 exist on disk). A `moduleNamespace` claim moves them to `externalVerified` (296) /
+`externalUnverified` (80), **0 resolved**. `externalVerified` is a claim the project CONFIRMS, and here
+the project confirms the opposite. Refused — this is the `imports` retarget in a second costume.
+
+The `cause` kind is the right *shape* (it returns `causeDeclared` and never touches a resolution
+number), but for a module path its base is the **host** (`targetOwner(...) === "github"`), which names
+nothing useful. The 161/376 deserve a ruling in the gate's own vocabulary:
+**`imports·target-is-a-module-path`** — `target: imp.module` at `real-go-analyzer.ts:742` is a Go
+module path, and this gate resolves against a **name** key space that no Go declaration can occupy
+(no `/`, `.` or `-` in an identifier). Count 376 on caddy, falsifier: any `imports` row whose target
+contains `/` resolving would refute it. **Not written into `causeRulings.__byKind`** — the population
+fingerprint still cannot match from 51 slices.
+
+### (b) `part_of` is cheap, not expensive
+
+| model | resolved | non-resolved |
+| --- | --- | --- |
+| **REAL RULE** (own-file tie-break ON) | **361 of 361** | **0** |
+| R128 proxy (count-only) | 10 | 351 |
+
+A Go file **declares its own package clause in itself**, so `part_of(that file -> that name)` is
+own-file-declared **by construction** and the tie-break binds it. The multiplicity that R128 read as
+the obstacle is exactly what the tie-break defeats. Controls: **D1** tie-break off → 351 of 361 become
+non-resolved (rule is load-bearing); **D2** negative control on an absent name → **0 of 361 resolve**
+(the probe is not answering yes to everything).
+
+`part_of` still **cannot be declared `notExpressible`** — the grammar refuter still finds `package` ·
+`source_file`. Both facts stand together: *not expressible* is false, and *expensive* is also false.
+What remains is an unmet coverage obligation, not a cost decision.
+
+### (c) the channel is built and idle for want of one metadata key
+
+| class | rows | would RESOLVE | would go AMBIGUOUS |
+| --- | --- | --- | --- |
+| `crossFile` | 1,885 | **90** | **1,795** |
+| `nothingAnywhere` | 1,743 | 0 | 0 |
+
+A cross-file channel buys 90 and moves 1,795 between two wall columns. The decisive measurement is the
+precondition: the gate **already has** an owner channel that binds member reads
+(`owner-channel.ts`, `OWNER_FILTER_KINDS.uses`), and it reaches **zero** of these rows because the Go
+analyzer publishes **no `metadata.owner` on any `uses` row**. The blocker is not a missing resolution
+strategy — it is that Go does not state the receiver's type.
