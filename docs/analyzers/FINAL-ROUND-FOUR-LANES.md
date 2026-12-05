@@ -5131,3 +5131,23 @@ exist in either checkout" — its branch was cut from `e3292553e` and every R-fi
 `main` into GO-final, CPP-final and C-final; each now sees all 14 R-findings. Recording it because it is a
 process defect, not a one-off: a finding written to `main` does not reach a lane until it is merged, and
 I had been citing R-numbers at lanes that could not read them.
+
+### R134 addendum — C's zero SURVIVES the R127 retraction, because C joined the dump instead of re-deriving
+
+The obvious worry after R134 is that C's "0 defects in 6,001 walls" (`108fd17f5`) is the same artifact.
+It is not, and the distinction is the whole lesson of R134:
+
+- **R127's error:** the instrument defined a wall as `projectDecl(target) !== 1` — it RE-DERIVED the
+  classification and so disagreed with `classifyEdge`'s own-file tie-break, inventing 1,200 defects.
+- **C's method** (`script/m14/c-wall-defect-split.ts:14-16`): join against the gate's own
+  `--dump`, which prints one TSV row per **NON-RESOLVED** edge. The population of walls is the gate's
+  answer, not a re-computation of it. The instrument only asks the second question — does the row's own
+  file declare the target — of rows the gate has ALREADY declared unresolved.
+
+So C's zero is a statement about real wall rows and it stands. Its control fires +3 exactly, and it also
+records an honest self-correction: *"the first version of this instrument counted EVERY edge the analyzer
+published"* — C hit a version of the same trap and caught it before reporting.
+
+**The rule, now demonstrated twice from both directions:** to measure a class within the walls, start from
+the gate's `--dump` and never from a re-implemented classifier. The dump is the only list of walls that
+agrees with the wall count.
