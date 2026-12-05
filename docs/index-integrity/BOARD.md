@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 20 · Fixed this wave: 23 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 19 · Fixed this wave: 24 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -64,7 +64,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `G-7` | parity gate unfalsifiable in `npm run verify`: `npm run build` ran first, so dist was always current by the time it was checked | **FIXED** | fix_commit: `next` · accept_cmd: `touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts` · accept_exit: 1 |
 | `L-3` | `is_cross_file` wrong on unresolved rows | **OPEN** — owner: lead | recompute only runs on bound rows |
 | `L-4` | 25,805 same-line duplicate rows (51,627 are legitimate multi-site) | **OPEN** — owner: lead | must key dedupe on `line_number` |
-| `SC-25` | `partial` status does not say WHICH phase died | **OPEN** — owner: lane-schema | run 2: parsed 9 of 7,383 |
+| `SC-25` | a `partial` index said only "partial" — not WHICH phase died | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-sc25.mts` · accept_exit: 0 |
 | `EN-3` | `context` coverage measures source resolution, not enrichment | **OPEN** — owner: lane-enrich | `context IS NOT NULL` ⟺ `source_symbol_id IS NOT NULL` |
 | `EN-4` | `confidence` is a 0.9 literal on 60.1% of edges; no consumer ranks on it | **OPEN** — owner: lane-enrich | 123 literal sites |
 

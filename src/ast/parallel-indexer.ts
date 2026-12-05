@@ -10005,9 +10005,31 @@ export async function indexProjectParallel(
       // project status as "complete". Persist a visible partial status.
       const failedPhases = post.phases.filter((p) => p.outcome === "failed")
       if (failedPhases.length > 0) {
+        // SC-25: NAME THE PHASE. This status said only "partial", so a reader could see the
+        // index was incomplete but not WHICH part of it — and the phases differ enormously in
+        // what their absence costs: a failed `contentSearch` leaves search on its slow SQL
+        // path, while a failed `relationships` leaves every derived surface stale. Both read
+        // as the same word.
+        //
+        // The phase names were already computed one line above and only their COUNT was
+        // used. They now go into `indexing_errors`, the existing channel that already carries
+        // a `phase` field, so `bb health` and every other consumer of that list can say which
+        // pass died without a new column or a new query.
+        const failedPhaseNames = failedPhases.map((p) => p.name)
+        const now = Date.now()
         try {
-          await BrainDatabase.updateIndexStatus(projectId, { status: "partial" })
-          _log.log("  ⚠ index marked partial: a post-processing phase failed")
+          await BrainDatabase.updateIndexStatus(projectId, {
+            status: "partial",
+            errors: failedPhaseNames.map((phase) => ({
+              phase,
+              message: `post-processing phase "${phase}" failed — this part of the index is incomplete or stale`,
+              timestamp: now,
+            })),
+          })
+          _log.log(
+            `  ⚠ index marked partial: ${failedPhaseNames.length} post-processing phase(s) failed — ` +
+              `${failedPhaseNames.join(", ")}`,
+          )
         } catch (statusErr) {
           log.warn("failed to persist partial post-processing status", { error: statusErr })
         }
@@ -10041,10 +10063,24 @@ export async function indexProjectParallel(
         healedZeroLines: bounded.healedZeroLines,
         importResolvedInEdges: bounded.importResolvedInEdges,
       }
-      if (bounded.phases.some((p) => p.outcome === "failed")) {
+      // SC-25: same rule on the bounded arm — a partial index must name the phase that died,
+      // or "partial" is a word with no actionable content.
+      const boundedFailed = bounded.phases.filter((p) => p.outcome === "failed").map((p) => p.name)
+      if (boundedFailed.length > 0) {
+        const nowB = Date.now()
         try {
-          await BrainDatabase.updateIndexStatus(projectId, { status: "partial" })
-          _log.log("  ⚠ index marked partial: a bounded post-processing phase failed")
+          await BrainDatabase.updateIndexStatus(projectId, {
+            status: "partial",
+            errors: boundedFailed.map((phase) => ({
+              phase,
+              message: `bounded post-processing phase "${phase}" failed — this part of the index is incomplete or stale`,
+              timestamp: nowB,
+            })),
+          })
+          _log.log(
+            `  ⚠ index marked partial: ${boundedFailed.length} bounded post-processing phase(s) failed — ` +
+              `${boundedFailed.join(", ")}`,
+          )
         } catch (statusErr) {
           log.warn("failed to persist partial bounded post-processing status", { error: statusErr })
         }
