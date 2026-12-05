@@ -1083,10 +1083,14 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
           dir: abs,
           projectId: pid,
           hasIndex: true,
-          files: s.dbStats.files,
-          symbols: s.dbStats.symbols,
-          relationships: s.dbStats.relationships,
-          embeddings,
+          // RV-A-1: `null` means UNKNOWN, never zero. A caller that prints these as
+          // numbers when the store could not be read is reporting a measurement it
+          // does not have.
+          files: s.dbUnreadable ? null : s.dbStats.files,
+          symbols: s.dbUnreadable ? null : s.dbStats.symbols,
+          relationships: s.dbUnreadable ? null : s.dbStats.relationships,
+          embeddings: s.dbUnreadable ? null : embeddings,
+          ...(s.dbUnreadable ? { unreadable: s.dbUnreadable } : {}),
           dbPath,
         },
         null,
@@ -1096,6 +1100,17 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
     return
   }
   console.log(`index stats for ${abs}:`)
+  if (s.dbUnreadable) {
+    // RV-A-1: an index that exists but cannot be opened is UNREADABLE, not empty.
+    // Printing `0 files 0 symbols` here was a fabricated measurement, and the
+    // `bb projects` command already reports the same file correctly — so the product
+    // contradicted itself and told the user to rebuild an index that was present.
+    console.log(`  UNREADABLE — the index file exists but could not be read: ${s.dbUnreadable}`)
+    console.log(`  db: ${dbPath}`)
+    console.log(`  its file/symbol counts are UNKNOWN, not zero. Re-index with: bb index "${abs}"`)
+    process.exitCode = 1
+    return
+  }
   console.log(`  files ${s.dbStats.files} | symbols ${s.dbStats.symbols} | relationships ${s.dbStats.relationships} | embeddings ${embeddings}`)
   // M23.P1: always show where this index lives so users can find/reclaim it.
   console.log(`  db: ${dbPath}`)
