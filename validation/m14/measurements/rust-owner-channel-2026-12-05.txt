@@ -1,0 +1,73 @@
+# rust owner-channel measurement — 2026-12-05 (R137 second addendum, items 1-3)
+# population: whole admitted set against BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+
+## STEP 1 — WHICH SYMBOL KIND OWNS A RUST METHOD?
+# script/m14/rust-owner-shape-probe.ts --limit=1200
+{
+  "population": {
+    "files": 1200,
+    "parsed": 1200,
+    "failed": 0,
+    "repoRoot": "<corpus-root>/bb_tests/repositories"
+  },
+  "methods": {
+    "total": 3485,
+    "withOwnerName": 3485,
+    "withoutOwnerName": 0,
+    "ownerSpelledAsImplContainer": 0
+  },
+  "ownerKinds": [
+    {
+      "ownerKind": "struct",
+      "methods": 2714,
+      "distinctOwners": 642
+    },
+    {
+      "ownerKind": "enum",
+      "methods": 478,
+      "distinctOwners": 168
+    },
+    {
+      "ownerKind": "trait",
+      "methods": 161,
+      "distinctOwners": 31
+    },
+    {
+      "ownerKind": "(no symbol of that name in this file)",
+      "methods": 104,
+      "distinctOwners": 34
+    },
+    {
+      "ownerKind": "impl",
+      "methods": 14,
+      "distinctOwners": 1
+    },
+    {
+      "ownerKind": "type",
+      "methods": 10,
+      "distinctOwners": 9
+    },
+    {
+      "ownerKind": "enum_member",
+      "methods": 4,
+      "distinctOwners": 2
+    }
+  ]
+}
+
+## STEP 1b — impl-CONTAINER OWNERSHIP, WHOLE POPULATION (.tmp-rust/implowner.mts)
+impl symbols          = 3256
+  of which owner is itself an impl container = 0
+method symbols        = 8422
+  of which owner is an impl CONTAINER        = 0   <-- the R137 hypothesis needs this > 0
+other kinds owned by an impl container       = 0
+
+## STEP 2/3 — OWNER CHANNEL ON RUST calls, WHOLE POPULATION (the gate's own classifyEdge)
+population: {"files": 2532, "parsed": 2532, "failed": 0, "repos": 9}
+rows: {"calls": 180486}  callsWithMethodSource: 49363
+{"arm": "A\u00b7today (no owner key)", "resolved": 41965, "amb": 95832, "unresolved": 42689, "channelInput": 0, "gained": 0, "lost": 0, "net": 0, "declines": {}}
+{"arm": "B\u00b7sealed, arbiter link, as shipped", "resolved": 29818, "amb": 74350, "unresolved": 76318, "channelInput": 49363, "gained": 171, "lost": 12318, "net": -12147, "declines": {"ownerAbsent": 44677, "noMember": 4040, "ownerAmbiguous": 455}}
+{"arm": "C\u00b7sealed, arbiter link, + struct", "resolved": 29818, "amb": 74350, "unresolved": 76318, "channelInput": 49363, "gained": 171, "lost": 12318, "net": -12147, "declines": {"noMember": 30268, "ownerAmbiguous": 3955, "ownerAbsent": 14949}}
+{"arm": "D\u00b7sealed, arbiter link, + impl", "resolved": 29856, "amb": 74350, "unresolved": 76280, "channelInput": 49363, "gained": 209, "lost": 12318, "net": -12109, "declines": {"ownerAbsent": 44560, "noMember": 4045, "ownerAmbiguous": 529}}
+{"arm": "E\u00b7sealed, store link, as shipped", "resolved": 30103, "amb": 74350, "unresolved": 76033, "channelInput": 49363, "gained": 403, "lost": 12265, "net": -11862, "declines": {"ownerAbsent": 44677, "noMember": 3755, "ownerAmbiguous": 455}}
+{"arm": "F\u00b7sealed, store link, + struct", "resolved": 32274, "amb": 74350, "unresolved": 73862, "channelInput": 49363, "gained": 2410, "lost": 12101, "net": -9691, "declines": {"noMember": 27812, "ownerAmbiguous": 3955, "ownerAbsent": 14949}}
