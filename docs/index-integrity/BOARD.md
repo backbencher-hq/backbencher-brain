@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 17 · Fixed this wave: 26 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 16 · Fixed this wave: 27 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -47,7 +47,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `XL-7` | "1,191 real hand-offs" was a frozen LABEL-BOUNDARY count quoted as a hand-off count | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
 | `L-1` | `this.method()` calls unresolvable | **FIXED** | `e3292553e`; 0 → 10,425 bound; 3,107 false-dead methods cleared · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
 | `SC-6` | ancestry from `super_types` only → override retargeting inert (all 29 `super_types` were Java, ZERO C#) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 · PROOF on a real post-fix aspnetcore index (359 files / 5,257 symbols): **0 → 119** C# symbols carrying `super_types`; pre-fix store confirms 29 Java / 0 C#. |
-| `SC-1` | `source_text` 20.4% by design, costs retrieval (4 tokens → 0 rows) | **OPEN** — owner: lane-ts | `pool-worker.ts:1495` `SNIPPET_KINDS` |
+| `SC-1` | `source_text` 20.4%: a word inside a literal initialiser was unreachable by every retrieval path (`itertools`, `plaintext`, `CompletableFuture` → 0 rows) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-sc1-snippets.mts` · accept_exit: 0 · PROOF: `carriesSnippet` now admits a name-only kind when its body is a literal STRING COLLECTION (>=2 quoted words). Same input, same predicate: `itertools` 0 → 2 rows, `plaintext` 0 → 1, `CompletableFuture` 0 → 1. The 167k-row argument is unchanged: `MAX_INDEXING_ERRORS = 64` still stores NO body. |
 | `L-2` | containment 76.8% dangling: the non-code-target gate refused `contains` edges to json/markdown children | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-l2-containment.mts` · accept_exit: 0 · PROOF: 118,056 of 153,733 `contains` rows were dangling, 117,897 of them marked `refused-non-code-target-language` (json 92,076, markdown 24,832). `contains` is same-file STRUCTURE, not a name lookup, so the guard cannot apply. Fixture: 14 dangling → **0**. |
 
 ## P2 — the numbers are wrong
