@@ -4894,3 +4894,42 @@ density, not `calls`-shaped kinds on volume. And `imports` having **zero** same-
 by an independent method what the cpp lane found by another — the imports wall is foreign, not ours.
 
 **Untried:** nobody has run this on the other six wave lanes.
+
+## R130 — THE DROPPED `context` DEFECT: five analyzers declared a 3-parameter `analyze()`, so `projectRoot` never arrived
+
+The C lane root-caused its own imports/part_of failure, and it is not the target's spelling at all.
+
+**The interface declares four parameters** (`src/ast/types.ts:425-430`):
+```ts
+analyze(rootNode: any, content: string, filePath: string, context?: AnalyzeContext)
+```
+and the engine calls it with four (`src/ast/engine.ts:2116`). But **`context` is OPTIONAL**, so an
+implementation may declare three and TypeScript accepts it silently — the argument is passed and dropped.
+
+**Five analyzers do exactly that:**
+
+| analyzer | declares |
+| --- | --- |
+| `real-bash-analyzer.ts` | 3 params |
+| `real-c-analyzer.ts` | 3 params — **now fixed** (`d61f87baa`) |
+| `real-clojure-analyzer.ts` | 3 params |
+| `real-haskell-analyzer.ts` | 3 params |
+| `real-objective-c-analyzer.ts` | 3 params |
+
+**The consequence, measured for C:** `imports` resolved **9 of 3,862** and `part_of` **108 of 1,755** on a
+2,000-file bounded population. Not because the target is wrong — C already splits the written form
+(angle → `imports`, quoted → `part_of`) and already reduces a quoted include to its stem. Because
+**`projectRoot` never arrived**, the analyzer emitted **zero** `importProjectFile` claims while its cpp
+sibling emitted them for the same construct. An include names a FILE; the arbiter resolves targets
+against DECLARATIONS; the file claim is the one channel built for that shape, and it was unreachable.
+
+**Why this class matters beyond C.** A silently-dropped optional parameter cannot be caught by the type
+checker, and its symptom is indistinguishable from a hard resolution wall. Every lane whose rate was
+blamed on "foreign headers" or "no in-project declaration" must now be re-read against this: if the
+analyzer never received `projectRoot`, it could not have stated any file claim, and the absence of
+claims is not evidence that the files are absent.
+
+**Open, and it is four lanes wide.** bash, clojure, haskell and objective-c still declare three
+parameters. None of them currently imports `fileClaimForTarget`, so the *present* impact is nil — but
+they also cannot ever state a file claim until this is fixed, and "0 uses" today is not "0 need"
+tomorrow. Whether each needs `context` is a per-lane measurement, not a blanket edit.
