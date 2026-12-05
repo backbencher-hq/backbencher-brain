@@ -6,10 +6,11 @@
   PASS   2  (2) parse failures=3 -> REFUSED
   PASS   2  (2) population + degraded but NO edge rows -> REFUSED
   PASS   6  (6) log population 3367 vs decl 3479 -> REFUSED
+  PASS   0  (6) a genuine re-measure passes ONLY with --re-pin-population, and a part-parsed run is STILL refused
   PASS   3  (3) zero with no --zero decision -> REFUSED
   PASS   3  (3) --zero renders=maybe -> REFUSED
   PASS   4  (4) zero decision with no reason -> REFUSED
   PASS   5  (5) TABLE 1 missing 'renders' -> kind-block REFUSED
   PASS   8  (8) notExpressible on a grammar-refutable kind ('contains') -> REFUSED
 
-self-test: 13/13 refusals fired and the clean case was ACCEPTED
+self-test: 14/14 refusals fired and the clean case was ACCEPTED

@@ -141,10 +141,28 @@ function deriveBlock(logPath, args, declPopulation, refutable = null) {
     const parsed = Number(popStr.match(/^(\d+) parsed/)[1])
     fp = `parsed=${parsed}/${parsed} admitted=${Number(admitted[1])} exts=${EXTS} index=no`
   }
-  if (declPopulation && fp !== declPopulation) {
+  // (6) THE LOG'S POPULATION MUST MATCH THE DECLARATION'S — but a mismatch has TWO honest causes and
+  // this script refuses to guess which one it is looking at:
+  //
+  //   (a) THE LOG IS A SAMPLE. A stride run reports `parsed=N/M` with M > N, or a chunk reports its
+  //       own slice bounds. A count from that is not evidence for a whole-population declaration.
+  //       Caught above by `parsed !== sampled` and by the admitted count, and NOTHING can override it.
+  //   (b) THE DECLARATION IS STALE. The corpus genuinely shrank (files deleted upstream), so today's
+  //       whole-population run legitimately admits fewer files than the declaration says. This is
+  //       real: an independent `git ls-files` walk of this corpus found 3,761 tracked .sh/.bash/.zsh,
+  //       394 absent from the working tree (symlinks to files that are not there), 0 over the 1 MiB
+  //       cap — 3,367 admitted, which is what the HEAD run prints and what a 2026-10-31 declaration
+  //       calling itself 3,479 no longer describes.
+  //
+  // ⇒ REFUSING BOTH WOULD BE A GUARD THAT REFUSES TOO MUCH (the failure inverted). ACCEPTING BOTH
+  //   SILENTLY WOULD LET A SLICE SOURCE A WHOLE-POPULATION COUNT. So (b) is accepted ONLY on an
+  //   explicit `--re-pin-population` from the caller, and the old population is KEPT beside the new
+  //   one as `_superseded_population` rather than overwritten — 3,479 was true of the corpus it
+  //   measured, and a programme that deletes its own history cannot audit it.
+  if (declPopulation && fp !== declPopulation && !args.includes("--re-pin-population")) {
     return {
       ok: false, code: 6,
-      message: `the LOG's population does not match the DECLARATION's\n      log  : ${fp}\n      decl : ${declPopulation}\n    a count measured on one population is not evidence for a declaration of another`,
+      message: `the LOG's population does not match the DECLARATION's\n      log  : ${fp}\n      decl : ${declPopulation}\n    a count measured on one population is not evidence for a declaration of another.\n    If the corpus genuinely changed, pass --re-pin-population: this script will then write the new\n    population and KEEP the old one as _superseded_population rather than overwriting it.`,
     }
   }
 
@@ -316,6 +334,23 @@ function selfTest() {
   // (6) THE SLICE TRAP: a log whose population is a 3,367-file stride sample.
   expect("(6) log population 3367 vs decl 3479 -> REFUSED",
     () => deriveBlock(mk("slice.txt", { pop: "3367 parsed of 3367 sampled (corpus has 3367 .sh,bash,zsh files across 118 repos; stride sample)" }), ZERO_ARGS, CL, REFUTABLE), 6)
+  // (6b) THE SAME LOG IS ACCEPTED WHEN THE CALLER SAYS THE CORPUS CHANGED.
+  //      This is the over-refusal guard: (6) above must not become a wall that refuses a genuine
+  //      re-measure, and the ONLY way through is an explicit flag from a human, never a default.
+  {
+    const p = mk("repin.txt", { pop: "3367 parsed of 3367 sampled (corpus has 3367 .sh,bash,zsh files across 118 repos)" })
+    const withFlag = deriveBlock(p, [...ZERO_ARGS, "--re-pin-population"], CL, REFUTABLE)
+    // AND THE FLAG MUST NOT SOFTEN THE SAMPLE REFUSALS: a `parsed=2000/3367` run is still refused,
+    // because there the LOG counted less than the population it names — which the flag cannot fix.
+    const sampled = mk("sampled.txt", { pop: "2000 parsed of 3367 sampled (corpus has 3367 .sh,bash,zsh files across 118 repos)" })
+    const stillRefused = deriveBlock(sampled, [...ZERO_ARGS, "--re-pin-population"], CL, REFUTABLE)
+    const ok = withFlag.ok && withFlag.popStr === "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no" && !stillRefused.ok && stillRefused.code === 6
+    cases.push({
+      label: "(6) a genuine re-measure passes ONLY with --re-pin-population, and a part-parsed run is STILL refused",
+      wantCode: 0, gotCode: ok ? 0 : (withFlag.ok ? -1 : withFlag.code), pass: ok,
+      msg: ok ? "" : `withFlag.ok=${withFlag.ok} fp=${withFlag.popStr} partialRefused=${!stillRefused.ok}(${stillRefused.code})`,
+    })
+  }
   // (3) a zero with no decision
   expect("(3) zero with no --zero decision -> REFUSED",
     () => deriveBlock(mk("clean2.txt"), ZERO_ARGS.slice(4), CL, REFUTABLE), 3)
@@ -408,6 +443,25 @@ const afterCauses = Object.keys(decl.causeRulings).filter((k) => k !== "__byKind
 if (beforeCauses.join("\u0000") !== afterCauses.join("\u0000")) {
   console.error(`REFUSED: the write would have changed clause 3's cause rulings (${beforeCauses.length} -> ${afterCauses.length})`)
   process.exit(9)
+}
+// ★ THE RE-PIN, AND IT IS A ONE-WAY MARKER ON PURPOSE. When `--re-pin-population` let a log whose
+// population differs from the declaration's through, the OLD population is written into
+// `meta._superseded_population` before `meta.population` moves — so a reader can always tell a
+// declaration that was re-measured from one that was quietly rewritten. Nothing is deleted: 3,479
+// was true of the corpus that measured it, and this programme keeps its history beside its verdicts.
+// A `_superseded_population` that ALREADY exists is not overwritten by a second re-pin either — the
+// first history entry is the one that says what the declaration looked like before anyone touched it.
+if (declPopulation && r.popStr !== declPopulation) {
+  if (!decl.meta._superseded_population) {
+    decl.meta._superseded_population = declPopulation
+    decl.meta._superseded_population_note =
+      "HISTORY, NOT A RIVAL COUNT: this declaration's population before the 2026-12-04 re-measure. " +
+      "It was true of the corpus that measured it; the corpus changed upstream (files deleted from the " +
+      "working tree), and a count is only valid for the population it was measured over."
+  }
+  decl.meta.population = r.popStr
+  console.log(`RE-PINNED meta.population: ${declPopulation} -> ${r.popStr}`)
+  console.log(`  the old population is KEPT at meta._superseded_population, not overwritten`)
 }
 writeFileSync(DECL, JSON.stringify(decl, null, 2) + "\n")
 console.log(`wrote ${KINDS.length} kinds into ${DECL} (clause 3's ${beforeCauses.length} cause rulings untouched)`)
