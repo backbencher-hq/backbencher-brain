@@ -4500,3 +4500,42 @@ The asymmetry is the tell: in C and C++ the quoted branch emits a stem and sits 
 **What the fix is, and is not.** Per language, the population must be split: an include/import that names something the project admits must emit a **symbol** that binds; one that names a system header or a foreign module must stay external with a **priced cause and a run falsifier**. Binding a stdlib import to whatever symbol happens to share its last segment is fabrication and is forbidden. The C++ lane recorded exactly this trap when it withdrew `sourcePathClaim`: the whole population refuted **1,524** of them, because `<fmt/format.h>` names a file the project ships under an include root no per-file analyzer can derive.
 
 **State: open.** Lanes dispatched for c, cpp and go. The other ten have not been touched.
+
+## R121 — the `imports` target is NOT mostly a mis-spelled symbol. Measured, and it narrows R120
+
+R120 proposed that `imports` fails because the angle branch emits a written path where the quoted
+branch emits a stem, and that switching to the stem would bind. **That is only a fifth of the story.**
+The instrument `script/m14/cpp-include-split.py` classifies every `#include` target against the
+analyzer's REAL symbol names (one bounded parse per sampled file, not a heuristic), and separates
+three shapes a single "path vs name" story conflates:
+
+| class | meaning | 25-file sample | 70-file sample |
+| --- | --- | ---: | ---: |
+| **A_STEM_SYMBOL** | target's stem IS a declared symbol name, and the target carries an extension or directory — the fixable class | 4 (9.8%) | **7 (5.3%)** |
+| **B_FILE_ONLY** | a FILE with that stem exists, but NO symbol carries the name | 18 (43.9%) | **82 (62.1%)** |
+| **C_FOREIGN** | neither — system/toolchain header, not a defect | 19 (46.3%) | **43 (32.6%)** |
+
+Controls: a stem-symbol target must classify A and a nonexistent target must classify C; both fire,
+and the instrument exits 4 rather than reporting if either does not.
+
+**By written form the two branches behave ALIKE** (70-file sample): angle A=3 / B=50 / C=38, quoted
+A=4 / B=32 / C=5. The 1%-vs-8% gap between `imports` and `part_of` in the declaration is therefore
+NOT explained by the target's shape — both branches emit mostly file-shaped targets. It is explained
+by the RESOLUTION PATH: `part_of` carries an `importProjectFile` claim built by `fileClaimForTarget`
+with `part_of`'s own ancestor candidates, and `imports` does not carry an equivalent file claim.
+
+**Consequence for the fix, and it reverses R120's recommendation.** Emitting the stem for an angle
+include would move at most ~5% of them, and would FABRICATE the rest: a target like `iostream` or
+`Matrix/cholmod.h` names a FILE, and no symbol carries those names, so publishing the stem would mint
+a name nothing declares. The honest fix is the opposite of a rename:
+  · class A — emit the symbol (small, real, ~5%)
+  · class B — emit a FILE claim (the shape `part_of` already has), never a symbol
+  · class C — stays external, with a priced cause and a run falsifier
+
+**Caveat that must be read with the table:** `B_FILE_ONLY` is tested against the stems of ALL 21,800
+files on disk, while the gate resolves within the edge's OWN PROJECT. So B is an UPPER bound on
+class B and the true per-project split needs a project-scoped key space. The A/B/C *order* is stable
+across both sample sizes, which is what the decision rests on; the exact shares are not yet
+whole-population.
+
+**State: open.** No analyzer change made. `imports`/`part_of` untouched.
