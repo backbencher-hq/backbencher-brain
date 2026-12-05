@@ -94,11 +94,18 @@ refuses on every hollow input:
 | 6 | a kind measured 0 with no explanation · a `notExpressible` verdict the grammar vocabulary REFUTES |
 | 8 | the 14 kind rows do not sum to TABLE 1's own TOTAL |
 
-**All six were fired by execution, not asserted** — a chunk log, a stride sample, `/dev/null`, a log
-edited to `degraded: 3`, a zero with no explanation, and a planted `notExpressible` on `part_of`
-(8 candidate hits) each REFUSE with the named code. **And the acceptance arm was run too**, because a
-guard that refuses everything is the same failure inverted: a complete spec reaches the end and its 14
-rows sum to TABLE 1's TOTAL exactly.
+**Every refusal was fired by execution, not asserted** — a chunk log, `/dev/null`, a log edited to
+`degraded: 3`, a zero with no explanation, and a planted `notExpressible` on `part_of` (8 candidate
+hits) each REFUSE with the named code. **And the acceptance arm was run too**, because a guard that
+refuses everything is the same failure inverted: a complete spec reaches the end and its 14 rows sum
+to TABLE 1's TOTAL exactly.
+
+**ONE REFUSAL WAS WRONG AND IS RECORDED AS WRONG, not quietly deleted from the list.** The first
+version also refused any log whose population line said `stride sample)` — and that is what the gate
+prints for a **whole-population** run (`incoming-gate.ts:4375`). It therefore refused the one correct
+log this lane produced. It is fixed, and §4 records the defect rather than the repaired claim; the
+refusal that DOES catch a partial walk is the parse count, which fails a real stride because the
+corpus size then exceeds the parsed count.
 
 `--self-check` compares this file's copy of the gate's `KIND_CANDIDATES` against the gate's source
 text and fails on drift, plus a two-sided control (false on a barren vocabulary, true on one plainly
@@ -154,40 +161,81 @@ nothing in Kotlin for a `mixes_in` emitter to emit.
 
 ---
 
-## 4. What remains, and its price
+## 4. The measurement, and the two defects it found in my own instrument
 
-The `__byKind` counts **cannot be written from any committed log**:
-
-- five `kotlin-*` logs are 849-file Exposed **stride samples** (`stride sample)` on the population
-  line; a stride truncates each project's symbol table, so its project-scoped share is biased UP);
-- four are 300- and 1,000-file **CHUNKs** (`★ THIS RUN IS A CHUNK, NOT A POPULATION`).
-
-Neither can back a population count, and `kotlin-bykind.ts` refuses both by name. **The price is one
-whole-population run:** `BB_CORPUS_ROOT=… npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0` over
-2,346 files — affordable, and it needs the fleet's heavy arm token, which this lane queues for.
-After the log exists the block is one command:
+The block landed. The run and its log are the artifact:
 
 ```
-npx tsx script/m14/kotlin-bykind.ts --log <new-log> \
-  --vocab validation/m14/measurements/kotlin-grammar-vocabulary.json \
-  --census validation/m14/measurements/kotlin-extended-types-census.json \
-  --zeros script/m14/spec/kotlin-byeind-zeros.json --write
+BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0
+log: validation/m14/measurements/kotlin-arm-2026-12-04/whole.log
+population: 2346 parsed of 2346 (corpus has 2346 .kt,kts across 8 repos)
+parse failures: 0   degraded (regex fallback): 0
+TABLE 1 TOTAL: 263,861 edges
 ```
 
-**One stale reference, recorded rather than quietly fixed.** The declaration's
-`resolution_caveats.rendersCorpusUnexercised` cites
-`validation/m14/measurements/kotlin-renders-emission-census.json`, and **that file is not on disk**
-(measured 2026-12-04). The claim it supports — 0 rendered rows over the whole population — is
-re-measured by the new arm log's `renders` row; the fixture proof in §2 stands independently.
+| kind | edges | | kind | edges |
+| --- | ---: | --- | --- | ---: |
+| calls | 105,208 | | overrides | 5,141 |
+| references | 53,590 | | extends | 2,391 |
+| contains | 34,242 | | exports | 8,064 |
+| uses | 20,316 | | decorates | 9,137 |
+| imports | 14,047 | | instantiates | 11,121 |
+| implements | 604 | | renders / mixes_in / part_of | 0 |
+
+The 14 rows **sum to TABLE 1's own TOTAL exactly** (263,861), the fingerprint equals the census's, and
+`node script/m14/kind-audit.mjs` reads **`kotlin 13 1 0`** — silent about none.
+
+### Two inward-facing defects, both found by running the tool on real logs
+
+1. **The gate's two population words were backwards in my first version.** `incoming-gate.ts:4375`
+   prints `(rep.isWholePopulation ? "stride sample)" : "CHUNK)")` — so **"stride sample)" labels a
+   WHOLE-population run**, and "CHUNK)" labels a slice. I read the word as a warning and refused
+   `stride sample)`, which **refused the one log that was correct**. A guard that refuses correct work
+   is the same failure as a check that cannot fail, inverted.
+2. **A one-repository slice prints the same label as the whole lane.** Measured:
+
+   ```
+   population: 849 parsed of 849 sampled (corpus has 849 .kt,kts files across 1 repos; stride sample)
+   population: 2346 parsed of 2346 sampled (corpus has 2346 .kt,kts files across 8 repos; stride sample)
+   ```
+
+   Structurally identical — neither the CHUNK line nor the parse count can tell them apart, because
+   the slice IS a whole population *of what it sampled*. So `--census` is now **required**, not
+   optional: it is the only instrument that can distinguish a slice from the population, and without
+   it the tool would have written a one-repository declaration labelled as the lane's.
+
+### A third, in the declaration's own shape
+
+The falsifier must live **inside** `expressibility`, not beside it. Written as a sibling, both
+readers rejected it in their own words — the gate with `declared NOT EXPRESSIBLE with NO RUN
+FALSIFIER`, the audit with `mixes_in!NOFALSIFIER`. **The shape is the contract**: a correct sentence
+in the wrong field is an absent sentence. It is now written both ways so neither reader can miss it.
 
 ---
 
-## 5. What this page does NOT claim
+## 5. What remains
 
-- It does not claim any `__byKind` count. Counts land only from a whole-population log with a
-  matching fingerprint, and no such log existed when this page was written.
+- **Clause 1 still FAILS** — 112,397 of 263,861 edges resolve. That is the lane's real remaining work
+  and it is a *resolution* question, not a clause-6 one. The declared `types` block is a **pre-fix
+  reading** (2026-10-26, before KDJ-14/KD-C6/KDJ-22/the `decorates` emitter); it now carries
+  `types._about` saying so, because `types.decorates` reads 0 there while the analyzer emits 9,137.
+- **One stale artifact reference, recorded rather than quietly fixed.** The declaration's
+  `resolution_caveats.rendersCorpusUnexercised` cites
+  `validation/m14/measurements/kotlin-renders-emission-census.json`, and **that file is not on disk**
+  (measured 2026-12-04). The claim it supported — 0 rendered rows — is now re-measured directly by
+  the arm log's `renders` row, and the fixture proof in §2 stands independently.
+
+---
+
+## 6. What this page does NOT claim
+
 - It does not claim `mixes_in` is **proven** inexpressible. It is **UNREFUTED** by a 378-node
-  vocabulary, which is a different and weaker statement.
-- It does not claim the analyzer's twelve emitted kinds RESOLVE correctly. Resolution is clause 1's
-  question and the declaration's `types` block is a **pre-fix reading** — see
-  `incoming-declaration.json` `meta.analyzerDigestNote`, which marks three of its numbers SUPERSEDED.
+  vocabulary, which is a different and weaker statement. The gate's own clause-6 line says
+  "UNREFUTED", never "proven".
+- It does not claim the counts are *correct*, only that they ARE the measurement: they are derived
+  from TABLE 1 by a tool that refuses a chunk, a partial walk, a degraded run, a missing kind, a
+  fingerprint that disagrees with the census, an unexplained zero, a refuted `notExpressible`, and a
+  partition that does not sum.
+- It does not claim a zero count for `renders` means the construct is absent from the language. It
+  means the corpus never exercises it; the fixture is the proof that the emission works.
