@@ -2004,14 +2004,31 @@ export class RealCppAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (the fixture runner does not), and then NO claim is stated — an unrooted path would be a claim
     // about a project the analyzer invented. This is html/css's rule for the same claim.
     const claimProjectRoot = typeof (context as any)?.projectRoot === "string" ? String((context as any).projectRoot) : ""
-    // THE EXTENSIONS THE CLAIM MAY NAME, and the list is the ARBITER'S, not the language's. `fileClaimForTarget`
-    // refuses a candidate whose extension the key space does not hold ("the clause that took refutations from
-    // 392 to 0 across five lanes"), and the population a run admits is the CPP extensions — a C header
-    // (`.h`) is admitted by the C lane's population, not this one. Measured at the whole population with
-    // `.h` in this list: **1,524 `importProjectFile` refutations**, because every quoted include of a C
-    // header named a file this run does not admit. Dropping it costs those rows their claim and takes
-    // `extFAIL` back to 0, which is the trade the rule's own docstring prescribes.
-    const INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu"]
+    // THE EXTENSIONS THE CLAIM MAY NAME, and the list is the POPULATION'S, not the language's.
+    // `fileClaimForTarget` refuses a candidate whose extension the run's key space does not hold ("the
+    // clause that took refutations from 392 to 0 across five lanes"), so this list exists to stop a claim
+    // naming a file the RUN does not admit. That makes it a fact about the RUN, and the analyzer cannot
+    // observe the run: `language-detection.ts` routes `.h` to the C LANE (`c: "c", h: "c"`), while a cpp
+    // invocation MAY admit `.h` — this lane's own declaration does, over 23,237 files. So the run is
+    // asked, and the constant below is only the fallback for callers that name no population.
+    //
+    // WHY THE CONSTANT IS THE WRONG PLACE FOR THE ANSWER, measured rather than argued: a 1,000-file
+    // project-scoped census (`script/m14/cpp-include-split-project.ts`) found **1,607** include rows whose
+    // named file exists ON DISK and in the run's own population, refused ONLY because `.h` was absent
+    // here — with **0** of them refuted by that population. That is 1,607 rows of verified file evidence
+    // discarded by a constant, and the fix is not "add .h": it is to take the list from the caller, so the
+    // next lane with a widened population does not re-make the mistake.
+    //
+    // The 1,524 refutations recorded here were real, and they were the PRICE OF A DIFFERENT POPULATION:
+    // they were measured when this lane did not admit `.h`, so every quoted include of a C header named a
+    // file the run would not have. Once the run admits `.h`, the same claim is verified by that run. The
+    // comment outlived its condition, which is why the measurement — not the comment — now decides.
+    const CONTRACT_INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu"]
+    const contextExps = (context as any)?.admittedExtensions
+    const INCLUDE_CLAIM_EXTS =
+      Array.isArray(contextExps) && contextExps.length > 0
+        ? contextExps.filter((e: any): e is string => typeof e === "string" && e.length > 0)
+        : CONTRACT_INCLUDE_CLAIM_EXTS
     const patterns: Record<string, boolean> = {}
     const frameworks: Record<string, boolean> = {}
     let memorySafetyScore = 100
