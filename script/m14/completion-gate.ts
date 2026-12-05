@@ -452,7 +452,22 @@ const judgeLane = (lane: string, row: GateRow): LaneVerdict => {
   }
 
   const rulings: Record<string, any> = decl?.causeRulings ?? {}
-  const rulingEntries = Object.entries(rulings)
+  // ★ R117 — `__byKind` IS A RESERVED MARKER, NOT A CAUSE RULING, AND THIS GATE COULD NOT TELL.
+  //
+  // The Ruby lane reported it directly: it carried `__byKind` for clause 6 and this gate's positive
+  // control flagged the lane for a "hollow" ruling. Measured across the fleet — **24 lanes carry
+  // `__byKind` and the same 24 are flagged; the sets are identical**, so the rule was not catching
+  // hollow causes at all, it was catching every lane that had done clause 6.
+  //
+  // `incoming-gate.ts` excludes the reserved name by design (R112: `__byKind` is clause 6's own
+  // namespace). This gate had NO reserved-marker exclusion, so adding clause 6 to a language
+  // manufactured a clause-3 failure in a DIFFERENT instrument. That is a cross-instrument contradiction:
+  // one gate demands `__byKind` to pass, the other punishes the lane for having it.
+  //
+  // The `__` prefix is the established convention here (`__falsifierGaps` predates it), so reserved
+  // markers are excluded structurally rather than by a hardcoded list that would rot.
+  const isReservedMarker = (k: string): boolean => k.startsWith("__")
+  const rulingEntries = Object.entries(rulings).filter(([k]) => !isReservedMarker(k))
   const populations = rulingEntries.map(([k, v]) => {
     const r = parsePopulationSafe(v?.population)
     return { cause: k, pop: r.pop, malformed: r.malformed }
