@@ -735,6 +735,7 @@ export async function enrichRelationships(
           is_cross_file: typeof row.is_cross_file === "number" ? row.is_cross_file : null,
           is_cross_language: typeof row.is_cross_language === "number" ? row.is_cross_language : null,
           bridge_mechanism: (row.bridge_mechanism as string | null) ?? null,
+          target_basis: (row.target_basis as string | null) ?? null,
           fan_in: measuredInDeg,
           evidence_class: typeof existedMeta.evidenceClass === "string" ? existedMeta.evidenceClass : null,
           binding_basis: typeof existedMeta.bindingBasis === "string" ? existedMeta.bindingBasis : null,
@@ -868,6 +869,11 @@ export async function enrichRelationships(
              -- does not carry).
              r.is_cross_file AS is_cross_file, r.is_cross_language AS is_cross_language,
              r.bridge_mechanism AS bridge_mechanism,
+             -- EN-2: the RESOLUTION BASIS. target_external alone cannot tell "the target is
+             -- outside this project" from "the target was not found" — both leave a name in
+             -- that column — so the sentence used to call every one of them unresolved.
+             -- Measured: 37,664 rows said "unresolved" while target_basis was external.
+             r.target_basis AS target_basis,
              s.layer as source_layer, s.symbol_type as source_type, s.name as source_name,
              s.time_updated as source_updated,
              t.id as target_resolved_id, t.layer as target_layer, t.symbol_type as target_type, t.name as target_name,
@@ -1241,6 +1247,15 @@ function inferContext(input: {
   is_cross_file: number | null
   is_cross_language: number | null
   bridge_mechanism: string | null
+  /**
+   * The stored RESOLUTION BASIS ('symbol' | 'external' | 'unresolved').
+   *
+   * EN-2: this is the fact that distinguishes an out-of-project target from a missing one.
+   * Without it the head sentence had only `target_external`, which is non-null for BOTH, so
+   * every external reference was narrated as "unresolved" — 37,664 rows that were actually
+   * external were described as failures to resolve.
+   */
+  target_basis?: string | null
   /** The measured fan-in of this edge's own (target, relationship type) group. */
   fan_in: number | null
   /** The analyzer's own provenance, when the row carries it. */
@@ -1271,9 +1286,18 @@ function inferContext(input: {
     const kind = (input.target_type || "symbol").trim()
     parts.push(`${rt} of a ${kind}`)
   } else if (hasExternalName) {
-    // The target is NAMED but not in the index: an external or unresolved
-    // reference. Saying so is the honest reading of a null join.
-    parts.push(`${rt} of an unresolved external name`)
+    // The target is NAMED but not in the index. WHICH of the two it is depends on the stored
+    // resolution basis, and the sentence must not collapse them (EN-2): an EXTERNAL target is
+    // a normal, expected reference to something outside this project (a stdlib call, a
+    // third-party package), while an UNRESOLVED one is a reference this analyser could not
+    // place. Narrating both as "unresolved" told 37,664 rows of ordinary external calls that
+    // the index had failed on them.
+    const basis = typeof input.target_basis === "string" ? input.target_basis : ""
+    parts.push(
+      basis === "external"
+        ? `${rt} of an external name outside this project`
+        : `${rt} of an unresolved external name`,
+    )
   } else {
     parts.push(`${rt} whose target is not in the index`)
   }

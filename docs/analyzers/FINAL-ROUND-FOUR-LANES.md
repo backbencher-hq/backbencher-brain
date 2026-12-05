@@ -4470,3 +4470,613 @@ and each is a different contract:
 **⇒ THE LEDGER LINE WAS WRONG ABOUT THE REASON, NOT JUST UNFINISHED.** It said "store gap". It is a
 **spec gap**, and the stated repair would have manufactured false rows. Recorded rather than repaired,
 because option 1 changes the meaning of every entry and that is not mine to decide at 1 AM.
+
+## R120 — `imports` resolution is broken across THIRTEEN languages, and it is one cause, not thirteen
+
+Measured from the 50 declarations (no run required), the `imports` kind resolves at 0–4% in thirteen lanes:
+
+| language | edges | resolved | rate |
+| --- | ---: | ---: | ---: |
+| protobuf | 1,708 | 0 | 0% |
+| clean | 1,932 | 0 | 0% |
+| vue | 3,898 | 0 | 0% |
+| svelte | 8,993 | 0 | 0% |
+| groovy | 81,040 | 0 | 0% |
+| swift | 3,703 | 3 | 0% |
+| zig | 10,287 | 32 | 0% |
+| hcl | 3,279 | 19 | 1% |
+| cpp | 47,108 | 403 | 1% |
+| c | 41,796 | 400 | 1% |
+| go | 316,504 | 12,807 | 4% |
+
+Thirteen independent analyzer bugs would not produce this shape. It is one mistake in two parts.
+
+**Part 1 — the target is not a name.** `real-cpp-analyzer.ts:4044` emits `includePath` for an angle include and `cppPartSymbol(includePath)` for a quoted one. `real-c-analyzer.ts:2966` does the same. `real-go-analyzer.ts:742` emits `imp.module`. `real-groovy-analyzer.ts:978` emits `moduleName`. All four are paths or dotted packages; the arbiter resolves **target strings against symbol names**, which the C++ lane already states at `real-cpp-analyzer.ts:380` and measured as **0 resolved of 4,612 `part_of` edges** until the target became a stem.
+
+The asymmetry is the tell: in C and C++ the quoted branch emits a stem and sits at 8–11%, while the angle branch emits a path and sits at 1%. Same construct, same file, ten points apart.
+
+**Part 2 — the claim built for this cannot promote a row.** `importPath` (`incoming-rule.ts:176-190`) is the module-path claim. It is a LAST-RESORT synthesis (`:2020`) and it is **dropped entirely when the project answers the target** (`:2029-2032`). When the project does not answer it, it resolves to an *external* outcome, and `external` is a column that is never folded into `resolved`. So a correctly-classified external import shows 0% resolved forever, and a genuinely mis-spelled one cannot be fixed by the claim at all.
+
+**What the fix is, and is not.** Per language, the population must be split: an include/import that names something the project admits must emit a **symbol** that binds; one that names a system header or a foreign module must stay external with a **priced cause and a run falsifier**. Binding a stdlib import to whatever symbol happens to share its last segment is fabrication and is forbidden. The C++ lane recorded exactly this trap when it withdrew `sourcePathClaim`: the whole population refuted **1,524** of them, because `<fmt/format.h>` names a file the project ships under an include root no per-file analyzer can derive.
+
+**State: open.** Lanes dispatched for c, cpp and go. The other ten have not been touched.
+
+## R121 — the `imports` target is NOT mostly a mis-spelled symbol. Measured, and it narrows R120
+
+R120 proposed that `imports` fails because the angle branch emits a written path where the quoted
+branch emits a stem, and that switching to the stem would bind. **That is only a fifth of the story.**
+The instrument `script/m14/cpp-include-split.py` classifies every `#include` target against the
+analyzer's REAL symbol names (one bounded parse per sampled file, not a heuristic), and separates
+three shapes a single "path vs name" story conflates:
+
+| class | meaning | 25-file sample | 70-file sample |
+| --- | --- | ---: | ---: |
+| **A_STEM_SYMBOL** | target's stem IS a declared symbol name, and the target carries an extension or directory — the fixable class | 4 (9.8%) | **7 (5.3%)** |
+| **B_FILE_ONLY** | a FILE with that stem exists, but NO symbol carries the name | 18 (43.9%) | **82 (62.1%)** |
+| **C_FOREIGN** | neither — system/toolchain header, not a defect | 19 (46.3%) | **43 (32.6%)** |
+
+Controls: a stem-symbol target must classify A and a nonexistent target must classify C; both fire,
+and the instrument exits 4 rather than reporting if either does not.
+
+**By written form the two branches behave ALIKE** (70-file sample): angle A=3 / B=50 / C=38, quoted
+A=4 / B=32 / C=5. The 1%-vs-8% gap between `imports` and `part_of` in the declaration is therefore
+NOT explained by the target's shape — both branches emit mostly file-shaped targets. It is explained
+by the RESOLUTION PATH: `part_of` carries an `importProjectFile` claim built by `fileClaimForTarget`
+with `part_of`'s own ancestor candidates, and `imports` does not carry an equivalent file claim.
+
+**Consequence for the fix, and it reverses R120's recommendation.** Emitting the stem for an angle
+include would move at most ~5% of them, and would FABRICATE the rest: a target like `iostream` or
+`Matrix/cholmod.h` names a FILE, and no symbol carries those names, so publishing the stem would mint
+a name nothing declares. The honest fix is the opposite of a rename:
+  · class A — emit the symbol (small, real, ~5%)
+  · class B — emit a FILE claim (the shape `part_of` already has), never a symbol
+  · class C — stays external, with a priced cause and a run falsifier
+
+**Caveat that must be read with the table:** `B_FILE_ONLY` is tested against the stems of ALL 21,800
+files on disk, while the gate resolves within the edge's OWN PROJECT. So B is an UPPER bound on
+class B and the true per-project split needs a project-scoped key space. The A/B/C *order* is stable
+across both sample sizes, which is what the decision rests on; the exact shares are not yet
+whole-population.
+
+**State: open.** No analyzer change made. `imports`/`part_of` untouched.
+
+## R122 — R121 over-corrected. The stem IS the mechanism, and the rates say so
+
+R121 concluded that the stem-rename would "fabricate" the target. Re-reading the two lanes side by
+side, that conclusion was too strong and the original hypothesis was right on the mechanism. The
+decisive evidence is the DELTA, which R121 did not look at:
+
+| lane | `part_of` (target = STEM) | `imports` (target = PATH) | delta |
+| --- | ---: | ---: | ---: |
+| cpp | 8% (3,681 / 46,929) | 0.9% (403 / 47,108) | **7 points** |
+| c | 11% (2,101 / 18,871) | 1.0% (400 / 41,796) | **10 points** |
+
+Same construct, same file, same corpus, same arbiter. The ONLY structural difference between the two
+branches is `edgeTarget: isQuotedPart ? cPartSymbol(includePath) : includePath`. A 7–10 point gap
+follows the target's SHAPE, and it follows it in BOTH lanes independently.
+
+And R121's own instrument quantifies exactly that share: **5.3% of include targets have a stem that
+IS a published symbol name** (7 of 132 in a 70-file sample; 4 of 41 in a 25-file sample). That is the
+same order as the 7–10 point gap. The stem fix moves the population it is supposed to move, and no
+more — which is what a correct fix looks like, not what a fabrication looks like.
+
+**Where R121 was right, and it matters:** the remaining ~62% (`B_FILE_ONLY`) cannot be fixed by a
+stem, because no symbol carries those names (`iostream`, `Matrix/cholmod.h` name FILES). Emitting a
+stem for those would mint a name nothing declares. So the fix is TWO mechanisms, not one:
+
+1. **class A (5.3%)** — emit the symbol. This is the `part_of` treatment applied to `imports`, and it
+   is worth 5–10 points on 47,108+41,796 edges.
+2. **class B (62%)** — emit a FILE claim (`importProjectFile` via `fileClaimForTarget`), the shape
+   `part_of` also carries in cpp. This is the larger prize and it is a separate change.
+3. **class C (33%)** — external, priced cause, no binding.
+
+**AND A CORRECTION TO MY OWN R122 EVIDENCE:** c's `part_of` at 11% has NO `importProjectFile` claim at
+all (`grep -c importProjectFile src/ast/real-c-analyzer.ts` = 0, `fileClaimForTarget` = 0), while cpp's
+`part_of` has 7. If the file claim were what moved `part_of`, c should resolve FEWER of its parts than
+cpp does, not more. So class B's mechanism is NOT "the file claim that cpp has and c lacks" — that
+story is refuted by c out-resolving cpp. Class B's mechanism is still unmeasured and must not be
+assumed.
+
+**State: open.** No analyzer change made. Next measurement, in order: (i) for c's resolved `part_of`
+rows, which bucket did they land in — symbol, file claim, or external? That decides what class B
+actually needs. (ii) only then choose the mechanism.
+
+## R123 — c and cpp's declarations are SLAICE UNIONS, so every cross-lane rate comparison I drew from them is invalid
+
+This retracts the central evidence of R122 and the whole of R121's "rates say so" argument.
+
+**The finding.** `c` and `cpp` are the only two of the eight wave lanes whose declarations are NOT a
+single whole-population process:
+
+| lane | declaration instrument | slices |
+| --- | --- | --- |
+| typescript · javascript · java · python · rust · go | one run (or one arm) | 1 |
+| **cpp** | `script/m14/incoming-gate.ts over 555 DISJOINT slices (a union, merged by merge-arm-slices.ts)` | **555** |
+| **c** | `... over 80 DISJOINT slice(s) (a union, ...)` | **80** |
+
+**Why that voids the comparison.** R122 rested on "cpp part_of 8% vs imports 0.9%, c part_of 11% vs
+imports 1.0%, therefore the target's shape is the mechanism". A stride sample does not reproduce those
+rates: a fresh 250-file C stride measured `part_of 4 resolved of 228 = 1.8%` and `imports 0 of 520 =
+0.0%` — **neither number matches the declaration**, and the 10-point gap R122 called decisive collapses
+to 1.8 points. A union of 80–555 disjoint slices is not the same population as any stride, so the two
+are not comparable, and I compared them anyway.
+
+**What survives and what does not.**
+- **Survives:** the instrument `script/m14/cpp-include-split.py` and its A/B/C split (5.3% of targets
+  have a stem that IS a published symbol; 62% name a file; 33% are foreign). That is a fact about the
+  CORPUS, measured directly, independent of any arm.
+- **Does not survive:** R122's delta argument, and R121's reversal of it. Both compared sliced
+  declarations against struck-through reasoning about what a fresh sample shows, and neither had a
+  single-process measurement behind the delta.
+- **Also does not survive:** my R122 "correction" claiming the file-claim story was refuted by c
+  out-resolving cpp. Two slice unions with different slice counts are not a controlled comparison.
+
+**The rule this round already had, and I broke it:** *a number is not a measurement until the SAME
+command has been run twice and returned the same number.* I compared two DIFFERENT instruments' outputs
+as though they were one measurement.
+
+**What must happen next.** Either (a) produce a single-process whole-population run for c and cpp so the
+rates become comparable, or (b) measure the part_of/imports delta WITHIN one arm. Until one of those
+exists, no claim about the relative resolution of the two branches is supportable, and no analyzer edit
+should be made on the strength of one.
+
+**State: open. No analyzer change. c/cpp `imports` and `part_of` untouched.**
+
+## R124 — the two lanes answered the question I got wrong twice. Project-scoped split, and go's stale declaration
+
+Both lanes ran the measurement I asked for and both overturn my reasoning. Their numbers are the ones
+to keep; mine (R121, R122) are withdrawn in full by R123 and now by these.
+
+### cpp — PROJECT-SCOPED split (1,000 files, 31 projects, 62,272 symbols, parse failures 0, degraded 0)
+
+`validation/cpp-audit/include-split-project-1000.{log,json}`, commit `62597304b`:
+
+| class | count | share | meaning |
+| --- | ---: | ---: | --- |
+| A_STEM_SYMBOL | 434 | 11.7% | stem IS a symbol declared in this project — a rename **BINDS** |
+| B_FILE_ONLY | 233 | 6.3% | no symbol; the written path names an admitted file — a FILE claim is honest |
+| C_FOREIGN | 3,049 | 82.1% | system/toolchain header — external, needs a priced cause |
+
+**My R121 said class B was 62%. Project-scoped it is 6.3%.** My instrument tested against the stems of
+all 21,800 files on disk instead of the edge's own project, which is exactly the caveat I wrote into
+R121 and then reasoned past anyway.
+
+**And the branch split is the opposite of what I assumed:** `angle` (kind=`imports`) is **B=0.1%** —
+angle includes almost never name a file in the project, they name foreign headers (86.1% C). `quoted`
+(kind=`part_of`) is B=11.3%. So R122's "class B is the larger prize" is wrong for `imports`: the prize
+there is class A (13.8% of imports), and the wall is 86.1% foreign.
+
+**A second, larger finding the lane made — THE `-h` FRACTURE.** 1,607 include rows have a file that
+exists on disk and are refused **only** because `INCLUDE_CLAIM_EXTS` is narrower than the run's own
+population. Of those, **0** would be refused by the run's population (i.e. none is a real refutation).
+282 already carry a usable claim under the shipped list. That is a single-constant defect worth
+**1,607 rows**, and it is bigger than every class considered above.
+
+### go — `imports` at 4% confirmed, but the fix I proposed would be laundering
+
+`validation/m14/go/GO-R5-INCOMING-WALLS.md`, commit `77d9c0fd2`. Split over 427 `imports` rows:
+
+| class | rows | share | what it is |
+| --- | ---: | ---: | --- |
+| **INTERNAL** | **161** | **37.7%** | the path names a package **inside the project** |
+| STDLIB | 158 | 37.0% | first segment is a Go distribution top-level name |
+| THIRD_PARTY | 104 | 24.4% | domain-shaped, outside the module, not vendored |
+| UNDECIDED | 4 | 0.9% | `go.mod` unreadable — never guessed |
+
+**37.7% of go's imports are in-project and failing.** That is the fixable class and it is large. But the
+lane refused the retarget I proposed as **laundering** and gave the measurement for it: a package name
+cannot disambiguate, because the arbiter's key space cannot tell two packages of the same name apart.
+The refusal is correct and my proposal was wrong.
+
+### go — `overrides` at 0% of 1,001 is A STALE DECLARATION, not a wall
+
+`git log -S 'target: em.name' -- src/ast/real-go-analyzer.ts` returns exactly one commit: `5b3feb738`,
+**2026-11-04**, "the override target is a name". The declaration was measured **2026-10-26** — nine days
+BEFORE the fix. Its `overrides·no-declaration-in-project: 1001` counts dotted targets the analyzer no
+longer produces. **The 0% is real for the declaration and not real for the code.** This is the fourth
+magnitude this round that was wrong because it was carried forward instead of re-measured.
+
+### What this settles
+
+- `imports` resolution failure is a **per-language, per-branch, mostly-foreign** problem, not one shared
+  cause class with one fix. R120's "one cause in two parts" was half right: the two parts exist, but the
+  shares differ per language and the biggest single lever in cpp is a constant, not a target shape.
+- **No analyzer change has been made on the strength of my retracted reasoning.** Both lanes changed
+  nothing in the analyzers for these jobs; they measured.
+
+## R125 — THE `-h` FRACTURE, root-caused: the analyzer hardcodes an extension list that contradicts the run it is inside
+
+The cpp lane found 1,607 include rows whose target file EXISTS on disk and is refused **only** because
+`INCLUDE_CLAIM_EXTS` is narrower than the run's own population, with **0** of them refused by the
+population itself. This is that defect's mechanism, verified.
+
+**The contradiction, stated exactly:**
+
+| | `.h` admitted? |
+| --- | --- |
+| cpp declaration population (`meta.population`) | `exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu` — **YES**, 23,237 files |
+| `INCLUDE_CLAIM_EXTS` (`real-cpp-analyzer.ts:2014`) | `["cpp","cc","cxx","c++","hpp","hxx","ipp","inl","cu"]` — **NO** |
+
+So a quoted `#include "foo.h"` inside a cpp run that admits `.h` still cannot state a file claim.
+
+**The code's own justification is stale, and this is the interesting part.** `:2008-2013` records:
+*"Measured at the whole population with `.h` in this list: **1,524 `importProjectFile` refutations**,
+because every quoted include of a C header named a file this run does not admit."* That measurement was
+taken when the cpp population did **not** admit `.h`. The current population does. The premise that
+produced 1,524 refutations no longer holds, and the comment has outlived its condition — which is why
+the lane's fresh instrument measures **0** refutations among the 1,607.
+
+**Why `.h` is not simply a cpp extension.** `language-detection.ts:102` routes `c: "c", h: "c"` — a `.h`
+file is routed to the **C** lane, while `hpp/hxx/cc/cxx/c++/ipp/inl/cu` route to cpp. So the cpp
+population admitting `.h` is a deliberate widening by the RUN, not by the router. The analyzer cannot
+see it.
+
+**The mechanism, and it is the general defect:** `real-cpp-analyzer.ts:2006` reads
+`context.projectRoot`, so the analyzer already consults the context for run-level facts — but it never
+receives the run's admitted extensions. `AnalyzeContext` is open (`[key: string]: any`,
+`types.ts:412-422`), so the fix is a caller-supplied field, not a new architecture. Until then every
+lane carrying a hardcoded extension list is asserting a population it cannot observe.
+
+**Grep evidence that the field does not exist yet:** `admittedExtensions` appears in
+`src/ast/file-claim.ts` (as an input the ANALYZER must supply) and in `real-cpp-analyzer.ts` (as the
+hardcoded constant) — and **nowhere in `script/m14/incoming-gate.ts` or `src/ast/pool-worker.ts`**,
+i.e. no caller passes one.
+
+**State: open.** No analyzer change made. The candidate fix is one constant, but it must be measured
+both ways: add `.h` AND confirm the refutation count stays 0 at whole population, with a negative
+control that a genuinely absent header is still refused.
+
+## R126 — the hardcoded-extension defect is real in exactly TWO lanes, not twelve
+
+R125 named the mechanism. This bounds the BLAST RADIUS, so nobody re-opens it lane by lane without a
+reason. Twelve analyzers hardcode an extension list for `fileClaimForTarget`
+(`admittedExtensions` / `*_CLAIM_EXTS`). Comparing each hardcoded list against its OWN declaration's
+run extensions gives:
+
+| lane | run exts | claimable | in run but NOT claimable |
+| --- | ---: | ---: | --- |
+| **cpp** | 11 | 9 | **`h`, `hh`** |
+| **php** | 2 | 1 | **`phpt`** |
+| graphql · lua · protobuf · ruby · scss · solidity · toml | 1–2 | 1–2 | none |
+| clean · xml | — | — | lists not parseable by this check; **unmeasured, not cleared** |
+
+So the defect exists in **cpp and php**, and in ten others it does not. `clean` and `xml` are UNMEASURED
+by this pass — their constants were not machine-parsed — and must not be read as clean on the strength
+of a failed parse. That is the same "absent vs zero" distinction clause 6 exists to enforce.
+
+**php's case is verified independently** (`real-php-analyzer.ts:2815` = `admittedExtensions: ["php"]`,
+while `meta.population` = `exts=php,phpt`, index=**yes**). php is the one lane in this wave whose arm is
+INDEXED, so its `.phpt` gap is small in edges but it is the same defect.
+
+**cpp's case was root-caused in R125**: the population admits `.h` (23,237 files) and `INCLUDE_CLAIM_EXTS`
+refuses it, worth 1,607 rows, with 0 refuted by the population, and the justifying comment's premise
+(1,524 refutations) is stale.
+
+**Not a defect:** a hardcoded list equal to the run's list. The bug is the DIVERGENCE, not the constant.
+A lane that hardcodes correctly is not owed a refactor, and treating it as broken would manufacture work
+the measurement does not support.
+
+## R127 — go's same-file defect split: the walls are NOT mostly the analyzer's fault, and the number says exactly how much IS
+
+The go lane ran the measurement that decides how much of the fleet's "unresolved" is a genuine resolver
+defect. `caddy`, 361 files, production `parseFile` path per file, asking of every wall whether the row's
+OWN FILE declares the target exactly once. Run twice, **byte-identical**. Negative control **FIRES**:
+planting a synthetic wall naming `decodeBase64DERCert` (declared exactly once in the file) on 3 files
+raises the `calls` DEFECT column 571 → 574, exactly +3, with every other column byte-identical.
+
+| kind | edges | walls | **DEFECT** (own file declares it once) | ambInFile | crossFile | nothingAnywhere | extClaim |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| calls | 14,420 | 9,529 | **571** | 198 | 3,301 | 2,382 | 3,077 |
+| uses | 8,134 | 5,080 | **1,200** | 252 | 1,885 | 1,743 | 0 |
+| references | 7,318 | 4,270 | **637** | 233 | 1,037 | 275 | 2,088 |
+| instantiates | 3,561 | 1,525 | **132** | 121 | 785 | 83 | 404 |
+| imports | 2,802 | 2,698 | **0** | 0 | 0 | 958 | 1,740 |
+| overrides | 7 | 7 | **0** | 7 | 0 | 0 | 0 |
+
+**The headline, and it is uncomfortable for the programme's framing.** `calls` has 9,529 walls and only
+**571 (6.0%)** are defects the analyzer could fix — a same-file target it fails to bind. **uses is the
+real defect surface: 1,200 of 5,080 walls = 23.6%**, four times calls' rate. `imports` has **zero**
+same-file defects, which independently corroborates the "mostly foreign, not mis-spelled" conclusion the
+cpp lane reached by a different method.
+
+**So "resolve as many relationships as possible" has a measured ceiling per kind, and it is much lower
+for calls than the raw wall count implies.** 3,301 crossFile + 2,382 nothingAnywhere + 3,077 extClaim
+are not same-file defects; whether any of them is recoverable is a DIFFERENT measurement that has not
+been made.
+
+**What this changes about the work order.** `uses` ahead of `calls` for Go, on defect density rather than
+edge volume. Every lane should report this split before claiming a wall is unrecoverable — it is the
+honest distinction between "hard" and "ours".
+
+**Not established:** the crossFile and nothingAnywhere classes. They are the majority of every wall and
+no instrument yet says whether they are recoverable.
+
+## R128 — go refused the imports retarget WITH A MEASUREMENT, and the grammar refuter overturned a documented ruling
+
+Two results, and both are the clause-6 machinery doing precisely what it was built for.
+
+### The retarget I proposed would have moved a wall, not resolved it
+
+I told go's lane to retarget INTERNAL imports to "that package's published SYMBOL (its package name),
+which CAN bind". The lane measured it instead of shipping it:
+
+| if retargeted to the package name | rows |
+| --- | ---: |
+| would RESOLVE | **3** |
+| would go AMBIGUOUS (the other wall column) | **158** |
+| no declaration | 0 |
+
+The mechanism: Go publishes the package clause **once per file** (`real-go-analyzer.ts:601`), so a
+directory declares its name once per `.go` file — caddy-side `db` 24×, `iam` 53×, `store` 55×. The gate
+resolves a bare name only when it is unique. **Retargeting would move 158 rows from `unresolved` into
+`ambiguous`.** Both are walls. The table would look better and answer nothing — the exact laundering
+vector the round's rules exist to stop, one column over from where I was watching for it.
+
+**This is the third time today my proposed fix was refused by measurement, and the first time the
+refusal came with the counter-measurement that shows why.** The remedy is directory-keyed resolution in
+the gate and in production — outside a single lane's scope, and it must not be faked by a retarget.
+
+### The grammar refuter OVERTURNED a ruling that the docs carry as settled
+
+Run against Go's live **216-node** vocabulary, clause 6's refuter gives:
+
+| kind | `notExpressible` claim | verdict |
+| --- | --- | --- |
+| extends · overrides · decorates · mixes_in | no candidate node | **SURVIVES** |
+| **part_of** | `package_clause` / `source_file` | **REFUTED — cannot be ruled** |
+
+**`part_of` is a GAP in Go, not a RULED kind, and the existing documentation is wrong about it.** Go has
+no `include` syntax, which is what the ruling leaned on — but a Go file belongs to exactly one package
+via its own `package` clause, and that membership IS `part_of`. It is silent because emitting it is
+expensive: on caddy, **11 would resolve and 350 would go ambiguous**. Priced GAP, left unruled, and
+deliberately NOT merged into RULED — which is the distinction the whole three-state model exists to
+preserve.
+
+`decorates` survives for a stated reason: of the candidate tokens in the 216-node vocabulary, the only
+one present is `comment`, and a comment is exactly the primitive `decorates` does not describe
+(`//go:build` is passive metadata, not an applied callable).
+
+### The lane also corrected itself, unprompted, in the conservative direction
+
+Its first reading took a bounded gate's TABLE 1 as `overrides 15/15 resolved`. The same run prints the
+refutation: *"a stride sample truncates each project's symbol table too, so its project-scoped RESOLVED
+share is biased UP."* The honest whole-repo reading is **0 of 7 resolve, 7 of 7 ambiguous**. Corrected in
+`75d39e248`, recorded rather than dropped.
+
+### `__byKind` was REFUSED, and the refusal is correct
+
+Clause 6 compares a kind's count to the measurement only when the population fingerprint matches
+(`incoming-gate.ts:3756`). Go's runs were stride samples against an arm that is historically 51 disjoint
+slices. **A block built from a stride would be refused by the gate's own check and would look like a
+measurement.** The blocker is memory: one single-process run needs ≥6 GB and the box has had 1–2 GB all
+session. Not faked. Not written. Correctly.
+
+**State: open.** Go has no whole-population number and no `__byKind`. Both are blocked on memory, not on
+work.
+
+## R129 — THE SAME-FILE DEFECT SPLIT is a reusable method, and it is the round's most useful instrument
+
+R127 recorded go's numbers. This records the METHOD, because it separates "hard" from "ours" and every
+lane needs it. It requires **no bespoke script and no whole-population run** — it is the gate's own
+`--dump` with the bound lifted:
+
+```
+BB_DUMP_LIMIT=4000 BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts <lang> '<exts>' <maxFiles> --dump > <log> 2>&1
+```
+
+`--dump` prints one TSV line per NON-RESOLVED edge (`label · outcome · target · srcFile:line ·
+claimKind`), bounded by `BB_DUMP_LIMIT` (default **40**, `incoming-gate.ts:186-191`). That 40-row default
+is why two of my own attempts at this measurement produced nothing usable: I read the bound as the set.
+
+Then, per wall row, ask one question of the source: **does the row's OWN FILE declare the target exactly
+once?** Yes = a defect the analyzer owns. No = a different class (`ambInFile`, `crossFile`,
+`nothingAnywhere`, `extClaim`), and whether any of those is recoverable is a SEPARATE measurement nobody
+has made.
+
+It needs a negative control that FIRES: plant a wall row naming a name the own file declares exactly
+once, and confirm the DEFECT column rises by exactly the planted count with every other column
+byte-identical. Go's control moved `calls` 571 → 574 (+3) on 3 planted files.
+
+**Go's result, restated as the ceiling it is:**
+
+| kind | walls | DEFECT | defect share |
+| --- | ---: | ---: | ---: |
+| calls | 9,529 | 571 | **6.0%** |
+| uses | 5,080 | 1,200 | **23.6%** |
+| references | 4,270 | 637 | 14.9% |
+| instantiates | 1,525 | 132 | 8.7% |
+| imports | 2,698 | **0** | 0% |
+
+**`calls` is six times bigger than `uses` by walls and less than half as dense in real defects.** For a
+programme whose order was set by wall volume, this inverts it: attack `uses`-shaped kinds on defect
+density, not `calls`-shaped kinds on volume. And `imports` having **zero** same-file defects corroborates
+by an independent method what the cpp lane found by another — the imports wall is foreign, not ours.
+
+**Untried:** nobody has run this on the other six wave lanes.
+
+## R130 — THE DROPPED `context` DEFECT: five analyzers declared a 3-parameter `analyze()`, so `projectRoot` never arrived
+
+The C lane root-caused its own imports/part_of failure, and it is not the target's spelling at all.
+
+**The interface declares four parameters** (`src/ast/types.ts:425-430`):
+```ts
+analyze(rootNode: any, content: string, filePath: string, context?: AnalyzeContext)
+```
+and the engine calls it with four (`src/ast/engine.ts:2116`). But **`context` is OPTIONAL**, so an
+implementation may declare three and TypeScript accepts it silently — the argument is passed and dropped.
+
+**Five analyzers do exactly that:**
+
+| analyzer | declares |
+| --- | --- |
+| `real-bash-analyzer.ts` | 3 params |
+| `real-c-analyzer.ts` | 3 params — **now fixed** (`d61f87baa`) |
+| `real-clojure-analyzer.ts` | 3 params |
+| `real-haskell-analyzer.ts` | 3 params |
+| `real-objective-c-analyzer.ts` | 3 params |
+
+**The consequence, measured for C:** `imports` resolved **9 of 3,862** and `part_of` **108 of 1,755** on a
+2,000-file bounded population. Not because the target is wrong — C already splits the written form
+(angle → `imports`, quoted → `part_of`) and already reduces a quoted include to its stem. Because
+**`projectRoot` never arrived**, the analyzer emitted **zero** `importProjectFile` claims while its cpp
+sibling emitted them for the same construct. An include names a FILE; the arbiter resolves targets
+against DECLARATIONS; the file claim is the one channel built for that shape, and it was unreachable.
+
+**Why this class matters beyond C.** A silently-dropped optional parameter cannot be caught by the type
+checker, and its symptom is indistinguishable from a hard resolution wall. Every lane whose rate was
+blamed on "foreign headers" or "no in-project declaration" must now be re-read against this: if the
+analyzer never received `projectRoot`, it could not have stated any file claim, and the absence of
+claims is not evidence that the files are absent.
+
+**Open, and it is four lanes wide.** bash, clojure, haskell and objective-c still declare three
+parameters. None of them currently imports `fileClaimForTarget`, so the *present* impact is nil — but
+they also cannot ever state a file claim until this is fixed, and "0 uses" today is not "0 need"
+tomorrow. Whether each needs `context` is a per-lane measurement, not a blanket edit.
+
+### R130 addendum — the dropped `context` does NOT cost every lane, and the rate says which
+
+The temptation after R130 is to treat all five as broken. The measurement refuses that:
+
+| analyzer | `imports` edges | resolved | rate |
+| --- | ---: | ---: | ---: |
+| bash | 0 | 0 | — (emits none) |
+| **c** | 41,796 | 400 | **1.0%** ← the defect |
+| clojure | 0 | 732 | — (its 732 sit under another kind) |
+| **haskell** | 32,704 | 19,802 | **60.5%** ← NOT a defect |
+| objective-c | no declaration | — | unmeasured |
+
+**Haskell resolves 60.5% of 32,704 imports with NO `context` at all.** So a dropped parameter is not by
+itself a resolution failure — haskell's import targets must already be name-shaped (module qualified
+names), which the arbiter can bind without any file claim. The defect only bites where the target is
+FILE-shaped, which is exactly C and C++'s `#include`.
+
+**So the rule is conditional, not universal:** a lane needs `context` when it emits FILE-shaped targets
+(include/require/path). A lane emitting NAME-shaped targets does not, and editing it would be churn on a
+working lane. This is the same distinction R126 drew for the hardcoded-extension list — the divergence is
+the bug, not the code's shape.
+
+**Corrected state:** one lane fixed (c). haskell needs nothing. bash/clojure emit no `imports` edges and
+objective-c has no declaration — the three are **unmeasured for this defect**, not cleared.
+
+## R131 — the C lane shipped the round's first measured resolution fix: 990 rows, extFAIL still 0
+
+First fix of the wave that moves edges rather than re-pricing them. Commit `d61f87baa`.
+
+| kind | measure | before | after |
+| --- | --- | ---: | ---: |
+| `imports` | extOK | 0 | **396** |
+| `imports` | unresolved | 3,844 | **3,448** |
+| `part_of` | extOK | 0 | **594** |
+| `part_of` | unresolved | 1,583 | **989** |
+| both | **extFAIL** | 0 | **0** |
+
+**990 rows stopped reading "nothing answers this" and started reading "a file this project admits
+answers this."** The mechanism is R130's dropped `context`: declaring the fourth parameter made
+`projectRoot` arrive for the first time, so `importProjectFile` became reachable and a confirmed-on-disk
+candidate could be claimed.
+
+**Why this is safe rather than a re-pricing.** `fileClaimForTarget` stats the candidate and refuses an
+extension the run does not admit and a file over the population cap, so a claim that MISSES is REFUTED
+and costs the lane a clause — **this channel can only ever approve a file that is really there.**
+`extFAIL` staying at 0 is the proof, and it is checked on the same run.
+
+**What it is not.** The 990 are `extOK` (an external/file outcome), **not** `resolved`. They were already
+not-resolutions and remain not-resolutions; what changed is that they are now STATED rather than silent.
+That is a clause-3 correctness gain, not a resolution-rate gain, and it must not be reported as one.
+
+**Five instruments shipped with it, each with a control that can fail** — which is the standard the brief
+asked for and the first time it has been met end-to-end in this wave:
+`c-include-form-probe` (proves the form split fires by mutating it away), `c-import-target-spelling` (the
+corpus spelling for both forms, verbatim), `c-import-false-bind` (**the false-binding risk this fix was
+originally rejected for**), `c-include-split` (the (a)/(b) file-exists split, streaming), and
+`c-wall-defect-split` (R129's wall split, joined from the gate's own dump).
+
+**Pre-existing and untouched:** `part_of`'s one `extFAIL` (`snappy_version`) predates this commit and is
+unchanged by it. Recorded rather than absorbed.
+
+## R132 — TypeScript's clause-3 failure decomposed: the 320,579 is real, and 71% of it is `calls`
+
+TypeScript prices **0 of a 320,579 residual**. Its seven `causeRulings` entries all carry a `falsifier`
+and none carries a `count` or `edges`, and `rulingCount` reads only those two (`incoming-gate.ts:3862-3865`).
+The gate is right and the declaration is wrong.
+
+**But the entries are not causes at all, and that is the actual defect.** Read their `from` fields:
+
+| entry | what it actually measures |
+| --- | --- |
+| `directory-level-ambiguity` | `collRes` — the share of **resolved** where the tie-break chose; reported beside `resolved`, never folded in |
+| `declaration-merging` | a construct census over the admitted population |
+| `mixin-shape` | 2 call-shaped heritage clauses over 17,350 files |
+| `reference-directive` | 50 directive **sites** |
+| `grammar-swap-safety` | fixture suite 123 pass / 0 fail |
+| `no-regex-resolution` | a statement about how relations are read |
+
+Five of the six are **methodology notes and site counts**, not priced shares of the residual. `collRes` in
+particular is a property of edges that ALREADY RESOLVED, so it cannot account for one unresolved edge.
+Pricing them would have been fabrication, which is presumably why no count was ever written.
+
+**The decomposition that should replace them — the residual by kind (sums exactly to 320,579):**
+
+| kind | RESIDUAL | ambiguous | otherUnresolved |
+| --- | ---: | ---: | ---: |
+| **calls** | **228,455** | 62,701 | 165,754 |
+| references | 37,897 | 4,344 | 33,553 |
+| imports | 23,560 | 10,577 | 12,983 |
+| renders | 11,809 | 1,962 | 9,847 |
+| instantiates | 6,839 | 2,783 | 4,056 |
+| uses | 6,508 | 192 | 6,316 |
+| decorates | 1,997 | 0 | 1,997 |
+| exports | 1,801 | 545 | 1,256 |
+| extends | 1,394 | 66 | 1,328 |
+| overrides | 196 | 173 | 23 |
+| implements | 74 | 0 | 74 |
+| part_of | 49 | 12 | 37 |
+| **TOTAL** | **320,579** | 83,355 | 237,224 |
+
+**`calls` is 71.2% of the entire clause-3 residual.** A price that does not name `calls` as its dominant
+term is not a price, whatever its total says. Conversely, this makes TS's clause-3 problem tractable:
+one kind, 228,455 edges, and the lever is the same same-file/owner-channel question every other lane is
+asking.
+
+**What a correct clause 3 for TS must do:** price the residual per kind, and for each kind state either a
+measured cause with a count and a falsifier, or the same-file defect split (R129) proving how much is the
+analyzer's. `decorates` (1,997 residual, 0 ambiguous) and `part_of` (49 residual, 0 resolved) are small
+enough to be decided outright rather than priced.
+
+**State: open.** No edit made to TS's declaration. The decomposition above is the input to one.
+
+## R133 — THE `.h` SNIFFER IS DEAD CODE: `parseFile` never passes `content`, so every `.h` routes to C
+
+The C lane found this while correcting its own instrument, and it is the second time today that a lane has
+caught me reading code without executing it. Recorded in full because it is the same defect class as R130
+— a parameter that exists, is documented, and is never passed.
+
+**The construction:**
+
+| site | code |
+| --- | --- |
+| `language-detection.ts:376` | `detectLanguageFromPath(filePath: string, content?: string)` — **content IS a parameter** |
+| `language-detection.ts:296-303` | *"Content is used ONLY to disambiguate ambiguous extensions — currently the `.h` header which is shared by C, C++, and Objective-C. Deterministic marker-based sniffing (not ML): Objective-C if @interface/@protocol…, C++ if class/namespace/template/virtual/override or std::/C++ includes, else C."* |
+| `pool-worker.ts:1597` | `const language = detectLanguageFromPath(filePath) ?? "unknown"` — **content NOT passed** |
+| `incoming-gate.ts:151` | imports the same function |
+
+So the `.h` sniffer is **dead code in the parse path**. Every `.h` file routes to C, regardless of whether
+its body says `class`, `namespace`, `template`, `virtual`, `override`, `std::`, or a C++ include.
+
+**Why it hid for so long, and why it is worse than a wrong count.** The sniffer looks correct at the call
+site a reviewer would read — the grammar doc at `:296` describes behaviour that the parameter list
+supports. Only the CALLER shows the argument is missing, and the caller is two files away. This is exactly
+R130's shape (`context` declared optional, dropped by five analyzers) with a different victim, and it means
+the C lane's own earlier instrument was measuring **C++ source through the C grammar**: 42 "calls defects"
+were all `assembler_x64.h`'s constructor `Address(Register, int32_t, bool)`, which the C grammar reads as a
+function named `ASSERT`.
+
+**The consequence for the fleet, stated as a bound and not a guess.** Every `.h` file in the corpus is
+currently parsed by the C analyzer. The cpp declaration admits `.h` (23,237 files, R125) — so those files
+are ALSO being counted in a cpp population whose analyzer never sees them through this path. How much of
+cpp's or C's table is affected is **unmeasured**; what is established is that the router's one documented
+disambiguation does not run.
+
+**State: open. No fix made.** The one-line candidate is to pass the file's text at `:1597`, but that forces
+a read before routing and changes the population of two lanes at once — it must be measured, not patched.

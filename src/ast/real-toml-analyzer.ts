@@ -928,7 +928,7 @@ export class RealTomlAnalyzer implements ASTEngine.LanguageAnalyzer {
       kind: ASTEngine.SymbolKind.Module,
       range: range(rootNode),
       scope: "",
-      visibility: "public",
+      visibility: undefined,
       ownerName: undefined,
       ownerKind: undefined,
       metadata: {
@@ -1186,7 +1186,7 @@ export class RealTomlAnalyzer implements ASTEngine.LanguageAnalyzer {
         kind: ASTEngine.SymbolKind.Property,
         range: range(pair),
         scope: "",
-        visibility: "public",
+        visibility: undefined,
         ownerName: owner,
         ownerKind: owner === moduleName ? ASTEngine.SymbolKind.Module : ASTEngine.SymbolKind.Namespace,
         metadata: {
@@ -1277,7 +1277,7 @@ export class RealTomlAnalyzer implements ASTEngine.LanguageAnalyzer {
           // range is inside its table's and containment is checkable.
           range: range(node),
           scope: "",
-          visibility: "public",
+          visibility: undefined,
           ownerName: owner,
           ownerKind: owner === moduleName ? ASTEngine.SymbolKind.Module : ASTEngine.SymbolKind.Namespace,
           metadata: {

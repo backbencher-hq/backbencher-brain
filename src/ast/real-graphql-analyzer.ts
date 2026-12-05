@@ -729,7 +729,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Namespace,
             range: this.nodeToRange(node),
             scope: "",
-            visibility: "public",
+            visibility: undefined,
             docstring: this.descriptionOf(node),
             metadata: {
               graphqlType: t === "SchemaDefinition" ? "schema" : "schema_extension",
@@ -756,7 +756,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Property,
             range: this.nodeToRange(opDef),
             scope: "schema",
-            visibility: "public",
+            visibility: undefined,
             returnType: rootType,
             ownerName: "schema",
             ownerKind: ASTEngine.SymbolKind.Namespace,
@@ -849,7 +849,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
               kind,
               range: this.nodeToRange(node),
               scope: "",
-              visibility: "public",
+              visibility: undefined,
               docstring: this.descriptionOf(node),
               metadata: { graphqlType: t, partial: true, inExtension: true, topLevel: true },
             })
@@ -889,7 +889,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             scope: owner.name,
             ownerName: owner.name,
             ownerKind: owner.kind,
-            visibility: "public",
+            visibility: undefined,
             docstring: this.descriptionOf(node),
             metadata: { graphqlRole: "enum_value", ...(inExtension ? { inExtension: true } : {}) },
           })
@@ -916,7 +916,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Function,
             range: this.nodeToRange(node),
             scope: "",
-            visibility: "public",
+            visibility: undefined,
             parameters: argsNode ? this.extractArguments(argsNode) : [],
             docstring: this.descriptionOf(node),
             metadata: {
@@ -960,7 +960,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Property,
             range: this.nodeToRange(node),
             scope: owner.name,
-            visibility: "public",
+            visibility: undefined,
             returnType,
             ownerName: owner.name,
             ownerKind: owner.kind,
@@ -1033,7 +1033,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Property,
             range: this.nodeToRange(node),
             scope: owner.name,
-            visibility: "public",
+            visibility: undefined,
             returnType: fieldType,
             ownerName: owner.name,
             ownerKind: owner.kind,
@@ -1094,7 +1094,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
           kind: ASTEngine.SymbolKind.Method,
           range: this.nodeToRange(node),
           scope: "",
-          visibility: "public",
+          visibility: undefined,
           metadata: {
             graphqlRole: "operation",
             graphqlOperationType: opType,
@@ -1163,7 +1163,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             kind: ASTEngine.SymbolKind.Method,
             range: this.nodeToRange(node),
             scope: "",
-            visibility: "public",
+            visibility: undefined,
             metadata: { graphqlRole: "fragment", ...this.directiveMetadata(directivesOf(node)) },
           })
           const typeCondition = this.firstChildOfType(node, "TypeCondition")
@@ -1387,7 +1387,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
       // vocabulary, which cost 210 ms (18%) on the public schema and could
       // disagree with the emit path the moment a spelling changed.
       if (s.metadata?.topLevel !== true) continue
-      exports.push({ name: s.name, kind: s.kind, range: s.range, visibility: "public" })
+      exports.push({ name: s.name, kind: s.kind, range: s.range, visibility: undefined })
       // ...and as an EDGE, because `ParseResult.exports` has no consumer.
       //
       // `parallel-indexer.ts` reads `result.imports` (line 3293, into `brain_import`)
@@ -1632,7 +1632,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
       kind,
       range: this.nodeToRange(node),
       scope: "",
-      visibility: "public",
+      visibility: undefined,
       docstring: this.descriptionOf(node),
       metadata: {
         // `graphqlType` is the GRAMMAR's node type, on every branch of this
