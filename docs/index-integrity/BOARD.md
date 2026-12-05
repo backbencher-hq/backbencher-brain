@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 14 · Fixed this wave: 29 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 15 · Fixed this wave: 31 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -35,6 +35,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 
 ## P1 — documented capability that does not exist
 
+| `RV-A-1` | `bb stats`/`bb status` report an UNREADABLE index as a measured `0 files 0 symbols` and exit 0 — while `bb projects` calls the same file `UNREADABLE ... unknown, not zero`. The product contradicted itself and told the user to rebuild an index that was present | **FIXED** | fix_commit: `f8aa45616` · accept_cmd: `npx tsx script/xl/verify-rva1-unreadable.ts` · accept_exit: 0 · PROOF: 11 checks. Corrupting only the 16-byte SQLite header: old build `no index ...` exit **0** and `files 0 | symbols 0`; fixed build `UNREADABLE — ... file is not a database` + `UNKNOWN, not zero`, exit **1**, `--json` emits `null` not `0`. 6 of 11 checks fail against the unfixed build. |
+
 | id | defect | state | evidence |
 |---|---|---|---|
 | `XL-1` | http-contract could not fire on ASP.NET (541 routes → 0 edges); composed routes | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-route-composition.ts` · accept_exit: 0 · PROOF: 79 → 381 distinct paths, 304 newly reachable, 423/614 declarations resolve (68.9%). http-contract stays 0 on aspnetcore because it is a SERVER-ONLY repo with no HTTP client — the honest 0, not a miss; the composition arm is proven by its own measurement. |
@@ -52,13 +54,16 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 
 ## P2 — the numbers are wrong
 
+| `RV-A-2` | the `SEM-2` fix reached `bb index` (filtered on `embedding_blob IS NOT NULL`) but NOT `bb stats` (`cli/index.ts:1076`, unfiltered) — so `bb index` reports 10,373 usable vectors while `bb stats` reports 30,508, the retired `tfidf-v1` rows `NON_DENSE_MODELS` already proves unreadable | **OPEN** — owner: lane-sem | SEM-2's own accept_cmd still passes because it is a bare `grep -q` needing only ONE site to match — the "fix only reached one of two sites" shape. |
+| `RV-A-3` | the `Embedding Coverage` integrity check counts UNREADABLE vectors as coverage (`brain-index-health.ts:1019`, no blob/model filter). Decisive A/B: adding **12 unreadable** rows moves the verdict from **error at 79%** to **pass at 84%** — the score RISES while the store's ability to answer does not. Live: reports `ok` at 56.1% when the honest figure against its own denominator is **19.1%**, below its own `error: 20` threshold — the verdict is inverted | **OPEN** — owner: lane-sem | A check that a worse store can PASS is a gate that cannot fail. |
+
 | id | defect | state | evidence |
 |---|---|---|---|
 | `G-1` | `verify-quality-gate` constant-false ("exact ten" vs 16) | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-quality-gate.ts` · accept_exit: 0 |
 | `G-2` | `verify-deletion-safety` hardcoded `=== 10` vs 16 | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-deletion-safety.ts` · accept_exit: 0 |
 | `G-3` | 6 live tautologies in the verify chain (`length >= 0` shapes that can never fail) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-analyze.ts` · accept_exit: 0 |
 | `G-4` | 2 gates fail open: `try { parse } catch {}` then assert on the initialiser | **FIXED** | fix_commit: `next` · accept_cmd: `BB_DATA_DIR=$PWD/.bbgate npx tsx script/verify-evidence-governance.ts` · accept_exit: 0 |
-| `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL | **OPEN** — owner: lane-gates | ran it: exit 1 |
+| `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL — and one assertion was VACUOUS (`cleanRebuild()` ran BEFORE the snapshot, so both sides compared the same wiped index) | **FIXED** | fix_commit: `bd611312f` · accept_cmd: `npm run verify:indexing-lifecycle` · accept_exit: 0 · PROOF: **212/217 → 219/219 ALL PASS**, 4m8s. 6 were assertion bugs (derived-pass mismatch, abort-before-flush), 1 was a PRODUCT bug the `derived: <pass>` row was missing (fixed in src/cli). The vacuous assertion now snapshots BEFORE the rebuild and is proven live by injecting a phantom row (invisible under the old ordering). |
 | `G-6` | the gate that finds orphan gates was unreachable from the dev loop: it ran only from `prepublishOnly`; and its own baseline had 69 undeclared orphans, 16 undeclared source-named gates, and 7 lane ledgers claiming `verified` over `known-gap` records | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/m61/verify-orphan-gates.ts` · accept_exit: 0 · PROOF: gate verdict KNOWN-GAP (11/15) → **VERIFIED (15/15, 11/11 mutants)**. Wired into `npm test` as `test:orphan-gate`. 12 orphans WIRED into `npm test` (7 campaign xl proofs + 5 passing top-level gates) rather than baselined; 6 failing top-level gates baselined with NAMED reasons + measurements; 7 ledger entries corrected to match their on-disk records. Falsifiable: planting `script/zz-probe/verify-imaginary.ts` fails G1 with that exact path. |
 | `G-7` | parity gate unfalsifiable in `npm run verify`: `npm run build` ran first, so dist was always current by the time it was checked | **FIXED** | fix_commit: `next` · accept_cmd: `touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts` · accept_exit: 1 |
 | `L-3` | `is_cross_file` on unresolved rows: the column is `NOT NULL DEFAULT 0`, so every unbound row asserts `false` — a claim about a second file that does not exist (583,115 of 784k live rows). WITHDRAWN AS A USER-FACING DEFECT: **nothing reads the derived value** (2 writers, 0 readers), so it ships no false statement. The REAL defect it exposed was `isCrossFile: r.isCrossFile ?? (sourceFile !== targetFile)` — an unreachable fallback, because the column is NOT NULL | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-l3-cross-file.mts` · accept_exit: 0 · PROOF: 7 checks. Unresolved rows assert 0 (measured), bound rows are 100% correct, 0 readers. Precedence inverted: resolved endpoints answer first, the column is consulted only when an endpoint did not resolve. Falsifiable — reverting the file fails 2 checks. |
