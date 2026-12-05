@@ -917,32 +917,6 @@ function boundSourceText(snippet: string | undefined | null, startLine: number, 
 }
 
 /**
- * Tokenize code snippet + name for TF-IDF semantic embedding.
- * Splits camelCase, PascalCase, snake_case, kebab-case identifiers
- * and returns token-weight pairs for similarity matching.
- */
-function tokenizeCodeForEmbedding(snippet: string, name: string): { token: string; weight: number }[] {
-  const tokens = name.split(/(?=[A-Z])|_|-|\.|\s+/)
-    .filter(t => t.length > 1)
-    .map(t => t.toLowerCase())
-  // Add tokens from snippet (first 500 chars for performance)
-  const snippetTokens = snippet.slice(0, 500)
-    .split(/[^a-zA-Z0-9_]+/)
-    .filter(t => t.length > 1 && t.length < 40)
-    .map(t => t.toLowerCase())
-  tokens.push(...snippetTokens)
-  // Count frequencies
-  const freq = new Map<string, number>()
-  for (const t of tokens) freq.set(t, (freq.get(t) ?? 0) + 1)
-  // Return weighted tokens
-  const total = tokens.length || 1
-  return [...freq.entries()]
-    .filter(([, c]) => c > 1) // At least 2 occurrences for signal
-    .slice(0, 32) // Cap at 32 tokens
-    .map(([token, count]) => ({ token, weight: count / total }))
-}
-
-/**
  * M64.C: the files this project WOULD index, under the indexer's own rules.
  *
  * Exported for bb_health, which needs to answer "is my new file in the index?"
@@ -3686,46 +3660,23 @@ async function drainBackgroundEmbeddings() {
           }
           continue
         }
-        // Fall back to TF-IDF for the unaccounted remainder of the batch.
-        // Items already embedded/failed in committed chunks must not be
-        // re-processed (that would double-count AND write duplicate
-        // :embed/:tfidf rows for the same symbol).
-        try {
-          const { createHash } = await import("crypto")
-          const { existsSync } = await import("node:fs")
-          if (!existsSync(job.projectPath) || !existsSync(BrainDatabase.getDbPath(job.projectId))) {
-            log.debug("dropping fallback embeddings for removed project", { projectId: job.projectId })
-            backgroundEmbedMetrics.skipped += job.items.length - accounted
-            accounted = job.items.length
-            continue
-          }
-          const fallbackDb = await BrainDatabase.getRawInstance(job.projectId)
-          const tfidfInsert = fallbackDb.prepare(`
-            INSERT OR REPLACE INTO brain_semantic_embedding
-            (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `)
-          for (let k = accounted; k < job.items.length; k++) {
-            const item = job.items[k]
-            const tokens = tokenizeCodeForEmbedding(item.snippet, item.name)
-            // A symbol with no tokenizable content exits the queue as
-            // `skipped` — it must still be counted (conservation), it is
-            // just not a failure.
-            if (tokens.length === 0) { backgroundEmbedMetrics.skipped++; continue }
-            backgroundEmbedMetrics.fallback++
-            const contentHash = createHash("sha256").update(item.snippet).digest("hex")
-            tfidfInsert.run(
-              `${item.symbolId}:tfidf`, job.projectId, item.symbolId, item.kind || "symbol",
-              "tfidf-v1", JSON.stringify(tokens), tokens.length, contentHash,
-              JSON.stringify({ name: item.name, kind: item.kind }), 0.15, Date.now(), Date.now(), Date.now(),
-            )
-          }
-          accounted = job.items.length
-        } catch (fallbackErr: any) {
-          log.warn("TF-IDF fallback also failed", { error: fallbackErr?.message })
-          backgroundEmbedMetrics.failed += job.items.length - accounted
-          accounted = job.items.length
-        }
+        // NO LOCAL FALLBACK IS WRITTEN (owner decision; ledger SEM-16).
+        //
+        // This block used to write `tfidf-v1` rows — sparse token lists derived from the
+        // snippet's own identifiers — for every symbol the provider failed to embed. It was
+        // added as "the index's ability to record a symbol lexically", but nothing reads it:
+        // `semantic-search.ts` lists `tfidf-v1` in `NON_DENSE_MODELS` and the ONLY thing it
+        // does with a non-dense model is route to `keywordFallback`, which queries the FTS
+        // index — not these rows. So the write produced 20,135 unreadable rows on this store
+        // (against 10,373 real dense vectors) and made every coverage number a lie, because
+        // a row that exists and cannot answer still counts as coverage.
+        //
+        // The owner removed local embeddings for a reason. A silent pseudo-embedding that is
+        // neither "the user's own key" nor "no embeddings" is exactly the third state that
+        // decision eliminated, so it is gone. A provider failure is now recorded as a failure
+        // — honestly — and the keyword path answers, which is a supported mode.
+        backgroundEmbedMetrics.failed += job.items.length - accounted
+        accounted = job.items.length
       }
       // Yield to the event loop between jobs so the indexer is never starved.
       await new Promise((r) => setTimeout(r, 0))
@@ -4013,6 +3964,38 @@ function p02AllowedPairSqlList(): string {
   return P02_BRIDGE_PAIRS.map(([a, b]) => `'${a}|${b}'`).join(",")
 }
 
+/**
+ * XL-10 — THE FAMILY PAIRS THAT ARE LEGITIMATE BY CONSTRUCTION, NOT BY EVIDENCE.
+ *
+ * A declared pair (`ts|js`, `c|cpp`, `java|kotlin`) exists because these languages share a
+ * module system: `import "./x.js"` resolves to `x.ts`, and a `.h` declares what a `.c`
+ * defines. Those bindings are real without an import row, because the *resolver* followed a
+ * module specifier or an include chain to get there.
+ *
+ * The defect this guards: the exemption was applied to the WHOLE language pair, so EVERY
+ * `src/…ts` → `script/…mjs` name coincidence was waved through on the grounds that
+ * typescript and javascript are related. Measured before the fix: 23 such rows, every one a
+ * production symbol bound to a throwaway probe script (`probe-e1-offset-units.mjs`,
+ * `probe-p9-design-options.mjs`, `groovy-build-compare.mjs`, …), and **not one** backed by an
+ * import naming the target.
+ *
+ * So a family pair is exempt only when the edge's own binding evidence says the resolver
+ * followed a real module path — `bindingBasis` naming an import/reexport/qualified module
+ * specifier. A pure name coincidence inside a family is not evidence, which is exactly the
+ * rule the non-family pairs already follow.
+ */
+const P02_FAMILY_PROVEN_BASIS = /import|reexport|include|module|specifier|export/i
+
+/** True when a declared-pair row carries evidence that the resolver followed a module path. */
+export function p02PairEvidenceIsStructural(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== "object") return false
+  const m = metadata as Record<string, unknown>
+  if (typeof m.bindingBasis === "string" && P02_FAMILY_PROVEN_BASIS.test(m.bindingBasis)) return true
+  if (typeof m.importedBindingSpecifier === "string" && m.importedBindingSpecifier.length > 0) return true
+  if (typeof m.importedBinding === "object" && m.importedBinding !== null) return true
+  return false
+}
+
 /** A cross-language binding is evidence-bearing only for a declared pair. */
 export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false
@@ -4144,6 +4127,27 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
+           -- XL-10 IS NOT FIXED HERE, AND THE REASON IS WORTH RECORDING.
+           --
+           -- The defect is real: this repo has 800 ts|js family rows and 796 of them carry
+           -- NO bridge mechanism -- production symbols bound to throwaway probe scripts --
+           -- and the blanket pair exemption is what let them through. The obvious fix is to
+           -- demand structural evidence on the row. IT WAS IMPLEMENTED AND REVERTED, because
+           -- it cannot be done at this layer:
+           --
+           --   * bridge_mechanism is the precise discriminator (905 of 929 aspnetcore C/C++
+           --     rows carry one; 0 of 800 of this repo's coincidences do) but the evidence
+           --     pass that writes it runs AFTER this gate. That ordering IS defect XL-4.
+           --   * resolution metadata (importedBindingSpecifier, bindingBasis) IS populated at
+           --     gate time, yet a resolved cross-language import and a name collision are
+           --     indistinguishable there: the committed positive control
+           --     (test/fixtures/polyglot/ts-js, a real import of ./pricing.js) FAILED the
+           --     metadata predicate, while genuine C/C++ include-chain rows passed it only
+           --     14 of 929. A predicate that rejects the positive control is not a fix.
+           --
+           -- So XL-10 is BLOCKED ON XL-4: the gate must be able to SEE the evidence first.
+           -- Until the ordering is fixed this exemption stays as it is, rather than being
+           -- narrowed by a test that cannot tell a real import from a coincidence.
            AND (lower(sf.language) || '|' || lower(tf.language)) NOT IN (${allowedPairs}))`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
@@ -5623,7 +5627,17 @@ const insertFile = rawDb.prepare(`
                symbolEndLine,
                symbolStartIndex,
                symbolEndIndex,
-               symbol.visibility || "public",
+               // SC-16: NEVER FABRICATE A VISIBILITY. This was `symbol.visibility || "public"`,
+               // which turned "the analyzer did not report visibility" into the positive claim
+               // "this symbol is publicly exported". Measured consequence: 80,781 non-code
+               // symbols (json 46,339, markdown 29,437, graphql 4,203, yaml 741, toml 61) carried
+               // visibility='public' with no analyzer behind it, and `doc-engine.ts:1313` reads
+               // exactly that value to decide a symbol is an EXPORT — so every data symbol became
+               // a documentation export.
+               //
+               // An absent fact is absent. NULL lets a consumer distinguish "declared public"
+               // from "not declared", which is the distinction the column exists to carry.
+               symbol.visibility || null,
                symbol.parameters ? JSON.stringify(symbol.parameters) : null,
                symbol.returnType || null,
                symbol.qualifiedCalls ? JSON.stringify(symbol.qualifiedCalls) : null,

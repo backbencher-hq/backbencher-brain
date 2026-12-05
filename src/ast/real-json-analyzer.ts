@@ -278,7 +278,7 @@ export class RealJsonAnalyzer implements ASTEngine.LanguageAnalyzer {
       qualifiedName: rootName,
       range: this.nodeToRange(rootNode),
       scope: "",
-      visibility: "public",
+      visibility: undefined,
       metadata: {
         jsonSpecific: true,
         documentType: this.documentType(ctx),
@@ -298,7 +298,7 @@ export class RealJsonAnalyzer implements ASTEngine.LanguageAnalyzer {
       name: rootName,
       kind: ASTEngine.SymbolKind.Module,
       range: rootSymbol.range,
-      visibility: "public",
+      visibility: undefined,
     })
 
     const frameworks = this.detectFrameworks(ctx)
@@ -564,7 +564,7 @@ export class RealJsonAnalyzer implements ASTEngine.LanguageAnalyzer {
         ownerName: parentName,
         ownerKind: parentPath === ctx.rootName ? ASTEngine.SymbolKind.Module : ASTEngine.SymbolKind.Class,
         scope: parentPath,
-        visibility: "public",
+        visibility: undefined,
         returnType: valueType,
         metadata: {
           jsonSpecific: true,
@@ -1887,7 +1887,7 @@ const bracket = parent.lastIndexOf("[")
       ownerName,
       ownerKind: ASTEngine.SymbolKind.Class,
       scope: ownerName,
-      visibility: "public",
+      visibility: undefined,
       returnType: "object",
       metadata: {
         jsonSpecific: true,
@@ -1928,7 +1928,7 @@ const bracket = parent.lastIndexOf("[")
       ownerName,
       ownerKind: ASTEngine.SymbolKind.Class,
       scope: ownerName,
-      visibility: "public",
+      visibility: undefined,
       returnType: "array",
       metadata: {
         jsonSpecific: true,
