@@ -5399,3 +5399,34 @@ not a broken probe.
 
 **State: open, fleet-wide, shared machinery.** No `src/` change made. `cf384de28` is evidence and
 instruments only.
+
+### R137 addendum — `struct` is not the only missing kind. SIX container kinds are absent from CLASS_LIKE
+
+Read from the canonical `SymbolKind` enum (`types.ts:10-42`) rather than grepping analyzers, `CLASS_LIKE`
+(`member-owner-resolution.ts:70` = `class, interface, trait, enum`) omits every one of these:
+
+| kind | canonical spelling | owns members? | in CLASS_LIKE |
+| --- | --- | --- | --- |
+| `Struct` | `struct` | **yes** — c, cpp, csharp, go, rust, swift, nim, zig, elixir, erlang, fsharp, solidity, vb, clojure, powershell | **NO** |
+| `Impl` | `impl` | **yes** — rust (`impl Foo { fn bar(&self) }` is the canonical member owner) | **NO** |
+| `Actor` | `actor` | **yes** — erlang, swift | **NO** |
+| `Union` | `union` | **yes** — c, cpp, zig | **NO** |
+| `Mixin` | `mixin` | **yes** — dart | **NO** |
+| `Extension` | `extension` | **yes** — swift, dart | **NO** |
+| `Record` | `type` (alias) | **yes** — csharp, java | **NO** (it aliases to `type`) |
+| `Namespace` / `Module` | `namespace` / `module` | containers in the indexer, **not** class-like owners | correctly EXCLUDED |
+
+**So the gap is six real kinds, and `struct` is only the one go happened to hit.** `impl` is the worst
+omission for rust — an `impl` block is where every Rust method lives, and no `impl` is class-like, so the
+owner resolver cannot bind a single Rust method to its type through this channel.
+
+**This must still be measured, not assumed.** Whether each kind *should* be class-like is a per-language
+question: a `union` in C shares the struct's member syntax, an `impl` in Rust does not own its type (it is
+attached to one), and `mixin`/`extension` are attachment forms rather than declarations. **Do not add all six
+to one list and call it fixed** — the go measurement showed the list is load-bearing in both directions
+(1,936 lost, 37 gained), so each addition needs its own before/after on a lane that publishes the kind.
+
+**The safe, established part:** `struct` is already treated as a container in TWO indexer sites
+(`parallel-indexer.ts:3711`, `:5349`), so admitting it to `CLASS_LIKE` makes the resolver agree with the
+indexer it reads. That is a consistency fix, not a new claim, and the go lane bounded its blast radius over
+18 lanes. The other five need their own measurement first.
