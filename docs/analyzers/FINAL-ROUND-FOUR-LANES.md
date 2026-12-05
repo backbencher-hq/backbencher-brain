@@ -5499,3 +5499,33 @@ shown — which is R127's error made visible **in the tool's own output** instea
 wall-split instrument, and it removes the failure mode that has now cost this round four separate
 corrections (R127, R132, R136, R137's proxy error — all the same count-vs-classification confusion). The
 next lane reads `own`/`plain`/`owner` off the dump and cannot get it wrong.
+
+### R138 addendum — MY CONTROL WAS WRONG BY ONE TERM, and the wrong version invents work
+
+I told the TS lane: *"own=Y AND plain=Y should not appear at all — if any do, that is a gate bug."* That is
+wrong, and the lane checked it instead of applying it.
+
+**`own=Y && plain=Y` DOES appear — 23 rows on a cap-200 run.** Every one carries `owner=Y`. That is the
+owner channel, and the order is the documented rule (`incoming-rule.ts:2311`): the channel is checked
+**first**, before the ambiguity branches, because production WITHDRAWS the name binding for a `calls`/`uses`
+row carrying `metadata.owner` and re-binds only through the channel. On such a row the own-file tie-break is
+**deliberately unreachable**. The rule is working, not failing.
+
+**The control that must be zero has THREE terms:**
+```
+own=Y  AND  plain=Y  AND  owner=N     -> measured 0
+restricted to ambiguous outcomes       -> measured 0
+```
+The two-term version reports 23 "defects" that are the owner rule firing correctly. **That is R134's error
+in mirror image — inventing work out of a rule that behaved as designed** — and it is the fourth distinct
+instance of that class this round. The lane added `ownerDeclined` as its own class precisely to separate it,
+which is the correct structural answer.
+
+**Merged and verified on `main`.** `701df29f9` + `cd57b36bd` merged; the four columns were re-tested
+independently by me on the C lane's dump and read 13 fields with correct values
+(`imports unresolved Cocoa/Cocoa.h … 0 N N N`), so the change is not TS-specific and every lane inherits it.
+
+**And the lane's instrument caught two real defects in ITSELF before publishing anything** — it read TABLE 1
+with the C lane's dump layout instead of this gate's, and it assumed `--dump` excludes ext/bind rows (it does
+not: `--dump` prints every NON-RESOLVED row, so `dumped == edges − resolved` exactly). Neither number reached
+a reader. That is the standard the brief asked for and it is the second lane to meet it end-to-end.
