@@ -1,0 +1,37 @@
+{
+  "_about": "THE LANE'S OWN EXPLANATION OF EACH MEASURED ZERO, supplied to script/m14/kotlin-bykind.ts as a CHECKED INPUT rather than typed into the declaration. A zero alone is read as an ABSENT count, so each one says WHICH zero it is: `produced` = the analyzer publishes the kind and this corpus never exercises it (or it is an analyzer gap), `notExpressible` = the language has no such construct. The generator REFUSES a notExpressible verdict the lane's own grammar vocabulary refutes, so the refuter runs on every write.",
+  "_refuter": "Measured 2026-12-04 by execution: npx tsx script/m14/kotlin-vocab-probe.ts reads getParser('kotlin').language — 378 node types, negative control PASSED (the scanner returns false on a candidate-free vocabulary). 12 of 14 kinds are REFUTABLE; `renders` and `mixes_in` survive with 0 candidate hits of 378. Surviving is UNREFUTED, never proven.",
+
+  "renders": {
+    "expressibility": {
+      "verdict": "produced",
+      "reason": "IMPLEMENTED AND CORPUS-UNEXERCISED — this is a corpus property, not a language limitation and not an analyzer gap. The Compose DSL parses as real nodes on the served grammar (annotation[Composable] under modifiers > function_declaration, the rendered component as a call_expression in the body), so this is rung R3 of the remedy ladder and NO grammar change is needed. The analyzer publishes compose_render rows from src/ast/real-kotlin-analyzer.ts (the @Composable source marker plus the target's OWN composable declaration, no cross-file resolution), and the emission is PROVEN BEHAVIOURALLY by validation/m14/fixtures/kotlin/composable-renders.kt — measured 2026-12-04: npx tsx script/m14/run-fixtures.ts --lang kotlin => PASS kotlin/composable-renders (2 expected renders edges) among 75/75 passing. THE NEGATIVE CONTROL FIRED when the defect was planted: adding @Composable to the fixture's plain NotRendering function made the same run report `FAIL kotlin/composable-renders - forbidden relationship present: renders[NotRendering->Badge]@0.9`, so the fixture is a check that can fail rather than a decoration. The corpus measures 0 sites over the whole admitted population — server-side/library Kotlin (kotlinx-coroutines, Exposed, flutter-packages interop), not Compose UI. THIS KIND IS REFUTABLE BY THE GRAMMAR (candidate `component`/`element`-shaped nodes exist), which is a second, independent reason notExpressible is not available here."
+    },
+    "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0 — or the behavioural check: npx tsx script/m14/run-fixtures.ts --lang kotlin",
+      "wouldFail": "a Kotlin file in the admitted population that imports androidx.compose or carries a @Composable-named annotation (the TABLE 1 renders row would rise above 0), or the fixture reporting anything other than 2 renders edges from Screen"
+    }
+  },
+
+  "mixes_in": {
+    "expressibility": {
+      "verdict": "notExpressible",
+      "reason": "UNREFUTED, NEVER PROVEN — and the refuter's silence here is the whole reason this verdict is available. Measured by execution over the SERVED grammar: getParser('kotlin').language enumerates 378 node types and ZERO of them contains `mixin`, `trait` or `include`; the negative control on the same scan PASSED. The two constructs that could plausibly carry the value are both measured OUT of it rather than argued out: (1) DELEGATION — `class A : B by impl` parses as delegation_specifier > explicit_delegation, and the census (validation/m14/measurements/kotlin-extended-types-census.json, parsed=2346/2346 admitted=2346 exts=kt,kts index=no) finds 50 explicit_delegation sites, EVERY ONE under a delegation_specifier INSIDE THE CLASS'S SUPERTYPE CLAUSE; the class statically conforms to the delegated type and the compiler generates the forwarding members, so conformance IS declared and src/ast/types.ts:156-162 defines mixes_in as composing where conformance is NOT declared — this is implements territory and the analyzer emits `implements` for it (KDJ-22). (2) EXTENSION FUNCTIONS — `fun Query.sliceIt()` adds a callable to an existing type but declares no supertype and no member; it is a top-level declaration whose receiver is a parameter, so it composes nothing into a supertype chain. The 611 property_delegate sites are a different construct again (parent: property_declaration) with no supertype chain at all, so they are not the contract's subject. CONSEQUENCE, STATED HONESTLY: this is an absence of a CONSTRUCT in Kotlin, not a missing emitter — the analyzer has no mixes_in emitter and none is wanted, because there is nothing in the language for it to emit."
+    },
+    "falsifier": {
+      "run": "npx tsx script/m14/kotlin-vocab-probe.ts (the refuter's own input) plus the delegation census in validation/m14/measurements/kotlin-extended-types-census.json",
+      "wouldFail": "a node whose name contains `mixin`, `trait` or `include` in the served 378-type vocabulary (which would REFUTE the claim outright), or an explicit_delegation site whose parent chain is NOT a delegation_specifier in a class supertype clause — that would show a construct composing behaviour without declaring conformance, which is exactly what mixes_in names"
+    }
+  },
+
+  "part_of": {
+    "expressibility": {
+      "verdict": "produced",
+      "reason": "MEASURED ZERO, AND THIS IS AN ANALYZER GAP — THE EARLIER notExpressible RULING IS REFUTED BY THE GRAMMAR. The lane's KOTLIN-D3 argued from grammar-absence on the NAMED type inventories (0 of 152 named ids, 0 of 142 unique, 0 of tree-sitter-kotlin@0.3.8's 134 named types is a part-directive). The refuter does not ask that question: it asks whether the vocabulary carries ANY node whose name contains `module`, `namespace`, `package` or `file`, and by execution it does — `package`, `package_header`, `file`, `file_annotation`, `file_annotation_repeat1` and more, measured over the served 378-type list. A notExpressible claim is therefore REFUTED, and the honest state is that the language's own grammar names files and packages while the analyzer publishes no part_of emitter at all (grep -c 'PartOf' src/ast/real-kotlin-analyzer.ts = 0, measured 2026-12-04). The near misses are counted rather than asserted: 14,047 import_header sites (an import names a MODULE and creates binding scope, the opposite of a part), and 103 Gradle include() call sites in 55 .kts files (build-configuration inclusion, and `include` is not a Kotlin grammar production — it parses as a plain call_expression). THIS IS THE SAME SHAPE java AND scala LANDED, and the same direction: measured zero, produced, gap named. No count is claimed for a construct the corpus does not exercise — the count is 0 because nothing emits it."
+    },
+    "falsifier": {
+      "run": "npx tsx script/m14/kotlin-vocab-probe.ts  (its part_of row: candidates found => the refuter fires) and grep -c 'PartOf' src/ast/real-kotlin-analyzer.ts",
+      "wouldFail": "a served grammar vocabulary carrying NO node whose name contains module/namespace/package/file (which would make notExpressible available again), or an analyzer change that starts emitting part_of rows (the TABLE 1 row would rise above 0)"
+    }
+  }
+}

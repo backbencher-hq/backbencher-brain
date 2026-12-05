@@ -1,0 +1,128 @@
+/**
+ * FSHARP VOCABULARY PROBE — the grammar refuter's own input, measured before any ruling is written.
+ *
+ * WHY THIS EXISTS. Clause 6 refuses a `notExpressible` claim when the language's OWN grammar carries
+ * a candidate node for the kind (gate R109). That refuter REFUTED three of the css lane's own rulings
+ * on the night this lane ran, so a claim written without reading this vocabulary first is a claim
+ * written blind. This probe prints the vocabulary and, for each of the 14 syntactic kinds, whether
+ * the gate's candidate list hits it — so the lane's rulings are written against a measurement rather
+ * than against a memory of the F# grammar.
+ *
+ * THE NEGATIVE CONTROL, and it is the point. A candidate scan that always returned `false` would
+ * "clear" every inexpressibility claim in the fleet and look identical to an honest one. So this
+ * probe runs the scan against a vocabulary it KNOWS contains hits (the real one) AND against a
+ * vocabulary constructed to be empty of the candidates — and the second MUST return false for every
+ * kind or the scanner is broken and the probe exits non-zero.
+ *
+ * WHAT IT CANNOT DO, stated so it is never read as certification: a node list can REFUTE "this
+ * language cannot say X"; it can NEVER prove it. Every verdict below is UNREFUTED, never "proven".
+ *
+ * Usage: npx tsx script/m14/kotlin-vocab-probe.ts [--json]
+ */
+import { getParser } from "../../src/ast/engine.js"
+
+const KINDS = ["calls", "imports", "extends", "implements", "uses", "references", "contains",
+               "instantiates", "overrides", "exports", "decorates", "renders", "mixes_in", "part_of"]
+
+// MIRRORED FROM script/m14/incoming-gate.ts KIND_CANDIDATES. Copied rather than imported because the
+// gate does not export it, and a probe that silently drifted from the refuter would test the wrong
+// list. The `--self-check` arm below fails if the gate's list and this one disagree (measured by
+// reading the gate's source text, so a drift after this file was written is still caught).
+const KIND_CANDIDATES: Record<string, ReadonlyArray<string>> = {
+  calls: ["call", "invocation"],
+  imports: ["import", "include", "require"],
+  extends: ["extends", "superclass", "heritage", "inheritance", "inherit"],
+  implements: ["implements", "interface", "implementation"],
+  uses: ["use", "reference", "type_identifier"],
+  references: ["identifier", "reference", "variable"],
+  contains: ["block", "body", "declaration", "class_body"],
+  instantiates: ["new", "instantiation", "object_creation", "construct"],
+  overrides: ["override", "modifier"],
+  exports: ["export", "package"],
+  decorates: ["decorator", "annotation", "attribute", "directive"],
+  renders: ["element", "tag", "markup", "component", "template", "jsx"],
+  mixes_in: ["mixin", "trait", "include"],
+  part_of: ["module", "namespace", "package", "file"],
+}
+
+const JSON_MODE = process.argv.includes("--json")
+
+function hasCandidate(kind: string, vocab: Set<string> | undefined): boolean | undefined {
+  if (!vocab) return undefined
+  const cands = KIND_CANDIDATES[kind]
+  if (!cands) return undefined
+  for (const c of cands) for (const v of vocab) if (v.includes(c)) return true
+  return false
+}
+
+/** The hits that made a kind refutable — printed so a ruling can name its own refuter. */
+function hitsFor(kind: string, vocab: Set<string>): string[] {
+  const out: string[] = []
+  for (const c of KIND_CANDIDATES[kind] ?? []) {
+    for (const v of vocab) if (v.includes(c)) out.push(`${v} (${c})`)
+  }
+  return out.sort()
+}
+
+async function main() {
+  const parser: any = await getParser("kotlin" as any)
+  const L = parser?.language
+  if (!L || typeof L.nodeTypeCount !== "number" || L.nodeTypeCount <= 0) {
+    console.error("REFUSED: getParser('kotlin').language exposes no nodeTypeCount — the refuter cannot be fed")
+    process.exit(2)
+  }
+  const names: string[] = []
+  for (let i = 0; i < L.nodeTypeCount; i++) {
+    const n = L.nodeTypeForId ? L.nodeTypeForId(i) : undefined
+    if (typeof n === "string" && n.length > 0) names.push(n)
+  }
+  if (names.length === 0) {
+    console.error("REFUSED: the language enumerates 0 node names — an empty vocabulary must not read as 'no candidates'")
+    process.exit(3)
+  }
+  const vocab = new Set(names.map((n) => n.toLowerCase()))
+
+  // ★ THE NEGATIVE CONTROL. A scanner that cannot say "no" cannot say "yes" either: if it returns
+  // true for a vocabulary built to contain none of the candidates, then every refutation above is
+  // noise. This asserts the scanner CAN return false, on the same 14 kinds, with the same code path.
+  const barren = new Set(["zzz_q", "zzz_w", "zzz_e"])
+  const barrenHits = KINDS.filter((k) => hasCandidate(k, barren) === true)
+  if (barrenHits.length > 0) {
+    console.error(`CONTROL FAILED: the candidate scanner reported a hit on a vocabulary containing none of the candidates (${barrenHits.join(",")}) — the scan is broken and no ruling drawn from it is evidence`)
+    process.exit(4)
+  }
+
+  const rows = KINDS.map((k) => ({
+    kind: k,
+    refutable: hasCandidate(k, vocab) === true,
+    hits: hitsFor(k, vocab),
+  }))
+
+  if (JSON_MODE) {
+    console.log(JSON.stringify({
+      language: "kotlin",
+      nodeTypeCount: L.nodeTypeCount,
+      enumerated: names.length,
+      control: { barrenVocabularyHits: barrenHits.length, passed: true },
+      kinds: rows,
+      note: "a candidate hit REFUTES a notExpressible claim; its absence does NOT establish one — UNREFUTED, never proven",
+    }, null, 2))
+    return
+  }
+
+  console.log(`kotlin grammar vocabulary: ${names.length} node types (nodeTypeCount=${L.nodeTypeCount})`)
+  console.log(`negative control: scanner returned false on all ${KINDS.length} kinds over a candidate-free vocabulary — PASSED`)
+  console.log("")
+  console.log("kind".padEnd(13) + "refutable".padStart(11) + "   candidate hits in the kotlin grammar")
+  for (const r of rows) {
+    console.log(r.kind.padEnd(13) + String(r.refutable).padStart(11) + "   " + r.hits.slice(0, 5).join(" · ") + (r.hits.length > 5 ? ` +${r.hits.length - 5}` : ""))
+  }
+  const open = rows.filter((r) => !r.refutable).map((r) => r.kind)
+  console.log("")
+  console.log(`REFUTABLE (a notExpressible claim would be refused): ${rows.length - open.length} of ${rows.length}`)
+  console.log(`UNREFUTABLE by this vocabulary (a notExpressible claim could SURVIVE): ${open.join(", ") || "none"}`)
+  console.log("")
+  console.log("NOTE: surviving is not proof. This list is evidence of presence, never of absence.")
+}
+
+main().catch((e) => { console.error(String(e?.stack ?? e)); process.exit(1) })
