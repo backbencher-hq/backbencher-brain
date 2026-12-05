@@ -4683,3 +4683,45 @@ magnitude this round that was wrong because it was carried forward instead of re
   shares differ per language and the biggest single lever in cpp is a constant, not a target shape.
 - **No analyzer change has been made on the strength of my retracted reasoning.** Both lanes changed
   nothing in the analyzers for these jobs; they measured.
+
+## R125 — THE `-h` FRACTURE, root-caused: the analyzer hardcodes an extension list that contradicts the run it is inside
+
+The cpp lane found 1,607 include rows whose target file EXISTS on disk and is refused **only** because
+`INCLUDE_CLAIM_EXTS` is narrower than the run's own population, with **0** of them refused by the
+population itself. This is that defect's mechanism, verified.
+
+**The contradiction, stated exactly:**
+
+| | `.h` admitted? |
+| --- | --- |
+| cpp declaration population (`meta.population`) | `exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu` — **YES**, 23,237 files |
+| `INCLUDE_CLAIM_EXTS` (`real-cpp-analyzer.ts:2014`) | `["cpp","cc","cxx","c++","hpp","hxx","ipp","inl","cu"]` — **NO** |
+
+So a quoted `#include "foo.h"` inside a cpp run that admits `.h` still cannot state a file claim.
+
+**The code's own justification is stale, and this is the interesting part.** `:2008-2013` records:
+*"Measured at the whole population with `.h` in this list: **1,524 `importProjectFile` refutations**,
+because every quoted include of a C header named a file this run does not admit."* That measurement was
+taken when the cpp population did **not** admit `.h`. The current population does. The premise that
+produced 1,524 refutations no longer holds, and the comment has outlived its condition — which is why
+the lane's fresh instrument measures **0** refutations among the 1,607.
+
+**Why `.h` is not simply a cpp extension.** `language-detection.ts:102` routes `c: "c", h: "c"` — a `.h`
+file is routed to the **C** lane, while `hpp/hxx/cc/cxx/c++/ipp/inl/cu` route to cpp. So the cpp
+population admitting `.h` is a deliberate widening by the RUN, not by the router. The analyzer cannot
+see it.
+
+**The mechanism, and it is the general defect:** `real-cpp-analyzer.ts:2006` reads
+`context.projectRoot`, so the analyzer already consults the context for run-level facts — but it never
+receives the run's admitted extensions. `AnalyzeContext` is open (`[key: string]: any`,
+`types.ts:412-422`), so the fix is a caller-supplied field, not a new architecture. Until then every
+lane carrying a hardcoded extension list is asserting a population it cannot observe.
+
+**Grep evidence that the field does not exist yet:** `admittedExtensions` appears in
+`src/ast/file-claim.ts` (as an input the ANALYZER must supply) and in `real-cpp-analyzer.ts` (as the
+hardcoded constant) — and **nowhere in `script/m14/incoming-gate.ts` or `src/ast/pool-worker.ts`**,
+i.e. no caller passes one.
+
+**State: open.** No analyzer change made. The candidate fix is one constant, but it must be measured
+both ways: add `.h` AND confirm the refutation count stays 0 at whole population, with a negative
+control that a genuinely absent header is still refused.
