@@ -47,7 +47,7 @@ const DECL = "validation/m14/instruments/fsharp/incoming-declaration.json"
 const KINDS = ["calls", "imports", "extends", "implements", "uses", "references", "contains",
                "instantiates", "overrides", "exports", "decorates", "renders", "mixes_in", "part_of"]
 const EXTS = "fs,fsi,fsx"
-const FALSIFIER_RUN = `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts fsharp ${EXTS} 0`
+const FALSIFIER_RUN = `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_GATE_DEBUG_FP=1 BB_GATE_DEBUG_MEASURED=1 npx tsx script/m14/incoming-gate.ts fsharp ${EXTS} 0`
 
 // ── the refusal core, factored out so the self-test drives THE REAL CODE and not a copy ────────
 /**
@@ -91,6 +91,28 @@ function deriveBlock(logPath, args, declPopulation) {
   try { popStr = JSON.parse(fpMatch[1]) } catch { return { ok: false, code: 1, message: `unparseable [R115] fingerprint line: ${fpMatch[1]}` } }
   if (typeof popStr !== "string" || !/^parsed=\d+\/\d+ admitted=\d+ exts=[^ ]+ index=(yes|no)$/.test(popStr)) {
     return { ok: false, code: 1, message: `fingerprint ${JSON.stringify(popStr)} is not in the gate's own form parsed=N/M admitted=N exts=... index=yes|no` }
+  }
+  // ★★★ AND THE COUNT CHECK MUST ACTUALLY HAVE RUN. This is the second half of the same defect, and
+  // the ruby lane found it independently on the same night.
+  //
+  // The fingerprint proves the DECLARATION will match. It does NOT prove the RUN had measured kinds
+  // to compare against: `clause6Check` only compares when `measured.size > 0`. A log whose
+  // `[R114] measured kinds populated:` line is absent or reads 0 is a run where EVERY count
+  // comparison was SKIPPED, and such a log produces a block that is exactly as priced as one from a
+  // run that checked — indistinguishable to every reader downstream. So the arm sets
+  // BB_GATE_DEBUG_MEASURED=1 and this refuses a log that did not report 14 populated kinds.
+  const measuredMatch = raw.match(/^\s*\[R114\] measured kinds populated: (\d+)\s*$/m)
+  if (!measuredMatch) {
+    return {
+      ok: false, code: 1,
+      message: `${logPath} carries no "[R114] measured kinds populated:" line -- re-run the arm with BB_GATE_DEBUG_MEASURED=1.\n    Without it, clause 6 had no measured kinds to compare against and EVERY count check was skipped.`,
+    }
+  }
+  if (Number(measuredMatch[1]) !== KINDS.length) {
+    return {
+      ok: false, code: 1,
+      message: `[R114] measured kinds populated: ${measuredMatch[1]}, expected ${KINDS.length} -- a run that measured fewer kinds than clause 6 asks about cannot have checked them all`,
+    }
   }
 
   // (2) A DEGRADED OR FAILED RUN CANNOT SOURCE A RULING — and a MISSING line is UNKNOWN, not clean.
@@ -220,6 +242,7 @@ function selfTest() {
       // THE FINGERPRINT, exactly as R115 prints it (and as clause 3 / R114 compare it).
       lines.push(`  [R115] run fingerprint: ${JSON.stringify(opts.pop ?? CL)}`)
     }
+    if (!opts.noMeasured) lines.push(`  [R114] measured kinds populated: ${opts.measured ?? 14}`)
     lines.push(`parse failures: ${opts.failed ?? 0}   degraded (regex fallback): ${opts.deg ?? 0}`)
     lines.push("TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):")
     lines.push("type          edges    resolved  collRes  amb(decl)")
@@ -282,7 +305,7 @@ function selfTest() {
     const p = path.join(dir, "nodeg.txt")
     // Carries the FINGERPRINT and omits ONLY the degraded line, so this case isolates the defect it
     // names. Without the fingerprint it would pass for the wrong reason — refused by (1) instead.
-    writeFileSync(p, `population: 11807 parsed of 11807 sampled\n  [R115] run fingerprint: ${JSON.stringify(CL)}\nTABLE 1 — x\ntype edges\n` + rows.map(([k, n]) => `${k} ${n}`).join("\n") + "\n")
+    writeFileSync(p, `population: 11807 parsed of 11807 sampled\n  [R115] run fingerprint: ${JSON.stringify(CL)}\n  [R114] measured kinds populated: 14\nTABLE 1 — x\ntype edges\n` + rows.map(([k, n]) => `${k} ${n}`).join("\n") + "\n")
     expect("(2) degraded line ABSENT -> REFUSED (UNKNOWN is not clean)", () => deriveBlock(p, ZERO_ARGS, CL), 2)
   }
   // (2c) parse failures
@@ -294,6 +317,13 @@ function selfTest() {
   // (1c) a MALFORMED fingerprint must be refused rather than carried.
   expect("(1) malformed fingerprint -> REFUSED",
     () => deriveBlock(mk("badfp.txt", { pop: "11807 parsed of 11807 sampled" }), ZERO_ARGS, CL), 1)
+  // (1d) THE COUNT CHECK MUST HAVE RUN: a log with no [R114] line is a run where every count
+  // comparison was skipped, and its block would look exactly as priced as one that was checked.
+  expect("(1) no [R114] measured-kinds line -> REFUSED (the count check never ran)",
+    () => deriveBlock(mk("nomeasured.txt", { noMeasured: true }), ZERO_ARGS, CL), 1)
+  // (1e) fewer kinds measured than clause 6 asks about cannot be a full check.
+  expect("(1) [R114] measured kinds 9 of 14 -> REFUSED",
+    () => deriveBlock(mk("partialmeasured.txt", { measured: 9 }), ZERO_ARGS, CL), 1)
   // (6) THE SLICE TRAP: a log whose population is a 4,000-file chunk.
   expect("(6) log population parsed=4000/4000 vs decl 11807 -> REFUSED",
     () => deriveBlock(mk("slice.txt", { pop: "parsed=4000/4000 admitted=11807 exts=fs,fsi,fsx index=no" }), ZERO_ARGS, CL), 6)
@@ -314,7 +344,7 @@ function selfTest() {
   // (5) kind-block refuses a log with a kind row missing
   expect("(5) TABLE 1 missing 'renders' -> kind-block REFUSED", () => {
     const p = path.join(dir, "missing.txt")
-    const lines = [`population: 11807 parsed of 11807 sampled`, `  [R115] run fingerprint: ${JSON.stringify(CL)}`, "parse failures: 0   degraded (regex fallback): 0", "TABLE 1 — x", "type edges"]
+    const lines = [`population: 11807 parsed of 11807 sampled`, `  [R115] run fingerprint: ${JSON.stringify(CL)}`, `  [R114] measured kinds populated: 14`, "parse failures: 0   degraded (regex fallback): 0", "TABLE 1 — x", "type edges"]
     for (const [k, n] of rows) if (k !== "renders") lines.push(`${k} ${n}`)
     writeFileSync(p, lines.join("\n") + "\n")
     return deriveBlock(p, ZERO_ARGS, CL)
