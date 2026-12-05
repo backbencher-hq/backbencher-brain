@@ -4853,3 +4853,44 @@ session. Not faked. Not written. Correctly.
 
 **State: open.** Go has no whole-population number and no `__byKind`. Both are blocked on memory, not on
 work.
+
+## R129 — THE SAME-FILE DEFECT SPLIT is a reusable method, and it is the round's most useful instrument
+
+R127 recorded go's numbers. This records the METHOD, because it separates "hard" from "ours" and every
+lane needs it. It requires **no bespoke script and no whole-population run** — it is the gate's own
+`--dump` with the bound lifted:
+
+```
+BB_DUMP_LIMIT=4000 BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories \
+  npx tsx script/m14/incoming-gate.ts <lang> '<exts>' <maxFiles> --dump > <log> 2>&1
+```
+
+`--dump` prints one TSV line per NON-RESOLVED edge (`label · outcome · target · srcFile:line ·
+claimKind`), bounded by `BB_DUMP_LIMIT` (default **40**, `incoming-gate.ts:186-191`). That 40-row default
+is why two of my own attempts at this measurement produced nothing usable: I read the bound as the set.
+
+Then, per wall row, ask one question of the source: **does the row's OWN FILE declare the target exactly
+once?** Yes = a defect the analyzer owns. No = a different class (`ambInFile`, `crossFile`,
+`nothingAnywhere`, `extClaim`), and whether any of those is recoverable is a SEPARATE measurement nobody
+has made.
+
+It needs a negative control that FIRES: plant a wall row naming a name the own file declares exactly
+once, and confirm the DEFECT column rises by exactly the planted count with every other column
+byte-identical. Go's control moved `calls` 571 → 574 (+3) on 3 planted files.
+
+**Go's result, restated as the ceiling it is:**
+
+| kind | walls | DEFECT | defect share |
+| --- | ---: | ---: | ---: |
+| calls | 9,529 | 571 | **6.0%** |
+| uses | 5,080 | 1,200 | **23.6%** |
+| references | 4,270 | 637 | 14.9% |
+| instantiates | 1,525 | 132 | 8.7% |
+| imports | 2,698 | **0** | 0% |
+
+**`calls` is six times bigger than `uses` by walls and less than half as dense in real defects.** For a
+programme whose order was set by wall volume, this inverts it: attack `uses`-shaped kinds on defect
+density, not `calls`-shaped kinds on volume. And `imports` having **zero** same-file defects corroborates
+by an independent method what the cpp lane found by another — the imports wall is foreign, not ours.
+
+**Untried:** nobody has run this on the other six wave lanes.
