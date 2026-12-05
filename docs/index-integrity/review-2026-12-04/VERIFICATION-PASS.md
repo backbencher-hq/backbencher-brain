@@ -905,3 +905,57 @@ The 16 open rows are all P3 (`SC-2`, `SC-5`, `SC-10`, `SC-11`, `SEM-3`, `EN-3`, 
 `G-6`, `L-3`, `L-4`, `XL-8`, `DW-1..DW-4`): dead weight, columns with no writer or reader,
 enrichment refinements, and the repo-hygiene items. None ships a false statement to a user and
 none is a documented capability that does not exist.
+
+## 28. Wave 10 — the reviewers, and what chasing one red line found
+
+### Both adversarial reviews delivered
+
+**Reviewer B (cross-language) attacked the layer this campaign declared finished — and it
+largely SURVIVED.** That is worth recording as plainly as the failures:
+
+| invariant | violations |
+|---|---:|
+| `is_cross_language=1` with same-language endpoints | **0** |
+| `bridge_mechanism` set on `is_cross_language=0` | **0** |
+| `is_cross_language=1` with NULL mechanism | **0** |
+| `is_cross_language=1` with a dangling endpoint | **0** |
+| `contains` rows spanning two files | **0** |
+| wrong callees in a 20-row binding sample | **0** |
+
+All 775,926 rows measured. Its three findings are citation/field-semantics (P2), and it
+explicitly *declined* to claim a false-orphan-clear that its own measurement did not
+support. A reviewer that says "this survived" and shows what it tested is worth more
+than one that manufactures findings.
+
+**Reviewer A found three defects the campaign had missed**, all the same family — a
+fabricated zero, or a superset read as a measurement:
+
+| id | severity | what |
+|---|---|---|
+| `RV-A-1` | **P1** | `bb stats` reports an UNREADABLE index as a measured `0 files 0 symbols` and exits **0**, while `bb projects` calls the same file `UNREADABLE ... unknown, not zero` |
+| `RV-A-2` | P2 | the `SEM-2` fix reached `bb index` but not `bb stats` — 10,373 vs 30,508 usable vectors for one store |
+| `RV-A-3` | P2 | the Embedding Coverage check counts unreadable vectors as coverage: adding **12 unreadable** rows moves it from error@79% to **pass@84%** — a worse store PASSES |
+
+`RV-A-1` is fixed; `RV-A-2`/`RV-A-3` remain open with owners.
+
+### Chasing one red line in `npm test` found three more
+
+The package smoke gate printed `FAIL: npm pack succeeded` — and `npm test` still exited 0.
+
+| id | what |
+|---|---|
+| `SEM-3` | `local-embed.ts` **did not compile** (`BASE_WORDS`, `log` referenced after the space that owned them was deleted) — breaking `tsc --noEmit` for the whole repo, hence `npm pack`, hence this gate |
+| `G-8` | the gate **failed open**: a bare `return` on the no-tarball path skipped both the summary and `process.exit`, so it printed two `FAIL:` lines and exited **0** |
+| `G-9` | the same commit that dropped `derived: <pass>` also dropped the `run:` line — two documented output lines removed by one refactor |
+
+**That sequence is the campaign in miniature.** A broken file (`SEM-3`) broke a build step,
+which broke a gate, which had been quietly passing everything because it could not fail
+(`G-8`). Fixing the gate is what made the other two visible. The alarm was red and the
+exit code was green — the exact defect class `G-3`/`G-4` were opened for.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide** — the first clean typecheck in
+several rounds. Board: **56 rows · 34 fixed · 14 open · 1 deferred · 6 withdrawn · 1 merged**,
+`verify-board` PASS, now handling multi-segment ids (`RV-A-1`) after the gate's own
+single-segment regex was found to misreport them as dangling.
