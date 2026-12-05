@@ -4725,3 +4725,33 @@ i.e. no caller passes one.
 **State: open.** No analyzer change made. The candidate fix is one constant, but it must be measured
 both ways: add `.h` AND confirm the refutation count stays 0 at whole population, with a negative
 control that a genuinely absent header is still refused.
+
+## R126 — the hardcoded-extension defect is real in exactly TWO lanes, not twelve
+
+R125 named the mechanism. This bounds the BLAST RADIUS, so nobody re-opens it lane by lane without a
+reason. Twelve analyzers hardcode an extension list for `fileClaimForTarget`
+(`admittedExtensions` / `*_CLAIM_EXTS`). Comparing each hardcoded list against its OWN declaration's
+run extensions gives:
+
+| lane | run exts | claimable | in run but NOT claimable |
+| --- | ---: | ---: | --- |
+| **cpp** | 11 | 9 | **`h`, `hh`** |
+| **php** | 2 | 1 | **`phpt`** |
+| graphql · lua · protobuf · ruby · scss · solidity · toml | 1–2 | 1–2 | none |
+| clean · xml | — | — | lists not parseable by this check; **unmeasured, not cleared** |
+
+So the defect exists in **cpp and php**, and in ten others it does not. `clean` and `xml` are UNMEASURED
+by this pass — their constants were not machine-parsed — and must not be read as clean on the strength
+of a failed parse. That is the same "absent vs zero" distinction clause 6 exists to enforce.
+
+**php's case is verified independently** (`real-php-analyzer.ts:2815` = `admittedExtensions: ["php"]`,
+while `meta.population` = `exts=php,phpt`, index=**yes**). php is the one lane in this wave whose arm is
+INDEXED, so its `.phpt` gap is small in edges but it is the same defect.
+
+**cpp's case was root-caused in R125**: the population admits `.h` (23,237 files) and `INCLUDE_CLAIM_EXTS`
+refuses it, worth 1,607 rows, with 0 refuted by the population, and the justifying comment's premise
+(1,524 refutations) is stale.
+
+**Not a defect:** a hardcoded list equal to the run's list. The bug is the DIVERGENCE, not the constant.
+A lane that hardcodes correctly is not owed a refactor, and treating it as broken would manufacture work
+the measurement does not support.
