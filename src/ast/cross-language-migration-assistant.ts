@@ -1610,7 +1610,22 @@ export namespace CrossLanguageMigrationAssistant {
             confidence: typeof r.confidence === "number" ? r.confidence : null,
             isCrossLanguage: r.isCrossLanguage === true,
             bridgeMechanism: r.bridgeMechanism ?? null,
-            isCrossFile: r.isCrossFile ?? (sourceFile !== targetFile),
+            // L-3: the LOCAL endpoints are the truth and the stored column is a claim.
+            //
+            // This was `r.isCrossFile ?? (sourceFile !== targetFile)`, which reads as a
+            // safety net and can never fire: `brain_relationship.is_cross_file` is
+            // `NOT NULL DEFAULT 0`, so a row that was never bound still stores `false`
+            // and the `??` fallback is unreachable. Measured on the live store: 583,115
+            // of 784k rows are unresolved and every one of them claims
+            // `is_cross_file = 0` — a fact about nothing, since there is no second file
+            // to compare against.
+            //
+            // The right precedence is the opposite one: `sourceFile` and `targetFile` are
+            // derived HERE from the resolved symbol ids (and read "unknown" when they do
+            // not resolve), so they answer the question from evidence in hand. The stored
+            // column adds nothing this can not compute, and on an unresolved row it is
+            // simply wrong.
+            isCrossFile: sourceFile !== "unknown" && targetFile !== "unknown" ? sourceFile !== targetFile : Boolean(r.isCrossFile),
             endpointsResolved,
             isIntegrationPoint: !isStructuralRelationship(r.type),
             isTestEvidence: isTestPath(sourceFile) || isTestPath(targetFile),

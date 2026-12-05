@@ -939,6 +939,37 @@ export function ensureRelationshipTargetBasisColumn(raw: any): void {
 }
 
 /**
+ * SC-27: drop `brain_query_cache` from stores that PREDATE its removal.
+ *
+ * The DDL was deleted on 2026-12-03 (see the note at the table's old position), so a fresh
+ * database never gets the table. But a database created BEFORE that date keeps it forever,
+ * because nothing drops it: measured on this project's live store, the table and its
+ * `sqlite_autoindex_brain_query_cache_1` index are still there with no producer and no
+ * consumer.
+ *
+ * That is not merely untidy. A table that exists and is never written is indistinguishable
+ * from a cache that is cold, so any future reader — or a maintainer reading `sqlite_master`
+ * — has to re-derive that it is dead. Removing it from the DDL only fixed the problem for
+ * databases that did not exist yet.
+ *
+ * Idempotent, and safe on a read-only or busy handle: the caller may be a read path, so a
+ * refusal is swallowed rather than thrown. The table is dead by construction, so failing to
+ * drop it can never lose data.
+ */
+export function dropRemovedQueryCacheTable(raw: any): void {
+  try {
+    const present = raw
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'brain_query_cache'")
+      .get() as { name?: string } | undefined
+    if (!present) return
+    raw.exec("DROP TABLE IF EXISTS brain_query_cache")
+  } catch {
+    // Read-only handle, or the table is locked. It is dead weight either way; the next
+    // writable open retries.
+  }
+}
+
+/**
  * Additive migration for `brain_relationship.evidence_class` (VIRTUAL GENERATED)
  * and the pattern covering index, for databases that predate them.
  *

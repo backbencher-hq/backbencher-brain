@@ -75,8 +75,22 @@ const gen = spawnSync("npx", ["tsx", "script/verify-tool-docs.ts", "--only", "bb
 harness.check("docs: single-tool generator check passes", gen.status === 0, ((gen.stdout ?? "") + (gen.stderr ?? "")).slice(0, 240))
 
 for (const code of ["an1", "an2", "an3"]) {
+  // G-4: this used to be `try { parse } catch {}` followed by checks over `d`. A missing or
+  // malformed result file left `d` at its initialiser, the subsequent assertion reported on
+  // the INITIALISER rather than failing, and the gate exited 0 while asserting about a value
+  // it never read — a silent pass on the one path that means "the evidence is not there".
+  // The read now fails with the reason attached.
   let d: any = null
-  try { d = JSON.parse(readFileSync(path.join(RESULTS, code + ".json"), "utf8")) } catch {}
+  let readError = ""
+  try {
+    d = JSON.parse(readFileSync(path.join(RESULTS, code + ".json"), "utf8"))
+  } catch (e: any) {
+    readError = e?.message ?? String(e)
+  }
+  if (readError) {
+    harness.check(`evidence: ${code}.json is readable`, false, `could not read/parse: ${readError}`)
+    continue
+  }
   harness.check("evidence: " + code + ".json verified", !!d && validateEvidence(d).length === 0 && d.verifiedState === "verified", !d ? "missing" : d.verifiedState)
 }
 

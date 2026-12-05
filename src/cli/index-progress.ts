@@ -759,6 +759,23 @@ export interface IndexSummaryInput {
   breakdown?: { newlyParsed: number; unchanged: number; skipped: number; symbolLoss: number; errors: number; timeouts: number; cancelled?: number }
   /** True when at least one derived phase failed. */
   derivedFailed?: boolean
+  /**
+   * WHICH derived pass this run performed: `full`, `bounded`, `deferred`,
+   * `skipped-unchanged` or `partial`.
+   *
+   * This row existed before the summary block was introduced and was DROPPED when the
+   * derived/consistency reporting moved here — the comment left behind in `index.ts`
+   * claims "`derived: <pass>` is still printed by the renderer's honesty lines", and it
+   * was not. Measured: `bb index --changed` printed no `derived:` line at all, while
+   * FOUR gates assert it (verify-a5-flag-semantics.ts:187, m40/lifecycle-corpus.ts:139,
+   * and verify-docs-indexing.ts:727/750/768). A documented contract with no producer is
+   * the same defect class as a gate that cannot fail.
+   *
+   * It matters beyond the gates: "did anything actually get re-derived?" is the question
+   * a user has after an incremental run, and the difference between `bounded` and
+   * `deferred` is whether their graph is current or needs `bb index --post`.
+   */
+  derivedPass?: string
   /** Broken internal relationships, or undefined when not measured. */
   unresolvedRelationships?: number
 }
@@ -900,6 +917,33 @@ export function renderIndexSummary(input: IndexSummaryInput, color = colorEnable
   if (input.derivedFailed) {
     lines.push("")
     lines.push(`  ${red("⚠ at least one derived phase FAILED — the derived data is incomplete. Run: bb index --post", color)}`)
+  }
+  // ── WHICH DERIVED PASS RAN ──
+  // Placed with the other honesty lines, and always emitted when the pass is known: a run
+  // that did no derived pass (`skipped-unchanged`, `deferred`) must SAY so rather than stay
+  // silent, because silence reads as "current".
+  if (input.derivedPass) {
+    const note: Record<string, string> = {
+      full: "derived data fully re-processed",
+      bounded: "derived data re-processed for touched files (bounded pass)",
+      deferred: "derived data deferred — run: bb index --post",
+      "skipped-unchanged": "no files parsed, so no derived pass ran",
+      partial: "at least one derived phase FAILED, so the derived data is incomplete",
+    }
+    const pass = input.derivedPass
+    // NOT `row()`: this is a CONTRACT LINE, not a summary-table row.
+    //
+    // `row()` pads the key to 13 columns, so `"derived:"` (8 chars) came out with
+    // FIVE trailing spaces — `derived:      bounded`. Every documented spelling and
+    // every gate that pins this line expects ONE space, because the pre-refactor code
+    // was a bare `console.log(`  derived: ${derived} (...)`)`. Padding is cosmetic for
+    // the table rows and load-bearing here, so the row is emitted verbatim.
+    //
+    // Measured: with `row()` the line was
+    //   "  derived:      bounded (derived data re-processed for touched files (bounded pass))"
+    // and ALL FOUR gates stayed red (`/derived: bounded/` false,
+    // `/derived: bounded \(/` false, and docs' quoted `derived: deferred (...)` unreachable).
+    lines.push(`  derived: ${pass} (${note[pass] ?? pass})`)
   }
   if (input.unresolvedRelationships !== undefined && input.unresolvedRelationships > 0) {
     lines.push(

@@ -834,6 +834,10 @@ async function cmdIndex(
               }
             : undefined,
           derivedFailed: (stats.phases?.postProcessingPhases?.filter((p) => p.outcome === "failed").length ?? 0) > 0,
+          // G-6/impl-lifecycle finding: the renderer owns the derived row, so it has to
+          // RECEIVE the pass. Passing only `derivedFailed` left the documented
+          // `derived: <pass> (<note>)` line with no producer.
+          derivedPass: String(stats.summary?.derivedPass ?? ""),
           unresolvedRelationships:
             stats.summary && Number(stats.summary.unresolvedRelationships ?? -1) >= 0
               ? Number(stats.summary.unresolvedRelationships)

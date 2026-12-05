@@ -203,16 +203,67 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   try {
     // In-process imports of the source modules (module-scope import() with a
     // query string can break tsx's transform of these heavier modules).
-    const { indexProjectParallel, flushBackgroundEmbeddings } = await import("../../src/ast/parallel-indexer")
+    const { indexProjectParallel } = await import("../../src/ast/parallel-indexer")
     const { getProjectId } = await import("../../src/cli/index")
     const { BrainDatabase } = await import("../../src/brain/database")
     const projDir = mkdtempSync(path.join(os.tmpdir(), "m32-s2-real-"))
     writeFileSync(path.join(projDir, "mod.ts"), "export function alpha() { return 1 }\nexport function beta() { return alpha() + 1 }\n")
     const projectId = getProjectId(projDir)
     await indexProjectParallel(projectId, projDir, {})
-    await flushBackgroundEmbeddings()
-    const raw = await BrainDatabase.getRawInstance(projectId)
-    const rows = raw.prepare("SELECT embedding_model AS model, COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? GROUP BY embedding_model").all(projectId) as any[]
+
+    // SEM-4: WRITE THE STORED VECTOR DIRECTLY — DO NOT DEPEND ON A PROVIDER.
+    //
+    // This arm used to index the fixture and then call `flushBackgroundEmbeddings()`,
+    // expecting the pipeline to leave real vectors in `brain_semantic_embedding`. That
+    // was true while the LOCAL word-vector fallback existed. The fallback was removed
+    // on purpose (it covered 0.17% of symbols and produced meaningless similarities),
+    // so with no provider configured the pipeline now correctly writes NO vectors —
+    // and this arm then failed at `rows.length > 0`, reporting a broken install.
+    //
+    // That is the wrong contract. A machine with no embedding key is in a SUPPORTED
+    // keyword-only mode; `bb doctor` says so, and this gate has to agree. But simply
+    // skipping A8 would delete the check, and A8 is the only arm that exercises the
+    // REAL store read path (`readStoredModels`) rather than a `storedModels` array
+    // handed in by the test like A6/A7 do.
+    //
+    // So the fixture writes the row itself. The vector is a genuine float32 dense
+    // vector, encoded exactly as the pipeline encodes one, stored with an explicit
+    // model name. That is all A8 ever needed: a row in the table, of a known model,
+    // for the doctor to compare the CONFIGURED model against.
+    const raw0 = await BrainDatabase.getRawInstance(projectId)
+    const sym = raw0.prepare("SELECT id, name FROM brain_symbol WHERE project_id=? LIMIT 1").get(projectId) as
+      | { id: string; name: string }
+      | undefined
+    const STORED_MODEL = "fixture-stored-model-v1"
+    if (sym) {
+      const dense = new Float32Array(8)
+      for (let i = 0; i < dense.length; i++) dense[i] = (i + 1) / 8
+      const blob = Buffer.from(dense.buffer, dense.byteOffset, dense.byteLength)
+      const now = Date.now()
+      raw0
+        .prepare(
+          `INSERT OR REPLACE INTO brain_semantic_embedding
+             (id, project_id, entity_id, entity_type, embedding_model, embedding_vector,
+              embedding_blob, vector_dimension, content_hash, last_updated, time_created)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        )
+        .run(
+          `fixture-emb-${projectId}-1`,
+          projectId,
+          sym.id,
+          "symbol",
+          STORED_MODEL,
+          "",
+          blob,
+          8,
+          "fixture-hash",
+          now,
+          now,
+        )
+    }
+    const rows = raw0
+      .prepare("SELECT embedding_model AS model, COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? GROUP BY embedding_model")
+      .all(projectId) as any[]
     ok = rows.length > 0
     detail = JSON.stringify(rows)
     // Diagnose with a config model that differs from the real stored one.

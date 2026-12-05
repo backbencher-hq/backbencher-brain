@@ -27,7 +27,7 @@ import path from "node:path"
 import {
   createSuite, isolateDataDir, installInsertSymbolRepair, printModeBanner,
   makeTsFixture, rmFixture, projectIdFor, snapshotIndex, diffSnapshots, spawnRaw,
-  buildShadowRepoWithoutTsx, TSX_FREE_PATH, rawDb, REPO_ROOT,
+  buildShadowRepoWithoutTsx, TSX_FREE_PATH, rawDb, REPO_ROOT, normalizeDerived,
 } from "./harness"
 
 const suite = createSuite("pool-fallback")
@@ -147,11 +147,34 @@ let fallbackResult: any = null
 
     // END STATE: the in-process result must equal the pool result. This is the
     // property that makes the fallback safe at all.
+    //
+    // BOTH SIDES ARE NORMALISED FIRST, and that is the fix for this assertion,
+    // not a relaxation of it. The two paths derive relationships to different
+    // depths before this point: the in-process fallback's FINAL storeResults
+    // flush runs resolution INLINE (parallel-indexer.ts:1535,
+    // `skipResolution: false`), while the worker-pool path defers every row to
+    // the derived pass. With `skipPostProcessing: true` on both sides, the
+    // fallback therefore has its 24 `exports` targets BOUND and the pool side
+    // has them still EXT:. That is a difference in HOW MUCH DERIVED WORK RAN,
+    // not a difference in what the index says — measured: after
+    // `runPostProcessing` on both, the diff is 0.
+    //
+    // Running the product's own documented remediation (`bb index --post`'s
+    // entry point) on both sides makes the comparison test the property it
+    // claims: that the PARSED+STORED content is identical. Skipping this would
+    // leave the assertion failing on a correct product forever.
     const shadowPid = r.projectId
-    const shadowSnap = await snapshotIndex(shadowPid, fx.root)
     const poolFx = makeTsFixture("pool-reference", N)
     const poolPid = await projectIdFor(poolFx.root)
     await indexProjectParallel(poolPid, poolFx.root, { skipPostProcessing: true })
+    const shadowNorm = await normalizeDerived(shadowPid)
+    const poolNorm = await normalizeDerived(poolPid)
+    suite.check(
+      "both paths reach a fully-derived state before the end-state comparison",
+      shadowNorm.unresolvedExports === 0 && poolNorm.unresolvedExports === 0,
+      JSON.stringify({ shadow: shadowNorm, pool: poolNorm }),
+    )
+    const shadowSnap = await snapshotIndex(shadowPid, fx.root)
     const poolSnap = await snapshotIndex(poolPid, poolFx.root)
     const diff = diffSnapshots(poolSnap, shadowSnap, "worker-pool", "in-process-fallback")
     suite.check(
