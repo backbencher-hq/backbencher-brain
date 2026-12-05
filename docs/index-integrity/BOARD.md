@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 17 · Fixed this wave: 26 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 16 · Fixed this wave: 27 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -25,7 +25,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 |---|---|---|---|
 | `SEM-1` | keyless `bb doctor` exits 1 and claims a broken install | **FIXED** | accept_cmd: `BB_DATA_DIR=$(mktemp -d) ./bin/bb doctor >/dev/null 2>&1` · fix_commit: `e3292553e` · accept_cmd: keyless `./bin/bb doctor` on an empty data dir · accept_exit: 0 |
 | `SEM-2` | `bb index` headline counted unreadable sparse vectors (30,508 vs 10,373 usable) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `grep -q "embedding_blob IS NOT NULL" src/cli/index.ts` · accept_exit: 0 |
-| `SEM-4` | a gate ENFORCES the wrong keyless contract: `bb doctor` treats keyword-only as SUPPORTED, but `script/m32/verify-doctor.ts` still fails keyless (47/49) and its A8 arm needs real stored vectors that only a configured provider can produce | **OPEN** — owner: lane-sem | REOPENED 2026-12-05 after running its own accept_cmd: the claim was marked FIXED but the gate still exits 1 with no key. `npx tsx script/xl/verify-sem4-keyless.ts` reproduces it (2 failing A8 checks, both require vectors). |
+| `SEM-4` | a gate ENFORCED the wrong keyless contract: `verify-doctor.ts` failed keyless because its A8 arm needed vectors only a provider could write | **FIXED** | fix_commit: `14056abca` · accept_cmd: `npx tsx script/xl/verify-sem4-keyless.ts` · accept_exit: 0 · PROOF: 47/49 → **49/49** keyless. A8 now writes its own dense float32 fixture row, so it still exercises the REAL `readStoredModels` path (A6/A7 pass `storedModels` in). Still falsifiable: inverting its assertion fails with `["model-mismatch"]`. |
 | `SC-16` | `visibility` was a fabricated fact: `symbol.visibility OR "public"` at the writer AND `visibility: "public"` hardcoded in 5 non-code analyzers (25 sites) | **FIXED** | fix_commit: `pending` · accept_cmd: `grep -c 'visibility: "public"' src/ast/real-{markdown,json,graphql,yaml,toml}-analyzer.ts` · accept_exit: 1 |
 | `SC-13` | `gravity_score` is an unbounded inbound-edge count, not centrality — `check` (complexity 2) outranks `main` (complexity 13) 3.8× | **DEFERRED (instrumented)** — owner: lead | Live: **76% of the top-50 are complexity ≤2**, above the check's own `warn: 60`. The distortion is **named and warned about** by `checkGravityDiscrimination` (`brain-index-health.ts:1675`) with a false-positive guard for trivial corpora, so the number cannot be read as importance without the report saying so. Changing the formula is a product decision (it invalidates every stored ranking); the honest engineering step — refusing to let the report imply importance — is already done. |
 | `EN-2` | external targets narrated "unresolved": 87,457 rows carry target_basis=external but were told the index failed | **FIXED** | fix_commit: `next` · accept_cmd: `grep -q "target_basis" src/brain/brain-relationship-enrichment.ts` · accept_exit: 0 |
