@@ -147,6 +147,8 @@ try {
 const projectOf = (f: string): string => path.relative(CORPUS, f).split(path.sep)[0]
 /** project -> declared symbol names, PROJECT-SCOPED (the arbiter's key space). */
 const symbolsByProject = new Map<string, Set<string>>()
+/** project -> name -> the kinds that declare it (the class-A safety proof). */
+const symbolsByProjectKinds = new Map<string, Map<string, Set<string>>>()
 const rows: Row[] = []
 let parsed = 0
 let failed = 0
@@ -173,7 +175,20 @@ for (const f of files) {
   if (res?.fallback === true || res?.degraded === true) degraded++
   const syms = symbolsByProject.get(project) ?? new Set<string>()
   symbolsByProject.set(project, syms)
-  for (const s of res?.symbols ?? []) if (typeof s?.name === "string" && s.name.length > 0) syms.add(s.name)
+  // THE KIND IS PART OF THE PROOF, NOT DECORATION. Class A claims "the stem IS a declaration", but a
+  // stem that matches a LOCAL VARIABLE named `memory` is not a header and binding it would be the
+  // fabrication the programme forbids. Class A is only safe if the declarations it finds are
+  // TYPE-LIKE (class/struct/enum/type/interface/union) or file-like — so the kind is recorded per
+  // name and reported, and a variable-only match is counted SEPARATELY rather than folded in.
+  const kinds = symbolsByProjectKinds.get(project) ?? new Map<string, Set<string>>()
+  symbolsByProjectKinds.set(project, kinds)
+  for (const s of res?.symbols ?? []) {
+    if (typeof s?.name !== "string" || s.name.length === 0) continue
+    syms.add(s.name)
+    const ks = kinds.get(s.name) ?? new Set<string>()
+    kinds.set(s.name, ks)
+    if (typeof s?.kind === "string") ks.add(s.kind)
+  }
 
   for (const r of res?.relationships ?? []) {
     const type = String(r.type ?? "")
@@ -224,45 +239,70 @@ for (const f of files) {
 }
 
 // ── CLASSIFICATION, in the project's own key space ────────────────────────────────────────────────
-type Cls = "A_STEM_SYMBOL" | "B_FILE_ONLY" | "C_FOREIGN"
-function classify(project: string, specifier: string, claim: string | null, symbols: Set<string>): Cls {
+type Cls = "A_STEM_SYMBOL" | "A_NONTYPE_ONLY" | "B_FILE_ONLY" | "C_FOREIGN"
+function classify(project: string, specifier: string, claim: string | null, symbols: Set<string>, kinds?: Map<string, Set<string>>): Cls {
   const stem = cppPartSymbol(specifier)
-  if (stem.length > 0 && symbols.has(stem)) return "A_STEM_SYMBOL"
+  if (stem.length > 0 && symbols.has(stem)) {
+    // ★ THE SAFETY TEST, AND IT IS THE POINT OF THIS CLASS. A header stem that matches only a
+    // VARIABLE/PROPERTY/METHOD named the same is not a header binding — `#include "memory"` finding a
+    // field called `memory` would mint a dependency nothing declares. Only a TYPE-LIKE declaration can
+    // honestly answer "which header is this", so the two are counted apart and never summed.
+    const ks = kinds?.get(stem)
+    const list = ks ? [...ks] : []
+    if (list.length === 0) return "A_STEM_SYMBOL"
+    return list.some((k) => TYPE_LIKE_KINDS.has(k)) ? "A_STEM_SYMBOL" : "A_NONTYPE_ONLY"
+  }
   if (claim !== null && claim.length > 0) return "B_FILE_ONLY"
   return "C_FOREIGN"
 }
 
-const results: Record<Cls, number> = { A_STEM_SYMBOL: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 }
+const results: Record<Cls, number> = { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 }
 const byForm: Record<string, Record<Cls, number>> = {
-  angle: { A_STEM_SYMBOL: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
-  quoted: { A_STEM_SYMBOL: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
+  angle: { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
+  quoted: { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
 }
 const byType: Record<string, Record<Cls, number>> = {
-  imports: { A_STEM_SYMBOL: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
-  part_of: { A_STEM_SYMBOL: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
+  imports: { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
+  part_of: { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 },
 }
+/** Kinds that can honestly answer "this header is that declaration". */
+const TYPE_LIKE_KINDS = new Set(["class", "struct", "interface", "type", "enum", "union", "trait", "record", "module", "namespace"])
+/** class A by the KIND of the declaration its stem matched — the safety proof. */
+const aByKind: Record<string, number> = {}
+/** class A whose ONLY match is a non-type declaration (a variable/property) — NOT safely bindable. */
+let aVariableOnly = 0
+const TYPE_LIKE = new Set(["class", "struct", "interface", "type", "enum", "union", "trait", "record", "module", "namespace"])
 let claimAlreadyPresent = 0
 let hFracture = 0
+const hFractureByExt: Record<string, number> = {}
 let hFractureRefusing = 0
-const examples: Record<Cls, string[]> = { A_STEM_SYMBOL: [], B_FILE_ONLY: [], C_FOREIGN: [] }
+const examples: Record<Cls, string[]> = { A_STEM_SYMBOL: [], A_NONTYPE_ONLY: [], B_FILE_ONLY: [], C_FOREIGN: [] }
 
 for (const r of rows) {
   const symbols = symbolsByProject.get(r.project) ?? new Set<string>()
-  const cls = classify(r.project, r.specifier, r.claim, symbols)
+  const cls = classify(r.project, r.specifier, r.claim, symbols, symbolsByProjectKinds.get(r.project))
   results[cls]++
   byForm[r.form][cls]++
   const t = r.form === "angle" ? "imports" : "part_of"
   byType[t][cls]++
   if (examples[cls].length < 6) examples[cls].push(`${r.specifier}  <- ${path.relative(CORPUS, r.filePath)}:${r.line}`)
+  if (cls === "A_STEM_SYMBOL") {
+    const ks = symbolsByProjectKinds.get(r.project)?.get(cppPartSymbol(r.specifier))
+    const list = ks ? [...ks].sort() : []
+    const bucket = list.length === 0 ? "(none)" : list.join("+")
+    aByKind[bucket] = (aByKind[bucket] ?? 0) + 1
+    if (list.length > 0 && !list.some((k) => TYPE_LIKE.has(k))) aVariableOnly++
+  }
   if (r.claim !== null && r.claim.length > 0) claimAlreadyPresent++
   // THE `-h` FRACTURE: the broad list finds a file, the shipped list refuses it. That gap IS the decision.
   if (r.claimWide !== null && r.claim === null) {
     const ext = r.claimWide.includes(".") ? r.claimWide.slice(r.claimWide.lastIndexOf(".") + 1).toLowerCase() : ""
-    if (ext === "h") {
-      hFracture++
-      // Would the FILE claim be REFUTED by a run that admits `h`? Only if the run refuses that path.
-      if (!POPULATION_EXTS.includes(ext)) hFractureRefusing++
-    }
+    hFracture++
+    hFractureByExt[ext] = (hFractureByExt[ext] ?? 0) + 1
+    // Would the FILE claim be REFUTED by a run that admits this extension? Only if the run itself
+    // refuses that path — then the claim names a file the population does not hold, which is exactly
+    // the 1,524-refutation shape. A non-zero here means "widen the list" would be laundering.
+    if (!POPULATION_EXTS.includes(ext)) hFractureRefusing++
   }
 }
 
@@ -328,23 +368,31 @@ console.log("class           count   share   meaning")
 console.log("-".repeat(96))
 console.log(`A_STEM_SYMBOL  ${String(results.A_STEM_SYMBOL).padStart(6)}  ${pct(results.A_STEM_SYMBOL).padStart(5)}%   stem IS a symbol declared in this project — a rename BINDS`)
 console.log(`B_FILE_ONLY    ${String(results.B_FILE_ONLY).padStart(6)}  ${pct(results.B_FILE_ONLY).padStart(5)}%   no symbol; the written path names an admitted file — a FILE claim is the honest shape`)
+console.log(`A_NONTYPE_ONLY ${String(results.A_NONTYPE_ONLY).padStart(6)}  ${pct(results.A_NONTYPE_ONLY).padStart(5)}%   stem matches only a variable/property/method — binding it would FABRICATE a header dependency`)
 console.log(`C_FOREIGN      ${String(results.C_FOREIGN).padStart(6)}  ${pct(results.C_FOREIGN).padStart(5)}%   neither — system/toolchain header, external, needs a priced cause`)
 console.log("")
 console.log("BY WRITTEN FORM (the branch the analyzer splits on)")
 for (const f of ["angle", "quoted"] as const) {
   const v = byForm[f]
-  const n = v.A_STEM_SYMBOL + v.B_FILE_ONLY + v.C_FOREIGN
+  const n = v.A_STEM_SYMBOL + v.A_NONTYPE_ONLY + v.B_FILE_ONLY + v.C_FOREIGN
   const p = (x: number): string => (n > 0 ? ((100 * x) / n).toFixed(1) : "0.0")
-  console.log(`  ${f.padEnd(7)} kind=${(f === "angle" ? "imports" : "part_of").padEnd(8)} n=${String(n).padStart(5)}  A=${v.A_STEM_SYMBOL} (${p(v.A_STEM_SYMBOL)}%)  B=${v.B_FILE_ONLY} (${p(v.B_FILE_ONLY)}%)  C=${v.C_FOREIGN} (${p(v.C_FOREIGN)}%)`)
+  console.log(`  ${f.padEnd(7)} kind=${(f === "angle" ? "imports" : "part_of").padEnd(8)} n=${String(n).padStart(5)}  A=${v.A_STEM_SYMBOL} (${p(v.A_STEM_SYMBOL)}%)  A'=${v.A_NONTYPE_ONLY}  B=${v.B_FILE_ONLY} (${p(v.B_FILE_ONLY)}%)  C=${v.C_FOREIGN} (${p(v.C_FOREIGN)}%)`)
 }
+console.log("")
+console.log("CLASS A BY THE KIND OF DECLARATION THE STEM MATCHED (the safety proof for a rename)")
+for (const [k, n] of Object.entries(aByKind).sort((a, b) => b[1] - a[1])) {
+  console.log(`  ${k.padEnd(34)} ${String(n).padStart(5)}`)
+}
+console.log(`  of class A, matched ONLY by a non-type declaration (variable/property — NOT bindable as a header): ${aVariableOnly}`)
 console.log("")
 console.log("THE `-h` FRACTURE (the decision the extension list makes)")
 console.log(`  rows where a FILE exists on disk and is refused ONLY by INCLUDE_CLAIM_EXTS being narrower than the run: ${hFracture}`)
 console.log(`  of those, refused even by the RUN's own population (would be a real refutation): ${hFractureRefusing}`)
+for (const [e, n] of Object.entries(hFractureByExt).sort((a, b) => b[1] - a[1])) console.log(`    .${e}: ${n} row(s)`)
 console.log(`  rows that already carry a usable claim under the shipped list: ${claimAlreadyPresent}`)
 console.log("")
 console.log("EXAMPLES (target <- file:line)")
-for (const c of ["A_STEM_SYMBOL", "B_FILE_ONLY", "C_FOREIGN"] as Cls[]) {
+for (const c of ["A_STEM_SYMBOL", "A_NONTYPE_ONLY", "B_FILE_ONLY", "C_FOREIGN"] as Cls[]) {
   for (const e of examples[c]) console.log(`  ${c.padEnd(14)} ${e}`)
 }
 console.log("")
