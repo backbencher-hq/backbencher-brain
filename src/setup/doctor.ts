@@ -293,13 +293,20 @@ export function runDoctorChecks(opts: {
   // 1. Config presence/completeness per tier.
   if (!state.configured) {
     const skipped = state.tiers.some((t) => t.skippedMarker)
+    // NO-KEY IS A SUPPORTED MODE, NOT A FAILURE (owner decision, wave 2).
+    //
+    // This was `severity: "fail"`, which made `healthy = false` and drove `bb doctor` to
+    // exit 1 on a perfectly good keyless install. The owner's contract is three honest
+    // states — semantic / keyword-only / no-key — and the third is explicitly supported.
+    // Reporting it as a failure told every keyless user their setup was broken when it was
+    // not, and it made a red exit code mean nothing.
     findings.push({
       id: "no-config",
-      severity: "fail",
+      severity: "info",
       message: skipped
-        ? "No embedding configuration (the wizard was skipped earlier)."
-        : "No embedding configuration.",
-      fix: "bb setup",
+        ? "No embedding configuration (the wizard was skipped earlier). bb runs keyword-only."
+        : "No embedding configuration. bb runs in keyword-only mode, which is fully supported.",
+      fix: "bb setup (add an embedding key) — optional; without one bb_ask searches the full-text index",
     })
   }
   for (const t of state.tiers) {
@@ -417,17 +424,25 @@ export function runDoctorChecks(opts: {
   // which named the removed 50-dimension space as the answer to a missing key,
   // at `warn`. Both halves were wrong: there is no local space to fall back to,
   // and having no key is not a defect — it is the keyword-only mode this product
-  // ships as a first-class capability over FTS (214,122 / 214,235 symbols =
-  // 99.9%). A `warn` told every user who deliberately runs without a key that
-  // their install was degraded, so it is `info` and it names the coverage
-  // keyword-only actually searches.
+  // ships as a first-class capability over FTS. A `warn` told every user who
+  // deliberately runs without a key that their install was degraded, so it is
+  // `info` and it names the coverage keyword-only actually searches.
+  //
+  // THE COVERAGE FIGURE IS NO LONGER QUOTED (ledger NEW-1). It used to read
+  // "214,122 of 214,235 symbols = 99.9%", a number frozen at the moment it was
+  // written. The live index now holds 217,481 symbols and
+  // `brain_symbol_content_fts` covers every one of them (100%), so the string was
+  // wrong in the numerator, the denominator AND the percentage — and it drifted
+  // silently because nothing re-measured it. A doctor report must not state a
+  // population it did not just read, so the sentence now describes the SCOPE
+  // (every indexed symbol) rather than a count that can only go stale.
   if (!winnerModel) {
     findings.push({
       id: "semantic-degraded",
       severity: "info",
       message:
         `KEYWORD-ONLY mode: no embedding provider is configured, so bb_ask answers from the full-text index ` +
-        `(brain_symbol_content_fts, 214,122 of 214,235 symbols = 99.9%) with LEXICAL matches and reports ` +
+        `(brain_symbol_content_fts, built over every indexed symbol) with LEXICAL matches and reports ` +
         `similarity as null rather than a number. Keyword-only mode is fully supported — nothing is broken. ` +
         `To add semantic (embedding) search, set an embedding provider.`,
       fix: "bb setup (add an embedding key) — optional; without one bb is keyword-only, which is fully supported",

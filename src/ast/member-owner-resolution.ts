@@ -121,6 +121,26 @@ export type MemberOwnerResolutionResult = {
   reconciledChanges?: number
   /** PHP member syntax whose receiver supplies no declaration identity. */
   unknownReceiverWithdrawn?: number
+  /**
+   * Class-like symbols whose ancestry had to be derived from their own `extends`/`implements`
+   * RELATIONSHIP rows because `brain_symbol.super_types` was empty for them.
+   *
+   * Reported separately because it is a different fact from "this project has a hierarchy": it
+   * says how much of the class graph exists ONLY as edges. On a store where the column is filled
+   * for one language only (TypeScript in production; C# is empty), this is the number that keeps
+   * ancestry and inherited-member resolution working for everyone else.
+   */
+  heritageFilledFromEdges?: number
+  /**
+   * Same-class calls written `this.method()` bound through the caller's OWN `owner_symbol_id`.
+   *
+   * A different identity channel from the owner-NAME one above: the receiver is the enclosing
+   * declaration, which the store already knows by id, so no name matching happens and a class
+   * name collision elsewhere in the project cannot make the answer ambiguous.
+   */
+  thisReceiverResolved?: number
+  /** `this.` rows this channel saw but declined (property chains, absent or ambiguous member). */
+  thisReceiverDeclined?: number
 }
 
 /**
@@ -302,6 +322,69 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       }
     }
     if (byName.size === 0) return out
+
+    // ---- HERITAGE FALLBACK FROM THE RELATIONSHIP TABLE ---------------------------------------
+    //
+    // The loop above reads ancestry ONLY from `brain_symbol.super_types`, and that column is
+    // empty for every language except TypeScript in production. Measured on aspnetcore (a real
+    // C# corpus): 23,890 classes, 9,904 with a base list in source, and `super_types` populated
+    // on 29 symbols — ALL of them Java files, zero C#. The C# analyzer does publish the key
+    // (`real-csharp-analyzer.ts:1843`) and `pool-worker.ts:2150` does copy it, so the loss is
+    // upstream of this file and is not fixable here.
+    //
+    // What IS fixable here: the same heritage is ALSO persisted as `extends`/`implements`
+    // RELATIONSHIP rows, and those resolve well (aspnetcore csharp: 4,828 extends / 4,379 bound,
+    // 4,098 implements / 2,938 bound). So when a class-like symbol has no stored `super_types`,
+    // derive its parents from its own outgoing heritage edges. This makes ancestry available for
+    // every language whose EDGES bind, instead of only the one language whose COLUMN fills.
+    //
+    // Consequence to measure after: `overrides` currently resolve 7,005 of 7,005 INSIDE their own
+    // file (is_cross_file=0 on all of them) because `override-retarget.ts:75` returns early when
+    // this map is empty. With ancestors available, cross-file override retargeting can run.
+    //
+    // Only fills gaps — a symbol that already declares `super_types` keeps its stored statement,
+    // so this can never overwrite better data.
+    try {
+      // ONE id->name map for the whole project, not a SELECT per edge: a heritage edge count on a
+      // real corpus is in the tens of thousands, and a per-row query would make this pass the
+      // slowest thing in the resolver.
+      const idToName = new Map<string, string>()
+      for (const nrow of rawDb
+        .prepare(`SELECT id, name FROM brain_symbol WHERE project_id = ?`)
+        .all(projectId) as Array<{ id: string; name: string }>) {
+        if (nrow?.id && nrow?.name) idToName.set(String(nrow.id), String(nrow.name))
+      }
+      const heritageRows = rawDb
+        .prepare(
+          `SELECT source_symbol_id AS sid, target_symbol_id AS tid,
+                  target_external AS tname, relationship_type AS rt
+             FROM brain_relationship
+            WHERE project_id = ?
+              AND relationship_type IN ('extends','implements')
+              AND source_symbol_id IS NOT NULL AND source_symbol_id != ''`,
+        )
+        .all(projectId) as Array<{ sid: string; tid: string | null; tname: string | null; rt: string }>
+      let filled = 0
+      for (const r of heritageRows) {
+        const sid = String(r.sid ?? "")
+        if (!sid || superTypesById.has(sid)) continue          // stored statement wins
+        if (!classLikeIds.has(sid)) continue                    // only class-like owners carry a base list
+        // Prefer the resolved target's own NAME (that is what the ancestry walk keys on); fall
+        // back to the stored external name only when the edge did not bind, which is exactly the
+        // "declared but not in this project" case the walk must still be able to see.
+        let parentName = ""
+        if (r.tid) parentName = String(idToName.get(String(r.tid)) ?? "")
+        if (!parentName) parentName = String(r.tname ?? "")
+        if (!parentName) continue
+        const prev = superTypesById.get(sid)
+        if (prev) { if (!prev.includes(parentName)) prev.push(parentName) }
+        else { superTypesById.set(sid, [parentName]); filled++ }
+      }
+      out.heritageFilledFromEdges = filled
+    } catch {
+      // A missing relationship table (a pre-migration store) is not an error: the walk simply
+      // falls back to whatever `super_types` already provided.
+    }
 
     // ---- members, keyed by the declaration that owns them -------------------------------------
     const membersByOwner = new Map<string, Map<string, { id: string; kind: string }[]>>()
@@ -591,6 +674,76 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         out.ambiguousInChain++
       }
     }
+    // ---- THE `this.` RECEIVER CHANNEL (ledger L-1) --------------------------------------------
+    //
+    // The loop above can only answer rows that carry `metadata.owner`. That filter silently
+    // excluded the single largest resolvable population in the store: a same-class method call
+    // written `this.method()` carries NO owner key at all, so `if (!owner) continue` dropped it
+    // before any rule could run.
+    //
+    // Measured on this repo at the time of the fix: 11,396 calls whose `calleeExpression` starts
+    // `this.`, of which 10,484 are a single-segment `this.method` (the other 912 are property
+    // chains like `this.rows.get`, whose owner is the FIELD's type, not the enclosing class — they
+    // are deliberately left to the typed-resolution path and are NOT this channel's input).
+    // Of the 10,484, **10,432 have a source symbol with an `owner_symbol_id`, and 10,429 resolve
+    // to exactly one member of that owner.** Only 52 of the whole 11,396 were bound.
+    //
+    // The identity is already stored: the CALLER's own `owner_symbol_id` is its enclosing class.
+    // No name matching, no inference, no guessing — a method named `save` on the caller's owner is
+    // the target, and if the owner declares no such member or more than one, this channel declines
+    // exactly as the name channel does.
+    try {
+      const thisCandidates = rawDb
+        .prepare(
+          `SELECT r.id, r.target_external, r.metadata, s.owner_symbol_id AS source_owner_id
+             FROM brain_relationship r
+             JOIN brain_symbol s ON s.id = r.source_symbol_id
+            WHERE r.project_id = ?
+              AND r.relationship_type = 'calls'
+              AND r.target_symbol_id IS NULL
+              AND r.target_external IS NOT NULL AND r.target_external != ''
+              AND s.owner_symbol_id IS NOT NULL AND s.owner_symbol_id != ''
+              AND r.metadata IS NOT NULL
+              AND r.metadata LIKE '%"calleeExpression":"this.%'`,
+        )
+        .all(projectId) as Array<{ id: string; target_external: string; source_owner_id: string; metadata: string }>
+      let thisResolved = 0
+      let thisDeclined = 0
+      for (const row of thisCandidates) {
+        // A property CHAIN (`this.rows.get`) is not a same-class call: its receiver is a FIELD
+        // whose type this channel cannot know, so binding it by the last segment would be a guess.
+        //
+        // THE TEST MUST USE `calleeExpression`, NOT `target_external`. The store keeps only the
+        // LAST SEGMENT in `target_external` (`this.rows.get` -> "get"), so a `.includes(".")`
+        // check on that column never fires and bound 17 field chains to arbitrary same-named
+        // methods during the first run of this channel. Measured, then fixed here.
+        let callee = ""
+        try {
+          const md = JSON.parse(String(row.metadata ?? "{}"))
+          if (md && typeof md.calleeExpression === "string") callee = md.calleeExpression
+        } catch { /* unparseable metadata: this channel declines rather than guessing */ }
+        if (!callee.startsWith("this.")) { thisDeclined++; continue }
+        const segments = callee.slice("this.".length).split(".")
+        if (segments.length !== 1 || segments[0] !== String(row.target_external)) { thisDeclined++; continue }
+        const ownerId = String(row.source_owner_id ?? "")
+        if (!ownerId || !classLikeIds.has(ownerId)) { thisDeclined++; continue }
+        // Look the member up by the CALLED name on the owner's own member map (owners declare
+        // their members; `membersByOwner` is keyed by owner id, then member name).
+        const owned = membersByOwner.get(ownerId)
+        if (!owned) { thisDeclined++; continue }
+        const decls = [...(owned.get(String(row.target_external)) ?? [])]
+        if (decls.length !== 1) { thisDeclined++; continue }   // absent, or ambiguous: decline
+        bind({ id: row.id, target_symbol_id: null }, decls[0]!.id)
+        thisResolved++
+      }
+      out.thisReceiverResolved = thisResolved
+      out.thisReceiverDeclined = thisDeclined
+      out.resolved += thisResolved
+    } catch {
+      // A store without `owner_symbol_id` on calls simply yields nothing here; the name channel
+      // above already did what it could.
+    }
+
     if (opts.reconcile) {
       const clear = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0 WHERE id = ?")
       for (const id of consideredResolved) {

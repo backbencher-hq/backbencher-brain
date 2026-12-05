@@ -11499,6 +11499,13 @@ export async function runBoundedPostProcessing(
       gravityScope.push(...overrides.changedSourceIds, ...overrides.changedTargetIds)
       if (overrides.insertedOrUpdated || overrides.withdrawn) _log.log(`  bounded: reconciled ${overrides.insertedOrUpdated} PHP override(s), withdrew ${overrides.withdrawn}`)
       if (owners.reconciledChanges) _log.log(`  bounded: reconciled ${owners.reconciledChanges} receiver-owned relationship row(s)`)
+      // SC-6: ancestry recovered from heritage EDGES because the stored column was empty.
+      // Report it, because the whole point of the fallback is that the class graph exists for
+      // languages whose `super_types` never fills — and a silent fallback is indistinguishable
+      // from "the column was already fine".
+      if (owners.heritageFilledFromEdges) {
+        _log.log(`  bounded: derived ancestry from extends/implements edges for ${owners.heritageFilledFromEdges} class-like symbol(s) with no stored super_types`)
+      }
       recordPhase("relationships", Date.now() - _t, "ok")
     } catch (e: any) {
       recordPhase("relationships", Date.now() - _t, "failed")

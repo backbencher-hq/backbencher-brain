@@ -46,6 +46,7 @@
 // behind. That is the same repair discipline the parent module applies to the flag.
 // ─────────────────────────────────────────────────────────────────────────────
 import * as Log from "../tool/brain-log"
+import { isNonCodeLanguage } from "./analysis-exclusions"
 
 const log = Log.create({ service: "cross-language-bridges" })
 
@@ -91,6 +92,13 @@ export interface BridgeDerivationResult {
   examined: Record<DerivedBridgeMechanism, number>
   /** Non-null means the whole derivation failed; never "zero facts exist". */
   unavailable?: string
+  /**
+   * What the http-contract mechanism COMPOSED and what it REFUSED. A composed route is
+   * one class template concatenated with one action template and normalized; a refused
+   * one names its reason, so a route the composer could not read is a declared gap
+   * rather than a silent miss.
+   */
+  httpRouteStats?: { composed: number; refused: number; refusedReasons: Map<string, number> }
 }
 
 /** The metadata marker that makes this pass the OWNER of a row it wrote. */
@@ -303,8 +311,15 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
     }
 
     // ── MECHANISM 4: http-contract ────────────────────────────────────────────
+    //
+    // The stats are carried out of the detector so the phase can state what it EXAMINED
+    // and what it REFUSED, not only what it matched: a composed route that cannot be
+    // normalized is a declared gap, and a gap that is not counted is indistinguishable
+    // from a gap that does not exist.
+    const httpStats = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() }
     try {
-      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge)
+      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge, httpStats)
+      result.httpRouteStats = httpStats
     } catch (err: any) {
       unavailableReasons["http-contract"] = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -393,6 +408,12 @@ const GENERATED_CONVENTIONS: ReadonlyArray<{ test: RegExp; sourceExts: string[] 
   { test: /_pb2(_grpc)?\.py$/i, sourceExts: ["proto"] },
   { test: /\.pb\.go$/i, sourceExts: ["proto"] },
   { test: /\.pb\.(js|ts|cc|h|cpp)$/i, sourceExts: ["proto"] },
+  // C# protobuf: `protoc --csharp_out` writes `X.cs`, and grpc_csharp_plugin writes
+  // `XGrpc.cs`. These are the ACTUAL C# output names; the list previously carried only
+  // the other languages' conventions, so aspnetcore's 25 `.proto` produced ZERO rows.
+  // `.pb.cs` is recognised too — several generators emit it and it costs nothing.
+  { test: /\.pb\.cs$/i, sourceExts: ["proto"] },
+  { test: /Grpc\.cs$/i, sourceExts: ["proto"] },
   // Dart: x.g.dart from build_runner
   { test: /\.g\.dart$/i, sourceExts: [] },
   // C#: Resources.Designer.cs from Resources.resx; also *.g.cs source generators
@@ -400,6 +421,15 @@ const GENERATED_CONVENTIONS: ReadonlyArray<{ test: RegExp; sourceExts: string[] 
   { test: /\.g\.cs$/i, sourceExts: [] },
   { test: /\.g\.(ts|js)$/i, sourceExts: [] },
 ]
+
+/** How many directory levels ABOVE a generated file the sibling search may climb.
+ *
+ *  XL-2: the search was SAME-DIRECTORY ONLY, so the ordinary protobuf layout
+ *  (`Protos/x.proto` compiled into a generated file one or two levels down) was
+ *  unreachable. Three levels covers that layout and stops: an unbounded climb
+ *  eventually matches an unrelated `x.proto` near the repo root and turns a filename
+ *  convention into a guess, which is the one thing this pass must not do. */
+const GENERATED_SIBLING_MAX_CLIMB = 3
 
 /** Markers a generator leaves in the file it writes. The captured group is the hint at
  *  the generator or source artifact. */
@@ -467,16 +497,36 @@ function deriveGeneratedCode(
     let sourceFileId: string | null = null
     let evidence = ""
     // 1. The CONVENTION's schema sibling: `x.proto` beside `x_pb2.py`.
+    //
+    // XL-2: the search used to be SAME-DIRECTORY ONLY, which is not how protobuf
+    // projects are laid out — `Protos/x.proto` compiles into a generated file one or
+    // two levels down. It now climbs the directory tree a BOUNDED number of levels.
+    // Bounded because an unbounded climb eventually matches an unrelated `x.proto`
+    // near the repo root, turning a filename convention into a guess. The NEAREST
+    // match wins and the climb stops at the project root, so a sibling in the
+    // generated file's own directory still takes precedence.
     if (conv && conv.sourceExts.length > 0) {
       const stem = base.replace(/\.[^.]+$/, "").replace(/_pb2(_grpc)?$/i, "").replace(/\.Designer$/i, "")
-      const dir = f.relative_path.includes("/") ? f.relative_path.slice(0, f.relative_path.lastIndexOf("/") + 1) : ""
-      for (const ext of conv.sourceExts) {
-        const candidate = idByPath.get(`${dir}${stem}.${ext}`)
-        if (candidate && candidate !== f.id) {
-          sourceFileId = candidate
-          evidence = `filename convention ${base} <- ${stem}.${ext}`
-          break
+      let dir = f.relative_path.includes("/") ? f.relative_path.slice(0, f.relative_path.lastIndexOf("/") + 1) : ""
+      for (let climb = 0; climb <= GENERATED_SIBLING_MAX_CLIMB; climb++) {
+        for (const ext of conv.sourceExts) {
+          const candidate = idByPath.get(`${dir}${stem}.${ext}`)
+          if (candidate && candidate !== f.id) {
+            sourceFileId = candidate
+            evidence =
+              climb === 0
+                ? `filename convention ${base} <- ${stem}.${ext}`
+                : `filename convention ${base} <- ${stem}.${ext} (${climb} dir(s) up)`
+            break
+          }
         }
+        if (sourceFileId) break
+        // Climb one level: drop the last path segment of `dir`. An empty dir is the
+        // project root, so the loop ends there rather than running past it.
+        if (dir === "") break
+        const trimmed = dir.slice(0, -1)
+        const cut = trimmed.lastIndexOf("/")
+        dir = cut >= 0 ? trimmed.slice(0, cut + 1) : ""
       }
     }
     // 2. The MARKER's named generator/source. A hint that names a project FILE (by path
@@ -593,8 +643,28 @@ function deriveSubprocess(
     byBasename.get(base)!.push(f.id)
   }
 
+  // XL-3: BOTH ENDPOINTS MUST BE CODE.
+  //
+  // The candidate query is a text search for `spawn`/`exec`/`subprocess`. A MARKDOWN
+  // file's fenced code block is a symbol too, and a doc that shows `spawn("node",
+  // "src/ast/engine.ts")` produced a symbol whose body matches — so three "hand-offs"
+  // were really documentation, binding `code_block.bash` to real source symbols.
+  //
+  // The test is the canonical inverse of `NON_CODE_LANGUAGES`, not a local list: it
+  // already encodes the sound rule that an UNKNOWN language is still code (dropping
+  // it would hide real hand-offs in any language that list has not been updated for).
+  // The TARGET side is enforced in `addBridge` via `famOfFile`, but a doc's language
+  // is not the empty string, so the source side has to be refused here explicitly —
+  // and the target side is checked here too, because `addBridge` compares language
+  // FAMILIES and a doc→doc edge would otherwise slip past on a family mismatch.
+  const codeFileIds = new Set(files.filter((f) => !isNonCodeLanguage(f.language)).map((f) => f.id))
+
   let examinedSites = 0
   for (const row of rows) {
+    // XL-3: a symbol DECLARED IN A NON-CODE FILE is documentation, not a call site.
+    // Skipped before the body is even scanned, so a fenced `spawn(...)` in a README
+    // cannot reach `addBridge` at all.
+    if (!codeFileIds.has(row.file_id)) continue
     const body = String(row.body ?? "")
     const sourcePath = pathById.get(row.file_id) ?? ""
     const sourceDir = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : ""
@@ -615,6 +685,9 @@ function deriveSubprocess(
         examinedSites++
         const targetFileId = resolveScriptLiteral(literal, sourceDir, idByPath, byBasename, row.file_id)
         if (!targetFileId) continue
+        // XL-3, target side: the thing being spawned must be CODE too. Without this a
+        // code file that spawns a `.md` (some tools do) would bind to a doc symbol.
+        if (!codeFileIds.has(targetFileId.fileId)) continue
         addBridge("subprocess", row.id, targetFileId.fileId, 0.85, {
           invokedLiteral: literal,
           resolvedBy: targetFileId.resolvedBy,
@@ -799,8 +872,13 @@ function deriveFfi(
 /** Route DEFINITIONS. `hosts` bounds the marker to a language that can express it, so a
  *  documentation code block cannot define a route. */
 const ROUTE_DEFINITIONS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> = [
-  // ASP.NET / attribute routing
-  { test: /\[\s*Http(?:Get|Post|Put|Patch|Delete)\s*\(\s*"([^"\n]{1,160})"\s*\)/i, hosts: ["csharp"] },
+  // ASP.NET / attribute routing IS DELIBERATELY ABSENT FROM THIS TABLE. A `[HttpGet("…")]`
+  // literal is only HALF a route: the other half lives on the containing controller class
+  // (`[Route("api/[controller]")]`). A table of whole-body regexes can only ever see the
+  // half that carries the path, which is exactly the measured defect — on aspnetcore 675
+  // of 772 route symbols carry a COMPOSED template and a whole-body regex consumes only
+  // the 97 with an absolute one. The family is composed by `deriveAttributeRoute` below,
+  // which reads the leading attribute block of the action AND of its owning class.
   // Express / Fastify / generic JS router
   { test: /(?:app|router|server|fastify)\s*\.\s*(?:get|post|put|patch|delete|all)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript"] },
   // Flask / FastAPI / blueprint
@@ -823,17 +901,485 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
 ]
 
+/**
+ * The language FAMILIES whose `{...}` route syntax is the framework's own PARAMETER
+ * placeholder, not a string interpolation. ASP.NET (`{id}`, `{id:int}`, `{id?}`,
+ * `{*path}`) and Spring (`{id}`) both write parameters this way. For every other
+ * family a brace group in a path literal really is a template hole, and two templates
+ * that merely share a prefix are not the same contract — so the rejection stays.
+ */
+const ROUTE_PARAM_FAMILIES: ReadonlySet<string> = new Set(["csharp", "java", "kotlin", "scala"])
+
+/** The single placeholder form every route parameter collapses to. `{id}`, `{orderId}`,
+ *  `{id:int}`, `{id?}`, `{id=5}` all become this, so the parameter's NAME never decides a
+ *  match — only its POSITION and the number/order of segments around it. */
+const ROUTE_PARAM_SEGMENT = "{}"
+
+/** A catch-all parameter (`{*path}`, `{**path}`) is one placeholder too, but it absorbs
+ *  one or more segments. Kept distinct so a catch-all cannot masquerade as a single
+ *  positional parameter. */
+const ROUTE_CATCH_ALL_SEGMENT = "{*}"
+
+/** True when the literal's brace groups are ALL framework route parameters. Anything
+ *  else (`${x}`, `{{ }}`, a quoted expression) is an interpolation and is still refused. */
+function isRouteParameterLiteral(raw: string, language: string): boolean {
+  if (!ROUTE_PARAM_FAMILIES.has(family(language))) return false
+  if (!raw.includes("{")) return false
+  // `{{` / `}}` are never parameter syntax in any of these families.
+  if (/\{\{|\}\}/.test(raw)) return false
+  const groups = raw.match(/\{[^{}]*\}/g)
+  if (!groups) return false
+  for (const group of groups) {
+    const inner = group.slice(1, -1)
+    // `*path` / `**path` catch-all
+    if (/^\*{1,2}[A-Za-z_][A-Za-z0-9_]*$/.test(inner)) continue
+    // `id`, `id:int`, `id?`, `id=5`, `id:regex(a|b)`
+    if (/^[A-Za-z_][A-Za-z0-9_]*(?:\s*[:?=]\s*[^"{}\[\]'\\]*)?$/.test(inner)) continue
+    return false
+  }
+  return true
+}
+
+/** Collapse every parameter group in one path SEGMENT to the placeholder form, keeping
+ *  the literal text around it (`{id}.json` -> `{}.json`, `file-{id}` -> `file-{}`). */
+function collapseRouteSegment(segment: string): string {
+  return segment.replace(/\{[^{}]*\}/g, (group: string) =>
+    /^\{\*{1,2}[A-Za-z_]/.test(group) ? ROUTE_CATCH_ALL_SEGMENT : ROUTE_PARAM_SEGMENT,
+  )
+}
+
 /** Normalize a route literal for comparison. Returns null when the literal is not a path
- *  (a bare name, a template with an unresolved expression) — a non-path is not a route. */
-function normalizeRoutePath(raw: string): string | null {
+ *  (a bare name, a template with an unresolved expression) — a non-path is not a route.
+ *
+ *  `language` gates the ONE exemption to the interpolation rejection: ASP.NET and Spring
+ *  write route parameters as `{id}`, which is a different construct from a JavaScript
+ *  `${…}` hole. Without the language argument the function behaves exactly as before. */
+export function normalizeRoutePath(raw: string, language = ""): string | null {
+  const params = isRouteParameterLiteral(raw, language)
   let p = raw.trim()
   if (p === "" || !p.startsWith("/")) return null
   // A template interpolation or a format placeholder makes the literal a pattern, not a
-  // path; two patterns that merely share a prefix are not the same contract.
-  if (/\$\{|\{\{|\}\}|\$\{/.test(p)) return null
+  // path; two patterns that merely share a prefix are not the same contract. Route
+  // parameters are exempted above and collapsed below.
+  if (!params && /\$\{|\{\{|\}\}/.test(p)) return null
   p = p.split("?")[0]!.split("#")[0]!
   if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1)
-  return p.length > 1 ? p : null
+  if (p.length <= 1) return null
+  if (!params) return p
+  const segments = p.slice(1).split("/")
+  const collapsed = "/" + segments.map(collapseRouteSegment).join("/")
+  return collapsed.length > 1 && collapsed !== "/" ? collapsed : null
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ASP.NET ATTRIBUTE-ROUTE COMPOSITION
+//
+// THE MEASURED DEFECT. `[HttpGet("…")]` is only HALF a route. The other half is the
+// `[Route("…")]` on the CONTAINING controller class, and the two are concatenated by the
+// framework. Measured on aspnetcore (indexed, 1.1M relationships): 772 symbols carry an
+// ASP.NET route attribute, 97 carry an ABSOLUTE path, and 675 carry a COMPOSED template
+// (`[Route("api/[controller]")]` on the class + `[HttpGet("{id}")]` on the method). A
+// detector that reads one body at a time can only ever consume the 97, so it produced
+// **0** rows on a project that is 89% composed routes.
+//
+// WHAT THIS DOES. It reads the LEADING ATTRIBUTE BLOCK of the action and, through
+// `owner_symbol_id`, the leading attribute block of the class that declares it — then
+// applies the framework's own composition rule:
+//
+//   absolute action template  ->  the action template IS the route (class ignored)
+//   relative action template  ->  class template + "/" + action template
+//   empty action template     ->  the class template alone (a real ASP.NET rule)
+//   no class template         ->  the action template alone
+//
+// and then substitutes the tokens `[controller]` (class name minus the `Controller`
+// suffix) and `[action]` (method name), and `[area]` only when an `[Area("…")]` is on the
+// class. NOTHING is invented: a template that still holds an unresolved token, or whose
+// literal is an expression rather than a string, is REJECTED and counted, never guessed.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The attribute families that compose a route. `AcceptVerbs` is deliberately absent:
+ *  its template is the SECOND argument, and treating its first argument (an HTTP verb
+ *  name) as a path would invent routes. Declared as a scope limit, not silently dropped. */
+const ROUTE_VERB_ATTRIBUTES = /^(?:Http(?:Get|Post|Put|Patch|Delete)|Route)$/i
+
+/** The symbol types that can BE an action.
+ *
+ *  A CLASS is the OWNER whose template composes with its methods — it is never an action
+ *  itself. Without this filter the candidate query (`source_text LIKE '%[Route(%'`) pulls
+ *  in every controller class, and the arm composes the CLASS as if it were an action,
+ *  inventing routes such as `/SomeArea/SomeController`. Measured on aspnetcore: of 948
+ *  route-attribute carriers, 300 were class/struct rows and 648 were methods. Those 300
+ *  are the OWNERS (read through `ownerOf`), not actions. */
+export const ROUTE_ACTION_SYMBOL_TYPES: ReadonlySet<string> = new Set([
+  "method",
+  "function",
+  "constructor",
+  "property",
+  "getter",
+  "setter",
+])
+
+export interface AttributeRouteFacts {
+  /** A `[Http{Verb}]` attribute is present (with or without a template). */
+  hasVerbAttribute: boolean
+  /** Literal templates on `[Http{Verb}("…")]`; `""` for a bare `[HttpGet]`. */
+  verbTemplates: string[]
+  /** Literal templates on `[Route("…")]`. */
+  routeTemplates: string[]
+  /** The `[Area("…")]` value, when the class carries one. */
+  area: string | null
+  /** A route-ish attribute whose template is NOT a string literal (`[Route(Template)]`).
+   *  Such a route cannot be composed from stored text, and is refused rather than
+   *  approximated. */
+  opaque: boolean
+  /** Any route-carrying attribute at all. */
+  any: boolean
+}
+
+interface AttributeToken {
+  name: string
+  args: string
+}
+
+/** Read the LEADING attribute block of a declaration. Walks whitespace, line/block
+ *  comments and balanced `[...]` groups only — it stops at the first token that is not
+ *  an attribute, so a `[HttpGet]` inside a method BODY is never mistaken for one on the
+ *  declaration. Bracket scanning is string-aware (`[FromRoute(Name = "]")]`). */
+function leadingAttributeBlock(body: string): string {
+  let i = 0
+  const out: string[] = []
+  for (;;) {
+    while (i < body.length && /\s/.test(body[i]!)) i++
+    if (body.startsWith("//", i)) {
+      const nl = body.indexOf("\n", i)
+      if (nl < 0) break
+      i = nl + 1
+      continue
+    }
+    if (body.startsWith("/*", i)) {
+      const end = body.indexOf("*/", i)
+      if (end < 0) break
+      i = end + 2
+      continue
+    }
+    if (body[i] !== "[") break
+    const start = i
+    let depth = 0
+    let inString = false
+    for (; i < body.length; i++) {
+      const ch = body[i]!
+      if (inString) {
+        if (ch === "\\") { i++; continue }
+        if (ch === '"') inString = false
+        continue
+      }
+      if (ch === '"') inString = true
+      else if (ch === "[") depth++
+      else if (ch === "]") {
+        depth--
+        if (depth === 0) { i++; break }
+      }
+    }
+    if (depth !== 0) return out.join(" ")
+    out.push(body.slice(start, i))
+  }
+  return out.join(" ")
+}
+
+/** Split a leading block into its `[...]` attribute tokens, with the argument text of
+ *  each (the inside of its outer parens, string-aware). */
+function attributeTokens(block: string): AttributeToken[] {
+  const tokens: AttributeToken[] = []
+  let i = 0
+  while (i < block.length) {
+    const open = block.indexOf("[", i)
+    if (open < 0) break
+    let depth = 0
+    let inString = false
+    let j = open
+    for (; j < block.length; j++) {
+      const ch = block[j]!
+      if (inString) {
+        if (ch === "\\") { j++; continue }
+        if (ch === '"') inString = false
+        continue
+      }
+      if (ch === '"') inString = true
+      else if (ch === "[") depth++
+      else if (ch === "]") {
+        depth--
+        if (depth === 0) { j++; break }
+      }
+    }
+    const text = block.slice(open + 1, j - 1).trim()
+    i = j
+    const nameMatch = /^([A-Za-z_][A-Za-z0-9_.]*)\s*$/.exec(text)
+    const withArgs = /^([A-Za-z_][A-Za-z0-9_.]*)\s*\(([^]*)\)\s*$/.exec(text)
+    if (withArgs) tokens.push({ name: withArgs[1]!, args: withArgs[2]! })
+    else if (nameMatch) tokens.push({ name: nameMatch[1]!, args: "" })
+  }
+  return tokens
+}
+
+/** The first POSITIONAL string literal of an argument list. A named argument is skipped
+ *  (`[HttpGet("{id}", Name = "Products")]` — the template is the first positional one). */
+function firstPositionalLiteral(args: string): string | null {
+  const parts: string[] = []
+  let depth = 0
+  let inString = false
+  let current = ""
+  for (let i = 0; i < args.length; i++) {
+    const ch = args[i]!
+    if (inString) {
+      current += ch
+      if (ch === "\\") { current += args[i + 1] ?? ""; i++; continue }
+      if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') { inString = true; current += ch; continue }
+    if (ch === "(" || ch === "[" || ch === "<") depth++
+    if (ch === ")" || ch === "]" || ch === ">") depth--
+    if (ch === "," && depth === 0) { parts.push(current); current = ""; continue }
+    current += ch
+  }
+  if (current.trim() !== "") parts.push(current)
+  for (const part of parts) {
+    const trimmed = part.trim()
+    if (trimmed === "") continue
+    if (/^[A-Za-z_][A-Za-z0-9_]*\s*=/.test(trimmed)) continue
+    const lit = /^@?"((?:[^"\\]|\\.)*)"$/.exec(trimmed)
+    return lit ? lit[1]! : null
+  }
+  return null
+}
+
+/** Parse the route-carrying attributes of one declaration's leading block. */
+export function parseAttributeRouteFacts(body: string): AttributeRouteFacts {
+  const facts: AttributeRouteFacts = {
+    hasVerbAttribute: false,
+    verbTemplates: [],
+    routeTemplates: [],
+    area: null,
+    opaque: false,
+    any: false,
+  }
+  const block = leadingAttributeBlock(body)
+  if (!block) return facts
+  for (const token of attributeTokens(block)) {
+    const short = token.name.split(".").pop() ?? token.name
+    if (/^Area$/i.test(short) && token.args.trim() !== "") {
+      const value = firstPositionalLiteral(token.args)
+      if (value !== null) facts.area = value
+      continue
+    }
+    if (!ROUTE_VERB_ATTRIBUTES.test(short)) continue
+    facts.any = true
+    const isVerb = /^Http/i.test(short)
+    if (isVerb) facts.hasVerbAttribute = true
+    if (token.args.trim() === "") {
+      // A bare `[HttpGet]` / `[Route]` carries no template of its own.
+      if (isVerb) facts.verbTemplates.push("")
+      continue
+    }
+    const template = firstPositionalLiteral(token.args)
+    if (template === null) {
+      facts.opaque = true
+      continue
+    }
+    if (isVerb) facts.verbTemplates.push(template)
+    else facts.routeTemplates.push(template)
+  }
+  return facts
+}
+
+/** The names `[controller]` / `[action]` substitute from. */
+export interface RouteTokenNames {
+  controller: string
+  action: string
+  area: string | null
+}
+
+/** Substitute the token vocabulary. Returns null when a token remains that this module
+ *  cannot resolve — an unresolved token is not a route, and inventing one would be the
+ *  same class of defect this composition exists to remove. */
+function substituteRouteTokens(template: string, names: RouteTokenNames): string | null {
+  let out = template
+    .replace(/\[controller\]/gi, names.controller)
+    .replace(/\[action\]/gi, names.action)
+  if (/\[area\]/i.test(out)) {
+    if (!names.area) return null
+    out = out.replace(/\[area\]/gi, names.area)
+  }
+  // Any other bracketed token (`[namespace]`, `[controller:slug]`) is unresolved.
+  if (/\[[A-Za-z]/.test(out)) return null
+  return out
+}
+
+export interface ComposedRoute {
+  /** The normalized path, or null when the pair was refused. */
+  path: string | null
+  /** True when the path holds a route parameter placeholder. */
+  pattern: boolean
+  /** Why the pair was refused (declared, never silent). */
+  reject: string | null
+  ownerTemplate: string
+  actionTemplate: string
+}
+
+function stripSlashes(p: string): string {
+  return p.replace(/^~?\/*/, "").replace(/\/+$/, "")
+}
+
+function isAbsoluteTemplate(t: string): boolean {
+  const trimmed = t.trim()
+  return trimmed.startsWith("/") || trimmed.startsWith("~/")
+}
+
+/**
+ * Compose one class template ∘ one action template into a normalized route.
+ *
+ * `language` gates the parameter collapse, so a JS `"/x/${id}"` is still refused while a
+ * C# `"/x/{id}"` is a route with one parameter.
+ */
+export function composeRoutePair(
+  ownerTemplate: string,
+  actionTemplate: string,
+  names: RouteTokenNames,
+  language: string,
+): ComposedRoute {
+  const owner = substituteRouteTokens(ownerTemplate, names)
+  if (owner === null) {
+    return { path: null, pattern: false, reject: "unresolved-token-in-class-template", ownerTemplate, actionTemplate }
+  }
+  const action = substituteRouteTokens(actionTemplate, names)
+  if (action === null) {
+    return { path: null, pattern: false, reject: "unresolved-token-in-action-template", ownerTemplate, actionTemplate }
+  }
+  let combined: string
+  if (isAbsoluteTemplate(action)) {
+    // An absolute action template is the whole route; the class template is ignored.
+    combined = action.trim()
+  } else {
+    const head = stripSlashes(owner)
+    const tail = stripSlashes(action)
+    combined = head !== "" && tail !== "" ? `${head}/${tail}` : head || tail
+    if (combined === "") {
+      return { path: null, pattern: false, reject: "empty-composition", ownerTemplate, actionTemplate }
+    }
+    combined = `/${combined}`
+  }
+  const path = normalizeRoutePath(combined, language)
+  if (path === null) {
+    return { path: null, pattern: false, reject: "not-a-path-after-composition", ownerTemplate, actionTemplate }
+  }
+  return {
+    path,
+    pattern: path.includes(ROUTE_PARAM_SEGMENT) || path.includes(ROUTE_CATCH_ALL_SEGMENT),
+    reject: null,
+    ownerTemplate,
+    actionTemplate,
+  }
+}
+
+/**
+ * Every route an action declaration can contribute, from its own leading attribute block
+ * and its owning class's. An EMPTY action template with no class template contributes
+ * nothing (there is no route to compare), and a declaration with no verb and no
+ * method-level `[Route]` is not an action at all.
+ */
+export function composeAttributeRoute(
+  actionFacts: AttributeRouteFacts,
+  /** null means the owning declaration was not found in the store. */
+  ownerFacts: AttributeRouteFacts | null,
+  names: RouteTokenNames,
+  language: string,
+): ComposedRoute[] {
+  if (!actionFacts.any) return []
+  if (actionFacts.opaque) {
+    return [{ path: null, pattern: false, reject: "action-template-not-a-literal", ownerTemplate: "", actionTemplate: "" }]
+  }
+  if (ownerFacts === null) {
+    // No owner row: a RELATIVE template cannot be composed, but an absolute one is
+    // self-sufficient and is still consumed.
+    const absolute = actionFacts.verbTemplates.concat(actionFacts.routeTemplates).filter(isAbsoluteTemplate)
+    if (absolute.length === 0) {
+      return [{ path: null, pattern: false, reject: "owner-not-indexed", ownerTemplate: "", actionTemplate: "" }]
+    }
+    return absolute.map((t) => composeRoutePair("", t, names, language))
+  }
+  if (ownerFacts.opaque) {
+    return [{ path: null, pattern: false, reject: "class-template-not-a-literal", ownerTemplate: "", actionTemplate: "" }]
+  }
+
+  // The ACTION templates. When a method carries `[Route("x")]`, that Route supplies the
+  // template and a bare `[HttpGet]` alongside it does NOT also produce a template-less
+  // route — so bare verbs are dropped when a method-level Route exists.
+  const verbTemplates = actionFacts.verbTemplates.filter((t) => t !== "")
+  const bareVerb = actionFacts.verbTemplates.length > verbTemplates.length
+  const actionTemplates = actionFacts.routeTemplates.length > 0
+    ? actionFacts.routeTemplates.concat(verbTemplates)
+    : bareVerb
+      ? [""].concat(verbTemplates)
+      : verbTemplates
+
+  // The CLASS templates: an explicit class route, or the single empty template meaning
+  // "the action template is the whole route".
+  const ownerTemplates = ownerFacts.routeTemplates.length > 0 ? ownerFacts.routeTemplates : [""]
+
+  const out: ComposedRoute[] = []
+  const seen = new Set<string>()
+  for (const actionTemplate of actionTemplates) {
+    for (const ownerTemplate of ownerTemplates) {
+      const composed = composeRoutePair(ownerTemplate, actionTemplate, names, language)
+      if (composed.path === null) {
+        out.push(composed)
+        continue
+      }
+      if (seen.has(composed.path)) continue
+      seen.add(composed.path)
+      out.push(composed)
+    }
+  }
+  return out
+}
+
+/** The `[controller]` token's value: the class name with the `Controller` suffix removed,
+ *  which is the framework's rule. A name that does not end in `Controller` is used as-is
+ *  (ASP.NET behaves the same way, and the token still means "the class name"). */
+export function controllerTokenName(className: string): string {
+  return className.replace(/Controller$/i, "")
+}
+
+/** True when a route PATTERN matches a concrete path SEGMENT-by-SEGMENT: a placeholder
+ *  matches exactly one non-empty segment (a catch-all matches one or more, at the tail),
+ *  and every literal segment matches literally — so segment COUNT and ORDER still decide,
+ *  and `{id}` and `{orderId}` compare equal only in the same position. */
+function routePatternMatches(pattern: string, actual: string): boolean {
+  const patternSegments = pattern.slice(1).split("/")
+  const actualSegments = actual.slice(1).split("/")
+  for (let i = 0; i < patternSegments.length; i++) {
+    const p = patternSegments[i]!
+    if (p === ROUTE_CATCH_ALL_SEGMENT) {
+      // Must be the tail, and must absorb at least one segment.
+      return i === patternSegments.length - 1 && actualSegments.length > i
+    }
+    const a = actualSegments[i]
+    if (a === undefined) return false
+    if (!p.includes("{")) {
+      if (p !== a) return false
+      continue
+    }
+    const holes = p.match(/\{[^{}]*\}/g) ?? []
+    const literals = p.split(/\{[^{}]*\}/)
+    let re = "^"
+    for (let h = 0; h < literals.length; h++) {
+      re += literals[h]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      if (h < holes.length) re += ".+?"
+    }
+    re += "$"
+    if (!new RegExp(re).test(a)) return false
+  }
+  return patternSegments.length === actualSegments.length
 }
 
 function deriveHttpContract(
@@ -841,18 +1387,31 @@ function deriveHttpContract(
   projectId: string,
   files: ReadonlyArray<{ id: string; relative_path: string; language: string }>,
   addBridge: (m: "http-contract", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  /** The number of composed routes that normalized, and the number of route declarations
+   *  whose composition was REFUSED, reported out of the detector so the phase can state
+   *  what it examined rather than only what it matched. */
+  stats?: { composed: number; refused: number; refusedReasons: Map<string, number> },
+  exit = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() },
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
 
+  // ── The candidate population. ASP.NET route carriers are matched on their ATTRIBUTE
+  // TOKENS (`[HttpGet` etc.) rather than on the body containing `HttpGet`, because a
+  // `[Route(…)]`-only action carries no verb attribute at all and would otherwise be
+  // invisible; the token test is still a superset of the old one, so nothing that was
+  // examined before stops being examined now.
   const rows = rawDb
     .prepare(
-      `SELECT s.id, s.file_id,
+      `SELECT s.id, s.file_id, s.owner_symbol_id AS owner_symbol_id, s.name AS name,
+              COALESCE(s.symbol_type, '') AS symbol_type,
               substr(COALESCE(s.source_text, ''), 1, ${MAX_BODY_CHARS}) AS body,
               COALESCE(s.line_start, 0) AS line_start
          FROM brain_symbol s
         WHERE s.project_id = ?
-          AND (s.source_text LIKE '%HttpGet%' OR s.source_text LIKE '%HttpPost%'
+          AND (s.source_text LIKE '%[HttpGet%' OR s.source_text LIKE '%[HttpPost%'
+               OR s.source_text LIKE '%[HttpPut%' OR s.source_text LIKE '%[HttpPatch%'
+               OR s.source_text LIKE '%[HttpDelete%' OR s.source_text LIKE '%[Route(%'
                OR s.source_text LIKE '%app.get(%' OR s.source_text LIKE '%app.post(%'
                OR s.source_text LIKE '%router.%' OR s.source_text LIKE '%@app.route%'
                OR s.source_text LIKE '%Mapping(%' OR s.source_text LIKE '%fetch(%'
@@ -860,23 +1419,87 @@ function deriveHttpContract(
                OR s.source_text LIKE '%GetAsync%' OR s.source_text LIKE '%Uri.parse%'
                OR s.source_text LIKE '%HandleFunc%')`,
     )
-    .all(projectId) as Array<{ id: string; file_id: string; body: string; line_start: number }>
+    .all(projectId) as Array<{
+      id: string
+      file_id: string
+      owner_symbol_id: string | null
+      name: string
+      symbol_type: string
+      body: string
+      line_start: number
+    }>
 
   /** Every path DEFINED in the project, by normalized path -> the definitions. */
   const defs = new Map<string, Array<{ fileId: string; symbolId: string; language: string }>>()
   /** Every path REQUESTED, by normalized path -> the request sites. */
   const reqs = new Map<string, Array<{ fileId: string; symbolId: string; language: string; line: number }>>()
 
+  const recordRefusal = (reason: string): void => {
+    exit.refused++
+    exit.refusedReasons.set(reason, (exit.refusedReasons.get(reason) ?? 0) + 1)
+  }
+
+  /** The owning declaration, read once per owner id: its name and its parsed attributes.
+   *  A missing owner is cached as null so a broken `owner_symbol_id` costs one query, not
+   *  one per action — and it is DISTINGUISHABLE from an owner that carries no template. */
+  const ownerCache = new Map<string, { name: string; facts: AttributeRouteFacts } | null>()
+  const ownerOf = (ownerId: string | null): { name: string; facts: AttributeRouteFacts } | null => {
+    if (!ownerId) return null
+    const cached = ownerCache.get(ownerId)
+    if (cached !== undefined) return cached
+    const row = rawDb
+      .prepare(
+        `SELECT name, substr(COALESCE(source_text, ''), 1, ${MAX_BODY_CHARS}) AS body
+           FROM brain_symbol WHERE id = ?`,
+      )
+      .get(ownerId) as { name: string; body: string } | undefined
+    const entry = row ? { name: String(row.name ?? ""), facts: parseAttributeRouteFacts(String(row.body ?? "")) } : null
+    ownerCache.set(ownerId, entry)
+    return entry
+  }
+
   for (const row of rows) {
     const language = (langById.get(row.file_id) ?? "").toLowerCase()
     const famLang = family(language)
     const body = String(row.body ?? "")
+
+    // ── The ASP.NET / attribute-route arm: COMPOSED class ∘ action. ─────────────
+    //
+    // This arm is bounded to the host languages that express attribute routing, so a
+    // `[HttpGet("…")]` appearing in a documentation block of another language cannot
+    // define a route — and to the symbol types that can BE an action, so the controller
+    // CLASS that OWNS the template is not also composed as one of its own actions.
+    if ((language === "csharp" || famLang === "csharp") && ROUTE_ACTION_SYMBOL_TYPES.has(String(row.symbol_type ?? "").toLowerCase())) {
+      const actionFacts = parseAttributeRouteFacts(body)
+      if (actionFacts.any) {
+        const owner = ownerOf(row.owner_symbol_id)
+        const names: RouteTokenNames = {
+          // `[controller]` is the CLASS name minus the `Controller` suffix. A declaration
+          // with no indexed owner falls back to its own name, which is the honest answer
+          // for a top-level handler and is never used to invent a path.
+          controller: controllerTokenName(owner?.name || row.name),
+          action: row.name,
+          area: owner?.facts.area ?? actionFacts.area ?? null,
+        }
+        const composed = composeAttributeRoute(actionFacts, owner?.facts ?? null, names, language)
+        for (const route of composed) {
+          if (route.path === null) {
+            recordRefusal(route.reject ?? "unknown")
+            continue
+          }
+          exit.composed++
+          if (!defs.has(route.path)) defs.set(route.path, [])
+          defs.get(route.path)!.push({ fileId: row.file_id, symbolId: row.id, language })
+        }
+      }
+    }
+
     for (const def of ROUTE_DEFINITIONS) {
       if (!def.hosts.includes(language) && !def.hosts.includes(famLang)) continue
       const re = new RegExp(def.test.source, def.test.flags.includes("g") ? def.test.flags : def.test.flags + "g")
       let m: RegExpExecArray | null
       while ((m = re.exec(body))) {
-        const path = normalizeRoutePath(m[1] ?? "")
+        const path = normalizeRoutePath(m[1] ?? "", language)
         if (!path) continue
         if (!defs.has(path)) defs.set(path, [])
         defs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, language })
@@ -887,28 +1510,55 @@ function deriveHttpContract(
       const re = new RegExp(req.test.source, req.test.flags.includes("g") ? req.test.flags : req.test.flags + "g")
       let m: RegExpExecArray | null
       while ((m = re.exec(body))) {
-        const path = normalizeRoutePath(m[1] ?? "")
+        const path = normalizeRoutePath(m[1] ?? "", language)
         if (!path) continue
         if (!reqs.has(path)) reqs.set(path, [])
         reqs.get(path)!.push({ fileId: row.file_id, symbolId: row.id, language, line: row.line_start })
       }
     }
   }
+  if (stats) {
+    stats.composed = exit.composed
+    stats.refused = exit.refused
+    stats.refusedReasons = exit.refusedReasons
+  }
   if (defs.size === 0 || reqs.size === 0) return defs.size
 
-  for (const [path, callSites] of reqs) {
-    const definitions = defs.get(path)
-    if (!definitions || definitions.length === 0) continue
-    for (const call of callSites) {
-      for (const def of definitions) {
-        if (def.fileId === call.fileId) continue
-        if (family(def.language) === family(call.language)) continue
-        addBridge("http-contract", call.symbolId, def.fileId, 0.85, {
-          routePath: path,
-          requestedFrom: call.fileId,
-          definedAt: def.fileId,
-          line: call.line,
-        })
+  // ── Pairing. ────────────────────────────────────────────────────────────────
+  //
+  // An EXACT normalized path always pairs. A PATTERN definition (one holding `{}`) also
+  // pairs with a request whose path it matches segment-by-segment — that is the whole
+  // point of composing `[HttpGet("{id}")]`: the client asks for `/api/widgets/1` and the
+  // server declares `/api/widgets/{}`. The pattern comparison is anchored, so segment
+  // COUNT and ORDER still decide; only a parameter's NAME is free.
+  //
+  // The reported `routePath` is always the DEFINITION's path (the pattern), never the
+  // request's, so a reader can tell which side was concrete.
+  const patternDefs = [...defs.keys()].filter((p) => p.includes("{"))
+
+  for (const [requestPath, callSites] of reqs) {
+    const pairing: Array<{ path: string; definitions: Array<{ fileId: string; symbolId: string; language: string }> }> = []
+    const exact = defs.get(requestPath)
+    if (exact && exact.length > 0) pairing.push({ path: requestPath, definitions: exact })
+    else {
+      for (const pattern of patternDefs) {
+        if (!routePatternMatches(pattern, requestPath)) continue
+        pairing.push({ path: pattern, definitions: defs.get(pattern)! })
+      }
+    }
+    for (const { path, definitions } of pairing) {
+      for (const call of callSites) {
+        for (const def of definitions) {
+          if (def.fileId === call.fileId) continue
+          if (family(def.language) === family(call.language)) continue
+          addBridge("http-contract", call.symbolId, def.fileId, path.includes("{") ? 0.8 : 0.85, {
+            routePath: path,
+            requestPath,
+            requestedFrom: call.fileId,
+            definedAt: def.fileId,
+            line: call.line,
+          })
+        }
       }
     }
   }

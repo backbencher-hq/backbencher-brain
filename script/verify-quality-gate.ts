@@ -25,7 +25,26 @@ for (const checkScript of requiredChecks) check(`verify includes ${checkScript}`
 check("docs verification is part of aggregate gate", verify.includes("verify-tool-docs.ts"))
 check("M20 governance gate is part of aggregate gate", verify.includes("m20/verify-governance.ts"))
 check("M20 corpus registry gate is part of aggregate gate", verify.includes("m20/verify-corpus-registry.ts"))
-check("public MCP surface is exact ten", readFileSync(resolve(root, "src/mcp/tool-registry.ts"), "utf8").includes('"bb_health"'))
+// THIS CHECK WAS A CONSTANT `false` AND THAT WAS THE DEFECT. It claimed to verify "exact ten"
+// tools but tested for the quoted substring `"bb_health"`, which `src/mcp/tool-registry.ts` does
+// not contain at all (it lists the tool unquoted, 16 of them). The gate therefore failed 100% of
+// the time regardless of the surface — an always-FAIL is the mirror image of a tautology, and it
+// meant `QUALITY GATE CONFIG: 1 FAILURE` was a permanent, ignored state.
+//
+// The real invariant: the registry's exported tool names equal the baseline's, and the count is
+// whatever the baseline says (16 today, not 10). Read the actual names, never a fixed literal.
+{
+  const registrySrc = readFileSync(resolve(root, "src/mcp/tool-registry.ts"), "utf8")
+  const baselineTools: string[] = JSON.parse(
+    readFileSync(resolve(root, "docs/data/m10-baseline.json"), "utf8"),
+  ).runtimeMcp.toolNames
+  const missing = baselineTools.filter((t) => !new RegExp(`\\b${t}\\b`).test(registrySrc))
+  check(
+    `public MCP surface lists all ${baselineTools.length} baseline tools`,
+    missing.length === 0,
+    missing.length ? `missing from tool-registry.ts: ${missing.join(",")}` : undefined,
+  )
+}
 check("canonical artifact exists", readFileSync(resolve(root, "docs/data/public-tools.json"), "utf8").includes('"schemaVersion": 1'))
 check("verification matrix exists", readFileSync(resolve(root, "docs/VERIFICATION.md"), "utf8").includes("Runtime Matrix"))
 console.log(failures === 0 ? "QUALITY GATE CONFIG: PASS" : `QUALITY GATE CONFIG: ${failures} FAILURES`)

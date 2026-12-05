@@ -552,7 +552,24 @@ async function cmdIndex(
   const files = (db.prepare("SELECT COUNT(*) c FROM brain_file").get() as any).c
   const symbols = (db.prepare("SELECT COUNT(*) c FROM brain_symbol").get() as any).c
   const rels = (db.prepare("SELECT COUNT(*) c FROM brain_relationship").get() as any).c
-  const emb = (db.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any).c
+  // EMBEDDING COUNT — count what a QUERY CAN ACTUALLY READ (ledger SEM-2).
+  //
+  // This was `SELECT COUNT(*) FROM brain_semantic_embedding`, which reported every row in the
+  // table. That includes the retired `tfidf-v1` rows: sparse token lists written by the removed
+  // local space, stored with `embedding_blob IS NULL` because there is no dense vector to store.
+  // No read path can use them, so the headline claimed 30,508 embeddings on a store where the
+  // usable population was 10,373 — a 2.94x overstatement, and on a keyless run it reported 100%
+  // coverage of a space that cannot answer a single query.
+  //
+  // The honest figure is the rows that carry a real dense vector. `embedding_blob IS NOT NULL`
+  // is the exact test for "a query can read this", and it is deliberately model-agnostic: if a
+  // future provider stores dense vectors, it counts automatically without this line changing.
+  const emb = (db.prepare(
+    "SELECT COUNT(*) c FROM brain_semantic_embedding WHERE embedding_blob IS NOT NULL",
+  ).get() as any).c
+  // Kept separate so the report can be honest about what it is NOT counting.
+  const embTotal = (db.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any).c
+  const embUnreadable = embTotal - emb
   // Derived-graph facts for the completion report. Read after the drain, like the
   // counts above; a query failure must never break the report, so each is guarded.
   type CountRow = { c: number }
@@ -658,7 +675,14 @@ async function cmdIndex(
       )
     }
   } else {
+    // The count is USABLE embeddings (see the `emb` query above). When the table also holds rows
+    // no query can read — retired sparse `tfidf-v1` entries — say so on its own line rather than
+    // letting them pad the headline. Silence here would repeat the defect the count just fixed.
+    const embSuffix = embUnreadable > 0
+      ? ` (${embUnreadable} legacy sparse vectors not counted — they carry no readable vector)`
+      : ""
     console.log(green(bold(`✓ indexed ${files} files, ${symbols} symbols, ${rels} relationships, ${emb} embeddings in ${secs}s`, S), S))
+    if (embSuffix) console.log(dim(embSuffix, S))
     // The product's thesis, at the moment a user has just produced evidence. TTY-only:
     // piping `bb index` into a parser must keep the exact bytes it had before.
     if (process.stdout.isTTY) console.log(dim("  Evidence is the answer — every number above was recorded by this run.", S))

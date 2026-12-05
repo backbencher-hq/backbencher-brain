@@ -26,10 +26,18 @@ function check(label: string, condition: boolean, detail = ""): void {
   }
 }
 
-// 1) Exactly ten tools with baseline names.
+// 1) The public surface must match the baseline exactly.
+//
+// THIS WAS A HARDCODED `10` AND THAT WAS THE DEFECT. The tool set grew to 16 (the baseline in
+// docs/data/m10-baseline.json says 16), so `names.length === 10` was a constant-false assertion:
+// this gate reported `1 FAILURES` on every run for months and nobody read it, because a gate that
+// is always red is indistinguishable from noise. The invariant was never "ten" — it was "the
+// surface equals the baseline", which `:33` already checks. Counting from the baseline means the
+// count can never drift from the thing it is supposed to agree with.
 const names = TOOL_DESCRIPTORS.map((t) => t.name).sort()
 const expected = baseline.runtimeMcp.toolNames.slice().sort()
-check("public surface size is 10", names.length === 10)
+check(`public surface size is ${expected.length}`, names.length === expected.length,
+  `expected=${expected.length} got=${names.length}`)
 check("public tool names match baseline", names.join(",") === expected.join(","), `expected=${expected.join(",")} got=${names.join(",")}`)
 
 // 2) Descriptor parity: modes match baseline for every tool.

@@ -435,15 +435,20 @@ export function renderChainSummary(diagnosis: EmbeddingDiagnosis): string[] {
  *      configured AND structurally usable, so a query is embedded by it.
  *   3. `keyword-only (no key)` / `keyword-only (provider timed out)` — there is
  *      no vector answer available, and the read path searches
- *      `brain_symbol_content_fts` (214,122 of 214,235 symbols = 99.9%) LEXICALLY.
+ *      `brain_symbol_content_fts` (built over every indexed symbol) LEXICALLY.
  *
  * State 3 used to read "semantic search degrades to local word vectors", which
  * named a 50-dimension space covering 0.17% of the index as if it were the thing
- * answering. It was not: a keyword query over 99.9% of the corpus is a far better
+ * answering. It was not: a keyword query over the whole corpus is a far better
  * answer than a cosine ranking over 0.17%, and the two must not be described as
  * the same capability. "Keyword-only" is the honest name for it, and it is a
  * fully supported mode — a user with no key configured loses nothing that ever
  * worked.
+ *
+ * (The "99.9%" / "214,235" figures this comment used to carry were frozen at
+ * authoring time and are now wrong — the live index is 217,481 symbols with full
+ * FTS coverage. Ledger NEW-1: never state a population the code did not just
+ * read.)
  */
 export function embeddingChainVerdict(diagnosis: EmbeddingDiagnosis): string {
   if (diagnosis.disabled) return "disabled (BB_EMBEDDING_DISABLED) — keyword-only mode is fully supported"

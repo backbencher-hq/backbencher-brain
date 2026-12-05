@@ -245,8 +245,9 @@ Two qualifications the table cannot show:
   path.
 - **Provider latency is the floor, not a constant.** Raw provider calls measured
   0.23–2.38 s on the same machine; the tool bounds its ask-time wait at
-  min(2 s, `BB_EMBEDDING_TIMEOUT_MS`) and declares the local fallback, so a slow provider
-  cannot stretch a call by the provider's 30 s default.
+  min(2 s, `BB_EMBEDDING_TIMEOUT_MS`) and then degrades to the keyword path and says so,
+  so a slow provider cannot stretch a call by the provider's 30 s default. There is no
+  local vector fallback — it was removed in wave 2 (see `docs/indexing/embeddings.md`).
 
 On the shared live index while other processes were writing (4.1 MB of WAL frames present),
 the same calls took p50 5.1 s / p95 13.3 s — wall-clock contention, not tool time. The

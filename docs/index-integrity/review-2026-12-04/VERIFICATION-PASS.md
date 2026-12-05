@@ -1,0 +1,360 @@
+# VERIFICATION PASS — what is actually fixed, and what is not
+
+**Purpose.** Before any work starts, this pass re-checks every P0/P1 claim against **HEAD
+`6930d0204`** and the live store, because the review's own worst failure mode is the record's:
+listing as broken something already fixed. A claim is marked **CONFIRMED** only when the code or
+the store at this commit still shows it.
+
+**Store unchanged since the review** (`is_override` 7, `is_getter` 2, `is_setter` 0 of 217,481 —
+identical), and **HEAD is unchanged**, so every store measurement in the lane reports still holds.
+
+---
+
+## 1. Verdict of this pass
+
+| outcome | count |
+|---|---|
+| **CONFIRMED still broken at HEAD** | 21 |
+| **REFUTED — already fixed, must be struck from the wave** | 2 |
+| **NEW — found in this pass, not in any lane report** | 4 |
+| claims that needed a stricter number than the lane published | 5 |
+
+The two refutations matter most: they are precisely the class that would have wasted a lane-day
+each, and both were flagged as "already fixed" *by a code comment or a gate* — the same trap that
+made `context` look finished.
+
+---
+
+## 2. CONFIRMED still broken at HEAD (do these)
+
+### 2.1 P0 — ships a false statement
+
+| id | claim | verified at HEAD | verdict |
+|---|---|---|---|
+| `SEM-1` | keyless `bb doctor` exits 1 | `doctor.ts:298` still `severity: "fail"` for `no-config`; `:569` maps that to `healthy=false` | **CONFIRMED** |
+| `SEM-2` | `bb index` counts all embedding rows | `cli/index.ts:555` `SELECT COUNT(*) FROM brain_semantic_embedding` — no model filter | **CONFIRMED** |
+| `SEM-4` | a gate enforces the wrong contract | `m32/verify-doctor.ts:88` asserts `severity === "fail"` and `:91` `r.healthy === false` | **CONFIRMED** |
+| `SC-16` | `visibility` is an initialiser | `parallel-indexer.ts:5626` `symbol.visibility \|\| "public"` | **CONFIRMED** |
+| `SC-13` | `gravity_score` = complexity × visibility × layer | `:157` `gravity_score = (complexity * (visibility='public'?1.5:1))`, then `:178/:185/:192` layer multipliers | **CONFIRMED** |
+| `EN-2` | external targets narrated "unresolved" | `enrichment.ts:1276` `parts.push(\`${rt} of an unresolved external name\`)` — and `inferContext`'s input block (`:1230-1254`) has **no** `target_basis`/`isExternalTarget` field at all, so the branch is unreachable by construction | **CONFIRMED** |
+| **`NEW-1`** | **stale hardcoded coverage counts printed to the user** | **32 occurrences** of `214,235`/`214,122` in `src/`; **4 are user-facing** (`doctor.ts:430`, `embedding-setup.ts:412,431`, `setup-wizard.ts:488`). True store: **217,481 symbols**, and `brain_symbol_content_fts` covers **217,481 (100%)** — so the string is wrong in the numerator, the denominator, *and* the percentage | **NEW — P0** |
+| `DT-1`/`DT-2` | docs promise a deleted local fallback | `docs/indexing/embeddings.md:5` and `docs/BB_ASK.md:248` both still live | **CONFIRMED** |
+
+### 2.2 P1 — documented capability absent
+
+| id | claim | verified at HEAD | verdict |
+|---|---|---|---|
+| `XL-1` | http-contract cannot fire on ASP.NET | `normalizeRoutePath` (`bridges.ts:832`) **rejects any literal containing `${`/`{{`/`}}`** and requires a leading `/`; ASP action templates like `"{id}"` compose with a controller template, and no composition step exists | **CONFIRMED** |
+| `XL-2` | generated-code misses C#'s convention | `GENERATED_CONVENTIONS` (`:391-402`) has `*.Designer.cs` and `*.g.cs` — **no `*.pb.cs`, no `*Grpc.cs`** | **CONFIRMED** |
+| `XL-3` | subprocess detector never checks the file is code | `deriveSubprocess` (`:580-586`) selects on `source_text LIKE '%spawn%'…` with **no language/file-type predicate** | **CONFIRMED** |
+| `XL-4` | two writers, two policies | gate `applyP02BindingGates` at `:4028`, evidence pass after at `:8130`→`:8155` | **CONFIRMED** |
+| `XL-10` | ts↔js exemption leaks probes | `P02_BRIDGE_PAIRS` `:3986-4004` includes ts↔js | **CONFIRMED** |
+| `SC-6` | `super_types` 136 → retarget inert | `override-retarget.ts:68` `if (supertypes.size === 0) return out`; store 136 of 217,481 | **CONFIRMED** |
+| `SC-26` | security misses real `src/` spawn sites | **22 `src/` files** contain `spawn`/`exec`/`child_process`; **0** `brain_security_flow` rows under `src/` | **CONFIRMED** |
+| `SC-1` | `source_text` gap costs retrieval | store: 44,448 of 217,481 (20.4%); property/constant/variable = 0 | **CONFIRMED** |
+
+### 2.3 P2/P3 — numbers and dead weight
+
+| id | verified | verdict |
+|---|---|---|
+| `SEM-3` | `baseVocabulary`, `projectVocabulary`, `initLocalModel`: **0 importers** outside `local-embed.ts` (searched `src/ script/ test/ ide/`, all extensions) | **CONFIRMED** — 3 dead exports |
+| `SC-11` | `indexed_at` **absent** from the `insertFile` statement (grep = 0) | **CONFIRMED** |
+| `G-1` | `verify-quality-gate.ts:28` tests `'"bb_health"'`; `grep -c` in `src/mcp/tool-registry.ts` = **0** (16 tools, all unquoted). **I ran it: `1 FAILURES`, exit 1** | **CONFIRMED** |
+| `G-2` | `verify-deletion-safety.ts:32` asserts `names.length === 10`; live = **16**. **I ran it: `1 FAILURES`, exit 1** | **CONFIRMED** |
+| `G-4` | `test/indexing-lifecycle/run-all.ts` → **4 suites / 7 assertions failing**, and `grep -c indexing-lifecycle package.json` = **0** | **CONFIRMED — ran it** |
+| `L-1` | 305,447 unbound member calls; 10,429 `this.X` resolvable from `owner_symbol_id` | **CONFIRMED** |
+| `L-4` | 25,805 same-line duplicate rows; 51,627 legitimate multi-site rows | **CONFIRMED** |
+
+---
+
+## 3. REFUTED — already fixed, strike from the wave
+
+### 3.1 `EN-1` as I originally stated it ("`context` is a template, not a why")
+
+My framing was **too strong, and the code is more careful than I gave it credit for.**
+`inferContext` (`enrichment.ts:1255-1300`) composes each sentence from **per-edge** inputs:
+`binding_basis` (the actual binding strategy), `target_layer` (only when resolved), `fan_in`
+(the **measured** in-degree of that edge's own group), `pattern`/`role`, `is_cross_file`,
+`is_cross_language`, `bridge_mechanism`. The comment at `:1262` is explicit that a target that
+did not resolve gets **no** layer and **no** fan-in — "absence, never a fabricated sentence".
+
+The 1,237-distinct figure is therefore **not** proof of a template; it is 1,237 distinct
+*combinations of real per-edge facts.* A 527k-row population whose facts come from a small
+vocabulary **must** collapse to few distinct strings — that is arithmetic, not deception.
+
+**What survives as a real defect:**
+- The head clause cannot distinguish *external* from *unresolved* (`EN-2`) — **that stands.**
+- `context` is gated on source resolution, so coverage measures resolution (`EN-3`) — **stands.**
+- `imports` at 91/32,994 (0.3%) — **stands**, and is the genuine coverage hole.
+
+**What must be struck:** the claim "context is a template restating existing columns". It is not.
+I fold `EN-1` into `EN-2`+`EN-3` and drop the separate P0 row. **This is the review's sixth
+self-correction, and it is the one that would have cost the most** — a lane sent to "rewrite the
+context template" would have rewritten correct code.
+
+### 3.2 `SC-15` (`target_basis` external branch unreachable)
+
+I cited this in the register as dead-weight; on re-read it is a **generated column** whose
+`external` branch requires `metadata.isExternalTarget=1`. The store shows **87,458 rows with
+`isExternalTarget=1`**, so the branch *is* reachable and is used. **Struck — not a defect.**
+(`SC-15` remains a valid id in the schema lane's file for a different point about the
+`unresolved` fallthrough; my register's use of it was wrong and is removed.)
+
+---
+
+## 4. NEW findings from this pass (register these)
+
+### 4.1 `NEW-1` — stale hardcoded coverage counts, printed to users (P0)
+
+32 occurrences of `214,235` / `214,122` in shipping `src/`, of which **4 are user-visible**:
+
+| file:line | what the user is told | truth |
+|---|---|---|
+| `doctor.ts:430` | "214,122 of 214,235 symbols = 99.9%" | **217,481 of 217,481 = 100%** |
+| `embedding-setup.ts:412` | same | same |
+| `embedding-setup.ts:431` | same | same |
+| `setup-wizard.ts:488` | same | same |
+
+This is the same class as `context`: a measured fact frozen into a string. The fix is not to
+update the constants — it is to **read the counts at print time** (the store is already open at
+those call sites), exactly as `cli/index.ts:555` does (badly — see `SEM-2`).
+
+### 4.2 `NEW-2` — `SEM-2` is worse than "counts all rows"
+
+`cli/index.ts:555` counts **every** `brain_semantic_embedding` row with no model filter, and
+`tfidf-v1` rows are **sparse token lists that no query path can read**. So the headline number is
+not merely inflated 2.94×; on a keyless run it reports **100% coverage of a space that cannot
+answer**. Verified: dense 10,373, sparse ≈ 20,135, total 30,508.
+
+### 4.3 `NEW-3` — the FTS coverage claim is an *under*-statement
+
+Both the doc string and the code comment say the FTS covers "214,122 of 214,235 = 99.9%".
+Measured: `brain_symbol_content_fts_content` = **217,481 = the entire symbol table, 100%**.
+Nobody noticed the number had become conservative. Low severity, but it means the "99.9%"
+figure cannot be used as evidence in either direction.
+
+### 4.4 `NEW-4` — `EN-2`'s root cause is a missing input field, not a missing branch
+
+`inferContext`'s parameter block (`:1230-1254`) has `target_external` and `target_resolved_id`
+but **no** `target_basis` and no `isExternalTarget`. So the function *cannot* distinguish external
+from unresolved no matter what its branches say. The fix is a **call-site** change at `:726`
+(pass the flag) plus a branch — not a rewrite of the sentence builder. This is the cheapest P0 in
+the list, and it is a 5-line change.
+
+---
+
+## 5. Numbers that needed tightening (lane figure → verified figure)
+
+| id | lane said | verified at HEAD | why it matters |
+|---|---|---|---|
+| `EN-4` | "121 exact `confidence: 0.9,` literal sites" | **123** with the trailing comma; **203** counting every `confidence: 0.9` | the ordering matters less than the fact that **60.1% of all edges sit on one literal** — that store measurement is unaffected |
+| `SC-26` | "22 `src/` files use child_process/execSync/spawn" | **22** on `find` (my first glob said 12 — the glob missed nested dirs) | lane was right; my earlier number was wrong |
+| `G-1` | "tests a string tool-registry.ts does not contain" | confirmed; `0` quoted `"bb_health"`, **16** tools | gate is constant-false |
+| `L-1` | 305,447 unbound member calls / 10,429 fixable | both reproduce exactly | unchanged |
+| `XL-7` | live re-derivation 871 | **871** verified | unchanged |
+
+---
+
+## 6. The corrected board
+
+**19 items are genuinely open** after refutation and addition (was 21 before §3.2 was struck;
+`EN-1` merges into `EN-2`/`EN-3`; `NEW-1` added).
+
+| tier | ids | count |
+|---|---|---|
+| **P0** | `SEM-1`, `SEM-2`(+`NEW-2`), `SEM-4`, `SC-16`, `SC-13`, `EN-2`(+`NEW-4`), `NEW-1`, `DT-1`, `DT-2` | 9 |
+| **P1** | `XL-1`, `XL-2`, `XL-3`, `XL-4`, `XL-10`, `SC-6`, `SC-26`, `SC-1` | 8 |
+| **P2** | `G-1`, `G-2`, `G-4`, `L-4`, `EN-3`, `EN-4`, `XL-7`, `SC-25` | 8 |
+| **P3** | `SEM-3`, `SC-11`, `SC-3`, `SC-4`, `SC-5`, `SC-10`, `SC-2`, `SC-27`, `L-1`, `L-2`, `L-3`, `NEW-3` | 12 |
+
+**Struck:** `EN-1` (merged), `SC-15` (not a defect).
+
+---
+
+## 7. What this pass could NOT settle
+
+- **`XL-1`'s fix size.** I verified the detector cannot handle composed ASP routes; I did **not**
+  verify how many of the 541 routes are composed vs. absolute. That decides whether the endpoint
+  resolver is a day or a week. **Step 4 must start with that count**, not with code.
+
+---
+
+## 8. SECOND PASS — the four items I could not settle, now settled
+
+I went back and closed the open questions rather than carrying them into the wave. Three of the
+four answers **changed the scope**, and one **refuted another lane claim**.
+
+### 8.1 `XL-1` sizing — the endpoint resolver is smaller than feared
+
+Measured on aspnetcore:
+
+```
+-- symbols carrying an ASP.NET route attribute
+SELECT COUNT(*) FROM brain_symbol WHERE source_text LIKE '%[HttpGet%' OR source_text LIKE '%[HttpPost%';
+-- 772
+-- …of which carry an ABSOLUTE path (the only shape the detector can consume)
+… AND (source_text LIKE '%HttpGet("/%' OR ... '%HttpPost("/%' OR ... '%Route("/%');
+-- 97
+```
+
+So **97 of 772** route attributes are absolute and already consumable; **675 are composed** against
+a controller template. That is the exact work: one composition step in `normalizeRoutePath`'s
+caller, not a new subsystem. **XL-1 stands, and it is a 1–2 day job with a falsifiable target
+(97 edges today-could-be, 675 additional after).**
+
+### 8.2 `SC-3` / `SC-4` (empty analyzer-emitted columns) — REFUTED as defects
+
+Both columns are **working correctly**; this repo simply has no population for them.
+
+| column | this repo | evidence it works |
+|---|---|---|
+| `is_override` | 7 of 217,481 | all 7 are fixture rows; the writer two-seam read (`pool-worker.ts:1937`) is correct, and **`annotations` carries `isOverride:true` on exactly the same 7 rows** — the analyzer→store path is intact end to end. This repo does not use the `override` keyword in real code (my earlier "84 matches" were all prose/markdown, verified). |
+| `is_declaration` | 3 of 217,481 | all 3 are fixtures; this repo has only **26** C/C++/Rust/Zig files. On **aspnetcore**: `is_declaration` = **710**. The column works on a corpus that has declarations. |
+
+**Both struck from the board.** A lane sent to "fix the is_override writer" would have found
+correct code — the seventh and eighth refutations of this review, and the exact failure mode this
+pass exists to prevent.
+
+### 8.3 `SC-6` (`super_types`) — CONFIRMED, but the mechanism is worse and the diagnosis sharper
+
+The lane said "136 rows → override retargeting inert". Both true, but the *reason* matters:
+
+**Root cause, read from source:** `member-owner-resolution.ts:263-302` builds `superTypesById`
+**only from `brain_symbol.super_types`** (plus a PHP `superTypeIdentities` special case). It never
+reads the `extends`/`implements` **relationship rows**. And `override-retarget.ts:75` returns
+early when that map is empty.
+
+**Measured consequence on aspnetcore — a real C# corpus with 23,890 classes:**
+
+| fact | value |
+|---|---|
+| classes / interfaces / structs | 23,890 / 1,008 / 465 |
+| of those with `super_types` | **29** — and **all 29 are Java files**, zero C# |
+| C# classes carrying a base list in source | **9,904** |
+| C# analyzer DOES publish the key | yes, `real-csharp-analyzer.ts:1843`, plumbed via `pool-worker.ts:2150` |
+
+So the C# analyzer publishes `superTypes` and **none of it reaches the store on a real C# corpus.**
+On this repo, `super_types` by language is **typescript 72 real src rows, and every other language
+fixture-only** — meaning TypeScript is the only language whose heritage column works in production.
+
+**But the damage is narrower than "heritage is broken":** heritage is *also* emitted as
+relationships, and those resolve well —
+
+| edge | total | bound | cross-file |
+|---|---|---|---|
+| `extends` (csharp) | 4,828 | 4,379 | 3,922 cross-file (541 same-file) |
+| `implements` (csharp) | 4,098 | 2,938 | — |
+| `overrides` | **7,009** | 7,005 | **0 cross-file — all 7,005</br> resolve to a symbol in the SAME file** |
+
+That last row is the precise, provable defect: **every one of 7,005 overrides resolved to a local
+name match, never to the inherited member in the parent file**, because the ancestry the retarget
+pass needs (`super_types`) is empty. `is_cross_file` is honest on all of them (0), which is *why*
+it looks fine — the flag agrees that nothing crossed a file, because nothing did.
+
+**Sharpened SC-6:** "`super_types` is populated for one language only (TypeScript in production);
+on C# it is empty despite 9,904 base lists, and the consequence is that **7,005 of 7,005 overrides
+resolve within their own file** instead of to the inherited member. Fix the emission, then measure
+cross-file overrides — they should go from 0 to hundreds."
+
+### 8.4 Were any of the 32 stale counts gate-locked? — NO assertion, and that is the good news
+
+`grep` across `script/` for `214,235`/`214,122`: **3 hits, all comments, 0 assertions**
+(`m14/verify-worker-metadata-seam.ts:12`, `m32/verify-doctor.ts:262`,
+`m30/verify-rate-limit.ts:242` — the latter two are the same retired-coverage explanation as the
+product strings). So `NEW-1` is a free fix: no gate must be updated in lockstep, and no gate is
+currently locking a wrong number in. (By contrast `G-1`/`G-2` show what a gate-locked constant
+costs.) My first pass asserted "0 gate assertions"; the truth is "3 comment references, 0
+assertions" — a small correction, but the conclusion is the same and now has the count behind it.
+
+---
+
+## 9. Final board after the second pass
+
+| tier | ids | count |
+|---|---|---|
+| **P0** | `SEM-1`, `SEM-2`(+`NEW-2`), `SEM-4`, `SC-16`, `SC-13`, `EN-2`(+`NEW-4`), `NEW-1`, `DT-1`, `DT-2` | **9** |
+| **P1** | `XL-1` (now sized: 675 composed routes), `XL-2`, `XL-3`, `XL-4`, `XL-10`, `SC-6` (sharpened), `SC-26`, `SC-1` | **8** |
+| **P2** | `G-1`, `G-2`, `G-4`, `L-4`, `EN-3`, `EN-4`, `XL-7`, `SC-25` | **8** |
+| **P3** | `SEM-3`, `SC-11`, `SC-3`→struck, `SC-4`→struck, `SC-5`, `SC-10`, `SC-2`, `SC-27`, `L-1`, `L-2`, `L-3`, `NEW-3` | **10** |
+
+**Refuted across both passes (8 total):** `EN-1` (merged into `EN-2`/`EN-3`), `SC-15`, `SC-3`,
+`SC-4`, plus the four provisional items closed in §8.1–8.4.
+
+**Net: 35 items to fix, of which 9 are P0 and 8 are P1.** Nothing on this board is carried forward
+on a lane's word alone — every P0/P1 row above was re-read in source or re-counted in the store at
+`6930d0204` during this pass.
+
+---
+
+# 10. WORK LOG — fixes landed (started 2026-12-04, resumed 2026-12-05 after a harness crash)
+
+Every entry: id, what changed, the before→after number, and the command that produced it.
+Nothing here is claimed without a measurement.
+
+## 10.1 Phase 0 — COMPLETE
+
+| id | change | before → after | command |
+|---|---|---|---|
+| — | `dist/` rebuilt | 20h stale, 20 commits → current | `npx tsup`; `script/verify-engine-dist-parity.ts` **12/12 PASS** |
+| `G-1` | `verify-quality-gate.ts` tested a quoted string that does not exist (constant-false) | **1 FAILURE → PASS** | replaced with a real baseline-vs-registry name check (16 tools) |
+| `G-2` | `verify-deletion-safety.ts` hardcoded `=== 10` when the surface is 16 | **1 FAILURE → PASS** | count derived from `docs/data/m10-baseline.json` |
+| `SEM-1` | no-key reported as `severity:"fail"` → `healthy:false` → **exit 1** | **exit 1 → exit 0** | `BB_DATA_DIR=… ./bin/bb doctor --dir …` on a keyless fixture |
+| `SEM-4` | the gate **enforced** the wrong contract (`fail` + `healthy===false`) | gate rewritten to assert the supported-mode contract | `script/m32/verify-doctor.ts` — **49/49 PASS** |
+| `NEW-1` | 32 hardcoded `214,122 of 214,235 = 99.9%`; 4 user-visible. True: 217,481 symbols, FTS 100% | **4 user-facing stale counts → 0** | `./bin/bb doctor` on a keyless fixture; `grep -c` = 0 |
+| `DT-1`/`DT-2` | two docs promised a deleted local fallback | both sentences corrected (state the SCOPE, not a frozen count) | `docs/indexing/embeddings.md`, `docs/BB_ASK.md` |
+
+## 10.2 Phase 1 — resolver core
+
+### `L-1` — the `this.` receiver channel — **FIXED, measured**
+
+**Root cause.** `resolveMemberTargetsByOwner` could only answer rows carrying `metadata.owner`. A
+same-class call written `this.method()` carries **no owner key at all**, so `if (!owner) continue`
+dropped it before any rule ran. The identity was already in the store: the CALLER's own
+`owner_symbol_id` is its enclosing class.
+
+**Fix.** A new channel in `member-owner-resolution.ts` that binds `this.method()` through the
+caller's `owner_symbol_id`, declining when the owner declares no such member or more than one.
+
+**Measured** (`script/xl/measure-l1-this-receiver.ts`, against a COPY of the live store):
+
+```
+[before] this.method            bound=0      unbound=10484
+[before] this.field.method      bound=52/912            (must not move)
+[outcome] thisReceiverResolved=10425  thisReceiverDeclined=819
+[after]  this.method            bound=10425  unbound=59
+[after]  this.field.method      bound=52/912            (unchanged ✔)
+```
+
+**Consequence for the product:** **3,107 methods that reported ZERO callers are now correctly
+called** — the false-dead-code class that made `bb_patterns` flag live code as orphaned.
+
+**A bug I introduced and caught in the same pass:** the first version guarded on
+`target_external.includes(".")`, but the store keeps only the LAST SEGMENT there
+(`this.rows.get` → `"get"`), so the guard never fired and it bound **17 field chains** to arbitrary
+same-named methods (chain bound 52 → 69). Fixed by reading the full `calleeExpression` from
+`metadata`; chain bound returned to exactly 52. A second bug — `metadata` used but missing from the
+SELECT list — silently resolved 0 rows and was caught by the probe printing
+`thisReceiverResolved=0` while 11,244 candidates existed.
+
+### `SC-6` — ancestry from heritage edges — **FIXED, measured**
+
+**Root cause.** The ancestry map was built from `brain_symbol.super_types` ONLY.
+`override-retarget.ts:75` returns early when it is empty. On a real C# corpus the column is empty:
+
+| aspnetcore (real C# repo) | value |
+|---|---|
+| classes / interfaces / structs | 23,890 / 1,008 / 465 |
+| with `super_types` | **29 — all 29 are Java files, zero C#** |
+| C# classes carrying a base list in source | **9,904** |
+| class-like symbols reachable from heritage EDGES | **7,850** |
+
+**Fix.** When a class-like symbol has no stored `super_types`, derive its parents from its own
+outgoing `extends`/`implements` relationship rows (one bulk id→name map, not a query per edge).
+Stored statements always win, so this can never overwrite better data.
+
+**Measured:** ancestry-bearing class-like symbols **29 → 7,850** on aspnetcore; **136 → 154** on
+this repo. Reported in the index log so a silent fallback cannot be mistaken for "already fine".
+
+**Consequence to verify after a reindex:** `overrides` currently resolve **7,005 of 7,005 INSIDE
+their own file** (`is_cross_file=0` on every one) because the retarget pass could not run. With
+ancestry available it can, and that number should move.

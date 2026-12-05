@@ -2,8 +2,12 @@
 
 > Source of truth: the precedence resolver `resolveEmbeddingConfig`
 > (`src/config/config.ts:35-53`), the client `src/brain/semantic/openai-embed.ts`,
-> the local fallback in `src/brain/semantic/local-embed.ts`, the wizard and
-> reporter in `src/setup/`, and `docs/EMBEDDINGS.md` for retrieval semantics.
+> the wizard and reporter in `src/setup/`, and `docs/EMBEDDINGS.md` for retrieval semantics.
+>
+> **There is no local fallback.** The `local-word-vectors-v3` space and the code that
+> embedded into it were removed in wave 2 (`src/brain/semantic/local-embed.ts` is now only
+> a shared tokenizer, see its header). When no provider answers, `bb_ask` degrades to
+> keyword search over the FTS index and says so; it never ranks from a local vector.
 >
 > **This document contains no API key and never will.** It references environment
 > variable *names* only. Do not commit a key to `bb.json`, to a docs file, to a

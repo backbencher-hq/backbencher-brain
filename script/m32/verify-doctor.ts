@@ -85,12 +85,23 @@ console.log(`  component: ${path.relative(ROOT, COMPONENT)}`)
   const t = tmpEnv()
   const r = doctor.runDoctorChecks({ cwd: t.proj, env: {}, dataDir: t.dataDir })
   const f = findings(r)
-  check("A1: no-config detected", f.has("no-config") && f.get("no-config").severity === "fail")
+  // NO-KEY IS A SUPPORTED MODE (owner decision, wave 2). This block previously asserted the
+  // opposite — `severity === "fail"` and `healthy === false` — i.e. the gate encoded the very
+  // contract violation that made a keyless install exit 1. A gate that locks in a wrong
+  // contract is worse than no gate: it protects the bug. The assertions are now inverted to
+  // the shipped intent: the finding is INFORMATIONAL, the report is HEALTHY, and the fix line
+  // offers the option rather than demanding a repair.
+  check("A1: no-config detected", f.has("no-config"))
+  check("A1: no-config is informational, not a failure", f.get("no-config").severity === "info",
+    `severity=${f.get("no-config")?.severity}`)
   check("A1: degraded notice present", f.has("semantic-degraded"))
-  check("A1: fix is bb setup", f.get("no-config")?.fix === "bb setup")
-  check("A1: report not healthy", r.healthy === false)
+  check("A1: fix offers the option (bb setup) without demanding it",
+    (f.get("no-config")?.fix ?? "").includes("bb setup"), `fix=${f.get("no-config")?.fix}`)
+  check("A1: keyless install is HEALTHY", r.healthy === true, `healthy=${r.healthy}`)
+  check("A1: does not claim the removed local fallback",
+    !JSON.stringify(r).includes("local word vectors"), "report still names the retired 50-dim space")
   const out = doctor.renderDoctorReport(r)
-  check("A1: render lists findings with fix lines", out.includes("✗") && out.includes("Fix: bb setup"))
+  check("A1: render lists findings with fix lines", out.includes("Fix:"))
   t.cleanup()
 }
 
@@ -459,17 +470,26 @@ check("S2: every planted defect was caught", mutantResults.every((m) => m.caught
   const bb = path.join(ROOT, "bin", "bb")
   const proj = t.proj
   writeFileSync(path.join(proj, "a.ts"), "export const x = 1\n")
-  // Unconfigured: exit 1 + fail finding (honest failure contract).
+  // Unconfigured: exit 0, keyless is a SUPPORTED mode (owner decision, wave 2).
+  //
+  // This asserted `exit 1 + fail finding` under the label "honest failure contract". It was
+  // made on the assumption that having no embeddings is a broken install. It is not: the owner
+  // requires three honest states and "no key" is one of them. The honest contract is now that
+  // the binary EXITS 0 and still offers the option — a keyless user is informed, not rejected.
   let r1 = ""
-  let exit1 = false
+  let exit0 = false
   try {
     r1 = execFileSync(bb, ["doctor", "--dir", proj], { env: { ...process.env, BB_DATA_DIR: t.dataDir }, encoding: "utf8" }).toString()
+    exit0 = true
   } catch (e: any) {
     r1 = String(e?.stdout ?? "")
-    exit1 = e?.status === 1
-    if (!exit1) console.log(`  [debug] doctor exit=${e?.status} code=${e?.code} signal=${e?.signal} stderr=${String(e?.stderr ?? "").slice(0, 200)}`)
+    exit0 = false
+    console.log(`  [debug] doctor exit=${e?.status} stderr=${String(e?.stderr ?? "").slice(0, 200)}`)
   }
-  check("C: binary exit 1 on unconfigured + fail finding", exit1 && r1.includes("bb setup"), `exit1=${exit1} FULL=${JSON.stringify(r1.slice(0, 300))}`)
+  check("C: binary exits 0 on an unconfigured (keyless) install", exit0, `full=${JSON.stringify(r1.slice(0, 300))}`)
+  check("C: keyless report still names the supported mode and offers the option",
+    r1.includes("bb setup") && !r1.includes("local word vectors"),
+    `FULL=${JSON.stringify(r1.slice(0, 300))}`)
   // Configured with 0644: warn + exit 0.
   writeGlobalConfig(t.dataDir, { embedding_base_url: "https://g.example/v1", embedding_model: "g-model", embedding_api_key: "fixture-doctor-key-000000" }, 0o644)
   const r2 = execFileSync(bb, ["doctor", "--dir", proj], { env: { ...process.env, BB_DATA_DIR: t.dataDir }, encoding: "utf8" }).toString()

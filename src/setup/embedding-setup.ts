@@ -408,8 +408,12 @@ export type EmbeddingWizardOutcome =
   | { saved: false; skipped: true; reason: "validation-failed"; error: string }
   | { saved: true; provider: string; baseURL: string; model: string; fingerprint: string; softPass: boolean; configPath: string }
 
+// The coverage figure is NOT quoted (ledger NEW-1): "214,122 of 214,235 = 99.9%" was frozen at
+// authoring time, and the live index holds 217,481 symbols with the FTS covering all of them. A
+// number that cannot be re-measured at print time does not belong in user-facing copy; the SCOPE
+// ("built over every indexed symbol") is the true and stable statement.
 const SKIP_GUIDANCE =
-  "Skipped — bb runs in KEYWORD-ONLY mode, which is fully supported. Without a key, bb_ask answers from the full-text index (brain_symbol_content_fts, 214,122 of 214,235 symbols = 99.9%) with lexical matches and reports similarity as null. Add or change embeddings any time with `bb setup`; remove them with `bb setup reset`."
+  "Skipped — bb runs in KEYWORD-ONLY mode, which is fully supported. Without a key, bb_ask answers from the full-text index (brain_symbol_content_fts, built over every indexed symbol) with lexical matches and reports similarity as null. Add or change embeddings any time with `bb setup`; remove them with `bb setup reset`."
 
 export async function runEmbeddingWizard(io: SetupIo, deps: EmbeddingWizardDeps = {}): Promise<EmbeddingWizardOutcome> {
   const out = io.output
@@ -423,12 +427,12 @@ export async function runEmbeddingWizard(io: SetupIo, deps: EmbeddingWizardDeps 
   out.write("\nbb — embeddings\n")
   out.write("Semantic search (bb_search, bb_ask) is better with embeddings. It is optional.\n")
   // NOT "without a key bb uses local word vectors" any more: that space was
-  // removed (local-embed.ts — 367 of 214,235 symbols = 0.17%, and it answered as
-  // semantic on provider timeout). The honest statement is keyword-only mode,
-  // which is a supported capability over FTS (214,122 = 99.9%), not a degraded
-  // version of semantic search.
+  // removed (local-embed.ts, which answered as semantic on provider timeout). The honest
+  // statement is keyword-only mode, which is a supported capability over FTS, not a degraded
+  // version of semantic search. The frozen coverage count is gone (ledger NEW-1) — see
+  // SKIP_GUIDANCE above for why the scope, not the number, is what gets stated.
   out.write("Without a key bb is KEYWORD-ONLY — a supported mode: lexical search over the full-text index\n")
-  out.write("(214,122 of 214,235 symbols = 99.9%), with similarity reported as null rather than a number.\n")
+  out.write("(built over every indexed symbol), with similarity reported as null rather than a number.\n")
   out.write("Free, rate-limited embedding models: NVIDIA NIM (build.nvidia.com).\n")
   out.write("OpenRouter currently lists no embedding models; type a model id if you have one.\n")
   out.write("Change or remove this later with `bb setup` / `bb setup reset`.\n\n")
