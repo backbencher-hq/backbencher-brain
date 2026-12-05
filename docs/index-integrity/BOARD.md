@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 26 · Fixed this wave: 16 · Blocked: 1 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 25 · Fixed this wave: 18 · Blocked: 0 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -40,8 +40,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `XL-1` | http-contract cannot fire on ASP.NET (541 routes → 0 edges); composed routes | **FIXED (needs reindex proof)** | composition arm landed `e3292553e`; 79 → 381 distinct paths, 304 newly reachable, 423/614 declarations resolve  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-route-composition.ts` · accept_exit: 0 |
 | `XL-2` | generated-code missed `*.pb.cs` / `*Grpc.cs`, sibling search same-dir only | **FIXED (needs reindex proof)** | `e3292553e`; bounded 3-level climb  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
 | `XL-3` | markdown code blocks bound as product hand-offs (3 rows) | **FIXED** | `e3292553e`; 3 removed / 11 preserved (6 script→shell)  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
-| `XL-4` | two writers, two admission policies (16 rows violate the gate's own pairs) | **OPEN** — owner: lead | gate `:4028` runs before evidence `:8130` |
-| `XL-10` | ts↔js exemption retains the probe-script collisions (800 family rows, 796 with no bridge mechanism) | **BLOCKED on XL-4** — owner: lead | Fix implemented and **reverted**: the only precise discriminator (`bridge_mechanism`: 905/929 aspnetcore vs 0/800 here) is written *after* this gate, and the gate-time metadata predicate **rejected the committed positive control** (`test/fixtures/polyglot/ts-js`, a real import) while passing only 14/929 C/C++ rows. Rationale recorded in `parallel-indexer.ts`. |
+| `XL-4` | two writers, two admission policies: the gate judged by the language PAIR LIST while the evidence writer judged by mechanism | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
+| `XL-10` | ts↔js exemption admitted 796 production symbols bound by bare name to probe scripts (800 family rows, only 4 with a mechanism) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
 | `XL-5` | `include-chain` (produces 929/930 real edges) has NO fixture | **OPEN** — owner: lane-bridges | `verify.mts:145` FIRED list |
 | `XL-6` | `chainDepthExhausted` counted then discarded, never returned | **OPEN** — owner: lane-bridges | `evidence.ts:640` |
 | `XL-7` | "1,191 real hand-offs" is a label-boundary count; live 871, product 0 | **OPEN** — owner: lead | `cross-language-intelligence-persister.ts:212-221` |

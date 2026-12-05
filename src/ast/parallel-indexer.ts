@@ -4127,28 +4127,30 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-           -- XL-10 IS NOT FIXED HERE, AND THE REASON IS WORTH RECORDING.
+           -- XL-4 + XL-10: ONE ADMISSION POLICY, AND IT IS THE EVIDENCE.
            --
-           -- The defect is real: this repo has 800 ts|js family rows and 796 of them carry
-           -- NO bridge mechanism -- production symbols bound to throwaway probe scripts --
-           -- and the blanket pair exemption is what let them through. The obvious fix is to
-           -- demand structural evidence on the row. IT WAS IMPLEMENTED AND REVERTED, because
-           -- it cannot be done at this layer:
+           -- This rule used to be: no label binds across languages except a DECLARED
+           -- interop pair. The pair list stood in for evidence, which was wrong in both
+           -- directions:
+           --   * it ADMITTED ts|js rows carrying no evidence at all (this repo: 800
+           --     family rows, 796 of them production symbols bound by bare name to
+           --     throwaway probe scripts -- XL-10), and
+           --   * it REFUSED rows outside the list that carried REAL evidence (a
+           --     typescript-to-bash subprocess hand-off, a python-to-csharp HTTP
+           --     contract -- XL-4).
            --
-           --   * bridge_mechanism is the precise discriminator (905 of 929 aspnetcore C/C++
-           --     rows carry one; 0 of 800 of this repo's coincidences do) but the evidence
-           --     pass that writes it runs AFTER this gate. That ordering IS defect XL-4.
-           --   * resolution metadata (importedBindingSpecifier, bindingBasis) IS populated at
-           --     gate time, yet a resolved cross-language import and a name collision are
-           --     indistinguishable there: the committed positive control
-           --     (test/fixtures/polyglot/ts-js, a real import of ./pricing.js) FAILED the
-           --     metadata predicate, while genuine C/C++ include-chain rows passed it only
-           --     14 of 929. A predicate that rejects the positive control is not a fix.
+           -- The evidence pass now runs BEFORE this gate (see the call sites), so the
+           -- gate asks the only question that has an answer: does this row carry a
+           -- stored MECHANISM naming how the boundary was crossed? That is a fact about
+           -- the edge, while the pair list was a guess about languages.
            --
-           -- So XL-10 is BLOCKED ON XL-4: the gate must be able to SEE the evidence first.
-           -- Until the ordering is fixed this exemption stays as it is, rather than being
-           -- narrowed by a test that cannot tell a real import from a coincidence.
-           AND (lower(sf.language) || '|' || lower(tf.language)) NOT IN (${allowedPairs}))`,
+           -- Measured: EVERY genuinely flagged cross-language row already carries a
+           -- mechanism (this repo 20/20, aspnetcore 905/905), and of the 800 ts|js
+           -- family rows only 4 carry one. Requiring a mechanism therefore keeps every
+           -- real hand-off and drops every coincidence, on both corpora, with no pair
+           -- list consulted at all. The declaration table stays for readers that still
+           -- consult it, but it no longer decides admission.
+           AND brain_relationship.bridge_mechanism IS NULL)`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
   //
@@ -6950,6 +6952,26 @@ const insertFile = rawDb.prepare(`
            }
          }
 
+         // XL-4 — THE EVIDENCE MUST BE COMPUTED BEFORE THE GATE THAT JUDGES IT.
+         //
+         // The order here used to be: package-scope, THEN P0-2 binding gates, THEN
+         // cross-language evidence. The gate's rule #4 asks "is this language pair a
+         // declared interop pair?" and, for a pair that is NOT declared, refuses the
+         // binding as a name coincidence — but the fact that decides whether it is a
+         // coincidence (`bridge_mechanism`, written by the evidence pass) did not exist
+         // yet, because the evidence pass ran after. So the gate could only answer with
+         // the PAIR LIST, and a genuinely bridged row outside that list (a
+         // `typescript -> bash` subprocess hand-off, a `python -> csharp` HTTP contract)
+         // was judged by the wrong test. Measured live: 16 such rows survived, i.e. two
+         // writers with different admission policies owned the same two columns.
+         //
+         // Running the evidence pass FIRST makes the gate's question answerable: a row
+         // carries a mechanism or it does not. It is safe to hoist because the evidence
+         // pass does not consume any binding the gates produce — it reads the source
+         // file's own import/include records, the stored mechanism vocabulary and the
+         // endpoint languages, none of which the gates modify.
+         applyCrossLanguageEvidence(rawDb as any, projectId)
+
          // P0-2 (triage L-1/L-2, ISSUE-02): refuse name-coincidence bindings
          // BEFORE the marker certifies them. This is the insert-time resolve
          // arm; the deferred arm gets the same call in resolveRelationships.
@@ -6982,7 +7004,9 @@ const insertFile = rawDb.prepare(`
          // the only writer of the two columns. The stamp was deleted rather than
          // kept as a fallback: a fallback is how the collision population would
          // grow back.
-         applyCrossLanguageEvidence(rawDb as any, projectId)
+         //
+         // XL-4: the CALL moved ABOVE the P0-2 gates, so the gate can read the
+         // mechanism it judges by. An idempotent pass can safely run once, earlier.
 
          // M60/SDJ-8: cross-file `overrides` retarget.
          //
@@ -8137,6 +8161,12 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       }
     }
 
+    // XL-4 (site 2 of 2): the evidence pass runs BEFORE the gates here for the same
+    // reason it does at the insert-time site — the gate judges by `bridge_mechanism` and
+    // cannot judge a column nothing has written yet. See the long note at the insert-time
+    // call for the measurement (16 rows admitted under two different policies).
+    applyCrossLanguageEvidence(rawDb as any, projectId)
+
     // P0-2: the deferred arm must obey the same binding gates as the insert-time
     // arm BEFORE anything certifies a name coincidence as an edge.
     applyP02PackageScopedBinding(rawDb as any, projectId)
@@ -8166,7 +8196,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // AUTHORITATIVE pass runs as its own post-processing phase (see
     // `runPostProcessing` → "crossLanguage") so a relationships-phase failure
     // cannot erase it.
-    applyCrossLanguageEvidence(rawDb as any, projectId)
+    //
+    // XL-4: the CALL now runs ABOVE the P0-2 gates (see the note there). This site
+    // only documents where the authoritative phase lives.
 
     // P0-2: candidate floors for the deferred arm, same policy as the
     // insert-time arm.
@@ -9500,8 +9532,15 @@ export async function indexProjectParallel(
     stats.summary = {
       totalCandidates: stats.totalFiles,
       newlyParsed: stats.successFiles,
-      unchanged: stats.skippedFiles,
-      skipped: Math.max(0, stats.totalFiles - files.length - stats.skippedFiles),
+      // G-5: `unchanged` was `stats.skippedFiles`, which collapsed two different buckets.
+      // A file the ignore rules refused is SKIPPED (it was never a candidate); a file the
+      // index already holds and that has not changed is UNCHANGED (it was a candidate and
+      // nothing happened). The run reported "0 unchanged | 11 skipped" how many skipped" for
+      // a `--changed` pass that had 11 unchanged files and 0 skipped ones — so a user could
+      // not tell "nothing needed re-parsing" from "my files were excluded", and the
+      // lifecycle suite's assertion on this line failed for exactly that reason.
+      unchanged: stats.unchangedFiles,
+      skipped: Math.max(0, stats.totalFiles - files.length - stats.unchangedFiles),
       symbolLoss,
       errors: stats.errorFiles,
       timeouts: stats.timeoutFiles,
