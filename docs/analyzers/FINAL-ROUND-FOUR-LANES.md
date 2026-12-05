@@ -6098,3 +6098,63 @@ is worth building, on evidence, later.
 
 **Also: `c` is UNMEASURED, not clean** — 0 owner rows across 5,002 files, and control C4 refused to report
 that as a zero. That refusal is correct and is the absent-vs-zero rule applied properly.
+
+## R150 — javascript and python both PRICE CLAUSE 3 to an exact match, and both answer all 14 kinds
+
+Two more lanes reach the standard TypeScript set in R145/R146. Verified by me from the declarations, sums
+recomputed, not taken on report.
+
+### javascript — clause 3: 553,980 priced = 553,980 residual. EXACT.
+
+| cause | count | falsifier |
+| --- | ---: | --- |
+| `target-declared-nowhere-in-the-admitted-population` | 436,695 | yes |
+| `ambiguous-name-declared-more-than-once` | 105,314 | yes |
+| `ambiguous-target-is-not-a-plain-identifier` | 6 | yes |
+| `owner-channel-declined` | 11,965 | yes |
+| **TOTAL** | **553,980** | |
+
+`__byKind` covers **14 kinds**. This matters because javascript is the lane whose 743,854 `bindOK` edges were
+repeatedly miscounted as unresolved (R147's error). **553,980 is the residual the GATE reports, not the
+declaration's wider figure** — the lane got the accounting right on the first attempt after being warned.
+
+### python — clause 3: 576,791 priced = 576,791 residual. EXACT.
+
+| cause | count | falsifier |
+| --- | ---: | --- |
+| `ambiguous-name-declared-more-than-once` | 367,594 | yes |
+| `target-declared-nowhere-in-the-admitted-population` | 160,648 | yes |
+| `owner-channel-declined` | 32,581 | yes |
+| `decorates-target-is-a-builtin-or-foreign-callable` | **15,968** | yes |
+| **TOTAL** | **576,791** | |
+
+**The 15,968 is the W10 cause I verified independently by sampling the corpus in an earlier pass** — real
+decorators are `pytest`, `classmethod`, `property`, `staticmethod`, `mock.patch`, genuinely foreign or builtin,
+not project declarations. It has now moved from a loose census entry into a priced, falsified cause. `__byKind`
+covers **14 kinds**.
+
+### The three zero-count kinds are CORRECT, and my first check said otherwise
+
+My automated pass flagged `part_of` (javascript) and `renders`, `mixes_in`, `part_of` (python) as "zero-count
+kinds lacking a `notExpressible` verdict". **That check was wrong and the declarations are right.** Each
+carries `expressibility.verdict: "produced"` with reasoning — which is precisely the three-state model:
+
+- **PRODUCED, measured zero** is a DEFECT and must say so.
+- **NOT EXPRESSIBLE** is a CLAIM needing a reason and a run falsifier.
+- A bare `count: 0` with neither is the silent failure.
+
+These are `produced` with a stated reason, and the reasons are the grammar refuter firing — python's `renders`
+notes the candidate node list hits `_collection_elements`, the element list of a list/set/dict LITERAL, which
+is not rendering. **My check assumed `count==0` implies `notExpressible`; the model says the opposite is often
+true**, and both lanes got it right while my audit rule was wrong. That is the sixth time this round a lane has
+corrected me and the first time the correction was to my own audit script.
+
+### State
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | 14 kinds |
+| python | FAIL | **PASS** | — | 14 kinds |
+
+Clause 1 is expected to fail — it is the resolution node, and these lanes are truthful about it.
