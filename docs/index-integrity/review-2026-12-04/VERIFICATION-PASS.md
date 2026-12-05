@@ -536,3 +536,60 @@ the gate could only ever pass. Moved to the front. Now proven falsifiable:
 The board is the record now, not a prose summary:
 [BOARD.md](<corpus-root>/mcp/backbencher-brain/docs/index-integrity/BOARD.md). 49 rows,
 machine-checked, with the stated totals derived from the rows rather than typed.
+
+## 14. Wave 5 — cross-language admission and the tautologies
+
+### `XL-4` + `XL-10` — one admission policy — **FIXED**
+
+Two writers with different policies owned the same two columns. The gate asked *"is this
+language pair declared?"*; the evidence writer recorded *"which mechanism crossed the
+boundary"*. The pair list was a guess about **languages** standing in for a fact about the
+**edge**, and it was wrong in both directions:
+
+| direction | measured |
+|---|---|
+| **refused real hand-offs** outside the list (`XL-4`) | 16 rows: `typescript→bash` 6, `markdown→typescript` 3, `python→csharp` 2, `python→typescript` 2, `csharp→c` 1, `python→protobuf` 1, `typescript→python` 1 |
+| **admitted collisions** inside the list (`XL-10`) | 800 ts\|js family rows, **796 with no mechanism at all** — production symbols bound to throwaway probe scripts |
+
+**Root cause was ordering.** `applyCrossLanguageEvidence` ran *after* `applyP02BindingGates` at
+both call sites, so the column the gate should have judged by was not written yet. The
+evidence pass is now hoisted above the gates (safe: it reads source import/include records and
+endpoint languages, none of which the gates modify), and gate #4 asks the answerable question —
+does this row carry a stored mechanism?
+
+**Measured:** every genuinely flagged cross-language row already carries a mechanism (this repo
+**20/20**, aspnetcore **905/905**), and of the 800 ts|js family bound rows only **4** do. So
+"mechanism required" keeps every real hand-off and drops every coincidence, on both corpora.
+
+**The proof is discriminating, which the first attempt was not.** Version 1 seeded fixtures and
+indexed them end-to-end; it passed, and then it *also passed with the fix reverted*. The
+fixture's cross-language edge turned out to be written by the derived-bridge writer, which never
+passes through the gate. The test now exercises `applyP02BindingGates` directly on a store it
+seeds, so the same rows under two policies give opposite answers. Under the old gate:
+
+```
+FAIL: a subprocess hand-off names the script it runs → SURVIVES bound
+      [typescript->bash, mechanism=subprocess] — expected bound=true, got bound=false
+FAIL: a bare name shared inside a declared pair is still a coincidence → is WITHDRAWN
+      [typescript->javascript, mechanism=none] — expected bound=false, got bound=true
+```
+
+Those are the two defects, reproduced.
+
+### `G-3` — six tautologies — **FIXED**, and one was hiding a real bug
+
+`T5` was `linesOfCode >= 0`, which admits `0` — and `0` **is** the failure. Tightening it to
+`>= 1` immediately failed, and the cause was a genuine off-by-one in the product: the symbol
+span was **exclusive** (`lineEnd - line`, 0 when equal), so a one-line function reported
+`linesOfCode: 0`. That made "a resolved one-line function" indistinguishable from "unknown
+span", and `maintainabilityIndex` bails out at `loc <= 0` — so maintainability silently vanished
+for every single-line function. The span is inclusive now (`lineEnd - line + 1`).
+
+That is the value of removing a tautology: it was not just failing to protect, it was covering
+something up.
+
+### `G-4` — two gates failed open — **FIXED**
+
+`m13/verify-analyze-docs.ts` and `m13/verify-ask-docs.ts` parsed their result files inside
+`catch {}` and then asserted over the initialiser, so a missing or malformed file produced a
+PASS built on a value never read. Both report the failure and stop now.
