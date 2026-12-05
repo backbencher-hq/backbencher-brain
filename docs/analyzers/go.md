@@ -2057,3 +2057,68 @@ applied callable). That ruling survives.
 | overrides | 7 | 7 | 0 | 7 | 0 | 0 | 0 |
 
 Negative control fires exactly: planting a same-file-once name raises `calls` DEFECT 571 → 574.
+
+---
+
+## ROUND 6 — the `uses` same-file defect is RETRACTED (`validation/m14/go/GO-R6-USES-SAMEFILE.md`)
+
+Round 5 reported a `uses` same-file defect class of **1,200 rows**. **That class does not exist.**
+This round measured it against the gate's own rule and withdrew it. The analyzer was **not changed**,
+so every per-kind figure is byte-identical before and after — the deliverable is the retraction.
+
+Whole-repo `caddy` (361 of 361 files), analyzer `70779863d249171a`, run twice **byte-identical**,
+instrument self-test **PASS (control fired)**, parse failures **0**, degraded **0**.
+
+| set | rows |
+| --- | --- |
+| round-5 "DEFECT" rows (own file declares target exactly once) | 1,200 |
+| gate's **actual** non-resolved `uses` rows | 3,628 |
+| **intersection** | **0** |
+| round-5 "DEFECT" rows the gate **RESOLVES** | **1,200** |
+
+### Why round 5 was wrong — a proxy, never reconciled with the gate
+
+Round 5's definition of "wall" was `projectDecl(target) !== 1`, a **pure declaration-count** test.
+The gate does not resolve on count alone: `classifyEdge` (`script/m14/incoming-rule.ts:2343`) has an
+**own-file tie-break** returning `resolved` when the row's own file declares the target and the
+target is a plain identifier, and production has the matching passes (`_res_name_own`,
+`src/ast/parallel-indexer.ts:7280-7301`; `_res_qname_own`, `:7231-7247`).
+
+**The arithmetic closes exactly:** `5,080` (proxy walls) `− 3,628` (gate non-resolved) `= 1,452`,
+and `1,452 = 1,200 DEFECT + 252 ambInFile`. The two "own-file" columns were the entire gap.
+
+### Mechanism table (1,452 rows), judged by the gate's own `classifyEdge`
+
+| mechanism (`metadata.relationshipType`) | rows | tie-break ON | tie-break OFF | emission site |
+| --- | --- | --- | --- | --- |
+| `go_selector_use` (`opts.Field`, leaf target, owner struct in own file) | **1,374** | **resolved** | `ambDeclOnly` | `real-go-analyzer.ts:5586` |
+| `identifier_usage` (bare identifier read) | **78** | **resolved** | `ambBoth` | `real-go-analyzer.ts:5505` |
+
+Both derivations are **correct**; no fix applied. Retargeting either to a "more bound" spelling to
+move a table would be the same laundering this lane refused for `imports` in round 5.
+
+### Controls — all four capable of firing
+
+| # | control | result |
+| --- | --- | --- |
+| C1 | 1,452 rows through `classifyEdge`, tie-break ON | 1,452 resolved, 0 non-resolved |
+| C2 | same rows, tie-break **OFF** | 1,452 become walls — the rule does all of the work |
+| C3 | plant 43 `uses` reads whose own file declares the target once | OFF: 1,452 → **1,495 (exactly +43)**; ON: **+0** |
+| C4 | join round-5 rows against the gate dump | intersection **0**; `5,080 − 3,628 = 1,452 = 1,200 + 252` |
+
+### The REAL residual (`uses`, 3,628 rows) — and it is not ours to fix this round
+
+| class | rows |
+| --- | --- |
+| `crossFile` — declared in **another file** of the project | **1,885** |
+| `nothingAnywhere` — declared **nowhere** in the project | **1,743** |
+
+These reproduce round 5's `crossFile` 1,885 and `nothingAnywhere` 1,743 **exactly**, and both are
+**not same-file defects**. `references` was measured the same way and has the **same** artifact:
+1,312 gate non-resolved, **0** own-file-once, control **0**.
+
+### What survives round 5
+
+The `imports` refusal, the `overrides` stale-reading correction, the `part_of` priced GAP and the
+`decorates` not-expressible ruling are untouched. `causeRulings.__byKind` remains blocked on a
+single-process whole-population run (this session: 1–4 GB available of 15 GB, load 15–16).

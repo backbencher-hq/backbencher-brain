@@ -173,6 +173,24 @@ The probe therefore counts declarations correctly in both directions.
 
 ## JOB 3/4 — `calls` / `uses` / `references` walls: the same-file defect split
 
+> **⚠ RETRACTED IN ROUND 6 — READ `GO-R6-USES-SAMEFILE.md` FIRST.**
+>
+> The DEFECT and ambInFile columns below are **wrong**, and they are wrong because the instrument
+> that produced them used a *pure declaration-count* test for "wall" (`projectDecl(target) !== 1`)
+> while the gate resolves by declaration count **plus an own-file tie-break**
+> (`classifyEdge`, `script/m14/incoming-rule.ts:2343`; production `_res_name_own`,
+> `src/ast/parallel-indexer.ts:7280-7301`).
+>
+> Measured whole-repo on caddy: **all 1,200 `uses` DEFECT rows are RESOLVED by the gate**
+> (intersection with the gate's 3,628 non-resolved rows = **0**). The arithmetic says the same
+> thing: `5,080 − 3,628 = 1,452 = 1,200 DEFECT + 252 ambInFile`. The class does not exist.
+>
+> What survives from this table: the **`crossFile`** and **`nothingAnywhere`** columns. The real
+> `uses` residual is `crossFile 1,885 + nothingAnywhere 1,743 = 3,628`, reproducing both exactly.
+> Those are *not* same-file defects and were never claimed to be.
+>
+> The numbers below are kept as written so the correction is auditable rather than silent.
+
 The brief asks: for the no-declaration half, how many targets have a declaration in the **SAME
 FILE** — those are defects. Measured over `caddy` (361 files) by running the production
 `parseFile` path per file and asking, for every wall, whether the row's own file declares the
@@ -194,6 +212,10 @@ the own file declares exactly once (`decodeBase64DERCert`, planted on 3 files) r
 **`uses` carries the largest same-file defect class — 1,200 rows (23.6 % of its walls) name a
 declaration sitting in the same file.** That is a file-scope resolution failure, not a language
 wall.
+
+**(RETRACTED, round 6: it is not.)** Those 1,200 rows are all resolved by the gate's own-file
+tie-break. See `GO-R6-USES-SAMEFILE.md` §2–§4 for the join, the arithmetic that closes exactly, and
+the control that fires in both directions.
 
 These are single-repository figures. They are not extrapolated, and the per-kind ratios are
 what is claimable, not the counts.
