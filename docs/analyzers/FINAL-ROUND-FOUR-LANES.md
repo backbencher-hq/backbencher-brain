@@ -6002,3 +6002,35 @@ authority**, which is the property that was missing.
 
 Verified after the edit: JSON valid, `causeRulings` sum still exactly **185,071**, `__byKind` intact, and the
 gate reads `causeRulings` — so clause 3 and clause 6 remain PASS on the same bytes that were tested.
+
+## R148 — the coordination break recurred, and it is a process defect in how I dispatch lanes
+
+R134 recorded that R124–R133 were invisible to three lanes because I wrote findings to `main` and the lanes
+were cut from an older commit. **It happened again, twice, and I caught it only because I checked:**
+
+| lane | cut from | R-findings visible after dispatch |
+| --- | --- | ---: |
+| RUST-final | older main | **0** |
+| JS-residual | older main | **0** |
+| JULIA-final | older main | **0** |
+
+Three lanes dispatched and briefed with references to R134/R138/R142/R145/R146/R147 — **none of which existed
+in their checkout.** The briefs cited documents the agents could not open.
+
+**Fixed by merging `main` into each before they could get far:** all three now see **28** R-findings.
+
+**Why this keeps happening, stated plainly:** a worktree is cut at dispatch time and never follows `main`.
+Every commit I make to `main` after that is invisible to that lane until someone merges. I have been writing
+findings continuously and dispatching lanes against a snapshot, then citing the findings in their briefs. The
+first time I called it a one-off. It was not — it is structural, and it will happen again for every lane
+dispatched after this commit.
+
+**The rule this implies, for the rest of the wave:**
+1. **Merge `main` into a lane IMMEDIATELY after creating its worktree**, before briefing it.
+2. **Re-merge before any follow-up message** that cites a finding by number.
+3. **Never cite an R-number to a lane without having merged it** — the citation is unreadable otherwise, which
+   is worse than no citation because it looks like the lane ignored guidance it never received.
+
+The cost is real and measurable: two lanes spent part of a turn rediscovering context that was already
+committed, and rust's lane explicitly reported *"R124–R127 do not exist in either checkout"* and proceeded on
+partial information. That is a wasted turn for a lane whose work is otherwise the best in the round.
