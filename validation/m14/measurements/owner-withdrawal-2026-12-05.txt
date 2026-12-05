@@ -1,0 +1,122 @@
+# rust + python owner-channel measurement — 2026-12-05
+# BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories; two identical whole-population runs
+#
+# CORRECTION (supersedes the numbers first committed in 33ad9c73e):
+#   An earlier artifact in this file carried arm A = 41,965 resolved / 95,832 amb.
+#   That was a STALE JSON, produced before the probe keyed the qualified-name space.
+#   Runs A and B below are byte-identical to each other and reproduce the shipped
+#   declaration's own `calls` row EXACTLY (52,694 / 85,103). R140's -12,147 for arm B
+#   and the 9,691 headline are superseded by the table below; the DIRECTION is unchanged
+#   and the conclusion (rust loses by sealing) is unchanged, and is now stronger.
+
+## RUN DETERMINISM
+run A == run B on every arm: True
+population: {'files': 2532, 'parsed': 2532, 'failed': 0, 'repos': 9}
+
+## STEP 1 — WHO OWNS A RUST METHOD? (script/m14/rust-owner-shape-probe.ts --limit=1200, run twice, identical)
+methods=3485 withOwnerName=3485 ownerSpelledAsImplContainer=0
+  owner kind struct: 2714 method(s), 642 distinct owner(s)
+  owner kind enum: 478 method(s), 168 distinct owner(s)
+  owner kind trait: 161 method(s), 31 distinct owner(s)
+  owner kind (no symbol of that name in this file): 104 method(s), 34 distinct owner(s)
+  owner kind impl: 14 method(s), 1 distinct owner(s)
+  owner kind type: 10 method(s), 9 distinct owner(s)
+  owner kind enum_member: 4 method(s), 2 distinct owner(s)
+
+## STEP 1b — impl-CONTAINER OWNERSHIP, WHOLE POPULATION
+impl symbols          = 3256
+  of which owner is itself an impl container = 0
+method symbols        = 8422
+  of which owner is an IMPL CONTAINER        = 0    <-- R137's hypothesis needs this > 0
+other kinds owned by an impl container       = 0
+
+## RUST — SIX ARMS, WHOLE POPULATION (the gate's own classifyEdge)
+arm                                   resolved     amb  unresolved  channelInput  GAINED   LOST     NET
+A·today (no owner key)                   52694   85103       42689             0       0      0       0
+B·sealed, arbiter link, as shipped       32941   71227       76318         49363       0  19753  -19753
+C·sealed, arbiter link, + struct         32941   71227       76318         49363       0  19753  -19753
+D·sealed, arbiter link, + impl           32979   71227       76280         49363       0  19715  -19715
+E·sealed, store link, as shipped         33226   71227       76033         49363       0  19468  -19468
+F·sealed, store link, + struct           35397   71227       73862         49363     134  17431  -17297
+
+VERDICT: EVERY sealing arm is net NEGATIVE. Best arm (F, store link + struct) still loses
+17297. Rust's owner keys cannot bind, and the withdrawal destroys working
+name-based resolutions. RUST MUST NOT PUBLISH metadata.owner under the current consumer.
+
+## PYTHON — SHIPPED vs FALL-THROUGH, WHOLE POPULATION (script/m14/owner-withdrawal-loss-probe.ts)
+population: {'files': 11467, 'parsed': 11467, 'failed': 0, 'repos': 49}
+channel input rows: 157111
+arm            resolved      amb  unresolved
+AS SHIPPED       76449        0       80662
+FALL-THROUGH    104222    25503       27386
+DELTA resolved = +27773   ambiguous delta = +25503
+declined rows = 80662, of which the name model would resolve = 27773
+
+THE CAVEAT, stated so the headline is not overstated: +27,773 resolved arrives WITH
++25503 newly AMBIGUOUS (python's ambiguous column was 0 when shipped).
+Only 2270 rows are a clean resolved gain. Python is LOSING 27,773 resolutions TODAY.
+
+## THE INVERSION (the finding)
+rust   (1  owner: occurrence)  -> sealing LOSES every way        -> must NOT publish
+python (25 owner: occurrences) -> withdrawal costs 27,773 TODAY  -> keys are strong, design pays off
+So the design is not uniformly right or wrong; it is wrong for WEAK keys and right for STRONG ones.
+
+## CONTROLS (all fire in both probes)
+rust C1 True :: does a `class` owner bind? (the model is not broken)
+rust C2 True :: does an ABSENT owner decline `ownerAbsent`? (the probe does not answer yes to everything)
+rust C3 True :: does an owner naming 2+ class-like declarations decline `ownerAmbiguous` where no in-file identity applies?
+rust C4 True :: does admitting `struct` turn a synthetic decline into a resolve? (B/C differ by the LIST)
+rust C5 True :: does admitting `impl` FAIL to bind a member whose owner is spelled as its TYPE? (D is nil structurally)
+rust C6 True :: is the GATE'S OWN classifyEdge live in BOTH directions on a unique name? (resolved with no owner, unresolved when the channel declines)
+python C1 True :: does an owner that BINDS give the SAME answer in both arms (delta 0)?
+python C2 True :: does a DECLINED owner on a UNIQUE name read unresolved when shipped and resolved on fall-through? (the loss the probe exists to find)
+python C3 True :: does an ABSENT name read unresolved in BOTH arms? (fall-through is not an unconditional yes)
+python C4 True :: did the run carry ANY row with metadata.owner? (a lane with 0 input is UNMEASURED, not clean)
+## TYPESCRIPT — SHIPPED vs FALL-THROUGH, WHOLE POPULATION
+population: {'files': 13842, 'parsed': 13842, 'failed': 0, 'repos': 39}
+channel input rows: 30415
+arm            resolved      amb  unresolved
+AS SHIPPED       16622        0       13793
+FALL-THROUGH     14889     9425        6101
+DELTA resolved = -1733   ambiguous delta = +9425
+declined rows = 13793, of which the name model would resolve = 3946
+VERDICT: LANE IS LOSING EDGES. Split by kind, and the two kinds move OPPOSITE ways:
+  uses: input=3501 shippedResolved=1896 fallResolved=3492 delta=1596
+  calls: input=26914 shippedResolved=14726 fallResolved=11397 delta=-3329
+
+## THREE LANES, ONE TABLE (the shape the fleet needs)
+lane       owners  resolved shipped  resolved fall-thru   delta resolved   delta ambiguous   verdict
+rust          1           52694               35397          -17297            -13876       MUST NOT publish
+python       25           76449             104222          +27773            +25503       keys strong; design pays
+typescript    9           16622               14889            -1733               +9425       LOSING EDGES
+## CPP — SHIPPED vs FALL-THROUGH, WHOLE POPULATION
+population: {'files': 3425, 'parsed': 3425, 'failed': 0, 'repos': 22}
+channel input rows: 4741
+arm            resolved      amb  unresolved
+AS SHIPPED        4402        0         339
+FALL-THROUGH      4741        0           0
+DELTA resolved = +339   ambiguous delta = +0
+declined rows = 339, of which the name model would resolve = 339
+VERDICT: GAINS, and cleanly — every one of the 339 fallen-through rows resolves and NOT ONE
+becomes ambiguous. cpp's owner keys are accurate but under-published (4,741 rows over 3,425 files).
+
+## FINAL TABLE — FOUR LANES, WHOLE POPULATION, TWO IDENTICAL ARMS EACH
+lane        owner: sites   resolved AS SHIPPED   resolved FALL-THROUGH   delta resolved   delta ambiguous   verdict
+rust                 1                 52694                  35397          -17297           -13876   MUST NOT publish (loses every way)
+python              25                 76449                 104222          +27773           +25503   keys strong; withdrawal PAYS
+typescript           9                 16622                  14889           -1733            +9425   LOSING EDGES (calls -3,329)
+cpp                 12                  4402                   4741            +339               +0   gains cleanly; under-published
+
+### THE FINDING
+The withdrawal design is NOT uniformly right or wrong. It is wrong for WEAK keys and right for
+STRONG keys, and 'weak' is not the same as 'few'. cpp publishes 4,741 owner rows and every one
+that falls through resolves; typescript publishes 30,415 and LOSES 1,733. The deciding property
+is how often a published owner FAILS TO BIND — typescript declines 13,793 of 30,415 (45%), rust
+declines 49,363 of 49,363 sealed rows, python declines 80,662 of 157,111 (51%) yet those 80,662
+rows are mostly ones the name model could not resolve either.
+
+### THE HONEST BOUND ON THIS TABLE
+python's +27,773 is not a clean gain: only 2,270 rows move resolved-WITHOUT-ambiguity. The other
+25,503 land in a column that was 0 when shipped. typescript's -1,733 hides two opposite movements
+(calls -3,329, uses +1,596) and its +9,425 ambiguity delta is larger than its resolved delta —
+a lane that reported only the resolved number would misdescribe it in both size and sign.
