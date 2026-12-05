@@ -4755,3 +4755,38 @@ refuses it, worth 1,607 rows, with 0 refuted by the population, and the justifyi
 **Not a defect:** a hardcoded list equal to the run's list. The bug is the DIVERGENCE, not the constant.
 A lane that hardcodes correctly is not owed a refactor, and treating it as broken would manufacture work
 the measurement does not support.
+
+## R127 — go's same-file defect split: the walls are NOT mostly the analyzer's fault, and the number says exactly how much IS
+
+The go lane ran the measurement that decides how much of the fleet's "unresolved" is a genuine resolver
+defect. `caddy`, 361 files, production `parseFile` path per file, asking of every wall whether the row's
+OWN FILE declares the target exactly once. Run twice, **byte-identical**. Negative control **FIRES**:
+planting a synthetic wall naming `decodeBase64DERCert` (declared exactly once in the file) on 3 files
+raises the `calls` DEFECT column 571 → 574, exactly +3, with every other column byte-identical.
+
+| kind | edges | walls | **DEFECT** (own file declares it once) | ambInFile | crossFile | nothingAnywhere | extClaim |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| calls | 14,420 | 9,529 | **571** | 198 | 3,301 | 2,382 | 3,077 |
+| uses | 8,134 | 5,080 | **1,200** | 252 | 1,885 | 1,743 | 0 |
+| references | 7,318 | 4,270 | **637** | 233 | 1,037 | 275 | 2,088 |
+| instantiates | 3,561 | 1,525 | **132** | 121 | 785 | 83 | 404 |
+| imports | 2,802 | 2,698 | **0** | 0 | 0 | 958 | 1,740 |
+| overrides | 7 | 7 | **0** | 7 | 0 | 0 | 0 |
+
+**The headline, and it is uncomfortable for the programme's framing.** `calls` has 9,529 walls and only
+**571 (6.0%)** are defects the analyzer could fix — a same-file target it fails to bind. **uses is the
+real defect surface: 1,200 of 5,080 walls = 23.6%**, four times calls' rate. `imports` has **zero**
+same-file defects, which independently corroborates the "mostly foreign, not mis-spelled" conclusion the
+cpp lane reached by a different method.
+
+**So "resolve as many relationships as possible" has a measured ceiling per kind, and it is much lower
+for calls than the raw wall count implies.** 3,301 crossFile + 2,382 nothingAnywhere + 3,077 extClaim
+are not same-file defects; whether any of them is recoverable is a DIFFERENT measurement that has not
+been made.
+
+**What this changes about the work order.** `uses` ahead of `calls` for Go, on defect density rather than
+edge volume. Every lane should report this split before claiming a wall is unrecoverable — it is the
+honest distinction between "hard" and "ours".
+
+**Not established:** the crossFile and nothingAnywhere classes. They are the majority of every wall and
+no instrument yet says whether they are recoverable.
