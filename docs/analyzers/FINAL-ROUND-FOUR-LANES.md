@@ -4580,3 +4580,44 @@ assumed.
 **State: open.** No analyzer change made. Next measurement, in order: (i) for c's resolved `part_of`
 rows, which bucket did they land in — symbol, file claim, or external? That decides what class B
 actually needs. (ii) only then choose the mechanism.
+
+## R123 — c and cpp's declarations are SLAICE UNIONS, so every cross-lane rate comparison I drew from them is invalid
+
+This retracts the central evidence of R122 and the whole of R121's "rates say so" argument.
+
+**The finding.** `c` and `cpp` are the only two of the eight wave lanes whose declarations are NOT a
+single whole-population process:
+
+| lane | declaration instrument | slices |
+| --- | --- | --- |
+| typescript · javascript · java · python · rust · go | one run (or one arm) | 1 |
+| **cpp** | `script/m14/incoming-gate.ts over 555 DISJOINT slices (a union, merged by merge-arm-slices.ts)` | **555** |
+| **c** | `... over 80 DISJOINT slice(s) (a union, ...)` | **80** |
+
+**Why that voids the comparison.** R122 rested on "cpp part_of 8% vs imports 0.9%, c part_of 11% vs
+imports 1.0%, therefore the target's shape is the mechanism". A stride sample does not reproduce those
+rates: a fresh 250-file C stride measured `part_of 4 resolved of 228 = 1.8%` and `imports 0 of 520 =
+0.0%` — **neither number matches the declaration**, and the 10-point gap R122 called decisive collapses
+to 1.8 points. A union of 80–555 disjoint slices is not the same population as any stride, so the two
+are not comparable, and I compared them anyway.
+
+**What survives and what does not.**
+- **Survives:** the instrument `script/m14/cpp-include-split.py` and its A/B/C split (5.3% of targets
+  have a stem that IS a published symbol; 62% name a file; 33% are foreign). That is a fact about the
+  CORPUS, measured directly, independent of any arm.
+- **Does not survive:** R122's delta argument, and R121's reversal of it. Both compared sliced
+  declarations against struck-through reasoning about what a fresh sample shows, and neither had a
+  single-process measurement behind the delta.
+- **Also does not survive:** my R122 "correction" claiming the file-claim story was refuted by c
+  out-resolving cpp. Two slice unions with different slice counts are not a controlled comparison.
+
+**The rule this round already had, and I broke it:** *a number is not a measurement until the SAME
+command has been run twice and returned the same number.* I compared two DIFFERENT instruments' outputs
+as though they were one measurement.
+
+**What must happen next.** Either (a) produce a single-process whole-population run for c and cpp so the
+rates become comparable, or (b) measure the part_of/imports delta WITHIN one arm. Until one of those
+exists, no claim about the relative resolution of the two branches is supportable, and no analyzer edit
+should be made on the strength of one.
+
+**State: open. No analyzer change. c/cpp `imports` and `part_of` untouched.**
