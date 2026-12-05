@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 19 · Fixed this wave: 12 · Blocked: 1 · Deferred: 2 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 26 · Fixed this wave: 16 · Blocked: 1 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -61,7 +61,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `G-4` | 2 gates fail open (parse inside `catch {}`) | **OPEN** — owner: lane-gates | `m13/verify-analyze-docs.ts:79`, `verify-ask-docs.ts:121` |
 | `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL | **OPEN** — owner: lane-gates | ran it: exit 1 |
 | `G-6` | the gate that finds orphan gates is itself orphaned; 55 scripts in no chain | **OPEN** — owner: lane-gates | `verify:gate-wiring` |
-| `G-7` | parity gate unfalsifiable in `npm run verify` (build runs first) | **OPEN** — owner: lead | `package.json` script order |
+| `G-7` | parity gate unfalsifiable in `npm run verify`: `npm run build` ran first, so dist was always current by the time it was checked | **FIXED** | fix_commit: `next` · accept_cmd: `touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts` · accept_exit: 1 |
 | `L-3` | `is_cross_file` wrong on unresolved rows | **OPEN** — owner: lead | recompute only runs on bound rows |
 | `L-4` | 25,805 same-line duplicate rows (51,627 are legitimate multi-site) | **OPEN** — owner: lead | must key dedupe on `line_number` |
 | `SC-25` | `partial` status does not say WHICH phase died | **OPEN** — owner: lane-schema | run 2: parsed 9 of 7,383 |

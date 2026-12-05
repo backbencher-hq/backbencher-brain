@@ -36,7 +36,7 @@ const BOARD = resolve(ROOT, "docs/index-integrity/BOARD.md")
 const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED"] as const
 type State = (typeof STATES)[number]
 
-const ID_RE = /\b([A-Z]{2,4}-\d+)\b/g
+const ID_RE = /\b([A-Z]{1,4}-\d+)\b/g
 
 interface Row {
   id: string
@@ -67,7 +67,7 @@ for (let i = 0; i < lines.length; i++) {
   const line = lines[i]!
   if (!line.startsWith("|")) continue
   const cells = line.split("|").slice(1, -1).map((c) => c.trim())
-  const m = /^`([A-Z]{2,4}-\d+)`$/.exec(cells[0] ?? "")
+  const m = /^`([A-Z]{1,4}-\d+)`$/.exec(cells[0] ?? "")
   if (!m) continue
   rows.push({ id: m[1]!, state: cells[2] ?? "", cells, line: i + 1 })
 }
@@ -75,7 +75,7 @@ for (let i = 0; i < lines.length; i++) {
 check(rows.length > 0, "the board contains at least one defect row")
 
 // --- rule 1: every row id is prefixed ---------------------------------------------------------
-const unprefixed = rows.filter((r) => !/^[A-Z]{2,4}-\d+$/.test(r.id))
+const unprefixed = rows.filter((r) => !/^[A-Z]{1,4}-\d+$/.test(r.id))
 check(unprefixed.length === 0, "every id is prefixed (never a bare `A1`/`C1`)",
   unprefixed.map((r) => `${r.id}@L${r.line}`).join(", "))
 
@@ -139,7 +139,7 @@ if (mf) {
 // (catches a typo'd id in prose, which is how a dangling reference survives a review)
 const proseIds = new Set<string>()
 for (const line of lines) {
-  const stripped = line.replace(/^`[A-Z]{2,4}-\d+`/, "") // the row's own first cell
+  const stripped = line.replace(/^`[A-Z]{1,4}-\d+`/, "") // the row's own first cell
   for (const hit of stripped.matchAll(ID_RE)) proseIds.add(hit[1]!)
 }
 const dangling = [...proseIds].filter((id) => !seen.has(id))
