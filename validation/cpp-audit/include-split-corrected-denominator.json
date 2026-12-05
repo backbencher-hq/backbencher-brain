@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "instrument": "script/m14/cpp-include-split-project.ts",
+  "corpus": "<corpus-root>/bb_tests/repositories",
+  "parsed": 1000,
+  "sampled": 1000,
+  "onDisk": 21747,
+  "stride": 21,
+  "parseFailures": 0,
+  "degraded": 0,
+  "projects": 31,
+  "includeEdges": 3716
+ },
+ "results": {
+  "A_STEM_SYMBOL": 64,
+  "A_NONTYPE_ONLY": 370,
+  "B_FILE_ONLY": 233,
+  "C_FOREIGN": 3049
+ },
+ "byForm": {
+  "angle": {
+   "A_STEM_SYMBOL": 45,
+   "A_NONTYPE_ONLY": 187,
+   "B_FILE_ONLY": 2,
+   "C_FOREIGN": 1446
+  },
+  "quoted": {
+   "A_STEM_SYMBOL": 19,
+   "A_NONTYPE_ONLY": 183,
+   "B_FILE_ONLY": 231,
+   "C_FOREIGN": 1603
+  }
+ },
+ "byType": {
+  "imports": {
+   "A_STEM_SYMBOL": 45,
+   "A_NONTYPE_ONLY": 187,
+   "B_FILE_ONLY": 2,
+   "C_FOREIGN": 1446
+  },
+  "part_of": {
+   "A_STEM_SYMBOL": 19,
+   "A_NONTYPE_ONLY": 183,
+   "B_FILE_ONLY": 231,
+   "C_FOREIGN": 1603
+  }
+ },
+ "hFracture": 1607,
+ "hFractureRefusing": 0,
+ "claimAlreadyPresent": 282,
+ "examples": {
+  "A_STEM_SYMBOL": [
+   "vm/dart.h  <- dart-sdk/runtime/vm/app_snapshot.cc:18",
+   "vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/compiler/aot/aot_call_specializer.cc:20",
+   "vm/kernel.h  <- dart-sdk/runtime/vm/compiler/frontend/kernel_binary_flowgraph.h:16",
+   "vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/ffi_callback_metadata_test.cc:16",
+   "vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/kernel_isolate.cc:8",
+   "duckdb.hpp  <- duckdb/extension/parquet/include/parquet_float16.hpp:13"
+  ],
+  "A_NONTYPE_ONLY": [
+   "bin/thread.h  <- dart-sdk/runtime/bin/process_win.cc:20",
+   "bin/thread.h  <- dart-sdk/runtime/bin/socket.h:13",
+   "memory  <- dart-sdk/runtime/vm/app_snapshot.cc:5",
+   "vm/heap/heap.h  <- dart-sdk/runtime/vm/app_snapshot.cc:23",
+   "vm/object.h  <- dart-sdk/runtime/vm/app_snapshot.cc:26",
+   "vm/object.h  <- dart-sdk/runtime/vm/compiler/aot/aot_call_specializer.cc:26"
+  ],
+  "B_FILE_ONLY": [
+   "benchmark_configuration.hpp  <- duckdb/benchmark/include/benchmark.hpp:14",
+   "core_functions/aggregate/quantile_helpers.hpp  <- duckdb/extension/core_functions/include/core_functions/aggregate/quantile_sort_tree.hpp:14",
+   "include/icu-dateadd.hpp  <- duckdb/extension/icu/icu-current.cpp:1",
+   "include/icu-current.hpp  <- duckdb/extension/icu/icu-current.cpp:7",
+   "include/icu-casts.hpp  <- duckdb/extension/icu/icu-current.cpp:8",
+   "column_reader.hpp  <- duckdb/extension/parquet/include/reader/null_column_reader.hpp:11"
+  ],
+  "C_FOREIGN": [
+   "Cocoa/Cocoa.h  <- Clyde/NSTextView+JSDExtensions.h:36",
+   "Cocoa  <- Clyde/NSTextView+JSDExtensions.h:36",
+   "SuiteSparse_config  <- Matrix/src/SuiteSparse/CAMD/Include/camd.h:26",
+   "Rinternals.h  <- Matrix/src/subassign.h:4",
+   "UIKit/UIKit.h  <- afnetworking/Example/iOS Example/Controllers/GlobalTimelineViewController.h:23",
+   "UIKit  <- afnetworking/Example/iOS Example/Controllers/GlobalTimelineViewController.h:23"
+  ]
+ },
+ "controls": "all fired"
+}

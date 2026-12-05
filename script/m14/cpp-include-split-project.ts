@@ -91,11 +91,14 @@ function cppPartTargetPath(filePath: string | undefined, specifier: string): str
   return dir.length > 0 ? `${dir}/${specifier}` : specifier
 }
 
+/** language -> include-edge count, so a share can be restated over the cpp-only population. */
+const rowsByLang: Record<string, number> = {}
 type Row = {
   project: string
   filePath: string
   line: number
   form: "angle" | "quoted"
+  lang: string
   specifier: string
   target: string
   claim: string | null
@@ -173,6 +176,7 @@ for (const f of files) {
   }
   parsed++
   if (res?.fallback === true || res?.degraded === true) degraded++
+  const producedLang = String((res as any)?.language ?? "unknown")
   const syms = symbolsByProject.get(project) ?? new Set<string>()
   symbolsByProject.set(project, syms)
   // THE KIND IS PART OF THE PROOF, NOT DECORATION. Class A claims "the stem IS a declaration", but a
@@ -229,6 +233,7 @@ for (const f of files) {
       project,
       filePath: f,
       line: Number(r.line_number ?? 0),
+      lang: producedLang,
       form,
       specifier,
       target: String(r.target ?? ""),
@@ -278,13 +283,17 @@ const hFractureByExt: Record<string, number> = {}
 let hFractureRefusing = 0
 const examples: Record<Cls, string[]> = { A_STEM_SYMBOL: [], A_NONTYPE_ONLY: [], B_FILE_ONLY: [], C_FOREIGN: [] }
 
+const cppOnly: Record<Cls, number> = { A_STEM_SYMBOL: 0, A_NONTYPE_ONLY: 0, B_FILE_ONLY: 0, C_FOREIGN: 0 }
+let cppOnlyTotal = 0
 for (const r of rows) {
+  rowsByLang[r.lang] = (rowsByLang[r.lang] ?? 0) + 1
   const symbols = symbolsByProject.get(r.project) ?? new Set<string>()
   const cls = classify(r.project, r.specifier, r.claim, symbols, symbolsByProjectKinds.get(r.project))
   results[cls]++
   byForm[r.form][cls]++
   const t = r.form === "angle" ? "imports" : "part_of"
   byType[t][cls]++
+  if (r.lang === "cpp") { cppOnly[cls]++; cppOnlyTotal++ }
   if (examples[cls].length < 6) examples[cls].push(`${r.specifier}  <- ${path.relative(CORPUS, r.filePath)}:${r.line}`)
   if (cls === "A_STEM_SYMBOL") {
     const ks = symbolsByProjectKinds.get(r.project)?.get(cppPartSymbol(r.specifier))
@@ -378,6 +387,13 @@ for (const f of ["angle", "quoted"] as const) {
   const p = (x: number): string => (n > 0 ? ((100 * x) / n).toFixed(1) : "0.0")
   console.log(`  ${f.padEnd(7)} kind=${(f === "angle" ? "imports" : "part_of").padEnd(8)} n=${String(n).padStart(5)}  A=${v.A_STEM_SYMBOL} (${p(v.A_STEM_SYMBOL)}%)  A'=${v.A_NONTYPE_ONLY}  B=${v.B_FILE_ONLY} (${p(v.B_FILE_ONLY)}%)  C=${v.C_FOREIGN} (${p(v.C_FOREIGN)}%)`)
 }
+console.log("")
+console.log("RESTATED OVER FILES THE CPP ANALYZER ACTUALLY PARSED (the corrected denominator)")
+for (const [l, n] of Object.entries(rowsByLang).sort((a, b) => b[1] - a[1])) {
+  console.log(`  parsed as ${l.padEnd(12)} ${String(n).padStart(5)} include edge(s)`)
+}
+const cp = (x: number): string => (cppOnlyTotal > 0 ? ((100 * x) / cppOnlyTotal).toFixed(1) : "0.0")
+console.log(`  cpp-only population: n=${cppOnlyTotal}  A=${cppOnly[cppOnlyTotal ? "A_STEM_SYMBOL" : "A_STEM_SYMBOL"]} (${cp(cppOnly.A_STEM_SYMBOL)}%)  A'=${cppOnly.A_NONTYPE_ONLY}  B=${cppOnly.B_FILE_ONLY} (${cp(cppOnly.B_FILE_ONLY)}%)  C=${cppOnly.C_FOREIGN} (${cp(cppOnly.C_FOREIGN)}%)`)
 console.log("")
 console.log("CLASS A BY THE KIND OF DECLARATION THE STEM MATCHED (the safety proof for a rename)")
 for (const [k, n] of Object.entries(aByKind).sort((a, b) => b[1] - a[1])) {
