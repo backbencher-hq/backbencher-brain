@@ -4994,3 +4994,54 @@ originally rejected for**), `c-include-split` (the (a)/(b) file-exists split, st
 
 **Pre-existing and untouched:** `part_of`'s one `extFAIL` (`snappy_version`) predates this commit and is
 unchanged by it. Recorded rather than absorbed.
+
+## R132 — TypeScript's clause-3 failure decomposed: the 320,579 is real, and 71% of it is `calls`
+
+TypeScript prices **0 of a 320,579 residual**. Its seven `causeRulings` entries all carry a `falsifier`
+and none carries a `count` or `edges`, and `rulingCount` reads only those two (`incoming-gate.ts:3862-3865`).
+The gate is right and the declaration is wrong.
+
+**But the entries are not causes at all, and that is the actual defect.** Read their `from` fields:
+
+| entry | what it actually measures |
+| --- | --- |
+| `directory-level-ambiguity` | `collRes` — the share of **resolved** where the tie-break chose; reported beside `resolved`, never folded in |
+| `declaration-merging` | a construct census over the admitted population |
+| `mixin-shape` | 2 call-shaped heritage clauses over 17,350 files |
+| `reference-directive` | 50 directive **sites** |
+| `grammar-swap-safety` | fixture suite 123 pass / 0 fail |
+| `no-regex-resolution` | a statement about how relations are read |
+
+Five of the six are **methodology notes and site counts**, not priced shares of the residual. `collRes` in
+particular is a property of edges that ALREADY RESOLVED, so it cannot account for one unresolved edge.
+Pricing them would have been fabrication, which is presumably why no count was ever written.
+
+**The decomposition that should replace them — the residual by kind (sums exactly to 320,579):**
+
+| kind | RESIDUAL | ambiguous | otherUnresolved |
+| --- | ---: | ---: | ---: |
+| **calls** | **228,455** | 62,701 | 165,754 |
+| references | 37,897 | 4,344 | 33,553 |
+| imports | 23,560 | 10,577 | 12,983 |
+| renders | 11,809 | 1,962 | 9,847 |
+| instantiates | 6,839 | 2,783 | 4,056 |
+| uses | 6,508 | 192 | 6,316 |
+| decorates | 1,997 | 0 | 1,997 |
+| exports | 1,801 | 545 | 1,256 |
+| extends | 1,394 | 66 | 1,328 |
+| overrides | 196 | 173 | 23 |
+| implements | 74 | 0 | 74 |
+| part_of | 49 | 12 | 37 |
+| **TOTAL** | **320,579** | 83,355 | 237,224 |
+
+**`calls` is 71.2% of the entire clause-3 residual.** A price that does not name `calls` as its dominant
+term is not a price, whatever its total says. Conversely, this makes TS's clause-3 problem tractable:
+one kind, 228,455 edges, and the lever is the same same-file/owner-channel question every other lane is
+asking.
+
+**What a correct clause 3 for TS must do:** price the residual per kind, and for each kind state either a
+measured cause with a count and a falsifier, or the same-file defect split (R129) proving how much is the
+analyzer's. `decorates` (1,997 residual, 0 ambiguous) and `part_of` (49 residual, 0 resolved) are small
+enough to be decided outright rather than priced.
+
+**State: open.** No edit made to TS's declaration. The decomposition above is the input to one.
