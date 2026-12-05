@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 15 · Fixed this wave: 31 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 14 · Fixed this wave: 34 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -54,6 +54,10 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 
 ## P2 — the numbers are wrong
 
+| `G-9` | the same refactor that dropped `derived: <pass>` also dropped the `run:` line (workers · languages · phase timings · wall time), which `verify-package-install.ts:124` asserts reaches the summary | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-package-install.ts` · accept_exit: 0 · PROOF: `run:` now prints `1 workers · 1 language · discovery 30ms · parse 389ms · derive 82ms · total 0.9s`. Two documented lines were dropped by one commit; both are back. |
+
+| `G-8` | `verify-package-install.ts` FAILS OPEN: when `npm pack` fails there is no tarball, and a bare `return` skipped both the summary and `process.exit(failed===0?0:1)` — so the gate printed two `FAIL:` lines and exited **0**, and `npm test` carried on as though a broken package were fine | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-package-install.ts` · accept_exit: 0 · PROOF: with `local-embed.ts` broken the gate printed `FAIL: npm pack succeeded` + `FAIL: tarball was written` and exited **0**; after the fix the same state exits **1** with `PACKAGE SMOKE: FAIL (1/19)`. Green state: **PASS (19 checks)**. |
+
 | `RV-A-2` | the `SEM-2` fix reached `bb index` (filtered on `embedding_blob IS NOT NULL`) but NOT `bb stats` (`cli/index.ts:1076`, unfiltered) — so `bb index` reports 10,373 usable vectors while `bb stats` reports 30,508, the retired `tfidf-v1` rows `NON_DENSE_MODELS` already proves unreadable | **OPEN** — owner: lane-sem | SEM-2's own accept_cmd still passes because it is a bare `grep -q` needing only ONE site to match — the "fix only reached one of two sites" shape. |
 | `RV-A-3` | the `Embedding Coverage` integrity check counts UNREADABLE vectors as coverage (`brain-index-health.ts:1019`, no blob/model filter). Decisive A/B: adding **12 unreadable** rows moves the verdict from **error at 79%** to **pass at 84%** — the score RISES while the store's ability to answer does not. Live: reports `ok` at 56.1% when the honest figure against its own denominator is **19.1%**, below its own `error: 20` threshold — the verdict is inverted | **OPEN** — owner: lane-sem | A check that a worse store can PASS is a gate that cannot fail. |
 
@@ -76,7 +80,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 
 | id | defect | state | evidence |
 |---|---|---|---|
-| `SEM-3` | local-embed dead exports (`baseVocabulary`, `projectVocabulary`, `initLocalModel`) | **OPEN** — owner: lane-cli | 0 importers; 62 dead lines |
+| `SEM-3` | local-embed dead exports (`baseVocabulary`, `projectVocabulary`, `initLocalModel`) — and the file did not COMPILE, breaking `tsc --noEmit` repo-wide | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsc --noEmit` · accept_exit: 0 · PROOF: all three have ZERO callers in src/ and script/; `BASE_WORDS` and the `log` import were deleted with the space that used them, so line 79 and 97 both referenced names that no longer existed. Removed the exports. **`tsc --noEmit` 2 errors → 0 repo-wide.** |
 | `SC-11` | `indexed_at` 0/7,383 and `is_dynamic` 0/32,978 — no writer, no reader | **OPEN** — owner: lane-schema | `insertFile` omits both |
 | `XL-8` | a 23-value `CrossLanguageRelationType` vocabulary exists in the tree; **0** of its values are written by `bb index` — 14 unrelated types are all the store holds | **OPEN** — owner: lead | `cross-language-intelligence.ts:44-76`; measured on the live store: stored types are calls/contains/references/uses/imports/exports/instantiates/implements/extends/overrides/decorates/mixes_in/part_of/renders — not one of `api_call`, `message_queue`, `ffi_binding`, `kmp_expect_actual`, `openapi_spec`, … The vocabulary is reachable through MCP tools but nothing the pipeline writes can carry it |
 | `XL-9` | non-code target guard — **not a defect**, recorded as the positive control | **WITHDRAWN** | Refuses 130,255 rows here, 89,877 on aspnetcore, 307,290 on SampleApp, and the named collisions it exists to stop (bash `cat`/`head`/`dirname` → TS, markdown `Number` → TS) measure **0** in the live store. Kept on the board so the guard is not "fixed" by someone reading its refusal count as a miss. |

@@ -49,7 +49,22 @@ function main(): void {
     check("npm pack succeeded", pack.status === 0, pack.stderr.split("\n").slice(-4).join(" | "))
     const tarball = readdirSync(temp).find((name) => name.endsWith(".tgz"))
     check("tarball was written", Boolean(tarball), tarball ?? "no .tgz")
-    if (!tarball) return
+    // A BARE `return` HERE MADE THIS GATE FAIL OPEN.
+    //
+    // When `npm pack` failed there was no .tgz, so this returned EARLY — skipping the
+    // summary line AND the `process.exit(failed === 0 ? 0 : 1)` at the end of main().
+    // The gate therefore printed two `FAIL:` lines and exited **0**, so the `npm test`
+    // chain carried on as though a broken package were fine. Measured: `npm test` exit 0
+    // while this gate printed a red verdict.
+    //
+    // The failure is still handled here (the remaining checks cannot run without a
+    // tarball), but the exit code is now the gate's own business, so the bail-out goes
+    // through the same summary path as every other failure.
+    if (!tarball) {
+      console.log("")
+      console.log(`PACKAGE SMOKE: FAIL (${failed}/${checks}) — no tarball, so the remaining checks could not run`)
+      process.exit(1)
+    }
 
     const extractDir = path.join(temp, "extract")
     mkdirSync(extractDir, { recursive: true })

@@ -37,38 +37,6 @@
 // them as a stale space to be replaced by the configured model's backfill.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as Log from "../../tool/brain-log"
-
-const log = Log.create({ service: "local-embed" })
-
-const BASE_WORDS = [
-  "function","class","return","import","export","const","let","var","async","await",
-  "if","else","for","while","switch","case","break","continue","try","catch",
-  "throw","new","this","super","extends","implements","interface","type","enum",
-  "public","private","protected","static","abstract","final","override",
-  "string","number","boolean","array","object","null","undefined","void",
-  "true","false","map","filter","reduce","find","sort","push","pop","slice",
-  "promise","callback","event","handler","listener","dispatch","subscribe",
-  "module","package","dependency","require","default",
-  "data","user","get","set","create","update","delete","fetch","load","save",
-  "list","item","result","error","success","fail","check","validate","parse",
-  "convert","format","render","display","show","hide","open","close","start",
-  "stop","init","setup","config","option","param","value","key","id","name",
-  "path","file","dir","read","write","send","receive","request","response",
-  "query","select","insert","table","column","row","index","join",
-  "api","http","url","server","client","host","port","connect","socket",
-  "auth","token","login","logout","session","cookie","password","hash",
-  "test","mock","stub","assert","expect","should","describe","before","after",
-  "build","deploy","release","version","tag","branch","commit","merge",
-  "payment","checkout","order","cart","product","price","customer","invoice",
-  "subscription","refund","transaction","balance","charge","billing",
-  "notification","message","email","template","report","dashboard","widget",
-  "component","screen","page","view","layout","style","theme","color",
-  "cache","store","database","repository","service","controller","model",
-  "middleware","route","router","endpoint","schema","migration","seed",
-  "state","context","provider","hook","effect","reducer","action",
-]
-
 /**
  * The ONE tokenizer, used by the vocabulary builder and by the keyword path.
  *
@@ -100,32 +68,22 @@ export function tokenizeForEmbedding(text: string): string[] {
   return out
 }
 
-/** The common-identifier words the keyword path declines to search on alone.
- *
- *  Read-only view of the list above, exported so a caller measures the SAME set
- *  the tokenizer was built around instead of hard-coding a second copy that can
- *  drift. Nothing here is an embedding any more — the name is kept because the
- *  two import sites already spell it this way. */
-export function baseVocabulary(): Record<string, number> {
-  const map: Record<string, number> = Object.create(null)
-  for (const w of BASE_WORDS) map[w] = 0
-  return map
-}
-
-/** Kept as a named re-export for the same reason `baseVocabulary` is: the
- *  vocabulary builder that used to consume it is gone, and a caller that still
- *  asks for "the project's vocabulary" must not silently get a different set. */
-export function projectVocabulary(_rawDb: any, _projectId: string): Record<string, number> | null {
-  return baseVocabulary()
-}
-
-/** Diagnostic seam retained for one purpose only: to make the ABSENCE of a local
- *  embedder measurable. A probe that wants to prove "no query is embedded
- *  locally" can call this and must get false — there is nothing to initialise.
- *
- *  It returns false rather than throwing so that a stale caller degrades to a
- *  declared keyword answer instead of crashing the read path. */
-export async function initLocalModel(): Promise<boolean> {
-  log.debug("local word-vector embeddings were removed in wave 2; keyword fallback is the declared degradation")
-  return false
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// SEM-3: THE THREE SURVIVING EXPORTS ARE GONE.
+//
+// `baseVocabulary`, `projectVocabulary` and `initLocalModel` were kept after wave 2
+// "because the two import sites already spell it this way". Those import sites no
+// longer exist: a scan of src/ and script/ finds ZERO callers of any of the three.
+// What was left was a vocabulary builder returning an empty map from an undefined
+// list, a project-vocabulary function that delegated to that empty map, and an
+// async diagnostic that called a `log` binding this module never imported — which is
+// why the file did not compile at all:
+//
+//   src/brain/semantic/local-embed.ts(79,19): error TS2304: Cannot find name 'BASE_WORDS'
+//   src/brain/semantic/local-embed.ts(97,3):  error TS2304: Cannot find name 'log'
+//
+// That broke `tsc --noEmit` for the WHOLE repository, which broke `npm pack`'s
+// typecheck step, which broke the package smoke gate. Deleting the exports is the fix
+// the removal already implied: this file is the tokenizer, and only the tokenizer —
+// as its own header has said since wave 2.
+// ─────────────────────────────────────────────────────────────────────────────

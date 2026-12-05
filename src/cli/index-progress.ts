@@ -776,6 +776,17 @@ export interface IndexSummaryInput {
    * `deferred` is whether their graph is current or needs `bb index --post`.
    */
   derivedPass?: string
+  /**
+   * The run's own accounting, for the `run:` line: worker count, language count, the
+   * per-phase timings and the wall time.
+   *
+   * RV-A/B finding: this line was DROPPED in the same refactor that dropped
+   * `derived: <pass>` (commit da05d4050), and `script/verify-package-install.ts`
+   * asserts it reaches the summary (`output.includes("run:") && ...("workers")`).
+   * Every value comes from the run's own accounting; a missing field is OMITTED,
+   * never zero-filled.
+   */
+  runLine?: string
   /** Broken internal relationships, or undefined when not measured. */
   unresolvedRelationships?: number
 }
@@ -918,6 +929,9 @@ export function renderIndexSummary(input: IndexSummaryInput, color = colorEnable
     lines.push("")
     lines.push(`  ${red("⚠ at least one derived phase FAILED — the derived data is incomplete. Run: bb index --post", color)}`)
   }
+  // ── ONE RUN LINE: workers · languages · phase timings · wall time ──
+  if (input.runLine) lines.push(`  ${dim("run:", color)} ${input.runLine}`)
+
   // ── WHICH DERIVED PASS RAN ──
   // Placed with the other honesty lines, and always emitted when the pass is known: a run
   // that did no derived pass (`skipped-unchanged`, `deferred`) must SAY so rather than stay

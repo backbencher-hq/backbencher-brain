@@ -838,6 +838,25 @@ async function cmdIndex(
           // RECEIVE the pass. Passing only `derivedFailed` left the documented
           // `derived: <pass> (<note>)` line with no producer.
           derivedPass: String(stats.summary?.derivedPass ?? ""),
+          // The run line was dropped alongside the derived row; the package smoke gate
+          // asserts it reaches the summary. Missing fields are omitted, not zero-filled.
+          runLine: (() => {
+            const ph = stats.phases
+            const fmtMs = (ms: number | undefined): string | null =>
+              ms == null ? null : ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
+            const bits: string[] = []
+            if (ph?.workerCount) bits.push(`${ph.workerCount} workers`)
+            const langCount = ph?.byLanguage ? Object.keys(ph.byLanguage).length : 0
+            if (langCount > 0) bits.push(`${langCount} language${langCount === 1 ? "" : "s"}`)
+            const discovery = fmtMs(ph?.discoveryMs)
+            const parse = fmtMs(ph?.parseMs)
+            const derive = fmtMs(ph?.postProcessingMs)
+            if (discovery) bits.push(`discovery ${discovery}`)
+            if (parse) bits.push(`parse ${parse}`)
+            if (derive) bits.push(`derive ${derive}`)
+            bits.push(`total ${secs}s`)
+            return bits.join(" \u00b7 ")
+          })(),
           unresolvedRelationships:
             stats.summary && Number(stats.summary.unresolvedRelationships ?? -1) >= 0
               ? Number(stats.summary.unresolvedRelationships)
