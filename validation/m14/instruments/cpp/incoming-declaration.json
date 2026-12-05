@@ -478,6 +478,268 @@
         "run": "npx tsx script/m14/incoming-gate.ts cpp 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count",
         "wouldFail": "a run in which one of those 43248 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
       }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 747162,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 1168548,
+        "resolved": 419473,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 747162,
+        "wallBreakdown": {
+          "ambiguous": 321702,
+          "unresolved": 425460
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's calls row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "uses": {
+        "count": 93651,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 221727,
+        "resolved": 128074,
+        "bindOK": 2,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 93651,
+        "wallBreakdown": {
+          "ambiguous": 66602,
+          "unresolved": 27049
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's uses row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "contains": {
+        "count": 680139,
+        "shape": "clean",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 680139,
+        "resolved": 680139,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 0,
+        "why": "every edge binds to exactly one declaration; contains is emitted post-loop from the completed symbol table, so no edge can miss",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's contains row reports a non-zero ambiguous or unresolved count for this kind"
+        }
+      },
+      "imports": {
+        "count": 46705,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 47108,
+        "resolved": 403,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 46705,
+        "wallBreakdown": {
+          "ambiguous": 504,
+          "unresolved": 46201
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's imports row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "references": {
+        "count": 4498,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 86896,
+        "resolved": 82398,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 4498,
+        "wallBreakdown": {
+          "ambiguous": 375,
+          "unresolved": 4123
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's references row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "exports": {
+        "count": 1971,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 7930,
+        "resolved": 5959,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 1971,
+        "wallBreakdown": {
+          "ambiguous": 961,
+          "unresolved": 1010
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's exports row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "extends": {
+        "count": 4613,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 10469,
+        "resolved": 5856,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 4613,
+        "wallBreakdown": {
+          "ambiguous": 1540,
+          "unresolved": 3073
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's extends row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "implements": {
+        "count": 87,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 959,
+        "resolved": 872,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 87,
+        "wallBreakdown": {
+          "ambiguous": 1,
+          "unresolved": 86
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's implements row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "overrides": {
+        "count": 250,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 5784,
+        "resolved": 5534,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 250,
+        "wallBreakdown": {
+          "ambiguous": 121,
+          "unresolved": 129
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's overrides row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "instantiates": {
+        "count": 1473,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 3481,
+        "resolved": 2008,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 1473,
+        "wallBreakdown": {
+          "ambiguous": 570,
+          "unresolved": 903
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's instantiates row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "part_of": {
+        "count": 43248,
+        "shape": "walled",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 46929,
+        "resolved": 3681,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "wall": 43248,
+        "wallBreakdown": {
+          "ambiguous": 6052,
+          "unresolved": 37196
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
+          "wouldFail": "TABLE 1's part_of row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "shape": "notApplicable",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 0,
+        "resolved": 0,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "ruling": "language-not-applicable",
+        "why": "ISO C++ has NO decorator-application construct. The nearest construct is ATTRIBUTES ([dcl.attr]): compiler metadata; even a call-shaped argument is evaluated inside the attribute's own grammar and nothing is applied to the declaration, while the contract's value is an APPLIED CALLABLE.",
+        "nearMissCensus": {
+          "instrument": "script/cpp-audit/relationship-coverage.ts",
+          "evidence": "validation/cpp-audit/relationship-coverage.json",
+          "attributeSites": 1425,
+          "attributeArgumentCalls": 28
+        },
+        "emittedAs": "calls (attribute-argument calls), exports (export attributes)",
+        "fixture": "cpp/ruled-decorates-attribute",
+        "falsifier": "a standardised C++ construct that names a callable and APPLIES it to a declaration at construction time — then this kind is expressible and this ruling is wrong",
+        "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
+      },
+      "renders": {
+        "count": 0,
+        "shape": "notApplicable",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 0,
+        "resolved": 0,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "ruling": "language-not-applicable",
+        "why": "C++ has no component/markup construct, so no callable can RENDER another component. The nearest constructs are ordinary calls whose names are render verbs.",
+        "nearMissCensus": {
+          "instrument": "script/cpp-audit/relationship-coverage.ts",
+          "evidence": "validation/cpp-audit/relationship-coverage.json",
+          "renderVerbCalleeCalls": 763,
+          "breakdown": "Draw 185, Render 175, Paint 150, AddChild 91, paint 57, Show 40, ..."
+        },
+        "emittedAs": "calls",
+        "fixture": "cpp/ruled-renders-verb-calls",
+        "falsifier": "a C++ language construct in which a callable produces a component of a declared component type as output, distinguishable from a call by syntax or standard semantics",
+        "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
+      },
+      "mixes_in": {
+        "count": 0,
+        "shape": "notApplicable",
+        "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+        "edges": 0,
+        "resolved": 0,
+        "bindOK": 0,
+        "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
+        "ruling": "language-not-applicable",
+        "why": "C++ has exactly ONE supertype-composition construct — the base clause — and every entry DECLARES A BASE CLASS (is-a, with base constructor/vtable/subtyping semantics). The canonical value needs a `with`-like composition that does NOT declare a base.",
+        "nearMissCensus": {
+          "instrument": "script/cpp-audit/relationship-coverage.ts",
+          "evidence": "validation/cpp-audit/relationship-coverage.json",
+          "baseClauses": 3695,
+          "bases": 3790,
+          "multiBaseClauses": 66,
+          "crtpBases": 59
+        },
+        "emittedAs": "extends",
+        "fixture": "cpp/ruled-mixes-in-crtp",
+        "falsifier": "a C++ language construct composing a class's members WITHOUT declaring it as a base class",
+        "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
+      }
     }
   },
   "resolution_caveats": [
