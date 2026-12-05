@@ -5237,3 +5237,73 @@ is made, not after — and the measurement that justifies it is the cpp lane's c
 still outstanding. When that lands, the decision is: fix routing and rebuild both arms, or narrow C's
 admission to `.c` only and let cpp keep `.h`. The second option changes ONE denominator instead of
 routing behaviour, and may be the cheaper correct answer.
+
+## R136 — go's `part_of` is CHEAP (361/361), the cross-file channel only RE-PRICES, and the real blocker is one metadata key
+
+Three characterisation answers from go's round 7 (`e7b7d2882`), and all three overturn something recorded.
+
+### (b) R128's "part_of is expensive" was a PROXY ERROR. It resolves 361 of 361.
+
+| model | resolved | non-resolved |
+| --- | ---: | ---: |
+| **real rule** (own-file tie-break) | **361 of 361** | **0** |
+| R128's proxy (count-only) | 10 | 351 |
+
+A Go file declares its own `package` clause **in itself**, so a `part_of` edge is own-file-declared by
+construction and the tie-break binds it. **The multiplicity R128 read as the obstacle is exactly what the
+tie-break defeats** — the same count-vs-classification error as R127, in a third place.
+
+Controls, both directions: **D1** tie-break off → 351/361 non-resolved (the rule is load-bearing, not
+incidental). **D2** an absent name → **0 of 361 resolve** (the probe does not answer yes to everything).
+
+**So both of R128's claims collapse:** *not expressible* is false (the grammar refuter already said so) and
+*expensive* is false. What remains is an unmet **coverage obligation**, not a cost decision. That is a
+materially harder thing to justify leaving open.
+
+### (a) The INTERNAL imports channel exists and is a FALSE CLAIM. Refused, correctly.
+
+With `go.mod` = `github.com/caddyserver/caddy/v2`, 376 emitted imports name a project directory (all 376
+exist on disk):
+
+| outcome | rows |
+| --- | ---: |
+| baseline `unresolved` | 376 |
+| with `moduleNamespace` claim | `externalVerified` **296** / `externalUnverified` **80** |
+| **resolved** | **0** |
+
+It moves all 376 into `externalVerified` — **asserting an in-project package is external.** That is my
+imports retarget in a second costume. The `cause` kind is the right *shape* but for a module path its base
+is the **host** (`targetOwner(...) === "github"`) — true and useless. What the rows deserve is the cause
+**`imports·target-is-a-module-path`**, with a count and a falsifier; not written, because `__byKind` still
+cannot match the fingerprint.
+
+### (c) The cross-file channel RE-PRICES rather than resolves — and the blocker is ONE missing key
+
+| class | rows | would RESOLVE | would go AMBIGUOUS |
+| --- | ---: | ---: | ---: |
+| `crossFile` | 1,885 | **90** | **1,795** |
+| `nothingAnywhere` | 1,743 | 0 | 0 |
+
+90 bought, 1,795 moved between wall columns. **And the decisive fact: the gate already HAS an owner
+channel that binds member reads, and it reaches ZERO of these rows because Go publishes no
+`metadata.owner` on any `uses` row.** Verified independently:
+
+| analyzer | `owner:` occurrences |
+| --- | ---: |
+| python | **25** |
+| cpp | **12** |
+| typescript | **9** |
+| java | **8** |
+| rust · c | 1 · 1 |
+| **go** | **0** |
+
+**Go is the only wave lane that publishes no owner at all.** So "go needs a cross-file channel" is wrong:
+it needs the one metadata key every sibling lane already emits, after which the existing channel does the
+work. A missing key is cheaper than a missing strategy, and it is a materially different finding.
+
+### Correction to my own brief
+
+I told the lane it had "1,013 genuine unresolved". The real figure is **`closure.unresolved` = 1,012,590**
+from the stale 2026-10-26 declaration — I had read a rounded residual as an edge count. The lane did not
+build on it and measured caddy's actual non-resolved `uses` set (3,628) instead. That is the correct
+response to a brief containing a bad number.
