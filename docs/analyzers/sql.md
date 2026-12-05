@@ -2751,3 +2751,143 @@ missing/unexplained floor (E) or an `avgMsPerFile` (F). The oracle is scoped in
 oracle files) and is its own task in `script/m14/**`. **The lane is INVENTORY-DONE at 6 of 8, not
 CONFORMANT**, and `GATED_LANGS` must not receive `sql` until E/F are settled. Full record:
 `validation/m14/verification/SQL-STATE.md`.
+
+## PASS 10 — clause 6, the fourteen kinds answered (2026-12-04)
+
+**The sixth BOOM condition read `silent=14` for this lane.** All fourteen syntactic kinds were absent
+from `validation/m14/instruments/sql/incoming-declaration.json` — the file carried four CAUSE rulings
+and no KIND ruling at all — so the gate reported `0 produced, 0 declared not-expressible, 14 of 14
+NOT ANSWERED FOR`. It now reads **`silent=0`**, and this section records every number and every
+refuter verdict behind that.
+
+### The population, re-measured rather than carried
+
+`BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts sql sql 0`
+
+⇒ **1,981 admitted of 1,987 tracked `.sql` files, 6 over the 1 MiB cap, 0 parse failures, 0 degraded,
+20 repositories carrying at least one.** Fingerprint `parsed=1981/1981 admitted=1981 exts=sql index=no`.
+Artifacts: `validation/m14/measurements/sql-arm-2026-12-04/` (`gate-run-1.log`, `gate-run-3-final.log`,
+the 6,484-row dump, the cause artifact).
+
+**The declaration recorded 2,125 files until this run.** The difference is CORPUS COMPOSITION, not a
+shrunk walk: 42 of the 199 top-level entries this lane's own historical records name are no longer
+present in the corpus root. A population is a measurement of a root at a time, and the root travels
+with the number — so the old figure is shown beside the new one in `meta.populationRule`, not replaced.
+
+### The fourteen counts, from TABLE 1 of a whole-population run
+
+| Kind | Edges | Kind | Edges |
+| --- | ---: | --- | ---: |
+| `contains` | 12,180 | `instantiates` | 21 |
+| `uses` | 9,214 | `overrides` | 8 |
+| `references` | 6,043 | `exports` | 0 |
+| `calls` | 3,930 | `extends` | 0 |
+| `imports` | 53 | `implements` | 0 |
+| | | `decorates` / `renders` / `mixes_in` / `part_of` | 0 |
+
+31,449 edges in total. **Seven non-zero, seven measured zero**, and the seven zeros are not one
+finding — they are five different facts, separated below.
+
+### The refuter was measured before any claim was written
+
+The grammar's own vocabulary, read through the gate's exact path
+(`getParser("sql").language.nodeTypeForId`), is **821 distinct lowercased node types**. Against the
+gate's own candidate list:
+
+| Kind | Refuted? | The candidate nodes that refute it |
+| --- | --- | --- |
+| `extends` | **no** | (none of `inherit`, `inherits`, `inheritance`, `superclass`, `heritage`) |
+| `implements` | **no** | (none of `implements`, `interface`, `implementation`) |
+| `exports` | **no** | (none of `export`, `package`) |
+| `decorates` | yes | `keyword_attribute` |
+| `renders` | yes | `enum_elements`, `enum_elements_repeat1` |
+| `mixes_in` | yes | `keyword_include`, `_include_time_zone` |
+| `part_of` | yes | `keyword_rcfile`, `keyword_textfile`, `keyword_sequencefile`, `keyword_jsonfile`, `keyword_regnamespace`, `filename` |
+
+**Four of the seven zeros are REFUTED, so `notExpressible` was not available for them** and is not
+claimed. The other three are UNREFUTED — which is a floor, never a certificate, and the ruling says so
+in those words. **No kind in this lane is declared `notExpressible`**, and that is the honest result:
+SQL's zeros here are measurements, not capability claims, plus (for `extends`) one analyzer gap.
+
+### What each zero actually is
+
+* **`extends` — AN ANALYZER GAP ON A GRAMMAR GAP, and the only kind in this lane that could be made
+  to work.** PostgreSQL's table inheritance is `CREATE TABLE c (…) INHERITS (p)` and
+  `ALTER TABLE c INHERIT p`, and nothing else. The wired build carries **0 node types containing
+  `inherit`** — `inherit_clause`, `inherit_specification`, `keyword_inherit(s)`, `table_inheritance`,
+  `parent_table` are all absent — so the analyzer's three sites (`real-sql-analyzer.ts:2491`, `:3512`,
+  `:3602`) are dead. **Planted and measured, not read:** `CREATE TABLE child_table (extra int)
+  INHERITS (parent_table);` parses to **2 ERROR nodes and 0 extends edges**, against 0 errors and 1
+  `contains` edge for the same statement without the clause. The analyzer emits **no cause** for that
+  file, so this lane has no instrument that would report the gap on its own.
+* **`implements` — a language absence.** The nearest construct is `CREATE DOMAIN d AS base` (23 sites
+  in 6 files), and a domain's base is a storage type, not an interface a declaration satisfies.
+* **`exports` — a language absence.** SQL publishes by `CREATE`/`GRANT`, which this analyzer records
+  as `contains`/`references` (11,935 such sites counted in `sql-ruling-census.json`); there is no
+  separate export statement. The analyzer's `ExportInfo` channel is initialised empty and never
+  pushed to (0 `state.exports.push(` sites) — so the zero is the language's AND the analyzer's, and
+  only the language half is a capability claim.
+* **`decorates` / `renders` / `mixes_in` / `part_of` — discriminated string matches, refuted by the
+  refuter.** Each candidate was read and named: an `ATTRIBUTE` of a composite type is a MEMBER, an
+  `enum_element` is a LABEL, the `INCLUDE (col)` clause is a COLUMN LIST, and the six `*file`
+  keywords are SCRIPT PATHS. The lane's measured near misses (`comment_statement` 1,398 · `create_view`
+  755 · `create_function` 2,349 · `table_partition` 50) are recorded with the reason each is not the
+  kind, not quietly folded in.
+
+### The guards were tested by planting, not by trusting
+
+Both clause-6 guards were made to FIRE on a planted defect, then the declaration was restored and
+re-run:
+
+* **Planted `renders: notExpressible`** ⇒ `1 REFUTED by grammar … the claim is REFUTED by the grammar
+  vocabulary` — recorded at `validation/m14/measurements/sql-arm-2026-12-04/negative-controls-planted.log`
+  (`gate-run-3-final.log` and `gate-run-4-confirm.log` are the clean twins, and both controls were planted in ONE run).
+* **Planted `calls: 12345` against a measured 3,930** ⇒ `cause "calls" states count 12345, but this
+  run MEASURED 3930 edge(s) — a kind count that disagrees with its own population is not a
+  measurement` — the same planted run.
+
+A check that cannot fail is not evidence, so both arms were driven red on purpose.
+
+### Clause 6, verbatim, from `gate-run-3-final.log`
+
+```
+  clause 6 ok   — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
+           14 syntactic kind(s): 14 produced (7 with a NON-ZERO count, 7 measured ZERO), 0 declared not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 821-node vocabulary (a node list can refute an inexpressibility claim, never prove one))
+```
+
+`clause 3 ok — 5 declared ruling(s) cover 5312 of the 5312-edge residual`. **`clause 1` still FAILS**
+at 5,312 ambiguous/unresolved of 31,449 edges, and that is not this pass's question.
+
+### A defect found in this lane's own cause instrument
+
+`script/m14/sql-resolution-causes.ts` DERIVED THE PROJECT KEY WRONG and every ambiguous count it ever
+printed was an artefact of it. It read the dump's column 4 as a path when the gate emits
+`<abs path>:<line|null>` (`incoming-gate.ts:2239`), and took the project from
+`parts.indexOf(".corpus") + 1` — which is `-1` for any corpus root other than `./.corpus`. Every row
+therefore landed in one project named `""`, the declaration lookup ALWAYS missed, and the script
+printed `multiplicity {"0": N}` for every class. **A count produced by a missing lookup looks exactly
+like a count produced by a present one.** Fixed, and re-measured over this run's population:
+
+| Cause | Edges | Files | What changed from the old figure |
+| --- | ---: | ---: | --- |
+| `ambiguous-declaration-name` | 3,999 | 779 | was 3,960 — multiplicity now `2:2410 · 3:445 · 4:814 · 5:184 · 6:17 · 7:42 · 8:13 · 9:6 · 10:54 · 11:5 · 65/71/91/173:1 each`, exactly **1** edge at multiplicity 1 |
+| `ambiguous-declaration-name-and-kind` | 344 | 174 | was 342 — min multiplicity **2**, so no edge here names a unique declaration |
+| `unresolved-undeclared-name` | 837 | 297 | was 854 — **131** match a declaration under case folding (was 135), 706 name nothing |
+| `unresolved-path-target` | 132 | 16 | was 139 — 126 `uses` + 6 `imports`, all multiplicity 0 |
+
+**The fix is not a re-labelling: it is the difference between "this name is declared nowhere" and
+"this name is declared 2–173 times", which is the difference between two different pieces of work.**
+The ruling text says so and the falsifier for each carries the run that would refute it.
+
+### What remains, and its price
+
+1. **`extends` cannot be fixed in this lane.** It needs a grammar patch adding `inherit_clause` /
+   `inherit_specification` (the R2 patch the page already describes but the wired bytes do not carry),
+   OR the three analyzer sites removed and a surfaced cause. The first restores a real kind; the
+   second stops the code claiming a capability it does not have. **Price: a grammar rebuild, and the
+   pin contract already records that a rebuild produced a `parser.c` 111,557 bytes off the wired
+   one — so the patch, not a swap, is the only path.**
+2. **`exports` is a language absence with an analyzer channel that is declared and empty.** Keeping
+   the empty `ExportInfo` is correct; the zero is now stated rather than silent.
+3. **Clause 1's 5,312-edge residual is unruled work, not undone here.** 3,999 of it is the bare-name
+   collision the fix names (publish a QUALIFIED target), and 837 are names the corpus does not define.
