@@ -160,6 +160,170 @@
     }
   },
   "causeRulings": {
+    "__byKind": {
+      "calls": {
+        "count": 3864,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 1560,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "CLEAN. Clean has no type inheritance, so no edge of this kind can be written in the language: `class Ord a | Eq a` is a DICTIONARY REQUIREMENT on the type parameter (`a` must supply both), not a subtype relation, and `<=` between classes is not a grammar production. Measured, not read: the pinned wasm declares 290 node types and 29 fields, 0 of the 22 probed supertype node types and 0 of the 17 probed supertype words appear in either, and 0 of the 29 fields is a supertype slot; the position census over all 312 files (1,430 declarations, 55 distinct declaration/child pairs) leaves 0 UNCLASSIFIED, and UNCLASSIFIED is the only bucket a supertype clause could occupy (validation/m14/fixtures/clean/extends-construct-probe.json, instrumentA/instrumentB). The `class Ord a <= Eq a` spelling parses with zero errors as a class_declaration TERMINATED at `class Ord a` plus a separate `operator_definition` for `<= Eq a` -- silently LOST, not damaged -- so even the spelling a reader would point at is not a superclass clause. Refuter candidate substrings for this kind (extends/superclass/heritage/inheritance/inherit) match 0 of the 286 unique node names: UNREFUTED.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+            "wouldFail": "a superclass/inheritance/heritage node appears in the clean grammar vocabulary, or the position census reports a non-empty UNCLASSIFIED bucket for a declaration child, or an `extends` row appears in TABLE 1"
+          }
+        }
+      },
+      "implements": {
+        "count": 769,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 1457,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 11030,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 7575,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 122,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 306,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 4285,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "TABLE 1's row for this kind reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "CLEAN, and the refuter's candidate is present: the grammar carries `fixity_annotation` (28 occurrences under class_declaration in the position census) and `fixity_declaration`/`fixity_annotation` are real annotation-shaped nodes -- a fixity and priority attached to a class member, `(==) infix 2 :: a a -> Bool`. This analyzer does NOT publish them as `decorates`: the fixity is part of the member's own signature (`type_signature`/`fixity_annotation` are read with the declaration), so no annotation edge is emitted and TABLE 1 measures 0. That is an analyzer routing decision on a construct the language demonstrably has, NOT inexpressibility -- and the grammar's own candidate node is why the verdict is `produced`.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+            "wouldFail": "a decorates row appears in TABLE 1, or the grammar loses `fixity_annotation`/`fixity_declaration` from its declared node types"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "a decorates row appears in TABLE 1, or the grammar loses `fixity_annotation`/`fixity_declaration` from its declared node types"
+        }
+      },
+      "renders": {
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "CLEAN. Clean is a statically typed functional language whose grammar has no markup, template, element or component construct of any kind -- it declares no document tree, and its only structural nodes are declarations, types, patterns and expressions. Measured: the pinned wasm declares 290 node types; the refuter's candidate substrings for this kind (element/tag/markup/component/template/jsx) match 0 of the 286 unique node names, and `apply`/`application` (the only node a reader might mistake for a component instantiation) is function application, which this lane publishes as `calls` (3,864 measured on the same run). A render relation needs a thing that renders and a thing rendered; Clean's grammar has neither slot.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+            "wouldFail": "a markup/template/element/component/jsx node appears in the clean grammar vocabulary, or a `renders` row appears in TABLE 1"
+          }
+        }
+      },
+      "mixes_in": {
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "CLEAN. Clean has no mixin construct: there is no production that composes a set of members into a declaration from outside it. The two constructs a reader would point at are accounted for and are NOT mixins -- `implementation module` is the implementation HALF of a module whose interface is declared in a separate `.dcl` file (this lane's `module-halves-are-one-module` ruling covers the 590 edges those two halves produce, as `contains`/`exports`), and `class`/`instance` ARE accounted for as `implements` (769) and `overrides` (306). Measured: the refuter's candidate substrings for this kind (mixin/trait/include) match 0 of the 286 unique node names in the 290-node grammar.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+            "wouldFail": "a mixin/trait/include node appears in the clean grammar vocabulary, or a `mixes_in` row appears in TABLE 1"
+          }
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=312/312 admitted=312 exts=icl,dcl index=no",
+        "source": "validation/m14/measurements/clean-gate-kinds-2026-12-04.txt",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "CLEAN, and the grammar carries the construct -- so this is NOT inexpressibility: `module`, `module_declaration`, `module_name` and `source_file` are declared node types, and a Clean module is a real partitioning of the corpus (312 files over 5 repositories, `definition module`/`implementation module` per module). This analyzer publishes module membership through `contains` (7,575 measured: the module symbol contains its declarations) and `exports` (4,285 measured: the `.dcl` half exports its interface), and never as `part_of`. So the relation exists in the language, is emitted on this run under two OTHER kind names, and the part_of edge itself is a routing decision rather than a gap. Refuter candidate substrings for this kind (module/namespace/package/file) also match, so no absence claim could be made here.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+            "wouldFail": "a part_of row appears in TABLE 1, or `contains`/`exports` stop accounting for module membership on a whole-population run"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts clean icl,dcl 0",
+          "wouldFail": "a part_of row appears in TABLE 1, or `contains`/`exports` stop accounting for module membership on a whole-population run"
+        }
+      }
+    },
     "module-halves-are-one-module": {
       "count": 590,
       "types": [
