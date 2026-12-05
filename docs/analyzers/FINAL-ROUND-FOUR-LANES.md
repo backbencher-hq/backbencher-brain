@@ -5708,3 +5708,42 @@ report. Population 11,467 files, 49 repos, parse failures 0 in both.
 measurement sitting untracked; I committed it myself as `33ad9c73e` rather than ask again. A finding that
 exists only in a worktree is a finding that can be lost to an OOM kill, and this session has already lost
 several lanes that way.
+
+## R142 — TypeScript's wall split: DEFECT is ZERO, and 29,636 targets carry the binding separator
+
+The TS lane ran the split over the whole population using R138's new dump columns. The wall is not the
+analyzer's, by either measure:
+
+| class | rows |
+| --- | ---: |
+| `extClaim` | 355,463 |
+| **`walls`** (the non-resolved non-external set) | **185,071** |
+| `nothingAnywhere` | 94,099 |
+| `ambMulti` | 82,675 |
+| `ownerRows` | 14,805 |
+| `presentNotBound` | 8,113 |
+| `ownerDeclined` | 8,113 |
+| `ambInFile` | **184** |
+| **`defect`** | **0** |
+| **`crossFile`** | **0** |
+
+`walls + extClaim = 540,534 = dumpRows` exactly, so the partition closes on the gate's own row count.
+
+**`defect = 0` on 185,071 walls**, using the three-term control R138's addendum established
+(`own=Y AND plain=Y AND owner=N`), with `ambInFile` at 184. **TypeScript has no own-file defect to fix.** It
+now joins C (`0 of 6,001`) and go (retracted, `0 of 1,200`) as the third lane whose wall is proven not its
+own.
+
+**And the second finding, which is new: `nullByteTargets = 29,636`.** Nearly thirty thousand TS edge targets
+contain `BINDING_SEP` (`\u0000`). That is the marker meaning "this names a binding, not a declaration" — a
+verified outcome, correctly in its own bucket and never a defect. **But it is worth stating plainly because
+of what it means for the residual: 29,636 of TS's could-never-resolve-in-principle rows are not gaps at all,**
+and any clause-3 price that counts them as unresolved is overstating the gap by that much.
+
+**`ownerDeclined = 8,113` of `ownerRows = 14,805` — and `presentNotBound` is the same 8,113.** So more than
+half the ownership TS publishes is declined by the channel. On python that same decline costs 27,773 resolved
+edges (R141). **TypeScript is the third lane with the owner-withdrawal exposure and the first where it has
+been counted at the wall level rather than simulated.** Whether it is losing edges the way python does is the
+next measurement — the delta, not the count.
+
+**State: split measured, declaration edit in flight.** Clause 3 still open.
