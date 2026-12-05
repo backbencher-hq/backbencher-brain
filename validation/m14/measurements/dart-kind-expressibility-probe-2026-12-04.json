@@ -1,0 +1,100 @@
+{
+  "measurement": "dart-kind-expressibility-probe",
+  "date": "2026-12-05T00:16:07.904Z",
+  "grammar": {
+    "nodeTypeCount": 527,
+    "distinctTypes": 515,
+    "candidates": {
+      "annotation": [
+        "annotation"
+      ],
+      "decorate": [],
+      "mixin": [
+        "mixin",
+        "_mixin_class_modifiers",
+        "mixins",
+        "mixin_application_class",
+        "mixin_application",
+        "mixin_declaration"
+      ],
+      "part": [
+        "part",
+        "part_of_builtin",
+        "_assignable_selector_part",
+        "argument_part",
+        "_on_part",
+        "for_loop_parts",
+        "_for_loop_parts",
+        "part_directive",
+        "part_of_directive",
+        "_formal_parameter_part",
+        "_assignable_selector_part_repeat1",
+        "_for_loop_parts_repeat1",
+        "_for_loop_parts_repeat2"
+      ],
+      "library": [
+        "library",
+        "library_import",
+        "library_export",
+        "library_name",
+        "library_export_repeat1"
+      ],
+      "export": [
+        "export",
+        "import_or_export",
+        "library_export",
+        "_export",
+        "library_export_repeat1"
+      ],
+      "import": [
+        "import",
+        "import_or_export",
+        "library_import",
+        "import_specification",
+        "_import"
+      ],
+      "extends": [
+        "extends"
+      ],
+      "implements": [
+        "implements",
+        "_implements"
+      ],
+      "widget": [],
+      "build": [],
+      "superclass": [
+        "superclass"
+      ],
+      "interfaces": [
+        "interfaces"
+      ]
+    }
+  },
+  "analyzerEmission": {
+    "imports": 1,
+    "exports": 1,
+    "part_of": 2,
+    "extends": 2,
+    "implements": 1,
+    "mixes_in": 1,
+    "renders": 1,
+    "contains": 5,
+    "overrides": 1,
+    "references": 5,
+    "instantiates": 2,
+    "calls": 2,
+    "uses": 1
+  },
+  "controls": {
+    "extends": 2,
+    "implements": 1,
+    "contains": 5,
+    "imports": 1
+  },
+  "notes": [
+    "decorates: the grammar carries `annotation` and the probe file writes 4 annotations, while `references`=6 and `calls`=2 in the SAME run — so the analyzer READS annotations and publishes them as `references`, never as `decorates`. MEASURED: `grep -c Decorates src/ast/real-dart-analyzer.ts` = 0. This is an ANALYZER GAP, not a language limit.",
+    "mixes_in: the grammar carries `mixin`/`mixin_declaration`/`mixin_application` and the analyzer emits 1 for `class Uses with Mixin` — expressible AND produced.",
+    "part_of: the grammar carries `part_directive` and `part_of_directive`; the analyzer emits 2. expressible AND produced.",
+    "renders: the grammar carries NO widget/build node, and the analyzer emits 1 from Flutter's `build`-returns-Widget convention — produced by convention, not by syntax."
+  ]
+}
