@@ -234,13 +234,32 @@ not emit it), and it is a priced GAP**, not a regulated absence. It is left unru
 declared `notExpressible`, because the grammar refuter refuses that claim and — more importantly
 — because it would be false.
 
-### `decorates` is a genuine NOT-EXPRESSIBLE candidate
+### `decorates` is a genuine NOT-EXPRESSIBLE candidate, and the grammar confirms WHY
 
-Go has no annotations in the C#/Java sense. `//go:build`, `//go:embed` and
-`//go:generate` are **comments**, not applied callables; the grammar carries no decorator node
-(the candidate list finds none). Go's `struct` tags are string metadata on a field, not an
-applied callable either. A `notExpressible` ruling for `decorates` survives the refuter and is
-true of the language — it will be carried in `__byKind` with a run falsifier.
+Go has no annotations in the C#/Java sense. Measured against Go's 216-node vocabulary
+(`npx tsx .tmp-go/deco.ts`):
+
+| candidate token | node names containing it |
+| --- | --- |
+| `decorator` | **(none)** |
+| `annotation` | **(none)** |
+| `attribute` | **(none)** |
+| `directive` | **(none)** |
+| `tag` · `pragma` | (none) |
+| `comment` | `comment` |
+
+The only candidate family present is **`comment`** — and that is the point, not a refutation.
+`//go:build`, `//go:embed` and `//go:generate` are *comments* in the grammar; they carry no
+applied callable, no symbol to decorate, and no argument list. A struct tag is a string literal
+on a field, likewise not an applied callable. So the ruling is:
+
+- the relationship `decorates` (an applied callable that modifies a declaration's behaviour) is
+  **not expressible in Go**, and
+- the primitive Go actually has for the same job (build constraints, embed directives) is a
+  *comment*, which is exactly the shape the ontology's `decorates` does **not** describe.
+
+A `notExpressible` ruling for `decorates` survives the grammar refuter (no candidate matches)
+and is true of the language. It is the one zero-edge Go kind that will carry that verdict.
 
 ### The `__byKind` block is NOT yet written for all 14 kinds
 
@@ -281,5 +300,6 @@ npx tsx .tmp-go/wallsplit.ts caddy --plant=decodeBase64DERCert                  
 
 # JOB 5 — grammar vocabulary, part_of cost
 npx tsx .tmp-go/vocab.ts
+npx tsx .tmp-go/deco.ts
 npx tsx .tmp-go/partof.ts caddy
 ```

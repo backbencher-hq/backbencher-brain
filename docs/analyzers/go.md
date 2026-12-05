@@ -1994,3 +1994,66 @@ row carries `external:true` and NO `resolution` claim (previously every row said
 `resolution:"unresolved"` for a resolution that was never attempted — the ISSUE-03
 "contradiction"). The page provenance now states the Go classification basis, so a project with
 no recorded module path reads as a classification limit rather than as zero coupling.
+
+---
+
+## ROUND 5 — the incoming walls, measured (`validation/m14/go/GO-R5-INCOMING-WALLS.md`)
+
+Five jobs against the `incoming-declaration.json` block. Everything below is **bounded** — a
+1,000-file stride or a whole single repository — and no figure is presented as whole-population.
+The full evidence, controls and commands are in the linked page; this is the verdict table.
+
+**The declaration itself is STALE.** It was measured **2026-10-26** against analyzer sha256
+`f273180c…`; the analyzer at HEAD is `70779863…`. Every count in it is a claim about a tree that
+no longer exists, which is why none is carried forward here.
+
+| # | job | measured finding | verdict |
+| --- | --- | --- | --- |
+| 1 | `imports` 4 % of 316,504 | of 427 rows in the stride, **161 (37.7 %) name a package INSIDE the project**, 158 stdlib, 104 third-party, 4 undecided. Negative control fires exactly (+3). | **diagnosis CONFIRMED, fix REFUSED as laundering** |
+| 2 | `overrides` 0 % of 1,001 | the 0 % is measured against a target the analyzer stopped emitting on **2026-11-04** (`5b3feb738`); live rows are name-shaped and **0 of 7 resolve on whole-repo caddy** | **STALE READING, not a broken derivation** |
+| 3/4 | `calls`/`uses`/`references` walls | `uses` carries the largest **same-file defect: 1,200 of 5,080 walls** name a declaration in their own file. Control fires exactly (+3). | **file-scope defect class, quantified** |
+| 5 | `causeRulings.__byKind` | Go's **216-node** grammar vocabulary measured against the clause-6 refuter | **blocked on memory; `part_of` NOT ruled** |
+
+### JOB 1 — why the obvious import fix is refused
+
+`target: imp.module` puts a **module path** in a name space; no Go declaration may contain `/`,
+`.` or `-`. The lead's proposed remedy — retarget an internal import to its package's published
+symbol **name** — was measured, not assumed:
+
+| if retargeted to the package's published symbol name | rows |
+| --- | --- |
+| would **RESOLVE** | **3** |
+| would **AMBIGUOUS** (the other wall column) | **158** |
+| no declaration | 0 |
+
+Because Go publishes the package clause **once per file** (`real-go-analyzer.ts:601`), a package
+directory declares its name once per `.go` file in it (`db` 24×, `iam` 53×, `store` 55×), and the
+gate resolves a bare name only when it is unique **in the project**. The retarget moves 158 rows
+between two columns that are both walls. **Not shipped.** The real remedy is a directory-keyed
+resolution channel the gate and production do not have — outside this lane.
+
+### JOB 5 — `part_of` is a GAP, not a ruling
+
+The earlier ruling (Go has no `part`/`include`/`#load`) is true about *include syntax* and wrong
+about the relationship: **a Go file belongs to exactly one package, via its own `package`
+clause.** That is `part_of`. It is silent because emitting it naively is expensive — measured on
+caddy (361 files): **11 would resolve, 350 would go ambiguous**. And the clause-6 grammar refuter
+**REFUTES** a `notExpressible` claim for `part_of` (`package`~`package_clause`,
+`file`~`source_file`), so it may not be ruled. Correctly left unruled and priced.
+
+`decorates` is the opposite: no candidate node in the 216-node vocabulary except `comment`, which
+is precisely the shape `decorates` does *not* describe (`//go:build` is passive metadata, not an
+applied callable). That ruling survives.
+
+### JOB 3/4 — the same-file defect, per kind (whole-repo caddy, 361 files)
+
+| kind | edges | walls | DEFECT (own file declares it once) | ambInFile | crossFile | nothingAnywhere | extClaim |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| calls | 14,420 | 9,529 | **571** | 198 | 3,301 | 2,382 | 3,077 |
+| uses | 8,134 | 5,080 | **1,200** | 252 | 1,885 | 1,743 | 0 |
+| references | 7,318 | 4,270 | **637** | 233 | 1,037 | 275 | 2,088 |
+| instantiates | 3,561 | 1,525 | **132** | 121 | 785 | 83 | 404 |
+| imports | 2,802 | 2,698 | 0 | 0 | 0 | 958 | 1,740 |
+| overrides | 7 | 7 | 0 | 7 | 0 | 0 | 0 |
+
+Negative control fires exactly: planting a same-file-once name raises `calls` DEFECT 571 → 574.
