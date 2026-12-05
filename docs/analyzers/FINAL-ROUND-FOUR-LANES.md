@@ -5633,3 +5633,58 @@ publish `metadata.owner`, and any lane that already does is losing edges it does
 **That last sentence is now the highest-value open question in the wave:** which of the seven lanes that DO
 publish `metadata.owner` (python 25, cpp 12, typescript 9, java 8, rust 1, c 1) are losing edges to this
 design? None of them has been measured for it.
+
+## R141 — python is the OPPOSITE of rust: the withdrawal design COSTS it 27,773 resolved edges. The defect is lane-dependent, and that is the finding.
+
+R140 settled that sealing the owner key loses on go and rust. The obvious next question was whether the
+lanes that ALREADY publish `metadata.owner` are losing edges to the same design. Python answered it, on the
+whole population (11,467 files, 49 repos, **parse failures 0**):
+
+| | SHIPPED | FALL-THROUGH (decline→name model) |
+| --- | ---: | ---: |
+| resolved | 76,449 | **104,222** |
+| ambiguous | 0 | 25,503 |
+| unresolved | 80,662 | 27,386 |
+| declined | 80,662 | 0 |
+| **Δ resolved** | — | **+27,773** |
+
+By kind: `calls` +15,514 (23,019 → 38,533), `uses` +12,259 (53,430 → 65,689).
+
+**So python and rust respond in OPPOSITE directions to the identical change.** Rust loses 9,691 at best;
+python gains 27,773. Both are whole-population measurements with 0 parse failures. The design is not
+uniformly right or uniformly wrong — **it is wrong for whichever lane's owner keys are weak, and right for
+whichever lane's are strong.** Rust's 1 `owner:` occurrence means its keys rarely bind, so withdrawal
+destroys working name-based resolutions. Python's 25 means its keys frequently bind, so withdrawal is
+manufacturing losses.
+
+### The measurement is honest about its own cost, which is why it is trustworthy
+
+The fall-through arm does **not** get 27,773 free resolutions:
+
+| | delta |
+| --- | ---: |
+| resolved | **+27,773** |
+| ambiguous | **+25,503** (was 0 shipped) |
+| unresolved | **−53,276** |
+
+**+27,773 resolved AND +25,503 more ambiguous.** Only 26,112 rows actually moved; the rest of the 53,276
+unresolved reduction became genuine ambiguity. So the change is better — it converts silence into either an
+answer or a stated ambiguity — but **not as much better as the resolved delta alone would advertise.** A lane
+reporting only "+27,773" would be overstating it by roughly half, and the ambiguous column is what corrects
+that.
+
+### What must not be concluded
+
+- **Not** "the design is broken." It is correct for go and rust and costly for python. The verdict has to be
+  per-lane, on a whole-population measurement, before anything is touched.
+- **Not** "fall-through is safe to ship." It trades one wall column for another on every lane it touches,
+  and clause 3 prices ambiguous and unresolved differently.
+- **Not** "python should change." Its +27,773 is the number that says it is currently LOSING edges; whether
+  the fix is fall-through or something narrower is a separate question, because fall-through also adds
+  25,503 ambiguous rows to a lane whose ambiguous column was **0**.
+
+### The open question, now correctly shaped
+
+`classifyEdge:2311` withdraws the name binding for every owner-carrying row and re-binds only through the
+channel. For a lane whose owner keys bind well, that is a machine for converting certainties into walls.
+**It must be measured per lane, not decided centrally** — and rust's lane has the harness to do it.
