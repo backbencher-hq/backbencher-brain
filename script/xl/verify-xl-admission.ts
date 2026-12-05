@@ -21,12 +21,22 @@
 //
 // Run:  npx tsx script/xl/verify-xl-admission.ts
 // Exit: 0 = both directions hold; 1 = at least one does not.
-import { mkdtempSync, rmSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import os from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import Database from "better-sqlite3"
 
+const ROOT = resolve(import.meta.dirname, "..", "..")
+const FIXTURES = join(ROOT, "test/fixtures/polyglot/xl-evidence")
+
 const { applyP02BindingGates, P02_BRIDGE_PAIRS } = await import("../../src/ast/parallel-indexer")
+// The indexer resolves its store through BB_DATA_DIR (read on every call), so isolation has
+// to be set in the ENV before any DB access. `isolateDataDir` is the lifecycle suite's own
+// helper and also scrubs ambient embedding keys, so this script cannot reach the network or
+// a developer's real index.
+const { isolateDataDir, projectIdFor, rawDb } = await import("../../test/indexing-lifecycle/harness")
+const { indexProjectParallel } = await import("../../src/ast/parallel-indexer")
+isolateDataDir("xl-admission")
 
 let passed = 0
 const failures: string[] = []
@@ -201,6 +211,65 @@ run([
     why: "no evidence and no declared pair",
   },
 ])
+
+// ── XL-5: the include-chain mechanism has a fixture at all ───────────────────
+//
+// `include-chain` produced 904 of the 905 evidenced cross-language edges on aspnetcore and
+// had NO fixture in this repository, so the mechanism the product actually depends on was
+// the one nobody could reproduce. This indexes the fixture end-to-end (unlike the gate arms
+// above, the chain is exercised by the real evidence pass, so a real index is the right
+// test) and asserts the row is BOUND and marked.
+console.log("")
+console.log("XL-5 — the include-chain mechanism resolves a transitive include")
+{
+  // A real index is the right test here because the chain is produced by the EVIDENCE
+  // pass, not by the gate — unlike the arms above, which seed their own store.
+  //
+  // The fixture must live INSIDE the project tree: an earlier version copied it into
+  // os.tmpdir() and the in-process indexer could not open its store there.
+  const fxRoot = join(ROOT, ".xf-xl5")
+  rmSync(fxRoot, { recursive: true, force: true })
+  mkdirSync(fxRoot, { recursive: true })
+  const work = join(fxRoot, "include-chain-fx")
+  cpSync(join(FIXTURES, "include-chain"), work, { recursive: true })
+  const projectId = await projectIdFor(work)
+  await indexProjectParallel(projectId, work, {})
+  const db = await rawDb(projectId)
+
+  const rows = db
+    .prepare(
+      `SELECT ss.name AS "from", ts.name AS "to",
+              sf.language || '->' || tf.language AS pair,
+              r.bridge_mechanism AS mechanism
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         JOIN brain_file  sf ON sf.id = ss.file_id
+         JOIN brain_file  tf ON tf.id = ts.file_id
+        WHERE ss.file_id <> ts.file_id AND sf.language <> tf.language`,
+    )
+    .all() as Array<{ from: string; to: string; pair: string; mechanism: string | null }>
+
+  check(
+    "the transitive C -> C++ include produces a cross-language row",
+    rows.length > 0,
+    JSON.stringify(rows),
+  )
+  check(
+    "it is marked with the include-chain mechanism",
+    rows.some((r) => r.mechanism === "include-chain"),
+    JSON.stringify(rows.map((r) => r.mechanism)),
+  )
+  // The chain is what makes this non-trivial: `helper_two` is declared only in the C++
+  // header, two hops away. A direct-include arm cannot reach it.
+  check(
+    "the resolved target is the symbol declared two include hops away",
+    rows.some((r) => r.to === "helper_two"),
+    JSON.stringify(rows.map((r) => r.to)),
+  )
+  db.close()
+  rmSync(fxRoot, { recursive: true, force: true })
+}
 
 console.log("")
 if (failures.length === 0) {

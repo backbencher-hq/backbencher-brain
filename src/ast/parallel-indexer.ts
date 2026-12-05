@@ -10525,7 +10525,13 @@ export async function runPostProcessing(
               .filter(([, n]) => n > 0)
               .map(([m, n]) => `${m}=${n.toLocaleString()}`)
               .join(" ") || "no mechanism fired"}]` +
-            (xl.cleared > 0 ? `, cleared ${xl.cleared.toLocaleString()} unevidenced` : ""),
+            (xl.cleared > 0 ? `, cleared ${xl.cleared.toLocaleString()} unevidenced` : "") +
+            // XL-6: a bounded closure must SAY it was bounded. Without this the include-chain
+            // reach reads as complete when the walk hit its depth ceiling, which is how a
+            // floor gets mistaken for the whole set.
+            (xl.chainDepthExhausted > 0
+              ? ` [include-chain depth ceiling reached on ${xl.chainDepthExhausted.toLocaleString()} edge(s) — the closure is a FLOOR]`
+              : ""),
         )
       }
     } catch (xlErr: any) {

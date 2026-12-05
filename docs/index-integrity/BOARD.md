@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 23 · Fixed this wave: 20 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 21 · Fixed this wave: 22 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -42,8 +42,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `XL-3` | markdown code blocks bound as product hand-offs (3 rows) | **FIXED** | `e3292553e`; 3 removed / 11 preserved (6 script→shell)  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
 | `XL-4` | two writers, two admission policies: the gate judged by the language PAIR LIST while the evidence writer judged by mechanism | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
 | `XL-10` | ts↔js exemption admitted 796 production symbols bound by bare name to probe scripts (800 family rows, only 4 with a mechanism) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
-| `XL-5` | `include-chain` (produces 929/930 real edges) has NO fixture | **OPEN** — owner: lane-bridges | `verify.mts:145` FIRED list |
-| `XL-6` | `chainDepthExhausted` counted then discarded, never returned | **OPEN** — owner: lane-bridges | `evidence.ts:640` |
+| `XL-5` | `include-chain` — the mechanism behind 904 of aspnetcore's 905 evidenced edges — had NO fixture | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
+| `XL-6` | `chainDepthExhausted` counted edges hitting the walk ceiling, then discarded it — a bounded closure read as complete | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
 | `XL-7` | "1,191 real hand-offs" is a label-boundary count; live 871, product 0 | **OPEN** — owner: lead | `cross-language-intelligence-persister.ts:212-221` |
 | `L-1` | `this.method()` calls unresolvable | **FIXED** | `e3292553e`; 0 → 10,425 bound; 3,107 false-dead methods cleared · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
 | `SC-6` | ancestry from `super_types` only → override retargeting inert | **FIXED (needs reindex proof)** | `e3292553e`; ancestry 29 → 7,850 on aspnetcore  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
