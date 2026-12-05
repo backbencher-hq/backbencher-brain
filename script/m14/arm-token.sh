@@ -64,7 +64,12 @@ mkdir -p "$(dirname "$QUEUE_FILE")" 2>/dev/null || true
 # REPRODUCIBLE IN THREE LINES:
 #
 #   queue_remove:  grep -vxF "$l" "$QUEUE_FILE" > "$QUEUE_FILE.tmp"   # reads the file
-#   queue_add:     echo "$l" >> "$QUEUE_FILE"                          # appends the restored lane
+#   queue_add:     echo "$l" >> "$QUEUE_FILE"
+  # R118b: a lane that QUEUES is alive at that moment, so it must have a beat — otherwise the head-age
+  # rules see "no beat file" and (before R118a) evicted it instantly. Recording the beat HERE is what
+  # makes "queued" distinguishable from "never existed"; the beat then ages only if the lane stops
+  # retrying `take`, which is the honest signal for a lane that died while waiting.
+ends the restored lane
 #   queue_remove:  mv "$QUEUE_FILE.tmp" "$QUEUE_FILE"                  # lands — and the add is GONE
 #
 # `queue_remove` REPLACES the whole file, so an append that lands between its read and its rename is
@@ -139,6 +144,12 @@ queue_add() {
   fi
   before="$(queue_list | tr '\n' ' ')"
   echo "$l" >> "$QUEUE_FILE"
+  # R118b: a lane that QUEUES is alive at that moment, so it must have a beat. Without one the head-age
+  # rules read "no beat file" and evicted a WAITING lane instantly (the fsharp lane lost its place at
+  # 19:51 with a beat 55,361 s old). Recording the beat HERE is what makes "queued" distinguishable
+  # from "never existed"; it then ages only if the lane stops retrying `take`, which is the honest
+  # signal for a lane that died while waiting.
+  printf '%s\n' "$(now)" > "$TOKEN_DIR.daemon-$l" 2>/dev/null || true
   after="$(queue_list | tr '\n' ' ')"
   queue_unlock
   echo "QUEUE AUDIT — added '$l' · before: ${before:-（empty）} · after: ${after:-（empty）}" >&2
@@ -343,8 +354,25 @@ case "$cmd" in
       #   * a queue entry whose owner died before starting is EXACTLY the entry that must be cleared;
       #   * a pruned lane may re-queue, so clearing a live-but-slow lane costs one retry.
       # Treating absence as alive makes the queue unbreakable by construction, which is worse.
+      # ★★★ R118 — R105b MADE A QUEUED LANE LOOK DEAD, AND THE QUEUE EVICTED IT. ★★★
+      #
+      # R105b (mine) treats a MISSING beat file as stale, which was right for a head that never started
+      # a daemon. But `__beat-daemon-loop` REMOVES a lane's beat as soon as it stops holding the token
+      # (`rm -f "$TOKEN_DIR.daemon-$lane"`, ~:458) — so **a lane waiting in the queue has NO beat by
+      # construction**, its file freezes at whenever it last held the token, and R105b pruned it.
+      #
+      # reported by the fsharp lane, which LOST ITS QUEUE PLACE at 19:51 with a beat reading 55,361 s
+      # old. The script treated "queued" and "dead" identically.
+      #
+      # THE FIX, and it keeps BOTH directions honest: `queue_add` now writes a beat at queue time, and
+      # a queued lane refreshes its own beat each time it retries `take`. So:
+      #   * a lane waiting and retrying  -> beat stays fresh -> it KEEPS its place (new, correct);
+      #   * a lane that queued and died  -> its beat ages   -> pruned after 300 s (was: instant);
+      #   * a head that never started     -> gets a beat at queue time, then ages -> STILL pruned.
+      # The third case is why R105b existed at all, and it still holds — just after 300 s of silence
+      # instead of on absence alone. Silence is evidence; absence is not.
       if [ ! -f "$head_beat" ]; then
-        echo "ARM TOKEN: pruning the QUEUE HEAD '$head' — it has NO daemon beat file at all, so it never started a daemon and cannot release the queue; $lane may proceed"
+        echo "ARM TOKEN: pruning the QUEUE HEAD '$head' — it has NO beat file and never queued with one, so it never started a daemon and cannot release the queue; $lane may proceed"
         queue_remove "$head"
         head="$(queue_head)"
       elif [ -f "$head_beat" ]; then
@@ -357,6 +385,9 @@ case "$cmd" in
       fi
     fi
     if [ -n "$head" ] && [ "$head" != "$lane" ]; then
+      # R118: a lane that is WAITING is ALIVE. Touch its own beat so the head-age rules above can tell
+      # "still waiting" from "died in the queue" — the distinction R105b collapsed.
+      printf '%s\n' "$(now)" > "$TOKEN_DIR.daemon-$lane" 2>/dev/null || true
       echo "ARM TOKEN: the QUEUE is not empty and $lane is not at the head."
       echo "  head: $head"
       echo "  queue:"; queue_list | sed 's/^/    /'
