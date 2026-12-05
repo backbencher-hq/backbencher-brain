@@ -1,0 +1,20 @@
+vocabulary: 353 ids -> 282 distinct lowercase names
+
+-- the four zero kinds, through the GATE's own function --
+  implements   hasCandidate=false  => notExpressible is UNREFUTED
+  decorates    hasCandidate=false  => notExpressible is UNREFUTED
+  renders      hasCandidate=true   => notExpressible is REFUTED
+  part_of      hasCandidate=true   => notExpressible is REFUTED
+
+-- controls on the CHECK ITSELF --
+  contains    = true  POSITIVE control: must be true (grammar carries block/body nodes)
+  no_such_xyz = undefined must be undefined: an UNREAD vocabulary is 'not asked', never 'no candidate'
+  undefined   = undefined must be undefined
+
+-- PLANTED CONTROLS: each adds the node that WOULD carry the kind. Every one must flip to true,
+   because a check that cannot fail is not evidence, and these four falses are only evidence
+   if the same function says true when the node is there --
+  PLANTED 'interface_declaration'-> implements   = true  must be true
+  PLANTED 'annotation_node'-> decorates    = true  must be true
+  PLANTED 'jsx_element'-> renders      = true  must be true
+  PLANTED 'namespace_declaration'-> part_of      = true  must be true

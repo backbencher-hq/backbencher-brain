@@ -106,6 +106,164 @@
   },
   "causeRulingsNote": "ADDED 2026-10-16 by the ruby lane (validation/m14/verification/RUBY-FIX.md §3/§5). The analyzer now routes its already-computed `first-parent-guess` reason onto the arbiter's declared-cause channel (`baseBeyondRunScope`, src/ast/real-ruby-analyzer.ts), and clause 3 requires a ruling for every NAMED cause with a nonzero count. A cause is NAMED BY THE BASE IT COULD NOT REACH, so this map is keyed by base class rather than by one constant; `count_in_this_run` is recorded beside each ruling so the count a ruling was written for is visible, though the gate checks only population + falsifier. THE POPULATION STRING IS EXACT: the gate compares it to `populationFingerprint(rep)` (parsed/admitted/exts/index), so a ruling is valid for THIS bounded run and must be re-measured for any other cap — clause 3 says the SAME population, and a different sample has a different one. INDEX-ARM SCOPE (2026-10-19, task-22): these rulings carry the ARM-A fingerprint \"parsed=989/989 admitted=989 exts=rb index=no\" — clause 3 is scoped to ARM A, the no-index verdict arm, and that is the population the classification was measured on. The `--index` MECHANISM arm (same 989 files, index=yes, metadata-only ruby consumption behind BB_RUBY_INDEX_CONSUME=1) is NOT the verdict arm; its clause-3 FAIL by population fingerprint is a DECLARED SCOPE, not a cause defect (the 105 causes / 2,943 edges are IDENTICAL on both arms — measured +0 movement). Do NOT re-fingerprint these rulings for an index arm without a fresh whole-population re-baseline; an index arm that ever becomes a verdict arm needs its own ruling population recorded here first. POPULATION RE-FINGERPRINTED 2026-11-28: every ruling now records `parsed=958/958 admitted=958 exts=rb index=no`, the population THIS run measured (the previous fingerprint was 989/989, and 191 tracked-but-absent files plus the corpus's own shrink made that population unreproducible — clause 3 compares fingerprints, so a stale one fails a lane for a bookkeeping reason and hides the real question). The falsifiers are unchanged except where they named a mechanism this round REPLACED (owner-qualified member identity now exists).",
   "causeRulings": {
+    "__byKind": {
+      "calls": {
+        "count": 58087,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 1303,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 1895,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "RUBY HAS NO CONFORMANCE DECLARATION, and the grammar refuter did not refute this claim: measured through the gate's own kindHasGrammarCandidate over the served ruby vocabulary (353 ids -> 282 distinct names) the implements candidate list (implements/interface/implementation) hits ZERO nodes. The claim is UNREFUTED, never proven - a node list can refute an inexpressibility claim and can never establish one. THE NEAREST CONSTRUCT AND WHY THE KIND'S DISCRIMINATOR REJECTS IT: ruby's module composition (`include`/`prepend`/`extend`) composes a module's members into the ancestor chain or the singleton class, and it declares NO conformance - duck typing is structural, and nothing in the source states that a class satisfies a contract. src/ast/types.ts states the discriminator verbatim for mixes_in: 'it is not implements (no conformance is declared)'. This lane already publishes that construct as `mixes_in` (396 edges measured on this population), so emitting `implements` for it would count one construct twice under two kinds - the exact relabel RUBY-D1 reversed on 2026-10-19 (cap-50: implements 17 -> 0, mixes_in 0 -> 21, table totals byte-identical). This is not a missing rung: R1 (a newer grammar) is unavailable (npm's newest tree-sitter-ruby is 0.23.1 and the named-type delta against the wired build is added 0 / removed 0) and R2 (a patched rule) would fire on 0 of the admitted files (AST-verified, not a text count).",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts ruby 'rb' 0",
+            "wouldFail": "TABLE 1's implements row carries a non-zero edge count on this population, OR a re-measurement of the served ruby vocabulary returns a node whose name contains implements/interface/implementation (which would make the claim REFUTED and the kind merely not produced)"
+          }
+        }
+      },
+      "uses": {
+        "count": 4757,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 1303,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 12055,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 3429,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 2595,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 1425,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "RUBY HAS NO DECORATOR OR ANNOTATION NODE, and the refuter did not refute this claim: the decorates candidate list (decorator/annotation/attribute/directive) hits ZERO nodes of the served vocabulary (353 ids -> 282 distinct names), measured through the gate's own kindHasGrammarCandidate. UNREFUTED, never proven. THE NEAREST CONSTRUCTS AND WHY THEY ARE NOT THIS KIND: (1) ActiveSupport-style class macros (`class_attribute :name`, `attr_accessor`) are method CALLS evaluated in a class body - the language applies nothing, a method runs - and this lane already publishes each as a `calls` row; the near-miss census measured the whole `exports` family (attr_accessor/attr_reader/attr_writer, 1,425 edges) as an EXPORT construct, not a decoration. (2) `Module#included`/`inherited` hooks are LIFECYCLE CALLBACKS on the composing side, not a decorator applied TO a declaration; they reach the analyzer as ordinary `call` nodes. The kind's discriminator needs a declaration to CARRY an applied decorator (python's `@decorator`, java's `@Annotation`), and ruby's grammar has no node that means that. A reader who wanted the hook relationship already has it as `calls` + `mixes_in`.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts ruby 'rb' 0",
+            "wouldFail": "TABLE 1's decorates row carries a non-zero edge count on this population, OR the served ruby vocabulary returns a node whose name contains decorator/annotation/attribute/directive (which would REFUTE the claim and leave the kind merely not produced)"
+          }
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, AND THE CLAIM THAT WOULD FIX IT IS NOT STATABLE HERE: the grammar refuter FIRES on renders. Its candidate list hits `element_reference` in the served ruby vocabulary (353 ids -> 282 distinct names), so a notExpressible verdict is REFUTED by the gate and cannot be written - exactly the trap the fleet hit on powershell and vb tonight. THAT HIT IS A FALSE POSITIVE AND THE HONEST STATEMENT NAMES IT: `element_reference` is ruby's ARRAY/HASH INDEX syntax (`a[0]`, `h[:k]`), which is an element READ and has nothing to do with rendering a tree. Ruby has no markup construct in its grammar at all; ERB, Haml and Slim are SEPARATE FILE TYPES that the ruby analyzer is never handed, and the rendering CALL inside a ruby file (`render :index`, `render json: x`) is already published as a `calls` row. The near-miss census measured new-information rows for this kind as 0. The refuter can only refute and never refine, so the honest state in a shape this gate has is EXPRESSIBLE, MEASURED ZERO - which is python's precedent for the identical situation.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts ruby 'rb' 0",
+            "wouldFail": "a renders edge appears in TABLE 1 with a non-zero count on this population, OR a re-measurement shows the served vocabulary's renders candidate list no longer hits any node name - which would make the notExpressible verdict statable again and this ruling wrong"
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 396,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts <lang> <ext> 0   # reads validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+          "wouldFail": "TABLE 1's \"mixes_in\" row reports a different edge count for this population"
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=958/958 admitted=958 exts=rb index=no",
+        "source": "validation/m14/measurements/ruby-kind-2026-12-04/whole-population-rb.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, AND notExpressible IS REFUTED HERE FOR THE SAME STRUCTURAL REASON AS renders: the candidate list hits TWO node names in the served vocabulary, `module` and `file`, so the gate would refuse the verdict. BOTH ARE FALSE POSITIVES ON THE KIND'S OWN DISCRIMINATOR: `module` is a module DECLARATION node (the construct's own header, not a containment edge), and `file` is the program ROOT node every ruby file has - neither is a part/whole construct. THE GENUINE RELATION IS ALREADY PUBLISHED UNDER ANOTHER KIND, WHICH IS WHY THE COUNT IS ZERO RATHER THAN A GAP: a lexically nested `module A::B` / `class A::B::C` is a COMPILE-UNIT containment this lane publishes as `contains` (12,055 edges on this population), and a `require_relative` link between files is published as `imports`/`references` (1,303 each). The near-miss census measured new-information rows for part_of as 0 over the whole admitted population, i.e. every part_of row a separate emission could add is one these three kinds already carry. That is a measured zero with a named reason, not an inexpressibility claim about ruby.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts ruby 'rb' 0",
+            "wouldFail": "a part_of edge appears in TABLE 1 with a non-zero count on this population, OR the near-miss census is re-run and reports new-information rows greater than 0 for this kind against contains+imports+references - which would mean the construct is NOT already covered and this zero hides a gap"
+          }
+        }
+      }
+    },
     "AbstractHandler": {
       "population": "parsed=958/958 admitted=958 exts=rb index=no",
       "falsifier": {
