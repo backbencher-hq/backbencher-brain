@@ -5579,3 +5579,57 @@ composition.
 **Class B (6.3–8.4%) has no measured mechanism.** And `part_of`'s 11% is **not** explained by a file claim —
 C has **zero** `importProjectFile` yet resolves 11%, which refutes the story R122 advanced and that I have
 now seen fail twice.
+
+## R140 — rust confirms go's result on a whole population: sealing the owner key is a NET LOSS in every arm. The `impl` hypothesis is DEAD.
+
+The rust lane built the arms I asked for and ran them over the whole population (2,532 files, 9 repos,
+parsed 2,532, **failed 0**). 180,486 `calls` rows, of which 49,363 have a method source. **Six arms, and
+every sealed arm loses to today:**
+
+| arm | resolved | amb | unresolved | **delta vs today** |
+| --- | ---: | ---: | ---: | ---: |
+| **A · today (no owner key)** | **41,965** | 95,832 | 42,689 | — |
+| B · sealed, arbiter link, as shipped | 29,818 | 74,350 | 76,318 | **−12,147** |
+| C · sealed, + `struct` | 29,818 | 74,350 | 76,318 | **−12,147** |
+| D · sealed, + `impl` | 29,856 | 74,350 | 76,280 | **−12,109** |
+| E · sealed, store link, as shipped | 30,103 | 74,350 | 76,033 | **−11,862** |
+| F · sealed, store link, + `struct` | 32,274 | 74,350 | 73,862 | **−9,691** |
+
+**The best arm still loses 9,691 resolved edges.** This is the same result go found on caddy (lose 1,936,
+gain 37), now confirmed on a whole population and across six variants. **Sealing `metadata.owner` is a net
+loss on both lanes that tried it, in every configuration.**
+
+### The `impl` hypothesis is DEAD, and dead for the reason the refuter predicted
+
+R137's second addendum proposed that rust's 29% `calls` was caused by `impl` missing from `CLASS_LIKE`.
+**Admitting `impl` buys 38 edges (29,818 → 29,856).** Not 127,792.
+
+And control **C5 fired** on exactly the point I flagged as the one to check first: *"does admitting `impl`
+FAIL to bind a member whose owner is spelled as its type?"* **Yes — it fails.** An `impl Foo` block does not
+own `Foo`'s members; the owner of a method is `Foo`. So adding `impl` to the class-like list was never the
+fix, and the producer-side reading I proposed was right: the correction would have to make the analyzer
+publish `Foo` as the owner, not publish `impl` as a class.
+
+**All six controls fire, in both directions**, which is what makes the losses real rather than a broken
+probe: C1 a `class` owner binds (the model is not broken) · C2 an absent owner declines `ownerAbsent` (the
+probe does not answer yes to everything) · C3 a 2+ declaration owner declines `ownerAmbiguous` · C4
+admitting `struct` turns a synthetic decline into a resolve · C5 admitting `impl` **fails** to bind a
+type-spelled owner · **C6 the GATE'S OWN `classifyEdge` is live in both directions on a unique name.**
+
+### What this settles
+
+The owner channel is **not** a resolution strategy for this programme. Three independent measurements now
+agree:
+1. go, caddy: seal alone loses 1,936, gains 37.
+2. go, crossFile model: 90 would resolve, 1,795 would go ambiguous.
+3. rust, whole population, six arms: the BEST configuration loses 9,691.
+
+**`classifyEdge:2311` treats a declined owner as authoritative negative with no fallback to the name model,
+because `claimOwnerCarryingTargets` withdraws the name binding.** That design is the reason every sealed arm
+loses: the owner key does not ADD information, it REPLACES a binding that already worked with one that often
+cannot bind. Until the consumer falls through to the name model on a `declined` verdict, no lane should
+publish `metadata.owner`, and any lane that already does is losing edges it does not know it lost.
+
+**That last sentence is now the highest-value open question in the wave:** which of the seven lanes that DO
+publish `metadata.owner` (python 25, cpp 12, typescript 9, java 8, rust 1, c 1) are losing edges to this
+design? None of them has been measured for it.
