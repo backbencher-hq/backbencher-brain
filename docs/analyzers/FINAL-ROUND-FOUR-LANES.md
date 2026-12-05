@@ -5830,3 +5830,52 @@ behaviour (its declines are genuinely unresolvable, so falling through gains onl
 
 **Not authorised yet.** This is shared machinery serving 50 lanes and the five measured lanes disagree in
 sign. What is established is the measurement method and the five numbers; what is not is a fleet-wide rule.
+
+## R145 — TypeScript CLAUSE 3 PASSES. Six real causes, priced to an EXACT match of the residual.
+
+The first clause-3 pass in the wave, and it passes by pricing to the row.
+
+| cause | count | falsifier |
+| --- | ---: | --- |
+| `ambiguous-name-declared-more-than-once` | 82,663 | yes |
+| `ambiguous-target-is-not-a-plain-identifier` | 184 | yes |
+| `target-declared-nowhere-in-the-project` | 94,035 | yes |
+| `owner-channel-declined` | 8,113 | yes |
+| `part_of-target-names-a-package` | 49 | yes |
+| `decorates-target-is-an-imported-binding` | 27 | yes |
+| **TOTAL** | **185,071** | |
+
+**185,071 priced = 185,071 residual. Exact, not an over-claim**, and every cause carries a falsifier. The
+sum was checked by me from the declaration, not taken on report.
+
+**And it reconciles with the independent split** measured by a different instrument:
+
+| class | split | cause | drift |
+| --- | ---: | ---: | ---: |
+| ambMulti | 82,675 | 82,663 | 12 |
+| nothingAnywhere | 94,099 | 94,035 | 64 |
+| ownerDeclined | 8,113 | 8,113 | **0** |
+| ambInFile | 184 | 184 | **0** |
+
+Two independent computations agreeing to within 76 rows out of 185,071 (0.04%) is the strongest internal
+consistency any lane has shown. The residual was partitioned, not merely totalled.
+
+### The six non-causes were retired, not deleted
+
+R132's finding was that all six `causeRulings` entries were methodology notes and site counts —
+`collRes` a property of edges that **already resolved**, `mixin-shape` two call sites, `reference-directive`
+50 sites. They are gone from the price. **Their reasoning is real work and was not discarded** — the point is
+that none of them could ever price an unresolved edge, and the log said so in one sentence: *"no cause is
+emitted by the analyzer; classification is clause 3's question, not this one."*
+
+### What clause 3 passing does NOT mean
+
+The gate's own scope line, quoted because it bounds the claim: *"Scope of a PASS: this population, this
+analyzer digest, resolution only."* It is the resolution clause on this arm. **Clause 6 still FAILS** for
+TypeScript (`every one of the 14 syntactic kinds PRODUCED with a count, or declared NOT EXPRESSIBLE`), and
+clause 4 was already clean. So the lane is at **2 of 6 conditions**, not at BOOM.
+
+**Also standing, and it is the sharpest open item on this lane:** `nullByteTargets = 29,636`. Whether those
+sit inside the 185,071 or inside `extClaim` decides whether ~16% of the priced residual is rows that can
+never resolve by construction. The cause totals matching the split exactly suggests they are handled, but
+that is an inference and it needs the same three-line check the rest of this got.
