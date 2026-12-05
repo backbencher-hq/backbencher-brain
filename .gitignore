@@ -171,3 +171,8 @@ validation/tools/**/work/t2-*/
 # home, the bb data dir, the per-run workspaces and the bb PATH shim under here.
 # Published evidence is NOT here: it lives under benchmarks/results/**/runs/ and IS tracked.
 benchmarks/.work/
+
+# the JS lane's whole-population gate logs: the raw --dump files are 240 MB each and are
+# reproduced by one command; the .log forms (dump rows stripped) are committed.
+validation/m14/measurements/js-final/gate-arm-*.txt
+validation/m14/measurements/js-final/probe-*.txt
