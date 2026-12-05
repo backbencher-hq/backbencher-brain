@@ -5307,3 +5307,30 @@ I told the lane it had "1,013 genuine unresolved". The real figure is **`closure
 from the stale 2026-10-26 declaration — I had read a rounded residual as an edge count. The lane did not
 build on it and measured caddy's actual non-resolved `uses` set (3,628) instead. That is the correct
 response to a brief containing a bad number.
+
+### R136 addendum — the owner gap is 8 of 50 lanes, and it is a lower bound not a count
+
+R136 showed go at 0 `owner:` while python has 25. Widening the same grep to all 50 analyzers:
+
+**8 of 50 publish no `owner:` at all:** `css · go · haskell · html · markdown · matlab · svelte · yaml`
+
+**This is a LOWER BOUND, not a measurement.** The grep counts one assignment spelling (`owner:`). `rust`
+and `c` each show exactly 1, and both `metadata.owner` and `"owner"` show 0 for every lane checked — so the
+key may be attached through a helper, a spread, or a builder this grep cannot see. Treating "0 hits" as
+"publishes nothing" is the same absent-vs-zero error clause 6 exists to prevent, and it would be that error
+committed by me in the same document that warns about it.
+
+**What IS established, by measurement:** go emits **0** by every spelling checked (0 / 0 / 0), and go's own
+lane separately proved the consequence — the gate's existing owner channel reaches **zero** of its 1,885
+`crossFile` rows. Those two facts together are the finding. The other seven lanes are **unmeasured for this
+defect**, not cleared.
+
+**Why it matters beyond go:** this is the third instance this round of the same defect shape —
+a channel that exists, is documented, and is not fed:
+1. `context` declared optional, dropped by five analyzers (**R130**).
+2. The `.h` content sniffer never given its second argument (**R133**).
+3. `metadata.owner` populated by seven siblings and by go not at all (**R136**).
+
+Each was invisible to the type checker, indistinguishable from a hard resolution wall, and found only by
+asking why a rate was low. That is the pattern worth carrying into wave 2, and it is cheaper to check first
+than last.
