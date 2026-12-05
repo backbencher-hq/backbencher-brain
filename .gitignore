@@ -171,3 +171,8 @@ validation/tools/**/work/t2-*/
 # home, the bb data dir, the per-run workspaces and the bb PATH shim under here.
 # Published evidence is NOT here: it lives under benchmarks/results/**/runs/ and IS tracked.
 benchmarks/.work/
+
+# DW-3: scratch output is never committed. 14 files totalling 160 MB had accumulated
+# here, including a 5x-duplicated 33 MB payload; they are evidence of a measurement, not
+# inputs to one. Keep the pattern ignored so the next lane cannot re-add them.
+.scratch-*
