@@ -637,3 +637,47 @@ Cross-language is now closed **end to end**: `XL-1` (route composition), `XL-2` 
 conventions), `XL-3` (doc-borne hand-offs), `XL-4` (one admission policy), `XL-5` (the missing
 fixture), `XL-6` (the undeclared ceiling), `XL-10` (the family exemption). `XL-7` (the "1,191
 hand-offs" label-boundary count) remains open and is the last cross-language item.
+
+## 17. XL-7 — the two cross-language numbers — **FIXED**
+
+The persister's predicate was already correct for what it does (it stops counting an absent
+language as a second language). What was wrong was the **number quoted beside it**: a frozen
+"1,191 real hand-offs" presented as a hand-off count.
+
+Re-measured at the current index, the two populations are:
+
+| population | count | what it means |
+|---|---:|---|
+| endpoints carry different **KNOWN** languages (label boundary) | **871** | these two files have different language strings |
+| carry an **evidenced** bridge mechanism (hand-off) | **20** | a stored record names how the boundary was crossed |
+
+The gap is the point. **851 of the 871** are name coincidences whose only support was the
+differing label — exactly the population `XL-4`/`XL-10` removed. The honest cross-language number
+is the evidenced one (**20** here, **905** on aspnetcore), and any surface reporting 871 as "real
+hand-offs" is reporting the label boundary again.
+
+## 18. The cross-language series — closed
+
+| id | what it was | state |
+|---|---|---|
+| `XL-1` | http-contract could not fire on ASP.NET (541 routes → 0 edges) | **FIXED** — 79 → 381 distinct paths, 304 newly reachable; http-contract rows 2 → 4 in a live index |
+| `XL-2` | generated-code missed `*.pb.cs` / `*Grpc.cs`; sibling search same-dir only | **FIXED** — proven 9/9 on a synthetic layout; honest 0 → 0 on aspnetcore, which has no `.pb.cs` |
+| `XL-3` | markdown code blocks bound as hand-offs | **FIXED** — 3 removed / 11 preserved (6 `script→shell`) |
+| `XL-4` | two writers, two admission policies | **FIXED** — one policy, evidence-based |
+| `XL-5` | `include-chain` (904/905 of aspnetcore) had no fixture | **FIXED** — real fixture, transitive `c→cpp` |
+| `XL-6` | depth ceiling counted then discarded | **FIXED** — published, and printed when non-zero |
+| `XL-7` | label-boundary count quoted as hand-off count | **FIXED** — 871 vs 20, both labelled |
+| `XL-10` | ts↔js family exemption admitted 796 bare-name coincidences | **FIXED** — mechanism required |
+
+`script/xl/verify-xl-admission.ts` covers XL-4, XL-5, XL-7 and XL-10 in **10 checks**, and the
+XL-4/XL-10 arms are proven **discriminating** — they fail under the old gate.
+
+## 19. Where the board stands
+
+**23 fixed · 20 open · 1 deferred · 4 withdrawn · 1 merged.** `npm test` exit 0; parity 12/12;
+`verify-xl-admission` 10/10.
+
+The 20 open rows are no longer P0/P1 correctness defects — they are the P2/P3 population: dead
+weight (`DW-*`), columns with no writer or no reader (`SC-11`, `SC-27`, `SC-5`, `SC-2`, `SC-10`),
+the lifecycle suite's remaining failures (`G-5`, `G-6`), and the enrichment refinements
+(`EN-3`, `EN-4`).
