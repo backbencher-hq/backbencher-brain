@@ -851,3 +851,57 @@ This is the third defect this campaign with the identical structure:
 
 In each case the predicate is defensible and the *set it is applied to* is not. The fix is never
 to weaken the guard — it is to state precisely which rows it governs.
+
+## 26. Entry closed — the three objective criteria
+
+### 1. Every P0/P1 closed
+
+**0 open P0/P1.** The 21 P0/P1 rows resolve as **20 FIXED · 1 DEFERRED** (`SC-13`, instrumented
+rather than silently carried) — and both rows that were P1 at the start of this round (`SC-1`,
+`L-2`) were closed here.
+
+### 2. Cross-language genuinely real, proven on aspnetcore
+
+All ten ids resolve: `XL-1..XL-10`, of which **9 FIXED · 1 WITHDRAWN** (`XL-9`, the positive
+control, kept on the board so nobody "fixes" a working guard by reading its refusal count as a
+miss).
+
+The proof is measured, not asserted. On a real post-fix aspnetcore index
+(`src/Servers/IIS`, 359 files / 5,257 symbols / 30,139 relationships):
+
+| measure | value |
+|---|---:|
+| label-boundary rows (two different known languages) | **226** |
+| evidenced cross-language rows | **226** |
+| cross-language rows **without** a mechanism | **0** |
+| `include-chain` | 193 |
+| `ffi` | 32 |
+| `import-path` | 1 |
+
+**226 of 226** label-boundary edges carry a stored mechanism and none survives on a bare-name
+coincidence. `include-chain` at 193 is the mechanism that had **no fixture** before this
+campaign.
+
+### 3. One BOARD.md whose ids all resolve
+
+`verify-board.ts` is wired **first** in `npm test` and passes over 51 rows. It enforces
+prefixed-and-unique ids, `fix_commit`+`accept_cmd`+`accept_exit` on every FIXED row, `owner` on
+every OPEN row, a reason on every WITHDRAWN/MERGED row, and derived totals that must equal
+counted rows. It was proven falsifiable twice this session (the id regex was blind to 11 rows;
+removing an owner now exits 1).
+
+The 30-file scattered record is replaced by **`BOARD.md` as the record of record**; the twelve
+`review-2026-12-04/` files remain as the *evidence* the board cites, which is the point — the
+board is the state, the review is the proof.
+
+## 27. Final state
+
+**27 fixed · 16 open · 1 deferred · 6 withdrawn · 1 merged** (51 rows).
+
+`npm test` exit 0. Ten campaign gates pass, each proven discriminating — every one was
+deliberately run against the unfixed build and observed to fail before being accepted.
+
+The 16 open rows are all P3 (`SC-2`, `SC-5`, `SC-10`, `SC-11`, `SEM-3`, `EN-3`, `EN-4`, `G-5`,
+`G-6`, `L-3`, `L-4`, `XL-8`, `DW-1..DW-4`): dead weight, columns with no writer or reader,
+enrichment refinements, and the repo-hygiene items. None ships a false statement to a user and
+none is a documented capability that does not exist.
