@@ -1,0 +1,122 @@
+{
+  "dump": ".artifacts/c-gate-2000-WALLS.txt",
+  "walls": 6001,
+  "control": {
+    "isoAnswers": true,
+    "refusesNonIso": true,
+    "fired": true
+  },
+  "isoSetSize": 305,
+  "byKind": {
+    "imports": {
+      "walls": 224,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 224
+    },
+    "part_of": {
+      "walls": 381,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 381
+    },
+    "references": {
+      "walls": 1869,
+      "isoUnclaimed": 0,
+      "isoClaimed": 8,
+      "libcExt": 0,
+      "other": 1861
+    },
+    "calls": {
+      "walls": 2649,
+      "isoUnclaimed": 7,
+      "isoClaimed": 356,
+      "libcExt": 14,
+      "other": 2272
+    },
+    "uses": {
+      "walls": 809,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 809
+    },
+    "extends": {
+      "walls": 63,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 63
+    },
+    "implements": {
+      "walls": 1,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 1
+    },
+    "overrides": {
+      "walls": 4,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 4
+    },
+    "BOUND": {
+      "walls": 1,
+      "isoUnclaimed": 0,
+      "isoClaimed": 0,
+      "libcExt": 0,
+      "other": 1
+    }
+  },
+  "isoUnclaimedTargets": {
+    "memcpy": 7
+  },
+  "isoUnclaimedSamples": [
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 453
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 466
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 1731
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 1744
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 2448
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 2450
+    },
+    {
+      "kind": "calls",
+      "target": "memcpy",
+      "file": "<corpus-root>/bb_tests/repositories/duckdb/third_party/fast_float/fast_float/fast_float.h",
+      "line": 2454
+    }
+  ]
+}
