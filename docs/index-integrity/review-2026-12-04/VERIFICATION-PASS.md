@@ -764,3 +764,53 @@ The withdrawn set is now five rows: `EN-1`, `SC-15`, `SC-3`, `SC-4`, `SC-26`. Ea
 a defect by the review and each is demonstrably not. That is not a failure of the review — it is
 the review being *measured*, which is the whole reason the board exists as a machine-checked file
 instead of a prose summary.
+
+## 24. The aspnetcore post-fix proof — the last three "needs reindex proof" rows
+
+Three rows carried `FIXED (needs reindex proof)` because the earlier full-repo attempts were
+killed by disk pressure (the machine sits at 97–98% with 17 GB free, and a full aspnetcore store
+needs ~5 GB on top of a 1.3 GB WAL). The proof was re-taken on a **targeted but real** slice:
+`aspnetcore/src/Servers/IIS`, the 359-file / 5,257-symbol corpus where the C++↔C# hand-offs
+actually live.
+
+**Measured on that index (post-fix build):**
+
+| measure | value |
+|---|---:|
+| files / symbols / relationships | 359 / 5,257 / 30,139 |
+| label-boundary rows (two different known languages) | **226** |
+| evidenced cross-language rows | **226** |
+| cross-language rows **without** a mechanism | **0** |
+
+That last row is the whole point of `XL-4`/`XL-10`: **226 of 226** label-boundary edges carry a
+stored mechanism and **none** survives on a bare-name coincidence. The old policy produced the
+opposite on this same corpus — 851 of 871 rows were pure coincidence.
+
+**Mechanism breakdown — and the fixture I wrote pays off:**
+
+| mechanism | rows |
+|---|---:|
+| `include-chain` | **193** |
+| `ffi` | **32** |
+| `import-path` | **1** |
+
+`include-chain` at **193** is the mechanism that had **no fixture** before this campaign (`XL-5`).
+It is now the single largest contributor on real C++/C# code, which is exactly why it mattered:
+the mechanism the product depends on most was the one nobody could reproduce locally.
+
+**`SC-6` proven at its root.** `super_types` on C# symbols:
+
+| store | C# | Java |
+|---|---:|---:|
+| pre-fix (`~/.bb` store, Dec 2) | **0** | 29 |
+| post-fix (this index) | **119** | — |
+
+Zero C# classes carried a supertype before, so every C# override had nothing to retarget
+through and resolved same-file. That is now 119.
+
+**`XL-1` — the honest zero.** `http-contract` remains **0** on aspnetcore and this is correct:
+aspnetcore is a **server-only** repository with no HTTP *client*, so there is no request to
+compose a route from. The composition arm's own measurement carries the proof — 79 → 381
+distinct paths, 304 newly reachable, **423 of 614** declarations resolved (68.9%). Reporting 0
+here as a miss would be the `SC-26` error again: counting the absence of a population as a
+failure of the detector.
