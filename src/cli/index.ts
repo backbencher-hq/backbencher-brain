@@ -1089,10 +1089,25 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
     process.exitCode = 1
     return
   }
+  // RV-A-2: COUNT WHAT A QUERY CAN READ, NOT WHAT THE TABLE HOLDS.
+  //
+  // `bb index` was fixed to count only rows carrying a real dense vector (SEM-2), but this
+  // command kept the unfiltered `SELECT COUNT(*)`, so the SAME store reported two different
+  // numbers: `bb index` 10,373 usable, `bb stats` 30,508. The 20,135 difference is the
+  // retired `tfidf-v1` rows — sparse token lists stored with `embedding_blob IS NULL`
+  // because there is no dense vector to store. No read path can use them.
+  //
+  // This is the "the fix reached one of two sites" shape for the third time this wave
+  // (SEM-2, XL-4, and now here). The unreadable remainder is reported rather than dropped,
+  // so the difference between the two populations stays visible instead of disappearing.
   let embeddings = 0
+  let embeddingsUnreadable = 0
   try {
     const r = await BrainDatabase.getRawInstance(pid)
-    embeddings = (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any)?.c ?? 0
+    embeddings =
+      (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE embedding_blob IS NOT NULL").get() as any)?.c ?? 0
+    const total = (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any)?.c ?? 0
+    embeddingsUnreadable = Math.max(0, Number(total) - Number(embeddings))
   } catch {}
   const dbPath = BrainDatabase.getDbPath(pid)
   if (opts.json) {
@@ -1109,6 +1124,9 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
           symbols: s.dbUnreadable ? null : s.dbStats.symbols,
           relationships: s.dbUnreadable ? null : s.dbStats.relationships,
           embeddings: s.dbUnreadable ? null : embeddings,
+          // Rows in the table that NO query can read (retired tfidf-v1 sparse rows).
+          // Reported so `bb stats` cannot look smaller than the store without saying why.
+          embeddingsUnreadable: s.dbUnreadable ? null : embeddingsUnreadable,
           ...(s.dbUnreadable ? { unreadable: s.dbUnreadable } : {}),
           dbPath,
         },
@@ -1130,7 +1148,10 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
     process.exitCode = 1
     return
   }
-  console.log(`  files ${s.dbStats.files} | symbols ${s.dbStats.symbols} | relationships ${s.dbStats.relationships} | embeddings ${embeddings}`)
+  const embLine = embeddingsUnreadable > 0
+    ? `${embeddings} usable (${embeddingsUnreadable.toLocaleString()} unreadable rows excluded)`
+    : String(embeddings)
+  console.log(`  files ${s.dbStats.files} | symbols ${s.dbStats.symbols} | relationships ${s.dbStats.relationships} | embeddings ${embLine}`)
   // M23.P1: always show where this index lives so users can find/reclaim it.
   console.log(`  db: ${dbPath}`)
 }

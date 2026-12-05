@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 10 · Fixed this wave: 37 · Deferred: 1 · Withdrawn: 6 · Merged: 1 · Partial: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 8 · Fixed this wave: 39 · Deferred: 1 · Withdrawn: 6 · Merged: 1 · Partial: 1.**
 
 ---
 
@@ -58,8 +58,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 
 | `G-8` | `verify-package-install.ts` FAILS OPEN: when `npm pack` fails there is no tarball, and a bare `return` skipped both the summary and `process.exit(failed===0?0:1)` — so the gate printed two `FAIL:` lines and exited **0**, and `npm test` carried on as though a broken package were fine | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-package-install.ts` · accept_exit: 0 · PROOF: with `local-embed.ts` broken the gate printed `FAIL: npm pack succeeded` + `FAIL: tarball was written` and exited **0**; after the fix the same state exits **1** with `PACKAGE SMOKE: FAIL (1/19)`. Green state: **PASS (19 checks)**. |
 
-| `RV-A-2` | the `SEM-2` fix reached `bb index` (filtered on `embedding_blob IS NOT NULL`) but NOT `bb stats` (`cli/index.ts:1076`, unfiltered) — so `bb index` reports 10,373 usable vectors while `bb stats` reports 30,508, the retired `tfidf-v1` rows `NON_DENSE_MODELS` already proves unreadable | **OPEN** — owner: lane-sem | SEM-2's own accept_cmd still passes because it is a bare `grep -q` needing only ONE site to match — the "fix only reached one of two sites" shape. |
-| `RV-A-3` | the `Embedding Coverage` integrity check counts UNREADABLE vectors as coverage (`brain-index-health.ts:1019`, no blob/model filter). Decisive A/B: adding **12 unreadable** rows moves the verdict from **error at 79%** to **pass at 84%** — the score RISES while the store's ability to answer does not. Live: reports `ok` at 56.1% when the honest figure against its own denominator is **19.1%**, below its own `error: 20` threshold — the verdict is inverted | **OPEN** — owner: lane-sem | A check that a worse store can PASS is a gate that cannot fail. |
+| `RV-A-2` | the `SEM-2` fix reached `bb index` but NOT `bb stats` — one store reported **10,373 usable** vectors from `bb index` and **30,508** from `bb stats`, the difference being retired `tfidf-v1` rows (`embedding_blob IS NULL`) that no read path can use | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-rva2-a3.ts` · accept_exit: 0 · PROOF: `bb stats` now counts `embedding_blob IS NOT NULL` and NAMES the excluded population: `embeddings 0 usable (12 unreadable rows excluded)`. `--json` carries `embeddingsUnreadable`. Same store, two builds: old prints `embeddings 12`, fixed prints `0 usable (12 unreadable rows excluded)`. This was the **third** "fix reached one of two sites" this wave (SEM-2, XL-4, here). |
+| `RV-A-3` | the Embedding Coverage check counted UNREADABLE vectors as coverage AND derived its denominator from them, so the two errors moved together — adding **12 unreadable** rows moved the verdict from `error` at 79% to **`pass` at 84%`**. Carried to its conclusion a store holding NOTHING readable reported **`ok`** | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-rva2-a3.ts` · accept_exit: 0 · PROOF: decisive A/B on ONE store containing 12 rows of which **0 are readable** — old build `status=ok`, fixed build `status=error`. Positive control included: a real dense vector is still counted and leaves the zero-vector branch, so the fix is not "always error". Live store was reporting `ok` at 56.1% against an honest 19.1%, below its own `error: 20` threshold. |
 
 | id | defect | state | evidence |
 |---|---|---|---|
