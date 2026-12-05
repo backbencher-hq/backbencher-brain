@@ -45,6 +45,17 @@ import * as fs from "node:fs"
 import * as path from "node:path"
 import { getParser } from "../../src/ast/engine"
 import { RealCAnalyzer } from "../../src/ast/real-c-analyzer"
+// THE ROUTER IS THE POPULATION'S, NOT THIS INSTRUMENT'S.
+//
+// `admitByExtension` admits a `.h` file by EXTENSION, but `parseFile` then hands it to an
+// analyzer chosen by CONTENT (`detectLanguageFromPath` + the head sniff): `snappy.h` and
+// `assembler_x64.h` are C++, `cholmod.h` is C. The first version of this instrument bypassed
+// that and ran `RealCAnalyzer` on every `.h` — so it was reading a C analyzer's guess at C++
+// source and then reporting the guess as a C defect. MEASURED, and it is why this import
+// exists: the 42 "calls DEFECTs" it reported were all in `assembler_x64.h`, a C++ file whose
+// constructor `Address(...)` the C grammar mis-read as a function named `ASSERT`. A defect in
+// this instrument, reported as a defect in the lane.
+import { detectLanguageFromPath } from "../../src/ast/language-detection"
 
 const ROOT = path.resolve(import.meta.dirname ?? ".", "..", "..")
 const JSON_OUT = process.argv.includes("--json")
@@ -82,6 +93,11 @@ async function declsOf(absFile: string): Promise<Map<string, number>> {
   const counts = new Map<string, number>()
   try {
     const src = fs.readFileSync(absFile, "utf8")
+    // ROUTE First: only a file whose CONTENT router answer is `c` is this lane's to judge.
+    // A `.h` that sniffs as cpp is the cpp lane's row, and running the C grammar over it
+    // manufactures "defects" that belong to nobody (see the header).
+    const routed = detectLanguageFromPath(absFile, src)
+    if (routed !== "c") { declCache.set(absFile, counts); return counts }
     if (src.length <= 1024 * 1024) {
       const res: any = await analyzer.analyze(parser.parse(src).rootNode, src, absFile)
       for (const s of (res?.symbols ?? []) as any[]) {
