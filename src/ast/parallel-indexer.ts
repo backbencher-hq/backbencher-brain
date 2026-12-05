@@ -3964,6 +3964,38 @@ function p02AllowedPairSqlList(): string {
   return P02_BRIDGE_PAIRS.map(([a, b]) => `'${a}|${b}'`).join(",")
 }
 
+/**
+ * XL-10 — THE FAMILY PAIRS THAT ARE LEGITIMATE BY CONSTRUCTION, NOT BY EVIDENCE.
+ *
+ * A declared pair (`ts|js`, `c|cpp`, `java|kotlin`) exists because these languages share a
+ * module system: `import "./x.js"` resolves to `x.ts`, and a `.h` declares what a `.c`
+ * defines. Those bindings are real without an import row, because the *resolver* followed a
+ * module specifier or an include chain to get there.
+ *
+ * The defect this guards: the exemption was applied to the WHOLE language pair, so EVERY
+ * `src/…ts` → `script/…mjs` name coincidence was waved through on the grounds that
+ * typescript and javascript are related. Measured before the fix: 23 such rows, every one a
+ * production symbol bound to a throwaway probe script (`probe-e1-offset-units.mjs`,
+ * `probe-p9-design-options.mjs`, `groovy-build-compare.mjs`, …), and **not one** backed by an
+ * import naming the target.
+ *
+ * So a family pair is exempt only when the edge's own binding evidence says the resolver
+ * followed a real module path — `bindingBasis` naming an import/reexport/qualified module
+ * specifier. A pure name coincidence inside a family is not evidence, which is exactly the
+ * rule the non-family pairs already follow.
+ */
+const P02_FAMILY_PROVEN_BASIS = /import|reexport|include|module|specifier|export/i
+
+/** True when a declared-pair row carries evidence that the resolver followed a module path. */
+export function p02PairEvidenceIsStructural(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== "object") return false
+  const m = metadata as Record<string, unknown>
+  if (typeof m.bindingBasis === "string" && P02_FAMILY_PROVEN_BASIS.test(m.bindingBasis)) return true
+  if (typeof m.importedBindingSpecifier === "string" && m.importedBindingSpecifier.length > 0) return true
+  if (typeof m.importedBinding === "object" && m.importedBinding !== null) return true
+  return false
+}
+
 /** A cross-language binding is evidence-bearing only for a declared pair. */
 export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false
@@ -4095,6 +4127,27 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
+           -- XL-10 IS NOT FIXED HERE, AND THE REASON IS WORTH RECORDING.
+           --
+           -- The defect is real: this repo has 800 ts|js family rows and 796 of them carry
+           -- NO bridge mechanism -- production symbols bound to throwaway probe scripts --
+           -- and the blanket pair exemption is what let them through. The obvious fix is to
+           -- demand structural evidence on the row. IT WAS IMPLEMENTED AND REVERTED, because
+           -- it cannot be done at this layer:
+           --
+           --   * bridge_mechanism is the precise discriminator (905 of 929 aspnetcore C/C++
+           --     rows carry one; 0 of 800 of this repo's coincidences do) but the evidence
+           --     pass that writes it runs AFTER this gate. That ordering IS defect XL-4.
+           --   * resolution metadata (importedBindingSpecifier, bindingBasis) IS populated at
+           --     gate time, yet a resolved cross-language import and a name collision are
+           --     indistinguishable there: the committed positive control
+           --     (test/fixtures/polyglot/ts-js, a real import of ./pricing.js) FAILED the
+           --     metadata predicate, while genuine C/C++ include-chain rows passed it only
+           --     14 of 929. A predicate that rejects the positive control is not a fix.
+           --
+           -- So XL-10 is BLOCKED ON XL-4: the gate must be able to SEE the evidence first.
+           -- Until the ordering is fixed this exemption stays as it is, rather than being
+           -- narrowed by a test that cannot tell a real import from a coincidence.
            AND (lower(sf.language) || '|' || lower(tf.language)) NOT IN (${allowedPairs}))`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────

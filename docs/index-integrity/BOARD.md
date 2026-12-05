@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 23 · Fixed this wave: 10 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 22 · Fixed this wave: 10 · Withdrawn: 4 · Merged: 1 · Blocked: 1.**
 
 ---
 
@@ -41,7 +41,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `XL-2` | generated-code missed `*.pb.cs` / `*Grpc.cs`, sibling search same-dir only | **FIXED (needs reindex proof)** | `e3292553e`; bounded 3-level climb  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
 | `XL-3` | markdown code blocks bound as product hand-offs (3 rows) | **FIXED** | `e3292553e`; 3 removed / 11 preserved (6 script→shell)  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-xl-honesty.ts` · accept_exit: 0 |
 | `XL-4` | two writers, two admission policies (16 rows violate the gate's own pairs) | **OPEN** — owner: lead | gate `:4028` runs before evidence `:8130` |
-| `XL-10` | ts↔js exemption retains 23 probe-script collisions (NOT 1,918 — 1,893 are same-language) | **OPEN** — owner: lead | measured; one-line predicate fix written in `xl-honesty.md` |
+| `XL-10` | ts↔js exemption retains the probe-script collisions (800 family rows, 796 with no bridge mechanism) | **BLOCKED on XL-4** — owner: lead | Fix implemented and **reverted**: the only precise discriminator (`bridge_mechanism`: 905/929 aspnetcore vs 0/800 here) is written *after* this gate, and the gate-time metadata predicate **rejected the committed positive control** (`test/fixtures/polyglot/ts-js`, a real import) while passing only 14/929 C/C++ rows. Rationale recorded in `parallel-indexer.ts`. |
 | `XL-5` | `include-chain` (produces 929/930 real edges) has NO fixture | **OPEN** — owner: lane-bridges | `verify.mts:145` FIRED list |
 | `XL-6` | `chainDepthExhausted` counted then discarded, never returned | **OPEN** — owner: lane-bridges | `evidence.ts:640` |
 | `XL-7` | "1,191 real hand-offs" is a label-boundary count; live 871, product 0 | **OPEN** — owner: lead | `cross-language-intelligence-persister.ts:212-221` |

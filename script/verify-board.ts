@@ -29,7 +29,11 @@ import { resolve } from "node:path"
 const ROOT = resolve(import.meta.dirname, "..")
 const BOARD = resolve(ROOT, "docs/index-integrity/BOARD.md")
 
-const STATES = ["OPEN", "FIXED", "WITHDRAWN", "MERGED", "DEFERRED"] as const
+// `BLOCKED` is a first-class state, not an escape hatch: a defect that cannot be fixed
+// without fixing another one first is a real, reportable condition (XL-10 cannot be narrowed
+// until XL-4 lets the gate see the evidence). Keeping it distinct from OPEN stops the board
+// implying work is merely unstarted when it is actually waiting on a prerequisite.
+const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED"] as const
 type State = (typeof STATES)[number]
 
 const ID_RE = /\b([A-Z]{2,4}-\d+)\b/g
@@ -102,6 +106,13 @@ for (const r of rows) {
   if (stateWord === "OPEN") {
     check(/owner\s*:/.test(blob), `OPEN row ${r.id} names an owner`,
       "no `owner:` in the row — work with no owner is not on a board")
+  }
+  if (stateWord === "BLOCKED") {
+    check(/owner\s*:/.test(blob), `BLOCKED row ${r.id} names an owner`)
+    // A block must name WHICH id blocks it, or it is indistinguishable from an excuse.
+    check(/XL-\d+|SEM-\d+|EN-\d+|SC-\d+|DT-\d+|G-\d+|L-\d+|NEW-\d+/.test(
+      blob.replace(new RegExp(`\\b${r.id}\\b`), "")),
+      `BLOCKED row ${r.id} names the id that blocks it`)
   }
   if (stateWord === "WITHDRAWN" || stateWord === "MERGED") {
     check(r.cells.length >= 4 && String(r.cells[r.cells.length - 1]).length > 10,
