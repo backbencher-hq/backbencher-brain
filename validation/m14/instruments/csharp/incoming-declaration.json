@@ -18,18 +18,18 @@
   },
   "rules": {
     "resolved": "target matched exactly one declaration in the 200-file sample's declaration pool (name or qualifiedName alias). A floor, not a ceiling: resolution is the point of the lane.",
-    "external": "target matched no declaration and the edge carries the analyzer's provable external marker (isExternalTarget:true + a recorded externalReason). A floor: such an edge must keep being able to say so. Marking is NOT claimed complete \u2014 see otherUnresolved.",
-    "ambiguous": "target matched two or more declarations. Counted by DECLARATION (incoming-gate.ts) \u2014 a name declared in n files counts n. The pool is file-local, so a member name emitted unqualified by one file can collide with another file's declaration of the same word.",
+    "external": "target matched no declaration and the edge carries the analyzer's provable external marker (isExternalTarget:true + a recorded externalReason). A floor: such an edge must keep being able to say so. Marking is NOT claimed complete — see otherUnresolved.",
+    "ambiguous": "target matched two or more declarations. Counted by DECLARATION (incoming-gate.ts) — a name declared in n files counts n. The pool is file-local, so a member name emitted unqualified by one file can collide with another file's declaration of the same word.",
     "otherUnresolved": "target matched no declaration and carries no marker. This is the backlog. It is explicitly NOT asserted to be third-party: each name in it is either (a) a member path of a foreign type the analyzer cannot see, (b) a local declaration question the target spelling defeats, or (c) project code not present in the 200-file sampled pool.",
     "unclassed": "edges with an empty target string. Ceiling 0, always: the instrument can only classify an edge it has a target for, and an empty target is a defect in the emitting type, not a class."
   },
   "notes": [
     "A ceiling is a claim about what is known and accepted, never that the class is fine. Repaying a cluster means lowering its ceiling in the same commit that lowers the number.",
-    "This gate shares the instrument with the fleet gate on purpose: two instruments measuring the same population and disagreeing is the failure mode script/m14/verify-honesty.ts exists to catch. One measurement, two verdicts \u2014 the fleet's bar and Csharp's declaration.",
+    "This gate shares the instrument with the fleet gate on purpose: two instruments measuring the same population and disagreeing is the failure mode script/m14/verify-honesty.ts exists to catch. One measurement, two verdicts — the fleet's bar and Csharp's declaration.",
     "The worklist printed below each type is the instrument's own (up to 25 names per type, per run). A count that cannot be walked back to its names is not a measurement.",
     "EXTERNAL IS 0 on all ten types, and that is a state, not a defect claim: this lane's analyzer emits no provable external marker, so by construction every unbound target in it is backlog (cli/unknown targets included) and the ceiling carries the whole weight. Marking is future work with a proof obligation the Java precedent shows how to meet: an edge may only join the external class if the analyzer can record WHY the target is outside the project (see real-java-analyzer.ts's isExternalTarget + externalReason), because an unmarked unresolved edge and a marked one are different claims.",
-    "IMPORTS IS 0 EDGES on this walk. The instrument's `imports` row counts relationship-channel rows only (`imports`/`brain_import`). C# carries its import SITES on the analyzer's separate `imports[]` channel (`ImportInfo[]` \u2192 the brain_import table, mirrored as `references` edges marked isImport:true), so for that lane the zero is a CHANNEL fact, not an absence \u2014 see csharp.md's channel table. Where a lane carries no import channel at all, the zero is a lane truth instead; either way the ratchet locks it.",
-    "ZERO-EDGE TYPES on this walk: imports. Each is a LOCK, not automatically a gap \u2014 floors and ceilings are 0, so the type cannot move without a deliberate re-declaration. A zero can be a recorded ruling (python's `implements` is RULED, falsification in its canonical doc), a channel fact (see the imports note when import sites travel on the analyzer's own channel), or simply absent from this 200-file stride sample (go's `overrides` fires 78 times over the corpus). Read it against the lane's canonical doc before calling it a gap.",
+    "IMPORTS IS 0 EDGES on this walk. The instrument's `imports` row counts relationship-channel rows only (`imports`/`brain_import`). C# carries its import SITES on the analyzer's separate `imports[]` channel (`ImportInfo[]` → the brain_import table, mirrored as `references` edges marked isImport:true), so for that lane the zero is a CHANNEL fact, not an absence — see csharp.md's channel table. Where a lane carries no import channel at all, the zero is a lane truth instead; either way the ratchet locks it.",
+    "ZERO-EDGE TYPES on this walk: imports. Each is a LOCK, not automatically a gap — floors and ceilings are 0, so the type cannot move without a deliberate re-declaration. A zero can be a recorded ruling (python's `implements` is RULED, falsification in its canonical doc), a channel fact (see the imports note when import sites travel on the analyzer's own channel), or simply absent from this 200-file stride sample (go's `overrides` fires 78 times over the corpus). Read it against the lane's canonical doc before calling it a gap.",
     "qualifiedNameAliases 0: this lane publishes no qualified names, so the qualified-endpoint resolution rule (java's qualifiedNameAliases 3,040) has nothing to bind with here and every alias-shaped target stays unbound by rule rather than by accident."
   ],
   "types": {
@@ -248,6 +248,160 @@
       "falsifier": {
         "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/incoming-gate.ts csharp cs,csx 0 ; then bun run script/m14/csharp-arm-classify.ts .tmp-csharp/csharp-arm-postfix.log --keyspace .tmp-csharp/csharp-keyspace.jsonl --reconcile .tmp-csharp/csharp-arm-postfix.log --json   # the two instruments, over the same 14,424 admitted files",
         "wouldFail": "THIS RUN FAILS IF the claim is false for `external-claim-confirmed`: the run counts the `imports` edges whose external claim the project confirms, and it FAILS if (1) the count is not the count printed above, or (2) the gate's extFAIL column becomes non-zero - a project declaration that REFUTES the claim is counted against the lane - or (3) the gate's ext? column becomes non-zero (a claim no check can reach), or (4) any confirmed claim's target is shown to be declared by the project itself, which would make it resolvable rather than external."
+      }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 415601,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 39763,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 8672,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 5066,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 259772,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 223848,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 197285,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 86813,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 14514,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 13081,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 39788,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+          "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population"
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "C# DOES have the construct and THIS ANALYZER EMITS IT (src/ast/real-csharp-analyzer.ts:2435 and :2465, the dynamic render host `builder.RenderComponent<Widget>()` / `builder.RenderComponent(typeof(OtherWidget))`), so notExpressible would be FALSE. The zero is a POPULATION fact, not a language or analyzer limit: the component-render construct is Razor's (a different language), and the whole-population census counts 51 render-host calls of which 0 name a component. The proof is BEHAVIOURAL and it was RE-RUN for this ruling: `npx tsx script/m14/run-fixtures.ts --lang csharp` reports PASS csharp/render-host-component (27/27 pass, 0 fail), requiring the two renders edges and forbidding the RenderArgs<Widget> false positive.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+            "wouldFail": "a renders edge appears in TABLE 1 for this population, OR validation/m14/fixtures/csharp/render-host-component stops producing its two renders edges (the fixture is the only evidence that can fire, because the corpus is empty for this construct)"
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "C# HAS a mixin mechanism and this analyzer does not emit it, so the zero is a DEFECT, not a language limit. C# 8 DEFAULT INTERFACE METHODS (`interface I { void M() { } }`) inject an implementation into every implementer's member set without being a base class and without being an abstract member — that is a mixin, and it is the standard reading of the feature. The refuter's own vocabulary does NOT refute a blanket absence claim (0 of the 239 named types name mixin/trait/include), which is why an inventory argument would have looked safe — but the refuter can only refute, never prove, and the semantic reading decides here. The nearest neighbours that do NOT qualify: C# has exactly one supertype mechanism (the base list), already published as extends (4,091) + implements (2,321); the record `with` form modifies an INSTANCE; extension methods are resolved at the CALL SITE and are never inherited into the supertype chain. Default interface methods are the one construct that IS member injection.",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+            "wouldFail": "a mixes_in edge appears in TABLE 1 for this population, OR the corpus is shown to contain a default interface method (C# 8 DIM) whose body an implementer inherits, which would make the zero a confirmed analyzer gap rather than an open one"
+          }
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=14424/14424 admitted=14424 exts=cs,csx index=no",
+        "source": "validation/m14/measurements/csharp-wholepop-2026-12-04.txt",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "C# composes UNITS and the analyzer does not emit it, so the zero is a DEFECT, not a language limit. The refuter FIRES on part_of (the vocabulary carries `namespace_declaration`, `file_scoped_namespace_declaration` and `module`), so notExpressible would be refuted outright. The real construct is the NAMESPACE: `namespace A.B.C { }` and `namespace A.B.C;` nest, and `using` binds a unit into another unit's scope — a part_of named at namespace granularity is expressible and simply not produced. The nearest neighbour that does NOT qualify is the `partial` MODIFIER: it splits ONE type across declarations the compiler MERGES INTO ONE SYMBOL, so a part_of row sourced from it would read X -> X, naming the same symbol at both ends (the information test, not a grammar test).",
+          "falsifier": {
+            "run": "npx tsx script/m14/incoming-gate.ts csharp 'cs,csx' 0",
+            "wouldFail": "a part_of edge appears in TABLE 1 for this population, OR the corpus is shown to contain a nested namespace or a cross-namespace `using` binding that a part_of edge could name, which would make the zero a confirmed analyzer gap rather than an open one"
+          }
+        }
       }
     }
   },
