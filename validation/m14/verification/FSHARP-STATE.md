@@ -54,10 +54,10 @@ too-LOW ones each cleared work that was not done.
 
 | kind | edges | how it is answered |
 |---|---:|---|
-| `calls` | 739,740 | produced |
-| `contains` | 205,357 | produced |
-| `references` | 140,409 | produced |
-| `exports` | 92,336 | produced — `.fsi` signature files are the F# export mechanism |
+| `calls` | 740,973 | produced |
+| `contains` | 208,742 | produced |
+| `references` | 142,216 | produced |
+| `exports` | 94,836 | produced — `.fsi` signature files are the F# export mechanism |
 | `uses` | 66,045 | produced |
 | `imports` | 39,097 | produced — `open` |
 | `instantiates` | 5,183 | produced |
@@ -66,8 +66,28 @@ too-LOW ones each cleared work that was not done.
 | `implements` | 2,943 | produced |
 | `part_of` | 232 | produced — modules and namespaces are real |
 | `decorates` | **0** | produced, **measured zero** (§3) |
-| `mixes_in` | **0** | produced, **measured zero** (§3) |
 | `renders` | **0** | produced, **measured zero** (§3) |
+| `mixes_in` | **0** | produced, **measured zero** (§3) |
+
+**MEASURED, and this is the state: `silent=0`.**
+
+```
+$ node script/m14/kind-audit.mjs | grep '^fsharp '
+fsharp          14       0       0
+```
+
+and through the gate's own `clause6Check`, driven from its own source with a drift check
+(`validation/m14/fixtures/fsharp/clause6-verify.mts`):
+
+```
+CLAUSE 6 ok = true
+14 syntactic kind(s): 14 produced (11 with a NON-ZERO count, 3 measured ZERO),
+0 declared not-expressible (… UNREFUTED by the grammar's own 196-node vocabulary)
+```
+
+Two negative controls are part of that verifier and both fire: a `calls` count off by **one** is
+refused by name against the run, and a `renders` `notExpressible` claim is refused by the grammar
+refuter. A verifier whose controls cannot fail proves nothing.
 
 ### THE THREE ZEROS ARE PRODUCED-ZEROS, NOT INEXPRESSIBILITY — and the refuter is why
 
@@ -110,7 +130,7 @@ UNREFUTABLE by this vocabulary (a notExpressible claim could SURVIVE): exports
 ```
 
 So F# can declare inexpressibility for **at most one** of the fourteen kinds, and does not do so even
-for that one (`.fsi` files are a real export mechanism and the analyzer emits 92,336 edges).
+for that one (`.fsi` files are a real export mechanism and the analyzer emits 94,836 edges).
 
 **The generous false positive is the whole point, and it nearly caught this lane:** `renders` is
 **refutable** here because `_list_element`, `_type_defn_elements` and `type_extension_elements`
@@ -128,7 +148,8 @@ them is finished work.
 
 ## 3. WHAT REMAINS, AND ITS PRICE
 
-1. **The whole-population arm for clause 6** — one run, ~11,807 files. **Both debug variables are
+1. ~~The whole-population arm for clause 6~~ — **DONE** (`validation/m14/measurements/fsharp-wholepop-r3.txt`,
+   11,807/11,807 parsed, `degraded 0`, 14 measured kinds). One run, ~11,807 files. **Both debug variables are
    REQUIRED, and this was found by reading the gate rather than assuming it**: the gate *prints* a
    human population line (`11807 parsed of 11807 sampled`) but clause 3 and R114 *compare*
    `populationFingerprint(rep)` (`parsed=11807/11807 admitted=11807 exts=fs,fsi,fsx index=no`), and
