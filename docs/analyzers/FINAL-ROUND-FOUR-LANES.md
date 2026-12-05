@@ -4621,3 +4621,65 @@ exists, no claim about the relative resolution of the two branches is supportabl
 should be made on the strength of one.
 
 **State: open. No analyzer change. c/cpp `imports` and `part_of` untouched.**
+
+## R124 — the two lanes answered the question I got wrong twice. Project-scoped split, and go's stale declaration
+
+Both lanes ran the measurement I asked for and both overturn my reasoning. Their numbers are the ones
+to keep; mine (R121, R122) are withdrawn in full by R123 and now by these.
+
+### cpp — PROJECT-SCOPED split (1,000 files, 31 projects, 62,272 symbols, parse failures 0, degraded 0)
+
+`validation/cpp-audit/include-split-project-1000.{log,json}`, commit `62597304b`:
+
+| class | count | share | meaning |
+| --- | ---: | ---: | --- |
+| A_STEM_SYMBOL | 434 | 11.7% | stem IS a symbol declared in this project — a rename **BINDS** |
+| B_FILE_ONLY | 233 | 6.3% | no symbol; the written path names an admitted file — a FILE claim is honest |
+| C_FOREIGN | 3,049 | 82.1% | system/toolchain header — external, needs a priced cause |
+
+**My R121 said class B was 62%. Project-scoped it is 6.3%.** My instrument tested against the stems of
+all 21,800 files on disk instead of the edge's own project, which is exactly the caveat I wrote into
+R121 and then reasoned past anyway.
+
+**And the branch split is the opposite of what I assumed:** `angle` (kind=`imports`) is **B=0.1%** —
+angle includes almost never name a file in the project, they name foreign headers (86.1% C). `quoted`
+(kind=`part_of`) is B=11.3%. So R122's "class B is the larger prize" is wrong for `imports`: the prize
+there is class A (13.8% of imports), and the wall is 86.1% foreign.
+
+**A second, larger finding the lane made — THE `-h` FRACTURE.** 1,607 include rows have a file that
+exists on disk and are refused **only** because `INCLUDE_CLAIM_EXTS` is narrower than the run's own
+population. Of those, **0** would be refused by the run's population (i.e. none is a real refutation).
+282 already carry a usable claim under the shipped list. That is a single-constant defect worth
+**1,607 rows**, and it is bigger than every class considered above.
+
+### go — `imports` at 4% confirmed, but the fix I proposed would be laundering
+
+`validation/m14/go/GO-R5-INCOMING-WALLS.md`, commit `77d9c0fd2`. Split over 427 `imports` rows:
+
+| class | rows | share | what it is |
+| --- | ---: | ---: | --- |
+| **INTERNAL** | **161** | **37.7%** | the path names a package **inside the project** |
+| STDLIB | 158 | 37.0% | first segment is a Go distribution top-level name |
+| THIRD_PARTY | 104 | 24.4% | domain-shaped, outside the module, not vendored |
+| UNDECIDED | 4 | 0.9% | `go.mod` unreadable — never guessed |
+
+**37.7% of go's imports are in-project and failing.** That is the fixable class and it is large. But the
+lane refused the retarget I proposed as **laundering** and gave the measurement for it: a package name
+cannot disambiguate, because the arbiter's key space cannot tell two packages of the same name apart.
+The refusal is correct and my proposal was wrong.
+
+### go — `overrides` at 0% of 1,001 is A STALE DECLARATION, not a wall
+
+`git log -S 'target: em.name' -- src/ast/real-go-analyzer.ts` returns exactly one commit: `5b3feb738`,
+**2026-11-04**, "the override target is a name". The declaration was measured **2026-10-26** — nine days
+BEFORE the fix. Its `overrides·no-declaration-in-project: 1001` counts dotted targets the analyzer no
+longer produces. **The 0% is real for the declaration and not real for the code.** This is the fourth
+magnitude this round that was wrong because it was carried forward instead of re-measured.
+
+### What this settles
+
+- `imports` resolution failure is a **per-language, per-branch, mostly-foreign** problem, not one shared
+  cause class with one fix. R120's "one cause in two parts" was half right: the two parts exist, but the
+  shares differ per language and the biggest single lever in cpp is a constant, not a target shape.
+- **No analyzer change has been made on the strength of my retracted reasoning.** Both lanes changed
+  nothing in the analyzers for these jobs; they measured.
