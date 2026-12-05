@@ -5045,3 +5045,38 @@ analyzer's. `decorates` (1,997 residual, 0 ambiguous) and `part_of` (49 residual
 enough to be decided outright rather than priced.
 
 **State: open.** No edit made to TS's declaration. The decomposition above is the input to one.
+
+## R133 — THE `.h` SNIFFER IS DEAD CODE: `parseFile` never passes `content`, so every `.h` routes to C
+
+The C lane found this while correcting its own instrument, and it is the second time today that a lane has
+caught me reading code without executing it. Recorded in full because it is the same defect class as R130
+— a parameter that exists, is documented, and is never passed.
+
+**The construction:**
+
+| site | code |
+| --- | --- |
+| `language-detection.ts:376` | `detectLanguageFromPath(filePath: string, content?: string)` — **content IS a parameter** |
+| `language-detection.ts:296-303` | *"Content is used ONLY to disambiguate ambiguous extensions — currently the `.h` header which is shared by C, C++, and Objective-C. Deterministic marker-based sniffing (not ML): Objective-C if @interface/@protocol…, C++ if class/namespace/template/virtual/override or std::/C++ includes, else C."* |
+| `pool-worker.ts:1597` | `const language = detectLanguageFromPath(filePath) ?? "unknown"` — **content NOT passed** |
+| `incoming-gate.ts:151` | imports the same function |
+
+So the `.h` sniffer is **dead code in the parse path**. Every `.h` file routes to C, regardless of whether
+its body says `class`, `namespace`, `template`, `virtual`, `override`, `std::`, or a C++ include.
+
+**Why it hid for so long, and why it is worse than a wrong count.** The sniffer looks correct at the call
+site a reviewer would read — the grammar doc at `:296` describes behaviour that the parameter list
+supports. Only the CALLER shows the argument is missing, and the caller is two files away. This is exactly
+R130's shape (`context` declared optional, dropped by five analyzers) with a different victim, and it means
+the C lane's own earlier instrument was measuring **C++ source through the C grammar**: 42 "calls defects"
+were all `assembler_x64.h`'s constructor `Address(Register, int32_t, bool)`, which the C grammar reads as a
+function named `ASSERT`.
+
+**The consequence for the fleet, stated as a bound and not a guess.** Every `.h` file in the corpus is
+currently parsed by the C analyzer. The cpp declaration admits `.h` (23,237 files, R125) — so those files
+are ALSO being counted in a cpp population whose analyzer never sees them through this path. How much of
+cpp's or C's table is affected is **unmeasured**; what is established is that the router's one documented
+disambiguation does not run.
+
+**State: open. No fix made.** The one-line candidate is to pass the file's text at `:1597`, but that forces
+a read before routing and changes the population of two lanes at once — it must be measured, not patched.
