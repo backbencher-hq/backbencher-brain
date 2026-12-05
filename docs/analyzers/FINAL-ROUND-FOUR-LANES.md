@@ -5747,3 +5747,36 @@ been counted at the wall level rather than simulated.** Whether it is losing edg
 next measurement — the delta, not the count.
 
 **State: split measured, declaration edit in flight.** Clause 3 still open.
+
+## R143 — TS clause 3's residual is 185,071, not 320,579, and the difference is a DEFINITION the gate already chose
+
+Two numbers were in play and they are both defensible, so this records which one clause 3 actually uses.
+
+| quantity | value | definition |
+| --- | ---: | --- |
+| declaration `ambiguous + otherUnresolved` | **320,579** | every non-resolved row that is not external |
+| the gate's live clause-3 residual | **185,071** | non-resolved **after excluding external AND binding outcomes** |
+
+The split closes exactly on the run's own row count: **`walls 185,071 + extClaim 355,463 = dumpRows 540,534`**.
+`extClaim` is the gate saying *"this row carries an external or binding claim"* — which is not a gap, it is a
+stated outcome. `walls` is what is left.
+
+**So the number clause 3 must price is 185,071, and R132's 320,579 was the wider set.** R132's decomposition
+was correct about the composition — `calls` dominating — but it priced a superset. The gate's own residual is
+the one that decides PASS, and it says so on the run.
+
+**Both failure modes are now visible in one log:**
+```
+clause 3 FAIL — zero rulings over a 185071-edge residual — NOT ONE is ruled
+clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+clause 6 FAIL — every one of the 14 syntactic kinds PRODUCED with a count, or declared NOT EXPRESSIBLE
+```
+Clause 4 is **clean**. Clauses 3 and 6 fail. And the log states the reason clause 3 fails in one sentence
+that has been true all along: **"no cause is emitted by the analyzer; classification is clause 3's question,
+not this one."** The six `causeRulings` entries are methodology notes because the ANALYZER never classified
+its own edges — the gate had to.
+
+**Population caveat, stated:** the run parsed 17,372 files against the declaration's 17,366, so the two
+figures are computed over slightly different sets. The 6-file difference cannot move 135,508 edges; the
+163,508-row gap is definitional, not population drift. But the declaration must be regenerated from the
+matching population before any count is written into it.
