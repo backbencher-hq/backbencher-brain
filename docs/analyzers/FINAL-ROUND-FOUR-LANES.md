@@ -5207,3 +5207,33 @@ union already built for them. **No lane should patch it unilaterally** — the C
 
 **State: open, and it is the largest open item in the wave.** Both `c` and `cpp` clause-3/6 verdicts are
 computed over populations that overlap and that neither analyzer fully parses.
+
+### R135 addendum — corrected blast radius: TWO lanes, not three
+
+R135 said the `.h` fix "repopulates C, cpp AND objective-c". Checking the declarations, that is wrong and
+I am correcting it before anyone plans around it:
+
+| lane | admits `.h` | declaration exists |
+| --- | --- | --- |
+| c | **yes** | 20,824 files |
+| cpp | **yes** | 23,237 files |
+| objective-c | — | **NO DECLARATION** — there is nothing to break |
+
+So the fix touches **two** lanes. objective-c was named from the C lane's composition measurement (259
+files are genuinely Objective-C) but it has no declaration whose denominator could change.
+
+**The corrected decision calculus** for passing `content` at `pool-worker.ts:1597`:
+
+- **Cost:** two lanes' population denominators change; every slice union built for c (80 slices) and cpp
+  (555 slices) becomes stale and must be rebuilt.
+- **Benefit, bounded by measurement:** C's own sample says **15.4% of its admitted set (3,095 files) is
+  C++** and 1.3% Objective-C. So ~2,332 `.h` files would move off the C lane per C's measurement of the
+  whole admitted set.
+- **The distortion is concentrated, not uniform:** `references` is 60.7% C++-file walls inside the C
+  declaration. Fixing routing would move that whole row, not shave it.
+
+**Not authorised yet.** Two lanes' denominators and 635 slices is a change that must be measured before it
+is made, not after — and the measurement that justifies it is the cpp lane's composition figure, which is
+still outstanding. When that lands, the decision is: fix routing and rebuild both arms, or narrow C's
+admission to `.c` only and let cpp keep `.h`. The second option changes ONE denominator instead of
+routing behaviour, and may be the cheaper correct answer.
