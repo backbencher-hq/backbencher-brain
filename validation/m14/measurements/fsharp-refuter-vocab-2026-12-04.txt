@@ -1,0 +1,61 @@
+FSHARP — THE GRAMMAR REFUTER'S OWN INPUT, READ BEFORE ANY RULING WAS WRITTEN
+================================================================================
+command  : npx tsx script/m14/fsharp-vocab-probe.ts
+date     : 2026-12-04
+instrument: script/m14/fsharp-vocab-probe.ts (committed)
+vocabulary: the LOADED fsharp grammar, 544 node types (matches
+            validation/m14/measurements/fsharp-grammar-nodes.json)
+
+WHY THIS IS HERE AND WHY IT COMES FIRST. Gate R109 REFUTES a `notExpressible` claim when the
+language's own grammar carries a candidate node for that kind. On the night this lane ran it
+refuted three of the css lane's rulings, so a verdict written without reading this is written
+blind.
+
+WHAT IT FOUND, and it changed the rulings this lane is allowed to write:
+  * 13 of the 14 kinds are REFUTABLE here. A `notExpressible` claim for any of those is a claim
+    the gate will refuse by name.
+  * `renders` IS REFUTABLE on FALSE POSITIVES — `_list_element`, `_type_defn_elements` and
+    `type_extension_elements` are node types about CONTAINMENT OF CHILDREN, not about producing
+    output. That is enough for the refuter, which is deliberately generous, and the consequence is
+    concrete: F# may NOT rule `renders` notExpressible. Its measured zero must be stated as a
+    produced-zero or as an analyzer gap, never as an inexpressibility.
+  * `exports` is the ONLY kind this vocabulary cannot refute (no node type in this grammar contains
+    'export' or 'package'). It is UNREFUTABLE, which is not the same as inexpressible, and this
+    lane does not claim inexpressibility for it either — `.fsi` signature files are a real F#
+    export mechanism and the analyzer emits exports edges.
+
+THE CONTROL. The probe's own negative control ran first and is printed above: over a
+candidate-free vocabulary the scanner returned false for all 14 kinds. A scanner that always
+returned false would clear every inexpressibility claim in the fleet and look identical to an
+honest one.
+
+WHAT THIS FILE DOES NOT SAY: a node list can REFUTE "this language cannot say X"; it can NEVER
+prove it. Every verdict resting on this vocabulary is UNREFUTED, never "proven".
+================================================================================
+
+[INFO] [19:25:47] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [19:25:47] [ast-engine] language grammar allocated {"language":"fsharp"}
+[INFO] [19:25:47] [ast-engine] language parser loaded {"language":"fsharp","wasmPath":"/tmp/bb-wasm_tree-sitter-fsharp_tree-sitter-fsharp.wasm_28_1kai2dxro9"}
+fsharp grammar vocabulary: 544 node types (nodeTypeCount=544)
+negative control: scanner returned false on all 14 kinds over a candidate-free vocabulary — PASSED
+
+kind           refutable   candidate hits in the fsharp grammar
+calls               true   srtp_call_expression (call)
+imports             true   import_decl (import)
+extends             true   class_inherits_decl (inherit) · inherit (inherit)
+implements          true   interface (interface) · interface_implementation (implementation) · interface_implementation (interface) · interface_type_defn (interface) · interface_type_defn_repeat1 (interface)
+uses                true   _static_type_identifier (type_identifier) · class_as_reference (reference) · use (use) · use! (use)
+references          true   _identifier_or_op (identifier) · _static_type_identifier (identifier) · class_as_reference (reference) · identifier (identifier) · identifier_pattern (identifier) +4
+contains            true   _class_type_body (body) · _class_type_body_inner (body) · _class_type_body_repeat1 (body) · _comp_expression_block (block) · _comp_expression_block_repeat1 (block) +19
+instantiates        true   _newline (new) · _newline_not_aligned (new) · _object_construction (construct) · _type_decl_newline (new) · generic_new_expression (new) +1
+overrides           true   access_modifier (modifier) · access_modifier_token1 (modifier) · override (override)
+exports            false   
+decorates           true   _attribute_set (attribute) · _attribute_set_repeat1 (attribute) · attribute (attribute) · attribute_pattern (attribute) · attributes (attribute) +7
+renders             true   _list_element (element) · _list_elements (element) · _list_elements_repeat1 (element) · _type_defn_elements (element) · type_extension_elements (element)
+mixes_in            true   trait_member_constraint (trait)
+part_of             true   _module_body (module) · _module_body_elem (module) · _module_body_repeat1 (module) · _module_elem (module) · _module_expression (module) +11
+
+REFUTABLE (a notExpressible claim would be refused): 13 of 14
+UNREFUTABLE by this vocabulary (a notExpressible claim could SURVIVE): exports
+
+NOTE: surviving is not proof. This list is evidence of presence, never of absence.
