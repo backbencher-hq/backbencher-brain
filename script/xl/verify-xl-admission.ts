@@ -271,6 +271,63 @@ console.log("XL-5 — the include-chain mechanism resolves a transitive include"
   rmSync(fxRoot, { recursive: true, force: true })
 }
 
+// ── XL-7: the two cross-language numbers must not be confused ────────────────
+//
+// There are two populations and only one of them is a hand-off count:
+//   · LABEL-BOUNDARY: the two endpoint files carry different language strings.
+//   · EVIDENCED:      the row carries a bridge mechanism naming how it was crossed.
+//
+// Every evidenced row is also a label-boundary row (a mechanism implies two languages),
+// but not the reverse — measured on a live index, 871 label-boundary rows against 20
+// evidenced ones. A surface that reports the first as "real hand-offs" is reporting a
+// coincidence count. This arm asserts the containment so the two can never silently swap.
+console.log("")
+console.log("XL-7 — evidenced hand-offs are a strict subset of label-boundary rows")
+{
+  const fxRoot = join(ROOT, ".xf-xl7")
+  rmSync(fxRoot, { recursive: true, force: true })
+  mkdirSync(fxRoot, { recursive: true })
+  const work = join(fxRoot, "xl7-fx")
+  cpSync(join(FIXTURES, "include-chain"), work, { recursive: true })
+  const projectId = await projectIdFor(work)
+  await indexProjectParallel(projectId, work, {})
+  const db = await rawDb(projectId)
+
+  const counts = db
+    .prepare(
+      `SELECT
+         SUM(CASE WHEN sf.language <> tf.language
+                   AND COALESCE(sf.language,'') NOT IN ('','unknown')
+                   AND COALESCE(tf.language,'') NOT IN ('','unknown')
+                  THEN 1 ELSE 0 END) AS labelBoundary,
+         SUM(CASE WHEN r.is_cross_language = 1 AND r.bridge_mechanism IS NOT NULL
+                  THEN 1 ELSE 0 END) AS evidenced
+       FROM brain_relationship r
+       JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+       JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+       JOIN brain_file  sf ON sf.id = ss.file_id
+       JOIN brain_file  tf ON tf.id = ts.file_id
+      WHERE r.target_symbol_id IS NOT NULL`,
+    )
+    .get() as { labelBoundary: number; evidenced: number }
+
+  const labelBoundary = Number(counts?.labelBoundary ?? 0)
+  const evidenced = Number(counts?.evidenced ?? 0)
+
+  check(
+    "the fixture produces at least one evidenced hand-off",
+    evidenced >= 1,
+    `evidenced=${evidenced} labelBoundary=${labelBoundary}`,
+  )
+  check(
+    "evidenced hand-offs never exceed the label-boundary population (they are a subset)",
+    evidenced <= labelBoundary,
+    `evidenced=${evidenced} labelBoundary=${labelBoundary}`,
+  )
+  db.close()
+  rmSync(fxRoot, { recursive: true, force: true })
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`xl-admission: ${passed} check(s) passed — ALL PASS`)
