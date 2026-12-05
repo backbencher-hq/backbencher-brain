@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 18 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 17 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 5 · Merged: 1.**
 
 ---
 
@@ -47,7 +47,6 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `XL-7` | "1,191 real hand-offs" was a frozen LABEL-BOUNDARY count quoted as a hand-off count | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-xl-admission.ts` · accept_exit: 0 |
 | `L-1` | `this.method()` calls unresolvable | **FIXED** | `e3292553e`; 0 → 10,425 bound; 3,107 false-dead methods cleared · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
 | `SC-6` | ancestry from `super_types` only → override retargeting inert | **FIXED (needs reindex proof)** | `e3292553e`; ancestry 29 → 7,850 on aspnetcore  · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/xl/measure-l1-this-receiver.ts` · accept_exit: 0 |
-| `SC-26` | security finds 0 of 22 real `src/` spawn sites | **OPEN** — owner: lane-schema | 57 leads, all outside `src/` |
 | `SC-1` | `source_text` 20.4% by design, costs retrieval (4 tokens → 0 rows) | **OPEN** — owner: lane-ts | `pool-worker.ts:1495` `SNIPPET_KINDS` |
 | `L-2` | containment 76.8% dangling (110,792 non-edges) | **OPEN** — owner: lead | json 100% + markdown 100% |
 
@@ -91,6 +90,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `EN-1` | "`context` is a template, not a why" | **MERGED** into `EN-2`/`EN-3` | `inferContext` composes per-edge facts (`binding_basis`, measured `fan_in`, layer flow, pattern/role). 1,237 distinct values over 527k rows is arithmetic, not deception. |
 | `SC-15` | `target_basis` external branch unreachable | **WITHDRAWN** | 87,458 rows carry `isExternalTarget=1`; the branch is used. The claim was wrong. |
 | `SC-3` | `is_override`/`getter`/`setter` near-empty = broken writer | **WITHDRAWN** | Writer verified correct 7/7 (the analyzer→store path is intact). This repo does not use the `override` keyword in real code. |
+| `SC-26` | "security finds 0 of 22 real `src/` spawn sites" | **WITHDRAWN** | Every one of those sites passes a CONSTANT program and constant args (`execFileSync("git", ["status", …])`, `spawnSync("go", ["version"])`), and **no** file among them contains a `req.*`/`request.*` source at all — verified by measurement, not inspection. A command-injection lead requires a caller-influenced value reaching the sink, so emitting 22 leads here would be 22 false positives. `verify-sc26.mts` proves the detector is ALIVE in both directions: constant command → no lead, `execSync(req.query.cmd)` → lead. |
 | `SC-4` | `is_declaration` near-empty = broken writer | **WITHDRAWN** | 3 rows here because there is no C/C++ population; **710 on aspnetcore**. The column works. |
 
 ---
