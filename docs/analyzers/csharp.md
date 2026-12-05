@@ -87,6 +87,72 @@ whole-inventory node census that makes the three "0 emissions" rulings grammar-s
 assertions is `validation/m14/measurements/csharp-grammar-nodes.json` (239 named node types over 533
 ids, pinned to the served build's digest).
 
+### Clause 6 — the 14 kinds answered, and what the answering cost
+
+**THE BLOCK IS DERIVED, NOT TRANSCRIBED.** `validation/m14/instruments/csharp/incoming-declaration.json`
+carries `causeRulings.__byKind` for all 14 kinds, sourced from ONE whole-population gate run
+(`validation/m14/measurements/csharp-wholepop-2026-12-04.txt`: 14,424 of 14,424 parsed, 0 failed,
+0 degraded, 22 repos, instrument self-test PASS) and read out of TABLE 1 with
+`node script/m14/kind-block.mjs <log>` — TABLE 1 only, because a gate log carries a second per-kind
+TABLE 2 that is explicitly not the verdict.
+
+| kind | count | kind | count |
+| --- | --- | --- | --- |
+| calls | 415,601 | overrides | 14,514 |
+| uses | 259,772 | exports | 13,081 |
+| references | 223,848 | extends | 8,672 |
+| contains | 197,285 | implements | 5,066 |
+| instantiates | 86,813 | decorates | **39,788** |
+| imports | 39,763 | renders / mixes_in / part_of | 0 (ruled) |
+
+**`decorates` WAS THE FINDING.** The declaration's own `types` block had stated `decorates: 0` while
+the gate measures **39,788**. C# attributes are canonical and this analyzer has emitted them since
+2026-11-19 (P0-1), so the zero was a **stale cell**, not a language fact — the same shape as the
+`uses` cell this page records being stale in 2026-10-16. Seven other types also drifted in BOTH
+directions (calls 415,786→415,601; uses 260,071→259,772; contains 197,539→197,285; instantiates
+86,855→86,813; overrides 14,543→14,514; implements 5,070→5,066), which is why the block is derived.
+
+**THE THREE ZEROS ARE ALL DEFECTS, AND EACH IS A MEASURED ZERO WITH A FALSIFIER** — none is
+`notExpressible`:
+
+- **`renders` — produced, corpus-unexercised.** The analyzer emits it (`real-csharp-analyzer.ts:2435`,
+  `:2465`). Re-proved behaviourally for this ruling: `npx tsx script/m14/run-fixtures.ts --lang csharp`
+  → **27/27 pass, 0 fail**, including `csharp/render-host-component`, which *requires* the two
+  `renders` edges and *forbids* the `RenderArgs<Widget>` false positive. The corpus is empty because
+  the component-render construct is Razor's, a different language.
+- **`mixes_in` — a confirmed analyzer gap.** C# 8 **default interface methods** inject an
+  implementation into every implementer's member set without being a base class: that is a mixin, and
+  it is the standard reading. **An inventory argument would have looked safe here** — 0 of the 239
+  named node types name `mixin`/`trait`/`include`, so the refuter does NOT fire — but the refuter can
+  only refute, never prove, and the semantic reading decides. Consequence recorded: a `mixes_in`
+  declared `notExpressible` would have been an UNREFUTED falsehood.
+- **`part_of` — a confirmed analyzer gap, and the refuter FIRES.** The vocabulary carries
+  `namespace_declaration`, `file_scoped_namespace_declaration` and `module`, so `notExpressible`
+  would be refused outright. C# namespaces nest and `using` binds a unit into another unit's scope;
+  the construct is expressible and simply not emitted. The `partial` modifier is the neighbour that
+  does *not* qualify (it merges to one symbol, so a row would read X → X).
+
+**NEGATIVE CONTROL, AND IT CAUGHT TWO THINGS IN ITS OWN FIRST RUN.** Each defect was PLANTED and the
+gate's own clause 6 line was read back through the real binary (9 arms, 7 through the slice and 3
+through a whole-population run):
+
+| planted defect | gate |
+| --- | --- |
+| drop `part_of` entirely (silence) | REFUSED |
+| `decorates` back to the stale 0 | REFUSED |
+| `renders` zero with no `expressibility` | REFUSED |
+| `mixes_in` → `notExpressible` (no candidate node) | **accepted — correctly UNREFUTED** |
+| `part_of` → `notExpressible` (refuter fires) | REFUSED |
+| `calls` too high (415,602) / `uses` too low (259,771), whole population | REFUSED |
+
+The first run reported the two count arms as ACCEPTED. That was **not** a hole in the guard: R114's
+count check is gated on an exact population-fingerprint match, and those arms ran on a 60-file slice
+whose fingerprint differs — so the check was *deliberately inert*, and a slice is not evidence
+against a whole-population claim in either direction. Re-run on the whole population, both arms fire.
+The expectation that `mixes_in → notExpressible` should be refused was **mine and wrong**: it has no
+candidate node, so it survives the refuter and the ruling would have been an unrefuted falsehood.
+That is exactly why the kind is recorded as a DEFECT rather than as inexpressible.
+
 ## Supported constructs
 
 - Cross-file inheritance + override resolution: `class UserService : BaseService<User>, IRepository<User>` → clean extends/implements; `override string Format` → `BaseService.Format` via companion — `UserService.cs`
