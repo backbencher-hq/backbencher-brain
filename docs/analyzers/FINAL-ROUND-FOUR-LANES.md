@@ -5151,3 +5151,59 @@ published"* — C hit a version of the same trap and caught it before reporting.
 **The rule, now demonstrated twice from both directions:** to measure a class within the walls, start from
 the gate's `--dump` and never from a re-implemented classifier. The dump is the only list of walls that
 agrees with the wall count.
+
+## R135 — `.h` is counted in BOTH the C and cpp populations, and parsed by only ONE. The denominators are wrong, not the residuals.
+
+The C lane measured that 36.1% of its walls are in files that are not C. Following that thread one step
+further gives a worse result: **the two lanes are not disjoint.**
+
+| lane | declared population | admits `.h` |
+| --- | --- | --- |
+| c | 20,824 files, `exts=c,h` | **yes** |
+| cpp | 23,237 files, `exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu` | **yes** |
+
+15,143 `.h` files on disk. **Both declarations claim them.** And because of R133 — the `.h` sniffer is
+dead code, `pool-worker.ts:1597` calls `detectLanguageFromPath(filePath)` without content — **only the C
+analyzer ever parses them.** So:
+
+- cpp's 23,237 declares ~15,143 files its analyzer never sees through this path.
+- C's 20,824 declares those same files and does parse them, with a C grammar, and **74% of its files are
+  `.h`** (`15,143 / 20,143` sampled membership) — of which C's own lane measured **15.4% are actually
+  C++** and 1.3% Objective-C.
+
+**C's measured composition** (whole admitted set, twice, byte-identical): c 16,789 (83.3%) · cpp 3,095
+(15.4%) · objective-c 259 (1.3%). And by wall:
+
+| kind | in C | in C++ | in ObjC |
+| --- | ---: | ---: | ---: |
+| calls | 2,051 | 598 | 0 |
+| references | 709 | **1,135** | 25 |
+| uses | 778 | 31 | 0 |
+| part_of | 207 | 155 | 19 |
+| imports | 89 | 110 | 25 |
+| extends | 0 | 35 | 28 |
+| **TOTAL** | **3,834** | **2,067** | **99** |
+
+**`references` is 60.7% C++-file walls inside a C declaration.** That single row is the most distorted
+number in the wave.
+
+**This closes three anomalies with one cause** — and they were previously recorded as unrelated
+curiosities:
+1. The C lane's own first instrument reported 42 `calls` + 58 `references` "defects", every one in
+   `assembler_x64.h`, where the C grammar read the constructor `Address(Register, int32_t, bool)` as a
+   function named `ASSERT`.
+2. The `snappy_version` `extFAIL` — cpp's claim on a cpp file.
+3. R127's 1,200 non-existent `go` defects were a different error, but the same lesson.
+
+**The C lane's honest limit on its own number, quoted because it is exactly right:** this is a 2,000-file
+stride against an 80-slice union, so per R123 it is NOT a replacement population figure — but the
+COMPOSITION question is answered by the sampled file set, and the 83.3/15.4/1.3 split over the whole
+admitted set IS quotable as a whole-population measurement of membership.
+
+**What is NOT established and must not be assumed:** the corrected denominators. Moving 3,354 files to
+cpp/objc changes three lanes at once. The one-argument fix (`pass content at :1597`) is cheap to write and
+expensive to validate: it repopulates C, cpp AND objective-c simultaneously, invalidating every slice
+union already built for them. **No lane should patch it unilaterally** — the C lane correctly declined to.
+
+**State: open, and it is the largest open item in the wave.** Both `c` and `cpp` clause-3/6 verdicts are
+computed over populations that overlap and that neither analyzer fully parses.
