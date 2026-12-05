@@ -64,14 +64,13 @@ mkdir -p "$(dirname "$QUEUE_FILE")" 2>/dev/null || true
 # REPRODUCIBLE IN THREE LINES:
 #
 #   queue_remove:  grep -vxF "$l" "$QUEUE_FILE" > "$QUEUE_FILE.tmp"   # reads the file
-#   queue_add:     echo "$l" >> "$QUEUE_FILE"
-  # R118b: a lane that QUEUES is alive at that moment, so it must have a beat — otherwise the head-age
-  # rules see "no beat file" and (before R118a) evicted it instantly. Recording the beat HERE is what
-  # makes "queued" distinguishable from "never existed"; the beat then ages only if the lane stops
-  # retrying `take`, which is the honest signal for a lane that died while waiting.
-ends the restored lane
+#   queue_add:     echo "$l" >> "$QUEUE_FILE"                        # appends the restored lane
 #   queue_remove:  mv "$QUEUE_FILE.tmp" "$QUEUE_FILE"                  # lands — and the add is GONE
 #
+# R118b: a lane that QUEUES is alive at that moment, so it must have a beat — otherwise the head-age
+# rules see "no beat file" and (before R118a) evicted it instantly. Recording the beat HERE is what
+# makes "queued" distinguishable from "never existed"; the beat then ages only if the lane stops
+# retrying `take`, which is the honest signal for a lane that died while waiting.
 # `queue_remove` REPLACES the whole file, so an append that lands between its read and its rename is
 # destroyed. The restored lane's place is silently lost, its arm waits forever for a turn that is
 # never coming, and a lane becomes INVISIBLE — which is worse than a visible refusal, because the
