@@ -117,8 +117,19 @@ harness.check("guide: every verification command names a file that exists", ["sc
 const OTHER_GATES = ["verify-ask-contract", "verify-ask-provenance", "verify-ask-adversarial", "verify-ask-integration", "verify-ask-honesty", "verify-semantic", "verify-ask-stats", "verify-ask-deep", "verify-ask-e2e-corpus"]
 {
   const summaryPath = path.join(REPO_ROOT, "validation", "tools", "bb_ask", "gates", "summary.json")
+  // G-4: `try { parse } catch {}` left `summary` null on a missing or malformed file, and
+  // every assertion below then described the initialiser instead of failing. A gate that
+  // exits 0 because it could not read its input is not a passing gate.
   let summary: any = null
-  try { summary = JSON.parse(readFileSync(summaryPath, "utf8")) } catch {}
+  let summaryError = ""
+  try {
+    summary = JSON.parse(readFileSync(summaryPath, "utf8"))
+  } catch (e: any) {
+    summaryError = e?.message ?? String(e)
+  }
+  if (summaryError) {
+    harness.check("evidence: lane gate summary is readable", false, `could not read/parse ${summaryPath}: ${summaryError}`)
+  }
   harness.check("evidence: lane gate summary exists", !!summary, summaryPath)
   const rows: any[] = summary?.gates ?? []
   for (const gate of OTHER_GATES) {

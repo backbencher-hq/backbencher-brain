@@ -1243,7 +1243,12 @@ async function testCallSiteMigration(): Promise<void> {
   )
   check(
     "U5: a served §2 location on line 0 is ALWAYS labelled a declaration — a call-site row is never clamped to the first line",
-    uLocs.filter((l) => l.line === 0).every((l) => l.callSite?.kind === "declaration") && uLocs.every((l) => l.line >= 0),
+    // G-3/T8: the second conjunct was `every(l => l.line >= 0)`, true for every location by
+    // construction (a line number is non-negative), so it contributed nothing while reading
+    // as a second assertion. The real property is that a location's line is a POSITIVE
+    // 1-based line — a resolved location never sits on line 0.
+    uLocs.filter((l) => l.line === 0).every((l) => l.callSite?.kind === "declaration") &&
+      uLocs.every((l) => l.line >= 1),
     JSON.stringify(uLocs.map((l) => [l.line, l.callSite?.kind])),
   )
   // A call-site range is LINE-ONLY, and that is declared rather than accidental.

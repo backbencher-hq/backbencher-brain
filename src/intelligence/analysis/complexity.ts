@@ -264,7 +264,21 @@ export async function analyzeComplexity(
   // File -> that file's line_count. (Project returned above.)
   let loc: number | null = null
   if (scope === "function" || scope === "class") {
-    loc = symbols.reduce((sum, s) => sum + (s.lineEnd > s.line ? s.lineEnd - s.line : 0), 0)
+    // A SYMBOL'S SPAN IS INCLUSIVE: line_end - line_start + 1.
+    //
+    // The exclusive form (`lineEnd - line` when lineEnd > line, else 0) returned 0 for a
+    // symbol that starts and ends on the same line — a one-line function, which is
+    // extremely common in TypeScript — and 0 is ALSO what an unresolved span returns. So
+    // the metric could not distinguish "a real one-line function" from "we do not know
+    // where this thing is", and downstream `maintainabilityIndex` bails out on `loc <= 0`
+    // and reports the metric unavailable.
+    //
+    // Measured on the analyze gate's own fixture: `alpha` is
+    // `export function alpha(): number { return beta() + gamma() }` — one line, resolved,
+    // symbolCount 1 — and the report said linesOfCode 0. The gate could not see it because
+    // its assertion was `>= 0`; that assertion is now `>= 1` (G-3/T5) and this is the bug
+    // it surfaces.
+    loc = symbols.reduce((sum, s) => sum + (s.lineEnd >= s.line ? s.lineEnd - s.line + 1 : 0), 0)
   } else if (scope === "file" && symbols.length > 0) {
     // symbols[0] is whatever an unordered query returned first. Every other
     // metric in the same response is over ALL matched symbols, so a many-file

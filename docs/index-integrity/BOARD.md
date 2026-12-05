@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 25 · Fixed this wave: 18 · Blocked: 0 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 23 · Fixed this wave: 20 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -57,8 +57,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 |---|---|---|---|
 | `G-1` | `verify-quality-gate` constant-false ("exact ten" vs 16) | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-quality-gate.ts` · accept_exit: 0 |
 | `G-2` | `verify-deletion-safety` hardcoded `=== 10` vs 16 | **FIXED** | `e3292553e`; was `1 FAILURE`, now PASS · fix_commit: `e3292553e` · accept_cmd: `npx tsx script/verify-deletion-safety.ts` · accept_exit: 0 |
-| `G-3` | 8 live tautologies in the verify chain (`length >= 0` shapes) | **OPEN** — owner: lane-gates | `gates.md` §3.1 |
-| `G-4` | 2 gates fail open (parse inside `catch {}`) | **OPEN** — owner: lane-gates | `m13/verify-analyze-docs.ts:79`, `verify-ask-docs.ts:121` |
+| `G-3` | 6 live tautologies in the verify chain (`length >= 0` shapes that can never fail) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-analyze.ts` · accept_exit: 0 |
+| `G-4` | 2 gates fail open: `try { parse } catch {}` then assert on the initialiser | **FIXED** | fix_commit: `next` · accept_cmd: `BB_DATA_DIR=$PWD/.bbgate npx tsx script/verify-evidence-governance.ts` · accept_exit: 0 |
 | `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL | **OPEN** — owner: lane-gates | ran it: exit 1 |
 | `G-6` | the gate that finds orphan gates is itself orphaned; 55 scripts in no chain | **OPEN** — owner: lane-gates | `verify:gate-wiring` |
 | `G-7` | parity gate unfalsifiable in `npm run verify`: `npm run build` ran first, so dist was always current by the time it was checked | **FIXED** | fix_commit: `next` · accept_cmd: `touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts` · accept_exit: 1 |
