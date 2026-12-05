@@ -33,7 +33,13 @@ const BOARD = resolve(ROOT, "docs/index-integrity/BOARD.md")
 // without fixing another one first is a real, reportable condition (XL-10 cannot be narrowed
 // until XL-4 lets the gate see the evidence). Keeping it distinct from OPEN stops the board
 // implying work is merely unstarted when it is actually waiting on a prerequisite.
-const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED"] as const
+// PARTIAL is a real state, not a hedge. It exists because "a fix that only applies to NEW
+// state is not a fix" is the recurring defect of this campaign: a column can be gone from a
+// fresh DDL while every existing store still carries it. Calling that FIXED overstates it,
+// and calling it OPEN loses the fact that something WAS done. PARTIAL requires the same
+// `fix_commit`/`accept_cmd`/`accept_exit` fields as FIXED, plus a stated limitation, so it
+// can never become a place to park work.
+const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED", "PARTIAL"] as const
 type State = (typeof STATES)[number]
 
 // An id is one or more `[A-Z]` segments each followed by `-`, then a number: `XL-4`,
@@ -102,10 +108,23 @@ for (const r of rows) {
     check(false, `row ${r.id} declares a state`, `state cell = ${JSON.stringify(r.state)}`)
     continue
   }
-  if (stateWord === "FIXED") {
+  if (stateWord === "FIXED" || stateWord === "PARTIAL") {
     // The three acceptance fields may live in the evidence cell as `name: value`.
+    // PARTIAL is held to the SAME bar as FIXED — a partial fix still has to prove the
+    // part it did, or the label becomes a place to hide work.
     for (const field of ["fix_commit", "accept_cmd", "accept_exit"]) {
-      check(new RegExp(`\`?${field}\`?\\s*:`).test(blob), `FIXED row ${r.id} carries ${field}`)
+      check(new RegExp(`\`?${field}\`?\\s*:`).test(blob), `${stateWord} row ${r.id} carries ${field}`)
+    }
+    if (stateWord === "PARTIAL") {
+      // ...AND it must say what it did NOT do, which is the whole point of the state.
+      check(
+        // The alternative `FRESH stores are clean` was DROPPED from this pattern: it
+        // states what was done, not what remains, so a row could satisfy it while hiding
+        // its limitation. A PARTIAL row must name the population it did NOT fix.
+        /LEGACY|existing store|existing-store|fresh only/i.test(blob),
+        `PARTIAL row ${r.id} states its limitation`,
+        "a PARTIAL row that does not name what remains is a FIXED row hiding",
+      )
     }
   }
   if (stateWord === "OPEN") {
