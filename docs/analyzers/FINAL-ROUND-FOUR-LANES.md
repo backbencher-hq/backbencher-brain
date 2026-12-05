@@ -5529,3 +5529,53 @@ independently by me on the C lane's dump and read 13 fields with correct values
 with the C lane's dump layout instead of this gate's, and it assumed `--dump` excludes ext/bind rows (it does
 not: `--dump` prints every NON-RESOLVED row, so `dumped == edges − resolved` exactly). Neither number reached
 a reader. That is the standard the brief asked for and it is the second lane to meet it end-to-end.
+
+## R139 — the `.h` contradiction RESOLVED: there are TWO routing paths, the gate uses the one without content
+
+The cpp lane disputed R133, and both of us were right about different functions. Recording the resolution
+because it decides the population question.
+
+| path | call | content passed | `.h` outcome |
+| --- | --- | --- | --- |
+| `pool-worker.ts:1597` | `detectLanguageFromPath(filePath)` | **NO** | **always C** |
+| `engine.ts:1912` | `detectLanguage(filePath, content)` | **YES** | correctly sniffed |
+
+**And the gate uses the first one.** `incoming-gate.ts:148` is `import { parseFile } from
+"../../src/ast/pool-worker"`. So for **every declaration under `validation/m14/instruments/`**, the `.h`
+sniffer is dead and every `.h` file is parsed by the C analyzer.
+
+The cpp lane's measurement of **21.5% of `.h` correctly reaching cpp** is therefore real, and was taken
+through `engine.ts` — a path the gate does not use. Both figures are true of their own path. **R133 stands
+for the arm; the lane's figure stands for production.** That divergence is itself the finding: production and
+the arm route the same file differently, which means a declaration can never describe production's
+composition.
+
+**Two consequences, and they are different sizes:**
+- The cpp lane is right that its exposure is **~3,500 files**, not 15,143 — because 21.5% of `.h` already
+  reach it in production. That corrects R135's implied scale.
+- The cpp lane's own population correction stands and is the sharper number: **69.5% of its declared
+  population is `.h`, and ~53% of the population never reaches its analyzer** through the arm.
+
+### What the cpp lane established this round, all of it sound
+
+1. **Class A is ~1.7%, not 13.8%, and class A was WITHDRAWN after measurement.** 370 of 434 stem matches
+   were fields/methods — `#include <memory>` matching a *field* named `memory`. Then on a whole-project
+   index (duckdb, 4,698 files): 76 would retarget, **65 are C++ standard headers** (`vector` 33, `atomic` 16,
+   `unordered_map` 14), and duckdb declares its own `struct vector`, so `#include <vector>` would bind an
+   unrelated struct. A guard leaves 11 — and **11 of 11** bind POSIX headers to types the index recorded from
+   a *use* (`struct stat st_;` is an elaborated type specifier, `hasBody=false`). **Withdrawn: TABLE 1
+   byte-identical to baseline.** That is the first time a lane has built a fix, measured it, found it
+   fabricated bindings, and withdrawn it before shipping.
+2. **The `-h` fracture fixed structurally, not by editing the constant** — the caller now passes
+   `admittedExtensions`. `extFAIL` stays 0 on every kind; 114 `part_of` file claims now verify; 1,607 rows
+   named a file in the run's own population and were refused only by the constant.
+3. **`uses` is 93,651, not 93,653 — the exact `bindOK`-folding defect I warned every lane about, found and
+   corrected in its own declaration.**
+4. `causeRulings.__byKind` written for all 14 kinds by a script that refuses unless every kind's closure sums
+   to its edges, with a planted-closure negative control.
+
+### Still open, and the lane named it precisely
+
+**Class B (6.3–8.4%) has no measured mechanism.** And `part_of`'s 11% is **not** explained by a file claim —
+C has **zero** `importProjectFile` yet resolves 11%, which refutes the story R122 advanced and that I have
+now seen fail twice.
