@@ -713,6 +713,23 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
     }
   }
 
+  // EN-4: `confidence` ALONE DOES NOT ORDER THESE ROWS, so the binding basis is the
+  // second key.
+  //
+  // Each analyzer writes `confidence` as a LITERAL: 0.9 on 60.1% of all edges — 466,342
+  // rows, spread across four DIFFERENT binding bases (i13-ranked 155,559,
+  // r1-qualified-name 121,403, r2-bare-name 31,244, none 158,136). For the majority of a
+  // symbol's edges the first sort key is therefore a CONSTANT, and the order was decided
+  // by the `r.id` tiebreak — i.e. by the id string.
+  //
+  // Confidence still leads, so a genuinely higher-confidence edge is still first. The
+  // binding basis breaks the tie by real evidence strength: an edge bound by an exact
+  // qualified name is stronger than one bound by bare-name ranking, whatever both stamped
+  // themselves.
+  //
+  // NOTE: this explanation is a JS comment, NOT a `--` comment inside the SQL. Backticks
+  // inside a template literal terminate it, which is the same defect that broke
+  // schema-ddl.ts for another lane this wave.
   const rows = raw
     .prepare(
       `SELECT r.id, r.relationship_type, r.confidence, r.metadata, r.time_updated,
@@ -731,7 +748,16 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
        LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
        LEFT JOIN brain_file tf ON tf.id = ts.file_id
        WHERE r.source_symbol_id = ? OR r.target_symbol_id = ?
-       ORDER BY r.confidence DESC, r.id`,
+       ORDER BY r.confidence DESC,
+                CASE COALESCE(json_extract(r.metadata, '$.bindingBasis'), '')
+                  WHEN 'import-path' THEN 0
+                  WHEN 'include-graph' THEN 0
+                  WHEN 'r1-qualified-name' THEN 1
+                  WHEN 'i13-ranked' THEN 2
+                  WHEN 'r2-bare-name' THEN 3
+                  ELSE 2
+                END,
+                r.id`,
     )
     .all(symbolId, symbolId) as Array<{
     id: string
