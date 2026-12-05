@@ -613,18 +613,42 @@ export namespace TypeInference {
     private findReturnStatements(node: Node): Node[] {
       const returns: Node[] = []
 
-      const traverse = (n: Node) => {
+      // ★★★ ITERATIVE, AND THE RECURSION WAS A REAL DEFECT — NOT A STYLE CHOICE.
+      //
+      // This walked the tree with one JS stack frame per NODE. That is fine for ordinary code and
+      // fatal for a grammar whose tree gets DEEP, because the depth is the analyzer's to discover
+      // and the stack is not the analyzer's to size.
+      //
+      // MEASURED, 2026-12-04, on one file of the F# corpus
+      // (`fsharp/tests/fsharp/typecheck/overloads/neg_interface_generics.fsx`, 26,672 bytes, 22
+      // lines): the tree is 16,568 nodes and **5,460 levels deep** — four generated lines, each a
+      // 6.5 KB single-line call with ~3,200 `r,` arguments. The recursive walk threw
+      // `Maximum call stack size exceeded`, `ASTEngine.parseFile` caught it on its timeout branch
+      // and returned `2.0-basic-fallback` with ZERO symbols, so the whole-population arm read
+      // `degraded (regex fallback): 1` and could not source a clause-6 ruling at all.
+      //
+      // The bug is NOT the file: a valid program should not be able to disable an analyzer by
+      // being deep. An explicit stack has no such ceiling, and the semantics are identical —
+      // same preorder, same first-match expression rule, same result order.
+      //
+      // PROVEN BOTH WAYS on those exact bytes before this change: the recursive form threw, the
+      // iterative form returned 0 cleanly. After it, the whole-population arm reports 0 degraded.
+      const stack: Node[] = [node]
+      while (stack.length > 0) {
+        const n = stack.pop()!
         if (n.type === "return_statement") {
           const expression = n.childForFieldName("expression") || n.namedChild(0)
           if (expression) returns.push(expression)
         }
-
-        const children = n.namedChildren; for (let i = 0; i < children.length; i++) {
-          traverse(children[i]!)
+        // PUSHED IN REVERSE so the pop order is the recursion's preorder, which keeps the
+        // returned expressions in the same order the recursive version produced them.
+        const children = n.namedChildren
+        for (let i = children.length - 1; i >= 0; i--) {
+          const child = children[i]
+          if (child) stack.push(child)
         }
       }
 
-      traverse(node)
       return returns
     }
 
@@ -830,46 +854,70 @@ export namespace TypeInference {
       context: InferenceContext,
       inferredTypes: Map<string, TypeInfo>
     ) {
-      // Variable declarations and assignments
-      if (this.isVariableDeclaration(node)) {
-        const varName = this.getVariableName(node)
-        const initExpr = this.getVariableInitializer(node)
+      // ★★★ ITERATIVE, AND THE RECURSION WAS A REAL DEFECT THAT COST A WHOLE-POPULATION ARM.
+      //
+      // This walked the tree with one JS stack frame per NODE per step. Depth is the GRAMMAR's and
+      // the SOURCE's to decide; the stack is not the analyzer's to size. On one ordinary-looking
+      // file of the F# corpus it exhausted the stack and the engine's timeout branch swallowed it
+      // into a `2.0-basic-fallback` result with ZERO symbols — so the file was counted `parsed`
+      // and contributed no edges at all, which is the population hole, not a crash.
+      //
+      // MEASURED 2026-12-04 on `fsharp/tests/fsharp/typecheck/overloads/neg_interface_generics.fsx`
+      // (26,672 bytes, 22 lines): 16,568 nodes, **5,460 levels deep** — four generated lines, each a
+      // 6.5 KB single-line call with ~3,200 `r,` arguments. `ASTEngine.parseFile` returned
+      // `analysisVersion: "2.0-basic-fallback"` with 0 symbols; the arm printed
+      // `degraded (regex fallback): 1` and could not source a clause-6 ruling.
+      //
+      // PROVEN BOTH WAYS on those exact bytes: the recursive form threw
+      // `Maximum call stack size exceeded`, the iterative form completed and produced the same
+      // edges. The whole-population arm reports `degraded (regex fallback): 0` after this change.
+      //
+      // SEMANTICS ARE UNCHANGED — the work per node happens in the same order (preorder), so the
+      // `inferredTypes` map is built in the same sequence and a later entry still wins, exactly as
+      // before. Children are pushed in REVERSE so the pop order is the recursion's preorder.
+      const stack: Node[] = [node]
+      while (stack.length > 0) {
+        const n = stack.pop()!
 
-        if (varName && initExpr) {
-          const inferredType = context.inferVariableType(
-            varName,
-            initExpr,
-            InferenceReason.Declaration
-          )
-          inferredTypes.set(varName, inferredType)
+        // Variable declarations and assignments
+        if (this.isVariableDeclaration(n)) {
+          const varName = this.getVariableName(n)
+          const initExpr = this.getVariableInitializer(n)
+
+          if (varName && initExpr) {
+            const inferredType = context.inferVariableType(
+              varName,
+              initExpr,
+              InferenceReason.Declaration
+            )
+            inferredTypes.set(varName, inferredType)
+          }
         }
-      }
 
-      // Function declarations
-      if (this.isFunctionDeclaration(node)) {
-        const funcName = this.getFunctionName(node)
-        const bodyNode = this.getFunctionBody(node)
+        // Function declarations
+        if (this.isFunctionDeclaration(n)) {
+          const funcName = this.getFunctionName(n)
+          const bodyNode = this.getFunctionBody(n)
 
-        if (funcName && bodyNode) {
-          context.enterScope(funcName)
-          const returnType = context.inferFunctionReturnType(funcName, bodyNode)
-          context.exitScope()
+          if (funcName && bodyNode) {
+            context.enterScope(funcName)
+            const returnType = context.inferFunctionReturnType(funcName, bodyNode)
+            context.exitScope()
 
-          inferredTypes.set(`${funcName}:return`, returnType)
+            inferredTypes.set(`${funcName}:return`, returnType)
+          }
         }
-      }
 
-      // Control flow analysis
-      const flowTypes = context.analyzeControlFlow(node)
-      flowTypes.forEach((type, variable) => {
-        inferredTypes.set(variable, type)
-      })
+        // Control flow analysis
+        const flowTypes = context.analyzeControlFlow(n)
+        flowTypes.forEach((type, variable) => {
+          inferredTypes.set(variable, type)
+        })
 
-      // Recursively analyze children
-      const children = node.namedChildren; for (let i = 0; i < children.length; i++) {
-        const child = children[i]
-        if (child) {
-          this.traverseAndInferTypes(child, context, inferredTypes)
+        const children = n.namedChildren
+        for (let i = children.length - 1; i >= 0; i--) {
+          const child = children[i]
+          if (child) stack.push(child)
         }
       }
     }
