@@ -5080,3 +5080,54 @@ disambiguation does not run.
 
 **State: open. No fix made.** The one-line candidate is to pass the file's text at `:1597`, but that forces
 a read before routing and changes the population of two lanes at once — it must be measured, not patched.
+
+## R134 — go RETRACTED R127, and the retraction is right. My "defect split" measured the wrong thing.
+
+R127 published a same-file defect split as the round's most useful instrument. Its author has now
+retracted it with a measurement, and the retraction is correct. **R127's DEFECT column is withdrawn.**
+
+**The error.** The round-5 instrument defined "wall" as `projectDecl(target) !== 1` — a pure
+declaration-COUNT test. But the gate does not resolve on count alone: `classifyEdge`
+(`incoming-rule.ts:2343`) has an **own-file tie-break** that returns `resolved` when the row's own file
+declares the target and it is a plain identifier, matching production's `_res_name_own`
+(`parallel-indexer.ts:7280-7301`). The instrument and the gate never agreed on what "unresolved" means.
+So the instrument asked "is this target declared exactly once in the project?" and reported the answer as
+"is this edge unresolved?" — two different questions.
+
+**The join that settles it** (whole-repo caddy, 361/361 files, twice byte-identical):
+
+| set | rows |
+| --- | ---: |
+| round-5 "DEFECT" rows | 1,200 |
+| the gate's ACTUAL non-resolved `uses` rows | 3,628 |
+| **intersection** | **0** |
+| round-5 "DEFECT" rows the gate **resolves** | **1,200** |
+
+Arithmetic closes exactly: `5,080 − 3,628 = 1,452 = 1,200 + 252 ambInFile`. **Every one of the 1,200 was
+already resolved.** There was nothing to fix; the class did not exist.
+
+**Two mechanisms, both correct:** `go_selector_use` 1,374 rows (`real-go-analyzer.ts:5586`) and
+`identifier_usage` 78 rows (`:5505`). With the tie-break ON all 1,452 resolve; with it OFF all 1,452
+become walls. **The rule does all the work, which means the rule is the fix that was never needed.**
+
+**Controls fired in both directions**, which is why the zero is trustworthy: C3 planted 43 reads →
+tie-break OFF 1,452 → **1,495 (exactly +43)**, ON **+0**. And `references`' 637 "defects" are the same
+artifact — 1,312 non-resolved, **0** own-file-once.
+
+**What this costs the round's story.** R127 told you `calls` defects were 6.0% of walls and `uses` 23.6%,
+and drew from that "attack uses-shaped kinds on defect density". **That ordering is withdrawn.** The
+DENSITY numbers are not evidence; the count-vs-resolution confusion produced them. What survives from
+R127 is only the method note in R129 (the `--dump` + `BB_DUMP_LIMIT` technique) — and even that is now
+only a way to LOOK at wall rows, not a defect classifier.
+
+**The lesson, stated so it is not repeated:** a wall is not "the project does not declare this name once".
+A wall is "the gate did not resolve this edge", and the gate's own `classifyEdge` is the only definition
+that counts. An instrument that re-implements the classifier WILL disagree with it, and the disagreement
+is always in the direction of inventing work.
+
+**Also my failure: a coordination break I have now fixed.** The lane reported that R124–R133 "do not
+exist in either checkout" — its branch was cut from `e3292553e` and every R-finding I wrote went to
+`main` only. **22 commits of findings were invisible to all three lanes for over an hour.** I merged
+`main` into GO-final, CPP-final and C-final; each now sees all 14 R-findings. Recording it because it is a
+process defect, not a one-off: a finding written to `main` does not reach a lane until it is merged, and
+I had been citing R-numbers at lanes that could not read them.
