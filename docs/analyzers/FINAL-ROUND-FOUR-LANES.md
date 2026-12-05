@@ -4958,3 +4958,39 @@ the bug, not the code's shape.
 
 **Corrected state:** one lane fixed (c). haskell needs nothing. bash/clojure emit no `imports` edges and
 objective-c has no declaration — the three are **unmeasured for this defect**, not cleared.
+
+## R131 — the C lane shipped the round's first measured resolution fix: 990 rows, extFAIL still 0
+
+First fix of the wave that moves edges rather than re-pricing them. Commit `d61f87baa`.
+
+| kind | measure | before | after |
+| --- | --- | ---: | ---: |
+| `imports` | extOK | 0 | **396** |
+| `imports` | unresolved | 3,844 | **3,448** |
+| `part_of` | extOK | 0 | **594** |
+| `part_of` | unresolved | 1,583 | **989** |
+| both | **extFAIL** | 0 | **0** |
+
+**990 rows stopped reading "nothing answers this" and started reading "a file this project admits
+answers this."** The mechanism is R130's dropped `context`: declaring the fourth parameter made
+`projectRoot` arrive for the first time, so `importProjectFile` became reachable and a confirmed-on-disk
+candidate could be claimed.
+
+**Why this is safe rather than a re-pricing.** `fileClaimForTarget` stats the candidate and refuses an
+extension the run does not admit and a file over the population cap, so a claim that MISSES is REFUTED
+and costs the lane a clause — **this channel can only ever approve a file that is really there.**
+`extFAIL` staying at 0 is the proof, and it is checked on the same run.
+
+**What it is not.** The 990 are `extOK` (an external/file outcome), **not** `resolved`. They were already
+not-resolutions and remain not-resolutions; what changed is that they are now STATED rather than silent.
+That is a clause-3 correctness gain, not a resolution-rate gain, and it must not be reported as one.
+
+**Five instruments shipped with it, each with a control that can fail** — which is the standard the brief
+asked for and the first time it has been met end-to-end in this wave:
+`c-include-form-probe` (proves the form split fires by mutating it away), `c-import-target-spelling` (the
+corpus spelling for both forms, verbatim), `c-import-false-bind` (**the false-binding risk this fix was
+originally rejected for**), `c-include-split` (the (a)/(b) file-exists split, streaming), and
+`c-wall-defect-split` (R129's wall split, joined from the gate's own dump).
+
+**Pre-existing and untouched:** `part_of`'s one `extFAIL` (`snappy_version`) predates this commit and is
+unchanged by it. Recorded rather than absorbed.
