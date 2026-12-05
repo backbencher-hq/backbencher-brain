@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 17 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 5 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 18 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -73,6 +73,8 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 |---|---|---|---|
 | `SEM-3` | local-embed dead exports (`baseVocabulary`, `projectVocabulary`, `initLocalModel`) | **OPEN** — owner: lane-cli | 0 importers; 62 dead lines |
 | `SC-11` | `indexed_at` 0/7,383 and `is_dynamic` 0/32,978 — no writer, no reader | **OPEN** — owner: lane-schema | `insertFile` omits both |
+| `XL-8` | a 23-value `CrossLanguageRelationType` vocabulary exists in the tree; **0** of its values are written by `bb index` — 14 unrelated types are all the store holds | **OPEN** — owner: lead | `cross-language-intelligence.ts:44-76`; measured on the live store: stored types are calls/contains/references/uses/imports/exports/instantiates/implements/extends/overrides/decorates/mixes_in/part_of/renders — not one of `api_call`, `message_queue`, `ffi_binding`, `kmp_expect_actual`, `openapi_spec`, … The vocabulary is reachable through MCP tools but nothing the pipeline writes can carry it |
+| `XL-9` | non-code target guard — **not a defect**, recorded as the positive control | **WITHDRAWN** | Refuses 130,255 rows here, 89,877 on aspnetcore, 307,290 on SampleApp, and the named collisions it exists to stop (bash `cat`/`head`/`dirname` → TS, markdown `Number` → TS) measure **0** in the live store. Kept on the board so the guard is not "fixed" by someone reading its refusal count as a miss. |
 | `SC-27` | `brain_query_cache` was deleted from the DDL but survives forever in every store created before 2026-12-03 | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-sc27.mts` · accept_exit: 0 |
 | `SC-5` | `generic_parameters` 106 / 217,481 | **OPEN** — owner: lane-ts | emits on TS only |
 | `SC-2` | `docstring` 89 / 217,481 | **OPEN** — owner: lane-ts | promised by 4 doc pages |
