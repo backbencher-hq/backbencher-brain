@@ -86,14 +86,33 @@ suite.section("A. genuine abort mid-run, then resume")
   const pid = await projectIdFor(fx.root)
   const controller = new AbortController()
   let progressTicks = 0
+  // ABORT ON A COUNT, NOT ON THE FIRST TICK.
+  //
+  // This used to raise the signal on the FIRST progress callback. That point is
+  // BEFORE the first store flush, so the run cancelled correctly and left an
+  // EMPTY store: measured, `stored=0 of 151` and a checkpoint of `processed=0`.
+  // The two assertions below then failed on a correct product — they require a
+  // genuinely PARTIAL store (`0 < stored < total`) and a coherent checkpoint
+  // (`0 < processed`), and no partial state exists yet at that instant.
+  //
+  // The abort is now raised when the run's own reported `processedFiles` crosses
+  // a threshold. That is still a STATE TRANSITION (never a timer), so nothing
+  // here depends on how fast the machine is — only on the run's own accounting.
+  // The threshold is chosen above the worker pool's 20-file flush batch
+  // (parallel-indexer.ts:2331) so at least one batch has committed when the
+  // signal is raised; measured on a 151-file fixture: abort at 40 -> stored 100.
+  const ABORT_AT_PROCESSED = 40
+  let abortedAt: number | null = null
   const aborted = await indexProjectParallel(pid, fx.root, {
     skipPostProcessing: true,
     signal: controller.signal,
-    onProgress: () => {
+    onProgress: (s: any) => {
       progressTicks++
-      // Raise the signal from a STATE TRANSITION (the first completed file),
-      // not from a timer — nothing here depends on how fast the run is.
-      controller.abort()
+      const processed = Number(s?.processedFiles ?? 0)
+      if (abortedAt === null && processed >= ABORT_AT_PROCESSED) {
+        abortedAt = processed
+        controller.abort()
+      }
     },
   })
 
