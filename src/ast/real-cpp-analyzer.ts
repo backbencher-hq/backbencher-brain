@@ -4049,6 +4049,37 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           // project's include roots, which is why the FILE claim (which stats a real path) survives and
           // this one does not.
           const isQuotedPart = !isSystem
+          // ★ CLASS A WAS BUILT, MEASURED, AND WITHDRAWN — the number is why, and the ruling is
+          // LANGUAGE-LEVEL so it cannot be retired by a better index.
+          //
+          // Retargeting an angle include to its stem was the one fix both the lead's lane and this one
+          // agreed on, and it was implemented exactly as specified: retarget only when the stem matches
+          // a TYPE-LIKE declaration in the caller's project index, never a variable. Measured on a
+          // WHOLE-project index (duckdb, 4,698 files, `complete: true`, 681 angle includes):
+          //
+          //   would retarget, unguarded .......................... 76
+          //   of those, the stem is a C++ STANDARD header name ..... 65  (85.5%)
+          //     `vector` 33, `atomic` 16, `unordered_map` 14, `bitset` 1, `deque` 1
+          //   after a standard-header guard ....................... 11
+          //   of those 11, binding a POSIX system header to a
+          //   type the index recorded from a USE ................... 11  (100%)
+          //
+          // The first class is the fabrication the brief forbids: duckdb declares its own
+          // `struct vector` (`src/common/types/value.cpp`), so `#include <vector>` — which means
+          // `std::vector` — would have bound to an unrelated project struct.
+          //
+          // The second class is the same defect one level deeper, and it is why a guard cannot fix it:
+          // `sys/stat.h` was retargeted to `stat` because the INDEX records `struct stat st_;` as a
+          // declaration of type `stat`. It is not. A `struct_specifier` with a NAME and NO BODY is a
+          // REFERENCE to an existing type ([dcl.type.elab]); the grammar cannot tell the two apart
+          // without reading the body, and `typeNodes` records both. So the index's `typeKinds` is not
+          // sound as a "this name is a header" oracle, and every consumer of it inherits that.
+          //
+          // ⇒ THE SAFE SUBSET AFTER THE GUARD IS ZERO. A fix whose entire yield is wrong edges is not
+          // a small fix, it is a new defect class, so the target stays the written path — unchanged
+          // from before this round. The measurement is kept in `docs/analyzers/cpp.md` and in
+          // `validation/cpp-audit/class-a-withdrawn.json` so the next round starts from the numbers
+          // rather than repeating them.
           const edgeTarget = isQuotedPart ? cppPartSymbol(includePath) : includePath
           const edgeType = isQuotedPart ? "part_of" : "imports"
           if (!referencesSeen.has(depKey(edgeType, edgeTarget))) {
