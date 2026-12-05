@@ -593,3 +593,47 @@ something up.
 `m13/verify-analyze-docs.ts` and `m13/verify-ask-docs.ts` parsed their result files inside
 `catch {}` and then asserted over the initialiser, so a missing or malformed file produced a
 PASS built on a value never read. Both report the failure and stop now.
+
+## 15. Wave 6 — the two cross-language items nobody could reproduce
+
+### `XL-5` — `include-chain` had no fixture — **FIXED**
+
+The mechanism behind **904 of aspnetcore's 905** evidenced cross-language edges had **no fixture**
+in this repository. The mechanism the product actually depends on was the one thing nobody could
+reproduce locally.
+
+Writing the fixture took three attempts, and each failure is worth recording because each was a
+different misunderstanding of the mechanism:
+
+1. **Declaration in three files** → the name was ambiguous, and the gate *correctly* refused it.
+2. **Declaration only in the C++ header, but no `calls` row** → the C analyser emitted no
+   cross-file call at all, so the chain arm had no candidate edge to walk from.
+3. **Mirroring the aspnetcore shape exactly** → works. Measured:
+   `cross-language: 1 evidenced of 1 language-conflicting edges`, row `c->cpp` bound and marked
+   `include-chain`, target `helper_two` declared two hops away.
+
+### `XL-6` — the depth ceiling was counted then discarded — **FIXED**
+
+The include-chain walk incremented `chainDepthExhausted` on every edge whose BFS hit
+`INCLUDE_CHAIN_MAX_DEPTH`, then threw the number away. Its own doc comment promised *"the bound is
+DECLARED in the outcome"* while the outcome had no such field — so a bounded closure that was a
+**floor** was indistinguishable from a complete one, and a C/C++ header graph deeper than 8 hops
+reported a partial reach as the whole set.
+
+The counter is now on the outcome, propagated from the walk, and printed by the index phase when
+non-zero:
+
+```
+[include-chain depth ceiling reached on N edge(s) — the closure is a FLOOR]
+```
+
+A bound nobody can see is not a declared bound.
+
+## 16. Board at the end of wave 6
+
+**22 fixed · 21 open · 1 deferred · 4 withdrawn · 1 merged** (49 rows, all ids resolving).
+
+Cross-language is now closed **end to end**: `XL-1` (route composition), `XL-2` (C# protobuf
+conventions), `XL-3` (doc-borne hand-offs), `XL-4` (one admission policy), `XL-5` (the missing
+fixture), `XL-6` (the undeclared ceiling), `XL-10` (the family exemption). `XL-7` (the "1,191
+hand-offs" label-boundary count) remains open and is the last cross-language item.
