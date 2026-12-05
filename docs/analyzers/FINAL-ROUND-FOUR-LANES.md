@@ -5780,3 +5780,53 @@ its own edges — the gate had to.
 figures are computed over slightly different sets. The 6-file difference cannot move 135,508 edges; the
 163,508-row gap is definitional, not population drift. But the declaration must be regenerated from the
 matching population before any count is written into it.
+
+## R144 — THE OWNER-WITHDRAWAL DEFECT: three of five lanes are losing resolutions TODAY. Java loses 23,331.
+
+R140/R141 established the direction per lane. The five-lane table is now complete, every row whole-population
+and every loss row run twice byte-identically:
+
+| lane | owners published | resolved shipped → fall-through | **Δ resolved** | Δ ambiguous | verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| **java** | 115,031 / 263,683 declined (44%) | 148,652 → 125,321 | **−23,331** | +117,571 | **LOSING** |
+| **rust** | 0 today | 41,965 → 32,274 (best arm) | **−17,297** | — | **LOSING if it publishes** |
+| **typescript** | 30,415 | — | **−1,733** | — | **LOSING** |
+| python | — | 76,449 → 104,222 | **+27,773** | +25,503 | gains |
+| cpp | 4,741 | — | **+339** | — | gains (marginally) |
+
+Java's two kinds move **opposite ways again**: `calls` −26,122, `uses` +2,791. Rust's did the same
+(`calls` +15,514, `uses` +12,259 in python's direction). **A lane-level number hides that the design helps
+one kind and hurts another inside the same lane.**
+
+### Why the sign is NOT predicted by the owner count
+
+`cpp` publishes 4,741 owner rows and **every declined one resolves**. `typescript` publishes 30,415 and
+loses. **What decides the sign is how often a published owner FAILS TO BIND on a row the name model could
+have answered** — and because `classifyEdge:2311` gives a decline no fallback, **the consumer cannot tell
+those two cases apart.** That is the defect, stated in one sentence: the design punishes a lane in proportion
+to how often it is *almost* right.
+
+### The lane withdrew its own derived figure, unprompted
+
+Its previous commit reported "resolved delta minus ambiguous delta" as a clean +2,270 for python and
+−140,902 for java. It has now **withdrawn that subtraction**: it mixes two columns the gate prices
+differently and measures nothing a lane experiences. The two deltas are reported separately and the directly
+measured quantity (`declinedAndResolvable`) replaces it. **That is the correct instinct and it is the fifth
+self-correction by a lane this round.**
+
+Java's figures verified by me across both run files: `java-loss-whole.json` and `java-loss-whole-run2.json`
+both read **−23,331**.
+
+### What this means for the programme, stated plainly
+
+**Three lanes are currently losing real resolutions to a design nobody chose for them**, and the total
+visible loss is **−42,361 resolved edges** (java 23,331 + rust 17,297 collapsed into its best arm + typescript
+1,733), against a gain of 28,112 in python and cpp. The net across five lanes is **negative**.
+
+**The fix is one consumer rule:** on a `declined` owner verdict, fall back to the name model instead of
+returning `unresolved`. That is not a widening — the row already had an answer before the owner key
+withdrew it. But it must be measured per lane, because python's +27,773 depends on the OTHER half of the same
+behaviour (its declines are genuinely unresolvable, so falling through gains only where it should).
+
+**Not authorised yet.** This is shared machinery serving 50 lanes and the five measured lanes disagree in
+sign. What is established is the measurement method and the five numbers; what is not is a fleet-wide rule.
