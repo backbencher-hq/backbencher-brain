@@ -128,10 +128,27 @@ them is finished work.
 
 ## 3. WHAT REMAINS, AND ITS PRICE
 
-1. **The whole-population arm for clause 6** — one run, `fsharp fs,fsi,fsx 0`, ~11,807 files. The
-   lane's 4 committed arm logs are `population: 33 parsed` SUM rows and carry no TABLE 1, so they
-   cannot source a kind count; a chunked `--offset` run fingerprints `parsed=4000/4000` and is a
-   different population. `script/m14/fsharp-bykind.mjs` refuses that mismatch by name (refusal 6).
+1. **The whole-population arm for clause 6** — one run, ~11,807 files. **Both debug variables are
+   REQUIRED, and this was found by reading the gate rather than assuming it**: the gate *prints* a
+   human population line (`11807 parsed of 11807 sampled`) but clause 3 and R114 *compare*
+   `populationFingerprint(rep)` (`parsed=11807/11807 admitted=11807 exts=fs,fsi,fsx index=no`), and
+   R114 only enforces "a kind count must equal the run's edge count" when those two strings match.
+
+   ```
+   export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories
+   BB_GATE_DEBUG_FP=1 BB_GATE_DEBUG_MEASURED=1 \
+     npx tsx script/m14/incoming-gate.ts fsharp 'fs,fsi,fsx' 0 \
+     > validation/m14/measurements/fsharp-wholepop.txt 2>&1
+   ```
+
+   Without `BB_GATE_DEBUG_FP` the fingerprint is absent; without `BB_GATE_DEBUG_MEASURED` the run
+   reports 0 measured kinds and **every** count comparison is skipped. Either way the declaration
+   would carry a block that *looks* priced and is never checked. `script/m14/fsharp-bykind.mjs`
+   refuses both (refusal 1), so this cannot be got wrong quietly.
+
+   The lane's 4 committed arm logs are `population: 33 parsed` SUM rows and carry no TABLE 1, so
+   they cannot source a kind count; a chunked `--offset` run fingerprints `parsed=4000/4000` and is a
+   different population. The writer refuses that mismatch by name (refusal 6).
 2. **546,248 unpriced residual edges.** This is the lane's largest number and it is not addressed by
    clause 6. It needs the splitter work already scoped as B1/B3 in `FSHARP-FINAL-ROUND.md`.
 3. `decorates` / `mixes_in` / `renders` are analyzer gaps with an **unrefuted** evidence of absence.
