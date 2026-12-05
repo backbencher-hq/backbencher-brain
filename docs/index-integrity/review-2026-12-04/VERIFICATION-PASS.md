@@ -358,3 +358,181 @@ this repo. Reported in the index log so a silent fallback cannot be mistaken for
 **Consequence to verify after a reindex:** `overrides` currently resolve **7,005 of 7,005 INSIDE
 their own file** (`is_cross_file=0` on every one) because the retarget pass could not run. With
 ancestry available it can, and that number should move.
+
+## 10.3 More fixes landed (`3cf727efa`)
+
+### `SEM-16` — the `tfidf-v1` pseudo-embedding — **FIXED** (found during this wave, missed by the review)
+
+**The owner's decision was still being violated in the indexer.** When the provider failed a
+batch, `parallel-indexer.ts` wrote `tfidf-v1` rows: sparse token lists built from the snippet's own
+identifiers. That is a **third embedding state** — neither "the user's own key" nor "no
+embeddings" — which is precisely what the owner rejected.
+
+**Nothing reads those rows.** `semantic-search.ts` lists `tfidf-v1` in `NON_DENSE_MODELS`, and the
+only thing the read path does with a non-dense model is route to `keywordFallback`, which queries
+the **FTS index**. So the write produced **20,135 unreadable rows against 10,373 real dense
+vectors** and inflated every coverage claim.
+
+**Fix:** the write is gone; a provider failure is recorded as a failure, and the keyword path
+answers (a supported mode). The dead tokenizer (`tokenizeCodeForEmbedding`, 26 lines, zero callers)
+went with it. `tsc --noEmit` clean.
+
+### `SEM-4b` — a gate enforcing a REMOVED contract — **FIXED**
+
+`m30/verify-embedding-reconcile` asserted that indexing with no provider stores
+`local-word-vectors-v3` rows — a space deleted on the owner's decision. The gate was therefore
+**permanently red (18/21)** and protected nothing. It now asserts the honest expectation: no key
+means no vectors, and keyword-only answers. The rate-limit assertion keeps its real property (a
+fallback must never overwrite a good vector) without naming a model that no longer exists.
+**18/21 → 21/21.**
+
+### `BOARD.md` + `verify-board.ts` — the record replacement — **DONE**
+
+The old record's failure was that nobody re-measured it. The board is machine-checked:
+prefixed and unique ids, `fix_commit`+`accept_cmd`+`accept_exit` required on every FIXED row, an
+`owner` required on every OPEN row, a stated reason on every withdrawal, and **derived** totals.
+**The gate was verified to fail** — removing one owner makes it exit 1.
+
+`npm test` now runs it first and **passes end to end** (`BOARD: PASS`, all seven following gates
+PASS, exit 0). It was failing on two permanently-red gates and a stale embedding gate before this
+wave.
+
+## 10.4 `XL-10` — attempted, measured, REVERTED (blocked on XL-4)
+
+This is recorded because a reverted fix with a measured reason is worth more than an unstarted one.
+
+**The defect is real.** This repo has **800** ts|js family rows; **796 carry no bridge mechanism** —
+production symbols bound to throwaway probe scripts (`probe-e1-offset-units.mjs`,
+`probe-p9-design-options.mjs`, `groovy-build-compare.mjs`). The blanket pair exemption is what let
+them through.
+
+**Two predicates were implemented and measured against real data:**
+
+| predicate | aspnetcore (real C/C++) | this repo (coincidences) | verdict |
+|---|---|---|---|
+| `bridge_mechanism` non-null | **905 / 929 kept** | **0 / 800 kept** | discriminates perfectly, but **unusable here** |
+| binding metadata (`importedBindingSpecifier` / `bindingBasis`) | **14 / 929 kept** | **0 / 800 kept** | rejects real edges |
+| import-join naming the target | 14 / 929 | 0 / 800 | rejects real edges |
+
+**Why both fail.** `bridge_mechanism` is written by the evidence pass, which runs **after** this
+gate — that ordering *is* defect `XL-4`. The gate-time metadata cannot separate a resolved
+cross-language import from a name collision: the committed positive control
+(`test/fixtures/polyglot/ts-js`, a genuine `import "./pricing.js"`) **failed** the metadata
+predicate. A predicate that rejects the positive control is not a fix.
+
+**Decision:** leave the exemption exactly as it is and mark `XL-10` **BLOCKED on `XL-4`**. The
+reasoning now lives in the gate beside the code, so the next person to try it does not repeat it.
+
+**Board change:** `BLOCKED` is now a first-class state in `verify-board.ts` — a row in that state
+must name an owner **and** the id that blocks it, so the state cannot be used as an excuse.
+
+## 10.5 `SC-16` — fabricated visibility — FIXED (it took two attempts to diagnose honestly)
+
+`visibility` is read by `doc-engine` as **"is this exported"**. It was never declared for data
+symbols, and there were **three** sources of the same lie, not one:
+
+| source | sites | what it did |
+|---|---|---|
+| the writer | 1 | `symbol.visibility \|\| "public"` |
+| five non-code analyzers | **25** | hardcoded `visibility: "public"` outright |
+| the consumer | 1 | `\|\| symbol.is_declaration === 0` — "not a declaration" read as reachable |
+
+**Measured:** 80,781 non-code symbols carried `visibility='public'` with no access modifier behind
+it — json 47,039 · markdown 30,787 · graphql 4,203 · yaml 741 · toml 61.
+
+**First attempt failed and that is worth recording.** I fixed the writer only, rebuilt, and the
+count was still 82,831 — because the analyzers were asserting the fact *directly*. The fallback was
+1 of 3 sources. Had I not re-measured, I would have reported a fixed defect that was not fixed,
+which is the exact failure mode the whole review exists to stop.
+
+**Fix:** writer stores NULL; the five analyzers omit the field; the consumer's `is_declaration`
+clause is gone. A Markdown heading is not public and a JSON key is not public — neither has an
+access modifier, so the honest value is absent.
+
+## 10.6 Post-fix numbers from a REAL full reindex (7,458 files, 23m 54s)
+
+| measure | before | after | note |
+|---|---|---|---|
+| `this.method()` calls bound | **0** | **10,424** | `L-1`, measured in the full index |
+| `tfidf-v1` rows written | 20,135 | **0** | `SEM-16`; log shows "embedding provider returned no vectors" instead |
+| `http-contract` cross-language rows | 2 | **4** | `XL-1` composition arm is producing edges |
+| `subprocess` cross-language rows | 14 | **11** | `XL-3` — exactly the 3 doc-borne rows removed, 11 genuine preserved |
+| total relationships | 775,926 | 782,371 | `L-1`'s new bindings |
+| total symbols | 217,481 | 220,498 | |
+
+## 10.7 `EN-2` — external targets narrated as failures — FIXED
+
+The context sentence had only `target_external`, which is non-null for **both** an out-of-project
+reference and a reference the analyser could not place. So the head clause collapsed them and told
+every one of them the index had failed.
+
+**Measured: 87,457 rows carry `target_basis = 'external'`** and were described as "unresolved".
+
+`target_basis` is a **generated column that already distinguishes the two** (`symbol` / `external` /
+`unresolved`) and was **never selected** in the enrichment projection. It is now selected and passed
+to `inferContext`, which narrates an external target as "an external name outside this project" — a
+normal, expected reference to a stdlib or third-party symbol — and keeps "unresolved" for the
+genuine miss.
+
+The distinction matters because the two call for opposite responses: an external reference is
+correct behaviour; an unresolved one is the index admitting it could not place something.
+Conflating them made the honest signal unreadable.
+
+---
+
+## 11. Waves landed — the board at this point
+
+**12 fixed · 20 open · 1 blocked · 4 withdrawn · 1 merged** (38 rows, `verify-board.ts` PASS,
+`npm test` PASS end to end).
+
+| id | what | proof |
+|---|---|---|
+| `L-1` | `this.method()` bound via caller's `owner_symbol_id` | **0 → 10,424** in a full index; 3,107 false-dead methods cleared |
+| `SC-6` | ancestry falls back to `extends`/`implements` rows | ancestry **29 → 7,850** on aspnetcore |
+| `SEM-16` | `tfidf-v1` pseudo-embedding removed | **20,135 → 0** rows; log now says "provider returned no vectors" |
+| `SC-16` | visibility no longer fabricated (3 sources: writer, 25 analyzer sites, consumer) | 80,781 rows had a fake `public` |
+| `EN-2` | external vs unresolved narrated distinctly | **87,457** rows were mislabelled |
+| `SEM-1` | keyless `bb doctor` exits 0 | real binary, exit 0 |
+| `SEM-2` | embedding headline counts only readable dense vectors | 30,508 → 10,373 usable, 20,135 disclosed |
+| `NEW-1` | 4 user-facing frozen counts replaced with the scope | `grep` = 0 |
+| `SEM-4`/`SEM-4b` | two gates that enforced REMOVED contracts | 18/21 → 21/21; doctor gate 49/49 |
+| `G-1`/`G-2` | two permanently-RED gates (asserted 10 tools; there are 16) | both were `1 FAILURE`, now PASS |
+| `DT-1`/`DT-2` | two docs promised the deleted local fallback | corrected |
+| `XL-1` | controller∘action route composition | 79 → 381 distinct paths, **304 newly reachable**; http-contract rows 2 → 4 in a live index |
+| `XL-3` | doc code blocks no longer become hand-offs | **3 removed / 11 preserved**; subprocess 14 → 11 in a live index |
+| `XL-2` | C# protobuf conventions + bounded 3-level sibling climb | proven 9/9 on a synthetic layout; **honest 0 → 0** on aspnetcore (it has no `.pb.cs`) |
+| `XL-10` | ts↔js exemption | **BLOCKED on XL-4** — both candidate predicates measured and rejected |
+
+## 12. The gate that hid its own input
+
+Worth recording separately, because it is the same class of defect as everything above.
+
+`verify-board.ts` parsed row ids with `[A-Z]{2,4}-\d+`. Every single-letter prefix was therefore
+invisible: **all seven `G-*` rows and `L-1`..`L-4`** — 11 rows. The gate reported **38 rows and
+PASS** while the board held **49**, and it never applied a single field contract to the 11 it
+could not see.
+
+That is worse than having no gate. A block that silently skips part of its input still prints
+`PASS`, so it certifies the fraction it happened to read. Two of the skipped rows were the two
+permanently-red gates this wave fixed, and one was the parity gate — the gate was blind to
+exactly the defects it most needed to cover.
+
+Widened to `[A-Z]{1,4}`. True counts: **26 open · 16 fixed · 1 blocked · 1 deferred · 4 withdrawn
+· 1 merged**. Re-verified falsifiable: deleting the owner from `G-3` now exits 1; before the
+widening it passed silently.
+
+**Also fixed in the same pass (`G-7`):** the engine/dist parity gate sat **1,363 characters after
+`npm run build`** in the verify chain, so dist was always current by the time it was checked and
+the gate could only ever pass. Moved to the front. Now proven falsifiable:
+`touch src/ast/parallel-indexer.ts` → **FAIL 11/12**, `delta=513s`.
+
+---
+
+## 13. Final state
+
+`tsc --noEmit` clean · `npx tsup` ok · `npm test` **exit 0** end to end
+(`BOARD: PASS` then seven PASSING gates) · parity **12/12**.
+
+The board is the record now, not a prose summary:
+[BOARD.md](<corpus-root>/mcp/backbencher-brain/docs/index-integrity/BOARD.md). 49 rows,
+machine-checked, with the stated totals derived from the rows rather than typed.
