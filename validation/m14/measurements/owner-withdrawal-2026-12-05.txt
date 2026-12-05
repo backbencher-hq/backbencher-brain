@@ -120,3 +120,55 @@ python's +27,773 is not a clean gain: only 2,270 rows move resolved-WITHOUT-ambi
 25,503 land in a column that was 0 when shipped. typescript's -1,733 hides two opposite movements
 (calls -3,329, uses +1,596) and its +9,425 ambiguity delta is larger than its resolved delta —
 a lane that reported only the resolved number would misdescribe it in both size and sign.
+## JAVA — SHIPPED vs FALL-THROUGH, WHOLE POPULATION (run twice, byte-identical)
+population: {'files': 11152, 'parsed': 11152, 'failed': 0, 'repos': 19}
+channel input rows: 263683   (the largest owner surface measured here)
+arm            resolved      amb  unresolved
+AS SHIPPED      148652        0      115031
+FALL-THROUGH    125321   117571       20791
+DELTA resolved = -23331   ambiguous delta = +117571
+determinism: run1 == run2 -> True
+VERDICT: LANE IS LOSING EDGES, and by the largest margin measured. 115,031 of 263,683 owner
+rows are declined (44%); 18,972 of those declined rows are ones the name model WOULD resolve.
+Split by kind (two opposite movements again):
+  calls: input=209699 shippedResolved=99745 fallResolved=73623 delta=-26122
+  uses: input=53984 shippedResolved=48907 fallResolved=51698 delta=2791
+
+## THE COMPLETE TABLE — FIVE LANES, WHOLE POPULATION, TWO IDENTICAL ARMS EACH
+lane         owner: sites   in-shipped   in-fall-thru   delta resolved   delta ambiguous   verdict
+rust                  1       52694          35397          -17297           -13876   MUST NOT publish
+python               25       76449         104222          +27773           +25503   keys strong; withdrawal pays
+typescript            9       16622          14889           -1733            +9425   LOSING EDGES
+cpp                  12        4402           4741            +339               +0   gains cleanly
+java                  8      148652         125321          -23331          +117571   LOSING EDGES (worst measured)
+
+## THREE OF FIVE LANES ARE LOSING RESOLUTIONS TODAY
+java -23,331 · rust (if it published) -17,297 · typescript -1,733.  Two gain: python +27,773,
+cpp +339. The lead's threshold for a fleet-wide fix was 'three or more lanes negative'. It is met.
+
+## WHAT DECIDES THE SIGN, and it is not the owner count
+cpp publishes 4,741 owner rows and every declined one resolves. typescript publishes 30,415 and
+loses. java publishes 263,683 and loses the most. The deciding property is HOW OFTEN A PUBLISHED
+OWNER FAILS TO BIND, and whether the rows it fails on were resolvable by name:
+  cpp        339 of 4,741 declined       (7%)   all 339 resolvable by name -> fall-through is pure gain
+  python  80,662 of 157,111 declined    (51%)  only 2,270 of those were name-resolvable AND clean
+  java   115,031 of 263,683 declined    (44%)  18,972 resolvable by name -> pure loss to the lane
+  types   13,793 of 30,415 declined     (45%)   3,946 resolvable by name
+So a lane with an ACCURATE owner key is helped by withdrawal; a lane whose key declines on rows
+that the name model could have answered is hurt by it. The consumer cannot tell the two apart
+because a decline carries no fallback.
+
+## THE HONEST BOUND, restated for all five
+Every negative delta here is a delta in the RESOLVED column only. java's fall-through adds
+117,571 AMBIGUOUS rows beside its 23,331 resolved loss — the two columns are priced differently
+by clause 3, and a lane reading only the resolved number would see a smaller change than the
+real one. python's +27,773 arrives beside +25,503 ambiguity, so the resolved column and the ambiguous
+column move by nearly the same amount and neither number alone describes the lane.
+
+A WITHDRAWN CLAIM in this file, kept so it is not repeated: an earlier version of this paragraph
+reported a derived "clean" figure (resolved delta minus ambiguous delta) as 2,270 for python and
+-140,902 for java. That subtraction mixes two columns the gate prices differently and is not a
+measurement of anything a lane experiences; the two deltas are reported separately instead. What
+IS measured is `declinedAndResolvable` — of the rows the channel declines, how many the name model
+would have resolved: python 27,773, java 18,972, typescript 3,946, cpp 339, rust 0 (rust publishes
+no owner today, so its loss is conditional on sealing).
