@@ -2181,3 +2181,85 @@ precondition: the gate **already has** an owner channel that binds member reads
 (`owner-channel.ts`, `OWNER_FILTER_KINDS.uses`), and it reaches **zero** of these rows because the Go
 analyzer publishes **no `metadata.owner` on any `uses` row**. The blocker is not a missing resolution
 strategy — it is that Go does not state the receiver's type.
+
+---
+
+## ROUND 8 — feeding `metadata.owner`: STOPPED, the blocker is in the CONSUMER (`validation/m14/go/GO-R8-OWNER-SEAL-STOPPED.md`)
+
+Brief condition (d) fired: **shipping the seal today would cost 1,936 resolved rows and buy 37.** The
+re-pricing problem is in the consumer, not the producer. **No analyzer change was made.**
+
+Whole-repo `caddy` (361/361), self-test PASS, parse failures 0, degraded 0. All 8,134 non-external
+`uses` rows:
+
+| state | resolved | ambDeclOnly | ambBoth | unresolved |
+| --- | --- | --- | --- | --- |
+| **today** (no owner) | **4,506** | 1,270 | 615 | 1,743 |
+| **seal alone** (owner emitted, consumer as shipped) | **2,570** | 1,201 | 574 | 3,789 |
+| **seal + consumer accepts `struct`** | **4,156** | 1,201 | 574 | 2,203 |
+
+**LOSS seal alone 1,936 · LOSS seal+struct 387 · GAIN seal+struct 37.** Net loss either way.
+
+### Why — a DECLINE is not a fall-through
+
+`classifyEdge` (`incoming-rule.ts:2311`) treats a declined owner as authoritative in the negative
+direction: it returns `unresolved` and does **not** fall back to the name model. That is correct —
+production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every `calls`/`uses` row
+carrying `metadata.owner`. So **an owner the channel cannot bind is worse than no owner at all**: the
+row loses the binding it already had.
+
+### The root cause is one kind string
+
+| | value |
+| --- | --- |
+| `OWNER_CLASS_LIKE` (`owner-channel.ts:57`) | `class`, `interface`, `trait`, `enum` |
+| `CLASS_LIKE` (`member-owner-resolution.ts:69`) | `class`, `interface`, `trait`, `enum` |
+| **Go publishes a struct as** | **`struct`** |
+
+```
+ownerChannelVerdict with the gate's own pools           -> declined / ownerAbsent
+same pools with struct treated as class-like           -> resolved / direct
+```
+
+`ownerAbsent` is the wrong verdict and the expensive one: the struct **is** present, with the member,
+in the row's own file.
+
+### (a) What owner each row SHOULD carry — classified, not guessed
+
+| receiver story | rows | owner |
+| --- | --- | --- |
+| method receiver `func (h *T)` | **2,063** | `T` — structurally exact, from Go's own clause |
+| package qualifier `pprof.Index` | 1,308 | **none** — a package is not a class-like owner |
+| bare identifier (no receiver) | 1,524 | **none** |
+| unknown receiver type | ~3,490 | **none** — emit nothing; silence is the contract |
+
+### (b) The ceiling, under a FIXED consumer
+
+| consumer | owner channel resolves |
+| --- | --- |
+| **as shipped** | **0 of 2,063** |
+| **`struct` admitted** | **1,586 of 2,063** |
+
+The key is worth 1,586 bindings — but the net table shows they are largely **not new resolutions**:
+they are rows the name model already answered, re-answered.
+
+### (c) Negative controls — all four discriminate
+
+| # | case | verdict |
+| --- | --- | --- |
+| C1 | owner present, declares the member | `resolved`/`direct` |
+| C2 | owner **absent** | **`declined`/`ownerAbsent`** ✓ |
+| C3 | owner present, member names nothing | **`declined`/`noMember`** ✓ |
+| C4 | owner present, target of wrong kind | **`declined`/`noMember`** ✓ |
+
+The controls are sound, which is why the 1,936 loss is a real number and not a broken probe.
+
+### The order that must happen instead
+
+1. **Consumer first** — admit `struct` to `OWNER_CLASS_LIKE` **and** `CLASS_LIKE`. That is a
+   **fleet-wide** file: `SymbolKind.Struct` is published by **12 analyzers** (c, cpp, csharp, elixir,
+   erlang, fsharp, go, nim, objective-c, rust, solidity, swift), so it must be measured against those
+   lanes before shipping. **This lane does not own it.**
+2. **Then** the producer seal, restricted to the 2,063 receiver-clause rows, never the unknowns.
+3. **Re-measure the 387 loss** — a correct owner exists there but the channel's answer differs from
+   the name model's. That residue is the real question, not this key.
