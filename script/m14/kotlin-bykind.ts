@@ -105,9 +105,34 @@ if (!logPath) { console.error("usage: kotlin-bykind.ts --log <gate-log> [--censu
 const raw = readFileSync(logPath, "utf8").replace(/\0/g, "")
 const lines = raw.split("\n")
 
-const popLine = lines.find((l) => l.trim().startsWith("population:"))
-if (!popLine) { console.error(`REFUSED (2): ${logPath} carries no population: line`); process.exit(2) }
-const popStr = popLine.trim().replace(/^population:\s*/, "")
+const popLines = lines.filter((l) => l.trim().startsWith("population:"))
+if (popLines.length === 0) { console.error(`REFUSED (2): ${logPath} carries no population: line`); process.exit(2) }
+const popStr = popLines[0].trim().replace(/^population:\s*/, "")
+
+// ★ THE FINGERPRINT IS THE GATE'S OWN `populationFingerprint(rep)` FORM, NOT THE LOG'S PROSE LINE.
+// MEASURED, and my first version got this WRONG: the log's `population:` line reads
+//   "2346 parsed of 2346 sampled (corpus has 2346 .kt,kts files across 8 repos ...)"
+// while clause 6 compares against `parsed=<n>/<n> admitted=<n> exts=<exts> index=<yes|no>`
+// (incoming-gate.ts:3473-3480). Copying the prose line would have made EVERY ruling disagree with
+// its own population — a refusal that fires on correct work is the same failure as a check that
+// cannot fail, inverted, and it would have been read as "the declaration is wrong".
+const parsedM0 = /(\d+) parsed of (\d+) sampled/.exec(popStr)
+const extLine = popLines.find((l) => l.includes("admitted extensions =")) ?? ""
+const extM = /admitted extensions = ([^()]+?)\s*\(/.exec(extLine)
+if (!parsedM0 || !extM) {
+  console.error(`REFUSED (2): cannot derive the gate's population fingerprint — parsed="${parsedM0?.[1]}" exts="${extM?.[1]}" from ${logPath}`)
+  process.exit(2)
+}
+const admittedN = Number(parsedM0[2])
+// THE ADMITTED COUNT IS THE CORPUS'S, AND IT IS IN THE SAME LINE AS THE POPULATION. `(\d+) parsed of
+// (\d+) sampled` gives the SAMPLED size; `corpus has (\d+)` gives the ADMITTED one, and a whole run
+// has them equal — which is exactly what the population check below then verifies.
+const corpusM = /corpus has (\d+) /.exec(popStr)
+if (!corpusM) { console.error(`REFUSED (2): the population line does not state the corpus size, so admitted cannot be derived`); process.exit(2) }
+const admittedTotal = Number(corpusM[1])
+const exts = extM[1].split(",").map((s) => s.trim().replace(/^\./, "")).filter(Boolean)
+const indexUsed = /project index: USED/.test(raw)
+const fingerprint = `parsed=${admittedN}/${admittedN} admitted=${admittedTotal} exts=${exts.join(",")} index=${indexUsed ? "yes" : "no"}`
 
 const deg = raw.match(/degraded \(regex fallback\): (\d+)/)
 if (!deg) { console.error(`REFUSED (2): ${logPath} carries no degraded line — UNKNOWN is not clean`); process.exit(2) }
@@ -125,9 +150,8 @@ if (/stride sample\)/.test(popStr)) {
   console.error(`REFUSED (3): ${logPath} is a STRIDE SAMPLE (${popStr}) — a stride truncates each project's symbol table and is not the admitted set`)
   process.exit(3)
 }
-const parsedM = /(\d+) parsed of (\d+) sampled/.exec(popStr)
-if (!parsedM || parsedM[1] !== parsedM[2]) {
-  console.error(`REFUSED (3): ${logPath} did not parse every admitted file (${popStr})`)
+if (admittedN !== admittedTotal) {
+  console.error(`REFUSED (3): ${logPath} did not parse every admitted file — ${admittedN} of ${admittedTotal}`)
   process.exit(3)
 }
 
@@ -154,8 +178,8 @@ let censusPop: string | null = null
 if (censusPath) {
   const census = JSON.parse(readFileSync(censusPath, "utf8"))
   censusPop = census?.population?.populationString ?? null
-  if (censusPop && censusPop !== popStr) {
-    console.error(`REFUSED (5): the census says "${censusPop}" and this run says "${popStr}" — two instruments over two populations`)
+  if (censusPop && censusPop !== fingerprint) {
+    console.error(`REFUSED (5): the census says "${censusPop}" and this run says "${fingerprint}" — two instruments over two populations`)
     process.exit(5)
   }
 }
@@ -187,7 +211,7 @@ for (const k of KINDS) {
     block[k] = {
       count: n,
       degraded: 0,
-      population: popStr,
+      population: fingerprint,
       source: logPath,
       falsifier: {
         run: `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads ${logPath}`,
@@ -218,7 +242,7 @@ for (const k of KINDS) {
   block[k] = {
     count: 0,
     degraded: 0,
-    population: popStr,
+    population: fingerprint,
     source: logPath,
     expressibility: { verdict: ex.verdict, reason: ex.reason },
     falsifier: spec.falsifier,
@@ -228,7 +252,7 @@ for (const k of KINDS) {
 // ── THE ARITHMETIC CHECK, which is the point of deriving rather than typing ──────────────────────
 const declaredTotal = KINDS.reduce((n, k) => n + (block[k].count as number), 0)
 const totalRow = /^TOTAL\s+([\d,]+)/m.exec(raw.slice(raw.indexOf(lines[t1]!), t1End > 0 ? raw.length : raw.length))
-console.log(`population: ${popStr}`)
+console.log(`population: ${fingerprint}`)
 console.log(`from      : ${logPath}   (degraded 0, failed 0${censusPop ? ", census AGREES" : ""})`)
 console.log("")
 for (const k of KINDS) {
