@@ -6034,3 +6034,67 @@ dispatched after this commit.
 The cost is real and measurable: two lanes spent part of a turn rediscovering context that was already
 committed, and rust's lane explicitly reported *"R124–R127 do not exist in either checkout"* and proceeded on
 partial information. That is a wasted turn for a lane whose work is otherwise the best in the round.
+
+## R149 — THE FALL-THROUGH FIX IS REFUTED, and R144's headline is INVERTED. A suppressed wrong edge and a suppressed right edge both read "unresolved".
+
+I was one message from authorising a shared-machinery change on the strength of R144. The rust lane ran the
+correctness test instead, and it kills the fix.
+
+### The test
+
+For every **declined-but-name-resolvable** row — the rows a fall-through would add — compare the declaration
+the name model binds (via that declaration's own `ownerName`) against the owner the edge actually published.
+
+| lane | declined+resolvable | tested | **SAME class** | **DIFFERENT class** | **% WRONG** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| java | 18,972 | 8,865 | 1,730 | 7,135 | **80.5%** |
+| python | 27,773 | 15,872 | 669 | 15,118 | **95.8%** |
+| typescript | 3,946 | 2,268 | 698 | 1,090 | **61.0%** |
+| **cpp** | 339 | 140 | **140** | **0** | **0.0%** |
+
+**A plain fall-through trades a wall for a WRONG EDGE in every lane but cpp.** Verified by me from the
+stored correctness blocks, not taken on report.
+
+**Coverage caveat, stated because it is real:** the test spans 41–58% of the declined rows, not all
+(java 46.7%, python 57.1%, typescript 57.5%, cpp 41.3%). The direction is not a sampling artifact — 95.8%
+wrong over 15,872 rows cannot invert at the remaining 43% — but the exact shares are of a tested subset.
+
+### The inversion, and it is the most important sentence of the round
+
+**python's +27,773 — recorded in R144 as the wave's largest POSITIVE delta, "keys strong, withdrawal pays" —
+is 95.8% wrong bindings.** The two readings are one fact from two sides:
+
+> **A suppressed wrong edge and a suppressed right edge both read `unresolved`. A ledger built on the
+> resolved column alone cannot distinguish protecting the index from losing information, so any fix priced
+> on that column mis-prices itself by an order of magnitude in BOTH directions.**
+
+**java and typescript look like victims (−23,331, −1,733) and are actually being PROTECTED.** The owner
+channel's withdrawal is not costing them resolutions; it is declining to bind their member reads to the wrong
+class. The only lane that would genuinely benefit is **cpp at +339, of which 140 tested and 0% wrong** — and
+339 edges is not worth a shared-machinery change serving 50 lanes.
+
+**cpp is the discriminating control,** and that is what makes the test trustworthy: it does not condemn
+everything, it condemns exactly the lanes where the bindings would be wrong.
+
+### R144 is corrected, not withdrawn
+
+Its direction stands and is now stronger — every sealing arm is net negative — but two figures change:
+- **rust: −17,297, not the −12,147/9,691 pair.** The earlier numbers came from a stale JSON written before
+  the probe keyed the qualified-name space. Two fresh runs are byte-identical and **reproduce the shipped
+  declaration's own `calls` row exactly (52,694 / 85,103)**.
+- **java −23,331 and typescript −1,733 stand as MEASURED, but their INTERPRETATION flips**: they are being
+  protected, not harmed.
+
+### What is not fixed, with its falsifier
+
+The narrow rule the data actually supports — **fall through only where the receiver's type is known AND
+equals the bound declaration's owner** — needs the owner channel to return a **third outcome** rather than a
+boolean. That is a shared-machinery contract change serving every lane, so it is stated in the artefact and
+deliberately **not implemented**.
+
+Its falsifier: *if any lane's `same class` share is ≥ its `different class` share, the narrow rule buys less
+than it costs.* On these four lanes it buys a lot (java 19.5% right, typescript 39%, cpp 100%) — so the rule
+is worth building, on evidence, later.
+
+**Also: `c` is UNMEASURED, not clean** — 0 owner rows across 5,002 files, and control C4 refused to report
+that as a zero. That refusal is correct and is the absent-vs-zero rule applied properly.
