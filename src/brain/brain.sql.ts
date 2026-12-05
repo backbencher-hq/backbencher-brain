@@ -31,7 +31,12 @@ export const BrainFileTable = sqliteTable(
     line_count: integer(),
     language: text(),
     last_modified: real(),
-    indexed_at: text(),
+    // SC-11: `indexed_at: text()` was declared here and dropped 2026-12-05 —
+    // no writer (parallel-indexer's insertFile never named it; the only
+    // assignments wrote synthetic cross_lang_file_* placeholder rows) and no
+    // reader (freshness reads file_hash/size_bytes/last_modified). Measured
+    // 0/7,383 on the reference store. A pre-existing store keeps the empty
+    // column; CREATE TABLE IF NOT EXISTS never alters an existing table.
     layer: text(), // e.g., "ui", "business", "data", "infrastructure"
     is_test_file: integer({ mode: "boolean" }),
     is_config_file: integer({ mode: "boolean" }),
@@ -195,7 +200,11 @@ export const BrainImportTable = sqliteTable(
     is_external: integer({ mode: "boolean" }), // External package vs internal
     package_name: text(), // For external imports
     line_number: integer(),
-    is_dynamic: integer({ mode: "boolean" }), // Dynamic imports
+    // SC-11: `is_dynamic: integer(...)` was declared here and dropped 2026-12-05
+    // — no writer and no reader (0/32,978 on the reference store). The
+    // dynamic-import fact lives on `brain_relationship.metadata` as
+    // `isDynamic`/`isDynamicImport`, which is written and is read; this column
+    // was a second, empty spelling of it. A pre-existing store keeps it.
     resolved_symbol_id: text(), // Link to actual symbol if internal
     ...Timestamps,
   },

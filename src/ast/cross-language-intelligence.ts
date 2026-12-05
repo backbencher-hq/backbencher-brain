@@ -881,7 +881,9 @@ export namespace CrossLanguageIntelligence {
       line_count: 0,
       language: null,
       last_modified: Date.now(),
-      indexed_at: new Date().toISOString(),
+      // SC-11: `indexed_at` was dropped from the schema (no writer, no reader).
+      // This placeholder row was its only source, and a synthetic
+      // `cross_lang_file_*` row's timestamp is not an index fact anyway.
       content: null,
       system: null,
       layer: null,

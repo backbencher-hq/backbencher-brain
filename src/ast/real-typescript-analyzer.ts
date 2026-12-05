@@ -707,6 +707,60 @@ function literalModulePath(node: Node): string | undefined {
   return undefined
 }
 
+/**
+ * An API PATH, and only when the source actually names one.
+ *
+ * SC-10. The `api_contract_path` column promises "the exact Route URL or Fetch
+ * URL". A template literal with a substitution names no URL: `stringContent`
+ * returns its literal PREFIX, so `` fetch(`http://127.0.0.1:${port}/json/list`) ``
+ * published `http://127.0.0.1:` — a truncated URL that `new URL()` quietly
+ * normalises to `http://127.0.0.1/`, inventing a port-less endpoint. That was the
+ * ONLY non-workflow value in the reference store, so the column's entire
+ * non-YAML population was this one fabrication.
+ *
+ * Three refusals, each for a measured shape:
+ *  1. a template with any substitution  — a prefix is not a path;
+ *  2. a bare relative word (`"users"`, `"api/users"`) — an API path is written
+ *     with a leading slash or a scheme, and guessing one would add a character
+ *     the source does not contain;
+ *  3. a string that parses as a URL with an EMPTY port — the exact artefact
+ *     above, kept as a guard because it can also arrive from a plain string.
+ */
+function literalApiPath(node: Node): string | undefined {
+  if (!node) return undefined
+  if (node.type === "template_string") {
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const c = node.namedChild(i)
+      if (c && c.type !== "string_fragment") return undefined
+    }
+  } else if (node.type !== "string") {
+    return undefined
+  }
+  const raw = stringContent(node).trim()
+  if (raw === "") return undefined
+  const trimmed = raw.endsWith("/") && raw.length > 1 ? raw.slice(0, -1) : raw
+  if (raw.includes("${")) return undefined
+  const hasScheme =
+    raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("//")
+  if (!hasScheme && !trimmed.startsWith("/")) return undefined
+  if (hasScheme) {
+    try {
+      const u = new URL(raw)
+      if (u.port === "") {
+        // `http://host:` — a colon with no port. `new URL` accepts and drops it,
+        // which is precisely why it must be refused here.
+        const afterScheme = raw.slice(raw.indexOf("//") + 2)
+        const hostEnd = afterScheme.search("[/?#]")
+        const hostPart = hostEnd === -1 ? afterScheme : afterScheme.slice(0, hostEnd)
+        if (hostPart.endsWith(":")) return undefined
+      }
+    } catch {
+      return undefined
+    }
+  }
+  return raw
+}
+
 function stripCommentMarkers(text: string): string {
   if (text.startsWith("//")) return text.slice(2).trimStart()
   if (text.startsWith("/*")) {
@@ -714,6 +768,71 @@ function stripCommentMarkers(text: string): string {
     return text.slice(2, end).trim()
   }
   return text.trim()
+}
+
+/**
+ * `/* … *&#47;` → the prose a human wrote.
+ *
+ * `stripCommentMarkers` above is the COMMENT-array reader and is deliberately
+ * literal: it strips the two delimiters only, so a block comment arrives as
+ *
+ *     * The point of this.
+ *     * @param x thing
+ *
+ * — the per-line `*` continuation survives, and every consumer that renders a
+ * comment has to remember to strip it. A docstring is prose, not the comment's
+ * raw text, so the per-line marker is removed here and nowhere else.
+ *
+ * Deliberately conservative in the same sense as `lsp/doc_comment.ts`
+ * `stripCommentMarkup`: delimiters and continuation marks out, the author's
+ * words otherwise unchanged. No reflow, no capitalisation, no rewriting.
+ */
+function docstringProse(text: string): string {
+  let body = text
+  if (body.startsWith("/*")) body = body.slice(body.startsWith("/**") ? 3 : 2)
+  if (body.endsWith("*/")) body = body.slice(0, -2)
+  const lines: string[] = []
+  for (const raw of body.split("\n")) {
+    let l = raw.replace(/\r$/, "").trimEnd()
+    l = l.replace(/^\s*\*\s?/, "")
+    lines.push(l.replace(/\s+$/, ""))
+  }
+  while (lines.length > 0 && lines[0]!.trim() === "") lines.shift()
+  while (lines.length > 0 && lines[lines.length - 1]!.trim() === "") lines.pop()
+  return lines.join("\n").trim()
+}
+
+/**
+ * The DOCSTRING of the declaration `node` starts — the fact `brain_symbol
+ * .docstring` carries — or `undefined` when the declaration is undocumented.
+ *
+ * ADJACENT, NOT NEAREST. A JSDoc block belongs to the declaration whose first
+ * line is the line AFTER the comment's last line. That is the same rule
+ * `lsp/doc_comment.ts` states for hover, and it is the rule that makes an
+ * absence honest: a comment separated by a blank line, or by any statement,
+ * documents nothing here and is NOT borrowed. `extractComments` above
+ * deliberately tolerates a blank line (a comment run split by one blank line is
+ * still the same remark); a docstring cannot, because a borrowed docstring is
+ * confidently wrong and a reader has no way to tell it from an owned one.
+ *
+ * `export`/`declare` wrappers: the JSDoc precedes the `export` keyword, so the
+ * anchor is the wrapper when there is one — exactly the walk `extractComments`
+ * already does for the same reason.
+ *
+ * MEASURED CEILING (2026-12-05, this repository's own src/): 1,517 of 3,243
+ * top-level declarations (46.8%) have an adjacent document block. That is the
+ * population this can reach; the rest are genuinely undocumented, and returning
+ * `undefined` for them is the correct answer rather than a gap.
+ */
+function adjacentDocstring(node: Node): string | undefined {
+  const anchor = node.parent && node.parent.type === "export_statement" ? node.parent : node
+  let prev = anchor.previousSibling
+  const anchorRow = anchor.startPosition.row
+  while (prev && prev.type === "comment" && prev.endPosition.row + 1 === anchorRow) {
+    if (prev.text.startsWith("/*")) return docstringProse(prev.text)
+    prev = prev.previousSibling
+  }
+  return undefined
 }
 
 function hasBraceEquals(text: string): boolean {
@@ -4139,6 +4258,7 @@ class TypeScriptAnalysisRunner {
       decorators:
         modifiers.decorators.length > 0 ? modifiers.decorators : undefined,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       qualified_calls: undefined, // M3: filled in the post-extraction pass
       apiContractPath: apiContract.path,
       taintSources: this.extractTaintSources(node),
@@ -4223,6 +4343,7 @@ class TypeScriptAnalysisRunner {
       decorators:
         modifiers.decorators.length > 0 ? modifiers.decorators : undefined,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       genericParameters: typeParams.length > 0 ? typeParams : undefined,
       ...this.scopeManager.getOwnerInfoForDeclaration(node),
       metadata: {
@@ -4380,6 +4501,7 @@ class TypeScriptAnalysisRunner {
         stripTrailingDot(this.scopeManager.buildQualifiedName("")) || undefined,
       visibility: exportStatus.isExported ? "public" : "private",
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       genericParameters: typeParams.length > 0 ? typeParams : undefined,
       ...this.scopeManager.getOwnerInfoForDeclaration(node),
       metadata: {
@@ -4449,6 +4571,13 @@ class TypeScriptAnalysisRunner {
                 : undefined,
               ownerName: interfaceName,
               ownerKind: ASTEngine.SymbolKind.Interface,
+              // SC-2 second seam: a documented INTERFACE FIELD. The `property`
+              // kind is 54% of this repository's symbols and carried a docstring
+              // on 10 of 2,167 (0.5%) because this emitter never read one — the
+              // class-field emitter beside it did. Measured on the 131-file
+              // subtree: 733 of 11,121 documented field shapes were reachable in
+              // the source and 0 reached the store.
+              docstring: adjacentDocstring(member),
               metadata: {
                 isOptional,
                 isInterfaceMember: true,
@@ -4473,6 +4602,19 @@ class TypeScriptAnalysisRunner {
               returnType,
               ownerName: interfaceName,
               ownerKind: ASTEngine.SymbolKind.Interface,
+              // SC-2 third seam: a documented INTERFACE METHOD. Same gap as the
+              // property emitter above (`interface`/`method` carried a docstring
+              // on nothing), and the same one-line rule.
+              docstring: adjacentDocstring(member),
+              // SC-5: an interface METHOD may declare its OWN type parameters
+              // (`interface Rows { select<T>(id: string): T }`). The METHOD_DEFINITION
+              // emitter below already reads them; this signature emitter did not,
+              // so a generic interface member was the only generic declaration in
+              // the language that reached the store with a NULL column.
+              genericParameters: (() => {
+                const tp = this.extractTypeParameters(member)
+                return tp.length > 0 ? tp : undefined
+              })(),
               metadata: {
                 isInterfaceMember: true,
               },
@@ -4578,6 +4720,7 @@ class TypeScriptAnalysisRunner {
       returnType: typeValue?.text,
       genericParameters: typeParams.length > 0 ? typeParams : undefined,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       ...this.scopeManager.getOwnerInfoForDeclaration(node),
       metadata: {
         isExported: exportStatus.isExported,
@@ -4626,6 +4769,7 @@ class TypeScriptAnalysisRunner {
             ownerName: name,
             ownerKind: ASTEngine.SymbolKind.Type,
             isStatic: false,
+            docstring: adjacentDocstring(member),
             metadata: {
               isOptional: this.hasToken(member, "?"),
               isTypeAliasMember: true,
@@ -4674,6 +4818,7 @@ class TypeScriptAnalysisRunner {
         stripTrailingDot(this.scopeManager.buildQualifiedName("")) || undefined,
       visibility: exportStatus.isExported ? "public" : "private",
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       ...this.scopeManager.getOwnerInfoForDeclaration(node),
       metadata: {
         isExported: exportStatus.isExported,
@@ -4843,6 +4988,7 @@ class TypeScriptAnalysisRunner {
         decorators:
           modifiers.decorators.length > 0 ? modifiers.decorators : undefined,
         comments: this.extractComments(node),
+        docstring: adjacentDocstring(node),
         // M3: qualified_calls is filled by the post-extraction pass (see
         // _pendingQualifiedCalls) — only arrow/function-valued declarators are
         // enqueued, and a plain variable has no call paths of its own.
@@ -5115,6 +5261,7 @@ class TypeScriptAnalysisRunner {
         modifiers.decorators.length > 0 ? modifiers.decorators : undefined,
       complexity: ownComplexity,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       qualified_calls: undefined, // M3: filled in the post-extraction pass
       apiContractPath,
       taintSources: this.extractTaintSources(node),
@@ -5177,6 +5324,7 @@ class TypeScriptAnalysisRunner {
       visibility: "public",
       parameters: params,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       qualified_calls: undefined, // M3: filled in the post-extraction pass
       apiContractPath: apiContract.path,
       ...ownerInfo,
@@ -5324,6 +5472,7 @@ class TypeScriptAnalysisRunner {
       decorators:
         modifiers.decorators.length > 0 ? modifiers.decorators : undefined,
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       ...ownerInfo,
       metadata: {
         isReadonly: modifiers.isReadonly,
@@ -6651,6 +6800,7 @@ class TypeScriptAnalysisRunner {
         stripTrailingDot(this.scopeManager.buildQualifiedName("")) || undefined,
       visibility: exportStatus.isExported ? "public" : "private",
       comments: this.extractComments(node),
+      docstring: adjacentDocstring(node),
       ...this.scopeManager.getOwnerInfo(),
       metadata: {
         isExported: exportStatus.isExported,
@@ -12356,13 +12506,23 @@ class TypeScriptAnalysisRunner {
             if (args && args.namedChildCount > 0) {
               let url = ""
               const firstArg = args.namedChild(0)
-              if (
-                firstArg &&
-                (firstArg.type === "string" ||
-                  firstArg.type === "template_string")
-              ) {
-                url = stringContent(firstArg)
-              }
+              // SC-10 (review 2026-12-04): `stringContent` on a TEMPLATE returns
+              // the literal PREFIX, and an API path that is a prefix is a URL
+              // that does not exist. Measured on the 217,481-symbol reference
+              // store: the one non-workflow row was `script/m13/
+              // verify-visualize-browser.ts` `openBrowser` -> 'http://127.0.0.1:',
+              // extracted from `fetch(`http://127.0.0.1:${port}/json/list`)`.
+              // `http://127.0.0.1:` is not a contract — it is the first 17
+              // characters of one, and `new URL()` silently normalises it to
+              // `http://127.0.0.1/`, a URL with no port that the source never
+              // names. That is the same fabricated-target class the
+              // `literalModulePath` rule beside it already refuses for module
+              // specifiers, so the same answer applies: computed means absent.
+              //
+              // `literalApiPath` also refuses a template whose substitution was
+              // the ONLY thing making it a URL, and any string that parses as a
+              // URL with an EMPTY port (the exact truncated shape above).
+              if (firstArg) url = literalApiPath(firstArg) ?? ""
 
               let method = "GET"
               if (calleeText.startsWith("axios.")) {
