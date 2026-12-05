@@ -172,3 +172,45 @@ measurement of anything a lane experiences; the two deltas are reported separate
 IS measured is `declinedAndResolvable` — of the rows the channel declines, how many the name model
 would have resolved: python 27,773, java 18,972, typescript 3,946, cpp 339, rust 0 (rust publishes
 no owner today, so its loss is conditional on sealing).
+
+## THE CORRECTNESS TEST — are the fall-through resolutions RIGHT or merely AVAILABLE?
+
+This is the question that decides the fix. A fall-through that binds a row to the WRONG class
+is worse than a decline, so each declined-but-name-resolvable row is compared: the declaration
+the name model binds carries its OWN `ownerName`, and that is checked against the owner the edge
+published. `same` = the right class's member. `different` = the receiver is class A and the only
+declaration of that name is a member of class B, so the binding CANNOT be correct.
+
+lane         delta resolved   same class   DIFFERENT class   undecidable   % WRONG of judgeable
+java                -23331         1730              7135             0       80.5%
+typescript           -1733          698              1090           480       61.0%
+cpp                   +339          140                 0             0        0.0%
+
+### THE FIX IS REFUTED AS SPECIFIED
+A plain fall-through on `declined` is NOT a safe rule. On java it would introduce 7,135 bindings
+to a member of a class the receiver is not; on typescript 1,090. It would trade a wall for a
+wrong edge — the exact trade the arbiter exists to refuse — in the two lanes that were losing
+the most. cpp is the control that shows the test is not simply condemning everything: 140 of its
+140 judgeable rows bind to the right class and NONE wrong.
+
+### WHY, and it is the same asymmetry R137 found in the other direction
+A java fall-through binds `receiver.toByteArray()` to the only project declaration named
+`toByteArray`, which belongs to an unrelated class. That is the arbitraryTwin failure. The
+decline was CORRECT on those rows: the channel could not prove the receiver's type, and the name
+model cannot either — it only appears to, because exactly one declaration happens to share the
+member's spelling. The 1,730 java rows that DO bind correctly are rows where the receiver's type
+was written in the source and the name model happened to land on it.
+
+### WHAT THIS MEANS FOR THE TABLE ABOVE, stated so the two are not conflated
+The -23,331 / -1,733 numbers measure how many rows the withdrawal removes from `resolved`. They
+do NOT measure how many of those were good resolutions. This test says most of java's and
+typescript's were not: the lane 'loses' edges it should not have had. rust's loss is different in
+kind — rust publishes no owner at all, so its -17,297 is a cost of ADOPTING the key, not of
+holding it wrong.
+
+### THE NARROWER RULE THIS POINTS AT (stated, not implemented, and not mine to ship)
+A fall-through is safe only where the receiver's type is KNOWN and equals the bound declaration's
+owner. That is `same class` above, and it is computable from evidence already on the edge. It
+would need the owner channel to return 'declined, but the name model's answer agrees with my
+owner' as a third outcome rather than a boolean, which is a shared-machinery contract change
+serving every lane and is NOT authorised on this lane's evidence.

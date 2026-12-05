@@ -107,6 +107,8 @@ const analyzer: any = new analyzerMod[spec.cls]()
 const num = (x: any): number => (typeof x === "number" && Number.isFinite(x) ? x : 0)
 
 type Rec = { file: string; name: string; kind: string; line: number; endLine: number; ownerName: string | null; superTypes: string[] }
+/** A declaration's CLASS, so a name-model binding can be checked against the receiver the row names. */
+const declOwnerByRepo = new Map<string, Map<string, Set<string>>>()
 type Row = {
   target: string; file: string; repo: string; line: number | null; label: string
   owner: string | null; claim: any; ownFileDeclares: boolean
@@ -137,6 +139,11 @@ for (const p of wanted) {
     const fqn = (s?.metadata as any)?.fqn
     if (typeof fqn === "string" && fqn && fqn !== name) decl.set(fqn, (decl.get(fqn) ?? 0) + 1)
     let ks = kinds.get(name); if (!ks) kinds.set(name, (ks = new Set())); ks.add(kind)
+    {
+      let owners = declOwnerByRepo.get(p.repo); if (!owners) declOwnerByRepo.set(p.repo, (owners = new Map()))
+      const symOwner = typeof s?.ownerName === "string" && s.ownerName.length > 0 ? s.ownerName : ""
+      let os = owners.get(name); if (!os) owners.set(name, (os = new Set())); os.add(symOwner)
+    }
     recs.push({
       file: p.file, name, kind,
       line: num(s?.range?.startLine), endLine: num(s?.range?.endLine) || num(s?.range?.startLine),
@@ -171,6 +178,27 @@ const oc: any = await import(path.join(ROOT, "script/m14/owner-channel.ts"))
 const poolsByRepo = new Map<string, any>()
 for (const [repo, recs] of recsByRepo) poolsByRepo.set(repo, oc.buildOwnerProjectPools(recs))
 
+/**
+ * THE CORRECTNESS TEST — the question that decides the fix.
+ *
+ * A fall-through row "resolves" when the name model finds ONE declaration (or the own-file
+ * tie-break). That says the declaration EXISTS. It does NOT say it is the member the receiver
+ * actually names. So for each declined-and-name-resolvable row we compare the declaration's OWNER
+ * (`brain_symbol.owner_symbol_id`'s source, i.e. the symbol's own `ownerName`) against the OWNER the
+ * edge published:
+ *
+ *   same            -> the name model bound the call to the right class's member: a correct resolve
+ *   different       -> the receiver is class A, the only declaration of that name is a member of
+ *                      class B. The call cannot be B's member, so the binding is WRONG — and a
+ *                      plain fall-through would introduce it.
+ *   undeclared      -> the one declaration declares no owner (a free function, a module symbol), so
+ *                      the comparison cannot decide. Counted separately, never folded in.
+ *
+ * A row is only counted when its declaration set is UNIQUE, because a multi-declaration row is the
+ * name model's ambiguity and this probe never resolves those anyway.
+ */
+const correctness = { sameClass: 0, differentClass: 0, undeclaredOwner: 0, examplesDifferent: [] as string[] }
+
 const bump = (a: Arm, out: string) => {
   if (out === "resolved") a.resolved++
   else if (out === "ambDeclOnly" || out === "ambBoth") a.amb++
@@ -190,7 +218,23 @@ for (const r of rows) {
   bump(arms.fallThrough, fall.outcome)
   if (v.outcome === "declined") {
     arms.shipped.declined++
-    if (fall.outcome === "resolved") { arms.shipped.declinedAndResolvable++; arms.fallThrough.declinedAndResolvable++ }
+    if (fall.outcome === "resolved") {
+      arms.shipped.declinedAndResolvable++; arms.fallThrough.declinedAndResolvable++
+      // THE CORRECTNESS COMPARISON, on exactly the rows the fix would add.
+      const owners = declOwnerByRepo.get(r.repo)?.get(r.target)
+      if (owners && owners.size === 1) {
+        const declOwner = [...owners][0] ?? ""
+        if (!declOwner) correctness.undeclaredOwner++
+        else {
+          const leafOf = (x: string) => x.split(/[.:]/).filter(Boolean).pop() ?? x
+          if (leafOf(declOwner) === leafOf(r.owner!)) correctness.sameClass++
+          else {
+            correctness.differentClass++
+            if (correctness.examplesDifferent.length < 8) correctness.examplesDifferent.push(`${r.file.split("/repositories/")[1] ?? r.file}  receiver=${r.owner}  target=${r.target}  bound-to-owner=${declOwner}`)
+          }
+        }
+      }
+    }
   }
   const b = byLabel[r.label] ?? (byLabel[r.label] = { input: 0, shippedResolved: 0, fallResolved: 0 })
   b.input++
@@ -252,6 +296,17 @@ console.log(`FALL-THROUGH  ${String(arms.fallThrough.resolved).padStart(8)} ${St
 console.log(`DELTA resolved = ${deltaResolved >= 0 ? "+" : ""}${deltaResolved}   -> ${out.verdict}`)
 console.log("")
 for (const [k, v] of Object.entries(byLabel)) console.log(`  ${k}: input=${v.input} shippedResolved=${v.shippedResolved} fallResolved=${v.fallResolved} delta=${v.fallResolved - v.shippedResolved}`)
+console.log("")
+console.log("THE CORRECTNESS TEST on exactly the rows a plain fall-through would add:")
+const judged = correctness.sameClass + correctness.differentClass
+console.log(`  bound to a member of the SAME class as the receiver : ${correctness.sameClass}`)
+console.log(`  bound to a member of a DIFFERENT class (WRONG)      : ${correctness.differentClass}`)
+console.log(`  declaration declares no owner (undecidable)         : ${correctness.undeclaredOwner}`)
+if (judged > 0) console.log(`  => of the judgeable rows, ${(100 * correctness.differentClass / judged).toFixed(1)}% would be bound WRONG`)
+else console.log("  => NO judgeable rows: this run cannot answer the correctness question")
+for (const e of correctness.examplesDifferent) console.log(`     wrong-example: ${e}`)
+out.correctness = correctness
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(out, null, 2))
 console.log("")
 for (const c of controls) console.log(`CONTROL ${c.id} ${c.fired ? "FIRED" : "DID NOT FIRE"} — ${c.question} :: ${c.detail}`)
 const ok = controls.every((c) => c.fired)
