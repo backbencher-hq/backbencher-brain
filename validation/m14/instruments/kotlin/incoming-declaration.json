@@ -23,7 +23,7 @@
     "metric": "ambiguous counted by DECLARATIONS (distinct-file declarations), not distinct kinds",
     "analyzer": "src/ast/real-kotlin-analyzer.ts",
     "analyzerDigest": "bcd8e0cd4651c781",
-    "analyzerDigestNote": "sha256(src/ast/real-kotlin-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: KDJ-14 (overrides leaf spelling), KD-C6 (`Global` drop, 1,607 fabricated edges), the type-parameter symbols, KDJ-22 (`by`-delegation supertypes), and the `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh Exposed run reads **3,701 edges** (65 resolved, 3,620 unresolved \u2014 the platform-annotation half, deliberately NOT claimed); `overrides` reads 7 resolved and the arm reads **2,405/2,405**, of which **368 (15.3%) are ancestor-verified and 2,037 (84.7%) self-bound** \u2014 a 100% rate is NOT health and the split travels with the number; and the population is **2,369** admitted `.kt`+`.kts` files, not the 2,346 this file was built against. The current arms are validation/m14/measurements/kotlin-*-Exposed-2026-11-29.* and the Exposed gate runs.",
+    "analyzerDigestNote": "sha256(src/ast/real-kotlin-analyzer.ts)[:16], RECORDED AS THE LAST STEP after the analyzer change it describes. THIS DECLARATION IS A PRE-FIX READING and its per-type counts are historical: KDJ-14 (overrides leaf spelling), KD-C6 (`Global` drop, 1,607 fabricated edges), the type-parameter symbols, KDJ-22 (`by`-delegation supertypes), and the `decorates` emitter (this round) all landed AFTER these counts. THREE numbers here are therefore SUPERSEDED and must not be quoted as current: `decorates` reads 0 and the fresh Exposed run reads **3,701 edges** (65 resolved, 3,620 unresolved — the platform-annotation half, deliberately NOT claimed); `overrides` reads 7 resolved and the arm reads **2,405/2,405**, of which **368 (15.3%) are ancestor-verified and 2,037 (84.7%) self-bound** — a 100% rate is NOT health and the split travels with the number; and the population is **2,369** admitted `.kt`+`.kts` files, not the 2,346 this file was built against. The current arms are validation/m14/measurements/kotlin-*-Exposed-2026-11-29.* and the Exposed gate runs.",
     "closureArtifact": "validation/m14/results/kotlin-whole-population-closure.json",
     "closureDigest": "sha256:cc8ea728f074f1e3",
     "wallCensus": "validation/m14/measurements/kotlin-wall-census-2026-10-25.json",
@@ -311,6 +311,172 @@
       },
       "artifact": "validation/m14/measurements/kotlin-wall-census-2026-10-25.json",
       "note": "RULED UNDECIDABLE / heuristic by construction — the first-supertype-guess tier, checked against the in-file tier separately"
+    },
+    "__byKind": {
+      "calls": {
+        "count": 105208,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 14047,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 2391,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 604,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 20316,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 53590,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 34242,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 11121,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 5141,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 8064,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 9137,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0   # reads validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+          "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population"
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "IMPLEMENTED AND CORPUS-UNEXERCISED — this is a corpus property, not a language limitation and not an analyzer gap. The Compose DSL parses as real nodes on the served grammar (annotation[Composable] under modifiers > function_declaration, the rendered component as a call_expression in the body), so this is rung R3 of the remedy ladder and NO grammar change is needed. The analyzer publishes compose_render rows from src/ast/real-kotlin-analyzer.ts (the @Composable source marker plus the target's OWN composable declaration, no cross-file resolution), and the emission is PROVEN BEHAVIOURALLY by validation/m14/fixtures/kotlin/composable-renders.kt — measured 2026-12-04: npx tsx script/m14/run-fixtures.ts --lang kotlin => PASS kotlin/composable-renders (2 expected renders edges) among 75/75 passing. THE NEGATIVE CONTROL FIRED when the defect was planted: adding @Composable to the fixture's plain NotRendering function made the same run report `FAIL kotlin/composable-renders - forbidden relationship present: renders[NotRendering->Badge]@0.9`, so the fixture is a check that can fail rather than a decoration. The corpus measures 0 sites over the whole admitted population — server-side/library Kotlin (kotlinx-coroutines, Exposed, flutter-packages interop), not Compose UI. THIS KIND IS REFUTABLE BY THE GRAMMAR (candidate `component`/`element`-shaped nodes exist), which is a second, independent reason notExpressible is not available here.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0 — or the behavioural check: npx tsx script/m14/run-fixtures.ts --lang kotlin",
+            "wouldFail": "a Kotlin file in the admitted population that imports androidx.compose or carries a @Composable-named annotation (the TABLE 1 renders row would rise above 0), or the fixture reporting anything other than 2 renders edges from Screen"
+          }
+        },
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts kotlin kt,kts 0 — or the behavioural check: npx tsx script/m14/run-fixtures.ts --lang kotlin",
+          "wouldFail": "a Kotlin file in the admitted population that imports androidx.compose or carries a @Composable-named annotation (the TABLE 1 renders row would rise above 0), or the fixture reporting anything other than 2 renders edges from Screen"
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "UNREFUTED, NEVER PROVEN — and the refuter's silence here is the whole reason this verdict is available. Measured by execution over the SERVED grammar: getParser('kotlin').language enumerates 378 node types and ZERO of them contains `mixin`, `trait` or `include`; the negative control on the same scan PASSED. The two constructs that could plausibly carry the value are both measured OUT of it rather than argued out: (1) DELEGATION — `class A : B by impl` parses as delegation_specifier > explicit_delegation, and the census (validation/m14/measurements/kotlin-extended-types-census.json, parsed=2346/2346 admitted=2346 exts=kt,kts index=no) finds 50 explicit_delegation sites, EVERY ONE under a delegation_specifier INSIDE THE CLASS'S SUPERTYPE CLAUSE; the class statically conforms to the delegated type and the compiler generates the forwarding members, so conformance IS declared and src/ast/types.ts:156-162 defines mixes_in as composing where conformance is NOT declared — this is implements territory and the analyzer emits `implements` for it (KDJ-22). (2) EXTENSION FUNCTIONS — `fun Query.sliceIt()` adds a callable to an existing type but declares no supertype and no member; it is a top-level declaration whose receiver is a parameter, so it composes nothing into a supertype chain. The 611 property_delegate sites are a different construct again (parent: property_declaration) with no supertype chain at all, so they are not the contract's subject. CONSEQUENCE, STATED HONESTLY: this is an absence of a CONSTRUCT in Kotlin, not a missing emitter — the analyzer has no mixes_in emitter and none is wanted, because there is nothing in the language for it to emit.",
+          "falsifier": {
+            "run": "npx tsx script/m14/kotlin-vocab-probe.ts (the refuter's own input) plus the delegation census in validation/m14/measurements/kotlin-extended-types-census.json",
+            "wouldFail": "a node whose name contains `mixin`, `trait` or `include` in the served 378-type vocabulary (which would REFUTE the claim outright), or an explicit_delegation site whose parent chain is NOT a delegation_specifier in a class supertype clause — that would show a construct composing behaviour without declaring conformance, which is exactly what mixes_in names"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx script/m14/kotlin-vocab-probe.ts (the refuter's own input) plus the delegation census in validation/m14/measurements/kotlin-extended-types-census.json",
+          "wouldFail": "a node whose name contains `mixin`, `trait` or `include` in the served 378-type vocabulary (which would REFUTE the claim outright), or an explicit_delegation site whose parent chain is NOT a delegation_specifier in a class supertype clause — that would show a construct composing behaviour without declaring conformance, which is exactly what mixes_in names"
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=2346/2346 admitted=2346 exts=kt,kts index=no",
+        "source": "validation/m14/measurements/kotlin-arm-2026-12-04/whole.log",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "MEASURED ZERO, AND THIS IS AN ANALYZER GAP — THE EARLIER notExpressible RULING IS REFUTED BY THE GRAMMAR. The lane's KOTLIN-D3 argued from grammar-absence on the NAMED type inventories (0 of 152 named ids, 0 of 142 unique, 0 of tree-sitter-kotlin@0.3.8's 134 named types is a part-directive). The refuter does not ask that question: it asks whether the vocabulary carries ANY node whose name contains `module`, `namespace`, `package` or `file`, and by execution it does — `package`, `package_header`, `file`, `file_annotation`, `file_annotation_repeat1` and more, measured over the served 378-type list. A notExpressible claim is therefore REFUTED, and the honest state is that the language's own grammar names files and packages while the analyzer publishes no part_of emitter at all (grep -c 'PartOf' src/ast/real-kotlin-analyzer.ts = 0, measured 2026-12-04). The near misses are counted rather than asserted: 14,047 import_header sites (an import names a MODULE and creates binding scope, the opposite of a part), and 103 Gradle include() call sites in 55 .kts files (build-configuration inclusion, and `include` is not a Kotlin grammar production — it parses as a plain call_expression). THIS IS THE SAME SHAPE java AND scala LANDED, and the same direction: measured zero, produced, gap named. No count is claimed for a construct the corpus does not exercise — the count is 0 because nothing emits it.",
+          "falsifier": {
+            "run": "npx tsx script/m14/kotlin-vocab-probe.ts  (its part_of row: candidates found => the refuter fires) and grep -c 'PartOf' src/ast/real-kotlin-analyzer.ts",
+            "wouldFail": "a served grammar vocabulary carrying NO node whose name contains module/namespace/package/file (which would make notExpressible available again), or an analyzer change that starts emitting part_of rows (the TABLE 1 row would rise above 0)"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx script/m14/kotlin-vocab-probe.ts  (its part_of row: candidates found => the refuter fires) and grep -c 'PartOf' src/ast/real-kotlin-analyzer.ts",
+          "wouldFail": "a served grammar vocabulary carrying NO node whose name contains module/namespace/package/file (which would make notExpressible available again), or an analyzer change that starts emitting part_of rows (the TABLE 1 row would rise above 0)"
+        }
+      }
     }
   },
   "resolution_caveats": {

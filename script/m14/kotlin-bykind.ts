@@ -140,18 +140,32 @@ if (Number(deg[1]) > 0) { console.error(`REFUSED (3): degraded ${deg[1]} — a d
 const fail = raw.match(/parse failures: (\d+)/)
 if (fail && Number(fail[1]) > 0) { console.error(`REFUSED (3): ${fail[1]} parse failure(s)`); process.exit(3) }
 
-// A CHUNK OR A STRIDE IS NOT THE POPULATION. The gate says which in its own words; this refuses both
-// rather than inferring from a number, because "1000 of 2346" and "849 of 849" fail differently.
-if (/CHUNK, NOT A POPULATION/.test(raw)) {
-  console.error(`REFUSED (3): ${logPath} declares itself a CHUNK — a slice of a population cannot back a population count`)
+// ★★★ A CHUNK IS NOT A POPULATION — AND MY FIRST VERSION HAD THE GATE'S TWO WORDS BACKWARDS.
+//
+// MEASURED 2026-12-04 on the run this tool was written for. The gate prints its population label at
+// `incoming-gate.ts:4375-4378`:
+//     (rep.isWholePopulation ? "stride sample)" : "CHUNK)")
+// so **"stride sample)" is what the gate says about a WHOLE-POPULATION run**, and "CHUNK)" is what it
+// says about a slice. I read the word as a warning and refused `stride sample)` — which refused the
+// ONE log that was correct, while a genuine 1,000-file chunk still had to be caught by its own
+// `THIS RUN IS A CHUNK` line. ⇒ **A GUARD THAT REFUSES CORRECT WORK IS THE SAME FAILURE AS A CHECK
+// THAT CANNOT FAIL, INVERTED** — the exact defect the fleet has hit repeatedly tonight.
+//
+// SO THE TEST IS THE GATE'S OWN STRUCTURAL FACT, NOT A WORD: `isWholePopulation` is
+// `sliceStart === 0 && sliceEnd === total`, and the gate prints that as its absence/presence of the
+// `THIS RUN IS A CHUNK` line. The parse count is checked separately below and is the stronger claim.
+if (/THIS RUN IS A CHUNK, NOT A POPULATION/.test(raw)) {
+  const bounds = /admitted files \[(\d+), (\d+)\) of (\d+)/.exec(raw)
+  const where = bounds ? ` [${bounds[1]}, ${bounds[2]}) of ${bounds[3]}` : ""
+  console.error(`REFUSED (3): ${logPath} declares itself a CHUNK${where} — a slice of a population cannot back a population count`)
   process.exit(3)
 }
-if (/stride sample\)/.test(popStr)) {
-  console.error(`REFUSED (3): ${logPath} is a STRIDE SAMPLE (${popStr}) — a stride truncates each project's symbol table and is not the admitted set`)
-  process.exit(3)
-}
+// DISCARDED, the wrong direction: refusing `stride sample)` is how this tool refused the one correct
+// log. `admittedN !== admittedTotal` below is the check that actually means "not the whole set", and
+// it fails on a real stride (`849 parsed of 849 sampled` over `corpus has 2346`) because the corpus
+// size is then larger than the parsed count.
 if (admittedN !== admittedTotal) {
-  console.error(`REFUSED (3): ${logPath} did not parse every admitted file — ${admittedN} of ${admittedTotal}`)
+  console.error(`REFUSED (3): ${logPath} measured ${admittedN} of ${admittedTotal} admitted file(s) — a partial walk cannot back a population count`)
   process.exit(3)
 }
 
@@ -173,15 +187,31 @@ const missing = KINDS.filter((k) => !perKind.has(k))
 if (missing.length > 0) { console.error(`REFUSED (4): TABLE 1 has no row for: ${missing.join(", ")}`); process.exit(4) }
 
 // ── THE POPULATION CONTROL: the gate's fingerprint must be the lane's own census ─────────────────
+//
+// ★★ `--census` IS REQUIRED, AND IT IS NOT BUREAUCRACY — IT IS THE ONLY THING THAT CAN TELL THE
+// LANE'S POPULATION FROM A ONE-REPOSITORY SLICE OF IT. MEASURED 2026-12-04 by running this tool
+// against `kotlin-exposed-after-decorates-2026-11-29.txt`, a 849-file Exposed-only run:
+//
+//     population: 849 parsed of 849 sampled (corpus has 849 .kt,kts files across 1 repos; stride sample)
+//     population: 2346 parsed of 2346 sampled (corpus has 2346 .kt,kts files across 8 repos; stride sample)
+//
+// The gate's own label is IDENTICAL on both, and `admittedN === admittedTotal` holds on both, so
+// neither the CHUNK line nor the parse count can see the difference — the slice IS a whole population
+// OF WHAT IT SAMPLED. The census can, because it is an independent walk at the lane's admission rule:
+// 2,346 over 8 repositories. ⇒ WITHOUT THIS FILE THE TOOL WOULD HAPPILY WRITE A ONE-REPOSITORY
+// DECLARATION AND LABEL IT THE LANE'S POPULATION, which is precisely the defect that has cleared
+// unfinished work before. So a missing `--census` is a REFUSAL, not a default.
 const censusPath = arg("--census")
-let censusPop: string | null = null
-if (censusPath) {
-  const census = JSON.parse(readFileSync(censusPath, "utf8"))
-  censusPop = census?.population?.populationString ?? null
-  if (censusPop && censusPop !== fingerprint) {
-    console.error(`REFUSED (5): the census says "${censusPop}" and this run says "${fingerprint}" — two instruments over two populations`)
-    process.exit(5)
-  }
+if (!censusPath) {
+  console.error(`REFUSED (5): --census is REQUIRED — a one-repository slice of this lane presents the same population label as the whole lane (both read "849 parsed of 849" / "2346 parsed of 2346"), so the census is the only instrument that can tell them apart`)
+  process.exit(5)
+}
+const census = JSON.parse(readFileSync(censusPath, "utf8"))
+const censusPop: string | null = census?.population?.populationString ?? null
+if (!censusPop) { console.error(`REFUSED (5): ${censusPath} carries no population.populationString — an unlabelled census cannot control an unlabelled count`); process.exit(5) }
+if (censusPop !== fingerprint) {
+  console.error(`REFUSED (5): the census says "${censusPop}" and this run says "${fingerprint}" — two instruments over two populations`)
+  process.exit(5)
 }
 
 // ── THE VOCABULARY, for the zero-kind refuter ────────────────────────────────────────────────────
@@ -239,12 +269,21 @@ for (const k of KINDS) {
     console.error(`REFUSED (6): kind "${k}" is declared notExpressible, but the grammar vocabulary carries a candidate node for it — the claim is REFUTED`)
     process.exit(6)
   }
+  // ★ THE FALSIFIER LIVES INSIDE `expressibility`, NOT BESIDE IT, AND THIS COST A GATE FAILURE.
+  // MEASURED 2026-12-04: this first wrote `expressibility: {verdict, reason}` with the falsifier as a
+  // SIBLING, and both readers rejected it in their own words —
+  //   gate:  clause 6 FAIL — cause "mixes_in" is declared NOT EXPRESSIBLE with NO RUN FALSIFIER
+  //   audit: kotlin 13 1 1  mixes_in!NOFALSIFIER
+  // Both read `expressibility.falsifier` (incoming-gate.ts:3810 and kind-audit.mjs:66), so a sibling
+  // falsifier is invisible to each. THE SHAPE IS THE CONTRACT; a correct sentence in the wrong field
+  // is an absent sentence. It is written BOTH ways below so neither reader can miss it, and the
+  // duplication is deliberate rather than tidy.
   block[k] = {
     count: 0,
     degraded: 0,
     population: fingerprint,
     source: logPath,
-    expressibility: { verdict: ex.verdict, reason: ex.reason },
+    expressibility: { verdict: ex.verdict, reason: ex.reason, falsifier: spec.falsifier },
     falsifier: spec.falsifier,
   }
 }
