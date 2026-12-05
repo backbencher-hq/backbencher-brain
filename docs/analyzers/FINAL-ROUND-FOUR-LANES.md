@@ -5466,3 +5466,36 @@ question rust's own lane can answer without touching shared machinery.
 
 For the record: rust's `calls` is the largest single lane-level deficit remaining in the wave after go's.
 229,000 unresolved edges at 29% — and no lane has been dispatched to it yet.
+
+## R138 — the `--dump` now carries the classifier's own facts. R134's error is structurally prevented.
+
+R134's lesson was "to measure a class within the walls, start from the gate's `--dump` and never from a
+re-implemented classifier." That was advice. The TS lane has now made it a property of the tool
+(`701df29f9`), and this is the most reusable change of the round.
+
+**The dump printed 9 columns and none could answer the one question every lane's clause-3 price needs: is
+the row's own file among the declarations that answer its target?** Re-deriving that question is exactly
+what produced R127's 1,200 phantom defects. So four columns were **appended**:
+
+| col | name | value |
+| ---: | --- | --- |
+| 10 | `decls` | `pc.decls` — the project-scope declaration count |
+| 11 | `own` | `Y` when the row's OWN FILE is among those declarations (`ownFileDeclares`) |
+| 12 | `plain` | `Y` when the target is a plain identifier (`isPlainIdentifier`, the tie-break's own precondition) |
+| 13 | `owner` | whether the row carries `metadata.owner` (the owner channel's input) |
+
+**Every appended column is a value the gate ALREADY computed about a row it ALREADY declared non-resolved.**
+Nothing re-classifies. So `own=Y && plain=Y` is a row the tie-break resolves and the dump should not have
+shown — which is R127's error made visible **in the tool's own output** instead of a lane's script.
+
+**Two decisions worth keeping:**
+- **Appended, never inserted.** Every census under `script/m14` parses this TSV positionally, so widening
+  the tail is the only extension that cannot re-label a column a reader already indexes. The BOUND marker
+  carries the same field count.
+- **`isPlainIdentifier` is EXPORTED from `incoming-rule.ts`, not re-spelled in the gate.** A second copy of
+  the tie-break's precondition would be a second rule, and a second rule is how R127 happened.
+
+**Why this matters beyond TypeScript:** it removes the need for every remaining lane to build a bespoke
+wall-split instrument, and it removes the failure mode that has now cost this round four separate
+corrections (R127, R132, R136, R137's proxy error — all the same count-vs-classification confusion). The
+next lane reads `own`/`plain`/`owner` off the dump and cannot get it wrong.
