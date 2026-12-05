@@ -1,0 +1,19 @@
+ruby vocabulary: 282 node type ids
+
+kind -> candidate hits in the ruby grammar (the gate's rule: substring, either direction)
+calls         candidateNodes=  3  ->  _call, call, _chained_command_call
+imports       candidateNodes=  0  ->  
+extends       candidateNodes=  1  ->  superclass
+implements    candidateNodes=  0  ->  
+uses          candidateNodes=  4  ->  in_clause, variable_reference_pattern, expression_reference_pattern, element_reference
+references    candidateNodes= 14  ->  identifier, identifier_suffix_token1, _identifier_suffix, _function_identifier, variable_reference_pattern, expression_reference_pattern, element_reference, instance_variable, class_variable, global_variable, _keyword_variable, exception_variable ...
+contains      candidateNodes= 21  ->  block_body, begin_block, end_block, block_parameters, block_parameter, block_argument, do_block, block, block_parameters_repeat1, _heredoc_body_start, _body_expr, _pattern_top_expr_body ...
+instantiates  candidateNodes=  0  ->  
+overrides     candidateNodes=  5  ->  rescue_modifier, if_modifier, unless_modifier, while_modifier, until_modifier
+exports       candidateNodes=  0  ->  
+decorates     candidateNodes=  0  ->  
+renders       candidateNodes=  1  ->  element_reference
+mixes_in      candidateNodes=  0  ->  
+part_of       candidateNodes=  2  ->  module, file
+
+negative control (node name that cannot exist): 0 hit(s) — must be 0
