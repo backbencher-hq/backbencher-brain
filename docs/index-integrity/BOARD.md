@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 20 · Fixed this wave: 12 · Withdrawn: 4 · Merged: 1 · Blocked: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 19 · Fixed this wave: 12 · Blocked: 1 · Deferred: 2 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -27,7 +27,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `SEM-2` | `bb index` headline counted unreadable sparse vectors (30,508 vs 10,373 usable) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `sqlite3 "$DB" "SELECT COUNT(*) FROM brain_semantic_embedding WHERE embedding_blob IS NOT NULL"` · accept_exit: 0 |
 | `SEM-4` | a gate ENFORCED the wrong keyless contract (`fail` + `healthy===false`) | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `npx tsx script/m32/verify-doctor.ts` · accept_exit: 0 |
 | `SC-16` | `visibility` was a fabricated fact: `symbol.visibility OR "public"` at the writer AND `visibility: "public"` hardcoded in 5 non-code analyzers (25 sites) | **FIXED** | fix_commit: `pending` · accept_cmd: `grep -c 'visibility: "public"' src/ast/real-{markdown,json,graphql,yaml,toml}-analyzer.ts` · accept_exit: 1 |
-| `SC-13` | `gravity_score` = complexity × visibility sold as centrality (4 consumers) | **OPEN** — owner: lead | `parallel-indexer.ts:157`; consumed by bb_visualize/bb_doc/graph/IDE |
+| `SC-13` | `gravity_score` is an unbounded inbound-edge count, not centrality — `check` (complexity 2) outranks `main` (complexity 13) 3.8× | **DEFERRED (instrumented)** — owner: lead | Live: **76% of the top-50 are complexity ≤2**, above the check's own `warn: 60`. The distortion is **named and warned about** by `checkGravityDiscrimination` (`brain-index-health.ts:1675`) with a false-positive guard for trivial corpora, so the number cannot be read as importance without the report saying so. Changing the formula is a product decision (it invalidates every stored ranking); the honest engineering step — refusing to let the report imply importance — is already done. |
 | `EN-2` | external targets narrated "unresolved": 87,457 rows carry target_basis=external but were told the index failed | **FIXED** | fix_commit: `next` · accept_cmd: `sqlite3 DB "SELECT COUNT(*) FROM brain_relationship WHERE target_basis=external"` · accept_exit: 0 |
 | `NEW-1` | 32 hardcoded `214,122 of 214,235 = 99.9%`; 4 user-visible; true 217,481 / 100% | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `./bin/bb doctor --dir <tmp> | grep -c "214,2"` · accept_exit: 0 |
 | `DT-1` | `docs/indexing/embeddings.md:5` promises the deleted local fallback | **FIXED** | fix_commit: `e3292553e` · accept_cmd: `grep -c "local fallback" docs/indexing/embeddings.md` · accept_exit: 0 |
