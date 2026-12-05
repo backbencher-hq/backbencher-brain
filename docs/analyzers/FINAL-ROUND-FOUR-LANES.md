@@ -5334,3 +5334,68 @@ a channel that exists, is documented, and is not fed:
 Each was invisible to the type checker, indistinguishable from a hard resolution wall, and found only by
 asking why a rate was low. That is the pattern worth carrying into wave 2, and it is cheaper to check first
 than last.
+
+## R137 — THE `struct` FILTER: the owner channel silently declines every struct-owned member, in 18 lanes
+
+Go's round 8 found this by obeying a tripwire, and it is the largest shared defect yet found. **It is not a
+go bug.** It is one kind string in shared machinery.
+
+### The inconsistency, verified in three places
+
+| site | class-like set | `struct` |
+| --- | --- | --- |
+| `member-owner-resolution.ts:70` `CLASS_LIKE` | `class, interface, trait, enum` | **NO** |
+| `parallel-indexer.ts:3711` | `class, interface, struct, trait, enum, object, actor` | **YES** |
+| `parallel-indexer.ts:5349` `INTRA_CONTAINER_KINDS` | `class, interface, struct, trait, enum, object` | **YES** |
+
+The indexer's own container logic treats a `struct` as a container. **The owner resolver does not.** So a
+member declared inside a struct is a member of nothing, as far as the owner channel is concerned.
+
+**18 analyzers publish a `struct` symbol kind:** c · clojure · cpp · csharp · elixir · erlang · fsharp · go ·
+nim · objective-c · powershell · python · rust · solidity · swift · vb · zig (plus the shared kind table).
+Every one of them has members that the owner channel declines.
+
+### Why "declined" is much worse than "absent"
+
+`classifyEdge:2311` treats a declined owner as **authoritative negative** and returns `unresolved` with **no
+fallback to the name model** — because `claimOwnerCarryingTargets` *withdraws* the name binding for every
+row carrying `metadata.owner`. **An owner the channel cannot bind is strictly worse than no owner at all:
+the row loses the resolution the name model had already given it.**
+
+Measured on go's 8,134 non-external `uses` rows (caddy, 361/361 files):
+
+| state | resolved | ambDeclOnly | ambBoth | unresolved |
+| --- | ---: | ---: | ---: | ---: |
+| **today** (no owner published) | **4,506** | 1,270 | 615 | 1,743 |
+| **seal alone** | **2,570** | 1,201 | 574 | 3,789 |
+| **seal + `struct` admitted** | **4,156** | 1,201 | 574 | 2,203 |
+
+**Seal alone: LOSES 1,936 and GAINS 37. Seal + struct: LOSES 387, GAINS 37.** Net negative either way,
+which is why the lane stopped instead of shipping — and why my instruction to "feed the owner key" was
+incomplete: **feeding it without the `struct` filter is strictly worse than today.**
+
+### The correct order, and it inverts my own instruction
+
+1. **CONSUMER FIRST — admit `struct` to both class-like sets.** This is shared machinery serving 18 lanes.
+   It must not be moved by one lane.
+2. **Then** the producer seal, **restricted to the 2,063 method-receiver rows** (`func (h *T)`), never the
+   unknowns. Evidence that the ceiling is real: **0 of 2,063 bind as shipped; 1,586 bind with `struct`
+   admitted.**
+3. **Then** re-measure the 387-row residue — rows where a correct owner exists and the channel still
+   disagrees with the name model. **That residue is the real question**; this key is not.
+
+### A second, independent producer defect
+
+`real-go-analyzer.ts:1948` declares `metadata.receiver`/`receiverType`, but the metadata is **stripped before
+it reaches the pool** — it arrives as `{nodeType}` only, while `ownerName` survives. So even after the
+filter, a receiver story written by the producer may never arrive. Two defects, not one, and the lane said
+so rather than fixing the visible half.
+
+### Controls that make the number trustworthy
+
+C1 resolved/direct · C2 absent → **declined/ownerAbsent** · C3 member names nothing → **declined/noMember** ·
+C4 wrong kind → **declined/noMember**. All four discriminate, which is what makes the 1,936 a real loss and
+not a broken probe.
+
+**State: open, fleet-wide, shared machinery.** No `src/` change made. `cf384de28` is evidence and
+instruments only.
