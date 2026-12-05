@@ -184,6 +184,7 @@ declaration of that name is a member of class B, so the binding CANNOT be correc
 lane         delta resolved   same class   DIFFERENT class   undecidable   % WRONG of judgeable
 java                -23331         1730              7135             0       80.5%
 typescript           -1733          698              1090           480       61.0%
+python              +27773          669             15118            85       95.8%
 cpp                   +339          140                 0             0        0.0%
 
 ### THE FIX IS REFUTED AS SPECIFIED
@@ -192,6 +193,15 @@ to a member of a class the receiver is not; on typescript 1,090. It would trade 
 wrong edge — the exact trade the arbiter exists to refuse — in the two lanes that were losing
 the most. cpp is the control that shows the test is not simply condemning everything: 140 of its
 140 judgeable rows bind to the right class and NONE wrong.
+
+### AND IT INVERTS THE HEADLINE: THE LANE THAT "GAINED" MOST WOULD BE WRONG MOST
+python's +27,773 is the wave's largest positive delta. Measured for correctness, 15,118 of its
+16,787 judgeable rows — 95.8% — would bind to a member of a class the receiver is not. So python
+is not "a lane whose strong keys make the withdrawal pay". It is a lane whose declined rows are
+almost all rows where a single same-named declaration exists in an unrelated class, and where the
+name model is confidently wrong. The withdrawal is doing python a FAVOUR on those rows: it is
+suppressing 15,118 wrong edges and the ledger records that suppression as a loss of 27,773
+resolutions. The +27,773 and the 95.8% are the same fact read from two sides.
 
 ### WHY, and it is the same asymmetry R137 found in the other direction
 A java fall-through binds `receiver.toByteArray()` to the only project declaration named
@@ -202,11 +212,20 @@ member's spelling. The 1,730 java rows that DO bind correctly are rows where the
 was written in the source and the name model happened to land on it.
 
 ### WHAT THIS MEANS FOR THE TABLE ABOVE, stated so the two are not conflated
-The -23,331 / -1,733 numbers measure how many rows the withdrawal removes from `resolved`. They
-do NOT measure how many of those were good resolutions. This test says most of java's and
-typescript's were not: the lane 'loses' edges it should not have had. rust's loss is different in
-kind — rust publishes no owner at all, so its -17,297 is a cost of ADOPTING the key, not of
-holding it wrong.
+The delta column measures how many rows the withdrawal removes from `resolved`. It does NOT
+measure how many of those were good resolutions, and this test says most of them were not, in
+EVERY lane measured: java 80.5%, python 95.8%, typescript 61.0% wrong. Only cpp is clean (0%).
+
+So the sign of a lane's delta does not tell you whether that lane is well served by the design:
+  - java, typescript (negative delta): the rows the withdrawal removes were mostly wrong — the
+    lane is being PROTECTED, and its ledger understates its own accuracy;
+  - python (positive delta): its declined rows are 95.8% wrong — the withdrawal is also protecting
+    it, and its "+27,773" would be 15,118 new wrong edges if the fall-through shipped;
+  - rust: publishes no owner today, so its -17,297 is the cost of ADOPTING the key, not of
+    holding it wrong, and it is the one lane whose numbers say "do not publish" rather than
+    "publish more carefully".
+The honest summary is that the withdrawal design is RIGHT and its LEDGER IS MISLEADING: a
+suppressed wrong edge and a suppressed right edge both read as "unresolved".
 
 ### THE NARROWER RULE THIS POINTS AT (stated, not implemented, and not mine to ship)
 A fall-through is safe only where the receiver's type is KNOWN and equals the bound declaration's
