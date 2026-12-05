@@ -1310,7 +1310,18 @@ function addEndpointFacts(symbols: Row[], citations: DocCitation[], resolver: Fr
 function addPublicSymbolFacts(raw: any, resolver: FreshnessResolver, symbols: Row[], citations: DocCitation[]): DocFact[] {
   const facts: DocFact[] = []
   for (const symbol of symbols) {
-    const exported = symbol.visibility === "export" || symbol.visibility === "public" || symbol.is_declaration === 0
+    // SC-16: "EXPORTED" MUST BE A DECLARED FACT, NOT AN ABSENCE.
+    //
+    // This read `visibility === "export" || visibility === "public" || is_declaration === 0`.
+    // The third clause is the same defect as the writer's `|| "public"`, one layer up: an
+    // `is_declaration` of 0 means "not a declaration", which says nothing about whether the
+    // symbol is reachable from outside. Combined with a NULL visibility it made every data
+    // symbol (json, markdown, graphql, yaml, toml — 80,781 of them) a documentation EXPORT.
+    //
+    // The honest rule: a symbol is exported when an analyzer SAID SO. A NULL visibility is
+    // "undeclared", and undeclared is not public. Both positive spellings are kept because
+    // different analyzers publish different words for the same fact.
+    const exported = symbol.visibility === "export" || symbol.visibility === "public"
     if (!exported) continue
     const rel = String(symbol.relative_path ?? "")
     const start = Number(symbol.line_start ?? 0)

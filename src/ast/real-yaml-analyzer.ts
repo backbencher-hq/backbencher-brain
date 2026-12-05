@@ -3109,7 +3109,7 @@ export class RealYamlAnalyzer implements ASTEngine.LanguageAnalyzer {
       ownerKind: parent?.kind,
       scope: parent ? (parent.qualifiedName || parent.id || parent.name) : undefined,
       parentId: parent?.id,
-      visibility: "public",
+      visibility: undefined,
       range: this.nodeToRange(node),
       metadata,
     }

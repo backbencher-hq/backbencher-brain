@@ -5627,7 +5627,17 @@ const insertFile = rawDb.prepare(`
                symbolEndLine,
                symbolStartIndex,
                symbolEndIndex,
-               symbol.visibility || "public",
+               // SC-16: NEVER FABRICATE A VISIBILITY. This was `symbol.visibility || "public"`,
+               // which turned "the analyzer did not report visibility" into the positive claim
+               // "this symbol is publicly exported". Measured consequence: 80,781 non-code
+               // symbols (json 46,339, markdown 29,437, graphql 4,203, yaml 741, toml 61) carried
+               // visibility='public' with no analyzer behind it, and `doc-engine.ts:1313` reads
+               // exactly that value to decide a symbol is an EXPORT — so every data symbol became
+               // a documentation export.
+               //
+               // An absent fact is absent. NULL lets a consumer distinguish "declared public"
+               // from "not declared", which is the distinction the column exists to carry.
+               symbol.visibility || null,
                symbol.parameters ? JSON.stringify(symbol.parameters) : null,
                symbol.returnType || null,
                symbol.qualifiedCalls ? JSON.stringify(symbol.qualifiedCalls) : null,
