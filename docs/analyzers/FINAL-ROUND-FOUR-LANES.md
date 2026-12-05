@@ -4790,3 +4790,66 @@ honest distinction between "hard" and "ours".
 
 **Not established:** the crossFile and nothingAnywhere classes. They are the majority of every wall and
 no instrument yet says whether they are recoverable.
+
+## R128 — go refused the imports retarget WITH A MEASUREMENT, and the grammar refuter overturned a documented ruling
+
+Two results, and both are the clause-6 machinery doing precisely what it was built for.
+
+### The retarget I proposed would have moved a wall, not resolved it
+
+I told go's lane to retarget INTERNAL imports to "that package's published SYMBOL (its package name),
+which CAN bind". The lane measured it instead of shipping it:
+
+| if retargeted to the package name | rows |
+| --- | ---: |
+| would RESOLVE | **3** |
+| would go AMBIGUOUS (the other wall column) | **158** |
+| no declaration | 0 |
+
+The mechanism: Go publishes the package clause **once per file** (`real-go-analyzer.ts:601`), so a
+directory declares its name once per `.go` file — caddy-side `db` 24×, `iam` 53×, `store` 55×. The gate
+resolves a bare name only when it is unique. **Retargeting would move 158 rows from `unresolved` into
+`ambiguous`.** Both are walls. The table would look better and answer nothing — the exact laundering
+vector the round's rules exist to stop, one column over from where I was watching for it.
+
+**This is the third time today my proposed fix was refused by measurement, and the first time the
+refusal came with the counter-measurement that shows why.** The remedy is directory-keyed resolution in
+the gate and in production — outside a single lane's scope, and it must not be faked by a retarget.
+
+### The grammar refuter OVERTURNED a ruling that the docs carry as settled
+
+Run against Go's live **216-node** vocabulary, clause 6's refuter gives:
+
+| kind | `notExpressible` claim | verdict |
+| --- | --- | --- |
+| extends · overrides · decorates · mixes_in | no candidate node | **SURVIVES** |
+| **part_of** | `package_clause` / `source_file` | **REFUTED — cannot be ruled** |
+
+**`part_of` is a GAP in Go, not a RULED kind, and the existing documentation is wrong about it.** Go has
+no `include` syntax, which is what the ruling leaned on — but a Go file belongs to exactly one package
+via its own `package` clause, and that membership IS `part_of`. It is silent because emitting it is
+expensive: on caddy, **11 would resolve and 350 would go ambiguous**. Priced GAP, left unruled, and
+deliberately NOT merged into RULED — which is the distinction the whole three-state model exists to
+preserve.
+
+`decorates` survives for a stated reason: of the candidate tokens in the 216-node vocabulary, the only
+one present is `comment`, and a comment is exactly the primitive `decorates` does not describe
+(`//go:build` is passive metadata, not an applied callable).
+
+### The lane also corrected itself, unprompted, in the conservative direction
+
+Its first reading took a bounded gate's TABLE 1 as `overrides 15/15 resolved`. The same run prints the
+refutation: *"a stride sample truncates each project's symbol table too, so its project-scoped RESOLVED
+share is biased UP."* The honest whole-repo reading is **0 of 7 resolve, 7 of 7 ambiguous**. Corrected in
+`75d39e248`, recorded rather than dropped.
+
+### `__byKind` was REFUSED, and the refusal is correct
+
+Clause 6 compares a kind's count to the measurement only when the population fingerprint matches
+(`incoming-gate.ts:3756`). Go's runs were stride samples against an arm that is historically 51 disjoint
+slices. **A block built from a stride would be refused by the gate's own check and would look like a
+measurement.** The blocker is memory: one single-process run needs ≥6 GB and the box has had 1–2 GB all
+session. Not faked. Not written. Correctly.
+
+**State: open.** Go has no whole-population number and no `__byKind`. Both are blocked on memory, not on
+work.
