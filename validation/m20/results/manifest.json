@@ -199,7 +199,7 @@
       "code": "P2",
       "githubIssue": 434,
       "tool": "bb_patterns",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "orphan and dynamic-use semantics",
       "acceptanceCriteria": [
         "ordinary and dynamic cases",
@@ -315,7 +315,7 @@
       "code": "S3",
       "githubIssue": 438,
       "tool": "bb_security",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "history state persistence",
       "acceptanceCriteria": [
         "live observations visible",
@@ -344,7 +344,7 @@
       "code": "D1",
       "githubIssue": 439,
       "tool": "bb_doc",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "mode and option contract",
       "acceptanceCriteria": [
         "mode matrix",
@@ -373,7 +373,7 @@
       "code": "D2",
       "githubIssue": 440,
       "tool": "bb_doc",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "citation resolution and freshness",
       "acceptanceCriteria": [
         "resolvable citations",

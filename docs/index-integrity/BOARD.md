@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 16 · Fixed this wave: 27 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 15 · Fixed this wave: 28 · Deferred: 1 · Withdrawn: 6 · Merged: 1.**
 
 ---
 
@@ -59,7 +59,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `G-3` | 6 live tautologies in the verify chain (`length >= 0` shapes that can never fail) | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-analyze.ts` · accept_exit: 0 |
 | `G-4` | 2 gates fail open: `try { parse } catch {}` then assert on the initialiser | **FIXED** | fix_commit: `next` · accept_cmd: `BB_DATA_DIR=$PWD/.bbgate npx tsx script/verify-evidence-governance.ts` · accept_exit: 0 |
 | `G-5` | `test/indexing-lifecycle` unreachable from npm; 4 suites / 7 assertions FAIL | **OPEN** — owner: lane-gates | ran it: exit 1 |
-| `G-6` | the gate that finds orphan gates is itself orphaned; 55 scripts in no chain | **OPEN** — owner: lane-gates | `verify:gate-wiring` |
+| `G-6` | the gate that finds orphan gates was unreachable from the dev loop: it ran only from `prepublishOnly`; and its own baseline had 69 undeclared orphans, 16 undeclared source-named gates, and 7 lane ledgers claiming `verified` over `known-gap` records | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/m61/verify-orphan-gates.ts` · accept_exit: 0 · PROOF: gate verdict KNOWN-GAP (11/15) → **VERIFIED (15/15, 11/11 mutants)**. Wired into `npm test` as `test:orphan-gate`. 12 orphans WIRED into `npm test` (7 campaign xl proofs + 5 passing top-level gates) rather than baselined; 6 failing top-level gates baselined with NAMED reasons + measurements; 7 ledger entries corrected to match their on-disk records. Falsifiable: planting `script/zz-probe/verify-imaginary.ts` fails G1 with that exact path. |
 | `G-7` | parity gate unfalsifiable in `npm run verify`: `npm run build` ran first, so dist was always current by the time it was checked | **FIXED** | fix_commit: `next` · accept_cmd: `touch src/ast/parallel-indexer.ts && npx tsx script/verify-engine-dist-parity.ts` · accept_exit: 1 |
 | `L-3` | `is_cross_file` wrong on unresolved rows | **OPEN** — owner: lead | recompute only runs on bound rows |
 | `L-4` | 25,805 same-line duplicate rows (51,627 are legitimate multi-site) | **OPEN** — owner: lead | must key dedupe on `line_number` |

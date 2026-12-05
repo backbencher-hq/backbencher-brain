@@ -162,7 +162,7 @@
       "code": "I3",
       "githubIssue": 450,
       "tool": "indexer",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "durable indexing errors and performance status",
       "acceptanceCriteria": [
         "structured errors persist",
