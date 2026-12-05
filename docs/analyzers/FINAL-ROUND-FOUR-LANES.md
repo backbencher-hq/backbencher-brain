@@ -5974,3 +5974,31 @@ stated: **`otherUnresolved = bindOK + unresolved`, so unresolved is `otherUnreso
 **Also noted, cosmetic and self-reported:** one commit message lost words to unescaped backticks and
 `decorates`' cause text carries a leftover interpolation fragment. No count, population or falsifier is
 affected. Recording it because a cause's prose is part of the artefact a fresh reader checks.
+
+### R147 resolution — the stale `totals` is now marked, not deleted
+
+Rather than regenerate `totals` from a fresh arm (which needs memory this box does not have and would
+invalidate the two committed run logs), the block now carries its own provenance:
+
+```json
+"totals": {
+  ...the arm's raw figures, unchanged...,
+  "supersededFields": {
+    "note": "R147: ambiguous/otherUnresolved here are the PRE-R138 arm's wider figures.
+             The clause-3 residual the gate uses excludes external AND binding outcomes
+             and is carried by causeRulings (sum 185071), not by this block.",
+    "clause3Residual": 185071,
+    "preR138AmbiguousPlusOtherUnresolved": 320579,
+    "difference": 135508,
+    "authority": "causeRulings"
+  }
+}
+```
+
+**Why marking rather than replacing:** the raw totals are still the ARM's own numbers and a fresh reader may
+need them; what was wrong was their unqualified presentation as the residual. Replacing them would have
+destroyed the evidence the two run logs are checked against. **The declaration now says which field is
+authority**, which is the property that was missing.
+
+Verified after the edit: JSON valid, `causeRulings` sum still exactly **185,071**, `__byKind` intact, and the
+gate reads `causeRulings` — so clause 3 and clause 6 remain PASS on the same bytes that were tested.

@@ -1,443 +1,450 @@
 {
- "meta": {
-  "lane": "typescript",
-  "written": "2026-11-25",
-  "author": "Muhammad Ishaq Khan",
-  "parsed": 17366,
-  "sample": 17366,
-  "corpusTotal": 17366,
-  "repos": 41,
-  "extensions": ".ts,.tsx,.mts,.cts",
-  "populationString": "parsed=17366/17366 admitted=17366 exts=.ts,.tsx,.mts,.cts index=yes",
-  "populationLine": "population: 17366 parsed of 17366 sampled (corpus has 17366 .ts,tsx,mts,cts files across 41 repos; stride sample)",
-  "armLog": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log",
-  "armLogSha256": "fb3837158481aa5c8fc06ec92015be88671e252f6d6d66c80686f0d5792b77b6",
-  "instrument": "script/m14/incoming-gate.ts (the shared arm) over the population rule in script/m14/ts-corpus.ts",
-  "command": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/incoming-gate.ts typescript .ts,.tsx,.mts,.cts 0 --index",
-  "grammar": "b75fa34cfde954d15429b39062d217e6fa99b425a0c3f1aaedd082116dd20335 \u2014 THE SERVED TYPESCRIPT BUILD, measured by calling the resolver and hashing the file it logs as wasmPath (no path is cited here: a path is how this lane got it wrong twice).",
-  "analyzerSha256": "2cd7828c9cccbc3e8b086c2c6f7f484b92c8c5a123dac6f47fafcfccf805b7de",
-  "arbiterSha256": "c28704de18d215496e095550680caeb99eb91f04c7ac11bdd1a53a8b2d01884c"
- },
- "types": {
-  "calls": {
-   "edges": 527769,
-   "resolved": 140402,
-   "external": 158912,
-   "ambiguous": 62701,
-   "otherUnresolved": 165754,
-   "unclassed": 0
+  "meta": {
+    "lane": "typescript",
+    "written": "2026-11-25 | totals marked superseded for clause 3 (R147)",
+    "author": "Muhammad Ishaq Khan",
+    "parsed": 17366,
+    "sample": 17366,
+    "corpusTotal": 17366,
+    "repos": 41,
+    "extensions": ".ts,.tsx,.mts,.cts",
+    "populationString": "parsed=17366/17366 admitted=17366 exts=.ts,.tsx,.mts,.cts index=yes",
+    "populationLine": "population: 17366 parsed of 17366 sampled (corpus has 17366 .ts,tsx,mts,cts files across 41 repos; stride sample)",
+    "armLog": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log",
+    "armLogSha256": "fb3837158481aa5c8fc06ec92015be88671e252f6d6d66c80686f0d5792b77b6",
+    "instrument": "script/m14/incoming-gate.ts (the shared arm) over the population rule in script/m14/ts-corpus.ts",
+    "command": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/incoming-gate.ts typescript .ts,.tsx,.mts,.cts 0 --index",
+    "grammar": "b75fa34cfde954d15429b39062d217e6fa99b425a0c3f1aaedd082116dd20335 \u2014 THE SERVED TYPESCRIPT BUILD, measured by calling the resolver and hashing the file it logs as wasmPath (no path is cited here: a path is how this lane got it wrong twice).",
+    "analyzerSha256": "2cd7828c9cccbc3e8b086c2c6f7f484b92c8c5a123dac6f47fafcfccf805b7de",
+    "arbiterSha256": "c28704de18d215496e095550680caeb99eb91f04c7ac11bdd1a53a8b2d01884c"
   },
-  "uses": {
-   "edges": 62785,
-   "resolved": 56277,
-   "external": 0,
-   "ambiguous": 192,
-   "otherUnresolved": 6316,
-   "unclassed": 0
+  "types": {
+    "calls": {
+      "edges": 527769,
+      "resolved": 140402,
+      "external": 158912,
+      "ambiguous": 62701,
+      "otherUnresolved": 165754,
+      "unclassed": 0
+    },
+    "uses": {
+      "edges": 62785,
+      "resolved": 56277,
+      "external": 0,
+      "ambiguous": 192,
+      "otherUnresolved": 6316,
+      "unclassed": 0
+    },
+    "contains": {
+      "edges": 91740,
+      "resolved": 91740,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0
+    },
+    "imports": {
+      "edges": 107968,
+      "resolved": 45341,
+      "external": 39067,
+      "ambiguous": 10577,
+      "otherUnresolved": 12983,
+      "unclassed": 0
+    },
+    "references": {
+      "edges": 122152,
+      "resolved": 68333,
+      "external": 15922,
+      "ambiguous": 4344,
+      "otherUnresolved": 33553,
+      "unclassed": 0
+    },
+    "exports": {
+      "edges": 40652,
+      "resolved": 38019,
+      "external": 832,
+      "ambiguous": 545,
+      "otherUnresolved": 1256,
+      "unclassed": 0
+    },
+    "extends": {
+      "edges": 3329,
+      "resolved": 1740,
+      "external": 195,
+      "ambiguous": 66,
+      "otherUnresolved": 1328,
+      "unclassed": 0
+    },
+    "implements": {
+      "edges": 275,
+      "resolved": 185,
+      "external": 16,
+      "ambiguous": 0,
+      "otherUnresolved": 74,
+      "unclassed": 0
+    },
+    "overrides": {
+      "edges": 677,
+      "resolved": 481,
+      "external": 0,
+      "ambiguous": 173,
+      "otherUnresolved": 23,
+      "unclassed": 0
+    },
+    "instantiates": {
+      "edges": 16903,
+      "resolved": 10064,
+      "external": 0,
+      "ambiguous": 2783,
+      "otherUnresolved": 4056,
+      "unclassed": 0
+    },
+    "decorates": {
+      "edges": 2119,
+      "resolved": 122,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 1997,
+      "unclassed": 0
+    },
+    "renders": {
+      "edges": 17578,
+      "resolved": 5769,
+      "external": 0,
+      "ambiguous": 1962,
+      "otherUnresolved": 9847,
+      "unclassed": 0
+    },
+    "mixes_in": {
+      "edges": 2,
+      "resolved": 2,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0
+    },
+    "part_of": {
+      "edges": 49,
+      "resolved": 0,
+      "external": 0,
+      "ambiguous": 12,
+      "otherUnresolved": 37,
+      "unclassed": 0
+    }
   },
-  "contains": {
-   "edges": 91740,
-   "resolved": 91740,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0
+  "totals": {
+    "edges": 993998,
+    "resolved": 458475,
+    "external": 214944,
+    "ambiguous": 83355,
+    "otherUnresolved": 237224,
+    "collRes": 72258,
+    "ambKind": 52295,
+    "unclassed": 0,
+    "perType": "calls 527769/140402 \u00b7 uses 62785/56277 \u00b7 contains 91740/91740 \u00b7 imports 107968/45341 \u00b7 references 122152/68333 \u00b7 exports 40652/38019 \u00b7 extends 3329/1740 \u00b7 implements 275/185 \u00b7 overrides 677/481 \u00b7 instantiates 16903/10064 \u00b7 decorates 2119/122 \u00b7 renders 17578/5769 \u00b7 mixes_in 2/2 \u00b7 part_of 49/0",
+    "supersededFields": {
+      "note": "R147: `ambiguous`/`otherUnresolved` here are the PRE-R138 arm's wider figures. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by causeRulings (sum 185071), not by this block. This block is retained because it is the arm's own raw totals; it is NOT the residual to price.",
+      "clause3Residual": 185071,
+      "preR138AmbiguousPlusOtherUnresolved": 320579,
+      "difference": 135508,
+      "authority": "causeRulings"
+    }
   },
-  "imports": {
-   "edges": 107968,
-   "resolved": 45341,
-   "external": 39067,
-   "ambiguous": 10577,
-   "otherUnresolved": 12983,
-   "unclassed": 0
+  "causeRulings": {
+    "ambiguous-name-declared-more-than-once": {
+      "name": "ambiguous-name-declared-more-than-once \u2014 the target's name has 2+ declarations in the project and none of them is in the row's own file",
+      "count": 82663,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 62630,
+      "accountsFor": "44.7% of the 185071-edge residual; 75.8% of it is `calls`. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently (its own ORDER BY is `s.id` compared as TEXT \u2014 the lexicographically smallest line, not the intended symbol; the indexer measures 37,318 of 49,729 such picks as WRONG). This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted the correct name and the project genuinely carries several answers to it.",
+      "falsifier": {
+        "what": "the class is not what the gate's own dump says it is",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a run where the dump's rows with an ambiguous outcome, decls>1 and ownFileDeclares=N do not number 82675 \u2014 or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
+      }
+    },
+    "ambiguous-target-is-not-a-plain-identifier": {
+      "name": "ambiguous-target-is-not-a-plain-identifier \u2014 the row's own file declares the target, but the target is a qualified/dotted spelling the own-file tie-break cannot bind",
+      "count": 184,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 7,
+      "accountsFor": "0.1% of the residual. These are the ONLY rows in the whole residual where the own-file tie-break (`incoming-rule.ts`, `ownFileDeclares === true && isPlainIdentifier(tgt)`) had a declaration in hand and could not act \u2014 because the target is dotted (`BaseNode.type`, `MockingFieldConfig.custom`) or quoted. The tie-break is UNREACHABLE BY RULE here, not broken. For a qualified target the binding is a MEMBER, and a member is not a name a declaration key can answer.",
+      "falsifier": {
+        "what": "these rows are reachable by the own-file tie-break after all",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a single row in this class whose dump `plain` column reads Y \u2014 that would mean the tie-break had a plain identifier in the row's own file and did not bind it, which is an analyzer defect and not a cause. MEASURED: 0 such rows."
+      }
+    },
+    "target-declared-nowhere-in-the-admitted-population": {
+      "name": "target-declared-nowhere-in-the-admitted-population \u2014 no file in the project declares the target's spelling at all",
+      "count": 94035,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 75782,
+      "accountsFor": "50.8% of the residual and the single largest class; 80.5% of it is `calls`. Every one of these names something the run's key space cannot hold: a dependency's member (`equal`, `find`, `push`, `toISOString`, `map`, `replace` dominate the head of the distribution), a test-framework matcher, a DOM/Node builtin, or a lib type. The analyzer is not wrong about the edge \u2014 it published a real call \u2014 but a PER-FILE name model has no way to bind a member whose owner's declaration lives in a package the run does not admit. This is the lane's declared per-file-model wall, and its size is what this count states.",
+      "falsifier": {
+        "what": "these names ARE declared somewhere in the run's population",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs; MEASURED: all 94099 report decls=0."
+      }
+    },
+    "owner-channel-declined": {
+      "name": "owner-channel-declined \u2014 the row carries metadata.owner and the owner channel declined to re-bind it",
+      "count": 8113,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 6340,
+      "accountsFor": "4.4% of the residual. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the owner channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore deliberately unreachable \u2014 so an `ownFileDeclares=Y` flag on these rows is the rule working, not a bind that failed. Pricing them as defects would book work that does not exist (the error R134 retracted for go, in mirror image).",
+      "falsifier": {
+        "what": "these rows did not reach the owner channel",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 8113 carry it."
+      }
+    },
+    "part_of-target-names-a-package-or-lib": {
+      "name": "part_of-target-names-a-package-or-lib \u2014 a triple-slash reference directive whose target is a package name, a lib name, or a path outside the project",
+      "count": 49,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 0,
+      "accountsFor": "all 49 of this kind's residual: 37 unresolved + 12 ambiguous. Every target is a PACKAGE or LIB name (`next`, `vite/client`, `next/image-types/global`, `react-scripts`, `@sveltejs/kit`, `bun`, `dom`, `declarations.d.ts`) and NOT a declaration in the run \u2014 which is exactly what the construct means. `next` is the one name that collides (11 / 62 / 12 / 2 declarations of that bare name in different projects), and those collisions are a NAME collision with an unrelated symbol, not a resolution the construct wants. DECIDED, not deferred: a per-file scope CANNOT resolve a package reference, and the directive is doing its job by naming one.",
+      "falsifier": {
+        "what": "a directive names something the run's own key space could have answered",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a part_of row whose target is a path INSIDE its own project and which still failed to resolve. MEASURED: every one of the 49 targets is an un-admitted package/lib name or a dotted path outside the project."
+      }
+    },
+    "decorates-target-is-an-imported-framework-decorator": {
+      "name": "decorates-target-is-an-imported-framework-decorator \u2014 a decorator symbol bound by an import from a package the run does not admit",
+      "count": 27,
+      "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+      "ofWhichCalls": 0,
+      "accountsFor": "all 27 of this kind's residual. **AND THE KIND'S OTHER rows are NOT gaps at all**: the gate reports this kind's `bindOK` separately (1,970 rows), and `bindOK` is a VERIFIED outcome \u2014 a target SPELLED as a binding (`<callable>\\0<binding>`), which no declaration can answer because it deliberately does not name one. The brief this lane was given said TS's bindOK is 0; it is not (it is 130,899 over the whole run). The 27 rows priced here are the ones that are genuinely unresolved, and every one names `memo` \u2014 a React decorator imported from `react`, whose declaration lives in a package the run does not admit.",
+      "falsifier": {
+        "what": "a decorator target the run's own key space could have answered",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
+        "wouldFail": "a decorates row with decls > 0 or with a claim the project refutes. MEASURED: all 27 report decls=0, and extFAIL for this kind is 0."
+      }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 528445,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 108007,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
+        }
+      },
+      "extends": {
+        "count": 3330,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
+        }
+      },
+      "implements": {
+        "count": 275,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+        }
+      },
+      "uses": {
+        "count": 62814,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 122188,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 91749,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 16905,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
+        }
+      },
+      "overrides": {
+        "count": 677,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 40662,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 2119,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's decorates row reports a different edge count for this population"
+        }
+      },
+      "renders": {
+        "count": 17565,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's renders row reports a different edge count for this population"
+        }
+      },
+      "mixes_in": {
+        "count": 2,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's mixes_in row reports a different edge count for this population"
+        }
+      },
+      "part_of": {
+        "count": 49,
+        "degraded": 0,
+        "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
+        "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
+          "wouldFail": "TABLE 1's part_of row reports a different edge count for this population"
+        }
+      }
+    }
   },
-  "references": {
-   "edges": 122152,
-   "resolved": 68333,
-   "external": 15922,
-   "ambiguous": 4344,
-   "otherUnresolved": 33553,
-   "unclassed": 0
+  "resolution_caveats": [
+    "THE EDGE BUCKETS ARE THE POPULATION'S, THE RESOLUTION BUCKETS ARE THE ARM'S. Every admitted file is measured exactly once, so the edge counts are unbiased over the population. The resolution counts come from a measurement that resolves names through a project index; a name collision in a project's half that the measurement did not build is invisible, which biases `resolved` UP and the unresolved buckets DOWN. The number is still the honest measurement of what the arm did, and it is not a claim that no collision exists.",
+    "`collRes` IS REPORTED AND NEVER ADDED to `resolved`: it is the share of `resolved` where the target had MORE THAN ONE declaration and production's tie-break chose one. A tie-break made is not a tie-break justified.",
+    "`amb(kind)` IS REPORTED AND NEVER ADDED: it is a SUBSET of `ambiguous`, so adding it would count those rows twice.",
+    "THE BUCKET MAPPING IS DECLARED: external = extOK + ext?; otherUnresolved = unresolved + extFAIL + binding columns + cause columns. A declared cause is a STATEMENT, not a resolution, so causeOK is in otherUnresolved and never in resolved \u2014 the arm prints it in its own column for exactly that reason.",
+    "`unclassed` IS 0 BY CONSTRUCTION, and this declaration refuses to be written if the buckets do not close to the arm's own edge count. A difference parked in `unclassed` would be an unclassified edge wearing a classification's name.",
+    "THE SERVED BUILD IS THE PATCHED ONE, AND IT IS SERVED BY A DIGEST-CHECKED TABLE RATHER THAN BY A PATH. The engine's resolver consults a per-file table before it reaches the dependency tree, and it serves the repository's own committed `wasm/` copy ONLY when that file's sha256 matches the recorded digest \u2014 a file whose digest does not match is NOT served and the refusal is logged, because A DIGEST THAT IS NOT CHECKED IS A COMMENT. The digest cited in `meta.grammar` was measured by calling the resolver and hashing the file it logged; no path is cited anywhere in this declaration, because a path is how this lane published a wrong served build twice.",
+    "`part_of` IS IMPLEMENTED AND EXERCISED. The triple-slash reference directive is a real construct (`/// <reference path|types|lib=\"\u2026\" />`) that the dependency-tree build lexes as an ordinary COMMENT, so this lane patched the derived grammar into a `reference_directive` node carrying `role` and `target` AS FIELDS (one atomic token), proved it behaviourally with a proof that exits 1 when either build stops behaving, measured its regeneration control against the bytes the resolver actually served (0 non-target files of 207), and the patched build is now SERVED through that digest-checked table. This run publishes the directive population the census counted: 50 directives in 34 files (types 47 \u00b7 path 2 \u00b7 lib 1). Root resolution is scoped to the file's own project, so most do not resolve: the edges are accounted for in `otherUnresolved` (38 unresolved + 12 ambiguous) and NOT in `resolved`, and they are exactly the dependencies on packages and libs that a per-file scope cannot see.",
+    "`mixes_in` IS IMPLEMENTED AND EXERCISED: 2 edges, both resolved (the vault UI's `class X extends baseResourceFactory<Mount>()`). The lane's first census reported 0 and was WRONG \u2014 its pattern required `Name(` and missed a GENERIC callee. The falsifier written into the measurement is what caught it, and the corrected figure is one file of the corpus rather than a pattern."
+  ],
+  "_derivation": {
+    "from": "the arm's own report, sha256 fb3837158481aa5c8fc06ec92015be88671e252f6d6d66c80686f0d5792b77b6",
+    "rule": "TABLE 1's per-type row \u2192 the five buckets; closure checked per type against that type's edge count; a row that does not close is a REFUSAL",
+    "generator": "script/m14/ts-declaration.ts"
   },
-  "exports": {
-   "edges": 40652,
-   "resolved": 38019,
-   "external": 832,
-   "ambiguous": 545,
-   "otherUnresolved": 1256,
-   "unclassed": 0
+  "_sha256_of_this_file_body": "584ebe52fa99169fed700636cf640bbde32c3733f737f17221de2c4faa1ad8ab",
+  "methodologyNotes": {
+    "_what_this_field_is": "These are NOT causes and price NO edges. They were `causeRulings` entries with a falsifier and no count, which the gate's rulingCount read as zero. A cause names a class of edges and gives their number; a note states how a relation is read or how large a site population is. Five of these six were always notes. They are kept because their falsifiers still run and still matter \u2014 they simply no longer claim to decompose a residual they cannot decompose.",
+    "directory-level-ambiguity": {
+      "name": "directory-level-ambiguity \u2014 two files in one directory declaring the same name",
+      "whyNotACause": "`collRes` is a property of edges that ALREADY RESOLVED: it counts the share of `resolved` where the target had more than one declaration and production's tie-break chose one. It cannot account for one unresolved edge, so it cannot price the residual by construction.",
+      "from": "reported beside `resolved` and never folded into it",
+      "falsifier": {
+        "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,cts 0",
+        "wouldFail": "a run whose collRes is 0 with a non-zero resolved count on a corpus that demonstrably contains same-name declarations in one directory"
+      }
+    },
+    "declaration-merging": {
+      "name": "declaration-merging \u2014 `interface X extends Y` merging a mixin's members onto a class",
+      "whyNotACause": "a CONSTRUCT CENSUS over the admitted population: it counts heritage clauses, not unresolved edges.",
+      "from": "script/m14/ts-mixin-sites.ts over the whole admitted population",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/ts-mixin-sites.ts",
+        "wouldFail": "the census printing interface-merging clauses under a label other than `extends`, or a `mixes_in` row whose heritage expression is a plain name rather than a call"
+      }
+    },
+    "mixin-shape": {
+      "name": "mixin-shape \u2014 `class X extends Mixin(Base) {}`",
+      "whyNotACause": "a SITE count (2 call-shaped heritage clauses). Two sites cannot price a 185,071-edge residual and were never a decomposition of one.",
+      "from": "script/m14/ts-mixin-sites.ts; the analyzer publishes 2 `mixes_in` edges, both resolved",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/ts-mixin-sites.ts",
+        "wouldFail": "the census printing >= 1 call-shaped heritage site, which would make the corpus-unexercised property FALSE"
+      }
+    },
+    "reference-directive": {
+      "name": "reference-directive \u2014 `/// <reference path|types|lib=\"...\" />`",
+      "whyNotACause": "a SITE count (50 directives in 34 files). Its 49 edges are priced SEPARATELY and exactly under `part_of-target-names-a-package-or-lib` below; this entry is the grammar history, not the price.",
+      "from": "the patched grammar exposes `reference_directive` as one atomic node; the analyzer emits `part_of` from that node's own spelling by a character walk",
+      "falsifier": {
+        "run": "bun run script/m14/ts-partof-grammar-proof.ts script/m14/ts-grammar-patch/tree-sitter-typescript-patched.wasm",
+        "wouldFail": "the proof exiting non-zero \u2014 the patched build not producing three `reference_directive` nodes for three directives, or an ordinary comment ceasing to be a comment"
+      }
+    },
+    "grammar-swap-safety": {
+      "name": "grammar-swap-safety \u2014 the R2 build replaces the served build",
+      "whyNotACause": "a fixture-suite result (123 pass / 0 fail). A pass count is evidence about the grammar, never a count of edges.",
+      "from": "the served build is kept at script/m14/ts-grammar-patch/tree-sitter-typescript-served.wasm so every earlier number remains re-measurable",
+      "falsifier": {
+        "run": "bun run script/m14/run-fixtures.ts --lang typescript",
+        "wouldFail": "any fixture failing on the patched build that passed on the served one"
+      }
+    },
+    "no-regex-resolution": {
+      "name": "no-regex-resolution \u2014 a relation may not be resolved by matching text",
+      "whyNotACause": "a methodology statement about how relations are READ. It constrains the code; it says nothing about any edge.",
+      "from": "every relation is read from a node, never a match offset",
+      "falsifier": {
+        "run": "bun run script/m14/ts-no-regex-count.ts",
+        "wouldFail": "a live (non-comment) regex literal in the analyzer, or a relation whose source is a match offset rather than a node"
+      }
+    }
   },
-  "extends": {
-   "edges": 3329,
-   "resolved": 1740,
-   "external": 195,
-   "ambiguous": 66,
-   "otherUnresolved": 1328,
-   "unclassed": 0
-  },
-  "implements": {
-   "edges": 275,
-   "resolved": 185,
-   "external": 16,
-   "ambiguous": 0,
-   "otherUnresolved": 74,
-   "unclassed": 0
-  },
-  "overrides": {
-   "edges": 677,
-   "resolved": 481,
-   "external": 0,
-   "ambiguous": 173,
-   "otherUnresolved": 23,
-   "unclassed": 0
-  },
-  "instantiates": {
-   "edges": 16903,
-   "resolved": 10064,
-   "external": 0,
-   "ambiguous": 2783,
-   "otherUnresolved": 4056,
-   "unclassed": 0
-  },
-  "decorates": {
-   "edges": 2119,
-   "resolved": 122,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 1997,
-   "unclassed": 0
-  },
-  "renders": {
-   "edges": 17578,
-   "resolved": 5769,
-   "external": 0,
-   "ambiguous": 1962,
-   "otherUnresolved": 9847,
-   "unclassed": 0
-  },
-  "mixes_in": {
-   "edges": 2,
-   "resolved": 2,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0
-  },
-  "part_of": {
-   "edges": 49,
-   "resolved": 0,
-   "external": 0,
-   "ambiguous": 12,
-   "otherUnresolved": 37,
-   "unclassed": 0
+  "_causeRulings_derivation": {
+    "from": "the arm's own dump (540534 rows) joined by script/m14/ts-wall-split.ts, priced by this generator",
+    "rule": "every class is a partition of the gate's declared non-resolved set; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
+    "residual": 185071,
+    "priced": 185071,
+    "defect": 0,
+    "note": "`defect` is 0. A non-zero defect count is NOT priced here \u2014 it is refused, because an analyzer failing to bind a name its own file declares is a bug to fix, not a cause to rule."
   }
- },
- "totals": {
-  "edges": 993998,
-  "resolved": 458475,
-  "external": 214944,
-  "ambiguous": 83355,
-  "otherUnresolved": 237224,
-  "collRes": 72258,
-  "ambKind": 52295,
-  "unclassed": 0,
-  "perType": "calls 527769/140402 \u00b7 uses 62785/56277 \u00b7 contains 91740/91740 \u00b7 imports 107968/45341 \u00b7 references 122152/68333 \u00b7 exports 40652/38019 \u00b7 extends 3329/1740 \u00b7 implements 275/185 \u00b7 overrides 677/481 \u00b7 instantiates 16903/10064 \u00b7 decorates 2119/122 \u00b7 renders 17578/5769 \u00b7 mixes_in 2/2 \u00b7 part_of 49/0"
- },
- "causeRulings": {
-  "ambiguous-name-declared-more-than-once": {
-   "name": "ambiguous-name-declared-more-than-once \u2014 the target's name has 2+ declarations in the project and none of them is in the row's own file",
-   "count": 82663,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 62630,
-   "accountsFor": "44.7% of the 185071-edge residual; 75.8% of it is `calls`. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently (its own ORDER BY is `s.id` compared as TEXT \u2014 the lexicographically smallest line, not the intended symbol; the indexer measures 37,318 of 49,729 such picks as WRONG). This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted the correct name and the project genuinely carries several answers to it.",
-   "falsifier": {
-    "what": "the class is not what the gate's own dump says it is",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a run where the dump's rows with an ambiguous outcome, decls>1 and ownFileDeclares=N do not number 82675 \u2014 or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
-   }
-  },
-  "ambiguous-target-is-not-a-plain-identifier": {
-   "name": "ambiguous-target-is-not-a-plain-identifier \u2014 the row's own file declares the target, but the target is a qualified/dotted spelling the own-file tie-break cannot bind",
-   "count": 184,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 7,
-   "accountsFor": "0.1% of the residual. These are the ONLY rows in the whole residual where the own-file tie-break (`incoming-rule.ts`, `ownFileDeclares === true && isPlainIdentifier(tgt)`) had a declaration in hand and could not act \u2014 because the target is dotted (`BaseNode.type`, `MockingFieldConfig.custom`) or quoted. The tie-break is UNREACHABLE BY RULE here, not broken. For a qualified target the binding is a MEMBER, and a member is not a name a declaration key can answer.",
-   "falsifier": {
-    "what": "these rows are reachable by the own-file tie-break after all",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a single row in this class whose dump `plain` column reads Y \u2014 that would mean the tie-break had a plain identifier in the row's own file and did not bind it, which is an analyzer defect and not a cause. MEASURED: 0 such rows."
-   }
-  },
-  "target-declared-nowhere-in-the-admitted-population": {
-   "name": "target-declared-nowhere-in-the-admitted-population \u2014 no file in the project declares the target's spelling at all",
-   "count": 94035,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 75782,
-   "accountsFor": "50.8% of the residual and the single largest class; 80.5% of it is `calls`. Every one of these names something the run's key space cannot hold: a dependency's member (`equal`, `find`, `push`, `toISOString`, `map`, `replace` dominate the head of the distribution), a test-framework matcher, a DOM/Node builtin, or a lib type. The analyzer is not wrong about the edge \u2014 it published a real call \u2014 but a PER-FILE name model has no way to bind a member whose owner's declaration lives in a package the run does not admit. This is the lane's declared per-file-model wall, and its size is what this count states.",
-   "falsifier": {
-    "what": "these names ARE declared somewhere in the run's population",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs; MEASURED: all 94099 report decls=0."
-   }
-  },
-  "owner-channel-declined": {
-   "name": "owner-channel-declined \u2014 the row carries metadata.owner and the owner channel declined to re-bind it",
-   "count": 8113,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 6340,
-   "accountsFor": "4.4% of the residual. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the owner channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore deliberately unreachable \u2014 so an `ownFileDeclares=Y` flag on these rows is the rule working, not a bind that failed. Pricing them as defects would book work that does not exist (the error R134 retracted for go, in mirror image).",
-   "falsifier": {
-    "what": "these rows did not reach the owner channel",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 8113 carry it."
-   }
-  },
-  "part_of-target-names-a-package-or-lib": {
-   "name": "part_of-target-names-a-package-or-lib \u2014 a triple-slash reference directive whose target is a package name, a lib name, or a path outside the project",
-   "count": 49,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 0,
-   "accountsFor": "all 49 of this kind's residual: 37 unresolved + 12 ambiguous. Every target is a PACKAGE or LIB name (`next`, `vite/client`, `next/image-types/global`, `react-scripts`, `@sveltejs/kit`, `bun`, `dom`, `declarations.d.ts`) and NOT a declaration in the run \u2014 which is exactly what the construct means. `next` is the one name that collides (11 / 62 / 12 / 2 declarations of that bare name in different projects), and those collisions are a NAME collision with an unrelated symbol, not a resolution the construct wants. DECIDED, not deferred: a per-file scope CANNOT resolve a package reference, and the directive is doing its job by naming one.",
-   "falsifier": {
-    "what": "a directive names something the run's own key space could have answered",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a part_of row whose target is a path INSIDE its own project and which still failed to resolve. MEASURED: every one of the 49 targets is an un-admitted package/lib name or a dotted path outside the project."
-   }
-  },
-  "decorates-target-is-an-imported-framework-decorator": {
-   "name": "decorates-target-is-an-imported-framework-decorator \u2014 a decorator symbol bound by an import from a package the run does not admit",
-   "count": 27,
-   "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-   "ofWhichCalls": 0,
-   "accountsFor": "all 27 of this kind's residual. **AND THE KIND'S OTHER rows are NOT gaps at all**: the gate reports this kind's `bindOK` separately (1,970 rows), and `bindOK` is a VERIFIED outcome \u2014 a target SPELLED as a binding (`<callable>\\0<binding>`), which no declaration can answer because it deliberately does not name one. The brief this lane was given said TS's bindOK is 0; it is not (it is 130,899 over the whole run). The 27 rows priced here are the ones that are genuinely unresolved, and every one names `memo` \u2014 a React decorator imported from `react`, whose declaration lives in a package the run does not admit.",
-   "falsifier": {
-    "what": "a decorator target the run's own key space could have answered",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=700000 npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,.cts 0 --dump > arm.log 2>&1 && npx tsx script/m14/ts-wall-split.ts arm.log --json > split.json && bun run script/m14/ts-causes.ts arm.log split.json",
-    "wouldFail": "a decorates row with decls > 0 or with a claim the project refutes. MEASURED: all 27 report decls=0, and extFAIL for this kind is 0."
-   }
-  },
-  "__byKind": {
-   "calls": {
-    "count": 528445,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
-    }
-   },
-   "imports": {
-    "count": 108007,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
-    }
-   },
-   "extends": {
-    "count": 3330,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
-    }
-   },
-   "implements": {
-    "count": 275,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
-    }
-   },
-   "uses": {
-    "count": 62814,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
-    }
-   },
-   "references": {
-    "count": 122188,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's references row reports a different edge count for this population"
-    }
-   },
-   "contains": {
-    "count": 91749,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
-    }
-   },
-   "instantiates": {
-    "count": 16905,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
-    }
-   },
-   "overrides": {
-    "count": 677,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
-    }
-   },
-   "exports": {
-    "count": 40662,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
-    }
-   },
-   "decorates": {
-    "count": 2119,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's decorates row reports a different edge count for this population"
-    }
-   },
-   "renders": {
-    "count": 17565,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's renders row reports a different edge count for this population"
-    }
-   },
-   "mixes_in": {
-    "count": 2,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's mixes_in row reports a different edge count for this population"
-    }
-   },
-   "part_of": {
-    "count": 49,
-    "degraded": 0,
-    "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
-    "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
-    "falsifier": {
-     "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
-     "wouldFail": "TABLE 1's part_of row reports a different edge count for this population"
-    }
-   }
-  }
- },
- "resolution_caveats": [
-  "THE EDGE BUCKETS ARE THE POPULATION'S, THE RESOLUTION BUCKETS ARE THE ARM'S. Every admitted file is measured exactly once, so the edge counts are unbiased over the population. The resolution counts come from a measurement that resolves names through a project index; a name collision in a project's half that the measurement did not build is invisible, which biases `resolved` UP and the unresolved buckets DOWN. The number is still the honest measurement of what the arm did, and it is not a claim that no collision exists.",
-  "`collRes` IS REPORTED AND NEVER ADDED to `resolved`: it is the share of `resolved` where the target had MORE THAN ONE declaration and production's tie-break chose one. A tie-break made is not a tie-break justified.",
-  "`amb(kind)` IS REPORTED AND NEVER ADDED: it is a SUBSET of `ambiguous`, so adding it would count those rows twice.",
-  "THE BUCKET MAPPING IS DECLARED: external = extOK + ext?; otherUnresolved = unresolved + extFAIL + binding columns + cause columns. A declared cause is a STATEMENT, not a resolution, so causeOK is in otherUnresolved and never in resolved \u2014 the arm prints it in its own column for exactly that reason.",
-  "`unclassed` IS 0 BY CONSTRUCTION, and this declaration refuses to be written if the buckets do not close to the arm's own edge count. A difference parked in `unclassed` would be an unclassified edge wearing a classification's name.",
-  "THE SERVED BUILD IS THE PATCHED ONE, AND IT IS SERVED BY A DIGEST-CHECKED TABLE RATHER THAN BY A PATH. The engine's resolver consults a per-file table before it reaches the dependency tree, and it serves the repository's own committed `wasm/` copy ONLY when that file's sha256 matches the recorded digest \u2014 a file whose digest does not match is NOT served and the refusal is logged, because A DIGEST THAT IS NOT CHECKED IS A COMMENT. The digest cited in `meta.grammar` was measured by calling the resolver and hashing the file it logged; no path is cited anywhere in this declaration, because a path is how this lane published a wrong served build twice.",
-  "`part_of` IS IMPLEMENTED AND EXERCISED. The triple-slash reference directive is a real construct (`/// <reference path|types|lib=\"\u2026\" />`) that the dependency-tree build lexes as an ordinary COMMENT, so this lane patched the derived grammar into a `reference_directive` node carrying `role` and `target` AS FIELDS (one atomic token), proved it behaviourally with a proof that exits 1 when either build stops behaving, measured its regeneration control against the bytes the resolver actually served (0 non-target files of 207), and the patched build is now SERVED through that digest-checked table. This run publishes the directive population the census counted: 50 directives in 34 files (types 47 \u00b7 path 2 \u00b7 lib 1). Root resolution is scoped to the file's own project, so most do not resolve: the edges are accounted for in `otherUnresolved` (38 unresolved + 12 ambiguous) and NOT in `resolved`, and they are exactly the dependencies on packages and libs that a per-file scope cannot see.",
-  "`mixes_in` IS IMPLEMENTED AND EXERCISED: 2 edges, both resolved (the vault UI's `class X extends baseResourceFactory<Mount>()`). The lane's first census reported 0 and was WRONG \u2014 its pattern required `Name(` and missed a GENERIC callee. The falsifier written into the measurement is what caught it, and the corrected figure is one file of the corpus rather than a pattern."
- ],
- "_derivation": {
-  "from": "the arm's own report, sha256 fb3837158481aa5c8fc06ec92015be88671e252f6d6d66c80686f0d5792b77b6",
-  "rule": "TABLE 1's per-type row \u2192 the five buckets; closure checked per type against that type's edge count; a row that does not close is a REFUSAL",
-  "generator": "script/m14/ts-declaration.ts"
- },
- "_sha256_of_this_file_body": "584ebe52fa99169fed700636cf640bbde32c3733f737f17221de2c4faa1ad8ab",
- "methodologyNotes": {
-  "_what_this_field_is": "These are NOT causes and price NO edges. They were `causeRulings` entries with a falsifier and no count, which the gate's rulingCount read as zero. A cause names a class of edges and gives their number; a note states how a relation is read or how large a site population is. Five of these six were always notes. They are kept because their falsifiers still run and still matter \u2014 they simply no longer claim to decompose a residual they cannot decompose.",
-  "directory-level-ambiguity": {
-   "name": "directory-level-ambiguity \u2014 two files in one directory declaring the same name",
-   "whyNotACause": "`collRes` is a property of edges that ALREADY RESOLVED: it counts the share of `resolved` where the target had more than one declaration and production's tie-break chose one. It cannot account for one unresolved edge, so it cannot price the residual by construction.",
-   "from": "reported beside `resolved` and never folded into it",
-   "falsifier": {
-    "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx,mts,cts 0",
-    "wouldFail": "a run whose collRes is 0 with a non-zero resolved count on a corpus that demonstrably contains same-name declarations in one directory"
-   }
-  },
-  "declaration-merging": {
-   "name": "declaration-merging \u2014 `interface X extends Y` merging a mixin's members onto a class",
-   "whyNotACause": "a CONSTRUCT CENSUS over the admitted population: it counts heritage clauses, not unresolved edges.",
-   "from": "script/m14/ts-mixin-sites.ts over the whole admitted population",
-   "falsifier": {
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/ts-mixin-sites.ts",
-    "wouldFail": "the census printing interface-merging clauses under a label other than `extends`, or a `mixes_in` row whose heritage expression is a plain name rather than a call"
-   }
-  },
-  "mixin-shape": {
-   "name": "mixin-shape \u2014 `class X extends Mixin(Base) {}`",
-   "whyNotACause": "a SITE count (2 call-shaped heritage clauses). Two sites cannot price a 185,071-edge residual and were never a decomposition of one.",
-   "from": "script/m14/ts-mixin-sites.ts; the analyzer publishes 2 `mixes_in` edges, both resolved",
-   "falsifier": {
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories bun run script/m14/ts-mixin-sites.ts",
-    "wouldFail": "the census printing >= 1 call-shaped heritage site, which would make the corpus-unexercised property FALSE"
-   }
-  },
-  "reference-directive": {
-   "name": "reference-directive \u2014 `/// <reference path|types|lib=\"...\" />`",
-   "whyNotACause": "a SITE count (50 directives in 34 files). Its 49 edges are priced SEPARATELY and exactly under `part_of-target-names-a-package-or-lib` below; this entry is the grammar history, not the price.",
-   "from": "the patched grammar exposes `reference_directive` as one atomic node; the analyzer emits `part_of` from that node's own spelling by a character walk",
-   "falsifier": {
-    "run": "bun run script/m14/ts-partof-grammar-proof.ts script/m14/ts-grammar-patch/tree-sitter-typescript-patched.wasm",
-    "wouldFail": "the proof exiting non-zero \u2014 the patched build not producing three `reference_directive` nodes for three directives, or an ordinary comment ceasing to be a comment"
-   }
-  },
-  "grammar-swap-safety": {
-   "name": "grammar-swap-safety \u2014 the R2 build replaces the served build",
-   "whyNotACause": "a fixture-suite result (123 pass / 0 fail). A pass count is evidence about the grammar, never a count of edges.",
-   "from": "the served build is kept at script/m14/ts-grammar-patch/tree-sitter-typescript-served.wasm so every earlier number remains re-measurable",
-   "falsifier": {
-    "run": "bun run script/m14/run-fixtures.ts --lang typescript",
-    "wouldFail": "any fixture failing on the patched build that passed on the served one"
-   }
-  },
-  "no-regex-resolution": {
-   "name": "no-regex-resolution \u2014 a relation may not be resolved by matching text",
-   "whyNotACause": "a methodology statement about how relations are READ. It constrains the code; it says nothing about any edge.",
-   "from": "every relation is read from a node, never a match offset",
-   "falsifier": {
-    "run": "bun run script/m14/ts-no-regex-count.ts",
-    "wouldFail": "a live (non-comment) regex literal in the analyzer, or a relation whose source is a match offset rather than a node"
-   }
-  }
- },
- "_causeRulings_derivation": {
-  "from": "the arm's own dump (540534 rows) joined by script/m14/ts-wall-split.ts, priced by this generator",
-  "rule": "every class is a partition of the gate's declared non-resolved set; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
-  "residual": 185071,
-  "priced": 185071,
-  "defect": 0,
-  "note": "`defect` is 0. A non-zero defect count is NOT priced here \u2014 it is refused, because an analyzer failing to bind a name its own file declares is a bug to fix, not a cause to rule."
- }
 }
