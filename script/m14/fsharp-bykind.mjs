@@ -63,8 +63,35 @@ function deriveBlock(logPath, args, declPopulation) {
   if (popLines.length === 0) {
     return { ok: false, code: 1, message: `${logPath} carries no "population:" line — a count with no population is not a measurement` }
   }
-  // The FIRST population line is the one `kind-block.mjs` uses, so it is the one compared below.
-  const popStr = popLines[0].trim().replace(/^population:\s*/, "")
+  // ★★★ THE FINGERPRINT AND THE HUMAN LINE ARE DIFFERENT STRINGS, AND WRITING THE WRONG ONE
+  // SILENTLY DISABLES THE CHECK THAT MAKES A COUNT MEANINGFUL.
+  //
+  // MEASURED by reading the gate rather than assuming it. What the gate PRINTS is
+  //     population: 11807 parsed of 11807 sampled (corpus has 11807 .fs files across 26 repos; ...)
+  // and what clause 3 and R114 COMPARE is `populationFingerprint(rep)`:
+  //     parsed=11807/11807 admitted=11807 exts=fs,fsi,fsx index=no
+  //
+  // R114 enforces "a kind count must equal the run's edge count" ONLY when
+  //     r.population === measuredPopulation
+  // so a declaration carrying the HUMAN line makes `samePopulation` false on every run and SKIPS
+  // the comparison entirely — a declaration that LOOKS priced and is never checked. That is the
+  // invisible difference this file exists to refuse, so the FINGERPRINT is written and compared.
+  //
+  // The gate prints it only under BB_GATE_DEBUG_FP (R115), so the arm must set that variable. A log
+  // without the line is REFUSED rather than reconstructed: a fingerprint assembled by guessing which
+  // of the three population lines is authoritative is a hand-written count in another costume.
+  const fpMatch = raw.match(/^\s*\[R115\] run fingerprint: ("(?:[^"\\]|\\.)*")\s*$/m)
+  if (!fpMatch) {
+    return {
+      ok: false, code: 1,
+      message: `${logPath} carries no "[R115] run fingerprint:" line — re-run the arm with BB_GATE_DEBUG_FP=1.\n    The gate PRINTS a human population line ("N parsed of M sampled") but clause 3 and R114 COMPARE the FINGERPRINT. Writing the human line makes the declared population unknown to the checker and silently skips the count comparison.`,
+    }
+  }
+  let popStr
+  try { popStr = JSON.parse(fpMatch[1]) } catch { return { ok: false, code: 1, message: `unparseable [R115] fingerprint line: ${fpMatch[1]}` } }
+  if (typeof popStr !== "string" || !/^parsed=\d+\/\d+ admitted=\d+ exts=[^ ]+ index=(yes|no)$/.test(popStr)) {
+    return { ok: false, code: 1, message: `fingerprint ${JSON.stringify(popStr)} is not in the gate's own form parsed=N/M admitted=N exts=... index=yes|no` }
+  }
 
   // (2) A DEGRADED OR FAILED RUN CANNOT SOURCE A RULING — and a MISSING line is UNKNOWN, not clean.
   const deg = raw.match(/degraded \(regex fallback\): (\d+)/)
@@ -187,7 +214,12 @@ function selfTest() {
   ]
   const mk = (name, opts = {}) => {
     const lines = []
-    lines.push(`population: ${opts.pop ?? CL}`)
+    // THE HUMAN LINE, exactly as the gate prints it — and it is NOT what gets written or compared.
+    lines.push(`population: 11807 parsed of 11807 sampled (corpus has 11807 .fs files across 26 repos; stride sample)`)
+    if (!opts.noFingerprint) {
+      // THE FINGERPRINT, exactly as R115 prints it (and as clause 3 / R114 compare it).
+      lines.push(`  [R115] run fingerprint: ${JSON.stringify(opts.pop ?? CL)}`)
+    }
     lines.push(`parse failures: ${opts.failed ?? 0}   degraded (regex fallback): ${opts.deg ?? 0}`)
     lines.push("TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):")
     lines.push("type          edges    resolved  collRes  amb(decl)")
@@ -248,11 +280,20 @@ function selfTest() {
   // (2b) degraded line MISSING entirely — UNKNOWN is not clean
   {
     const p = path.join(dir, "nodeg.txt")
-    writeFileSync(p, `population: ${CL}\nTABLE 1 — x\ntype edges\n` + rows.map(([k, n]) => `${k} ${n}`).join("\n") + "\n")
+    // Carries the FINGERPRINT and omits ONLY the degraded line, so this case isolates the defect it
+    // names. Without the fingerprint it would pass for the wrong reason — refused by (1) instead.
+    writeFileSync(p, `population: 11807 parsed of 11807 sampled\n  [R115] run fingerprint: ${JSON.stringify(CL)}\nTABLE 1 — x\ntype edges\n` + rows.map(([k, n]) => `${k} ${n}`).join("\n") + "\n")
     expect("(2) degraded line ABSENT -> REFUSED (UNKNOWN is not clean)", () => deriveBlock(p, ZERO_ARGS, CL), 2)
   }
   // (2c) parse failures
   expect("(2) parse failures=3 -> REFUSED", () => deriveBlock(mk("fail.txt", { failed: 3 }), ZERO_ARGS, CL), 2)
+  // (1b) THE FINGERPRINT LINE ABSENT — the human population line is NOT a substitute, because
+  // writing it would make the declaration's population unknown to the checker and skip R114.
+  expect("(1) no [R115] fingerprint line (human line only) -> REFUSED",
+    () => deriveBlock(mk("nofp.txt", { noFingerprint: true }), ZERO_ARGS, CL), 1)
+  // (1c) a MALFORMED fingerprint must be refused rather than carried.
+  expect("(1) malformed fingerprint -> REFUSED",
+    () => deriveBlock(mk("badfp.txt", { pop: "11807 parsed of 11807 sampled" }), ZERO_ARGS, CL), 1)
   // (6) THE SLICE TRAP: a log whose population is a 4,000-file chunk.
   expect("(6) log population parsed=4000/4000 vs decl 11807 -> REFUSED",
     () => deriveBlock(mk("slice.txt", { pop: "parsed=4000/4000 admitted=11807 exts=fs,fsi,fsx index=no" }), ZERO_ARGS, CL), 6)
@@ -273,7 +314,7 @@ function selfTest() {
   // (5) kind-block refuses a log with a kind row missing
   expect("(5) TABLE 1 missing 'renders' -> kind-block REFUSED", () => {
     const p = path.join(dir, "missing.txt")
-    const lines = [`population: ${CL}`, "parse failures: 0   degraded (regex fallback): 0", "TABLE 1 — x", "type edges"]
+    const lines = [`population: 11807 parsed of 11807 sampled`, `  [R115] run fingerprint: ${JSON.stringify(CL)}`, "parse failures: 0   degraded (regex fallback): 0", "TABLE 1 — x", "type edges"]
     for (const [k, n] of rows) if (k !== "renders") lines.push(`${k} ${n}`)
     writeFileSync(p, lines.join("\n") + "\n")
     return deriveBlock(p, ZERO_ARGS, CL)
