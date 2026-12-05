@@ -4470,3 +4470,33 @@ and each is a different contract:
 **⇒ THE LEDGER LINE WAS WRONG ABOUT THE REASON, NOT JUST UNFINISHED.** It said "store gap". It is a
 **spec gap**, and the stated repair would have manufactured false rows. Recorded rather than repaired,
 because option 1 changes the meaning of every entry and that is not mine to decide at 1 AM.
+
+## R120 — `imports` resolution is broken across THIRTEEN languages, and it is one cause, not thirteen
+
+Measured from the 50 declarations (no run required), the `imports` kind resolves at 0–4% in thirteen lanes:
+
+| language | edges | resolved | rate |
+| --- | ---: | ---: | ---: |
+| protobuf | 1,708 | 0 | 0% |
+| clean | 1,932 | 0 | 0% |
+| vue | 3,898 | 0 | 0% |
+| svelte | 8,993 | 0 | 0% |
+| groovy | 81,040 | 0 | 0% |
+| swift | 3,703 | 3 | 0% |
+| zig | 10,287 | 32 | 0% |
+| hcl | 3,279 | 19 | 1% |
+| cpp | 47,108 | 403 | 1% |
+| c | 41,796 | 400 | 1% |
+| go | 316,504 | 12,807 | 4% |
+
+Thirteen independent analyzer bugs would not produce this shape. It is one mistake in two parts.
+
+**Part 1 — the target is not a name.** `real-cpp-analyzer.ts:4044` emits `includePath` for an angle include and `cppPartSymbol(includePath)` for a quoted one. `real-c-analyzer.ts:2966` does the same. `real-go-analyzer.ts:742` emits `imp.module`. `real-groovy-analyzer.ts:978` emits `moduleName`. All four are paths or dotted packages; the arbiter resolves **target strings against symbol names**, which the C++ lane already states at `real-cpp-analyzer.ts:380` and measured as **0 resolved of 4,612 `part_of` edges** until the target became a stem.
+
+The asymmetry is the tell: in C and C++ the quoted branch emits a stem and sits at 8–11%, while the angle branch emits a path and sits at 1%. Same construct, same file, ten points apart.
+
+**Part 2 — the claim built for this cannot promote a row.** `importPath` (`incoming-rule.ts:176-190`) is the module-path claim. It is a LAST-RESORT synthesis (`:2020`) and it is **dropped entirely when the project answers the target** (`:2029-2032`). When the project does not answer it, it resolves to an *external* outcome, and `external` is a column that is never folded into `resolved`. So a correctly-classified external import shows 0% resolved forever, and a genuinely mis-spelled one cannot be fixed by the claim at all.
+
+**What the fix is, and is not.** Per language, the population must be split: an include/import that names something the project admits must emit a **symbol** that binds; one that names a system header or a foreign module must stay external with a **priced cause and a run falsifier**. Binding a stdlib import to whatever symbol happens to share its last segment is fabrication and is forbidden. The C++ lane recorded exactly this trap when it withdrew `sourcePathClaim`: the whole population refuted **1,524** of them, because `<fmt/format.h>` names a file the project ships under an include root no per-file analyzer can derive.
+
+**State: open.** Lanes dispatched for c, cpp and go. The other ten have not been touched.
