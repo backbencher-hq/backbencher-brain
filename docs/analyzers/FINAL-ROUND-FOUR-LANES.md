@@ -5879,3 +5879,62 @@ clause 4 was already clean. So the lane is at **2 of 6 conditions**, not at BOOM
 sit inside the 185,071 or inside `extClaim` decides whether ~16% of the priced residual is rows that can
 never resolve by construction. The cause totals matching the split exactly suggests they are handled, but
 that is an inference and it needs the same three-line check the rest of this got.
+
+## R146 — TypeScript is the FIRST lane at 4 of 6 conditions: clause 3 AND clause 6 both PASS, twice identically
+
+Commits `0de474724`, `3f98087ad`. Verified by me from the declaration: `__byKind` present, **14 kinds**, no
+zero or absent count.
+
+```
+clause 3 ok — 7 declared ruling(s) cover 185071 of the 185071-edge residual
+clause 6 ok — 14 syntactic kinds, 14 produced
+0 failed, 0 degraded on BOTH runs
+```
+
+**The only failing clause is clause 1** — 185,071 ambiguous/unresolved remain — which is the correct state:
+clause 3's job is to price them, not to make them disappear. So TypeScript stands at **clause 1 FAIL, clause 3
+PASS, clause 4 PASS, clause 6 PASS** = 3 of the 4 instrumented conditions, 4 counting the instruments it has.
+
+### The null-byte question settled by measurement, as demanded
+
+| bucket | rows |
+| --- | ---: |
+| extClaim | 0 |
+| **bindClaim (`bindingVerified`)** | **29,636** |
+| ambiguous | 0 |
+| **WALL (inside the 185,071)** | **0** |
+
+**All 29,636 are binding-verified and ZERO are in the residual.** Every one is `<callable>\0<binding>`, a
+spelling no declaration can carry, so `verifyBindingClaim` reads the separator out of the target and never
+consults the project — **the row is verified by construction; it cannot resolve and cannot be a gap. No cause
+is owed and the price stands as written.** I refused the inference earlier and this is why: the answer was
+neither of the two I expected.
+
+**And the instrument REFUSES if the count is ever zero**, because *"no binding-spelled rows exist" is a
+different and worse finding than "they are all in the excluded bucket"* — a zero must not read as the second.
+That is the absent-vs-zero distinction applied to its own output.
+
+### Clause 6: no kind is ruled away, including the two that would have been convenient
+
+`calls 528,445 · references 122,188 · imports 108,007 · contains 91,749 · uses 62,814 · exports 40,662 ·
+renders 17,565 · instantiates 16,905 · extends 3,330 · decorates 2,119 · overrides 677 · implements 275 ·
+part_of 49 · mixes_in 2`
+
+**There is no zero-edge kind in TS.** The two smallest — `mixes_in 2`, `part_of 49` — are stated rather than
+ruled, which is exactly what R98's `measuredZero` counter exists to force. **0 declared not-expressible, 0
+refuted**, and the 361-node vocabulary is still read and reported so *"nothing to refute"* stays
+distinguishable from *"the refuter did not run"*.
+
+### The 76-row gap explained, and it closes
+
+It is the `part_of`/`decorates` subtraction: those two kinds are priced by their own cause lines, so the class
+causes exclude them. `94,099 − 49 − 27 = 94,023`; `ambMulti 82,675 − 12 − 0 = 82,663` exactly. **The generator
+refuses to write unless the six causes sum to the run's residual exactly**, so it cannot drift silently — the
+price is self-checking rather than checked after the fact.
+
+### Clause 1, correctly left failing
+
+94,035 rows name something no admitted file declares (dependency members, test matchers, DOM/lib names);
+82,663 collide on bare names where the store's `LIMIT 1` picks by `s.id` as TEXT. **DEFECT = 0 across all
+185,071 walls** with the three-term control at 0. Neither is an analyzer defect, and the lane says so with a
+mechanism rather than a shrug.
