@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 19 · Fixed this wave: 24 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 18 · Fixed this wave: 25 · Deferred: 1 · Withdrawn: 4 · Merged: 1.**
 
 ---
 
@@ -74,7 +74,7 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 |---|---|---|---|
 | `SEM-3` | local-embed dead exports (`baseVocabulary`, `projectVocabulary`, `initLocalModel`) | **OPEN** — owner: lane-cli | 0 importers; 62 dead lines |
 | `SC-11` | `indexed_at` 0/7,383 and `is_dynamic` 0/32,978 — no writer, no reader | **OPEN** — owner: lane-schema | `insertFile` omits both |
-| `SC-27` | `brain_query_cache` declared REMOVED in both DDLs, still live with 3 indexes | **OPEN** — owner: lane-schema | `schema-ddl.ts:167` |
+| `SC-27` | `brain_query_cache` was deleted from the DDL but survives forever in every store created before 2026-12-03 | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-sc27.mts` · accept_exit: 0 |
 | `SC-5` | `generic_parameters` 106 / 217,481 | **OPEN** — owner: lane-ts | emits on TS only |
 | `SC-2` | `docstring` 89 / 217,481 | **OPEN** — owner: lane-ts | promised by 4 doc pages |
 | `SC-10` | `api_contract_path` 38, all GitHub-Actions steps | **OPEN** — owner: lane-ts | `pool-worker.ts:1904` |

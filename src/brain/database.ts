@@ -12,7 +12,7 @@ import * as BrainSchema from "./brain.sql"
 // of the other -- dropping either would leave a column/index unensured at open.
 //   local:  ensureSymbolSupertypesColumn   (symbol.supertypes)
 //   remote: ensureSymbolSourceTextColumn, ensureQueryShapeIndexes
-import { ensureSchema, migrateSchemaColumns, ensureAnnotationTable, ensureHealthIndexes, cleanupOrphanedFkRows, ensurePlannerStats, ensureEmbeddingBlobColumn, ensureSymbolDeclarationColumn, ensureFileMetadataColumn, ensureSymbolSupertypesColumn, ensureSymbolSourceTextColumn, ensureQueryShapeIndexes, ensureRelationshipTargetBasisColumn, ensureRelationshipEvidenceClassColumn, ensureSecurityFlowTable, ensureProjectMetaTable, SCHEMA_VERSION, SCHEMA_MIGRATION_NAME } from "./schema-ddl"
+import { ensureSchema, migrateSchemaColumns, ensureAnnotationTable, ensureHealthIndexes, cleanupOrphanedFkRows, ensurePlannerStats, ensureEmbeddingBlobColumn, ensureSymbolDeclarationColumn, ensureFileMetadataColumn, ensureSymbolSupertypesColumn, ensureSymbolSourceTextColumn, ensureQueryShapeIndexes, dropRemovedQueryCacheTable, ensureRelationshipTargetBasisColumn, ensureRelationshipEvidenceClassColumn, ensureSecurityFlowTable, ensureProjectMetaTable, SCHEMA_VERSION, SCHEMA_MIGRATION_NAME } from "./schema-ddl"
 import { bbProjectsDir } from "../util/bb-data-dir"
 
 export type { CoreDatabase, CoreStatement } from "#db"
@@ -294,6 +294,11 @@ async function buildDrizzle(raw: CoreDatabase): Promise<any> {
       // bb_visualize sorted all 40,595 symbols on every call (570.6 ms, min of 6);
       // 2.8 ms with it, and the temp B-tree sort disappears from the plan.
       ensureQueryShapeIndexes(raw)
+      // SC-27: a table REMOVED from the DDL survives forever in every database created
+      // before the removal, because nothing drops it. Measured on this project's live store:
+      // `brain_query_cache` and its autoindex were still present with no producer and no
+      // consumer. Deleting the DDL only fixed databases that did not exist yet.
+      dropRemovedQueryCacheTable(raw)
       // P2-6 remedy completeness: the security lead store is read by bb_security
       // on the read path; an index written before this table existed must be
       // repairable by `bb index --post` (the remedy the read refusal names), so
