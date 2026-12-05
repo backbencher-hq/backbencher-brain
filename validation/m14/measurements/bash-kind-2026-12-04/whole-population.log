@@ -1,0 +1,189 @@
+incoming gate — bash
+corpus root: <corpus-root>/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 3367 parsed of 3367 sampled (corpus has 3367 .sh,bash,zsh files across 118 repos; stride sample)
+population: admitted extensions = .sh, .bash, .zsh (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .sh, .bash, .zsh — SAME as this run) (3 spellings) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 3367 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 394 tracked-but-absent/unreadable + 0 over the 1 MB cap  — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 22957 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         46576    14590     0         3167       33         28729       0       90      0        0        0       0         0        0
+uses          68771    42599     0         5834       717        19281       1057    0       0        0        0       0         0        0
+contains      22948    22948     9255      0          0          0           0       0       0        0        0       0         0        0
+imports       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+references    570      20        0         30         0          520         0       0       0        0        0       0         0        0
+exports       1661     1615      0         46         0          0           0       0       0        0        0       0         0        0
+extends       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+implements    0        0         0         0          0          0           0       0       0        0        0       0         0        0
+overrides     85       83        0         2          0          0           0       0       0        0        0       0         0        0
+instantiates  0        0         0         0          0          0           0       0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      0        0         0         0          0          0           0       0       0        0        0       0         0        0
+part_of       491      295       0         111        0          85          0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         141102   82150     9255      9190       750        48615       1057    90      0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 141102 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 1057 verified: 1057 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         bashSpecific+isExternalCommand                      3696      2914     26614    0         0        0
+calls         bashSpecific+commandInErrorRecovery+isExternalCommand  103       54       2028     0         0        0
+calls         bashSpecific+isFunctionCall+resolvedWithinFile      10165     198      0        0         0        0
+calls         bashSpecific+isExternalCommand+isTrapHandler+signals+viaTrap  1         0        87       0         0        0
+calls         bashSpecific+collidesWithLocalDeclaration+isExternalCommand+targetResolution  27        1        0        0         0        0
+uses          bashSpecific+isAssignedInFile+isVariableReference+variableDeclaredInFile  32379     1843     8156     0         0        0
+uses          bashSpecific+isVariableReference                    3184      2714     7084     0         0        0
+uses          bashSpecific+isAssignedInFile+isVariableReference+targetKind+targetLine+targetResolution+variableDeclaredInFile  5171      1103     3830     0         0        0
+uses          bashSpecific+isAssignedInFile+isVariableReference   1137      39       114      0         0        0
+uses          bashSpecific+isAssignedInFile+isVariableReference+targetResolution  320       55       46       0         0        0
+  ⋯ OMITTED   4 further marker set(s) NOT printed above           375       80       51       1057      0        0
+                ^ add these to the rows above or the type will not
+references    bashSpecific+isSourceDependency+resolution          20        30       520      0         0        0
+exports       bashSpecific+exportFlagSource+exportForm            1576      44       0        0         0        0
+exports       bashSpecific+exportFlagSource+exportForm+targetKind+targetLine+targetResolution  38        2        0        0         0        0
+overrides     bashSpecific+overridesLine+redefinition             83        2        0        0         0        0
+part_of       bashSpecific+isSourceInclusion+isSourcePart+partPath+partRole+partSymbol+resolution  295       111      85       0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         46576    12552     13997      19937       0
+uses          68771    39184     14679      14066       0
+contains      22948    22948     0          0           0
+imports       0        0         0          0           0
+references    570      20        30         520         0
+exports       1661     1597      64         0           0
+extends       0        0         0          0           0
+implements    0        0         0          0           0
+overrides     85       0         85         0           0
+instantiates  0        0         0          0           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      0        0         0          0           0
+part_of       491      177       238        76          0
+-----------------------------------------------------------------
+TOTAL         141102   76478     29093      34599       0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         46576    0         10994            15555                    20027            0
+  uses          68771    0         37927            15936                    14908            0
+  contains      22948    22948     0                0                        0                0
+  references    570      0         0                50                       520              0
+  exports       1661     1272      387              2                        0                0
+  overrides     85       0         85               0                        0                0
+  part_of       491      0         6                409                      76               0
+  TOTAL         141102   24220     49399            31952                    35531            0
+  INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 77 of this lane's 9190 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 77 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 77 · n/a 0
+  ^ 77 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 11 of this lane's 82150 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 11 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 11 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  python                                     5 declarations  [variable]
+    amb  id                                         5 declarations  [variable]
+    amb  status                                     5 declarations  [function|variable]
+    amb  is_set                                     3 declarations  [function]
+    unres  basename
+    unres  dirname
+    unres  defaults
+    unres  sed
+    ^ amb: showing 4 of 25 collected + **496 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **18840 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  COVERAGE                                   2 declarations  [constant]
+    amb  WORK_DIR                                   2 declarations  [constant]
+    amb  TEST_DIR                                   3 declarations  [constant|variable]
+    amb  GIT_TOP_LEVEL                              2 declarations  [constant]
+    unres  GTK_DEBUG_LAUNCHER
+    unres  GTK_DEBUG_GDB
+    unres  PREFIX
+    unres  srcdir
+    ^ amb: showing 4 of 25 collected + **4209 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **18592 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  defines.sh                                 5 declarations  [module]
+    unres  $bundle_res/environment.sh
+    unres  ../collection/setup.sh
+    unres  collection-tests/git-common.bash
+    unres  $1
+    ^ amb: showing 1 of 1 collected · unres: showing 4 of 25 collected + **436 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  exports
+    amb  run_tests.CASE_NAME                        2 declarations  [variable]
+    amb  run_tests.SKIP_CASE                        2 declarations  [constant]
+    amb  start_infrastructure_variable_batch.INVENT 2 declarations  [constant]
+    amb  set_binary_version.KUBE_VERSION            2 declarations  [variable]
+    ^ amb: showing 4 of 23 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  overrides
+    amb  _git-auto-fetch_zle-line-init              2 declarations  [function]
+    amb  _magic-enter_accept-line                   2 declarations  [function]
+    ^ amb: showing 2 of 2 collected · unres: showing 0 of 0 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  part_of
+    amb  setup.sh                                   91 declarations  [module]
+    amb  capture.sh                                 59 declarations  [module]
+    amb  vars.sh                                    64 declarations  [module]
+    amb  utils.sh                                   2 declarations  [module]
+    unres  environment.sh
+    unres  activate
+    unres  bash_completion
+    unres  _assert-in-container
+    ^ amb: showing 4 of 16 collected · unres: showing 4 of 25 collected + **42 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 57805 ambiguous/unresolved + 0 refuted claim(s) + 90 claim(s) no check can reach (ext? 90, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): 196 ruled of 57805 — the lane's declared rulings account for 196 edge(s) of a 57805-edge residual — 57609 are UNRULED; clause 3 requires every unresolved/ambiguous edge priced  ||  CLAUSE 6 (every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter) FAILS — 2 problem(s) over 14 syntactic kind(s) (6 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 233 node types (can refute an inexpressibility claim, never prove one)) — cause "part_of" states count 196, but this run MEASURED 491 edge(s) — a kind count that disagrees with its own population is not a measurement | 8 of 14 syntactic kind(s) are NOT ANSWERED FOR at all: extends, implements, imports, contains, instantiates, decorates, renders, mixes_in — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier  --  9190 ambiguous + 48615 unresolved of 141102 edges, resolved against the file's OWN PROJECT (production's scope); 90 external claim(s) unverifiable (1057 verified + 90 unverifiable external)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           57805 ambiguous/unresolved + 0 refuted claim(s) + 90 claim(s) no check can reach (ext? 90, bind? 0)
+  clause 2 ok   — no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)
+           causeFAIL 0 · no cause is emitted by the analyzer; classification is clause 3's question, not this one
+  clause 3 FAIL — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE
+           1 problem(s): 196 ruled of 57805 — the lane's declared rulings account for 196 edge(s) of a 57805-edge residual — 57609 are UNRULED; clause 3 requires every unresolved/ambiguous edge priced
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  clause 6 FAIL — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
+           2 problem(s) over 14 syntactic kind(s) (6 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 233 node types (can refute an inexpressibility claim, never prove one)) — cause "part_of" states count 196, but this run MEASURED 491 edge(s) — a kind count that disagrees with its own population is not a measurement | 8 of 14 syntactic kind(s) are NOT ANSWERED FOR at all: extends, implements, imports, contains, instantiates, decorates, renders, mixes_in — clause 6 requires each to be PRODUCED with a count, or NOT EXPRESSIBLE with a reason and a run falsifier
+  (the same edges under the pooled corpus key space: 29093 ambiguous + 34599 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.

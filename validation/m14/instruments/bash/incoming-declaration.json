@@ -5,7 +5,7 @@
     "sample": 3479,
     "corpusTotal": 3479,
     "parsed": 3479,
-    "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
+    "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions sh,bash,zsh from the router's one table, files present on disk and at most 1 MiB"
     },
@@ -20,7 +20,9 @@
       "unclassed": 0,
       "exact": true
     },
-    "generatedBy": "script/m14/sliced-declaration.ts"
+    "generatedBy": "script/m14/sliced-declaration.ts",
+    "_superseded_population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
+    "_superseded_population_note": "HISTORY, NOT A RIVAL COUNT: this declaration's population before the 2026-12-04 re-measure. It was true of the corpus that measured it; the corpus changed upstream (files deleted from the working tree), and a count is only valid for the population it was measured over."
   },
   "types": {
     "calls": {
@@ -444,6 +446,176 @@
       },
       "_superseded_population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no   [HISTORY: the 2026-10-31 declaration's population, on which count 198 was measured, with TABLE 1 part_of edges 517 / resolved 319 / ambiguous 111 / unresolved 87.",
       "_superseded_count": 198
+    },
+    "__byKind": {
+      "calls": {
+        "count": 46576,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
+        }
+      },
+      "imports": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO IMPORT: its only inclusion construct is source/., published as part_of (BD16) because the sourced text runs in the CALLING shell's scope",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes imports — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "extends": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO INHERITANCE: no superclass, no heritage clause, no prototype chain; redeclaring a function REPLACES it (which is what overrides measures)",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes extends — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "implements": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO INTERFACES: nothing states that a function or file satisfies a contract; no interface type, no implements clause",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes implements — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "uses": {
+        "count": 68771,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
+        }
+      },
+      "references": {
+        "count": 570,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
+        }
+      },
+      "contains": {
+        "count": 22948,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
+        }
+      },
+      "instantiates": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO OBJECT CONSTRUCTION: running a command is invocation, published as calls; no classes, no new, no allocator",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes instantiates — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "overrides": {
+        "count": 85,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
+        }
+      },
+      "exports": {
+        "count": 1661,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
+        }
+      },
+      "decorates": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO DECORATOR SYNTAX: trap installs a signal handler and set -e changes the failure policy; neither wraps a declaration",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes decorates — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "renders": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO RENDERING CONSTRUCT: it emits bytes to file descriptors; no element tree, no template, no component",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes renders — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "BASH HAS NO MIXIN: source/. is TEXT SPLICING into the calling shell's one scope, not member injection from another unit",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+            "wouldFail": "the grammar or the analyzer carries a construct that composes mixes_in — the inexpressibility claim is then false, not merely unproven"
+          }
+        }
+      },
+      "part_of": {
+        "count": 491,
+        "degraded": 0,
+        "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
+        "source": "validation/m14/measurements/bash-kind-2026-12-04/whole-population.log",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
+          "wouldFail": "TABLE 1's \"part_of\" row reports a different edge count for this population"
+        }
+      }
     }
   },
   "resolution_caveats": [
