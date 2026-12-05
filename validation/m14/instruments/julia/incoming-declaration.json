@@ -2,7 +2,7 @@
   "meta": {
     "lang": "julia",
     "instrument": "npx tsx script/m14/incoming-gate.ts --json julia jl 0",
-    "generator": "script/m14/arm-declaration.ts \u2014 transcribes the arm's own per-type buckets and REFUSES a sample, a non-whole population, a broken external split or a closure that does not sum",
+    "generator": "script/m14/arm-declaration.ts — transcribes the arm's own per-type buckets and REFUSES a sample, a non-whole population, a broken external split or a closure that does not sum",
     "sample": 1985,
     "corpusTotal": 1985,
     "corpusRepos": 14,
@@ -14,7 +14,7 @@
     "arm": "validation/m14/measurements/julia-gate-whole-2026-10-28c.json",
     "indexArm": false,
     "armVerdict": "FAIL",
-    "armReason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS \u2014 127682 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  66191 ambiguous + 61491 unresolved of 241349 edges, resolved against the file's OWN PROJECT (production's scope)",
+    "armReason": "CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 127682 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  --  66191 ambiguous + 61491 unresolved of 241349 edges, resolved against the file's OWN PROJECT (production's scope)",
     "instrumentSelfTest": {
       "ok": true,
       "failures": []
@@ -23,8 +23,161 @@
     "overCapFiles": 0,
     "sizeCapBytes": 1048576
   },
-  "causeRulings": {},
-  "causeRulingsNote": "EMPTY BECAUSE NO EDGE CARRIES A DECLARED CAUSE: the arm's cause columns read causeDeclared 0 and the residual is dispositioned by the WALL classes it does not name. An empty map here means 'the analyzer declares no cause that would need a ruling', which the completion gate reads as clause 3 SATISFIED \u2014 not as a missing section.",
+  "causeRulings": {
+    "__byKind": {
+      "calls": {
+        "count": 121911,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"calls\" row reports an edge count different from 121911 on this population"
+        }
+      },
+      "imports": {
+        "count": 3384,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"imports\" row reports an edge count different from 3384 on this population"
+        }
+      },
+      "extends": {
+        "count": 2522,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"extends\" row reports an edge count different from 2522 on this population"
+        }
+      },
+      "implements": {
+        "count": 0,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "Julia has NO conformance keyword: JUL-D2 rules `implements` a grammar-absence, and this pass re-measured both halves rather than carrying the ruling. GRAMMAR: 0 of the wired grammar's 224 unique node names express a protocol-conformance relation (probe: validation/m14/fixtures/julia/refuter-vocab-probe.ts — `implements` UNREFUTED against candidates implements/interface/implementation). ANALYZER: 0 push sites for type \"implements\" in src/ast/real-julia-analyzer.ts (`grep -cE 'type: \"implements\"'` = 0), so the kind is DECLINED, not an unexercised branch. NEAREST CONSTRUCT, counted rather than dismissed: `abstract type A end` + `struct S <: A end` is published as `extends` (a subtype relation, and this run's extends row holds 2,522 edges), while the Interfaces.jl-style convention is a macro application and is published as `decorates`/`calls`. Measured with validation/m14/fixtures/julia/zero-kind-probe.ts, which parses a file carrying the abstract-type + `<:` + bonus-method shape and gets 0 implements rows WHILE ITS CONTROL FIRES (an `extends -> Shape` row in the same parse) — so the zero is a declined emission, not a probe that never ran.",
+          "falsifier": {
+            "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+            "wouldFail": "the `implements` column reports a row, or the same parse fails to produce its `extends -> Shape` control (in which case the zero is a broken probe and this ruling is void)"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+          "wouldFail": "the `implements` column reports a row, or the same parse fails to produce its `extends -> Shape` control (in which case the zero is a broken probe and this ruling is void)"
+        }
+      },
+      "uses": {
+        "count": 37091,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count different from 37091 on this population"
+        }
+      },
+      "references": {
+        "count": 52099,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"references\" row reports an edge count different from 52099 on this population"
+        }
+      },
+      "contains": {
+        "count": 14800,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"contains\" row reports an edge count different from 14800 on this population"
+        }
+      },
+      "instantiates": {
+        "count": 3459,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count different from 3459 on this population"
+        }
+      },
+      "overrides": {
+        "count": 3,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"overrides\" row reports an edge count different from 3 on this population"
+        }
+      },
+      "exports": {
+        "count": 2797,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"exports\" row reports an edge count different from 2797 on this population"
+        }
+      },
+      "decorates": {
+        "count": 2394,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count different from 2394 on this population"
+        }
+      },
+      "renders": {
+        "count": 0,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "Julia has no rendering construct: `render(...)` is an ordinary function call and `@html` an ordinary macro. MEASURED this pass on both halves. GRAMMAR: 0 of 224 unique node names carry a rendering candidate (element/tag/markup/component/template/jsx) — probe: refuter-vocab-probe.ts, `renders` UNREFUTED. ANALYZER: 0 push sites for type \"renders\". NEAREST CONSTRUCT COUNTED: a 3-line module that calls `render(42)` and `render!(io, x)` publishes those as `calls` (2 rows, control fires), never as `renders`. The doc's older ladder (docs/analyzers/julia.md, § renders) reached the same verdict over the corpus with 3 ordinary `calls -> render` edges in 2 files; this pass re-derives it from the emission path instead of citing it.",
+          "falsifier": {
+            "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+            "wouldFail": "the `renders` column reports a row on a fixture whose only render-shaped constructs are a call and a macro, or its `calls -> render` control does not fire"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+          "wouldFail": "the `renders` column reports a row on a fixture whose only render-shaped constructs are a call and a macro, or its `calls -> render` control does not fire"
+        }
+      },
+      "mixes_in": {
+        "count": 0,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "expressibility": {
+          "verdict": "notExpressible",
+          "reason": "Julia has no mixin construct. The three constructs that LOOK like one each publish as their real kind, and the probe measures all three in one parse (validation/m14/fixtures/julia/zero-kind-probe.ts): `include(\"part.jl\")` -> `part_of` (control row present in this run, kind total 826), a macro that generates a struct -> `decorates` (2,394 edges this run; `@defmix` produces no mixin row), and single-supertype `struct Derived <: Base1` -> `extends` (2,522 edges). GRAMMAR: `mixes_in` UNREFUTED against candidates mixin/trait/include — the vocabulary carries no `mixin` or `trait` node, and although `include` exists as a CALL spelling it produces a `part_of` row, not a composition relation. ANALYZER: 0 push sites for type \"mixes_in\".",
+          "falsifier": {
+            "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+            "wouldFail": "the `mixes_in` column reports a row on a fixture carrying an include, a struct-generating macro and a `<:` chain, or its `part_of -> part.jl` control does not fire"
+          }
+        },
+        "falsifier": {
+          "run": "npx tsx validation/m14/fixtures/julia/zero-kind-probe.ts",
+          "wouldFail": "the `mixes_in` column reports a row on a fixture carrying an include, a struct-generating macro and a `<:` chain, or its `part_of -> part.jl` control does not fire"
+        }
+      },
+      "part_of": {
+        "count": 826,
+        "population": "parsed=1985/1985 admitted=1985 exts=jl index=no",
+        "source": "validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+        "falsifier": {
+          "run": "npx tsx script/m14/incoming-gate.ts julia jl 0   # TABLE 1 of validation/m14/measurements/julia-kind-whole-2026-12-04.log",
+          "wouldFail": "TABLE 1's \"part_of\" row reports an edge count different from 826 on this population"
+        }
+      }
+    }
+  },
+  "causeRulingsNote": "EMPTY BECAUSE NO EDGE CARRIES A DECLARED CAUSE: the arm's cause columns read causeDeclared 0 and the residual is dispositioned by the WALL classes it does not name. An empty map here means 'the analyzer declares no cause that would need a ruling', which the completion gate reads as clause 3 SATISFIED — not as a missing section.",
   "types": {
     "calls": {
       "edges": 121938,
@@ -168,13 +321,13 @@
     }
   },
   "resolution_caveats": {
-    "buckets": "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ARM'S ELEVEN TERMS, NOT THE ELEVEN TERMS: external = externalVerified + externalUnverified, and otherUnresolved carries unresolved + externalRefuted + the binding and cause columns. Every row's buckets sum to its edge count and `unclassed` is 0 by construction \u2014 the generator REFUSES to write a row that does not close.",
-    "indexNo": "INDEX=NO, AND THAT IS THE HONEST ARM: there is no INDEX_SPECS entry for julia in script/m14/incoming-gate.ts, so no production project index is built. `resolved` therefore means THE ANALYZER'S OWN FILE SCOPE \u2014 a key this lane found in the file \u2014 and NOT what a symbol-indexed lane means by the word. The per-file analyzer cannot know which file declares a method called in a function body; JUL-D7/JUL-D19 price that wall and the method-table pass that belongs to the resolver.",
+    "buckets": "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ARM'S ELEVEN TERMS, NOT THE ELEVEN TERMS: external = externalVerified + externalUnverified, and otherUnresolved carries unresolved + externalRefuted + the binding and cause columns. Every row's buckets sum to its edge count and `unclassed` is 0 by construction — the generator REFUSES to write a row that does not close.",
+    "indexNo": "INDEX=NO, AND THAT IS THE HONEST ARM: there is no INDEX_SPECS entry for julia in script/m14/incoming-gate.ts, so no production project index is built. `resolved` therefore means THE ANALYZER'S OWN FILE SCOPE — a key this lane found in the file — and NOT what a symbol-indexed lane means by the word. The per-file analyzer cannot know which file declares a method called in a function body; JUL-D7/JUL-D19 price that wall and the method-table pass that belongs to the resolver.",
     "collResSubset": "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: 435 of 111,762 resolved edges are a tie-break pick among colliding declarations. The fleet's indexer measures 37,318 of 49,729 such picks as WRONG, so this lane's resolved column is a FLOOR on correct resolution, not a count of correct edges.",
     "ambKindSubset": "`amb(kind)` IS A SUBSET OF `amb(decl)`: 35,075 of 66,191. It counts distinct KINDS among the colliding declarations and is never added to any bucket.",
     "externalIsAClaim": "EXTERNAL IS A CLAIM, NOT A RESOLUTION: 1,244 `imports` edges carry a bare-name external claim, all 1,244 are VERIFIED by the project's own facts, and 0 are unverified or refuted. The dotted claim was withdrawn on 2026-10-10 (JUL-D8): it was refuted 69% of the time, and the 108 true dotted claims it removed are reported as gaps rather than believed.",
     "binding": "661 edges carry a BINDING claim (`BINDING_SEP`), all verified and 0 refuted. The claim is checked BEFORE the declaration count, so a binding that the project declares would land in the refuted column rather than quietly passing.",
-    "partOf": "`part_of` IS A DIRECTIVE RELATION AND ITS TARGET IS A FILE'S OWN NAME: 826 rows, ALL 826 unresolved, because the target is a basename (`part.jl`) and this lane publishes no file symbol; the written path is kept in `metadata.partPath`. The arm counts them unresolved by construction rather than calling them resolved by spelling. 826 is the whole-population count, not the 1,034 include SITES the closure arm measured over a different population \u2014 the difference is dynamic/shadowed includes, which stay `calls`.",
+    "partOf": "`part_of` IS A DIRECTIVE RELATION AND ITS TARGET IS A FILE'S OWN NAME: 826 rows, ALL 826 unresolved, because the target is a basename (`part.jl`) and this lane publishes no file symbol; the written path is kept in `metadata.partPath`. The arm counts them unresolved by construction rather than calling them resolved by spelling. 826 is the whole-population count, not the 1,034 include SITES the closure arm measured over a different population — the difference is dynamic/shadowed includes, which stay `calls`.",
     "decorates": "`decorates` IS A MACRO APPLIED TO A DECLARATION: 2,394 rows (345 resolved, 1,335 ambiguous, 714 unresolved), direction DECORATED DECLARATION -> DECORATOR. The unresolved half is mostly `Base.@kwdef`/`@inline`/`@doc`, whose decorator is a `Base` binding no file of the project declares; the direction is not reversed to make them resolve. `@time f()` is a macro CALL and stays `calls` (the fixture pins both sides).",
     "ruledTypes": "`renders` AND `mixes_in` PUBLISH ZERO ROWS AND EACH IS A RULING WITH A WALKED LADDER, A COUNT AND A FALSIFIER (script/m14/spec/julia-completeness.json, `coverage.excluded`): the served build has 0 of 224 names expressing either construct, the 1,985-file population produces 0 of 149 node types for either, and the nearest constructs are ordinary calls (`render(...)`, 3 call edges in 2 files) and single-supertype declarations (`struct ... <:`, 1,706 sites), which are already published as `calls` and `extends`. They appear here as DECLARED ZEROS, so 'measured nothing' and 'never measured' are different rows."
   }
