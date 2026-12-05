@@ -1,0 +1,9 @@
+cpp declared population (git-tracked, on disk, 11 exts): 21800
+by extension: {"h":15151,"cxx":3,"cpp":3429,"hpp":1937,"cc":1261,"cu":3,"inl":3,"hxx":2,"ipp":11}
+.h share of population: 69.5%  (15151 files)
+
+.h files sampled: 600 of 15151 (stride 25)
+routed by production detectLanguage(file, CONTENT):
+  c             459   76.5%   ~11591 of the population's .h files
+  cpp           129   21.5%   ~3257 of the population's .h files
+  objective-c    12    2.0%   ~303 of the population's .h files
