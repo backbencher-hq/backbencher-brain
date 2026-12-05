@@ -681,3 +681,46 @@ The 20 open rows are no longer P0/P1 correctness defects — they are the P2/P3 
 weight (`DW-*`), columns with no writer or no reader (`SC-11`, `SC-27`, `SC-5`, `SC-2`, `SC-10`),
 the lifecycle suite's remaining failures (`G-5`, `G-6`), and the enrichment refinements
 (`EN-3`, `EN-4`).
+
+## 20. Wave 7 — status honesty and a table that would not die
+
+### `SC-25` — a `partial` index did not say which phase died — **FIXED**
+
+Both partial-status sites computed the list of failed phases and then used only its **length**.
+A reader could see the index was incomplete but not *which* part — and the phases differ
+enormously in cost: a failed `contentFts` leaves search on its slow SQL path, while a failed
+`relationships` leaves every derived surface stale. Both printed the same sentence.
+
+The names now go into `indexing_errors`, the existing channel that already carries a `phase`
+field, so every consumer can say which pass died without a new column or query.
+`verify-sc25.mts` drives the real writer: **9 checks**, all seven phase names, plus the A4 dedupe
+property.
+
+### `SC-27` — a removed table survived in every old store — **FIXED**
+
+`brain_query_cache` was deleted from the DDL on 2026-12-03. That fixed fresh databases and
+**nothing else**: every store created before that date keeps the table forever, because nothing
+drops it. Measured on this project's own live store — 7,383 files in — the table **and** its
+autoindex were still there, with no producer and no consumer.
+
+A table that exists and is never written is indistinguishable from a cache that is merely cold,
+so every future reader has to re-derive that it is dead. A migration on the open path now drops
+it, idempotently and safely on a read-only handle. `verify-sc27.mts`: **5 checks** (old store
+seeded, dropped, idempotent, read-only safe, unrelated tables kept).
+
+## 21. The pattern worth naming
+
+Five defects this session had the same root cause, and it is not any of the individual bugs:
+
+> **A fix that only applies to NEW state is not a fix.**
+
+- `SC-27`: DDL removed → fresh DBs clean, existing DBs keep the table forever.
+- `SEM-16`: the writer was removed, but only from the path I first looked at.
+- `SC-16`: the writer fallback was fixed, and 25 analyzer sites kept asserting the same lie.
+- `G-7`: the parity gate was added, but *after* the build that made it unfalsifiable.
+- `XL-4`: the evidence existed, but was written after the gate that judged by it.
+
+In each case the change was correct in isolation and wrong in position. The countermeasure that
+actually caught them was the same every time: **measure the population after the change, not the
+code path you changed** — which is why every fix here carries a before/after number taken from a
+store, not from reading the diff.
