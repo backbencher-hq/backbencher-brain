@@ -1029,3 +1029,78 @@ located the actual defect:
 
 `npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide**. `verify-board` PASS with
 **56 rows · 0 open**. 47/47 rows pass their own accept_cmd.
+
+## 30. Wave 12 — the verification pass, and what it found
+
+The owner asked for every accepted row to be verified as TRULY fixed before any new work.
+That was the right call. **Eleven defects were found inside the set the board already called
+fixed.**
+
+### Method
+
+Four independent checks per row, none of which trusts the row's own proof:
+1. every `accept_cmd` run as a shell command, exit compared to declared;
+2. every `fix_commit` resolved to a real commit;
+3. every substantive claim re-measured against the tree and the store;
+4. every revertible fix removed, to confirm the proof then fails.
+
+### Result
+
+| check | result |
+|---|---|
+| `accept_cmd` exits as declared | **48/48** |
+| `fix_commit` is a real, resolvable commit | **48/48** — was **21/48** |
+| rows reopened as NOT fixed | **8** |
+| rows withdrawn | **1** |
+| rows merged as one defect counted twice | **1** |
+| rows demoted to PARTIAL | **3** |
+
+### The eleven
+
+| id | claimed | actually |
+|---|---|---|
+| `SC-16` | visibility not fabricated | fabricator was in `pool-worker.ts`; **11/11** non-code symbols still `public` → **0/11** |
+| `SEM-2` | one count corrected | **six** sites; a store with 0 readable vectors reported **300% of symbols** → **0%** |
+| `XL-4` | bounded arm runs the gates | **third** call site missed AND the gates ran *before* evidence, inverting the full pass |
+| `XL-7` | no frozen hand-off count | identical figure in a **second** file |
+| `G-3` | six tautologies fixed | **two more** live; `verify-doc.ts:60` was a *triple* fail-open |
+| `G-4` | two gates fail open | **the defect never existed** — pre-fix exits 1 → **WITHDRAWN** |
+| `G-5` | suites reachable | true — but counted **twice** as `DW-4` |
+| `EN-3` | coverage metric corrected | correct function with **zero production callers** — reached **zero** sites |
+| `SC-25` | partial names the phase | **2 of 4** writers, **0 of 2** readers; live store `partial, errors=[]` |
+| `EN-4` | tiebreak on evidence | two tiers shared key `2` → inert for **77% of rows** |
+| `27 rows` | `fix_commit: <sha>` | literal placeholder `next`; the gate accepted a backtick as proof |
+
+### The pattern
+
+**Eight of eleven were "the fix landed at one of N sites, with a proof that exercised only the
+fixed site."** The proof was never lying — it measured where the fix went. A gate that greps
+for its own fix cannot see what the fix missed.
+
+Two gates now prevent recurrence:
+- `verify-board.ts` refuses a placeholder or unresolvable `fix_commit`: "a row that cannot name
+  the commit that fixed it has not shown the fix happened".
+- `verify-sem2-all-sites.ts` scans **every** matching statement in the tree rather than the one
+  the fix touched. That scanner is the only reason the third `doctor` site was ever going to be
+  found.
+
+### RV-B: two closed, one withdrawn
+
+`RV-B-1` (bridge rows cited the declaration, not the site) and `RV-B-3` (`target_external` held
+a path where every other row holds a name) are fixed and proven on fixtures.
+
+`RV-B-2` stays **OPEN**. The diagnosis is confirmed — `fsharpKindResolver` declares `visit` at
+1002 and calls it at 1020, while the store binds the call to a `visit` at 1391. I implemented
+scope-bounded resolution and it **broke a CONFIRMED row**: `verify-xl-admission`'s include-chain
+arm went from bound to unbound. I reverted it.
+
+The trap behind that, which is a defect in its own right: `_res_name_own` is created by BOTH
+`parallel-indexer.ts` and `import-resolution.ts` on the same connection, and
+`CREATE TEMP TABLE IF NOT EXISTS` makes whichever runs second a silent no-op. Adding a column in
+one file made the other's INSERT fail and its whole resolver go quiet **without an error**. A
+shared temp table with no owner is a silent-failure generator.
+
+### State
+
+`npm test` **exit 0** · `tsc --noEmit` **0 errors** · `test:xl` **exit 0** · `verify-board` PASS.
+Board: **58 rows · 1 OPEN · 43 FIXED · 5 PARTIAL · 7 WITHDRAWN · 1 MERGED · 1 DEFERRED.**
