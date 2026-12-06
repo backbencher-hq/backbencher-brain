@@ -6158,3 +6158,80 @@ corrected me and the first time the correction was to my own audit script.
 | python | FAIL | **PASS** | — | 14 kinds |
 
 Clause 1 is expected to fail — it is the resolution node, and these lanes are truthful about it.
+
+## R151 — THREE LANES NOW PASS CLAUSES 3 AND 6, all merged and verified on main
+
+Verified by me from the merged declarations after three merges, sums recomputed, not taken on report:
+
+| lane | clause-3 priced | residual | match | `__byKind` kinds |
+| --- | ---: | ---: | --- | ---: |
+| typescript | 185,071 | 185,071 | **EXACT** | 14 |
+| javascript | 553,980 | 553,980 | **EXACT** | 14 |
+| python | 576,791 | 576,791 | **EXACT** | 14 |
+
+**All three price to the row and all three answer all 14 kinds.** They are merged on `main` and the prices
+survived the merges intact — which is itself checked, because a merge that silently reverted a declaration
+would look identical to a lane that never wrote one.
+
+### python's defect split — DEFECT = 0 across 576,791 walls, and `ambInFile = 0` is structural
+
+| kind | walls | ambMulti | nothingAnywhere | ownerDecl | **DEFECT** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| calls | 261,025 | 161,969 | 91,614 | 7,442 | **0** |
+| uses | 237,298 | 187,835 | 24,324 | 25,139 | **0** |
+| imports | 51,055 | 8,814 | 42,241 | 0 | **0** |
+| decorates | 15,968 | 651 | 15,317 | 0 | **0** |
+| **TOTAL** | **576,791** | 368,245 | 175,965 | 32,581 | **0** |
+
+**`ambInFile = 0` is structural, not a hole:** all 368,245 ambiguous rows report `own=N`, so python's tie-break
+is fully effective and no row reaches the dump with a plain identifier declared in its own file.
+**The three-term control read 0 over ambiguous AND 0 over unresolved — the two-term version would have
+reported 32,581 phantom defects,** every one carrying `metadata.owner` whose decline precedes the tie-break by
+design. That is R134 in mirror image, avoided because the control kept its third term.
+
+### python's owner-decline mechanism — the answer is NO for the largest class
+
+| channel reason | declined | share | name model would resolve |
+| --- | ---: | ---: | ---: |
+| `noMember` | 47,139 | 78.6% | 8,822 |
+| `chainAmbiguous` | 9,852 | 16.4% | 740 |
+| `ownerAmbiguous` | 2,870 | 4.8% | 2,134 |
+| `kindAmbiguous` | 106 | 0.2% | 106 |
+| **TOTAL** | **59,967** | | **11,802** |
+
+**The gate's own counter independently reads 11,802 — exact agreement between two instruments.** And the
+27,386 silent rows reproduce R141's fall-through `unresolved` exactly.
+
+**The mechanism is not the key.** 94.7% of declines carry `ownerEvidence: self` — the receiver is correct. A
+seeded probe shows **83.5%** of `noMember` targets appear nowhere as a binding in their own file; head of list
+is `assertEqual`/`assertRaises`/`assertIsNone`, members of `unittest.TestCase`. A base-list probe attributes it:
+
+| class | share |
+| --- | ---: |
+| `base-list-outside-project` | **49.8%** |
+| `project-member-unlinked` | 47.5% |
+| `no-binding-anywhere` | 2.8% |
+
+**`self.assertEqual` is a correct key with a correct receiver whose member lives in a base the run does not
+carry.** No owner-spelling change reaches it. That confirms R149's verdict from the producer side: **the
+27,773-edge loss is NOT recoverable producer-side** for its largest class.
+
+### All three lanes retired their non-causes honestly
+
+python moved **six** old `W*` rulings to `methodologyNotes` with a `whyNotACause` each — W1 a TABLE 1 sum, W2
+a per-kind column, W3 counts `ext?` (not in the residual), W4 a property of already-resolved edges, W5 counts
+`bindOK` (verified, not a gap), W12 a kind count. **None deleted, each given its reason.** javascript and
+typescript did the same with theirs. That is the pattern the round needed: reasoning is preserved, its
+misuse as a price is ended.
+
+### State across the wave
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | **PASS** |
+| python | FAIL | **PASS** | — | **PASS** |
+| c · cpp · go · java · rust | FAIL | not priced | mixed | partial |
+
+**Three of eight wave lanes now answer clauses 3 and 6.** Clause 1 fails everywhere and correctly — it is the
+resolution node, and every lane is truthful about it rather than pricing it away.
