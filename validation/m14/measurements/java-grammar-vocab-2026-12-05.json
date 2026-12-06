@@ -1,0 +1,228 @@
+{
+  "language": "java",
+  "wasm": "wasm/tree-sitter-java.wasm",
+  "sha256": "637aac4415fb39a211a4f4292d63c66b5ce9c32fa2cd35464af4f681d91b9a1f",
+  "bytes": 430239,
+  "nodeTypeIds": 322,
+  "distinctNames": 320,
+  "namedTypes": 143,
+  "distinctLowercased": 320,
+  "refuterRan": true,
+  "kinds": [
+    {
+      "kind": "calls",
+      "hasCandidate": true,
+      "candidates": [
+        "explicit_constructor_invocation",
+        "method_invocation"
+      ]
+    },
+    {
+      "kind": "uses",
+      "hasCandidate": true,
+      "candidates": [
+        "catch_clause",
+        "finally_clause",
+        "method_reference",
+        "scoped_type_identifier",
+        "type_identifier",
+        "uses",
+        "uses_module_directive"
+      ]
+    },
+    {
+      "kind": "contains",
+      "hasCandidate": true,
+      "candidates": [
+        "annotation_type_body",
+        "annotation_type_body_repeat1",
+        "annotation_type_declaration",
+        "annotation_type_element_declaration",
+        "block",
+        "block_comment",
+        "class_body",
+        "class_declaration",
+        "compact_constructor_declaration",
+        "constant_declaration",
+        "constructor_body",
+        "constructor_declaration",
+        "declaration",
+        "enum_body",
+        "enum_body_declarations",
+        "enum_body_declarations_repeat1",
+        "enum_body_repeat1",
+        "enum_declaration",
+        "field_declaration",
+        "import_declaration",
+        "interface_body",
+        "interface_body_repeat1",
+        "interface_declaration",
+        "local_variable_declaration",
+        "method_declaration",
+        "module_body",
+        "module_body_repeat1",
+        "module_declaration",
+        "package_declaration",
+        "record_declaration",
+        "record_pattern_body",
+        "record_pattern_body_repeat1",
+        "switch_block",
+        "switch_block_repeat1",
+        "switch_block_repeat2",
+        "switch_block_statement_group",
+        "switch_block_statement_group_repeat1",
+        "switch_block_statement_group_repeat2"
+      ]
+    },
+    {
+      "kind": "imports",
+      "hasCandidate": true,
+      "candidates": [
+        "import",
+        "import_declaration",
+        "requires",
+        "requires_modifier",
+        "requires_module_directive",
+        "requires_module_directive_repeat1"
+      ]
+    },
+    {
+      "kind": "references",
+      "hasCandidate": true,
+      "candidates": [
+        "_reserved_identifier",
+        "_variable_declarator_id",
+        "_variable_declarator_list",
+        "_variable_declarator_list_repeat1",
+        "identifier",
+        "local_variable_declaration",
+        "method_reference",
+        "scoped_identifier",
+        "scoped_type_identifier",
+        "type_identifier",
+        "variable_declarator"
+      ]
+    },
+    {
+      "kind": "exports",
+      "hasCandidate": true,
+      "candidates": [
+        "exports",
+        "exports_module_directive",
+        "exports_module_directive_repeat1",
+        "package",
+        "package_declaration"
+      ]
+    },
+    {
+      "kind": "extends",
+      "hasCandidate": true,
+      "candidates": [
+        "extends",
+        "extends_interfaces",
+        "superclass"
+      ]
+    },
+    {
+      "kind": "implements",
+      "hasCandidate": true,
+      "candidates": [
+        "@interface",
+        "extends_interfaces",
+        "implements",
+        "interface",
+        "interface_body",
+        "interface_body_repeat1",
+        "interface_declaration",
+        "super_interfaces"
+      ]
+    },
+    {
+      "kind": "overrides",
+      "hasCandidate": true,
+      "candidates": [
+        "modifiers",
+        "modifiers_repeat1",
+        "requires_modifier"
+      ]
+    },
+    {
+      "kind": "instantiates",
+      "hasCandidate": true,
+      "candidates": [
+        "_constructor_declarator",
+        "_unqualified_object_creation_expression",
+        "compact_constructor_declaration",
+        "constructor_body",
+        "constructor_declaration",
+        "explicit_constructor_invocation",
+        "new",
+        "object_creation_expression"
+      ]
+    },
+    {
+      "kind": "decorates",
+      "hasCandidate": true,
+      "candidates": [
+        "_annotation",
+        "annotation",
+        "annotation_argument_list",
+        "annotation_argument_list_repeat1",
+        "annotation_type_body",
+        "annotation_type_body_repeat1",
+        "annotation_type_declaration",
+        "annotation_type_element_declaration",
+        "exports_module_directive",
+        "exports_module_directive_repeat1",
+        "marker_annotation",
+        "module_directive",
+        "opens_module_directive",
+        "provides_module_directive",
+        "provides_module_directive_repeat1",
+        "requires_module_directive",
+        "requires_module_directive_repeat1",
+        "uses_module_directive"
+      ]
+    },
+    {
+      "kind": "renders",
+      "hasCandidate": true,
+      "candidates": [
+        "_element_value",
+        "annotation_type_element_declaration",
+        "element_value_array_initializer",
+        "element_value_array_initializer_repeat1",
+        "element_value_pair",
+        "record_pattern_component",
+        "template_expression"
+      ]
+    },
+    {
+      "kind": "mixes_in",
+      "hasCandidate": false,
+      "candidates": []
+    },
+    {
+      "kind": "part_of",
+      "hasCandidate": true,
+      "candidates": [
+        "exports_module_directive",
+        "exports_module_directive_repeat1",
+        "module",
+        "module_body",
+        "module_body_repeat1",
+        "module_declaration",
+        "module_directive",
+        "opens_module_directive",
+        "package",
+        "package_declaration",
+        "provides_module_directive",
+        "provides_module_directive_repeat1",
+        "requires_module_directive",
+        "requires_module_directive_repeat1",
+        "uses_module_directive"
+      ]
+    }
+  ],
+  "caveat": "a candidate node refutes a not-expressible claim; its ABSENCE never proves one — every false below is UNREFUTED, not proven"
+}
