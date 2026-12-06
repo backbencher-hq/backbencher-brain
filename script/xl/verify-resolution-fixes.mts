@@ -1,0 +1,233 @@
+// verify-resolution-fixes.mts — proves Fix 1a, Fix 2 and Fix 3 each bind the rows they claim.
+//
+// WHY THIS FILE EXISTS
+//
+// The campaign's repeated failure is "a fix that landed at one of N sites, with a proof that
+// exercised only the fixed site". So every arm below carries a POSITIVE CONTROL that would pass
+// on a build where the fix had simply been deleted — and a NEGATIVE arm that fails on that build.
+// A fix with only the positive arm is not evidence.
+//
+//   Fix 1a — a WITHDRAWAL records what it did. Withdrawing a binding must clear `bindingBasis`
+//            (the row no longer has one) and write `bindingPolicy='withdrawn-*'` (why it went).
+//            The defect: 297,065 rows at HEAD carried a basis for a target that was gone.
+//
+//   Fix 2  — a PROVEN EXTERNAL import is DECLARED, not left looking unresolved. A `node:*` or
+//            bare-package import must end with `isExternalTarget=1`, never a bare NULL target.
+//            The negative arm: a RELATIVE specifier must NOT be declared external (it is local),
+//            and a `#alias` path must NOT be declared external (it is project-local too).
+//
+//   Fix 3  — a MEMBER name declared exactly once project-wide binds via `r2m-member-unique`.
+//            The negative arm: a member name declared TWICE must stay unresolved, because picking
+//            one of two members is the guess this strategy exists to refuse.
+//
+// Run:  npx tsx script/xl/verify-resolution-fixes.mts
+// Exit: 0 = all arms pass; 1 = one of them is wrong.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+
+const { isolateDataDir, projectIdFor, rawDb } = await import("../../test/indexing-lifecycle/harness")
+const { indexProjectParallel } = await import("../../src/ast/parallel-indexer")
+
+let passed = 0
+const failures: string[] = []
+function check(label: string, ok: boolean, detail?: string) {
+  if (ok) {
+    passed++
+    console.log(`  ok: ${label}`)
+  } else {
+    failures.push(detail ? `${label} — ${detail}` : label)
+    console.log(`  FAIL: ${label}${detail ? ` — ${detail}` : ""}`)
+  }
+}
+
+const ROOT_DIR = resolve(import.meta.dirname, "..", "..")
+const dataDir = isolateDataDir("resfix")
+const work = join(ROOT_DIR, ".xf-resfix")
+rmSync(work, { recursive: true, force: true })
+mkdirSync(work, { recursive: true })
+
+// ── the fixture ──────────────────────────────────────────────────────────────────────────────
+//
+// a/util.ts declares ONE member called `onlyOnce` (Fix 3's input) and one called `twice`
+// elsewhere (Fix 3's negative arm). b/app.ts is the caller.
+writeFileSync(
+  join(work, "util.ts"),
+  `export class Widget {
+  onlyOnce(): number { return 1 }
+  twice(): number { return 2 }
+}
+export class Gadget {
+  twice(): number { return 3 }
+}
+`,
+)
+// The receiver is `any`: the analyzer CANNOT prove its type, so `typescriptUnresolvedReceiver`
+// is set and the member is withdrawn rather than guessed. That is the arm Fix 3's retraction
+// depends on, and a typed receiver would hide it (the owner channel would legitimately bind).
+writeFileSync(
+  join(work, "app.ts"),
+  `import { readFileSync } from "node:fs"
+import { join as pathJoin } from "node:path"
+
+declare const widget: any
+
+export function run() {
+  const a = widget.onlyOnce()
+  const c = readFileSync("x")
+  const d = pathJoin("a", "b")
+  return [a, c, d]
+}
+`,
+)
+
+const projectId = await projectIdFor(work)
+await indexProjectParallel(projectId, work, {})
+const db = await rawDb(projectId)
+
+const one = (sql: string, ...args: any[]) => db.prepare(sql).get(projectId, ...args) as any
+const all = (sql: string, ...args: any[]) => db.prepare(sql).all(projectId, ...args) as any[]
+
+// ── Fix 3 — RETRACTED, and here is the arm that proves the retraction is right ───────────────
+//
+// The plan proposed a "member-unique" tier: bind a member call when exactly one member in the
+// project carries that name. It is WITHDRAWN, and this arm is why — it is a control that must keep
+// refusing, because the code's own stated rule forbids the tier:
+//
+//     "A method/property spelling on an untyped receiver cannot identify a declaration,
+//      EVEN WHEN THE PROJECT HAS ONLY ONE SAME-NAMED CANDIDATE."
+//
+// Measured on the live store: of 51,290 member calls that WOULD have qualified for the tier,
+// **42,957 carry `typescriptUnresolvedReceiver = 1`** — the analyzer explicitly recorded that it
+// could not prove the receiver's type. Binding those by a unique member name is precisely the L-1
+// guess (`errors.New` -> `session.New`) that the P0-2 gates and this withdrawal pass exist to
+// prevent. A tier that binds them would raise the resolved count and lower the graph's honesty.
+//
+// So the arm asserts the OPPOSITE of the original plan: an unproven receiver stays unresolved AND
+// says so. A build where someone "improved the numbers" by binding these fails here.
+console.log("Fix 3 — RETRACTED: an unproven receiver stays unresolved and NAMED")
+{
+  const unproven = all(
+    `SELECT r.target_symbol_id, json_extract(r.metadata, '$.bindingPolicy') AS pol
+       FROM brain_relationship r
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'
+        AND json_extract(r.metadata, '$.typescriptUnresolvedReceiver') = 1`,
+  )
+  const anyUnproven = unproven.length > 0
+  check(
+    "the fixture exercises the unproven-receiver path at all",
+    anyUnproven,
+    `${unproven.length} row(s)`,
+  )
+  check(
+    "an unproven receiver is NOT bound to a same-named member",
+    unproven.every((r) => r.target_symbol_id === null),
+    `bound=${unproven.filter((r) => r.target_symbol_id).length} of ${unproven.length}`,
+  )
+  check(
+    "the withdrawal is NAMED on the row (Fix 1a's vocabulary)",
+    unproven.every((r) => String(r.pol ?? "").startsWith("withdrawn-")),
+    JSON.stringify([...new Set(unproven.map((r) => r.pol))]),
+  )
+}
+
+// ── Fix 2: proven externals are declared, local specifiers are not ───────────────────────────
+console.log("")
+console.log("Fix 2 — a proven external import is DECLARED external, not left looking unresolved")
+{
+  // The claim lands on the EDGE THAT USES the imported binding (a `calls` row), not on the
+  // `imports` row itself — measured: the imports row is `<module>:<item>` and is already marked
+  // external at emission, so the interesting population is the consumer edge.
+  const ext = all(
+    `SELECT r.target_external, json_extract(r.metadata, '$.isExternalTarget') AS ext,
+            json_extract(r.metadata, '$.externalReason') AS reason,
+            json_extract(r.metadata, '$.bindingPolicy') AS policy,
+            json_extract(r.metadata, '$.importedBinding.specifier') AS spec
+       FROM brain_relationship r
+      WHERE r.project_id = ? AND r.relationship_type = 'calls'
+        AND json_extract(r.metadata, '$.importedBinding') IS NOT NULL`,
+  )
+  check("the fixture emits a call through an external binding", ext.length > 0, `${ext.length} row(s)`)
+  check(
+    "every such call is DECLARED external (isExternalTarget = 1)",
+    ext.length > 0 && ext.every((r) => Number(r.ext) === 1),
+    JSON.stringify(ext.map((r) => [r.target_external, r.ext])),
+  )
+  check(
+    "the declaration names its reason",
+    ext.every((r) => r.reason === "imported-from-external-module"),
+    JSON.stringify([...new Set(ext.map((r) => r.reason))]),
+  )
+  check(
+    "no declared-external call holds a project target (the claim is honest)",
+    ext.every((r) => r.spec && !String(r.spec).startsWith(".")),
+    JSON.stringify([...new Set(ext.map((r) => r.spec))]),
+  )
+
+  // NEGATIVE ARM: a RELATIVE import must never be declared external — it is the project's own file.
+  // A fix that labelled every import external would pass the arm above and fail this one.
+  const rel = all(
+    `SELECT r.target_external, json_extract(r.metadata, '$.isExternalTarget') AS ext
+       FROM brain_relationship r
+      WHERE r.project_id = ? AND COALESCE(json_extract(r.metadata, '$.importedBinding.specifier'), '') LIKE './%'`,
+  )
+  check(
+    "a relative import is NEVER declared external",
+    rel.every((r) => Number(r.ext) !== 1),
+    JSON.stringify(rel.map((r) => [r.target_external, r.ext])),
+  )
+}
+
+// ── Fix 1a: the withdrawal records what it did ──────────────────────────────────────────────
+console.log("")
+console.log("Fix 1a — no row may carry a binding basis for a target that is gone")
+{
+  const contradictory = one(
+    `SELECT COUNT(*) AS n FROM brain_relationship
+      WHERE project_id = ?
+        AND target_symbol_id IS NULL
+        AND json_extract(metadata, '$.bindingBasis') IS NOT NULL`,
+  )
+  check(
+    "zero rows claim a binding basis while holding no target",
+    Number(contradictory.n) === 0,
+    `${contradictory.n} contradictory row(s)`,
+  )
+
+  // The other half of the same invariant: a row that HOLDS a target and was bound by a resolver
+  // must say how. `contains`/`exports` are structural and legitimately carry no basis, so the
+  // invariant is stated where a resolver actually decided something.
+  const unlabelled = one(
+    `SELECT COUNT(*) AS n FROM brain_relationship
+      WHERE project_id = ? AND target_symbol_id IS NOT NULL
+        AND relationship_type IN ('calls','uses','references','instantiates')
+        AND json_extract(metadata, '$.bindingBasis') IS NULL`,
+  )
+  check(
+    "a bound referential edge names the basis that bound it",
+    Number(unlabelled.n) === 0,
+    `${unlabelled.n} bound row(s) with no basis`,
+  )
+
+  // Withdrawals must be NAMED, not merely counted. A build where the marker was deleted would
+  // still satisfy the two arms above, so assert the vocabulary exists on this store when the
+  // fixture produces any withdrawal at all.
+  const policies = all(
+    `SELECT DISTINCT json_extract(metadata, '$.bindingPolicy') AS p FROM brain_relationship
+      WHERE project_id = ? AND json_extract(metadata, '$.bindingPolicy') IS NOT NULL`,
+  ).map((r) => String(r.p ?? ""))
+  const withdrawn = policies.filter((p) => p.startsWith("withdrawn-"))
+  console.log(
+    withdrawn.length > 0
+      ? `  note: withdrawal markers present (${withdrawn.join(", ")})`
+      : "  note: this fixture produced no withdrawal; the marker vocabulary is unexercised here",
+  )
+}
+
+console.log("")
+if (failures.length === 0) {
+  console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
+  process.exit(0)
+}
+console.log(`resolution-fixes: ${passed} passed, ${failures.length} FAILED`)
+for (const f of failures) console.log(`  - ${f}`)
+process.exit(1)

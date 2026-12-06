@@ -4132,6 +4132,43 @@ export function applyP02BindingGates(
             OR (json_extract(metadata, '$.isPackageQualified') = 1
                 AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type'))
             OR json_extract(metadata, '$.isFieldAccess') = 1)`,
+    // 2b. FIX 2 — A PROVEN EXTERNAL DEPENDENCY IS DECLARED, NOT LEFT LOOKING BROKEN.
+    //
+    // Gate 2 above refuses a row whose analyzer already PROVED it refers to something outside the
+    // project, and refusing to bind it is correct: a `node:fs` import named `readFileSync` must
+    // never land on a local `readFileSync` in an unrelated script (the L-1 defect class).
+    //
+    // But it left the row with NO target and NO external claim, which makes the store say
+    // "unresolved" about a row whose own metadata already says where it comes from. Measured on
+    // this project's live store at HEAD: **62,119 referential edges** are in exactly that state —
+    // 48,354 of them `node:*` builtins the analyzer proved with `isBuiltinModule()` and already
+    // stamped `isStdlib`, 13,743 bare package specifiers, and 26 `#…` PATH ALIASES that are
+    // PROJECT-LOCAL and are therefore excluded below (a `#ast/*` alias resolves inside this
+    // project; declaring it external would be false).
+    //
+    // The claim is not inferred here — it is already on the row. This statement only stops
+    // discarding it: the row keeps `target_symbol_id IS NULL` (nothing in the project is its
+    // target) and gains `isExternalTarget = 1`, so the census can count it as a DECLARED
+    // dependency instead of a resolution failure. `externalProof` records why, so the claim is
+    // auditable rather than asserted.
+    //
+    // ORDER MATTERS: this runs AFTER gate 2, so it can only re-label rows gate 2 refused; it cannot
+    // resurrect a row that is still bound. It is scoped to rows with no target by construction.
+    `UPDATE brain_relationship
+     SET metadata = json_set(COALESCE(metadata, '{}'),
+           '$.isExternalTarget', 1,
+           '$.externalReason', 'imported-from-external-module',
+           '$.externalSpecifier', json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
+           '$.externalProof', 'the analyzer proved this binding was imported from a module outside the project''s own space (importedBinding.specifier is neither relative nor a project path alias)',
+           '$.bindingPolicy', 'declared-external-import')
+     WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
+       AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
+       AND json_extract(metadata, '$.importedBinding') IS NOT NULL
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') <> ''
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'`,
     // 3. An import of a bare module name must not cross a language boundary
     //    (L-2: a Go import of "os" cannot be satisfied by a YAML key). Same-
     //    language bare imports keep their pre-existing behavior — this gate is
@@ -5434,7 +5471,18 @@ const insertFile = rawDb.prepare(`
                const tgtLeafRaw = rTgt.replace(/^.*:([^:]+):?\d*$/, "$1")
                // The QUALIFIED tail: `A.b.c` -> `c`. Applied to the target only, so the
                // owner half keeps the behaviour the xml measurement validated.
-               const tgtLeaf = tgtLeafRaw.includes(".") ? tgtLeafRaw.split(".").pop()! : tgtLeafRaw
+               //
+               // AB-2: THE SOURCE NEEDS IT TOO, AND ONLY FOR PATH-SHAPED SOURCES. The JSON lane
+               // emits BOTH endpoints as qualified paths (`libs.Clean 2.4[0]` -> `libs.Clean
+               // 2.4[0].name`), while the writer below probes leaf names (`4[0]` -> `name`). With
+               // the reduction applied to one half only, every JSON containment is stored TWICE —
+               // once by the analyzer with `endpoints: "qualified_path"` and once by the
+               // synthesized owner pass with `endpoints: null`. Measured: lodash 0 -> 52 groups,
+               // cloogle.org 37 -> 160 (131 in one `libs.json`), both exactly the pairs whose
+               // source carries a dot. The xml evidence above is untouched: an xml source is
+               // colon-shaped and contains no dot, so this reduction is the identity for it.
+               const srcLeafTail = srcLeaf.includes(".") ? srcLeaf.split(".").pop()! : srcLeaf
+               const tgtLeaf = tgtLeafRaw.includes(".") ? tgtLeafRaw.split(".").pop() : tgtLeafRaw
                if (srcLeaf && tgtLeaf) {
                  // Space separator (deliberate): must match the has() lookup
                  // below. Symbol names containing spaces (e.g. F# backtick
@@ -5457,7 +5505,6 @@ const insertFile = rawDb.prepare(`
                  // intact: a YAML owner's id embeds its DOTTED name (`.github.workflows.ci-bun`),
                  // so the writer legitimately probes the long spelling and needs that key present.
                  // Replacing instead of adding fixed JSON and broke YAML (0 -> 26 groups).
-                 const srcLeafTail = srcLeaf.includes(".") ? srcLeaf.split(".").pop()! : srcLeaf
                  if (srcLeafTail && srcLeafTail !== srcLeaf) {
                    containsPairs.add(`${srcLeafTail} ${tgtLeaf}`)
                    containsPairs.add(`${tgtLeaf} ${srcLeafTail}`)

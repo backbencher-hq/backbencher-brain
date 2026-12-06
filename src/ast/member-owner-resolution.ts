@@ -92,6 +92,47 @@ const PHP_MEMBER_KINDS = {
 /** Ancestors are walked breadth-first; the M60 override retarget measured depth 14 on scala. */
 const MAX_DEPTH = 16
 
+/**
+ * THE ONE PLACE A WITHDRAWAL IS DEFINED (fix 1a).
+ *
+ * A withdrawal is a DECISION, and it used to be an inscrutable one. Every site below did
+ *
+ *     UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0 WHERE id = ?
+ *
+ * — nulling the target and leaving `metadata.bindingBasis` in place. Measured at HEAD on this
+ * project's live store: **297,065 rows carried a `bindingBasis` for a target that was gone**, while
+ * **118,694 rows that DID hold a target carried no basis at all**. The store therefore said "I
+ * decided this" and "I never decided this" about the same row, and no census could tell a
+ * deliberately-withdrawn binding from one the resolver never found. Every count in the resolution
+ * campaign had to carry a hand-written caveat because of it.
+ *
+ * The withdrawal itself is CORRECT: `resolveMemberTargetsByOwner` refuses a member call whose
+ * receiver type was never proved, and refusing is right — the name model would otherwise bind
+ * `x.foo()` to an arbitrary same-named method in an unrelated file, which is the L-1 defect class.
+ * What was wrong is that the refusal destroyed its own evidence and recorded nothing in its place.
+ *
+ * So a withdrawal now writes BOTH halves of what it did:
+ *   - clears `bindingBasis` — the row has no binding, so it must not advertise how one was chosen;
+ *   - sets `bindingPolicy='withdrawn-<cause>'` — the reason, named, so the census can count it.
+ *
+ * The marker is cleared again by any later successful binding (see `MARKER_CLEAR_ON_BIND`), because
+ * a description of a state the row is no longer in is worse than no description at all.
+ */
+export const WITHDRAWAL_POLICY_PREFIX = "withdrawn-"
+
+/** `metadata` expression for a withdrawal: drop the basis, name the cause. */
+export const withdrawMetadataSql = (cause: string): string =>
+  `metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'), '$.bindingPolicy', ` +
+  `'${WITHDRAWAL_POLICY_PREFIX}${cause}')`
+
+/**
+ * `metadata` expression applied by a successful binding: whatever a previous run refused or
+ * withdrew about this row is no longer true. `withdrawn-*` policies are removed unconditionally;
+ * `refused-*` ones are re-derived by `applyP02BindingGates` at the end of the pass, and the bind
+ * happens before it, so clearing here cannot hide a live refusal.
+ */
+export const MARKER_CLEAR_ON_BIND = `json_remove(COALESCE(metadata, '{}'), '$.bindingPolicy')`
+
 export type MemberOwnerResolutionResult = {
   /** Unresolved `calls`/`uses` rows carrying an owner — the pass's whole input. */
   scanned: number
@@ -222,7 +263,8 @@ export function claimOwnerCarryingTargets(
     }
     if (withdrawnIds.length > 0) {
       const clear = rawDb.prepare(
-        `UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0
+        `UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0,
+                ${withdrawMetadataSql("owner-without-provable-member")}
           WHERE id = ? AND target_symbol_id IS NOT NULL`,
       )
       for (const id of withdrawnIds) clear.run(id)
@@ -261,7 +303,8 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     `).all(projectId) as Array<{ id: string; metadata: string }>
     let unknownWithdrawn = 0
     const withdrawUnknown = rawDb.prepare(`UPDATE brain_relationship
-      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL
+      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
+          ${withdrawMetadataSql("unproven-receiver")}
       WHERE id = ?`)
     for (const row of unknown) {
       let metadata: Record<string, unknown>
@@ -495,7 +538,8 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           SET target_symbol_id = ?,
               is_cross_file = CASE WHEN (SELECT file_id FROM brain_symbol WHERE id = ?)
                                    != (SELECT file_id FROM brain_symbol WHERE id = brain_relationship.source_symbol_id)
-                                   THEN 1 ELSE 0 END
+                                   THEN 1 ELSE 0 END,
+              metadata = json_set(${MARKER_CLEAR_ON_BIND}, '$.bindingBasis', 'owner-member')
         WHERE id = ? ${opts.reconcile ? "" : "AND target_symbol_id IS NULL"}`,
     )
     const consideredResolved = new Set<string>()
@@ -745,7 +789,11 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     }
 
     if (opts.reconcile) {
-      const clear = rawDb.prepare("UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0 WHERE id = ?")
+      const clear = rawDb.prepare(
+        `UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0,
+                ${withdrawMetadataSql("reconcile-owner-no-member")}
+          WHERE id = ?`,
+      )
       for (const id of consideredResolved) {
         if (resolvedRows.has(id)) continue
         clear.run(id)
