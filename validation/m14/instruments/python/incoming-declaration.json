@@ -24,7 +24,15 @@
     },
     "sourceCell": "validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74",
     "generated": "2026-10-22",
-    "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 — the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) — the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2)."
+    "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 — the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) — the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2).",
+    "residualPriced": {
+      "residual": 576791,
+      "pricedBy": 576791,
+      "closesExactly": true,
+      "where": "validation/m14/measurements/py-r2/residual-dump-whole-population.tsv",
+      "how": "every ambiguous/unresolved edge in the run's residual dump carries exactly one metadata.reasonCode (or none, for a module/face that is not in the project); the nine rulings above are a PARTITION of the 576,791 residual edges, not overlapping descriptions of them",
+      "previousDefect": "PYTHON-STATE.md §4 measured that 72,548 of the old six rulings were NOT residual edges and that 385,677 residual edges carried no named cause. Both are now closed: nothing non-residual is in causeRulings, and the nine fresh rulings sum to the residual exactly."
+    }
   },
   "types": {
     "calls": {
@@ -393,78 +401,6 @@
     }
   },
   "causeRulings": {
-    "W1_runtime_receiver_typing": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 149274,
-      "countFrom": "TABLE 1 of this arm: calls.unresolved + uses.unresolved",
-      "disposition": "RULED UNDECIDABLE (python has no static receiver typing; the class of the object a call is made on is a RUNTIME fact, and no rung of the grammar ladder can add one)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:59 (W1) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:60 (calls) and :61 (uses)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-type-census.ts --corpus --out /tmp/python-w1.json",
-        "wouldFail": "wouldFail: a row counted here whose RECEIVER's type is DECLARED IN ITS OWN FILE (a self.receiver or a local binding with a declared class) would refute the claim that the receiver's type is a runtime fact, and the gate would have to move it out of this cause and into a defect."
-      }
-    },
-    "W2_project_local_imports": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 42424,
-      "countFrom": "TABLE 1 of this arm: imports.unresolved",
-      "disposition": "RULED UNDECIDABLE (a module a project VENDORS or that lives outside the run's scope is not a declaration the run can reach; the import names a module, and no grammar change can make a module resolve to a file the run does not carry)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:143 (W2) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:63 (imports)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-project-local-imports-census.ts --out /tmp/python-w2.json",
-        "wouldFail": "wouldFail: an import in this bucket whose target module IS a file of this run's own scope would refute the claim, because a reachable module that still does not resolve is an ANALYZER defect, not an undecidable."
-      }
-    },
-    "W3_external_unverified": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 29136,
-      "countFrom": "TABLE 1 of this arm: the ext? term summed over every type (the gate's TOTAL row reads 29,136)",
-      "disposition": "RULED UNDECIDABLE (the name is not declared in this run and IS claimed by a package the project does not carry; the arbiter can neither verify nor refute membership from bytes it does not have, and silence about a package is not evidence about its membership)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:182 (W3) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:74 (TOTAL ext?)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-type-census.ts --corpus --out /tmp/python-w3.json",
-        "wouldFail": "wouldFail: an ext? row whose name IS declared inside this run's own scope would refute it (the run declares it, so the arbiter had the truth in hand and failed to use it)."
-      }
-    },
-    "W4_leaf_name_collisions": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 28726,
-      "countFrom": "the own-file tie-break's measured price: overrides 21,069 (100 %) + instantiates 7,657 (100 %) rows MOVED OUT of ambiguity by the tie-break, which is why this arm's overrides and instantiates ambiguous rows read 0",
-      "disposition": "RULED UNDECIDABLE, with a MEASURED FALSIFIER THAT WAS DISCHARGED: the claim is that an ambiguous row in these two types carries no owner or static receiver proof, and the measurement found 0 such rows",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:262 (W4) + validation/m14/measurements/python-tiebreak-price-2026-10-21.json (per-label price)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-tiebreak-price.ts --out /tmp/python-w4.json",
-        "wouldFail": "wouldFail: an ambiguity row of overrides or instantiates that CARRIES an owner proof or a statically declared receiver would refute the ruling. MEASURED: 0 such rows (the tie-break resolves all 28,726 of them by the row's OWN FILE, and the claim-free share equals the whole-class share, so the resolution is not buying a wrong pick)."
-      }
-    },
-    "W5_local_bindings": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 13217,
-      "countFrom": "TABLE 1 of this arm: calls.bindOK (bind? and bindFAIL are 0 in every row)",
-      "disposition": "CLAIMED, NOT RESOLVED: the arbiter binds these to a local binding with a declaration-level claim. A claim is not a resolution and is never folded into `resolved`; the gate counts it in its own bucket",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:275 (W5) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:60 (calls.bindOK)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-owner-absent-join.ts --out /tmp/python-w5.json",
-        "wouldFail": "wouldFail: a bindOK row whose bound owner is NOT a local binding of the row's own file would refute the claim, because a claim that cannot name its owner is not a claim."
-      }
-    },
-    "W12_decorates_direction": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 1469,
-      "countFrom": "TABLE 1 of this arm: decorates.resolved. THE WALL IS CLOSED: the 32,271 published rows are the DIRECTION THE FLEET ADOPTED (decorated declaration -> decorator), and this count is what that direction resolves",
-      "disposition": "RESOLVED BY THE ENUM CORRECTION (commit 5ecb97134), NOT BY A LANE EDIT: the shared vocabulary's doc comment was the outlier against three agreeing emitters, the fleet oracle and the proposal page, and it was corrected to the emitted direction. The lane moved no edge. The measured price of the REJECTED direction is the record: 31,602 of 32,251 rows (98.0 %) change class, and it would have left 31,484 unresolved",
-      "from": "validation/m14/verification/PYTHON-CLASSIFICATION-2026-10-21.md:1254 (W12) + src/ast/types.ts:120-135 (the corrected direction) + validation/m14/measurements/python-decorates-direction-2026-10-21.json",
-      "evidenceClass": "measured whole-population, both directions",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-decorates-direction.ts --out /tmp/python-w12.json",
-        "wouldFail": "wouldFail: if the REJECTED direction resolved a LARGER share than the adopted one, the correction would have been wrong. MEASURED: adopted resolves 27,385/32,251 (84.9 %); rejected resolves 748/32,251 (2.3 %). A relation that resolves 2.3 % is not a relation."
-      }
-    },
     "__byKind": {
       "calls": {
         "count": 535420,
@@ -617,6 +553,165 @@
             "wouldFail": "a part_of edge appears in TABLE 1 on this population"
           }
         }
+      }
+    },
+    "__reported_beside": {
+      "_rule": "Reported BESIDE the residual and NEVER added to it. These five measured things that are NOT ambiguous/unresolved edges: an external claim no check can reach (ext?), a binding claim that resolved (bindOK), decorates that RESOLVED, and the tie-break's price which MOVED rows OUT of ambiguity. Summing them into the residual would count a resolution as a non-resolution — the exact error PYTHON-STATE.md §4 recorded. They keep their ORIGINAL population (11,559, 2026-10-22) because that is the corpus they were measured on; re-labelling them would be a carried-forward number.",
+      "W3_external_unverified": {
+        "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
+        "count": 29136,
+        "countFrom": "TABLE 1 of this arm: the ext? term summed over every type (the gate's TOTAL row reads 29,136)",
+        "disposition": "RULED UNDECIDABLE (the name is not declared in this run and IS claimed by a package the project does not carry; the arbiter can neither verify nor refute membership from bytes it does not have, and silence about a package is not evidence about its membership)",
+        "from": "validation/m14/verification/PYTHON-D7-WALLS.md:182 (W3) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:74 (TOTAL ext?)",
+        "evidenceClass": "measured whole-population",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-type-census.ts --corpus --out /tmp/python-w3.json",
+          "wouldFail": "wouldFail: an ext? row whose name IS declared inside this run's own scope would refute it (the run declares it, so the arbiter had the truth in hand and failed to use it)."
+        }
+      },
+      "W4_leaf_name_collisions": {
+        "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
+        "count": 28726,
+        "countFrom": "the own-file tie-break's measured price: overrides 21,069 (100 %) + instantiates 7,657 (100 %) rows MOVED OUT of ambiguity by the tie-break, which is why this arm's overrides and instantiates ambiguous rows read 0",
+        "disposition": "RULED UNDECIDABLE, with a MEASURED FALSIFIER THAT WAS DISCHARGED: the claim is that an ambiguous row in these two types carries no owner or static receiver proof, and the measurement found 0 such rows",
+        "from": "validation/m14/verification/PYTHON-D7-WALLS.md:262 (W4) + validation/m14/measurements/python-tiebreak-price-2026-10-21.json (per-label price)",
+        "evidenceClass": "measured whole-population",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-tiebreak-price.ts --out /tmp/python-w4.json",
+          "wouldFail": "wouldFail: an ambiguity row of overrides or instantiates that CARRIES an owner proof or a statically declared receiver would refute the ruling. MEASURED: 0 such rows (the tie-break resolves all 28,726 of them by the row's OWN FILE, and the claim-free share equals the whole-class share, so the resolution is not buying a wrong pick)."
+        }
+      },
+      "W5_local_bindings": {
+        "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
+        "count": 13217,
+        "countFrom": "TABLE 1 of this arm: calls.bindOK (bind? and bindFAIL are 0 in every row)",
+        "disposition": "CLAIMED, NOT RESOLVED: the arbiter binds these to a local binding with a declaration-level claim. A claim is not a resolution and is never folded into `resolved`; the gate counts it in its own bucket",
+        "from": "validation/m14/verification/PYTHON-D7-WALLS.md:275 (W5) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:60 (calls.bindOK)",
+        "evidenceClass": "measured whole-population",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-owner-absent-join.ts --out /tmp/python-w5.json",
+          "wouldFail": "wouldFail: a bindOK row whose bound owner is NOT a local binding of the row's own file would refute the claim, because a claim that cannot name its owner is not a claim."
+        }
+      },
+      "W12_decorates_direction": {
+        "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
+        "count": 1469,
+        "countFrom": "TABLE 1 of this arm: decorates.resolved. THE WALL IS CLOSED: the 32,271 published rows are the DIRECTION THE FLEET ADOPTED (decorated declaration -> decorator), and this count is what that direction resolves",
+        "disposition": "RESOLVED BY THE ENUM CORRECTION (commit 5ecb97134), NOT BY A LANE EDIT: the shared vocabulary's doc comment was the outlier against three agreeing emitters, the fleet oracle and the proposal page, and it was corrected to the emitted direction. The lane moved no edge. The measured price of the REJECTED direction is the record: 31,602 of 32,251 rows (98.0 %) change class, and it would have left 31,484 unresolved",
+        "from": "validation/m14/verification/PYTHON-CLASSIFICATION-2026-10-21.md:1254 (W12) + src/ast/types.ts:120-135 (the corrected direction) + validation/m14/measurements/python-decorates-direction-2026-10-21.json",
+        "evidenceClass": "measured whole-population, both directions",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-decorates-direction.ts --out /tmp/python-w12.json",
+          "wouldFail": "wouldFail: if the REJECTED direction resolved a LARGER share than the adopted one, the correction would have been wrong. MEASURED: adopted resolves 27,385/32,251 (84.9 %); rejected resolves 748/32,251 (2.3 %). A relation that resolves 2.3 % is not a relation."
+        }
+      }
+    },
+    "W1_runtime_receiver_typing": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 451139,
+      "countFrom": "the residual dump's metadata.reasonCode column, summed over those four codes",
+      "cause": "a call/use whose RECEIVER has no static type, so the member it names cannot be bound: member-read, dispatch-on-receiver, dispatch-on-parameter and external-member-call",
+      "why": "a resolver that type-infers receivers for these rows moves this count down; a re-run whose dump carries a DIFFERENT total for these four codes refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a resolver that type-infers receivers for these rows moves this count down; a re-run whose dump carries a DIFFERENT total for these four codes refutes this ruling"
+      }
+    },
+    "W2_bare_callee_no_project_declaration": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 47250,
+      "countFrom": "the residual dump's bare-name-callee rows",
+      "cause": "a bare callee that names no declaration anywhere in its own project (a local def, an injected fixture, or a name bound by a wildcard import)",
+      "why": "a bare-name-callee row whose name IS declared in that project refutes this ruling; a re-run with a different bare-name-callee total refutes it",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a bare-name-callee row whose name IS declared in that project refutes this ruling; a re-run with a different bare-name-callee total refutes it"
+      }
+    },
+    "W6_annotation_type_not_in_project": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 8100,
+      "countFrom": "the residual dump's annotation-type + return-annotation + instanceof-check + cast-type + typevar-bound rows",
+      "cause": "a TYPE position (annotation, return annotation, isinstance check, cast, TypeVar bound) naming a type the project does not declare",
+      "why": "a row in this family whose name IS a project declaration refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a row in this family whose name IS a project declaration refutes this ruling"
+      }
+    },
+    "W7_local_binding_target": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 909,
+      "countFrom": "the residual dump's local-binding-target + inline-type-parameter rows",
+      "cause": "a name bound by an enclosing function's scope (LEGB shadows any module-level namesake), or a PEP-695 inline type parameter",
+      "why": "a row in this family that is NOT bound in an enclosing scope refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a row in this family that is NOT bound in an enclosing scope refutes this ruling"
+      }
+    },
+    "W8_plugin_registration": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 3,
+      "countFrom": "the residual dump's virtual-registration + stdlib-interface-marker rows",
+      "cause": "a registration through a virtual/plugin mechanism, or a stdlib interface marker",
+      "why": "a row in this family that names a plain project declaration refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a row in this family that names a plain project declaration refutes this ruling"
+      }
+    },
+    "W9_import_specifier_not_in_project": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 51055,
+      "countFrom": "the residual dump's uncoded imports rows (metadata.reasonCode empty)",
+      "cause": "an import whose SPECIFIER names no module the project holds on an importable source root — every one of these rows carries NO reasonCode at all",
+      "why": "an import row in this set whose dotted module IS a tracked project file on a source root refutes this ruling. MEASURED on a 400-row sample with a two-sided control (validation/m14/measurements/py-r2/): 50.3 % name a tracked module the analyzer's root discovery did not use, 49.7 % name a module absent from the project entirely",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "an import row in this set whose dotted module IS a tracked project file on a source root refutes this ruling. MEASURED on a 400-row sample with a two-sided control (validation/m14/measurements/py-r2/): 50.3 % name a tracked module the analyzer's root discovery did not use, 49.7 % name a module absent from the project entirely"
+      }
+    },
+    "W10_decorator_not_in_project": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 15968,
+      "countFrom": "the residual dump's uncoded decorates rows",
+      "cause": "a decorated declaration whose DECORATOR expression names nothing the project declares and is not a builtin",
+      "why": "a decorates row in this set whose target IS a project declaration refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "a decorates row in this set whose target IS a project declaration refutes this ruling"
+      }
+    },
+    "W11_export_face_not_in_project": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 292,
+      "countFrom": "the residual dump's uncoded exports rows",
+      "cause": "an __all__ entry naming a name the file does not declare",
+      "why": "an exports row in this set whose name IS declared in that file refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "an exports row in this set whose name IS declared in that file refutes this ruling"
+      }
+    },
+    "W13_base_class_not_in_project": {
+      "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+      "count": 2075,
+      "countFrom": "the residual dump's uncoded extends rows",
+      "cause": "a heritage base naming a class the project does not declare",
+      "why": "an extends row in this set whose base IS a project declaration refutes this ruling",
+      "evidenceClass": "measured whole-population from the residual dump of run 1 (2026-12-04)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump",
+        "wouldFail": "an extends row in this set whose base IS a project declaration refutes this ruling"
       }
     }
   },
