@@ -7048,3 +7048,72 @@ price is a real deliverable; it is not the whole-population pass, and this recor
 | go | **bounded PASS** 229,569 exact | **PASS** 14 kinds |
 
 **Eight of eight answer clause 6. Seven have a whole-population clause-3 pass; go has a bounded one.**
+
+## R165 — FLEET-WIDE STATE, measured on resume. The wave is 8 of 50, and BOOM condition 1 FAILS with 8 fixture regressions.
+
+Reported because the wave's success was being read as the programme's. It is not.
+
+### The eight-condition claim, checked against all 50 declarations
+
+| condition | fleet status |
+| --- | --- |
+| **clause 3** (every residual priced) | **39 of 50 lanes emit a price**; 8 verified exact to the row |
+| **clause 6** (all 14 kinds answered) | **8 of 50** — every one a wave lane. **0 of the other 42** |
+| clause 6 present at all (`__byKind`) | **31 of 50** — 19 have no kind block |
+| **fixtures** | **1,973 pass, 8 FAIL — two regressions** |
+| mutants | no fleet-wide instrument |
+| fresh-reader re-derivation | no instrument |
+| doc numbers from a fresh run | no instrument |
+
+### Condition 1 is now FAILING, and it was not before
+
+```
+FIXTURE REGRESSION markdown: 0 -> 1 failures
+FIXTURE REGRESSION bash:     0 -> 7 failures
+EXIT=4
+```
+
+| fixture | lane |
+| --- | --- |
+| `markdown/payload-lines-evidence` | markdown |
+| `bash/array-element-binding` | bash |
+| `bash/assigned-flag-is-file-level` | bash |
+| `bash/assigned-in-file` | bash |
+| `bash/external-command-name-collision` | bash |
+| `bash/module-owner-bd2` | bash |
+| `bash/payload-and-complexity` | bash |
+| `bash/unbound-read-published` | bash |
+
+**Eight failures across two lanes that are NOT wave lanes.** These are regressions against a baseline that
+recorded 0 — so something changed between the baseline and now, and no lane owned it because no lane was
+running bash or markdown. **This is the cost of the wave being 8 lanes wide: the other 42 were unobserved, and
+at least two of them broke.**
+
+### The 42 remaining lanes, by distance to BOOM
+
+| state | lanes | count |
+| --- | --- | ---: |
+| 14 kind entries, **missing only verdicts** | groovy 14/14 counts, vue, svelte, php, solidity, html, fsharp, julia, vb, css, sql, elixir, clojure, ruby, scss, kotlin, swift, csharp, powershell, scala, erlang, bash, clean | **23** |
+| **no `__byKind` at all** | markdown, zig, hcl, xml, lua, graphql, haskell, r, protobuf, matlab, make, objc, toml, perl, vba, json, dart, yaml, nim | **19** |
+| **complete** | — | **0** |
+
+**Only ONE of the 23 (groovy) has `count == edges` on 14/14** — the rest carry the same count-vs-wall defect
+that R159 found on cpp, so their verdict work also needs a count correction first.
+
+**Three declarations carry no `edges` field at all** — clojure, csharp, ruby — so edges must be derived from
+`resolved + ambiguous + otherUnresolved + external` (43,589 · 1,262,497 · 85,102). That is R152's name-collision
+family again: a field every consumer assumes exists, absent on three lanes.
+
+### What this means plainly
+
+**The wave produced real work and it is real progress: 8 lanes at 2 of 6 conditions, with every number verified
+against a gate log.** But BOOM is six conditions over fifty languages, and:
+
+- **condition 1 is failing** (8 fixture regressions),
+- **conditions 2, 4, 5 have no instrument at all**,
+- **42 lanes have not started on clause 6**,
+- and the 8 completed lanes still fail clause 1, which is the only clause that measures whether the edges are
+  *right*.
+
+**No lane passes BOOM, and none is close.** Recording that in the ledger is the only way the report to the owner
+stays honest.
