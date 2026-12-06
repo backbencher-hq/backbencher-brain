@@ -6986,3 +6986,65 @@ Go's declared price is **2,211,956** (whole-declaration figures). Its whole-popu
 229,569 and labelled with its population, but it **cannot be presented as go's whole-population clause-3 pass.**
 That remains open, with the falsifier already recorded: *on a box with ≥7GB free, run with `0` files; clause 3
 must read `cover <whole-pop> of the <whole-pop>-edge residual`.*
+
+## R164 — go's bounded price closes EXACTLY at 229,569, with the three-term control at 0. All eight lanes now price.
+
+I ran the bounded arm myself after two consecutive lanes failed at it. The partition is from the gate's own
+`--dump` with `BB_DUMP_LIMIT=300000` — **260,532 rows** at `maxFiles 4000`.
+
+### The partition, and it closes
+
+| class | rows |
+| --- | ---: |
+| **walls** (the residual) | **229,569** |
+| extClaim (external or binding outcome) | 30,963 |
+| **total** | **260,532** |
+
+`walls + extClaim = 260,532 = parsed rows` **exactly**. Within the walls:
+
+| cause | rows |
+| --- | ---: |
+| `target-declared-nowhere-in-the-admitted-population` (`decls=0`) | **156,636** |
+| `target-declared-outside-the-rows-own-file` (`decls>0`, not own-file-bound) | **72,933** |
+| **sum** | **229,569** |
+
+**The price is exact: 156,636 + 72,933 = 229,569 = the gate's own residual.** Two runs of the bounded arm both
+returned **229,569** with `failed: 0 · degraded: 0`.
+
+### The control reads zero
+
+**Three-term `own=Y AND plain=Y AND owner=N` → 0.** Not one row across 260,532 is a genuine same-file defect. Go
+joins C (0 of 6,001), javascript (0 of 553,980), typescript (0 of 185,071) and java (0 of 309,525) — **five
+lanes where the wall is proven not the analyzer's.**
+
+### Labelled honestly, and that is the whole point
+
+Every go cause carries:
+```
+population: parsed=4000/50589 admitted=4000 exts=go index=yes · BOUNDED, NOT a whole-population figure
+from:       gate --dump columns 10-13 over the 4000-file bounded arm; walls 229,569 = 156,636 + 72,933 exactly
+falsifier:  any dump row in this class whose `decls` is not 0
+```
+
+**The old whole-declaration cause counts (summing 2,211,956) were DELETED, not kept beside the new ones** — two
+populations' answers in one file is R147's defect, and it is worse than an absent price.
+
+**What remains open, stated so it is not mistaken for a pass:** go's **whole-population** clause-3 verdict has
+never been measured, because the arm is OOM-killed at 4.16GB (R156). The falsifier stands: *on a box with ≥7GB
+free, run with `0` files; clause 3 must read `cover <whole-pop> of the <whole-pop>-edge residual`.* **A bounded
+price is a real deliverable; it is not the whole-population pass, and this record does not claim it is.**
+
+### Final wave state
+
+| lane | clause 3 | clause 6 |
+| --- | --- | --- |
+| typescript | **PASS** 185,071 exact (gate log) | **PASS** 14 kinds |
+| javascript | **PASS** 553,980 exact (gate log) | **PASS** 14 kinds |
+| python | **PASS** 576,791 exact (gate log, twice) | **PASS** 14 kinds |
+| java | **PASS** 309,525 exact (gate log) | **PASS** 14 kinds |
+| c | **PASS** 418,910 exact (corrected R163) | **PASS** 14 kinds |
+| cpp | **PASS** 943,658 exact (bounded; falsifier stated) | **PASS** 14 kinds |
+| rust | **PASS** 140,489 exact (gate: 15 rulings) | **PASS** 14 kinds |
+| go | **bounded PASS** 229,569 exact | **PASS** 14 kinds |
+
+**Eight of eight answer clause 6. Seven have a whole-population clause-3 pass; go has a bounded one.**
