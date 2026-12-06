@@ -182,7 +182,11 @@ import {
 // genuinely undeclared name WITHOUT SEEING THE ROWS.
 //
 // So `--dump` prints the rows themselves -- one TSV line per NON-RESOLVED edge:
-//   label · outcome · target · srcFile:line · claimKind
+//   label · outcome · target · srcFile:line · claimKind · claimSpecifier · bindReason · reasonCode
+//         · decls · ownFileDeclares · plainIdentifier · carriesOwner
+// The first five are the original shape and the LAST FOUR were appended (2026-12-05, TS lane) so
+// every positional reader keeps its indices -- see the column notes at the print site for why each
+// one is a FACT the gate already computed rather than a second classifier's opinion.
 // Bounded by BB_DUMP_LIMIT (default 40) so a whole-corpus run cannot flood a report,
 // and the bound is PRINTED when reached, so a short list is never mistaken for the set.
 // Read-only: it changes no count, no tally and no exit code.
@@ -209,7 +213,7 @@ let bbDumped = 0
 // consumes it. Re-exported below so a caller of this module keeps working unchanged.
 import {
   EXTERNAL_KEYS, NAMESPACE_CLAIM_KEY, NAMESPACE_POLICY_KEY, NAMESPACE_SLASH_KEY, PACKAGE_SCOPE_CLAIM_KEY, isMarkedExternal, externalClaimOf, targetOwner, verifyExternalClaim, classifyEdge, tally,
-  NAME_CAP,
+  NAME_CAP, isPlainIdentifier,
   FILE_CLAIM_KEY, REMOTE_REF_CLAIM_KEY,
   emptyOutcomes, verifyImportClaim, verifyBindingClaim, BINDING_CLAIM_KEY, isContainsEdge, modulePathsOfFile,
   type ExternalClaim, type ProjectFacts,
@@ -1495,6 +1499,21 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      * DUMP FIELD INDEX 8.
      */
     reasonCode: string
+    /**
+     * THE ANALYZER's OWN RECEIVER-EVIDENCE CLASS - `metadata.ownerEvidence`, carried VERBATIM
+     * (`self` | `annotation` | `assignment` | `annotation-element` | `field` | `super`).
+     *
+     * WHY IT TRAVELS TO THE DUMP (python lane, R141 follow-up). The owner channel DECLINES a share of
+     * the rows that carry `metadata.owner`, and "WHY do an analyzer's owner keys decline" has two
+     * different answers that must not be conflated: the KEY is weak (an owner name that identifies no
+     * declaration, or several), or the MEMBER is simply not where the key points. `ownerEvidence` is
+     * the analyzer's OWN statement of which syntax produced the key, so a decline can be priced by
+     * evidence class instead of by guess — and a producer-side fix can be aimed at the class that
+     * actually declines rather than at the channel.
+     *
+     * DUMP FIELD INDEX 15. Absent (`-`) means the row carries no owner.
+     */
+    ownerEvidence: string
   }
   const pending: PendingEdge[] = []
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
@@ -1872,7 +1891,8 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       // cannot carry both without making every reader guess which one it is holding.
       const edgeBindReason = String((rel as any)?.metadata?.bindReason ?? "")
       const edgeReasonCode = String((rel as any)?.metadata?.reasonCode ?? "")
-      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode })
+      const edgeOwnerEvidence = String((rel as any)?.metadata?.ownerEvidence ?? "")
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence })
       continue
     }
   }
@@ -2224,7 +2244,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
           // THE BOUND MARKER CARRIES THE SAME FIELD COUNT AS A DATA ROW - a reader that parses by
           // POSITION must see ONE SHAPE on every line, and a marker with a shorter shape makes the
           // marker's last column look like a data field.
-          console.log(`DUMP\tBOUND\tREACHED\t${BB_DUMP_LIMIT}\t-\t-\t-\t-\t-`)
+          console.log(`DUMP\tBOUND\tREACHED\t${BB_DUMP_LIMIT}\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-`)
           console.log(`DUMP TRUNCATED at the ${BB_DUMP_LIMIT}-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.`)
         }
         tally(row.project, pc, e.tgt, e.label)
@@ -2243,7 +2263,72 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       // per question, so no reader ever has to guess which vocabulary a value belongs to.
       const dumpBindReason = e.bindReason.length > 0 ? e.bindReason : "-"
       const dumpReasonCode = e.reasonCode.length > 0 ? e.reasonCode : "-"
-      console.log(`DUMP\t${e.label}\t${pc.outcome}\t${e.tgt}\t${e.srcFile}:${e.line}\t${e.claim?.kind ?? "-"}\t${claimSpec}\t${dumpBindReason}\t${dumpReasonCode}`)
+      // ── COLUMNS 10–13: THE CLASSIFIER'S OWN FACTS ABOUT THIS ROW (R138, TS lane) ──────────────
+      //
+      // WHY THEY EXIST, AND WHY THEY ARE **NOT** A SECOND CLASSIFIER. Two lanes lost a round to the
+      // same mistake: an instrument that re-decides "is this edge unresolved?" disagrees with
+      // `classifyEdge`, and the disagreement always invents work (R127 → R134: 1,200 phantom defects,
+      // every one of them already resolved). So nothing here re-classifies. Every value is a FACT
+      // `classifyEdge` or the gate ALREADY computed about a row it has ALREADY declared non-resolved,
+      // printed so a reader can split the walls without a second model of the gate:
+      //
+      //   10 `decls`  — how many declarations answered the target in the row's OWN PROJECT key space.
+      //                 0 = nothing anywhere in the project declares it; >0 = the project knows the
+      //                 name and the row still did not bind. Those are DIFFERENT questions, and the
+      //                 wall column alone cannot tell them apart.
+      //   11 `own`    — `Y` when the row's OWN FILE is among those declarations (`ownFileDeclares`,
+      //                 the argument the gate already passes to `classifyEdge`), else `N`.
+      //   12 `plain`  — `Y` when the target is a plain identifier (`isPlainIdentifier`, the tie-break's
+      //                 own precondition), else `N`. A row with `own=Y` and `plain=N` is one the
+      //                 tie-break could not reach BY RULE, not one it failed on.
+      //   13 `owner`  — `Y` when the row carries `metadata.owner`, i.e. it IS the owner channel's
+      //                 input. R136's finding on go was that a whole lane fed this channel NOTHING;
+      //                 a dump that cannot say which rows reached the channel cannot price that.
+      //
+      // APPENDED AT THE END, not inserted: every census in `script/m14/` parses this file
+      // POSITIONALLY (c-dump-classify.ts reads index 1–5), and the BOUND marker below carries the
+      // same field count as a data row, so an insert would silently re-label an existing column for
+      // every one of them. Widening the tail is the only extension that cannot move a reader's index.
+      const dumpDecls = pc.decls
+      const dumpOwn = ownFileDeclares === true ? "Y" : "N"
+      const dumpPlain = isPlainIdentifier(e.tgt) ? "Y" : "N"
+      const dumpOwner = e.owner !== null ? "Y" : "N"
+      // ── COLUMNS 14–16: THE CHANNEL'S OWN VERDICT ON THIS ROW (python lane, R141 follow-up) ──────
+      //
+      // R138's rule, applied to a second question. A lane could see THAT its owner-carrying rows were
+      // declined (column 13 says the row reached the channel, the table says the channel declined it)
+      // but not WHICH clause declined it, nor what the NAME MODEL would have done with the same row.
+      // Re-deriving either from a second instrument is exactly the R134 error. So both are printed
+      // here, from values this loop ALREADY computed:
+      //
+      //   14 `ownerReason`  — `ownerChannelVerdict`'s own `reason` (`direct` | `noMember` |
+      //                       `ownerAbsent` | `ownerAmbiguous` | `kindAmbiguous` | `chainAmbiguous` |
+      //                       `qualifiedNotDirect` | `sameKindDuplicate` | `inherited`), or `-` when
+      //                       the row did not reach the channel (it is not a calls/uses row, or it
+      //                       carries no owner). This separates "the KEY is weak" (ownerAbsent /
+      //                       ownerAmbiguous) from "the MEMBER is not there" (noMember /
+      //                       qualifiedNotDirect) — the distinction the producer-side fix needs.
+      //   15 `ownerEvidence` — the ANALYZER's own `metadata.ownerEvidence` (`self`, `annotation`,
+      //                       `assignment`, `annotation-element`, `field`, `super`). This is the
+      //                       SYNTAX that produced the key, so a decline can be priced by evidence
+      //                       class rather than asserted.
+      //   16 `nameModel`   — the outcome `classifyEdge` returns for the SAME row with the owner
+      //                       channel withheld (`ownerChannel` undefined). The channel is only
+      //                       AUTHORITATIVE, it is not the only model that can answer: this column
+      //                       is what the name model would have said, verified per row instead of
+      //                       simulated on a second whole-population arm. It is a DIAGNOSTIC and no
+      //                       count in TABLE 1 reads it.
+      const dumpOwnerReason = ownerVerdict?.reason ?? "-"
+      const dumpOwnerEvidence = e.ownerEvidence.length > 0 ? e.ownerEvidence : "-"
+      const dumpNameModel = e.owner !== null && (e.label === "calls" || e.label === "uses")
+        ? classifyEdge(
+            projectDecl.get(e.repo)!, projectKinds.get(e.repo)!, e.tgt, e.claim, facts, isContains,
+            ownFileDeclares, undefined, e.srcFile, qj, edgeRelFile(e.repo, e.srcFile),
+          ).outcome
+        : "-"
+      // THE BOUND MARKER ABOVE CARRIES THE SAME COLUMN COUNT, so a positional reader sees ONE shape on
+      // every line (R138's rule — a shorter marker makes its last column look like a data field).
+      console.log(`DUMP\t${e.label}\t${pc.outcome}\t${e.tgt}\t${e.srcFile}:${e.line}\t${e.claim?.kind ?? "-"}\t${claimSpec}\t${dumpBindReason}\t${dumpReasonCode}\t${dumpDecls}\t${dumpOwn}\t${dumpPlain}\t${dumpOwner}\t${dumpOwnerReason}\t${dumpOwnerEvidence}\t${dumpNameModel}`)
     }
     tally(row.project, pc, e.tgt, e.label)
     row.intent[classifyIntent(e.tgt, e.srcFile, e.line, e.label, declPos)]++

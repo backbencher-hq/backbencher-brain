@@ -1527,12 +1527,46 @@ const SNIPPET_KINDS_BY_LANGUAGE: Record<string, ReadonlySet<string>> = {
   c: new Set(["enum", "macro"]),
 }
 
+/**
+ * SC-1: a name-only declaration carries a body when that body HOLDS WORDS.
+ *
+ * The exclusion above is right about most of this population: 167,684 `property`/
+ * `variable`/`constant`/`enum_member` symbols whose name already carries all the signal a
+ * one-line body would add. But "the name is enough" is a claim about the KIND, and it is
+ * false for the ones whose initialiser is a LITERAL COLLECTION of strings. `PY_STDLIB` is a
+ * `constant` whose body is ~45 python module names; `NON_CODE_LANGUAGES` is one whose body
+ * is every structural-key language. Those bodies are not decoration — they ARE the fact,
+ * and a word inside one is unreachable from every retrieval path because the content search
+ * has no field that can see into an unstored initialiser.
+ *
+ * Measured at HEAD: `itertools`, `plaintext` and `CompletableFuture` each occur in a real
+ * `src/` initialiser and each returned **0** rows from the exact content predicate, while
+ * function-body controls returned 5 and 12. Those three tokens are the test.
+ *
+ * The shape test is deliberately narrow — a literal with at least two quoted strings — so
+ * the 167k scalar constants (`MAX_INDEXING_ERRORS = 64`) still get no body. Those really
+ * are name-complete, and the argument against storing them has not changed.
+ */
+const LITERAL_COLLECTION_MIN_STRINGS = 2
+
+/** Does this body look like a literal collection of quoted strings? */
+export function isLiteralStringCollection(body: string | null | undefined): boolean {
+  if (typeof body !== "string") return false
+  // Count quoted spans that contain at least one word character. Decorations such as the
+  // empty `""` in a Set(...) do not count, so `new Set([""])` stays excluded.
+  const quoted = body.match(/["'`][^"'`\n]*[A-Za-z][^"'`\n]*["'`]/g)
+  return quoted !== null && quoted.length >= LITERAL_COLLECTION_MIN_STRINGS
+}
+
 /** Does this (kind, language) pair carry a body worth storing? */
-export function carriesSnippet(kind: string, language: string): boolean {
+export function carriesSnippet(kind: string, language: string, body?: string | null): boolean {
   if (SNIPPET_KINDS.has(kind)) return true
   // `constructor` is code in every language that has one.
   if (kind === "constructor") return true
-  return SNIPPET_KINDS_BY_LANGUAGE[(language || "").toLowerCase()]?.has(kind) === true
+  if (SNIPPET_KINDS_BY_LANGUAGE[(language || "").toLowerCase()]?.has(kind) === true) return true
+  // SC-1: a name-only kind still carries a body when the body is a literal string
+  // collection — the words inside it are the thing a caller would search for.
+  return isLiteralStringCollection(body)
 }
 
 let engineModule: any = null
@@ -1869,10 +1903,16 @@ export async function parseFile(filePath: string, projectPath: string, context?:
       lastModified,
       symbols: keptSymbols.map((s: any) => {
         let snippet = ""
-        if (carriesSnippet(String(s.kind), String(parsed.language || language))) {
+        {
+          // The body has to be SLICED before it can be judged, because SC-1 admits a
+          // name-only kind on the strength of its body being a literal string collection.
+          // Slicing unconditionally costs one array slice per symbol and is bounded by the
+          // same 10,000-character cap the admit path already used.
           const lines = snippetLines ?? (snippetLines = content.split("\n"))
-          snippet = lines.slice(Math.max(0, s.range.startLine - 1), s.range.endLine).join("\n")
-          if (snippet.length > 10000) snippet = snippet.substring(0, 10000)
+          const body = lines.slice(Math.max(0, s.range.startLine - 1), s.range.endLine).join("\n")
+          if (carriesSnippet(String(s.kind), String(parsed.language || language), body)) {
+            snippet = body.length > 10000 ? body.substring(0, 10000) : body
+          }
         }
         return {
           name: s.name,

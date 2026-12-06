@@ -1,0 +1,46 @@
+
+JAVA WALL SPLIT — every row below is a row the GATE declared non-resolved (820,203 dumped)
+No class here re-derives what a wall is: the population is the gate's, the facts are the gate's.
+
+kind                walls   extClaim   ambInFile    ambMulti  nothingAnywhere  presentNotBound    DEFECT   crossFile  ownerDecl  ownerRows
+────────────── ────────── ────────── ─────────── ─────────── ──────────────── ──────────────── ───────── ─────────── ────────── ──────────
+calls             167,563     48,147           0      76,579            4,941           86,043         0           0     86,043    106,548
+uses               15,702     10,439           0      11,699              287            3,716         0           0      3,716      4,001
+imports             6,992    111,399           0       1,131            5,861                0         0           0          0          0
+references        103,824    315,862          15      59,165           44,644                0         0           0          0          0
+exports                17          0          12           0                5                0         0           0          0          0
+extends             2,931      1,582           0       2,849               82                0         0           0          0          0
+implements            107      1,240           0          14               93                0         0           0          0          0
+instantiates       12,389     22,009           0      11,532              857                0         0           0          0          0
+────────────── ────────── ────────── ─────────── ─────────── ──────────────── ──────────────── ───────── ─────────── ────────── ──────────
+TOTAL             309,525    510,678          27     162,969           56,770           89,759         0           0     89,759    110,549
+
+THE THREE-TERM CONTROL (R138 addendum) — this MUST read 0 defect:
+  own=Y AND plain=Y AND owner=N over ambiguous outcomes : 27  (ambInFile — a QUALIFIED target the tie-break cannot reach)
+  own=Y AND plain=Y AND owner=N over unresolved         : 0  (DEFECT)
+  two-term version (own=Y AND plain=Y) would report      : 89,759  <- WRONG: 89,759 of them carry metadata.owner
+
+OWNER-CHANNEL DECLINE REASONS (rows carrying metadata.owner, by the reason the channel gave):
+      90029  ownerAbsent
+       7709  noMember
+       6469  ownerAmbiguous
+       5391  chainAmbiguous
+        951  kindAmbiguous
+
+TARGET-SPELLING FAMILIES WITHIN EACH GATE-DECLARED CLASS (a descriptor of the class, never a re-classification):
+  ambMulti (162,969): member-leaf 79,885 · type-shaped 71,841 · constant-shaped 8,574 · dotted-member-path 1,296 · dotted-type 751 · java-lang-name 597 · keyword-spelled 15 · platform-qualified 10
+     by kind: calls 76,579 · references 59,165 · uses 11,699 · instantiates 11,532 · extends 2,849 · imports 1,131 · implements 14
+  ambInFile (27): platform-qualified 24 · dotted-type 3
+     by kind: references 15 · exports 12
+  nothingAnywhere (56,770): dotted-type 41,833 · dotted-member-path 7,907 · keyword-spelled 6,870 · platform-qualified 140 · member-leaf 15 · path-shaped 5
+     by kind: references 44,644 · imports 5,861 · calls 4,941 · instantiates 857 · uses 287 · implements 93 · extends 82 · exports 5
+  keywordSpelled (a SUB-class of nothingAnywhere, printed so the price can carve it out) (6,870): keyword-spelled 6,870
+     by kind: calls 4,941 · references 1,651 · uses 278
+  ownerDeclined (89,759): member-leaf 89,678 · type-shaped 60 · member-leaf-pascal 21
+     by kind: calls 86,043 · uses 3,716
+
+FALSIFIER (each of these must FAIL this run, and does):
+  · truncation  — BB_DUMP_LIMIT below the wall count prints BOUND-REACHED, and this exits 3.
+  · shape       — a dump from a gate without columns 10-13 exits 3 (shortRows > 0).
+  · population  — dumped rows per kind must equal TABLE 1's edges − resolved, per kind.
+  · this run    — 820,203 rows, 0 target(s) carrying the binding separator, all reconciliations closed.

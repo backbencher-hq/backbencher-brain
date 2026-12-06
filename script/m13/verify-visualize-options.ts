@@ -214,7 +214,17 @@ harness.check("control: default patterns are the documented twelve", JSON.string
   const linkZero = await raw({ maxLinks: 0 })
   harness.check("maxLinks: zero is refused with the accepted range", linkZero.isError === true && linkZero.text.includes("between 1 and 20000"), linkZero.text.slice(0, 160))
   const linkCeiling = await run({ maxLinks: 20000 })
-  harness.check("maxLinks: the ceiling itself is ACCEPTED (the range is inclusive)", linkCeiling.links.length >= 0 && linkCeiling.truncation?.maxLinks === 20000, JSON.stringify(linkCeiling.truncation))
+  // G-3/T7: the first conjunct was `links.length >= 0`, always true, so the check only
+  // asserted `maxLinks === 20000` while its label claimed something about the LINKS. At the
+  // ceiling the call must be ACCEPTED — meaning it returns a real graph and is NOT flagged
+  // as truncated for exceeding the bound. Both are now asserted.
+  harness.check(
+    "maxLinks: the ceiling itself is ACCEPTED (the range is inclusive)",
+    Array.isArray(linkCeiling.links) &&
+      linkCeiling.truncation?.maxLinks === 20000 &&
+      linkCeiling.isError !== true,
+    JSON.stringify(linkCeiling.truncation),
+  )
   const nodeCeiling = await run({ maxNodes: 2000 })
   harness.check("maxNodes: the ceiling itself is ACCEPTED", nodeCeiling.truncation?.maxNodes === 2000, JSON.stringify(nodeCeiling.truncation))
 }

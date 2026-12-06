@@ -33,7 +33,7 @@ import path from "node:path"
 import {
   createSuite, isolateDataDir, installInsertSymbolRepair, printModeBanner,
   makeTsFixture, rmFixture, projectIdFor, snapshotIndex, diffSnapshots, spawnRaw,
-  killTree, spawnCli, rawDb,
+  killTree, spawnCli, rawDb, normalizeDerived,
 } from "./harness"
 
 const suite = createSuite("checkpoint-durability")
@@ -108,6 +108,12 @@ async function cleanReference(fxRoot: string, pid: string) {
   const raw = await rawDb(pid)
   wipeProjectData(raw)
   await indexProjectParallel(pid, fxRoot, { skipPostProcessing: true })
+  // Bring the reference to the same derived state the resume path reaches.
+  // See "END-STATE COMPARABILITY" in harness.ts: the resumed side is compared
+  // after `normalizeDerived`, so the reference must be derived too or the diff
+  // reports the DERIVED-PASS difference (24 `exports` rows bound vs unbound)
+  // rather than a difference caused by the torn checkpoint.
+  await normalizeDerived(pid)
   return snapshotIndex(pid, fxRoot)
 }
 
@@ -173,6 +179,19 @@ suite.section("2. a checkpoint killed MID-WRITE is safe (torn file, never truste
   const stored = (await rawDb(pid)).prepare("SELECT COUNT(*) c FROM brain_file").get() as any
   suite.check("the resume still indexed the whole fixture despite the torn checkpoint", stored.c === TOTAL, `stored=${stored.c}`)
 
+  // Equalise the DERIVED state on the subject side before snapshotting. The
+  // resume above already ran the bounded derived pass; `normalizeDerived` takes
+  // it to the full pass so it is comparable to the clean reference (which is
+  // normalised inside cleanReference). Both sides are derived, so a remaining
+  // diff is a difference in the PARSE/STORE outcome — which is what this
+  // assertion is about. Without this, the diff reported the derived-pass
+  // difference alone and failed a correct product.
+  const normTorn = await normalizeDerived(pid)
+  suite.check(
+    "the torn-checkpoint resume reached the derived state the comparison assumes (exports bound)",
+    normTorn.unresolvedExports === 0,
+    `unresolvedExports=${normTorn.unresolvedExports} changedRows=${normTorn.changedRows}`,
+  )
   const afterTorn = await snapshotIndex(pid, fx.root)
   const ref = await cleanReference(fx.root, pid)
   const diff = diffSnapshots(ref, afterTorn, "clean-full", "torn-checkpoint-resume")

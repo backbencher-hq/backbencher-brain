@@ -1,0 +1,387 @@
+{
+ "dumpRows": 820203,
+ "nullByteTargets": 0,
+ "total": {
+  "walls": 309525,
+  "extClaim": 510678,
+  "ambInFile": 27,
+  "ambMulti": 162969,
+  "nothingAnywhere": 56770,
+  "presentNotBound": 89759,
+  "defect": 0,
+  "crossFile": 0,
+  "ownerDeclined": 89759,
+  "ownerRows": 110549
+ },
+ "byType": {
+  "calls": {
+   "walls": 167563,
+   "extClaim": 48147,
+   "ambInFile": 0,
+   "ambMulti": 76579,
+   "nothingAnywhere": 4941,
+   "presentNotBound": 86043,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 86043,
+   "ownerRows": 106548
+  },
+  "uses": {
+   "walls": 15702,
+   "extClaim": 10439,
+   "ambInFile": 0,
+   "ambMulti": 11699,
+   "nothingAnywhere": 287,
+   "presentNotBound": 3716,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 3716,
+   "ownerRows": 4001
+  },
+  "contains": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "imports": {
+   "walls": 6992,
+   "extClaim": 111399,
+   "ambInFile": 0,
+   "ambMulti": 1131,
+   "nothingAnywhere": 5861,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "references": {
+   "walls": 103824,
+   "extClaim": 315862,
+   "ambInFile": 15,
+   "ambMulti": 59165,
+   "nothingAnywhere": 44644,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "exports": {
+   "walls": 17,
+   "extClaim": 0,
+   "ambInFile": 12,
+   "ambMulti": 0,
+   "nothingAnywhere": 5,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "extends": {
+   "walls": 2931,
+   "extClaim": 1582,
+   "ambInFile": 0,
+   "ambMulti": 2849,
+   "nothingAnywhere": 82,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "implements": {
+   "walls": 107,
+   "extClaim": 1240,
+   "ambInFile": 0,
+   "ambMulti": 14,
+   "nothingAnywhere": 93,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "overrides": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "instantiates": {
+   "walls": 12389,
+   "extClaim": 22009,
+   "ambInFile": 0,
+   "ambMulti": 11532,
+   "nothingAnywhere": 857,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "decorates": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "renders": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "mixes_in": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  },
+  "part_of": {
+   "walls": 0,
+   "extClaim": 0,
+   "ambInFile": 0,
+   "ambMulti": 0,
+   "nothingAnywhere": 0,
+   "presentNotBound": 0,
+   "defect": 0,
+   "crossFile": 0,
+   "ownerDeclined": 0,
+   "ownerRows": 0
+  }
+ },
+ "ownerReasons": {
+  "ownerAbsent": 90029,
+  "noMember": 7709,
+  "ownerAmbiguous": 6469,
+  "chainAmbiguous": 5391,
+  "kindAmbiguous": 951
+ },
+ "family": {
+  "ambMulti": {
+   "type-shaped": 71841,
+   "member-leaf": 79885,
+   "constant-shaped": 8574,
+   "keyword-spelled": 15,
+   "dotted-member-path": 1296,
+   "java-lang-name": 597,
+   "dotted-type": 751,
+   "platform-qualified": 10
+  },
+  "ambInFile": {
+   "platform-qualified": 24,
+   "dotted-type": 3
+  },
+  "nothingAnywhere": {
+   "keyword-spelled": 6870,
+   "dotted-type": 41833,
+   "dotted-member-path": 7907,
+   "platform-qualified": 140,
+   "path-shaped": 5,
+   "member-leaf": 15
+  },
+  "keywordSpelled": {
+   "keyword-spelled": 6870
+  },
+  "ownerDeclined": {
+   "member-leaf": 89678,
+   "type-shaped": 60,
+   "member-leaf-pascal": 21
+  },
+  "crossFile": {},
+  "defect": {}
+ },
+ "kind": {
+  "ambMulti": {
+   "extends": 2849,
+   "references": 59165,
+   "instantiates": 11532,
+   "calls": 76579,
+   "uses": 11699,
+   "implements": 14,
+   "imports": 1131
+  },
+  "ambInFile": {
+   "exports": 12,
+   "references": 15
+  },
+  "nothingAnywhere": {
+   "references": 44644,
+   "calls": 4941,
+   "instantiates": 857,
+   "uses": 287,
+   "imports": 5861,
+   "implements": 93,
+   "extends": 82,
+   "exports": 5
+  },
+  "keywordSpelled": {
+   "references": 1651,
+   "calls": 4941,
+   "uses": 278
+  },
+  "ownerDeclined": {
+   "uses": 3716,
+   "calls": 86043
+  },
+  "crossFile": {},
+  "defect": {}
+ },
+ "topTargets": {
+  "nothingAnywhere": [
+   [
+    "org.jkiss.code.NotNull",
+    4156
+   ],
+   [
+    "super",
+    4151
+   ],
+   [
+    "org.jkiss.code.Nullable",
+    2644
+   ],
+   [
+    "org.jkiss.dbeaver.DBException",
+    1959
+   ],
+   [
+    "org.jkiss.utils.CommonUtils",
+    1607
+   ],
+   [
+    "this",
+    1067
+   ],
+   [
+    "org.eclipse.swt.SWT",
+    668
+   ],
+   [
+    "org.eclipse.swt.widgets",
+    612
+   ],
+   [
+    "org.eclipse.swt.widgets.Composite",
+    555
+   ],
+   [
+    "int",
+    543
+   ],
+   [
+    "org.jkiss.dbeaver.model",
+    498
+   ],
+   [
+    "org.eclipse.swt.layout.GridData",
+    481
+   ],
+   [
+    "org.mockito.Mockito.mock",
+    411
+   ],
+   [
+    "org.mockito.Mockito.when",
+    360
+   ],
+   [
+    "byte",
+    355
+   ],
+   [
+    "org.junit.Assert.assertEquals",
+    336
+   ],
+   [
+    "org.jkiss.dbeaver.model.struct",
+    324
+   ],
+   [
+    "org.eclipse.osgi.util.NLS",
+    320
+   ],
+   [
+    "org.eclipse.swt.events.SelectionListener",
+    277
+   ],
+   [
+    "org.jspecify.annotations.Nullable",
+    242
+   ],
+   [
+    "Map.Entry",
+    239
+   ],
+   [
+    "org.eclipse.jface.dialogs.IDialogConstants",
+    235
+   ],
+   [
+    "org.eclipse.core.commands.ExecutionEvent",
+    228
+   ],
+   [
+    "org.jkiss.utils.ArrayUtils",
+    226
+   ],
+   [
+    "org.eclipse.swt.widgets.Control",
+    226
+   ],
+   [
+    "org.mockito.Mockito.verify",
+    222
+   ],
+   [
+    "org.jkiss.dbeaver.model.exec",
+    219
+   ],
+   [
+    "char",
+    210
+   ],
+   [
+    "org.eclipse.swt.layout.GridLayout",
+    209
+   ],
+   [
+    "org.eclipse.core.runtime.IConfigurationElement",
+    209
+   ]
+  ]
+ }
+}

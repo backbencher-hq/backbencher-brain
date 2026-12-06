@@ -1,0 +1,27 @@
+
+PY WALL SPLIT — every row below is a row the GATE declared non-resolved (750,160 dumped)
+No class here re-derives what a wall is: the population is the gate's, the facts are the gate's.
+
+kind                walls   extClaim   ambInFile    ambMulti  nothingAnywhere  presentNotBound    DEFECT   crossFile  ownerDecl  ownerRows
+────────────── ────────── ────────── ─────────── ─────────── ──────────────── ──────────────── ───────── ─────────── ────────── ──────────
+calls             261,025     83,947           0     161,969           91,614            7,442         0           0      7,442     32,891
+uses              237,298     20,652           0     187,835           24,324           25,139         0           0     25,139     27,076
+imports            51,055     22,312           0       8,814           42,241                0         0           0          0          0
+references          8,461     27,356           0       6,057            2,404                0         0           0          0          0
+exports               292          0           0         279               13                0         0           0          0          0
+extends             2,689      4,130           0       2,640               49                0         0           0          0          0
+implements              3        151           0           0                3                0         0           0          0          0
+decorates          15,968     14,821           0         651           15,317                0         0           0          0          0
+────────────── ────────── ────────── ─────────── ─────────── ──────────────── ──────────────── ───────── ─────────── ────────── ──────────
+TOTAL             576,791    173,369           0     368,245          175,965           32,581         0           0     32,581     59,967
+
+THE THREE-TERM CONTROL (R138 addendum) — this MUST read 0 defect:
+  own=Y AND plain=Y AND owner=N over ambiguous outcomes : 0  (ambInFile — a QUALIFIED target the tie-break cannot reach)
+  own=Y AND plain=Y AND owner=N over unresolved         : 0  (DEFECT)
+  two-term version (own=Y AND plain=Y) would report      : 32,581  <- WRONG: 32,581 of them carry metadata.owner
+
+FALSIFIER (each of these must FAIL this run, and does):
+  · truncation  — BB_DUMP_LIMIT below the wall count prints BOUND-REACHED, and this exits 3.
+  · shape       — a dump from a gate without columns 10-13 exits 3 (shortRows > 0).
+  · population  — dumped rows per kind must equal TABLE 1's edges − resolved, per kind.
+  · this run    — 750,160 rows, 13,046 target(s) carrying the binding separator, all reconciliations closed.

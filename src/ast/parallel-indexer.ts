@@ -4039,10 +4039,29 @@ export function applyP02BindingGates(
     // 1. A target in a structural-key language (YAML key, Makefile target, JSON
     //    property, Markdown word) is never a call/use/import target — the same
     //    vocabulary analysis-exclusions.ts already declares has no callers.
+    //
+    //    L-2: THIS GATE MUST NOT APPLY TO `contains`. A JSON object containing its
+    //    child key, or a Markdown heading containing its subheading, is a STRUCTURAL
+    //    fact about that file — the nesting the analyzer actually parsed — not a name
+    //    lookup that might have landed on a structural-key symbol by coincidence. The
+    //    gate's premise ("this vocabulary has no callers") is true and irrelevant here:
+    //    nothing is being called.
+    //
+    //    Measured on this project's live store: 117,897 `contains` rows carried
+    //    `refused-non-code-target-language`, leaving 118,056 of 153,733 containment
+    //    edges dangling — 76.8% of the type, with json (92,076) and markdown (24,832)
+    //    accounting for all but a thousand. Every one of those is a same-file parent ->
+    //    child edge whose two endpoints the analyzer created together, so there is no
+    //    coincidence to guard against. Refusing them deletes real structure from the
+    //    graph and leaves the containment half of it empty.
+    //
+    //    The remaining types keep the gate unchanged: the guard exists for calls, uses,
+    //    imports and the rest, and for those it is still right.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-non-code-target-language")}
      WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
+       AND relationship_type <> 'contains'
        AND EXISTS (
          SELECT 1 FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
          WHERE ts.id = brain_relationship.target_symbol_id
@@ -4127,28 +4146,30 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF}
-           -- XL-10 IS NOT FIXED HERE, AND THE REASON IS WORTH RECORDING.
+           -- XL-4 + XL-10: ONE ADMISSION POLICY, AND IT IS THE EVIDENCE.
            --
-           -- The defect is real: this repo has 800 ts|js family rows and 796 of them carry
-           -- NO bridge mechanism -- production symbols bound to throwaway probe scripts --
-           -- and the blanket pair exemption is what let them through. The obvious fix is to
-           -- demand structural evidence on the row. IT WAS IMPLEMENTED AND REVERTED, because
-           -- it cannot be done at this layer:
+           -- This rule used to be: no label binds across languages except a DECLARED
+           -- interop pair. The pair list stood in for evidence, which was wrong in both
+           -- directions:
+           --   * it ADMITTED ts|js rows carrying no evidence at all (this repo: 800
+           --     family rows, 796 of them production symbols bound by bare name to
+           --     throwaway probe scripts -- XL-10), and
+           --   * it REFUSED rows outside the list that carried REAL evidence (a
+           --     typescript-to-bash subprocess hand-off, a python-to-csharp HTTP
+           --     contract -- XL-4).
            --
-           --   * bridge_mechanism is the precise discriminator (905 of 929 aspnetcore C/C++
-           --     rows carry one; 0 of 800 of this repo's coincidences do) but the evidence
-           --     pass that writes it runs AFTER this gate. That ordering IS defect XL-4.
-           --   * resolution metadata (importedBindingSpecifier, bindingBasis) IS populated at
-           --     gate time, yet a resolved cross-language import and a name collision are
-           --     indistinguishable there: the committed positive control
-           --     (test/fixtures/polyglot/ts-js, a real import of ./pricing.js) FAILED the
-           --     metadata predicate, while genuine C/C++ include-chain rows passed it only
-           --     14 of 929. A predicate that rejects the positive control is not a fix.
+           -- The evidence pass now runs BEFORE this gate (see the call sites), so the
+           -- gate asks the only question that has an answer: does this row carry a
+           -- stored MECHANISM naming how the boundary was crossed? That is a fact about
+           -- the edge, while the pair list was a guess about languages.
            --
-           -- So XL-10 is BLOCKED ON XL-4: the gate must be able to SEE the evidence first.
-           -- Until the ordering is fixed this exemption stays as it is, rather than being
-           -- narrowed by a test that cannot tell a real import from a coincidence.
-           AND (lower(sf.language) || '|' || lower(tf.language)) NOT IN (${allowedPairs}))`,
+           -- Measured: EVERY genuinely flagged cross-language row already carries a
+           -- mechanism (this repo 20/20, aspnetcore 905/905), and of the 800 ts|js
+           -- family rows only 4 carry one. Requiring a mechanism therefore keeps every
+           -- real hand-off and drops every coincidence, on both corpora, with no pair
+           -- list consulted at all. The declaration table stays for readers that still
+           -- consult it, but it no longer decides admission.
+           AND brain_relationship.bridge_mechanism IS NULL)`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
   //
@@ -5355,8 +5376,31 @@ const insertFile = rawDb.prepare(`
                if ((r.type || r.relationshipType || "") !== "contains") continue
                const rSrc = r.source || r.sourceId || r.fromSymbol || r.from || ""
                const rTgt = r.target || r.targetId || r.toSymbol || r.to || ""
+               // L-4: THE LEAF KEY IS NOT ENOUGH, AND THE FAILURE IS MEASURED.
+               //
+               // The leaf reduction below is right for what it was built for (colon-bearing
+               // xml names, proven 1.0x on two repositories). But it keys on the LEAF of a
+               // name the analyzer may have emitted QUALIFIED. A Dart `contains` from
+               // `Drawable` to `draw` arrives here with rTgt = `Drawable.draw`, whose leaf
+               // is `Drawable.draw`, not `draw` — while the guard at the writer probes
+               // `symbol.name` = `draw`. The keys differ by construction, the guard never
+               // fires, and the SAME containment fact is stored twice under two ids:
+               //
+               //   ...inherit.dart:Drawable:1:draw:contains:2:<symbolId>
+               //   ...inherit.dart:Drawable:1:Drawable.draw:contains:2
+               //
+               // Measured on a 4-line Dart fixture: 3 duplicate groups from 1 file. On the
+               // live store: 5,126 groups / 5,392 excess rows, `contains` 4,166 of them.
+               //
+               // This is the fix the note below already prescribes: "a shape-appropriate leaf
+               // (strip `:<digits>` from ids, then take the last colon segment) OR A KEY OVER
+               // RESOLVED IDS is what the guard actually needs". Take the last colon segment
+               // of the qualified spelling too, so `Drawable.draw` and `draw` agree.
                const srcLeaf = rSrc.replace(/^.*:([^:]+):?\d*$/, "$1")
-               const tgtLeaf = rTgt.replace(/^.*:([^:]+):?\d*$/, "$1")
+               const tgtLeafRaw = rTgt.replace(/^.*:([^:]+):?\d*$/, "$1")
+               // The QUALIFIED tail: `A.b.c` -> `c`. Applied to the target only, so the
+               // owner half keeps the behaviour the xml measurement validated.
+               const tgtLeaf = tgtLeafRaw.includes(".") ? tgtLeafRaw.split(".").pop()! : tgtLeafRaw
                if (srcLeaf && tgtLeaf) {
                  // Space separator (deliberate): must match the has() lookup
                  // below. Symbol names containing spaces (e.g. F# backtick
@@ -6950,6 +6994,26 @@ const insertFile = rawDb.prepare(`
            }
          }
 
+         // XL-4 — THE EVIDENCE MUST BE COMPUTED BEFORE THE GATE THAT JUDGES IT.
+         //
+         // The order here used to be: package-scope, THEN P0-2 binding gates, THEN
+         // cross-language evidence. The gate's rule #4 asks "is this language pair a
+         // declared interop pair?" and, for a pair that is NOT declared, refuses the
+         // binding as a name coincidence — but the fact that decides whether it is a
+         // coincidence (`bridge_mechanism`, written by the evidence pass) did not exist
+         // yet, because the evidence pass ran after. So the gate could only answer with
+         // the PAIR LIST, and a genuinely bridged row outside that list (a
+         // `typescript -> bash` subprocess hand-off, a `python -> csharp` HTTP contract)
+         // was judged by the wrong test. Measured live: 16 such rows survived, i.e. two
+         // writers with different admission policies owned the same two columns.
+         //
+         // Running the evidence pass FIRST makes the gate's question answerable: a row
+         // carries a mechanism or it does not. It is safe to hoist because the evidence
+         // pass does not consume any binding the gates produce — it reads the source
+         // file's own import/include records, the stored mechanism vocabulary and the
+         // endpoint languages, none of which the gates modify.
+         applyCrossLanguageEvidence(rawDb as any, projectId)
+
          // P0-2 (triage L-1/L-2, ISSUE-02): refuse name-coincidence bindings
          // BEFORE the marker certifies them. This is the insert-time resolve
          // arm; the deferred arm gets the same call in resolveRelationships.
@@ -6982,7 +7046,9 @@ const insertFile = rawDb.prepare(`
          // the only writer of the two columns. The stamp was deleted rather than
          // kept as a fallback: a fallback is how the collision population would
          // grow back.
-         applyCrossLanguageEvidence(rawDb as any, projectId)
+         //
+         // XL-4: the CALL moved ABOVE the P0-2 gates, so the gate can read the
+         // mechanism it judges by. An idempotent pass can safely run once, earlier.
 
          // M60/SDJ-8: cross-file `overrides` retarget.
          //
@@ -8137,6 +8203,12 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       }
     }
 
+    // XL-4 (site 2 of 2): the evidence pass runs BEFORE the gates here for the same
+    // reason it does at the insert-time site — the gate judges by `bridge_mechanism` and
+    // cannot judge a column nothing has written yet. See the long note at the insert-time
+    // call for the measurement (16 rows admitted under two different policies).
+    applyCrossLanguageEvidence(rawDb as any, projectId)
+
     // P0-2: the deferred arm must obey the same binding gates as the insert-time
     // arm BEFORE anything certifies a name coincidence as an edge.
     applyP02PackageScopedBinding(rawDb as any, projectId)
@@ -8166,7 +8238,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // AUTHORITATIVE pass runs as its own post-processing phase (see
     // `runPostProcessing` → "crossLanguage") so a relationships-phase failure
     // cannot erase it.
-    applyCrossLanguageEvidence(rawDb as any, projectId)
+    //
+    // XL-4: the CALL now runs ABOVE the P0-2 gates (see the note there). This site
+    // only documents where the authoritative phase lives.
 
     // P0-2: candidate floors for the deferred arm, same policy as the
     // insert-time arm.
@@ -9500,8 +9574,15 @@ export async function indexProjectParallel(
     stats.summary = {
       totalCandidates: stats.totalFiles,
       newlyParsed: stats.successFiles,
-      unchanged: stats.skippedFiles,
-      skipped: Math.max(0, stats.totalFiles - files.length - stats.skippedFiles),
+      // G-5: `unchanged` was `stats.skippedFiles`, which collapsed two different buckets.
+      // A file the ignore rules refused is SKIPPED (it was never a candidate); a file the
+      // index already holds and that has not changed is UNCHANGED (it was a candidate and
+      // nothing happened). The run reported "0 unchanged | 11 skipped" how many skipped" for
+      // a `--changed` pass that had 11 unchanged files and 0 skipped ones — so a user could
+      // not tell "nothing needed re-parsing" from "my files were excluded", and the
+      // lifecycle suite's assertion on this line failed for exactly that reason.
+      unchanged: stats.unchangedFiles,
+      skipped: Math.max(0, stats.totalFiles - files.length - stats.unchangedFiles),
       symbolLoss,
       errors: stats.errorFiles,
       timeouts: stats.timeoutFiles,
@@ -9966,9 +10047,31 @@ export async function indexProjectParallel(
       // project status as "complete". Persist a visible partial status.
       const failedPhases = post.phases.filter((p) => p.outcome === "failed")
       if (failedPhases.length > 0) {
+        // SC-25: NAME THE PHASE. This status said only "partial", so a reader could see the
+        // index was incomplete but not WHICH part of it — and the phases differ enormously in
+        // what their absence costs: a failed `contentSearch` leaves search on its slow SQL
+        // path, while a failed `relationships` leaves every derived surface stale. Both read
+        // as the same word.
+        //
+        // The phase names were already computed one line above and only their COUNT was
+        // used. They now go into `indexing_errors`, the existing channel that already carries
+        // a `phase` field, so `bb health` and every other consumer of that list can say which
+        // pass died without a new column or a new query.
+        const failedPhaseNames = failedPhases.map((p) => p.name)
+        const now = Date.now()
         try {
-          await BrainDatabase.updateIndexStatus(projectId, { status: "partial" })
-          _log.log("  ⚠ index marked partial: a post-processing phase failed")
+          await BrainDatabase.updateIndexStatus(projectId, {
+            status: "partial",
+            errors: failedPhaseNames.map((phase) => ({
+              phase,
+              message: `post-processing phase "${phase}" failed — this part of the index is incomplete or stale`,
+              timestamp: now,
+            })),
+          })
+          _log.log(
+            `  ⚠ index marked partial: ${failedPhaseNames.length} post-processing phase(s) failed — ` +
+              `${failedPhaseNames.join(", ")}`,
+          )
         } catch (statusErr) {
           log.warn("failed to persist partial post-processing status", { error: statusErr })
         }
@@ -10002,10 +10105,24 @@ export async function indexProjectParallel(
         healedZeroLines: bounded.healedZeroLines,
         importResolvedInEdges: bounded.importResolvedInEdges,
       }
-      if (bounded.phases.some((p) => p.outcome === "failed")) {
+      // SC-25: same rule on the bounded arm — a partial index must name the phase that died,
+      // or "partial" is a word with no actionable content.
+      const boundedFailed = bounded.phases.filter((p) => p.outcome === "failed").map((p) => p.name)
+      if (boundedFailed.length > 0) {
+        const nowB = Date.now()
         try {
-          await BrainDatabase.updateIndexStatus(projectId, { status: "partial" })
-          _log.log("  ⚠ index marked partial: a bounded post-processing phase failed")
+          await BrainDatabase.updateIndexStatus(projectId, {
+            status: "partial",
+            errors: boundedFailed.map((phase) => ({
+              phase,
+              message: `bounded post-processing phase "${phase}" failed — this part of the index is incomplete or stale`,
+              timestamp: nowB,
+            })),
+          })
+          _log.log(
+            `  ⚠ index marked partial: ${boundedFailed.length} bounded post-processing phase(s) failed — ` +
+              `${boundedFailed.join(", ")}`,
+          )
         } catch (statusErr) {
           log.warn("failed to persist partial bounded post-processing status", { error: statusErr })
         }
@@ -10486,7 +10603,13 @@ export async function runPostProcessing(
               .filter(([, n]) => n > 0)
               .map(([m, n]) => `${m}=${n.toLocaleString()}`)
               .join(" ") || "no mechanism fired"}]` +
-            (xl.cleared > 0 ? `, cleared ${xl.cleared.toLocaleString()} unevidenced` : ""),
+            (xl.cleared > 0 ? `, cleared ${xl.cleared.toLocaleString()} unevidenced` : "") +
+            // XL-6: a bounded closure must SAY it was bounded. Without this the include-chain
+            // reach reads as complete when the walk hit its depth ceiling, which is how a
+            // floor gets mistaken for the whole set.
+            (xl.chainDepthExhausted > 0
+              ? ` [include-chain depth ceiling reached on ${xl.chainDepthExhausted.toLocaleString()} edge(s) — the closure is a FLOOR]`
+              : ""),
         )
       }
     } catch (xlErr: any) {

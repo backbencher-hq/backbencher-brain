@@ -1,0 +1,70 @@
+{
+ "dumpRows": 750160,
+ "ownerRows": 59967,
+ "ownerResolvedInDump": 0,
+ "ownerDeclined": 59967,
+ "noOwnerRows": 690193,
+ "notChannelInput": 0,
+ "byReason": {
+  "noMember": 47139,
+  "kindAmbiguous": 106,
+  "ownerAmbiguous": 2870,
+  "chainAmbiguous": 9852
+ },
+ "byEvidence": {
+  "self": 56781,
+  "assignment": 2884,
+  "annotation": 165,
+  "super": 107,
+  "annotation-element": 28,
+  "field": 2
+ },
+ "byReasonNameModel": {
+  "noMember": {
+   "resolved": 8822,
+   "unresolved": 27189,
+   "ambDeclOnly": 5217,
+   "ambBoth": 5911
+  },
+  "kindAmbiguous": {
+   "resolved": 106
+  },
+  "ownerAmbiguous": {
+   "resolved": 2134,
+   "ambBoth": 346,
+   "ambDeclOnly": 193,
+   "unresolved": 197
+  },
+  "chainAmbiguous": {
+   "resolved": 740,
+   "ambDeclOnly": 1159,
+   "ambBoth": 7953
+  }
+ },
+ "byReasonEvidence": {
+  "noMember": {
+   "self": 46852,
+   "annotation": 41,
+   "assignment": 242,
+   "annotation-element": 4
+  },
+  "kindAmbiguous": {
+   "self": 106
+  },
+  "ownerAmbiguous": {
+   "assignment": 2630,
+   "annotation": 109,
+   "super": 107,
+   "annotation-element": 24
+  },
+  "chainAmbiguous": {
+   "self": 9823,
+   "field": 2,
+   "annotation": 15,
+   "assignment": 12
+  }
+ },
+ "nameWouldResolve": 11802,
+ "nameWouldAmbiguous": 20779,
+ "nameSilent": 27386
+}

@@ -12,9 +12,9 @@
       "root": "<corpus-root>/bb_tests/repositories",
       "corpusRootOverridden": true,
       "scope": "9 repositories carry an admitted file",
-      "censusAgreement": "script/m14/rust-extended-types-census.ts independently admitted 2532 files over 9 repos — the two instruments agree"
+      "censusAgreement": "script/m14/rust-extended-types-census.ts independently admitted 2532 files over 9 repos \u2014 the two instruments agree"
     },
-    "measurementForm": "ONE arm run over the whole admitted population (2,532 files, single process, index=no — under the ~7,600-parse WASM abort point the dart lane measured, and the arm frees every tree). NO chunking, so there is no chunk-resolution bias and no mixed-index arm to caveat.",
+    "measurementForm": "ONE arm run over the whole admitted population (2,532 files, single process, index=no \u2014 under the ~7,600-parse WASM abort point the dart lane measured, and the arm frees every tree). NO chunking, so there is no chunk-resolution bias and no mixed-index arm to caveat.",
     "generator": "script/m14/rust-declaration.ts"
   },
   "types": {
@@ -42,7 +42,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 27774
     },
     "uses": {
       "edges": 27717,
@@ -68,7 +69,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 489
     },
     "contains": {
       "edges": 22503,
@@ -94,7 +96,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "imports": {
       "edges": 13495,
@@ -120,7 +123,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1141
     },
     "references": {
       "edges": 39278,
@@ -146,7 +150,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 498
     },
     "exports": {
       "edges": 6183,
@@ -172,7 +177,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "extends": {
       "edges": 30,
@@ -198,7 +204,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1
     },
     "implements": {
       "edges": 1901,
@@ -224,7 +231,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 39
     },
     "overrides": {
       "edges": 2910,
@@ -250,7 +258,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "instantiates": {
       "edges": 6149,
@@ -276,7 +285,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 6
     },
     "decorates": {
       "edges": 15930,
@@ -302,7 +312,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 387
     },
     "renders": {
       "edges": 0,
@@ -328,7 +339,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "mixes_in": {
       "edges": 11176,
@@ -354,7 +366,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 2
     },
     "part_of": {
       "edges": 3,
@@ -380,23 +393,24 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     }
   },
   "causeRulings": {
     "calls": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 112877,
-      "what": "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees — 180,486 edges, 52,694 resolved, 26,796 unresolved carry only `qualified` and no claim",
+      "what": "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees \u2014 180,486 edges, 52,694 resolved, 26,796 unresolved carry only `qualified` and no claim",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's calls row: amb(decl)+unresolved is the count; the marker-set table shows how much of it carries only `qualified`",
-        "wouldFail": "a `calls` row whose target the project DOES declare, or a per-type unresolved count above the census's call-site construct count — this lane's 27,774 unresolved calls are method leaves with no receiver type in the file, and a run that resolves one without new evidence has fabricated a receiver"
+        "wouldFail": "a `calls` row whose target the project DOES declare, or a per-type unresolved count above the census's call-site construct count \u2014 this lane's 27,774 unresolved calls are method leaves with no receiver type in the file, and a run that resolves one without new evidence has fabricated a receiver"
       }
     },
     "uses": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 6542,
-      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 27,717 edges",
+      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds \u2014 27,717 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's uses row",
         "wouldFail": "a `uses` edge whose field read names a type the SAME file declares, or a uses unresolved count above the census's field-read sites"
@@ -405,14 +419,14 @@
     "contains": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 0,
-      "what": "ZERO residual: both ends of a containment edge are declared IN THE FILE, so it resolves 100% (22,503/22,503, 15,663 by tie-break among colliding declarations) — the kind is produced and nothing about it is unresolved",
+      "what": "ZERO residual: both ends of a containment edge are declared IN THE FILE, so it resolves 100% (22,503/22,503, 15,663 by tie-break among colliding declarations) \u2014 the kind is produced and nothing about it is unresolved",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's contains row must read amb(decl)+unresolved = 0",
         "wouldFail": "a NON-ZERO amb(decl)+unresolved for contains makes this reason false: containment's both ends are in the file by construction, so any residual is a real analyzer defect"
       },
       "expressibility": {
         "verdict": "produced",
-        "reason": "contains: 0 residual edge(s) over the whole admitted population — the closure's contains row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual: both ends of a containment edge are declared IN THE FILE, so it resolves 100% (22,503/22,503, 15,663 by tie-break among colliding declarations) — the kind is produced and nothing about it is unresolved",
+        "reason": "contains: 0 residual edge(s) over the whole admitted population \u2014 the closure's contains row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual: both ends of a containment edge are declared IN THE FILE, so it resolves 100% (22,503/22,503, 15,663 by tie-break among colliding declarations) \u2014 the kind is produced and nothing about it is unresolved",
         "falsifier": {
           "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's contains row must read amb(decl)+unresolved = 0",
           "wouldFail": "a NON-ZERO amb(decl)+unresolved for contains makes this reason false: containment's both ends are in the file by construction, so any residual is a real analyzer defect"
@@ -422,7 +436,7 @@
     "imports": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 1438,
-      "what": "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) — 13,495 edges, 2,071 resolved, 9,986 extOK",
+      "what": "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) \u2014 13,495 edges, 2,071 resolved, 9,986 extOK",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's imports row, and the census's manifest readers",
         "wouldFail": "an `imports` row whose written path names a module file that EXISTS in the project and the analyzer did not resolve, or a manifest-declared dependency the row could not claim"
@@ -431,16 +445,16 @@
     "references": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 9973,
-      "what": "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) — 39,278 edges",
+      "what": "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) \u2014 39,278 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's references row",
-        "wouldFail": "a `references` row whose target type is declared in the SAME file and left ambiguous/unresolved — that is a resolution defect, not structural reach"
+        "wouldFail": "a `references` row whose target type is declared in the SAME file and left ambiguous/unresolved \u2014 that is a resolution defect, not structural reach"
       }
     },
     "exports": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 338,
-      "what": "a `pub`-re-exported FOREIGN item whose module this file does not hold; the 338 ambiguous rows are a bare name with 2+ declarations project-wide (the key-space property, not a lane defect) — 6,183 edges, 5,809 resolved",
+      "what": "a `pub`-re-exported FOREIGN item whose module this file does not hold; the 338 ambiguous rows are a bare name with 2+ declarations project-wide (the key-space property, not a lane defect) \u2014 6,183 edges, 5,809 resolved",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's exports row",
         "wouldFail": "an `exports` row whose re-exported item is declared in THIS file and left unresolved, or a `pub` item the symbol table holds but no export row names"
@@ -449,32 +463,32 @@
     "extends": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 2,
-      "what": "a supertrait bound written as a foreign/qualified leaf with no candidate declaration in the project — 30 edges, 23 extOK (stdlib markers such as `Send`/`Sync`/`Sized`)",
+      "what": "a supertrait bound written as a foreign/qualified leaf with no candidate declaration in the project \u2014 30 edges, 23 extOK (stdlib markers such as `Send`/`Sync`/`Sized`)",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's extends row",
-        "wouldFail": "a supertrait bound whose target IS a local declaration and still reads unresolved — one measured site (RUST-D44) is the whole class that resolved, and any more would be a defect"
+        "wouldFail": "a supertrait bound whose target IS a local declaration and still reads unresolved \u2014 one measured site (RUST-D44) is the whole class that resolved, and any more would be a defect"
       }
     },
     "implements": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 230,
-      "what": "an implemented trait that is a foreign or qualified leaf, or a bare name with 2+ declarations project-wide — 1,901 edges, 698 resolved, 653 extOK",
+      "what": "an implemented trait that is a foreign or qualified leaf, or a bare name with 2+ declarations project-wide \u2014 1,901 edges, 698 resolved, 653 extOK",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's implements row",
-        "wouldFail": "an `implements` row whose trait is declared in the SAME file and left ambiguous — the class-like rule (`implementsClassLike`) is what resolves those, and its silence would fire this"
+        "wouldFail": "an `implements` row whose trait is declared in the SAME file and left ambiguous \u2014 the class-like rule (`implementsClassLike`) is what resolves those, and its silence would fire this"
       }
     },
     "overrides": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 0,
-      "what": "ZERO residual: the impl and the trait it overrides are BOTH declared in the file, so every row resolves (2,910/2,910) — produced, nothing unresolved",
+      "what": "ZERO residual: the impl and the trait it overrides are BOTH declared in the file, so every row resolves (2,910/2,910) \u2014 produced, nothing unresolved",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's overrides row must read amb(decl)+unresolved = 0",
         "wouldFail": "a NON-ZERO amb(decl)+unresolved for overrides makes this reason false: the fleet's earlier number was 2,910 rows and 0 residual, and any row whose trait is in the file that fails to pair is a defect"
       },
       "expressibility": {
         "verdict": "produced",
-        "reason": "overrides: 0 residual edge(s) over the whole admitted population — the closure's overrides row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual: the impl and the trait it overrides are BOTH declared in the file, so every row resolves (2,910/2,910) — produced, nothing unresolved",
+        "reason": "overrides: 0 residual edge(s) over the whole admitted population \u2014 the closure's overrides row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual: the impl and the trait it overrides are BOTH declared in the file, so every row resolves (2,910/2,910) \u2014 produced, nothing unresolved",
         "falsifier": {
           "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's overrides row must read amb(decl)+unresolved = 0",
           "wouldFail": "a NON-ZERO amb(decl)+unresolved for overrides makes this reason false: the fleet's earlier number was 2,910 rows and 0 residual, and any row whose trait is in the file that fails to pair is a defect"
@@ -484,7 +498,7 @@
     "instantiates": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 1103,
-      "what": "a struct-literal construction whose type is a foreign/qualified leaf, or a bare name with 2+ declarations — 6,149 edges, 4,524 resolved, 458 extOK",
+      "what": "a struct-literal construction whose type is a foreign/qualified leaf, or a bare name with 2+ declarations \u2014 6,149 edges, 4,524 resolved, 458 extOK",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's instantiates row",
         "wouldFail": "an `instantiates` row whose struct/type IS declared in the same file and left unresolved, or a `new`-shaped construction that publishes no edge"
@@ -493,10 +507,10 @@
     "decorates": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 6954,
-      "what": "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate — 15,930 edges",
+      "what": "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate \u2014 15,930 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's decorates row; the census's outer/inner attribute counters are the construct count",
-        "wouldFail": "a corpus file carrying a declared render macro, or an attribute whose NAME is also a declaration in the SAME file left unresolved — the applied_callable_candidate split is the count that would move"
+        "wouldFail": "a corpus file carrying a declared render macro, or an attribute whose NAME is also a declaration in the SAME file left unresolved \u2014 the applied_callable_candidate split is the count that would move"
       }
     },
     "renders": {
@@ -505,37 +519,37 @@
       "what": "ZERO residual AND CORPUS-UNEXERCISED: the census counts 0 render-macro invocations over all 2,532 files, so the kind holds no residual because the construct does not occur. It is IMPLEMENTED and fixture-pinned (`rust/renders-component-tag`, `rust/renders-component-order`), so this is corpus absence, never language absence",
       "falsifier": {
         "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # the render_macro_invocations counter must stay 0 over the whole population",
-        "wouldFail": "a corpus file carrying a declared render macro (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose angle-tag identifier names a same-file callable or type — the census counts exactly that shape, and the arm's renders row must then leave 0"
+        "wouldFail": "a corpus file carrying a declared render macro (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose angle-tag identifier names a same-file callable or type \u2014 the census counts exactly that shape, and the arm's renders row must then leave 0"
       },
       "expressibility": {
         "verdict": "produced",
-        "reason": "renders: 0 residual edge(s) over the whole admitted population — the closure's renders row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual AND CORPUS-UNEXERCISED: the census counts 0 render-macro invocations over all 2,532 files, so the kind holds no residual because the construct does not occur. It is IMPLEMENTED and fixture-pinned (`rust/renders-component-tag`, `rust/renders-component-order`), so this is corpus absence, never language absence",
+        "reason": "renders: 0 residual edge(s) over the whole admitted population \u2014 the closure's renders row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. ZERO residual AND CORPUS-UNEXERCISED: the census counts 0 render-macro invocations over all 2,532 files, so the kind holds no residual because the construct does not occur. It is IMPLEMENTED and fixture-pinned (`rust/renders-component-tag`, `rust/renders-component-order`), so this is corpus absence, never language absence",
         "falsifier": {
           "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # the render_macro_invocations counter must stay 0 over the whole population",
-          "wouldFail": "a corpus file carrying a declared render macro (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose angle-tag identifier names a same-file callable or type — the census counts exactly that shape, and the arm's renders row must then leave 0"
+          "wouldFail": "a corpus file carrying a declared render macro (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose angle-tag identifier names a same-file callable or type \u2014 the census counts exactly that shape, and the arm's renders row must then leave 0"
         }
       }
     },
     "mixes_in": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 1032,
-      "what": "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): 11,176 derive args over 32 distinct traits, and the arm counts 11,176 edges — EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
+      "what": "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): 11,176 derive args over 32 distinct traits, and the arm counts 11,176 edges \u2014 EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
       "falsifier": {
         "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # derive_args_total must equal the arm's mixes_in edge count",
-        "wouldFail": "an `include_string_literal`/`derive_args_total` census count that differs from the arm's `mixes_in` edge count — the two are byte-identical at HEAD (11,176), so any divergence fires this"
+        "wouldFail": "an `include_string_literal`/`derive_args_total` census count that differs from the arm's `mixes_in` edge count \u2014 the two are byte-identical at HEAD (11,176), so any divergence fires this"
       }
     },
     "part_of": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 0,
-      "what": "the target is the `include!` PATH BY CONSTRUCTION (fleet §8: a fragment has no symbol), with a statted `importProjectFile` claim, so all 3 rows land extOK rather than silent-unresolved; `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06)",
+      "what": "the target is the `include!` PATH BY CONSTRUCTION (fleet \u00a78: a fragment has no symbol), with a statted `importProjectFile` claim, so all 3 rows land extOK rather than silent-unresolved; `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06)",
       "falsifier": {
         "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # include_string_literal must equal the arm's part_of edge count",
         "wouldFail": "an `include_string_literal` census count that differs from the arm's `part_of` edge count, or a `mod` file-declaration appearing as a `part_of` row"
       },
       "expressibility": {
         "verdict": "produced",
-        "reason": "part_of: 0 residual edge(s) over the whole admitted population — the closure's part_of row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. the target is the `include!` PATH BY CONSTRUCTION (fleet §8: a fragment has no symbol), with a statted `importProjectFile` claim, so all 3 rows land extOK rather than silent-unresolved; `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06)",
+        "reason": "part_of: 0 residual edge(s) over the whole admitted population \u2014 the closure's part_of row reads amb(decl) + unresolved = 0, so the kind is PRODUCED and nothing about it is unresolved. the target is the `include!` PATH BY CONSTRUCTION (fleet \u00a78: a fragment has no symbol), with a statted `importProjectFile` claim, so all 3 rows land extOK rather than silent-unresolved; `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06)",
         "falsifier": {
           "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # include_string_literal must equal the arm's part_of edge count",
           "wouldFail": "an `include_string_literal` census count that differs from the arm's `part_of` edge count, or a `mod` file-declaration appearing as a `part_of` row"
@@ -544,12 +558,12 @@
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
     "collRes IS A SUBSET OF resolved (a tie-break pick among colliding declarations), printed beside it and NEVER added.",
-    "decorates' TARGETS ARE ATTRIBUTE NAMES, not symbols: the row's target is the attribute's own name (derive, tokio::main), so it resolves only when the file declares something of that name — the attributeKind split (builtin_directive 5,950 / applied_callable_candidate 10,245 by census) is published so a reader can discount the directive class.",
-    "mixes_in's TARGETS ARE DERIVED TRAIT NAMES: the census counts 11,176 derive args over 32 distinct traits and the arm counts 11,176 edges — EXACT agreement, the strongest form of the emission covering the construct. A derived trait resolves only when the file declares it, which a derive arg rarely does.",
-    "part_of's TARGET IS THE PATH BY CONSTRUCTION (§8: a fragment has no symbol) with a statted importProjectFile claim, so confirmed rows land extOK rather than silent-unresolved.",
-    "renders is IMPLEMENTED AND CORPUS-UNEXERCISED (0 sites over the whole population, probe-proved shape, fixture-pinned emission) — csharp's class, counted once inside implemented with the overlap printed, never an exclusion."
+    "decorates' TARGETS ARE ATTRIBUTE NAMES, not symbols: the row's target is the attribute's own name (derive, tokio::main), so it resolves only when the file declares something of that name \u2014 the attributeKind split (builtin_directive 5,950 / applied_callable_candidate 10,245 by census) is published so a reader can discount the directive class.",
+    "mixes_in's TARGETS ARE DERIVED TRAIT NAMES: the census counts 11,176 derive args over 32 distinct traits and the arm counts 11,176 edges \u2014 EXACT agreement, the strongest form of the emission covering the construct. A derived trait resolves only when the file declares it, which a derive arg rarely does.",
+    "part_of's TARGET IS THE PATH BY CONSTRUCTION (\u00a78: a fragment has no symbol) with a statted importProjectFile claim, so confirmed rows land extOK rather than silent-unresolved.",
+    "renders is IMPLEMENTED AND CORPUS-UNEXERCISED (0 sites over the whole population, probe-proved shape, fixture-pinned emission) \u2014 csharp's class, counted once inside implemented with the overlap printed, never an exclusion."
   ]
 }

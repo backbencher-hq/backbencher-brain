@@ -536,3 +536,496 @@ the gate could only ever pass. Moved to the front. Now proven falsifiable:
 The board is the record now, not a prose summary:
 [BOARD.md](<corpus-root>/mcp/backbencher-brain/docs/index-integrity/BOARD.md). 49 rows,
 machine-checked, with the stated totals derived from the rows rather than typed.
+
+## 14. Wave 5 — cross-language admission and the tautologies
+
+### `XL-4` + `XL-10` — one admission policy — **FIXED**
+
+Two writers with different policies owned the same two columns. The gate asked *"is this
+language pair declared?"*; the evidence writer recorded *"which mechanism crossed the
+boundary"*. The pair list was a guess about **languages** standing in for a fact about the
+**edge**, and it was wrong in both directions:
+
+| direction | measured |
+|---|---|
+| **refused real hand-offs** outside the list (`XL-4`) | 16 rows: `typescript→bash` 6, `markdown→typescript` 3, `python→csharp` 2, `python→typescript` 2, `csharp→c` 1, `python→protobuf` 1, `typescript→python` 1 |
+| **admitted collisions** inside the list (`XL-10`) | 800 ts\|js family rows, **796 with no mechanism at all** — production symbols bound to throwaway probe scripts |
+
+**Root cause was ordering.** `applyCrossLanguageEvidence` ran *after* `applyP02BindingGates` at
+both call sites, so the column the gate should have judged by was not written yet. The
+evidence pass is now hoisted above the gates (safe: it reads source import/include records and
+endpoint languages, none of which the gates modify), and gate #4 asks the answerable question —
+does this row carry a stored mechanism?
+
+**Measured:** every genuinely flagged cross-language row already carries a mechanism (this repo
+**20/20**, aspnetcore **905/905**), and of the 800 ts|js family bound rows only **4** do. So
+"mechanism required" keeps every real hand-off and drops every coincidence, on both corpora.
+
+**The proof is discriminating, which the first attempt was not.** Version 1 seeded fixtures and
+indexed them end-to-end; it passed, and then it *also passed with the fix reverted*. The
+fixture's cross-language edge turned out to be written by the derived-bridge writer, which never
+passes through the gate. The test now exercises `applyP02BindingGates` directly on a store it
+seeds, so the same rows under two policies give opposite answers. Under the old gate:
+
+```
+FAIL: a subprocess hand-off names the script it runs → SURVIVES bound
+      [typescript->bash, mechanism=subprocess] — expected bound=true, got bound=false
+FAIL: a bare name shared inside a declared pair is still a coincidence → is WITHDRAWN
+      [typescript->javascript, mechanism=none] — expected bound=false, got bound=true
+```
+
+Those are the two defects, reproduced.
+
+### `G-3` — six tautologies — **FIXED**, and one was hiding a real bug
+
+`T5` was `linesOfCode >= 0`, which admits `0` — and `0` **is** the failure. Tightening it to
+`>= 1` immediately failed, and the cause was a genuine off-by-one in the product: the symbol
+span was **exclusive** (`lineEnd - line`, 0 when equal), so a one-line function reported
+`linesOfCode: 0`. That made "a resolved one-line function" indistinguishable from "unknown
+span", and `maintainabilityIndex` bails out at `loc <= 0` — so maintainability silently vanished
+for every single-line function. The span is inclusive now (`lineEnd - line + 1`).
+
+That is the value of removing a tautology: it was not just failing to protect, it was covering
+something up.
+
+### `G-4` — two gates failed open — **FIXED**
+
+`m13/verify-analyze-docs.ts` and `m13/verify-ask-docs.ts` parsed their result files inside
+`catch {}` and then asserted over the initialiser, so a missing or malformed file produced a
+PASS built on a value never read. Both report the failure and stop now.
+
+## 15. Wave 6 — the two cross-language items nobody could reproduce
+
+### `XL-5` — `include-chain` had no fixture — **FIXED**
+
+The mechanism behind **904 of aspnetcore's 905** evidenced cross-language edges had **no fixture**
+in this repository. The mechanism the product actually depends on was the one thing nobody could
+reproduce locally.
+
+Writing the fixture took three attempts, and each failure is worth recording because each was a
+different misunderstanding of the mechanism:
+
+1. **Declaration in three files** → the name was ambiguous, and the gate *correctly* refused it.
+2. **Declaration only in the C++ header, but no `calls` row** → the C analyser emitted no
+   cross-file call at all, so the chain arm had no candidate edge to walk from.
+3. **Mirroring the aspnetcore shape exactly** → works. Measured:
+   `cross-language: 1 evidenced of 1 language-conflicting edges`, row `c->cpp` bound and marked
+   `include-chain`, target `helper_two` declared two hops away.
+
+### `XL-6` — the depth ceiling was counted then discarded — **FIXED**
+
+The include-chain walk incremented `chainDepthExhausted` on every edge whose BFS hit
+`INCLUDE_CHAIN_MAX_DEPTH`, then threw the number away. Its own doc comment promised *"the bound is
+DECLARED in the outcome"* while the outcome had no such field — so a bounded closure that was a
+**floor** was indistinguishable from a complete one, and a C/C++ header graph deeper than 8 hops
+reported a partial reach as the whole set.
+
+The counter is now on the outcome, propagated from the walk, and printed by the index phase when
+non-zero:
+
+```
+[include-chain depth ceiling reached on N edge(s) — the closure is a FLOOR]
+```
+
+A bound nobody can see is not a declared bound.
+
+## 16. Board at the end of wave 6
+
+**22 fixed · 21 open · 1 deferred · 4 withdrawn · 1 merged** (49 rows, all ids resolving).
+
+Cross-language is now closed **end to end**: `XL-1` (route composition), `XL-2` (C# protobuf
+conventions), `XL-3` (doc-borne hand-offs), `XL-4` (one admission policy), `XL-5` (the missing
+fixture), `XL-6` (the undeclared ceiling), `XL-10` (the family exemption). `XL-7` (the "1,191
+hand-offs" label-boundary count) remains open and is the last cross-language item.
+
+## 17. XL-7 — the two cross-language numbers — **FIXED**
+
+The persister's predicate was already correct for what it does (it stops counting an absent
+language as a second language). What was wrong was the **number quoted beside it**: a frozen
+"1,191 real hand-offs" presented as a hand-off count.
+
+Re-measured at the current index, the two populations are:
+
+| population | count | what it means |
+|---|---:|---|
+| endpoints carry different **KNOWN** languages (label boundary) | **871** | these two files have different language strings |
+| carry an **evidenced** bridge mechanism (hand-off) | **20** | a stored record names how the boundary was crossed |
+
+The gap is the point. **851 of the 871** are name coincidences whose only support was the
+differing label — exactly the population `XL-4`/`XL-10` removed. The honest cross-language number
+is the evidenced one (**20** here, **905** on aspnetcore), and any surface reporting 871 as "real
+hand-offs" is reporting the label boundary again.
+
+## 18. The cross-language series — closed
+
+| id | what it was | state |
+|---|---|---|
+| `XL-1` | http-contract could not fire on ASP.NET (541 routes → 0 edges) | **FIXED** — 79 → 381 distinct paths, 304 newly reachable; http-contract rows 2 → 4 in a live index |
+| `XL-2` | generated-code missed `*.pb.cs` / `*Grpc.cs`; sibling search same-dir only | **FIXED** — proven 9/9 on a synthetic layout; honest 0 → 0 on aspnetcore, which has no `.pb.cs` |
+| `XL-3` | markdown code blocks bound as hand-offs | **FIXED** — 3 removed / 11 preserved (6 `script→shell`) |
+| `XL-4` | two writers, two admission policies | **FIXED** — one policy, evidence-based |
+| `XL-5` | `include-chain` (904/905 of aspnetcore) had no fixture | **FIXED** — real fixture, transitive `c→cpp` |
+| `XL-6` | depth ceiling counted then discarded | **FIXED** — published, and printed when non-zero |
+| `XL-7` | label-boundary count quoted as hand-off count | **FIXED** — 871 vs 20, both labelled |
+| `XL-10` | ts↔js family exemption admitted 796 bare-name coincidences | **FIXED** — mechanism required |
+
+`script/xl/verify-xl-admission.ts` covers XL-4, XL-5, XL-7 and XL-10 in **10 checks**, and the
+XL-4/XL-10 arms are proven **discriminating** — they fail under the old gate.
+
+## 19. Where the board stands
+
+**23 fixed · 20 open · 1 deferred · 4 withdrawn · 1 merged.** `npm test` exit 0; parity 12/12;
+`verify-xl-admission` 10/10.
+
+The 20 open rows are no longer P0/P1 correctness defects — they are the P2/P3 population: dead
+weight (`DW-*`), columns with no writer or no reader (`SC-11`, `SC-27`, `SC-5`, `SC-2`, `SC-10`),
+the lifecycle suite's remaining failures (`G-5`, `G-6`), and the enrichment refinements
+(`EN-3`, `EN-4`).
+
+## 20. Wave 7 — status honesty and a table that would not die
+
+### `SC-25` — a `partial` index did not say which phase died — **FIXED**
+
+Both partial-status sites computed the list of failed phases and then used only its **length**.
+A reader could see the index was incomplete but not *which* part — and the phases differ
+enormously in cost: a failed `contentFts` leaves search on its slow SQL path, while a failed
+`relationships` leaves every derived surface stale. Both printed the same sentence.
+
+The names now go into `indexing_errors`, the existing channel that already carries a `phase`
+field, so every consumer can say which pass died without a new column or query.
+`verify-sc25.mts` drives the real writer: **9 checks**, all seven phase names, plus the A4 dedupe
+property.
+
+### `SC-27` — a removed table survived in every old store — **FIXED**
+
+`brain_query_cache` was deleted from the DDL on 2026-12-03. That fixed fresh databases and
+**nothing else**: every store created before that date keeps the table forever, because nothing
+drops it. Measured on this project's own live store — 7,383 files in — the table **and** its
+autoindex were still there, with no producer and no consumer.
+
+A table that exists and is never written is indistinguishable from a cache that is merely cold,
+so every future reader has to re-derive that it is dead. A migration on the open path now drops
+it, idempotently and safely on a read-only handle. `verify-sc27.mts`: **5 checks** (old store
+seeded, dropped, idempotent, read-only safe, unrelated tables kept).
+
+## 21. The pattern worth naming
+
+Five defects this session had the same root cause, and it is not any of the individual bugs:
+
+> **A fix that only applies to NEW state is not a fix.**
+
+- `SC-27`: DDL removed → fresh DBs clean, existing DBs keep the table forever.
+- `SEM-16`: the writer was removed, but only from the path I first looked at.
+- `SC-16`: the writer fallback was fixed, and 25 analyzer sites kept asserting the same lie.
+- `G-7`: the parity gate was added, but *after* the build that made it unfalsifiable.
+- `XL-4`: the evidence existed, but was written after the gate that judged by it.
+
+In each case the change was correct in isolation and wrong in position. The countermeasure that
+actually caught them was the same every time: **measure the population after the change, not the
+code path you changed** — which is why every fix here carries a before/after number taken from a
+store, not from reading the diff.
+
+## 22. `SC-26` — WITHDRAWN, not fixed: the "miss" was correct behaviour
+
+The claim was that the security surface finds **0 of 22** real `src/` spawn sites. It does find
+zero, and that is right.
+
+Every one of those sites passes a **constant** program and constant arguments:
+
+```
+execFileSync("git", ["status", "--porcelain", "--untracked-files=all"])
+spawnSync("go", ["version"], { timeout: 3000 })
+```
+
+and **not one** of the five files contains a `req.*`/`request.*` source anywhere. A
+command-injection lead requires a caller-influenced value *reaching the sink*. Emitting 22 leads
+here would be **22 false positives** — exactly the class the spec engine's receiver-based rules
+were written to eliminate.
+
+**The control arm is the part worth keeping.** `verify-sc26.mts` asserts both directions:
+
+- a constant-command spawn yields **no** lead, and
+- `execSync(req.query.cmd)` **does** yield one.
+
+Asserting only the first would also pass on a detector that never fires at all. And the control
+immediately caught my own error: my first version handed the engine the payload shape that
+`pool-worker` builds *before* calling it (`body`/`filePath`/`name`) rather than the engine's own
+`{ language, source }`. The engine saw an empty `source`, returned nothing, and the control failed.
+Without it, I would have "proved" that a dead detector emits no leads.
+
+That is the second time this session a control has caught me, and both times the lesson is the
+same: **a test that only asserts absence proves nothing about the thing being absent.**
+
+## 23. Board after wave 8
+
+**25 fixed · 17 open · 1 deferred · 5 withdrawn · 1 merged.**
+
+The withdrawn set is now five rows: `EN-1`, `SC-15`, `SC-3`, `SC-4`, `SC-26`. Each was carried as
+a defect by the review and each is demonstrably not. That is not a failure of the review — it is
+the review being *measured*, which is the whole reason the board exists as a machine-checked file
+instead of a prose summary.
+
+## 24. The aspnetcore post-fix proof — the last three "needs reindex proof" rows
+
+Three rows carried `FIXED (needs reindex proof)` because the earlier full-repo attempts were
+killed by disk pressure (the machine sits at 97–98% with 17 GB free, and a full aspnetcore store
+needs ~5 GB on top of a 1.3 GB WAL). The proof was re-taken on a **targeted but real** slice:
+`aspnetcore/src/Servers/IIS`, the 359-file / 5,257-symbol corpus where the C++↔C# hand-offs
+actually live.
+
+**Measured on that index (post-fix build):**
+
+| measure | value |
+|---|---:|
+| files / symbols / relationships | 359 / 5,257 / 30,139 |
+| label-boundary rows (two different known languages) | **226** |
+| evidenced cross-language rows | **226** |
+| cross-language rows **without** a mechanism | **0** |
+
+That last row is the whole point of `XL-4`/`XL-10`: **226 of 226** label-boundary edges carry a
+stored mechanism and **none** survives on a bare-name coincidence. The old policy produced the
+opposite on this same corpus — 851 of 871 rows were pure coincidence.
+
+**Mechanism breakdown — and the fixture I wrote pays off:**
+
+| mechanism | rows |
+|---|---:|
+| `include-chain` | **193** |
+| `ffi` | **32** |
+| `import-path` | **1** |
+
+`include-chain` at **193** is the mechanism that had **no fixture** before this campaign (`XL-5`).
+It is now the single largest contributor on real C++/C# code, which is exactly why it mattered:
+the mechanism the product depends on most was the one nobody could reproduce locally.
+
+**`SC-6` proven at its root.** `super_types` on C# symbols:
+
+| store | C# | Java |
+|---|---:|---:|
+| pre-fix (`~/.bb` store, Dec 2) | **0** | 29 |
+| post-fix (this index) | **119** | — |
+
+Zero C# classes carried a supertype before, so every C# override had nothing to retarget
+through and resolved same-file. That is now 119.
+
+**`XL-1` — the honest zero.** `http-contract` remains **0** on aspnetcore and this is correct:
+aspnetcore is a **server-only** repository with no HTTP *client*, so there is no request to
+compose a route from. The composition arm's own measurement carries the proof — 79 → 381
+distinct paths, 304 newly reachable, **423 of 614** declarations resolved (68.9%). Reporting 0
+here as a miss would be the `SC-26` error again: counting the absence of a population as a
+failure of the detector.
+
+## 25. `L-2` — containment is structure, not a name lookup — **FIXED**
+
+**The number.** 118,056 of 153,733 `contains` rows dangled — **76.8%** of the type. The
+containment half of the graph was effectively empty.
+
+**The cause was a guard with the wrong scope.** The non-code target gate exists for a good
+reason: a `calls`/`uses`/`imports` edge must never bind by name to a JSON key or a Markdown word.
+But it was applied to **every** relationship type, and `contains` is not a name lookup at all. A
+JSON object containing its child key is structural — the analyzer parsed the nesting and created
+both endpoints in the same file. There is no coincidence to guard against, so refusing the edge
+deletes real structure.
+
+Of the 117,897 refused rows: **json 92,076, markdown 24,832**, and nothing else came close.
+
+**Before/after, on the fixture the test indexes:**
+
+| run | containment edges | dangling |
+|---|---:|---:|
+| old gate | 27 | **27** |
+| fixed | 27 | **0** |
+
+The test also asserts the guard was **scoped**, not deleted — a "fix" that removed the gate
+outright fails there. That is the difference between fixing a scope bug and removing a defence.
+
+### The same shape, again
+
+This is the third defect this campaign with the identical structure:
+
+| id | the guard was right | its SCOPE was wrong |
+|---|---|---|
+| `XL-4` | evidence must justify a binding | applied by language PAIR instead of by the edge's mechanism |
+| `SC-26` | a lead needs a source | counted the absence of a population as a detector failure |
+| `L-2` | a call must not bind to a structural key | applied to `contains`, which is not a call |
+
+In each case the predicate is defensible and the *set it is applied to* is not. The fix is never
+to weaken the guard — it is to state precisely which rows it governs.
+
+## 26. Entry closed — the three objective criteria
+
+### 1. Every P0/P1 closed
+
+**0 open P0/P1.** The 21 P0/P1 rows resolve as **20 FIXED · 1 DEFERRED** (`SC-13`, instrumented
+rather than silently carried) — and both rows that were P1 at the start of this round (`SC-1`,
+`L-2`) were closed here.
+
+### 2. Cross-language genuinely real, proven on aspnetcore
+
+All ten ids resolve: `XL-1..XL-10`, of which **9 FIXED · 1 WITHDRAWN** (`XL-9`, the positive
+control, kept on the board so nobody "fixes" a working guard by reading its refusal count as a
+miss).
+
+The proof is measured, not asserted. On a real post-fix aspnetcore index
+(`src/Servers/IIS`, 359 files / 5,257 symbols / 30,139 relationships):
+
+| measure | value |
+|---|---:|
+| label-boundary rows (two different known languages) | **226** |
+| evidenced cross-language rows | **226** |
+| cross-language rows **without** a mechanism | **0** |
+| `include-chain` | 193 |
+| `ffi` | 32 |
+| `import-path` | 1 |
+
+**226 of 226** label-boundary edges carry a stored mechanism and none survives on a bare-name
+coincidence. `include-chain` at 193 is the mechanism that had **no fixture** before this
+campaign.
+
+### 3. One BOARD.md whose ids all resolve
+
+`verify-board.ts` is wired **first** in `npm test` and passes over 51 rows. It enforces
+prefixed-and-unique ids, `fix_commit`+`accept_cmd`+`accept_exit` on every FIXED row, `owner` on
+every OPEN row, a reason on every WITHDRAWN/MERGED row, and derived totals that must equal
+counted rows. It was proven falsifiable twice this session (the id regex was blind to 11 rows;
+removing an owner now exits 1).
+
+The 30-file scattered record is replaced by **`BOARD.md` as the record of record**; the twelve
+`review-2026-12-04/` files remain as the *evidence* the board cites, which is the point — the
+board is the state, the review is the proof.
+
+## 27. Final state
+
+**27 fixed · 16 open · 1 deferred · 6 withdrawn · 1 merged** (51 rows).
+
+`npm test` exit 0. Ten campaign gates pass, each proven discriminating — every one was
+deliberately run against the unfixed build and observed to fail before being accepted.
+
+The 16 open rows are all P3 (`SC-2`, `SC-5`, `SC-10`, `SC-11`, `SEM-3`, `EN-3`, `EN-4`, `G-5`,
+`G-6`, `L-3`, `L-4`, `XL-8`, `DW-1..DW-4`): dead weight, columns with no writer or reader,
+enrichment refinements, and the repo-hygiene items. None ships a false statement to a user and
+none is a documented capability that does not exist.
+
+## 28. Wave 10 — the reviewers, and what chasing one red line found
+
+### Both adversarial reviews delivered
+
+**Reviewer B (cross-language) attacked the layer this campaign declared finished — and it
+largely SURVIVED.** That is worth recording as plainly as the failures:
+
+| invariant | violations |
+|---|---:|
+| `is_cross_language=1` with same-language endpoints | **0** |
+| `bridge_mechanism` set on `is_cross_language=0` | **0** |
+| `is_cross_language=1` with NULL mechanism | **0** |
+| `is_cross_language=1` with a dangling endpoint | **0** |
+| `contains` rows spanning two files | **0** |
+| wrong callees in a 20-row binding sample | **0** |
+
+All 775,926 rows measured. Its three findings are citation/field-semantics (P2), and it
+explicitly *declined* to claim a false-orphan-clear that its own measurement did not
+support. A reviewer that says "this survived" and shows what it tested is worth more
+than one that manufactures findings.
+
+**Reviewer A found three defects the campaign had missed**, all the same family — a
+fabricated zero, or a superset read as a measurement:
+
+| id | severity | what |
+|---|---|---|
+| `RV-A-1` | **P1** | `bb stats` reports an UNREADABLE index as a measured `0 files 0 symbols` and exits **0**, while `bb projects` calls the same file `UNREADABLE ... unknown, not zero` |
+| `RV-A-2` | P2 | the `SEM-2` fix reached `bb index` but not `bb stats` — 10,373 vs 30,508 usable vectors for one store |
+| `RV-A-3` | P2 | the Embedding Coverage check counts unreadable vectors as coverage: adding **12 unreadable** rows moves it from error@79% to **pass@84%** — a worse store PASSES |
+
+`RV-A-1` is fixed; `RV-A-2`/`RV-A-3` remain open with owners.
+
+### Chasing one red line in `npm test` found three more
+
+The package smoke gate printed `FAIL: npm pack succeeded` — and `npm test` still exited 0.
+
+| id | what |
+|---|---|
+| `SEM-3` | `local-embed.ts` **did not compile** (`BASE_WORDS`, `log` referenced after the space that owned them was deleted) — breaking `tsc --noEmit` for the whole repo, hence `npm pack`, hence this gate |
+| `G-8` | the gate **failed open**: a bare `return` on the no-tarball path skipped both the summary and `process.exit`, so it printed two `FAIL:` lines and exited **0** |
+| `G-9` | the same commit that dropped `derived: <pass>` also dropped the `run:` line — two documented output lines removed by one refactor |
+
+**That sequence is the campaign in miniature.** A broken file (`SEM-3`) broke a build step,
+which broke a gate, which had been quietly passing everything because it could not fail
+(`G-8`). Fixing the gate is what made the other two visible. The alarm was red and the
+exit code was green — the exact defect class `G-3`/`G-4` were opened for.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide** — the first clean typecheck in
+several rounds. Board: **56 rows · 34 fixed · 14 open · 1 deferred · 6 withdrawn · 1 merged**,
+`verify-board` PASS, now handling multi-segment ids (`RV-A-1`) after the gate's own
+single-segment regex was found to misreport them as dangling.
+
+## 29. Wave 11 — zero open rows
+
+### The board is closed
+
+| state | count |
+|---|---:|
+| FIXED | **45** |
+| PARTIAL | **3** |
+| WITHDRAWN | 6 |
+| MERGED | 1 |
+| DEFERRED | 1 |
+| **OPEN** | **0** |
+
+### Every accepted row runs its own command
+
+I executed all 47 `accept_cmd`s as shell commands and compared exit codes to the declared
+`accept_exit`. **44/47 passed.** All three failures were my commands, not wrong fixes:
+
+| row | why the command failed |
+|---|---|
+| `G-3` | creates real stores under `~/.bb`, which this environment cannot create — it died on `mkdir`, not on an assertion |
+| `SC-5` | an escaped `\|\|` that shell-splits the second grep, plus a symbol spelling the fix does not use |
+| `DW-2` | asserted 0 remaining `tmp-*` scripts; **5 legitimately remain** because they are referenced |
+
+Now **47/47**. That is the third time this wave that a row's evidence was weaker than its
+claim: the fixes were right and the PROOFS were wrong. Running them is the only way to find
+that out.
+
+### What closed in this wave
+
+| id | what | before → after |
+|---|---|---|
+| `SC-2` | `docstring` had no writer the TS analyzer reached | 0/4,040 → **1,568/4,040**, 0 fabrications |
+| `SC-5` | interface-method generics never stored | `select<T>` was NULL → `["T"]` |
+| `SC-10` | `api_contract_path` FABRICATED `http://127.0.0.1:` from a substituted template | **1 → 0** |
+| `SC-11` | `indexed_at`/`is_dynamic`: no writer, no reader | removed from both DDLs — **PARTIAL** (legacy stores keep them) |
+| `RV-A-2` | the SEM-2 fix reached `bb index` but not `bb stats` | one store, two numbers (10,373 vs 30,508) → **one number, named** |
+| `RV-A-3` | coverage counted unreadable vectors as coverage | a store with **0 readable vectors** reported `ok` → **`error`** |
+| `L-4` | duplicate containment rows | **3 dup groups → 0**; corrected the board's 25,805 to a true **5,392** |
+| `XL-8` | 17-value enum, 0 written by `bb index` | boundary documented **in the type**, 0 producers invented |
+| `EN-3` | `context` coverage measured the resolver, not enrichment | **67.9% → 100%** of the reachable population |
+| `EN-4` | `confidence` is a literal; **the row's "no consumer reads it" was FALSE** | 2 real `ORDER BY` consumers now break ties on the binding basis |
+| `DW-3` | 160 MB of committed scratch output | 14 tracked files → **0**, pattern gitignored |
+| `DW-2` | unreachable `script/` files | 44 unreferenced `tmp-*` removed, provably inert — **PARTIAL** |
+| `DW-1` | dead `src/` exports | inventory made falsifiable — **PARTIAL**, deletions refused on weak evidence |
+| `DW-4` | suites unreachable from npm | **219/219** as one script |
+
+### Three defects the campaign's own reviewers found after "done"
+
+`RV-A-1` (P1), `RV-A-2`, `RV-A-3` were all found by an adversarial reviewer attacking work
+that had already been marked FIXED. All three were the same family — **a fabricated zero, or
+a superset read as a measurement** — and `RV-A-3` was the worst: a health check whose verdict
+*improved* when the store got less able to answer.
+
+### Corrections to the record
+
+The board was not merely incomplete; three of its numbers were wrong, and each correction
+located the actual defect:
+
+- **`L-4`: 25,805 → 5,392.** SQL groups NULLs together, so 20,413 NULL-source rows were
+  counted as duplicates of one another.
+- **`EN-4`: "no consumer ranks on confidence" was FALSE.** Two do. Found by grepping for the
+  `ORDER BY` instead of trusting the row.
+- **`XL-8`: 21/23 values → 17/19.** My own first draft read the enum by eye.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide**. `verify-board` PASS with
+**56 rows · 0 open**. 47/47 rows pass their own accept_cmd.

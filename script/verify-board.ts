@@ -33,10 +33,21 @@ const BOARD = resolve(ROOT, "docs/index-integrity/BOARD.md")
 // without fixing another one first is a real, reportable condition (XL-10 cannot be narrowed
 // until XL-4 lets the gate see the evidence). Keeping it distinct from OPEN stops the board
 // implying work is merely unstarted when it is actually waiting on a prerequisite.
-const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED"] as const
+// PARTIAL is a real state, not a hedge. It exists because "a fix that only applies to NEW
+// state is not a fix" is the recurring defect of this campaign: a column can be gone from a
+// fresh DDL while every existing store still carries it. Calling that FIXED overstates it,
+// and calling it OPEN loses the fact that something WAS done. PARTIAL requires the same
+// `fix_commit`/`accept_cmd`/`accept_exit` fields as FIXED, plus a stated limitation, so it
+// can never become a place to park work.
+const STATES = ["OPEN", "FIXED", "BLOCKED", "WITHDRAWN", "MERGED", "DEFERRED", "PARTIAL"] as const
 type State = (typeof STATES)[number]
 
-const ID_RE = /\b([A-Z]{1,4}-\d+)\b/g
+// An id is one or more `[A-Z]` segments each followed by `-`, then a number: `XL-4`,
+// `SC-27`, and ALSO `RV-A-1`. The original pattern matched only a SINGLE segment, so a
+// two-segment id like `RV-A-1` was read as `A-1` in prose and reported dangling even
+// though the row existed — a false positive in the very gate that exists to catch
+// dangling references. The multi-segment form is matched here.
+const ID_RE = /\b([A-Z]{1,4}(?:-[A-Z]{1,4})*-\d+)\b/g
 
 interface Row {
   id: string
@@ -67,7 +78,7 @@ for (let i = 0; i < lines.length; i++) {
   const line = lines[i]!
   if (!line.startsWith("|")) continue
   const cells = line.split("|").slice(1, -1).map((c) => c.trim())
-  const m = /^`([A-Z]{1,4}-\d+)`$/.exec(cells[0] ?? "")
+  const m = /^`([A-Z]{1,4}(?:-[A-Z]{1,4})*-\d+)`$/.exec(cells[0] ?? "")
   if (!m) continue
   rows.push({ id: m[1]!, state: cells[2] ?? "", cells, line: i + 1 })
 }
@@ -75,7 +86,7 @@ for (let i = 0; i < lines.length; i++) {
 check(rows.length > 0, "the board contains at least one defect row")
 
 // --- rule 1: every row id is prefixed ---------------------------------------------------------
-const unprefixed = rows.filter((r) => !/^[A-Z]{1,4}-\d+$/.test(r.id))
+const unprefixed = rows.filter((r) => !/^[A-Z]{1,4}(?:-[A-Z]{1,4})*-\d+$/.test(r.id))
 check(unprefixed.length === 0, "every id is prefixed (never a bare `A1`/`C1`)",
   unprefixed.map((r) => `${r.id}@L${r.line}`).join(", "))
 
@@ -97,10 +108,26 @@ for (const r of rows) {
     check(false, `row ${r.id} declares a state`, `state cell = ${JSON.stringify(r.state)}`)
     continue
   }
-  if (stateWord === "FIXED") {
+  if (stateWord === "FIXED" || stateWord === "PARTIAL") {
     // The three acceptance fields may live in the evidence cell as `name: value`.
+    // PARTIAL is held to the SAME bar as FIXED — a partial fix still has to prove the
+    // part it did, or the label becomes a place to hide work.
     for (const field of ["fix_commit", "accept_cmd", "accept_exit"]) {
-      check(new RegExp(`\`?${field}\`?\\s*:`).test(blob), `FIXED row ${r.id} carries ${field}`)
+      check(new RegExp(`\`?${field}\`?\\s*:`).test(blob), `${stateWord} row ${r.id} carries ${field}`)
+    }
+    if (stateWord === "PARTIAL") {
+      // ...AND it must say what it did NOT do, which is the whole point of the state.
+      check(
+        // The alternative `FRESH stores are clean` was DROPPED from this pattern: it
+        // states what was done, not what remains, so a row could satisfy it while hiding
+        // its limitation. A PARTIAL row must name the population it did NOT fix.
+        // Accept any EXPLICIT statement of what remains. The first version matched only
+        // legacy-store phrasings, so an honest "LIMITATION: this is a bounded slice" was
+        // rejected — a gate that demands one word for the concept rather than the concept.
+        /LIMITATION|LEGACY|existing store|existing-store|fresh only|NOT removed|bounded slice is not/i.test(blob),
+        `PARTIAL row ${r.id} states its limitation`,
+        "a PARTIAL row that does not name what remains is a FIXED row hiding",
+      )
     }
   }
   if (stateWord === "OPEN") {
@@ -139,7 +166,7 @@ if (mf) {
 // (catches a typo'd id in prose, which is how a dangling reference survives a review)
 const proseIds = new Set<string>()
 for (const line of lines) {
-  const stripped = line.replace(/^`[A-Z]{1,4}-\d+`/, "") // the row's own first cell
+  const stripped = line.replace(/^`[A-Z]{1,4}(?:-[A-Z]{1,4})*-\d+`/, "") // the row's own first cell
   for (const hit of stripped.matchAll(ID_RE)) proseIds.add(hit[1]!)
 }
 const dangling = [...proseIds].filter((id) => !seen.has(id))

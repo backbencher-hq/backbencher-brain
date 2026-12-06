@@ -24,10 +24,24 @@ things the existing gates do not have:
 ```bash
 export PATH="<node-22-bin>:$PATH"
 
-npx tsx test/indexing-lifecycle/run-all.ts              # whole suite
-npx tsx test/indexing-lifecycle/store-integrity.ts      # one file
-npx tsx test/indexing-lifecycle/run-all.ts --with-repair  # diagnostic mode, see below
+npm run verify:indexing-lifecycle                            # whole suite, via npm
+npx tsx test/indexing-lifecycle/run-all.ts                   # same thing, directly
+npx tsx test/indexing-lifecycle/store-integrity.ts            # one file
+npx tsx test/indexing-lifecycle/run-all.ts --with-repair     # diagnostic mode, see below
 ```
+
+`verify:indexing-lifecycle` was added because these suites were otherwise
+unreachable from the dev loop: nothing in `package.json` ran them, so a
+regression here could not fail any command a maintainer types. Measured total
+runtime of the full 7-suite run on this machine: **~4m8s** (the individual suites
+range from ~4s to ~106s, so the script is inherently a multi-minute gate, not a
+pre-commit hook).
+
+`run-all.ts` caps each suite at 15 minutes (`SUITE_TIMEOUT_MS`). That is not a
+slow-machine accommodation — it is so a wedged child (an index lock that is never
+reclaimed, a worker that never exits) is reported as a FAILURE with its partial
+output rather than hanging the runner forever with no verdict. Measured slowest
+suite is ~106s, so the cap is ~9x headroom.
 
 `run-all.ts` accepts bare `.ts` file names to run a subset:
 `npx tsx test/indexing-lifecycle/run-all.ts index-lock.ts`.

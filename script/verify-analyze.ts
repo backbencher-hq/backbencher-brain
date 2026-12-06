@@ -44,7 +44,16 @@ try {
   const coupling = await getCoupling(projectId, { limit: 50 })
   check("coupling returns class entries", coupling.length >= 1)
   const anyAsymmetric = coupling.some((c) => c.incoming !== c.outgoing)
-  check("coupling incoming and outgoing can differ (bug fixed)", anyAsymmetric || coupling.every((c) => c.score >= 0))
+  // G-3/T4: the old predicate was `anyAsymmetric || every(c => c.score >= 0)`. A score is
+  // `incoming + outgoing`, so `>= 0` holds for every entry and the right-hand disjunct made
+  // the check vacuously true whenever no pair happened to be asymmetric — it passed while
+  // asserting nothing. The real property: on a corpus with two-way traffic some pair MUST be
+  // asymmetric, so an empty asymmetric set is the failure to report, not a lucky pass.
+  check(
+    "coupling incoming and outgoing can differ (bug fixed)",
+    anyAsymmetric,
+    `no asymmetric pair among ${coupling.length} entries — the coupling scanner is reporting symmetric traffic only`,
+  )
   check("coupling score equals incoming + outgoing", coupling.every((c) => c.score === c.incoming + c.outgoing))
   check("coupling entries have file paths", coupling.every((c) => typeof c.file === "string"))
 
@@ -78,7 +87,14 @@ try {
 
   const fnScope = await analyzeComplexity(projectId, { scope: "function", target: "alpha" })
   check("function scope resolves alpha", fnScope.symbolCount >= 1)
-  check("function scope LOC is symbol-span based (>= 0)", (fnScope.metrics.linesOfCode.value ?? -1) >= 0)
+  // G-3/T5: `>= 0` admitted `0`, which is precisely the failure being tested for (an
+  // unresolved span yields 0 lines). The `?? -1` showed the author knew about the null case,
+  // then wrote a bound that a real zero also passes. A resolved function has at least one line.
+  check(
+    "function scope LOC is symbol-span based (>= 1)",
+    (fnScope.metrics.linesOfCode.value ?? -1) >= 1,
+    `linesOfCode=${fnScope.metrics.linesOfCode.value}`,
+  )
 
   // empty scope: nonexistent function -> no fabricated values
   const empty = await analyzeComplexity(projectId, { scope: "function", target: "does_not_exist_xyz" })

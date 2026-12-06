@@ -47,7 +47,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
     "verify:suite": "tsx script/m62/verify-suite.mts",
-    "test": "npx tsx script/verify-board.ts && npx tsx script/verify-engine.ts && npx tsx script/verify-schema.ts && npx tsx script/verify-tool-registry.ts && npx tsx script/verify-public-surface.ts && npx tsx script/verify-skills-if-present.ts && npx tsx script/verify-grammar-licenses.ts && npx tsx script/m30/verify-embedding-setup.ts && npx tsx script/m30/verify-embedding-progress.ts && npx tsx script/m30/verify-embedding-reconcile.ts",
+    "test": "npx tsx script/verify-board.ts && npx tsx script/verify-engine.ts && npx tsx script/verify-schema.ts && npx tsx script/verify-tool-registry.ts && npx tsx script/verify-public-surface.ts && npx tsx script/verify-skills-if-present.ts && npx tsx script/verify-grammar-licenses.ts && npx tsx script/m30/verify-embedding-setup.ts && npx tsx script/m30/verify-embedding-progress.ts && npx tsx script/m30/verify-embedding-reconcile.ts && npm run test:xl && npm run test:orphans-wired && npm run test:orphan-gate",
     "verify:fast": "npx tsx script/m30/verify-governance.ts && npx tsx script/m30/verify-setup.ts && npx tsx script/m30/verify-first-run-hook.ts && npx tsx script/m30/verify-key-validation.ts && npx tsx script/m30/verify-rate-limit.ts && npx tsx script/m30/verify-honesty-docs.ts && npx tsx script/m32/verify-governance.ts && npx tsx script/m32/verify-smoke.ts && npx tsx script/m32/verify-setup-show.ts && npx tsx script/m32/verify-doctor.ts && npx tsx script/m32/verify-doctor-fix.ts && npx tsx script/m32/verify-honesty-docs.ts && npx tsx script/m33/verify-governance.ts && npx tsx script/m33/verify-version.ts && npx tsx script/m33/verify-unknown-command.ts && npx tsx script/m33/verify-man-page.ts && npx tsx script/m33/verify-help-parity.ts && npx tsx script/m33/verify-honesty-docs.ts && npx tsx script/m34/verify-governance.ts && npx tsx script/m34/verify-install-smoke.ts && npx tsx script/m34/verify-script-gate.ts && npx tsx script/m29/verify-wave-protocol.ts && npx tsx script/m29/verify-precision-ledger.ts && npx tsx script/m56/verify-governance.ts && npx tsx script/m15/verify-security-regressions.ts && npx tsx script/m15/verify-security-precision.ts && npx tsx script/verify-security.ts && npx tsx script/m20/verify-security-flow-boundary.ts && npx tsx script/m20/verify-security-adversarial.ts && npx tsx script/m20/verify-security-history.ts && npx tsx script/m15/verify-security-deep.ts",
     "verify:analyzers": "bun script/m14/verify-analyzer-gates.ts && bun run audit:fixtures",
     "prepublishOnly": "npm run build && npm run verify:dist && node_modules/.bin/tsx script/verify-dist-integrity.ts --self-test",
@@ -96,6 +96,7 @@
     "verify:m44-surface": "npx tsx script/m44/verify-impact-resolution.ts && npx tsx script/m44/verify-usages-groups.ts",
     "verify:lane-closures": "npx tsx script/m25/verify-closure.ts && npx tsx script/m26/verify-closure.ts && npx tsx script/m29/verify-closure.ts && npx tsx script/m42/verify-closure.ts && npx tsx script/m45/verify-closure.ts && npx tsx script/m53/verify-closure.ts",
     "verify:gate-wiring": "npx tsx script/m61/verify-orphan-gates.ts",
+    "verify:indexing-lifecycle": "npx tsx test/indexing-lifecycle/run-all.ts",
     "verify:regex-policy": "npx tsx script/tools/verify-regex-policy.ts",
     "verify:m40": "bun run script/m40/verify-governance.ts && bun run script/m40/verify-gate-selftest.ts && bun run script/m40/verify-a1-post-entry.ts && bun run script/m40/verify-a2-bounded-post.ts && bun run script/m40/verify-a3-write-parity.ts && bun run script/m40/lifecycle-corpus.ts --gate && bun run script/m40/verify-a5-flag-semantics.ts && bun run script/m40/verify-a6-health-refresh.ts && bun run script/m40/verify-import-resolution.ts && bun run script/m40/verify-a7-cli-parity.ts && bun run script/m40/verify-a8-config.ts && bun run script/m40/verify-a9-purge.ts && bun run script/m40/verify-closure.ts",
     "verify:m44-closure": "npx tsx script/m44/verify-closure.ts",
@@ -139,7 +140,10 @@
     "verify:language-matrix": "bun run script/verify-language-tool-matrix.ts",
     "verify:doc-surface": "bun run script/verify-doc-tool-surface.ts",
     "verify:dist": "node_modules/.bin/tsx script/verify-dist-integrity.ts",
-    "audit:js-store-census": "bun validation/m14/fixtures/javascript/store-resolution-census.mts --repo=$PWD/.corpus/preact --files=250"
+    "audit:js-store-census": "bun validation/m14/fixtures/javascript/store-resolution-census.mts --repo=$PWD/.corpus/preact --files=250",
+    "test:xl": "npx tsx script/xl/verify-xl-admission.ts && npx tsx script/xl/verify-sc26.mts && npx tsx script/xl/verify-sc27.mts && npx tsx script/xl/verify-sc25.mts && npx tsx script/xl/verify-l2-containment.mts && npx tsx script/xl/verify-sc1-snippets.mts && npx tsx script/xl/verify-sem4-keyless.ts && npx tsx script/xl/verify-xl-fixes.ts && npx tsx script/xl/verify-l3-cross-file.mts && npx tsx script/xl/verify-rva1-unreadable.ts && npx tsx script/xl/verify-rva2-a3.ts && npx tsx script/xl/verify-l4-duplicate-containment.mts && npx tsx script/xl/verify-en3-en4.mts",
+    "test:orphans-wired": "npx tsx script/verify-cli-index-flags.ts && npx tsx script/verify-index-discovery-matrix.ts && npx tsx script/verify-index-file-scope.ts && npx tsx script/verify-package-install.ts && npx tsx script/verify-sqlite-tuning.ts",
+    "test:orphan-gate": "npx tsx script/m61/verify-orphan-gates.ts"
   },
   "dependencies": {
     "@backbencher/brain": "^0.1.5",

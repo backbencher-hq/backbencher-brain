@@ -886,6 +886,27 @@ export async function enrichRelationships(
   // checkable (K6) and dates the row's stamp (F1). A target that does not
   // resolve has no group, so the join yields NULL and the stamp falls back to
   // the endpoints' versions.
+  // EN-3: THIS INNER JOIN IS WHY `context` COVERAGE IS NOT AN ENRICHMENT NUMBER.
+  //
+  // An edge whose source symbol does not resolve is never SELECTED here, so it is never
+  // reached by `inferContext` and its `context` stays NULL. Measured on the live store, the
+  // two populations are the same set:
+  //
+  //   context NOT NULL AND source bound     526,961
+  //   context NOT NULL AND source NULL            0
+  //   context NULL     AND source bound           0
+  //   context NULL     AND source NULL      248,965
+  //
+  // A perfect biconditional. So `COUNT(context) / COUNT(*)` does NOT measure "how much
+  // enrichment is there" — it measures "how many edges have a resolved source", which is a
+  // property of the RESOLVER, not of this pass. Reading it as enrichment coverage credits
+  // this phase for work the binding pass did, and would keep crediting it even if every
+  // sentence were deleted.
+  //
+  // The join itself is CORRECT and must stay: a sentence about an edge with no source would
+  // have to invent the source half, and this file exists to stop exactly that. What was
+  // wrong is the label on the metric, not the selection. `enrichmentCoverage()` below
+  // reports the number that can only be produced by this pass.
   const JOINS = `
       JOIN brain_symbol s ON s.id = r.source_symbol_id AND s.project_id = r.project_id
       LEFT JOIN brain_symbol t ON t.id = r.target_symbol_id AND t.project_id = r.project_id
@@ -1394,6 +1415,61 @@ function inferRole(
  * SQLite reads as NO LIMIT — an unbounded read from a caller that thought it
  * had bounded itself. Normalized here the same way.
  */
+/**
+ * EN-3: THE ENRICHMENT COVERAGE NUMBER, MEASURED AGAINST THE POPULATION IT CAN ACT ON.
+ *
+ * `COUNT(context) / COUNT(*)` is NOT that number. The row selection INNER JOINs
+ * `brain_symbol` on the SOURCE, so an edge with no resolved source is never reached and
+ * its `context` stays NULL. Measured live, the two are a perfect biconditional:
+ *
+ *   context NOT NULL / source bound   526,961     context NULL / source bound        0
+ *   context NOT NULL / source NULL          0     context NULL / source NULL   248,965
+ *
+ * Dividing by ALL rows therefore reports the RESOLVER's success rate under this pass's
+ * name. On the live store that understates this phase by 32%: it is measured as 67.9%
+ * when, of the rows this pass can actually reach, it covers 100%.
+ *
+ * The denominator here is "edges with a resolved source", which is the set `enrich` is
+ * capable of writing. `danglingSources` is reported beside it so nothing is hidden — an
+ * edge nobody can enrich is a resolver fact, named as one.
+ */
+export function enrichmentCoverage(rawDb: any, projectId: string): {
+  /** Edges this pass could reach (source resolved). */
+  eligible: number
+  /** ...of those, how many carry a sentence. */
+  covered: number
+  /** Percent of ELIGIBLE edges covered — the phase's own number. */
+  percent: number
+  /** Edges excluded because their source did not resolve — a RESOLVER number. */
+  danglingSources: number
+  /** Percent of ALL edges, for a caller that wants the whole-population view. */
+  percentOfAll: number
+  /** Every edge in the table. */
+  total: number
+} {
+  const row = (rawDb
+    .prepare(
+      `SELECT
+         COUNT(*) AS total,
+         SUM(CASE WHEN r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS eligible,
+         SUM(CASE WHEN r.context IS NOT NULL AND r.context <> '' THEN 1 ELSE 0 END) AS covered
+       FROM brain_relationship r WHERE r.project_id = ?`,
+    )
+    .get(projectId) ?? {}) as { total?: number; eligible?: number; covered?: number }
+  const total = Number(row.total ?? 0)
+  const eligible = Number(row.eligible ?? 0)
+  const covered = Number(row.covered ?? 0)
+  const round1 = (n: number) => Math.round(n * 10) / 10
+  return {
+    total,
+    eligible,
+    covered,
+    percent: eligible > 0 ? round1((covered / eligible) * 100) : 0,
+    danglingSources: Math.max(0, total - eligible),
+    percentOfAll: total > 0 ? round1((covered / total) * 100) : 0,
+  }
+}
+
 export function formatEnrichedRelationship(row: any): string {
   let meta: any = {}
   try { meta = row.rel_metadata ? JSON.parse(row.rel_metadata) : (row.metadata ? JSON.parse(row.metadata) : {}) } catch {}

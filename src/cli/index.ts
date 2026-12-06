@@ -834,6 +834,29 @@ async function cmdIndex(
               }
             : undefined,
           derivedFailed: (stats.phases?.postProcessingPhases?.filter((p) => p.outcome === "failed").length ?? 0) > 0,
+          // G-6/impl-lifecycle finding: the renderer owns the derived row, so it has to
+          // RECEIVE the pass. Passing only `derivedFailed` left the documented
+          // `derived: <pass> (<note>)` line with no producer.
+          derivedPass: String(stats.summary?.derivedPass ?? ""),
+          // The run line was dropped alongside the derived row; the package smoke gate
+          // asserts it reaches the summary. Missing fields are omitted, not zero-filled.
+          runLine: (() => {
+            const ph = stats.phases
+            const fmtMs = (ms: number | undefined): string | null =>
+              ms == null ? null : ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`
+            const bits: string[] = []
+            if (ph?.workerCount) bits.push(`${ph.workerCount} workers`)
+            const langCount = ph?.byLanguage ? Object.keys(ph.byLanguage).length : 0
+            if (langCount > 0) bits.push(`${langCount} language${langCount === 1 ? "" : "s"}`)
+            const discovery = fmtMs(ph?.discoveryMs)
+            const parse = fmtMs(ph?.parseMs)
+            const derive = fmtMs(ph?.postProcessingMs)
+            if (discovery) bits.push(`discovery ${discovery}`)
+            if (parse) bits.push(`parse ${parse}`)
+            if (derive) bits.push(`derive ${derive}`)
+            bits.push(`total ${secs}s`)
+            return bits.join(" \u00b7 ")
+          })(),
           unresolvedRelationships:
             stats.summary && Number(stats.summary.unresolvedRelationships ?? -1) >= 0
               ? Number(stats.summary.unresolvedRelationships)
@@ -1066,10 +1089,25 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
     process.exitCode = 1
     return
   }
+  // RV-A-2: COUNT WHAT A QUERY CAN READ, NOT WHAT THE TABLE HOLDS.
+  //
+  // `bb index` was fixed to count only rows carrying a real dense vector (SEM-2), but this
+  // command kept the unfiltered `SELECT COUNT(*)`, so the SAME store reported two different
+  // numbers: `bb index` 10,373 usable, `bb stats` 30,508. The 20,135 difference is the
+  // retired `tfidf-v1` rows — sparse token lists stored with `embedding_blob IS NULL`
+  // because there is no dense vector to store. No read path can use them.
+  //
+  // This is the "the fix reached one of two sites" shape for the third time this wave
+  // (SEM-2, XL-4, and now here). The unreadable remainder is reported rather than dropped,
+  // so the difference between the two populations stays visible instead of disappearing.
   let embeddings = 0
+  let embeddingsUnreadable = 0
   try {
     const r = await BrainDatabase.getRawInstance(pid)
-    embeddings = (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any)?.c ?? 0
+    embeddings =
+      (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE embedding_blob IS NOT NULL").get() as any)?.c ?? 0
+    const total = (r.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding").get() as any)?.c ?? 0
+    embeddingsUnreadable = Math.max(0, Number(total) - Number(embeddings))
   } catch {}
   const dbPath = BrainDatabase.getDbPath(pid)
   if (opts.json) {
@@ -1079,10 +1117,17 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
           dir: abs,
           projectId: pid,
           hasIndex: true,
-          files: s.dbStats.files,
-          symbols: s.dbStats.symbols,
-          relationships: s.dbStats.relationships,
-          embeddings,
+          // RV-A-1: `null` means UNKNOWN, never zero. A caller that prints these as
+          // numbers when the store could not be read is reporting a measurement it
+          // does not have.
+          files: s.dbUnreadable ? null : s.dbStats.files,
+          symbols: s.dbUnreadable ? null : s.dbStats.symbols,
+          relationships: s.dbUnreadable ? null : s.dbStats.relationships,
+          embeddings: s.dbUnreadable ? null : embeddings,
+          // Rows in the table that NO query can read (retired tfidf-v1 sparse rows).
+          // Reported so `bb stats` cannot look smaller than the store without saying why.
+          embeddingsUnreadable: s.dbUnreadable ? null : embeddingsUnreadable,
+          ...(s.dbUnreadable ? { unreadable: s.dbUnreadable } : {}),
           dbPath,
         },
         null,
@@ -1092,7 +1137,21 @@ async function cmdStats(dir: string | undefined, opts: { json?: boolean } = {}) 
     return
   }
   console.log(`index stats for ${abs}:`)
-  console.log(`  files ${s.dbStats.files} | symbols ${s.dbStats.symbols} | relationships ${s.dbStats.relationships} | embeddings ${embeddings}`)
+  if (s.dbUnreadable) {
+    // RV-A-1: an index that exists but cannot be opened is UNREADABLE, not empty.
+    // Printing `0 files 0 symbols` here was a fabricated measurement, and the
+    // `bb projects` command already reports the same file correctly — so the product
+    // contradicted itself and told the user to rebuild an index that was present.
+    console.log(`  UNREADABLE — the index file exists but could not be read: ${s.dbUnreadable}`)
+    console.log(`  db: ${dbPath}`)
+    console.log(`  its file/symbol counts are UNKNOWN, not zero. Re-index with: bb index "${abs}"`)
+    process.exitCode = 1
+    return
+  }
+  const embLine = embeddingsUnreadable > 0
+    ? `${embeddings} usable (${embeddingsUnreadable.toLocaleString()} unreadable rows excluded)`
+    : String(embeddings)
+  console.log(`  files ${s.dbStats.files} | symbols ${s.dbStats.symbols} | relationships ${s.dbStats.relationships} | embeddings ${embLine}`)
   // M23.P1: always show where this index lives so users can find/reclaim it.
   console.log(`  db: ${dbPath}`)
 }

@@ -65,7 +65,19 @@ try {
 
   const quality = await testQuality(projectId, { maxFiles: 1 })
   checkProvenance("test quality", quality.provenance, "static_finding")
-  check("quality reports bounded sampling", quality.provenance.sampled === false || quality.provenance.unknowns.length >= 0)
+  // G-3/T3: the old predicate was `sampled === false || unknowns.length >= 0`. The right-hand
+  // disjunct is true for EVERY array including `[]`, so the check reduced to "sampled is
+  // false" and reported "bounded sampling" while asserting nothing about the unknowns it
+  // named. The property that matters is that the two are CONSISTENT: a pass that did not
+  // sample must be able to say where its coverage stopped, and it must not invent unknowns
+  // when it DID examine everything.
+  check(
+    "quality reports bounded sampling consistently",
+    quality.provenance.sampled === true
+      ? quality.provenance.unknowns.length > 0
+      : Array.isArray(quality.provenance.unknowns),
+    `sampled=${quality.provenance.sampled} unknowns=${quality.provenance.unknowns.length}`,
+  )
 
   const malformed = { evidenceClass: "indexed", engine: "x" }
   let rejected = false

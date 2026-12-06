@@ -135,8 +135,31 @@ const genBefore = num(
     WHERE r.is_cross_language=1 AND sf.relative_path NOT LIKE '%.proto' AND sf.relative_path LIKE '%.cs'`,
 )
 const genRows = bridgeRows(ASPNETCORE, "generated-code")
-console.log(`\n  cross-language rows from .cs files (measured in the store) : ${genBefore}`)
-console.log(`  generated-code rows currently stored                       : ${genRows.length}`)
+
+// WHY this corpus cannot demonstrate the fix, measured rather than asserted. Each of
+// these is a reason the detector legitimately finds nothing here, and each is a
+// DIFFERENT reason — collapsing them into "0 rows" would hide all three.
+const resxCount = num(ASPNETCORE, `SELECT COUNT(*) FROM brain_file WHERE relative_path LIKE '%.resx'`)
+const cshtmlCount = num(ASPNETCORE, `SELECT COUNT(*) FROM brain_file WHERE relative_path LIKE '%.cshtml'`)
+const designerWithCsSibling = num(
+  ASPNETCORE,
+  `SELECT COUNT(*) FROM brain_file d WHERE d.relative_path LIKE '%.Designer.cs'
+     AND EXISTS (SELECT 1 FROM brain_file c
+                  WHERE c.relative_path = substr(d.relative_path,1,length(d.relative_path)-12)||'.cs')`,
+)
+// Do the plain-named protobuf artifacts carry their banner in a SYMBOL body? (they do
+// not — it is in the file header, before the first symbol).
+const bannerInSymbolBody = num(
+  ASPNETCORE,
+  `SELECT COUNT(DISTINCT f.id) FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+    WHERE s.source_text LIKE '%protocol buffer compiler%'`,
+)
+
+console.log(`  .resx indexed             : ${resxCount}   (Designer.cs convention needs one)`)
+console.log(`  .cshtml indexed           : ${cshtmlCount}   (Razor-view Designer.cs needs one)`)
+console.log(`  .Designer.cs w/ .cs sibling: ${designerWithCsSibling}   (same family -> correctly refused)`)
+console.log(`  files whose SYMBOL body carries the protobuf banner: ${bannerInSymbolBody}`)
+console.log(`\n  generated-code rows currently stored                       : ${genRows.length}`)
 if (genRows.length > 0) {
   table(["generated file", "lang", "source it came from"], genRows)
 }

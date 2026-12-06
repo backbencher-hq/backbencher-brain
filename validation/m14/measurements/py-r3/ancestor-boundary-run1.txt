@@ -1,0 +1,27 @@
+
+PY OWNER `noMember` — IS THE DECLINE THE ANCESTOR WALK LEAVING THE PROJECT?
+population: 47,139 noMember declines of 750,160 dumped non-resolved rows
+sample: 400 rows, seed 11
+
+     199   49.8%  base-list-outside-project
+           assertEqual  bases=['SimpleTestCase']  <corpus-root>/bb_tests/repositories/wagtail/wagtail/api/tests/test_rich_text_format.py:108
+           assertIsNone  bases=['TestCase']  <corpus-root>/bb_tests/repositories/wagtail/wagtail/images/tests/test_models.py:92
+           assertEqual  bases=['TestV3PageActionsBase']  <corpus-root>/bb_tests/repositories/wagtail/wagtail/api/v3/tests/test_page_actions.py:279
+     190   47.5%  project-member-unlinked
+           name  bases=['MenuItem']  <corpus-root>/bb_tests/repositories/wagtail/wagtail/admin/wagtail_hooks.py:97
+           obj  bases=['interfaces.InspectionAttrInfo', 'Generic[_O]']  <corpus-root>/bb_tests/repositories/sqlalchemy/lib/sqlalchemy/orm/state.py:530
+           expr  bases=-  <corpus-root>/bb_tests/repositories/sqlalchemy/lib/sqlalchemy/dialects/postgresql/hstore.py:185
+      11    2.8%  no-binding-anywhere
+           assertEqual  bases=-  <corpus-root>/bb_tests/repositories/duckdb/scripts/ci/test_run_tests.py:737
+           _simple_lazy_clause  bases=-  <corpus-root>/bb_tests/repositories/sqlalchemy/lib/sqlalchemy/orm/strategies.py:870
+           assertEqual  bases=-  <corpus-root>/bb_tests/repositories/wagtail/wagtail/snippets/tests/test_edit_view.py:3287
+
+VERDICT SHAPE:
+  `base-list-outside-project` is the WALK'S BOUNDARY, not a producer-side spelling defect: the
+  class's base lives in a package the run does not admit, so `parentByKey` cannot resolve it and
+  the chain stops. `self.assertEqual` is the shape — correct key, correct receiver, member in
+  `unittest.TestCase`. No change to the owner the ANALYZER emits can recover these.
+  `project-member-unlinked` is the only column a producer-side fix could reach, and it is reported
+  as a candidate list rather than a size, because a same-named unrelated declaration satisfies the
+  walk too.
+
