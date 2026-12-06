@@ -1104,3 +1104,62 @@ shared temp table with no owner is a silent-failure generator.
 
 `npm test` **exit 0** · `tsc --noEmit` **0 errors** · `test:xl` **exit 0** · `verify-board` PASS.
 Board: **58 rows · 1 OPEN · 43 FIXED · 5 PARTIAL · 7 WITHDRAWN · 1 MERGED · 1 DEFERRED.**
+
+## 31. Wave 13 — zero open rows
+
+### The board is closed
+
+| state | count |
+|---|---:|
+| FIXED | **44** |
+| PARTIAL | **5** |
+| WITHDRAWN | 7 |
+| MERGED | 1 |
+| DEFERRED | 1 |
+| **OPEN** | **0** |
+
+**49/49 accepted rows pass their own `accept_cmd`**, run as shell commands with exit codes
+compared to declared. `npm test` exit 0 · `npm run test:xl` exit 0 · `tsc --noEmit` 0 errors.
+
+### The last three
+
+| id | before → after |
+|---|---|
+| `RV-B-1` | bridge `line_number` cited the SOURCE SYMBOL's declaration (163) instead of the spawn SITE (184) → the site is computed from the match offset; both are now stored |
+| `RV-B-3` | `target_external` held a FILE PATH on 18 of 20 bridge rows where 192,791 other rows hold a NAME → the representative name is bound; fixture: `tool.sh`, not `script/tool.sh` |
+| `RV-B-2` | a same-file `calls` row bound a name to a declaration the caller cannot see (`visit` called at 1020, bound to a `visit` at 1391) → nearest PRECEDING declaration wins, in BOTH resolvers |
+
+### Two traps that cost two attempts on RV-B-2
+
+Both were invisible from the test failure, and both are worth more than the fix itself:
+
+1. **A shared temp table with no owner is a silent-failure generator.** `_res_name_own` was
+   created by BOTH `parallel-indexer.ts` and `import-resolution.ts` on one connection.
+   `CREATE TEMP TABLE IF NOT EXISTS` makes whichever runs second a silent no-op — so adding a
+   column in one file made the OTHER module's INSERT fail and its whole resolver, include-chain
+   among it, go quiet **without an error**.
+
+2. **A correlated subquery cannot name the UPDATE target.** Putting
+   `brain_relationship.source_symbol_id` in the SET clause's subquery is refused by SQLite
+   ("no such column"), and the throw disabled the entire resolver. The source position is
+   materialised in a CTE instead. The proof now asserts this shape directly, because it is the
+   failure that looks exactly like "the fix does nothing".
+
+### The recurring defect, final count
+
+**Eleven** of the defects closed this wave were the same shape: a fix that landed at one of N
+sites, with a proof that exercised only the fixed site. `SC-16`, `SEM-2` (×4 sites), `XL-4`
+(×2), `XL-7`, `G-3`, `G-5`, `EN-3` (zero sites), `SC-25` (×2), `EN-4`, `RV-A-2`.
+
+The lesson is not "check for a second site". It is that **a proof which greps for the fix cannot
+see the sites the fix missed** — which is why `verify-sem2-all-sites.ts` scans every matching
+statement in the tree, and why that scanner is the only reason the third `doctor` site was ever
+going to be found.
+
+### 0.2.4 comparison
+
+See [COMPARISON-0.2.4-vs-HEAD.md](../COMPARISON-0.2.4-vs-HEAD.md). The short version: **the same
+16 tools, 50 analyzers and ~3% more source lines** — and the answers stopped lying in specific
+measurable ways. 0.2.4 reports a corrupt index as `0 files, exit 0`; it counts 30,508 vectors as
+usable where 10,373 can be read; it has **no record gate at all**, against HEAD's which refuses a
+`fix_commit` that cannot name a real commit.
