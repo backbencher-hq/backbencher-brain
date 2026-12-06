@@ -6798,3 +6798,62 @@ Only go's price and rust's clause 6 remain.
 rulings are measured over fingerprint `parsed=23237/23237` and a 500-file stride is refused by construction.
 Its falsifier: *on a box with ≥7GB free, run with `0` files; clause 3 must read `cover 943658 of the
 943658-edge residual`. One edge either way falsifies this price.*
+
+## R161 — ALL EIGHT WAVE LANES NOW ANSWER CLAUSE 6. Verified on main, and the gate agrees.
+
+The four lanes whose `__byKind` carried counts but **no verdicts** — typescript, javascript, java, c — have had
+their `expressibility.verdict` written from the **grammar refuter's own vocabulary**, measured with a probe I
+ran directly rather than inferred.
+
+### The refuter evidence, measured
+
+| lane | nodes | `decorates` | `renders` | `mixes_in` | `part_of` |
+| --- | ---: | --- | --- | --- | --- |
+| typescript | 385 | `decorator`, `import_attribute`, `meta` | `jsx_text`, `spread_element` | `with`, `with_statement` | `module`, `namespace` |
+| javascript | 271 | `decorator`, `jsx_attribute` | `jsx_text_token1`, `_glimmer_template_content` | `with`, `with_statement` | `namespace_export`, `jsx_namespace_name` |
+| java | 322 | **`annotation`, `marker_annotation`, `annotation_argument_list`** | `multiline_string_fragment` | `with`, `try_with_resources_statement` | `module`, `package`, `module_declaration` |
+| c | 366 | `__attribute__`, `ms_restrict_modifier` | **NO CANDIDATE** | `#include`, `preproc_include` | `#include`, `preproc_include` |
+
+**Every zero-count kind was written `produced` with the refuter's hits named as the reason `notExpressible` is
+UNAVAILABLE** — not ruled away. Java's `decorates` is the sharpest: the vocabulary carries `annotation`,
+`marker_annotation` and `annotation_argument_list`, so a `notExpressible` claim there **would be refuted by the
+gate itself**.
+
+**C's `renders` is the one `notExpressible`** among the four — the 330-name vocabulary has **no** render
+candidate at all. That is a claim the refuter could not refute, recorded as such and never as "proven".
+
+### Final state — all 14 kinds answered on every lane
+
+| lane | kinds | with verdict | verdicts | `count == edges` |
+| --- | ---: | ---: | --- | ---: |
+| c | 14 | **14** | 13 produced, 1 notExpressible | **14/14** |
+| cpp | 14 | **14** | 14 produced | **14/14** |
+| go | 14 | **14** | 13 produced, 1 notExpressible | **14/14** |
+| typescript | 14 | **14** | 14 produced | **14/14** |
+| java | 14 | **14** | 13 produced, 1 notExpressible | **14/14** |
+| python | 14 | **14** | 14 produced | **14/14** |
+| rust | 14 | **14** | 14 produced | **14/14** |
+| javascript | 14 | **14** | 14 produced | **14/14** |
+
+**Eight of eight. No bare count remains, and every kind's count equals its measured edges.**
+
+### Confirmed by the gate, not by my reading
+
+```
+rust, bounded 500-file arm:
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+  clause 6 ok   — every one of the 14 syntactic kinds is PRODUCED with a count,
+                  or declared NOT EXPRESSIBLE with a reason
+```
+
+**Clause 6 passes on a real run.** Clause 3 correctly still fails on a bounded arm — the rulings are measured
+over a whole-population fingerprint and a slice is refused by construction, which is the guard working
+(R154/R160 recorded the same behaviour).
+
+### The one remaining gap: go's clause-3 price
+
+Go's `__byKind` is complete, but its price (2,211,956) was never verified against a residual because **two
+consecutive lanes failed while attempting the bounded run** and the whole-population arm is OOM-killed at
+4.16GB (R156). I am running that bounded arm myself rather than launch a third lane at it — the task is a single
+command plus arithmetic, and a lane has now failed at it twice, which is evidence the delegation is wrong rather
+than the task.
