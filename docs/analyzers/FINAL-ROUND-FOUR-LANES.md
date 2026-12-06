@@ -6512,3 +6512,55 @@ numbers, and now nothing in the declaration invites them to read a number that m
 **This is R152's lesson applied to my own fix:** the original defect was one name holding two quantities. I
 nearly reproduced it by giving one name two derivations. The rule that survives: **a field either means the same
 thing on every lane, or it is not there.**
+
+## R156 — go's whole-population run died at 4.16GB. The price is deferred, not fabricated.
+
+The go lane ran the largest corpus in the fleet and was killed mid-run:
+
+```
+WALL_SECONDS 4610.82
+MAXRSS_KB    4,164,912     (4.16 GB)
+EXIT=134
+```
+
+At `~36,000/49,915` parsed, with `degraded: 0 · failed: 0` right up to the kill. **Go is 50,589 files and the
+box had 1–2GB free with cpp lane running beside it.** This is the same failure that killed four lanes early in
+the session, now with a precise number attached: **go's whole-population arm needs more than 4.16GB.**
+
+**What survived, and it is the valuable half.** Committed as `385135d39`, then merged. The evidence page's §2
+and §3 are intact and they are the parts that matter most:
+
+- **§2 — why this instrument cannot repeat R134.** Every class is defined on a fact **the gate printed about a
+  row it had already declared non-resolved**: `ambInFile` = `decls>1, own=Y`; `nothingAnywhere` = `decls=0`;
+  `presentNotBound` = `decls>0`, not ambiguous; `defect` = three-term `own=Y AND plain=Y AND owner=N`; and
+  `crossFile` = present-not-bound, owner=N, not a defect. **No class condition re-derives "unresolved"** —
+  which is exactly the line R134 drew and the reason this lane's own retraction exists.
+- **§3 — the separator class, with a control that makes it a measurement.** Go's grammar makes an identifier
+  `letter { letter | digit }` with `letter = unicode_letter | "_"`, so **no declaration name can contain `/`,
+  `.` or `-`**. The instrument counts every wall row whose target carries one of those characters
+  unconditionally, and counts the bound ones separately — so the class is measured, not inferred from a
+  spelling rule.
+
+**What did not survive: §1, "Clause 3 — the price", is still the placeholder** *"(filled from the committed run
+below)"*. The number was never written because the run never finished.
+
+**And that is the correct outcome.** A lane that fills a price from a partial run, or extrapolates 36,000 files
+to 49,915, produces a number that looks like a measurement and is not. **The price is deferred and the reason is
+recorded with a precise memory figure** rather than a vague "blocked on resources".
+
+**Redirected to a bounded price**, with three conditions: two runs with `degraded:0/failed:0` on both and
+byte-identical verdict lines; every number labelled with its population string and stated as *NOT a
+whole-population figure*; and **no `__byKind` claiming a fingerprint it did not run** — the gate's
+population-fingerprint check (`:3756`) would refuse it, and a falsely-fingerprinted declaration is worse than an
+absent one.
+
+**If a bounded run also fails, the answer is no price, not a speculative one.**
+
+### go's four established findings, preserved in the write-up
+
+| finding | state |
+| --- | --- |
+| `imports` 376 module-path rows | **laundering** — 158 rows wall-to-wall. A **price**, not a fix |
+| `part_of` | resolves **361/361** with the tie-break — a priced **GAP**, not expensive, and `package_clause` refutes `notExpressible` |
+| `metadata.owner` on `uses` | **R149: sealing is a NET LOSS** — 95.8% of python's gained bindings were wrong class. Not touching it |
+| `decorates` | `notExpressible`, no candidate node among 216 — **UNREFUTED**, reported as unrefuted and never as proven |
