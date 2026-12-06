@@ -23,6 +23,7 @@
 //
 // Usage:  npx tsx script/verify-board.ts
 // Exit:   0 = board is internally consistent; 1 = at least one rule violated.
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
@@ -115,6 +116,28 @@ for (const r of rows) {
     for (const field of ["fix_commit", "accept_cmd", "accept_exit"]) {
       check(new RegExp(`\`?${field}\`?\\s*:`).test(blob), `${stateWord} row ${r.id} carries ${field}`)
     }
+    // A `fix_commit` MUST BE A COMMIT. 27 of 48 rows carried the literal placeholder
+    // `next` while this gate passed them, because it only checked that a backticked value
+    // was present. A row that cannot name the commit that fixed it has not shown the fix
+    // happened — which is the difference between a record and a claim.
+    const sha = /fix_commit:\s*`([^`]+)`/.exec(blob)?.[1]
+    if (sha !== undefined) {
+      const PLACEHOLDERS = ["next", "pending", "tbd", "todo", "n/a", ""]
+      check(
+        !PLACEHOLDERS.includes(sha.trim().toLowerCase()),
+        `${stateWord} row ${r.id} names a real commit, not a placeholder`,
+        `fix_commit = ${JSON.stringify(sha)} — replace it with the SHA that made the fix`,
+      )
+      if (!PLACEHOLDERS.includes(sha.trim().toLowerCase())) {
+        // Resolve it. A SHA that does not exist is the same defect one step later.
+        let resolves = false
+        try {
+          execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: process.cwd(), stdio: "ignore" })
+          resolves = true
+        } catch { /* asserted below */ }
+        if (!resolves) failures.push(`${stateWord} row ${r.id} names a commit that EXISTS — fix_commit ${sha} does not resolve`)
+      }
+    }
     if (stateWord === "PARTIAL") {
       // ...AND it must say what it did NOT do, which is the whole point of the state.
       check(
@@ -169,8 +192,20 @@ for (const line of lines) {
   const stripped = line.replace(/^`[A-Z]{1,4}(?:-[A-Z]{1,4})*-\d+`/, "") // the row's own first cell
   for (const hit of stripped.matchAll(ID_RE)) proseIds.add(hit[1]!)
 }
-const dangling = [...proseIds].filter((id) => !seen.has(id))
+// A MERGED row's id is still legitimately cited in prose — that is how a reader follows the
+// trail from a duplicate to the row that absorbed it. The alias list makes that explicit
+// instead of forcing prose to stop naming a defect it is describing. Declared here rather
+// than inferred, so an id cannot quietly disappear by being "probably merged".
+const MERGED_ALIASES = new Map<string, string>([
+  // id that no longer has its own row -> the row that absorbed it
+  ["DW-4", "G-5"], // same commit, same command, same defect: unreachable test suites
+])
+const dangling = [...proseIds].filter((id) => !seen.has(id) && !MERGED_ALIASES.has(id))
 check(dangling.length === 0, "no prose cites an id the board does not carry", dangling.join(", "))
+// An alias must point at a row that EXISTS, or it hides a dangling reference one level down.
+for (const [from, to] of MERGED_ALIASES) {
+  check(seen.has(to), `merged alias ${from} points at a row that exists (${to})`, `no row ${to}`)
+}
 
 // --- report -----------------------------------------------------------------------------------
 console.log(`BOARD: ${rows.length} row(s) — ${STATES.map((s) => `${s} ${tally[s] ?? 0}`).join(" · ")}`)
