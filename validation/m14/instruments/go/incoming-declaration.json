@@ -507,6 +507,250 @@
     "intentRule": "INTENT CLOSURE (the gate's own identity): intended + sameFileUnproven + arbitraryTwin + nothingAnywhere + noTarget == edges, per label. intended = the OWN FILE's declaration on the edge's own line answered (exact only for contains/exports, whose edge line IS the target's line). sameFileUnproven = the own file declares it, line inconclusive. arbitraryTwin = the own file declares nothing and another file does. nothingAnywhere = no file in the run declares it. THIS TABLE IS NOT A PARTITION OF THE WALLS."
   },
   "causeRulings": {
+    "__byKind": {
+    "calls": {
+      "count": 1697203,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.calls.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 1697203 edge(s) of this kind. `call_expression` — the callee leaf, published as `go_function_call` (`real-go-analyzer.ts:4181`), `go_package_scope_call` when the callee is a package-level name (:4319, :4404), plus the `go_goroutine` (:4650) and `go_defer` (:4740) forms, which are calls under a keyword. Go is call-dense and every `pkg.Fn()` is one, so this is the largest non-`uses` kind.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `calls` row reports an edge count other than this one over this population, OR the `go_function_call`/`go_package_scope_call` emission sites are removed and the count does not fall"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `calls` row reports an edge count other than this one over this population, OR the `go_function_call`/`go_package_scope_call` emission sites are removed and the count does not fall"
+      }
+    },
+    "uses": {
+      "count": 1066364,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.uses.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 1066364 edge(s) of this kind. member READS — `go_selector_use` (`:5601`) and `identifier_usage` (`:5505`). Assignment targets, call callees and call receivers are excluded, so a read is only ever a read. The largest kind on this arm.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `uses` row reports an edge count other than this one over this population, OR the two emission sites are removed and the count does not fall"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `uses` row reports an edge count other than this one over this population, OR the two emission sites are removed and the count does not fall"
+      }
+    },
+    "contains": {
+      "count": 588879,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.contains.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 588879 edge(s) of this kind. one edge per member per container, from `ownerName` over the symbols in one pass — `:3131`. It is the only kind on this arm that resolves 100% BY CONSTRUCTION: a container's member is declared in the same file, so the key space always holds it (`resolved == edges`). Its `collRes` (463,112) is the subset of those resolved under the own-file tie-break with more than one declaration in scope, and is reported BESIDE `resolved`, never added.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "`contains` reports resolved < edges, OR an edge count other than this one — the kind's resolution is structural, so any non-resolution is a broken emitter, not a corpus fact"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "`contains` reports resolved < edges, OR an edge count other than this one — the kind's resolution is structural, so any non-resolution is a broken emitter, not a corpus fact"
+      }
+    },
+    "imports": {
+      "count": 316504,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.imports.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 316504 edge(s) of this kind. `import_spec` → the module path as written (`:775`, `go_import_spec`). This is the kind whose wall is a PRICE and not a fix: `:742` publishes `target: imp.module`, a Go MODULE PATH, and the gate resolves against SYMBOL NAMES. Round 5 measured 376 such rows and found the retarget is LAUNDERING — it moves walls between classes and resolves nothing (see GO-R5 §JOB 1 and the separator class in GO-R9 §2).",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `imports` row reports an edge count other than this one, OR a module-path target is answered by a declaration (the separator control in GO-R9 §2 counts those and must read 0)"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `imports` row reports an edge count other than this one, OR a module-path target is answered by a declaration (the separator control in GO-R9 §2 counts those and must read 0)"
+      }
+    },
+    "references": {
+      "count": 1097425,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.references.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 1097425 edge(s) of this kind. type-position references — `declared_type` / `return_type` / `go_type_argument` (`:5049`), spliced onto the qualified tier at `:1087`. A type NAMED in an annotation or an expression, not called and not read.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `references` row reports an edge count other than this one, OR the `go_type_argument` site is removed and the count does not fall"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `references` row reports an edge count other than this one, OR the `go_type_argument` site is removed and the count does not fall"
+      }
+    },
+    "exports": {
+      "count": 404011,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.exports.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 404011 edge(s) of this kind. Go's export rule, made syntactic: an identifier whose first character is upper-case (`unicode.IsUpper`) is exported from its package (the language specification, Declarations and scope). One row per exported declaration, `go_exported_identifier` (`:917`). Resolves 100% BY CONSTRUCTION — the target is the declaration itself.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "`exports` reports resolved < edges, OR an edge count other than this one, OR a lower-case identifier is found carrying an export row (the rule is case-only and refutes itself immediately)"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "`exports` reports resolved < edges, OR an edge count other than this one, OR a lower-case identifier is found carrying an export row (the rule is case-only and refutes itself immediately)"
+      }
+    },
+    "extends": {
+      "count": 2683,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.extends.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 2683 edge(s) of this kind. INTERFACE EMBEDDING only — `go_interface_embedding` (`:3468`). Under the contract, an interface embedding another interface is method-set INCLUSION with no implementation composed, which is `extends`; struct embedding is the other half and is `mixes_in` (see the embedding split in GO-R9 §3's note). All resolved.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `extends` row reports an edge count other than this one, OR a STRUCT embedding row appears under `extends` (the halves are contractually split and the fixture `go/embedding-halves` pins it)"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `extends` row reports an edge count other than this one, OR a STRUCT embedding row appears under `extends` (the halves are contractually split and the fixture `go/embedding-halves` pins it)"
+      }
+    },
+    "implements": {
+      "count": 9014,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.implements.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 9014 edge(s) of this kind. `go_interface_implementation` (`:3920`, `:3937`) — a type whose method set covers an interface's, derived from the parsed declarations. Go's satisfaction is STRUCTURAL (no `implements` keyword at all), so this is the kind Go expresses least directly and the one this lane emits most conservatively.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "an `implements` row references a type whose method set does NOT cover the interface, OR an edge count other than this one — Go has no `implements` syntax, so a row is a derived claim and every one is checkable against the declarations"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "an `implements` row references a type whose method set does NOT cover the interface, OR an edge count other than this one — Go has no `implements` syntax, so a row is a derived claim and every one is checkable against the declarations"
+      }
+    },
+    "overrides": {
+      "count": 1001,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.overrides.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 1001 edge(s) of this kind. Go method PROMOTION SHADOWING — a type that declares a method whose name is also promoted from an embedded type OVERRIDES the promoted one by the language's own depth rule (the shallowest method wins; spec, Selectors). `go_method_promotion_shadowing` (`:3318`), emitted at `:3312`. These 1,001 rows resolve to NOTHING, and that is recorded as its own cause rather than left as a silent zero: the promoted method's declaring file is outside the emitted row's scope, so the projection carries a qualified owner string the store never binds.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "an `overrides` row whose two methods are NOT in a promotion relation (same name on a type whose embedded types do not carry it), or a resolved `overrides` row appearing without the store learning the qualified-owner key"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "an `overrides` row whose two methods are NOT in a promotion relation (same name on a type whose embedded types do not carry it), or a resolved `overrides` row appearing without the store learning the qualified-owner key"
+      }
+    },
+    "instantiates": {
+      "count": 261733,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.instantiates.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 261733 edge(s) of this kind. composite-literal CONSTRUCTION — `go_composite_literal_construction` (`:4586`), `go_instantiation` (`:4223`) and `go_package_scope_instantiation` (`:4443`). Go has no `new` keyword that the parser can key on (the builtin `new(T)` is a CALL), so a composite literal is the syntax that names a type and produces a value; a generic instantiation names a type as a type argument.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "TABLE 1's `instantiates` row reports an edge count other than this one, OR a composite literal whose type is a BASIC type (`[]int{}`) produces a row — basic types are not declarations and the emitter excludes them"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "TABLE 1's `instantiates` row reports an edge count other than this one, OR a composite literal whose type is a BASIC type (`[]int{}`) produces a row — basic types are not declarations and the emitter excludes them"
+      }
+    },
+    "decorates": {
+      "count": 0,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.decorates.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "notExpressible",
+        "reason": "MEASURED ZERO, and UNREFUTED — never \"proven\". The grammar refuter, run over this checkout's live tree-sitter-go vocabulary (216 node type ids, 211 distinct lowercased names), finds NO candidate among the gate's `decorates` list (`decorator`, `annotation`, `attribute`, `directive`): every one of the four reads `exact=N substring=0`, so the probe prints `names matching any candidate: 0` with a denominator. A `false` from that refuter is a FLOOR and not a certificate — a node list can refute \"this language cannot say X\" and can never prove it — so the verdict is stated as UNREFUTED. Go's nearest primitive for the job is a COMMENT directive (`//go:build`, `//go:embed`, `//go:noinline`), which is a line comment, carries no applied callable, and drives the toolchain rather than symbol resolution; struct TAGS (`json:\"name\"`) are the other candidate and are string literals inside a field declaration. There is therefore no construct whose target is a callable applied to a declaration, which is what `decorates` means.",
+        "falsifier": {
+          "run": "bun run validation/m14/go/go-vocab-probe.ts — then npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "a `decorates` edge appears in TABLE 1, OR the vocabulary is re-measured and a node name matching one of [decorator, annotation, attribute, directive] appears (which would REFUTE the inexpressibility claim and make this verdict wrong — the probe exits 2 rather than printing a clean vocabulary if the grammar cannot be read)"
+        },
+        "refuterFloor": "UNREFUTED, NOT PROVEN. The grammar vocabulary is a list of node names: it can REFUTE an inexpressibility claim and can never establish one. This verdict is the floor, and it is reported as a floor."
+      },
+      "falsifier": {
+        "run": "bun run validation/m14/go/go-vocab-probe.ts — then npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "a `decorates` edge appears in TABLE 1, OR the vocabulary is re-measured and a node name matching one of [decorator, annotation, attribute, directive] appears (which would REFUTE the inexpressibility claim and make this verdict wrong — the probe exits 2 rather than printing a clean vocabulary if the grammar cannot be read)"
+      }
+    },
+    "renders": {
+      "count": 11,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.renders.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 11 edge(s) of this kind. the TEMPLATE-EXECUTION render host — `go_template_render` (`:3613`). Source = the symbol whose body executes an `html/template`; target = a PUBLISHED package-level template symbol. The row is gated on the `html/template` IMPORT and the constructor qualifier is resolved to that import's own local name, so `text/template` (the measured impostor class — 144 importing files, almost all generators) cannot produce a row, and locals, parameters, fields, call results, expression receivers and name STRINGS are excluded BY CONSTRUCTION. 11 rows.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "a `renders` row whose source imports `text/template` and not `html/template`, OR an edge count other than this one — the fixture `go/renders-template-execution` forbids the impostor classes by name"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "a `renders` row whose source imports `text/template` and not `html/template`, OR an edge count other than this one — the fixture `go/renders-template-execution` forbids the impostor classes by name"
+      }
+    },
+    "mixes_in": {
+      "count": 13477,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.mixes_in.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED NON-ZERO on this arm: 13477 edge(s) of this kind. STRUCT EMBEDDING — `go_struct_embedding` (`:3421`). Under the contract this is `mixes_in` and not `extends`: the struct composes the embedded type's IMPLEMENTATION with no declared supertype, which is exactly composition-by-embedding. Under the old contract it was 1:1 RELABELLED from `extends` (same source/target/line, confidence 0.8, `metadata.relationshipType` still `go_struct_embedding`), and the construct-side delta is reconciled by the generator rather than rounded. All 13,477 resolve.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+          "wouldFail": "an INTERFACE embedding row appears under `mixes_in` (the halves are split), OR the construct-site reconciliation in the declaration stops closing, OR an edge count other than this one"
+        }
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0",
+        "wouldFail": "an INTERFACE embedding row appears under `mixes_in` (the halves are split), OR the construct-site reconciliation in the declaration stops closing, OR an edge count other than this one"
+      }
+    },
+    "part_of": {
+      "count": 0,
+      "population": "parsed=50589/50589 admitted=50589 exts=go index=no",
+      "source": "validation/m14/instruments/go/incoming-declaration.json → types.part_of.edges (transcribed from the merged 51-slice arm; re-summed against meta.closure by script/m14/go-bykind.ts before writing)",
+      "expressibility": {
+        "verdict": "produced",
+        "reason": "MEASURED ZERO, and a PRICED GAP — NOT an inexpressibility claim. The grammar refuter FIRES on this kind: the vocabulary carries `package_clause`, `package_identifier` and `source_file`, so `notExpressible` is REFUTED mechanically and cannot be stated. And the claim would be FALSE besides: a Go file belongs to exactly one package, declared by its own `package` clause at the top of the file — that is `part_of` in the plainest sense, and the vocabulary carries the node that spells it. Round 7 re-priced this kind against the real rule with the own-file tie-break ON and measured 361 of 361 resolving (351 without it): a file declares its own package clause IN ITSELF, so the edge is own-file-declared by construction. Both earlier beliefs are therefore withdrawn — not-expressible is false, and expensive is also false. What remains is an unmet COVERAGE OBLIGATION: the analyzer emits no row, which is an emission gap and is recorded as a measured zero rather than an exclusion.",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0 — then validation/m14/go/go-r7-partof-control.ts",
+          "wouldFail": "a `part_of` edge appears in TABLE 1 on this population (that CLOSES the gap and makes this ruling stale), OR a grammar re-measurement where the `part_of` candidate list hits nothing (which would make the OTHER ruling statable)"
+        },
+        "gap": true,
+        "gapNote": "A PRODUCED-ZERO GAP. The kind is expressible and the analyzer emits none: this is an emission obligation with a measured price, not an absence claim and not a cost refusal."
+      },
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts go go 0 — then validation/m14/go/go-r7-partof-control.ts",
+        "wouldFail": "a `part_of` edge appears in TABLE 1 on this population (that CLOSES the gap and makes this ruling stale), OR a grammar re-measurement where the `part_of` candidate list hits nothing (which would make the OTHER ruling statable)"
+      }
+    }
+  
+    },
     "calls\u00b7ambiguous-by-declaration": {
       "cause": "ambiguous-by-declaration",
       "label": "calls",
