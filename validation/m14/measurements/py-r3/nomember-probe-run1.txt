@@ -1,0 +1,35 @@
+
+PY OWNER `noMember` PROBE — does the member exist in the SOURCE, and in what shape?
+population: 47,139 of 750,160 dumped non-resolved rows carry owner=Y with reason=noMember
+sample: 3,000 rows, seed 11 (re-derivable: same dump + same seed = same sample)
+
+WHAT THIS CAN AND CANNOT ESTABLISH
+  It reads SOURCE TEXT with a narrow anchored pattern. It can UNDER-count a member that exists
+  (an assignment through a different receiver spelling, a dataclass field in another file) and it
+  cannot invent one. So a 'declared in this file' share is a LOWER BOUND, and the nowhere class
+  is where a real member may still exist in ANOTHER file that the gate's per-file pools do not hold.
+
+    2,504   83.5%  NAME APPEARS NOWHERE AS A BINDING IN THIS FILE
+           e.g. assertEqual  <corpus-root>/bb_tests/repositories/wagtail/wagtail/api/tests/test_rich_text_format.py:108
+           e.g. assertIsNone  <corpus-root>/bb_tests/repositories/wagtail/wagtail/images/tests/test_models.py:92
+      280    9.3%  instance-attribute (self.X = ... in this file)
+           e.g. obj  <corpus-root>/bb_tests/repositories/sqlalchemy/lib/sqlalchemy/orm/state.py:530
+           e.g. reports_collection  <corpus-root>/bb_tests/repositories/wagtail/wagtail/tests/permission_policies/test_collection_permission_policies.py:638
+      116    3.9%  plain assignment in this file (module or class body)
+           e.g. name  <corpus-root>/bb_tests/repositories/wagtail/wagtail/admin/wagtail_hooks.py:97
+           e.g. items  <corpus-root>/bb_tests/repositories/cython/Cython/Compiler/Nodes.py:1834
+      100    3.3%  method/function defined in this file
+           e.g. assertEqual  <corpus-root>/bb_tests/repositories/cython/tests/run/test_patma.py:1946
+           e.g. assertEqual  <corpus-root>/bb_tests/repositories/cython/tests/run/test_patma.py:2901
+
+READING, stated as a mechanism rather than as a percentage:
+  · `instance-attribute` rows are the RECEIVER-TYPING gap in its strictest form: python creates
+    instance state by assignment inside a method, the analyzer publishes CLASS members as symbols
+    and instance attributes are not symbols, so the channel's member pool cannot hold the name.
+    No producer-side SPELLING change reaches these — only a new member-emission class would.
+  · `method/function defined in this file` rows are the class a PRODUCER-SIDE fix could reach: the
+    declaration is there and the pool's LINK missed it. This is the only column where a fix that
+    does not widen the owner channel's contract is available.
+  · `nowhere` rows are honest NULLs for a per-file name model: the receiver's type is not written
+    down in this file at all, so the owner key is a guess the channel correctly refuses.
+

@@ -1,0 +1,41 @@
+
+PY OWNER DECLINE — why the owner channel declines, by mechanism and evidence class
+population: 750,160 dumped non-resolved row(s) · 59,967 of them carried metadata.owner · 59,967 declined by the channel
+
+A BOUND THAT MUST BE READ WITH EVERY NUMBER BELOW IT: the dump holds ONLY non-resolved rows.
+A row the owner channel RESOLVED is `resolved` and is therefore NOT in this dump — so this census
+can count the channel's DECLINES and can never count its resolutions. That is why the resolved
+column has no population here; the gate prints the channel's own totals on stderr.
+
+BY MECHANISM (the channel's own reason), with what the NAME MODEL would have said:
+  reason                 declined   share  nameModel resolve nameModel ambig  nameModel silent
+  noMember                 47,139   78.6%              8,822          11,128            27,189
+  chainAmbiguous            9,852   16.4%                740           9,112                 0
+  ownerAmbiguous            2,870    4.8%              2,134             539               197  <- WEAK KEY (producer-side)
+  kindAmbiguous               106    0.2%                106               0                 0
+
+BY EVIDENCE CLASS (the analyzer's own metadata.ownerEvidence):
+  evidence                     rows   share
+  self                       56,781   94.7%
+  assignment                  2,884    4.8%
+  annotation                    165    0.3%
+  super                         107    0.2%
+  annotation-element             28    0.0%
+  field                           2    0.0%
+
+THE SPLIT THAT DECIDES A PRODUCER-SIDE FIX (three outcomes, never two):
+  the name model would RESOLVE the row      :   11,802  19.7%  <- a real RECOVERY of a resolution
+  the name model would call it AMBIGUOUS    :   20,779  34.7%  <- an answer, NOT a resolution (R141's other cost)
+  the name model is silent on it too        :   27,386  45.7%  <- an honest NULL, nothing to recover
+
+DECLINE BY KIND:
+  noMember             calls 31,379 · uses 15,760
+  chainAmbiguous       uses 8,854 · calls 998
+  ownerAmbiguous       uses 2,356 · calls 514
+  kindAmbiguous        uses 106
+
+CONTROLS (each must fail this run):
+  · truncation  — BOUND-REACHED prints and this exits 3
+  · shape       — a <16-column dump exits 3 rather than reading `undefined` as a reason
+  · empty input — a population with no owner-carrying row exits 3 (a census over zero is not a finding)
+  · this run    — 750,160 rows, 59,967 with owner, 59,967 declined, identities closed.
