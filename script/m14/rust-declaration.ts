@@ -405,26 +405,28 @@ if (BYKIND_SUM !== totalEdges) { console.error(`REFUSED (6): __byKind counts sum
 // (327,761). If a future edit ever copies one into the other, this fires.
 if (RULED_SUM === BYKIND_SUM) { console.error(`REFUSED (6): cause counts (${RULED_SUM}) and __byKind counts (${BYKIND_SUM}) are the same number — the residual and the population are different quantities and one of them has been copied`); process.exit(6) }
 
-// ── CLAUSE 3 MUST NOT READ `__byKind`, AND THIS PROVES IT RATHER THAN ASSUMING IT ──────────────
+// ── CLAUSE 3 MUST NOT READ `__byKind`, AND THIS IS THE ONE ASSERTION THAT CAN SEE IT ──────────
 //
 // R113/R116 record the failure this guards: erlang stated its 14 KIND counts as BARE keys inside
 // `causeRulings`, those counts summed to 1,028,057 against a 125,405 residual, and clause 3's
-// `declaredRuled < residual` test PASSED a lane that had priced nothing. The guard that keeps it out
-// is arithmetic (`sumIncludingKinds <= residual` decides whether bare kind keys count as causes).
+// `declaredRuled < residual` test PASSED a lane that had priced nothing. The gate keeps it out by
+// ARITHMETIC — `sumIncludingKinds <= residual` decides whether bare kind keys count as causes.
 //
-// ⚠ THIS LANE'S `__byKind` MEMBERS CARRY `population` — clause 6 requires it — which is exactly the
-// field clause 3's `entries` filter selects on (`:4219`: `.population === fp`). So the kinds ARE
-// visible to clause 3's sum and are excluded ONLY by that arithmetic. Python and javascript ship the
-// same shape today, so this is a fleet-wide property, not a rust one. It is asserted here because a
-// declaration is the one place that can catch it BEFORE the gate runs.
-const KIND_SUM_IS_UNDER_RESIDUAL = BYKIND_SUM <= TOTAL_RESIDUAL
-if (KIND_SUM_IS_UNDER_RESIDUAL) {
-  console.error(
-    `REFUSED (6): the __byKind kind counts (${BYKIND_SUM}) do NOT exceed the residual (${TOTAL_RESIDUAL}), so clause 3's ` +
-    `R116 guard would sum them as CAUSES — the kind block would be read as a pricing of the residual it does not price.`,
-  )
-  process.exit(6)
-}
+// ⚠ THIS LANE'S `__byKind` MEMBERS CARRY `population` (clause 6 requires it), which is exactly the
+// field clause 3's `entries` filter selects on (`:4219`). So the kind entries ARE visible to clause
+// 3's sum and are excluded ONLY by that arithmetic. Python and javascript ship the same shape today.
+//
+// ⚠ AND THE ARITHMETIC GUARD **CANNOT BE FIRED FROM A SELF-CONSISTENT DECLARATION**, which I verified
+// by deriving it rather than by trying to run it: each kind's residual (ambDecl+unresolved) is a
+// SUBSET of its edges, so `Σ residual <= Σ edges` ALWAYS holds, and the closure assertions above
+// already force `Σ edges == the fleet total`. `BYKIND_SUM <= TOTAL_RESIDUAL` can therefore be true
+// ONLY when every edge is unresolved. **Writing a refusal here would be a guard that cannot fail** —
+// the exact html defect clause 6's own comments record — so it is NOT written.
+//
+// THE ASSERTION THAT CAN FAIL, AND DOES, is the one above it: `RULED_SUM !== BYKIND_SUM`. That fires
+// the moment anyone copies the residual into the kind block or the population into the cause block,
+// which is the ONLY way a lane can actually reach the erlang state with this shape. It is the
+// reachable half of R116, and it is checked by a mutant (see the evidence page).
 
 const outPath = "validation/m14/instruments/rust/incoming-declaration.json"
 if (argv.includes("--write")) {
