@@ -1299,3 +1299,108 @@ correct terminal state for an internal-dependency row; `arbitraryTwin` is untouc
 identity is untouched. Measured cap 400: imports unresolved 565 → 548, extOK 1,095 → 1,112, extFAIL 0,
 census 886 claims / 878 verified / 0 refuted, internal unresolved without a claim 166 → 149, fixtures
 26/4.
+
+## The owner channel: rust must not publish `metadata.owner`, and the fleet-wide fix is refuted (2026-12-05)
+
+R137's second addendum dispatched this lane on a testable hypothesis: rust publishes `SymbolKind.Impl`
+for every `impl` block, every rust method lives in an `impl`, and `CLASS_LIKE`
+(`member-owner-resolution.ts:70`) excludes `impl` — so "the owner resolver cannot bind a Rust method
+to its type at all", and `calls` at 29% is the predicted symptom.
+
+**The hypothesis is FALSE, and it was refuted by measurement before anything was edited.** An `impl`
+block ATTACHES to a type rather than declaring one, so the correct owner of `impl Foo`'s members is
+`Foo` — and the analyzer already publishes exactly that. `createSymbol` (`real-rust-analyzer.ts:3644`)
+overrides `ownerName` from `parent.metadata.target` for an `impl` parent, and `metadata.fqn` spells the
+member `T::member`.
+
+| measurement | result |
+| --- | --- |
+| methods with an `ownerName` (1,200 files, 2 identical runs) | **3,485 of 3,485** — none absent |
+| owner's kind: `struct` / `enum` / `trait` / `type` | 2,714 / 478 / 161 / 10 |
+| methods whose owner is an **`impl` CONTAINER** (`…::r#impl`), whole population | **0 of 8,422** |
+| symbols of any kind owned by an `impl` container, whole population | **0** |
+
+So `impl` is NOT the missing kind for rust: there is no `impl`-owned member to bind, and adding `impl`
+to `CLASS_LIKE` would have changed nothing. The kinds that ARE excluded and DO own rust members are
+`struct` (79% of them) and `type` — the omission R137 found for go, not the one it predicted for rust.
+
+**But sealing the key is a net loss in every variant, so rust stays silent.** Six arms over the whole
+population (2,532 files, 9 repos, 0 failures), the gate's own `classifyEdge`, two byte-identical runs:
+
+| arm | resolved | ambiguous | GAINED | LOST | NET |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **A — today (no owner key)** | **52,694** | 85,103 | — | — | — |
+| B — sealed, arbiter link, as shipped | 32,941 | 71,227 | 0 | 19,753 | **−19,753** |
+| C — sealed, + `struct` admitted | 32,941 | 71,227 | 0 | 19,753 | **−19,753** |
+| D — sealed, + `impl` admitted | 32,979 | 71,227 | 0 | 19,715 | **−19,715** |
+| E — sealed, store link, as shipped | 33,226 | 71,227 | 0 | 19,468 | **−19,468** |
+| F — sealed, store link, + `struct` | 35,397 | 71,227 | 134 | 17,431 | **−17,297** |
+
+Arm A reproduces the shipped declaration's own `calls` row exactly (**52,694 / 85,103**), which is the
+control that the probe and the declaration agree. **Every** sealing variant loses: the best still gives
+up 17,297 resolutions to gain 134. This is go's caddy result (lose 1,936, gain 37) confirmed on a whole
+population across six variants. **Rust publishes no `owner`, and that is now a measured decision rather
+than an omission.** The reason is in the consumer, not the producer: `classifyEdge:2311` makes a
+declined owner authoritative-negative and `claimOwnerCarryingTargets` withdraws the name binding, so an
+owner the channel cannot bind is strictly worse than no owner at all.
+
+### The same probe, run on the lanes that DO publish the key
+
+`script/m14/owner-withdrawal-loss-probe.ts` generalises the arms to any lane. It reads the analyzer's
+own `metadata.owner` and runs `classifyEdge` twice with exactly ONE argument changed (`ownerChannel`
+declined vs absent). Whole population, two identical runs each:
+
+| lane | `owner` site count | resolved as shipped | resolved fall-through | delta resolved | delta ambiguous | declined-and-name-resolvable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| java | 8 (263,683 rows) | 148,652 | 125,321 | **−23,331** | **+117,571** | 18,972 |
+| python | 25 (157,111 rows) | 76,449 | 104,222 | **+27,773** | **+25,503** | 27,773 |
+| typescript | 9 (30,415 rows) | 16,622 | 14,889 | **−1,733** | **+9,425** | 3,946 |
+| cpp | 12 (4,741 rows) | 4,402 | 4,741 | **+339** | 0 | 339 |
+| rust | 1 (none published) | 52,694 | 35,397 | −17,297 | −13,876 | — |
+| c | 1 | 0 | 0 | 0 | 0 | 0 — **C4 refused**: no `owner` row in 5,002 files, so UNMEASURED, not clean |
+
+**The sign of that delta is not predicted by the owner count, and it is not predicted by anything the
+ledger was reading.** cpp publishes 4,741 rows and every declined one resolves; typescript publishes
+30,415 and loses. What decides it is how often a published owner fails to bind ON A ROW THE NAME MODEL
+COULD HAVE ANSWERED — and because a decline carries no fallback, the consumer cannot tell that case
+from the case where the decline was right.
+
+### Why a plain fall-through fix must not ship: most of those rows are WRONG
+
+The candidate fix — fall through to the name model on `declined` — was then measured for CORRECTNESS,
+not size. For every declined-but-name-resolvable row the probe compares the declaration the name model
+binds (through that declaration's own `ownerName`) against the owner the edge published:
+
+| lane | rows a fall-through would add | bound to the SAME class | bound to a DIFFERENT class | undecidable | % wrong of judgeable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| java | 18,972 | 1,730 | **7,135** | 0 | **80.5%** |
+| python | 27,773 | 669 | **15,118** | 85 | **95.8%** |
+| typescript | 3,946 | 698 | **1,090** | 480 | **61.0%** |
+| cpp | 339 | 140 | **0** | 0 | **0.0%** |
+
+**A fall-through would trade a wall for a wrong edge in every lane except cpp.** A java fall-through
+binds a call to the only project declaration sharing the member's spelling, which belongs to an
+unrelated class — the `arbitraryTwin` failure the arbiter exists to refuse. The decline was CORRECT on
+those rows: the channel could not prove the receiver's type, and the name model cannot either; it only
+appears to, because exactly one declaration happens to share the name.
+
+**And it inverts the wave's own headline.** python's `+27,773` is the largest positive delta measured
+and 95.8% of it is wrong bindings. The two readings are one fact from two sides: **a suppressed wrong
+edge and a suppressed right edge both read `unresolved`**, so a ledger built on the resolved column
+alone cannot distinguish protecting the index from losing information. Any fix priced on that column
+will mis-price itself by an order of magnitude in both directions. cpp is the discriminating control
+that keeps this from being a blanket condemnation: 140 of 140 judgeable rows bind to the right class.
+
+The rule the data supports is narrow and is **stated here, not implemented**: fall through only where
+the receiver's type is known AND equals the bound declaration's owner (the `same class` column). That
+needs the owner channel to return a third outcome rather than a boolean — a shared-machinery contract
+change serving every lane, which this lane's evidence does not authorise.
+
+Artifacts: `validation/m14/measurements/owner-withdrawal-2026-12-05.txt` (the full tables and every
+control), `script/m14/rust-owner-shape-probe.ts`, `script/m14/rust-owner-channel-probe.ts`,
+`script/m14/owner-withdrawal-loss-probe.ts`. All controls fire in every run, including a `class` owner
+that binds (C1), an absent owner (C2), an ambiguous owner (C3), a synthetic `struct` whose admission
+really changes the answer (C4), a synthetic `impl` that really does not (C5), the gate's own
+classifier live in both directions (C6), a population arm that refuses to call 0 input rows clean
+(C4 of the withdrawal probe), and correctness controls that distinguish a same-class binding from a
+different-class one.

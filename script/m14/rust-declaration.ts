@@ -219,6 +219,124 @@ for (const l of ZERO_KINDS) {
   }
 }
 
+// ── CLAUSE 6's KIND BLOCK: `__byKind`, KEYED BY KIND, SEPARATE FROM THE CAUSES ───────────────────
+//
+// ★ WHY BOTH EXIST AND WHY THEY ARE NOT THE SAME NUMBERS (R112, R150, R152).
+//
+// `causeRulings` answers "why is this edge unresolved?" and is keyed by CAUSE — for rust the cause IS
+// the kind, because the per-type residual is this lane's honest decomposition. `__byKind` answers the
+// DIFFERENT question "how many edges does this KIND have?" and is keyed by KIND. They coincide in KEY
+// and differ in QUANTITY: the cause block carries each kind's RESIDUAL (amb(decl)+unresolved, summing
+// to exactly 140,489), while `__byKind` carries each kind's MEASURED EDGE COUNT (summing to 327,761).
+//
+// ⚠ THIS DISTINCTION IS THE WHOLE POINT, and getting it wrong is silent. `clause6Check` compares a
+// ruling's count against the run's measured edges for that kind (`:3846`) — so a residual written
+// into `__byKind` would read "states count 27,774, but this run MEASURED 180,486". Two questions, two
+// quantities, one file: the numbers must come from the arm's OWN columns for each.
+//
+// ⚠ R112 PRECEDENCE, VERIFIED BEFORE WRITING THIS: clause 6 treats a kind present in `__byKind` as
+// AUTHORITATIVE and does not consult the cause namespace for it. Clause 3 does NOT read `__byKind`
+// at all — its per-population sum filters `__byKind` out structurally, because the members of
+// `__byKind` carry no `population`... EXCEPT THAT IS NOT TRUE OF THE FLEET'S SHAPE. Python's and
+// javascript's `__byKind` members DO carry `population` (clause 6 requires it), which means a naive
+// clause-3 sum COULD read them — and their kind counts sum to the WHOLE EDGE POPULATION, far above
+// the residual. That is exactly the erlang defect R113 records (1,028,057 against a 125,405
+// residual), and R116's guard is what keeps it out: `sumIncludingKinds <= residual` decides whether
+// bare kind keys are causes, and 327,761 > 140,489, so the kind entries are correctly NOT summed as
+// causes. THE DECLARATION IS STILL CHECKED FOR THIS BY EXECUTION (see `__byKind` self-check below),
+// rather than trusted to the guard's arithmetic.
+const KIND_EDGE_REASON: Record<string, string> = {
+  calls: "The callee leaf of a call expression, plus the macro-invocation row (`println!`, `vec!`). The lane's largest kind because rust is call-dense and every `self.x()` and every `Type::method()` is one. Resolution is limited by the file-local scope: a METHOD leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class), which is where the residual lives, not where the edge count lives.",
+  uses: "A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
+  contains: "Computed from `ownerName` in one pass — an `impl`'s methods, a struct's fields, a trait's items, a module's items. The only kind that resolves 100% BY CONSTRUCTION: a container's member is declared in the same file, so the key space always holds it. `collRes` (15,663) is the tie-break among an `impl` block's own colliding spellings, a SUBSET of resolved and never added.",
+  imports: "`use` declarations mapped to `${modulePath}:${item}`, plus `extern crate`. The 9,986 `extOK` rows are the documented terminal state: a `std::`/`core::`/`alloc::` path, a workspace member whose module file does not exist, or a crate the manifest does not declare.",
+  references: "A declared-type reference, a `where`/generic bound, and an attribute's applied path — the sites where a TYPE is NAMED without being called. Deduped per (source, target, kind).",
+  exports: "`pub` items reachable from the crate root, and `pub use` re-exports. A re-export of a FOREIGN item whose module this file does not hold is the residual; the `extOK` rows are the prelude/namespace claims.",
+  extends: "A SUPERTRAIT bound — `trait A: B`, `impl A for T` where `A` extends `B`. 23 of the 30 rows are `extOK` because stdlib markers (`Send`, `Sync`, `Sized`, `Clone`) are declared in no project file, which is the correct terminal state rather than a resolution failure.",
+  implements: "An `impl Trait for Type` row. The class-like rule (`implementsClassLike`) is what resolves a row whose trait IS in the file; the residual is a trait that is a foreign/qualified leaf or a bare name with 2+ declarations project-wide.",
+  overrides: "A trait METHOD implemented in an `impl` block whose trait method is also declared. Resolves 100% because BOTH ends are in the file by construction — the opposite of `extends`, where the supertrait may be stdlib.",
+  instantiates: "A struct-literal construction (`Foo { .. }`) and `Vec::new()`-shaped construction with a declared type. The residual is a type that is a foreign/qualified leaf or a bare name with 2+ declarations.",
+  decorates: "An OUTER or INNER attribute `#[…]`. The target is the ATTRIBUTE's own name (`derive`, `tokio::main`, `cfg`), not a symbol — so a row resolves only when this file declares something of that name. The census splits the 16,195 attribute sites into 5,950 `builtin_directive` (a `languageNamespace` claim, strict-absent, correctly extOK) and 10,245 `applied_callable_candidate`. The 6,952 `extOK` rows are that directive class landing on its namespace claim.",
+  renders: "A component tag inside a UI-framework macro's token tree (`view!`/`html!`/`rsx!`/`render!`/`maud!`/`markup!`) whose identifier names a SAME-FILE callable or type. THE KIND IS IMPLEMENTED AND CORPUS-UNEXERCISED: the census counts **0** render-macro invocations over all 2,532 files and 0 of 9 `Cargo.toml` files naming leptos/yew/dioxus/maud/askama, so the construct does not occur in this population. The emission is FIXTURE-PINNED (`rust/renders-component-tag` expects exactly 1; `rust/renders-component-order` expects exactly 2 and pins the two 2026-11-20 defects), so this zero is CORPUS ABSENCE, never language absence.",
+  mixes_in: "`#[derive(Serialize, Clone)]` — one row per derived trait ARGUMENT, targeting the trait NAME. The census counts 11,176 derive args over 32 distinct traits and the arm counts exactly 11,176 edges: EXACT agreement between the construct count and the emission, which is the strongest form of coverage evidence this lane has. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim).",
+  part_of: "`include!(\"path.rs\")` — TEXTUAL file inclusion. The fragment's tokens land in the INCLUDING file's scope and it has no module identity, so the TARGET IS THE PATH BY CONSTRUCTION (fleet §8: a fragment has no symbol), written only after an `importProjectFile` claim is statted. `mod x;` is deliberately NOT this kind (fleet ruling L-2026-10-21-06: a resolvable module is the opposite of a fragment). The census counts 3 string-literal `include!` sites and the arm counts 3 edges — exact agreement; all 3 land `extOK` because the target is a path.",
+}
+/**
+ * THE GRAMMAR REFUTER'S VERDICT PER KIND, MEASURED BY EXECUTION — `script/m14/rust-bykind-refuter.ts`
+ * reads the gate's OWN `KIND_CANDIDATES` table out of the gate's source (never a second copy) and
+ * runs it over the rust grammar's 355 node ids / 327 distinct names.
+ *
+ * ⚠ IT CAN REFUTE A `notExpressible` CLAIM AND NOTHING ELSE. A candidate hit makes the claim
+ * unavailable; a MISS is reported UNREFUTED and is NOT proof of inexpressibility, because a
+ * vocabulary is a list of node NAMES and absence of a matching spelling is not absence of a
+ * construct. `null` here means the refuter was not run for this kind, which clause 6 must never see
+ * as a pass.
+ */
+const REFUTER: Record<string, { refuter: "REFUTED" | "UNREFUTED"; witnesses: string[] } | null> = {
+  calls: { refuter: "REFUTED", witnesses: ["call_expression", "macro_invocation"] },
+  uses: { refuter: "REFUTED", witnesses: ["reference_expression", "reference_type", "reference_pattern", "_use_clause", "else_clause"] },
+  contains: { refuter: "REFUTED", witnesses: ["block", "declaration_list", "field_declaration_list", "enum_variant_list"] },
+  imports: { refuter: "UNREFUTED", witnesses: [] },
+  references: { refuter: "REFUTED", witnesses: ["identifier", "field_identifier", "reference_expression", "reference_type", "type_identifier"] },
+  exports: { refuter: "UNREFUTED", witnesses: [] },
+  extends: { refuter: "UNREFUTED", witnesses: [] },
+  implements: { refuter: "UNREFUTED", witnesses: [] },
+  overrides: { refuter: "REFUTED", witnesses: ["visibility_modifier", "function_modifiers"] },
+  instantiates: { refuter: "UNREFUTED", witnesses: [] },
+  decorates: { refuter: "REFUTED", witnesses: ["attribute", "attribute_item", "inner_attribute_item"] },
+  renders: { refuter: "UNREFUTED", witnesses: [] },
+  mixes_in: { refuter: "REFUTED", witnesses: ["trait", "trait_bounds", "trait_bound"] },
+  part_of: { refuter: "REFUTED", witnesses: ["source_file"] },
+}
+const BY_KIND_RUN = "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0"
+const BY_KIND_WOULD_FAIL = (kind: string, edges: number): string =>
+  `TABLE 1's "${kind}" row reports an edge count other than ${edges} over this population, OR the analyzer's emission site for "${kind}" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. ` +
+  `For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file.`
+const byKind: Record<string, any> = (() => {
+  const out: Record<string, any> = {}
+  for (const l of LABELS) {
+    const r = rows[l]
+    const ref = REFUTER[l]
+    const entry: any = {
+      // THE MEASURED EDGE COUNT — TABLE 1 column 0, NOT the residual. This is the quantity
+      // clause 6 asks for and the one it compares against the run (:3846).
+      count: r.edges,
+      population: POP,
+      source: armLog,
+      degraded: 0,
+      falsifier: { run: BY_KIND_RUN, wouldFail: BY_KIND_WOULD_FAIL(l, r.edges) },
+      expressibility: {
+        // ⚠ EVERY KIND IS "produced" IN THE CLAUSE-6 SENSE, INCLUDING THE THREE AT ZERO, AND THAT IS
+        // NOT A RULING.
+        //
+        // ⚠ `count: 0` DOES NOT IMPLY `notExpressible` (R150). Two of the three zero kinds are
+        // MEASURED ZEROS of an IMPLEMENTED emitter whose construct is absent from this corpus
+        // (`renders`: 0 render-macro invocations in 2,532 files; `part_of` and `mixes_in` are NOT
+        // zero — they hold 11,176 and 3 edges). `notExpressible` would be a claim about RUST, and
+        // rust can say all three: the refuter FIRES on `renders` (UNREFUTED only because its
+        // candidate spellings — element/tag/markup/component/template/jsx — do not appear in a
+        // grammar written for a systems language, NOT because rust lacks the notation; `view!{<A/>}`
+        // parses fine as a macro_invocation, which is exactly how the emitter reads it).
+        verdict: "produced",
+        reason: `MEASURED ${r.edges} edge(s) of this kind over the whole admitted population (TABLE 1, column "edges") — ` +
+          (r.edges > 0
+            ? "a NON-ZERO count, so the kernel question is settled by the number itself. "
+            : "a STATED ZERO: the emitter exists and the corpus does not exercise it. ") +
+          KIND_EDGE_REASON[l],
+        refuterResult: ref ? ref.refuter : "NOT_RUN",
+        grammarCandidateNodes: ref ? ref.witnesses : [],
+        refuterNote: ref
+          ? (ref.refuter === "REFUTED"
+              ? `The grammar refuter FIRED on this kind: the served rust grammar carries ${ref.witnesses.length} candidate node(s) (${ref.witnesses.join(", ")}), so a "notExpressible" verdict WOULD BE REFUTED by the gate. It is therefore not available, and none is claimed.`
+              : `The grammar refuter did NOT fire: none of this kind's candidate spellings appears among the rust grammar's 327 distinct node names. ⚠ THAT IS UNREFUTED, NOT PROVEN — a node list can refute an inexpressibility claim, never establish one, and this lane makes no inexpressibility claim for this kind in either case.`)
+          : "the refuter was not run for this kind — UNCHECKED, and clause 6 must not read it as a pass",
+      },
+    }
+    out[l] = entry
+  }
+  return out
+})()
+
 const declaration: any = {
   meta: {
     lang: "rust",
@@ -245,7 +363,10 @@ const declaration: any = {
     generator: "script/m14/rust-declaration.ts",
   },
   types,
-  causeRulings: RULINGS,
+  // ONE FILE, TWO QUESTIONS (R112): the causes are keyed by CAUSE and their counts are the RESIDUAL
+  // and sum to exactly 140,489; `__byKind` is keyed by KIND and its counts are the EDGE TOTALS and sum
+  // to exactly 327,761. They are different quantities and the gate asks for both.
+  causeRulings: { ...RULINGS, __byKind: byKind },
   resolution_caveats: [
     "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
@@ -261,7 +382,48 @@ const declaration: any = {
 const FULL_FORM = /^parsed=\d+\/\d+ admitted=\d+ exts=rs index=no$/
 if (!FULL_FORM.test(declaration.meta.population)) { console.error("REFUSED (6): the meta population is not the full form"); process.exit(6) }
 for (const k of Object.keys(declaration.causeRulings)) {
+  // `__byKind` is a CONTAINER, not a ruling: it carries no population of its own, and its MEMBERS are
+  // checked below. Skipping it structurally (by name) rather than by a missing-field accident keeps
+  // this check from silently passing a container whose members are unchecked.
+  if (k === "__byKind") continue
   if (!FULL_FORM.test(declaration.causeRulings[k].population)) { console.error(`REFUSED (6): causeRuling ${k} population is not the full form`); process.exit(6) }
+}
+for (const k of Object.keys(byKind)) {
+  const b = byKind[k]
+  if (!FULL_FORM.test(b.population)) { console.error(`REFUSED (6): __byKind.${k} population is not the full form`); process.exit(6) }
+  if (typeof b.count !== "number") { console.error(`REFUSED (6): __byKind.${k} carries no numeric count`); process.exit(6) }
+  if (b.count !== rows[k].edges) { console.error(`REFUSED (6): __byKind.${k} count ${b.count} != the arm's edge count ${rows[k].edges} — the kind block and the measurement disagree`); process.exit(6) }
+  if (!b.expressibility || !b.expressibility.reason || !b.falsifier?.run || !b.falsifier?.wouldFail) {
+    console.error(`REFUSED (6): __byKind.${k} carries an incomplete expressibility ruling (verdict/reason/falsifier)`); process.exit(6)
+  }
+}
+if (Object.keys(byKind).length !== LABELS.length) { console.error(`REFUSED (6): __byKind carries ${Object.keys(byKind).length} kinds, not ${LABELS.length}`); process.exit(6) }
+const BYKIND_SUM = LABELS.reduce((n, l) => n + byKind[l].count, 0)
+if (BYKIND_SUM !== totalEdges) { console.error(`REFUSED (6): __byKind counts sum to ${BYKIND_SUM} != the fleet edge total ${totalEdges}`); process.exit(6) }
+// THE TWO BLOCKS MUST NOT BE CONFUSED, AND THE DECLARATION ASSERTS THE DIFFERENCE RATHER THAN ASSUMING
+// IT: the cause block prices the residual (140,489), the kind block enumerates the population
+// (327,761). If a future edit ever copies one into the other, this fires.
+if (RULED_SUM === BYKIND_SUM) { console.error(`REFUSED (6): cause counts (${RULED_SUM}) and __byKind counts (${BYKIND_SUM}) are the same number — the residual and the population are different quantities and one of them has been copied`); process.exit(6) }
+
+// ── CLAUSE 3 MUST NOT READ `__byKind`, AND THIS PROVES IT RATHER THAN ASSUMING IT ──────────────
+//
+// R113/R116 record the failure this guards: erlang stated its 14 KIND counts as BARE keys inside
+// `causeRulings`, those counts summed to 1,028,057 against a 125,405 residual, and clause 3's
+// `declaredRuled < residual` test PASSED a lane that had priced nothing. The guard that keeps it out
+// is arithmetic (`sumIncludingKinds <= residual` decides whether bare kind keys count as causes).
+//
+// ⚠ THIS LANE'S `__byKind` MEMBERS CARRY `population` — clause 6 requires it — which is exactly the
+// field clause 3's `entries` filter selects on (`:4219`: `.population === fp`). So the kinds ARE
+// visible to clause 3's sum and are excluded ONLY by that arithmetic. Python and javascript ship the
+// same shape today, so this is a fleet-wide property, not a rust one. It is asserted here because a
+// declaration is the one place that can catch it BEFORE the gate runs.
+const KIND_SUM_IS_UNDER_RESIDUAL = BYKIND_SUM <= TOTAL_RESIDUAL
+if (KIND_SUM_IS_UNDER_RESIDUAL) {
+  console.error(
+    `REFUSED (6): the __byKind kind counts (${BYKIND_SUM}) do NOT exceed the residual (${TOTAL_RESIDUAL}), so clause 3's ` +
+    `R116 guard would sum them as CAUSES — the kind block would be read as a pricing of the residual it does not price.`,
+  )
+  process.exit(6)
 }
 
 const outPath = "validation/m14/instruments/rust/incoming-declaration.json"

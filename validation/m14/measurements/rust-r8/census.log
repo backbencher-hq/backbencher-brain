@@ -1,0 +1,22 @@
+[INFO] [21:57:42] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [21:57:42] [ast-engine] language grammar allocated {"language":"rust"}
+[INFO] [21:57:42] [ast-engine] language parser loaded {"language":"rust","wasmPath":"/tmp/bb-wasm_tree-sitter-rust_tree-sitter-rust.wasm_5_1sh6uuk"}
+rust-extended-types-census: 2532 files, 9 repos -> validation/m14/measurements/rust-r8/extended-census.json
+  include_string_literal: 3
+  include_non_literal: 1
+  include_str_sites: 20
+  include_bytes_sites: 2
+  mod_file_declarations: 1898
+  mod_inline: 227
+  outer_attribute_sites: 16195
+  inner_attribute_sites: 202
+  builtin_directive: 5950
+  applied_callable_candidate: 10245
+  derive_sites: 2765
+  derive_args_total: 11176
+  use_as_clause: 431
+  use_as_underscore: 132
+  render_macro_invocations: 0
+  bare_html_tags_refused: 0
+  tag_without_symbol_refused: 0
+  distinct_derived_traits: 32
