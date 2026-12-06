@@ -213,7 +213,12 @@ function readStoredModels(projectId: string, dataDir: string): StoredModelsRead 
     try {
       const rows = db
         .prepare(
-          `SELECT embedding_model AS model, COUNT(*) AS count FROM brain_semantic_embedding WHERE project_id = ? GROUP BY embedding_model`,
+          // SEM-2 (THIRD site). `bb index`, `bb stats` and the health provider were all fixed
+          // to test readability; this one was not, so keyless `bb doctor` on a vector-bearing
+          // store reported "The index holds 30,508 vector(s)" — the exact overstatement SEM-2
+          // claims is gone, resurrected in a different file. Retired `tfidf-v1` rows carry
+          // `embedding_blob IS NULL` and no query can compare against them.
+          `SELECT embedding_model AS model, COUNT(*) AS count FROM brain_semantic_embedding WHERE project_id = ? AND embedding_blob IS NOT NULL GROUP BY embedding_model`,
         )
         .all(projectId) as { model: string; count: number }[]
       return { models: rows.map((r) => ({ model: String(r.model), count: Number(r.count) })), unreadable: null }

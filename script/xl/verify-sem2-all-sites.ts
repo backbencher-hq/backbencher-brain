@@ -153,6 +153,10 @@ console.log("SEM-2 — every embedding count in the tree tests readability")
     "src/intelligence/health/health-provider.ts",
     "src/intelligence/search/semantic-search.ts",
     "src/brain/brain-index-health.ts",
+    // SEM-2 THIRD site — found by an independent verifier after the first two were fixed.
+    // Keyless `bb doctor` reported "The index holds 30,508 vector(s)" on a store whose usable
+    // population was 10,373: the overstatement SEM-2 claims is gone, resurrected elsewhere.
+    "src/setup/doctor.ts",
   ]
   // A COUNT over the embedding table must be accompanied by the readability predicate on the
   // SAME statement. Matching the statement text rather than the file avoids flagging a count
