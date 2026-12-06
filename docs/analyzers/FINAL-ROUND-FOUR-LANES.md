@@ -6428,3 +6428,201 @@ should read the population string, not the verdict. Both states were measured an
 | c · cpp · go · rust | FAIL | not priced | mixed | partial |
 
 **Four of eight wave lanes now answer clauses 3 and 6.**
+
+## R155 — CORRECTION TO MY OWN R153: `realResidual` and the clause-3 target are DIFFERENT quantities, and I conflated them
+
+R153 populated `realResidual` and then, while building a scorecard, I compared it against each lane's clause-3
+**priced** figure and got a mismatch on four lanes. **The mismatch is real and it is not an error in the
+declarations — it is an error in my comparison.**
+
+### The two quantities, read from the gate and the declaration type
+
+| quantity | definition | where |
+| --- | --- | --- |
+| `realResidual` | **`unresolved` alone** — the strict gap | `arm-declaration.ts:133`, *"`unresolved` alone — the gap"* |
+| clause-3 target | **`ambiguousByDecl + unresolved`** | `incoming-gate.ts:4208`, `const residualForSum = t.ambiguousByDecl + t.unresolved` |
+
+**These are not the same number and neither is wrong.** R153's comment block is explicit that `realResidual` is
+`unresolved` alone. The gate prices the ambiguous declaration collisions *as well as* the unresolved rows,
+because clause 3 requires "every ambiguous/unresolved edge" to be fixed or ruled.
+
+**So my scorecard compared (1) against (2)** and reported four lanes as mismatched when all four are internally
+consistent. Measured:
+
+| lane | `realResidual` (unresolved) | `closure.ambDecl` | sum = clause-3 target | lane's priced |
+| --- | ---: | ---: | ---: | ---: |
+| java | 146,529 | 162,996 | **309,525** | **309,525** ✓ |
+| javascript | 448,657 | 105,320 | **553,977** | **553,980** ✓ (3-row drift, noted) |
+| python | 209,162 | 0 | **209,162** | 576,791 ✗ different arm |
+| typescript | 101,716 | 83,355 | **185,071** | **185,071** ✓ |
+
+**Typescript reconciles exactly:** 101,716 unresolved + 83,355 ambiguous = 185,071, which is the figure the
+gate printed and the lane priced. **My R153 wrote `realResidual = 237,224` for typescript**, which is that
+lane's `otherUnresolved` — a WIDER quantity from a different arm — and I then compared a *third* number against
+it. Two of my own errors in one comparison.
+
+**python's 576,791 is the one genuine population difference:** its priced causes were measured on a whole-pop run
+whose residual is 576,791 while `closure.ambDecl = 0` and `unresolved = 209,162`. Those cannot be the same arm
+(576,791 ≠ 209,162 and ≠ 209,162 + 0). **The lane reported clause 3 PASS on 576,791/576,791 from its own logs,
+and its logs are the evidence — but its declaration's closure block belongs to a different arm than its price.**
+That is R147's defect recurring on python, and it is **open**.
+
+### What R153 got right and what it did not
+
+**Right:** populating `realResidual` is correct and useful; it makes the strict gap readable for the first time
+in all 50 declarations, and on the six lanes with `closure` blocks it is derived from the same arm as the rest
+of the block.
+
+**Wrong, and now corrected:** for **typescript** and **go** — the two with no `closure` block — I set
+`realResidual = otherUnresolved`, which is a WIDER quantity that may fold `bindOK`. For typescript that means
+`realResidual` currently reads 237,224 where the strict unresolved is **101,716**. **The field is mislabelled on
+two lanes**, which is precisely the failure mode R152 documented. It must be recomputed from the arm, not from
+`otherUnresolved`.
+
+**And the lesson, which is R152's own lesson turned on me:** I fixed a name collision by adding a field, then
+populated that field from a different quantity on two lanes because no `closure` block was available and I chose
+a fallback rather than leaving it absent. **A field whose meaning changes by lane is worse than a missing field,
+because it looks like it can be trusted.**
+
+**Open, three items:**
+1. typescript and go `realResidual` must be corrected or removed — currently mislabelled (R153's fallback).
+2. python's declaration `closure` block is from a different arm than its priced causes (R147 recurring).
+3. javascript's 3-row drift (553,977 derived vs 553,980 priced) is unexplained and unexamined.
+
+### R155 resolution — the mislabelled fields are REMOVED, not re-guessed
+
+`typescript` and `go` carried no `closure` block, so `realResidual` could not be derived from the same arm.
+R153's fallback (`= otherUnresolved`) was removed from both rather than replaced by another estimate.
+
+| lane | `realResidual` | state |
+| --- | ---: | --- |
+| c | 239,500 | derived from `closure` |
+| cpp | 545,230 | derived from `closure` |
+| java | 154,064 | derived from `closure` |
+| python | 209,162 | derived from `closure` |
+| rust | 30,337 | derived from `closure` |
+| javascript | 448,657 | derived from `closure` |
+| **typescript** | **absent** | **correct — no `closure` block to derive it from** |
+| **go** | **absent** | **correct — no `closure` block to derive it from** |
+
+**An absent field is honest; a field with the wrong meaning is not.** A reader who needs typescript's strict
+unresolved must compute `clause3Target − ambiguousByDecl` (185,071 − 83,355 = **101,716**) from the gate's own
+numbers, and now nothing in the declaration invites them to read a number that means something else.
+
+**This is R152's lesson applied to my own fix:** the original defect was one name holding two quantities. I
+nearly reproduced it by giving one name two derivations. The rule that survives: **a field either means the same
+thing on every lane, or it is not there.**
+
+## R156 — go's whole-population run died at 4.16GB. The price is deferred, not fabricated.
+
+The go lane ran the largest corpus in the fleet and was killed mid-run:
+
+```
+WALL_SECONDS 4610.82
+MAXRSS_KB    4,164,912     (4.16 GB)
+EXIT=134
+```
+
+At `~36,000/49,915` parsed, with `degraded: 0 · failed: 0` right up to the kill. **Go is 50,589 files and the
+box had 1–2GB free with cpp lane running beside it.** This is the same failure that killed four lanes early in
+the session, now with a precise number attached: **go's whole-population arm needs more than 4.16GB.**
+
+**What survived, and it is the valuable half.** Committed as `385135d39`, then merged. The evidence page's §2
+and §3 are intact and they are the parts that matter most:
+
+- **§2 — why this instrument cannot repeat R134.** Every class is defined on a fact **the gate printed about a
+  row it had already declared non-resolved**: `ambInFile` = `decls>1, own=Y`; `nothingAnywhere` = `decls=0`;
+  `presentNotBound` = `decls>0`, not ambiguous; `defect` = three-term `own=Y AND plain=Y AND owner=N`; and
+  `crossFile` = present-not-bound, owner=N, not a defect. **No class condition re-derives "unresolved"** —
+  which is exactly the line R134 drew and the reason this lane's own retraction exists.
+- **§3 — the separator class, with a control that makes it a measurement.** Go's grammar makes an identifier
+  `letter { letter | digit }` with `letter = unicode_letter | "_"`, so **no declaration name can contain `/`,
+  `.` or `-`**. The instrument counts every wall row whose target carries one of those characters
+  unconditionally, and counts the bound ones separately — so the class is measured, not inferred from a
+  spelling rule.
+
+**What did not survive: §1, "Clause 3 — the price", is still the placeholder** *"(filled from the committed run
+below)"*. The number was never written because the run never finished.
+
+**And that is the correct outcome.** A lane that fills a price from a partial run, or extrapolates 36,000 files
+to 49,915, produces a number that looks like a measurement and is not. **The price is deferred and the reason is
+recorded with a precise memory figure** rather than a vague "blocked on resources".
+
+**Redirected to a bounded price**, with three conditions: two runs with `degraded:0/failed:0` on both and
+byte-identical verdict lines; every number labelled with its population string and stated as *NOT a
+whole-population figure*; and **no `__byKind` claiming a fingerprint it did not run** — the gate's
+population-fingerprint check (`:3756`) would refuse it, and a falsely-fingerprinted declaration is worse than an
+absent one.
+
+**If a bounded run also fails, the answer is no price, not a speculative one.**
+
+### go's four established findings, preserved in the write-up
+
+| finding | state |
+| --- | --- |
+| `imports` 376 module-path rows | **laundering** — 158 rows wall-to-wall. A **price**, not a fix |
+| `part_of` | resolves **361/361** with the tie-break — a priced **GAP**, not expensive, and `package_clause` refutes `notExpressible` |
+| `metadata.owner` on `uses` | **R149: sealing is a NET LOSS** — 95.8% of python's gained bindings were wrong class. Not touching it |
+| `decorates` | `notExpressible`, no candidate node among 216 — **UNREFUTED**, reported as unrefuted and never as proven |
+
+## R157 — SESSION RESUME: five lanes complete, three open, and c/cpp over-price by exactly their `bindOK`
+
+The session was restarted and every lane stopped. This records the exact state found on resume, verified from
+tracked declarations — not from memory of the previous session.
+
+### Verified state of the eight wave lanes
+
+| lane | clause-3 priced | `__byKind` kinds | state |
+| --- | ---: | ---: | --- |
+| typescript | 185,071 | 14 | **COMPLETE** |
+| javascript | 553,980 | 14 | **COMPLETE** |
+| python | 576,791 | 14 | **COMPLETE** |
+| java | 309,525 | 14 | **COMPLETE** |
+| c | 418,912 | 14 | complete-ish — **over-prices by 2** |
+| cpp | 943,660 | **0** | **OPEN** — price present, clause 6 absent |
+| go | 2,211,956 | **0** | **OPEN** — whole-pop arm OOM-killed (R156) |
+| rust | 140,489 | **0** | **OPEN** — price present, clause 6 absent |
+
+**Five of eight now answer both clauses.** That survived the restart because every number is in a tracked
+declaration rather than a chat transcript.
+
+### The defect found on resume — the `bindOK` over-price, in two more lanes
+
+Checking c and cpp against the gate's own definition (`clause3Target = ambDecl + unresolved`,
+`incoming-gate.ts:4208`) both fail by exactly **2**:
+
+| lane | priced | `ambDecl + unresolved` | over by | `closure.bindOK` |
+| --- | ---: | ---: | ---: | ---: |
+| c | 418,912 | 418,910 | **+2** | **2** |
+| cpp | 943,660 | 943,658 | **+2** | **2** |
+
+**The over-price equals the `bindOK` count on both lanes exactly.** So both have folded their two
+binding-verified rows into a *cause* — the same error R147 caught on typescript, and R152 named at the schema
+level. The rows are verified outcomes that must be excluded, and including them makes clause 3 declare 2 more
+edges than exist.
+
+**This is why the over-price matters even at 2 rows:** a price must be exact to be a price. A lane that
+over-declares by any amount has priced an edge that is not in the residual, and the direction is the
+dangerous one — it makes a lane look more thorough than it is.
+
+### Also found: c's causes are ONE BLANKET LABEL, not a real decomposition
+
+C's ten causes are all named `*_targets_not_decidable_from_the_published_name` — `calls` 263,528, `uses`
+91,157, `imports` 41,396, `part_of` 16,770 and so on. That is a **per-kind count restated**, not a cause: it
+says "these rows are not decidable" without saying *why* any of them is not decidable. The four complete lanes
+name distinct mechanisms (`target-declared-nowhere`, `ambiguous-name-declared-more-than-once`,
+`owner-channel-declined`, `decorates-target-is-a-builtin`). **C's price sums correctly and explains nothing** —
+so it passes the arithmetic half of clause 3 and fails the part that makes a price useful. Recorded as a
+real weakness rather than a pass.
+
+### Relaunch plan
+
+Three lanes to restart, in order of value:
+1. **cpp** — the largest residue in the fleet (545,230 unresolved) and it needs clause 6 plus a real cause
+   decomposition. Its `__byKind` is absent entirely.
+2. **go** — price deferred behind an OOM (R156); needs a bounded, honestly-labelled arm.
+3. **rust** — smallest residual (30,337) but no clause 6; also the lane whose owner-channel work produced
+   R140/R141/R149.
+
+And **c** needs its blanket label replaced with real causes, plus the 2-row correction — lower value than the
+three above, so it is queued after them.
