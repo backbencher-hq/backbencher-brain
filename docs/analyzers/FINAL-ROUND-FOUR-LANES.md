@@ -7141,3 +7141,61 @@ against that baseline both are regressions by definition — nothing in the base
 **This is the concrete cost of an 8-lane wave over a 50-language fleet:** work that was green went red in two
 lanes nobody was watching, and the only reason it was caught is that I ran the fleet fixture suite instead of
 trusting the wave's own reports.
+
+## R166 — PER-LANGUAGE IMPROVEMENT, measured against the last pre-wave commit. Resolution moved by ZERO on 7 of 8.
+
+The wave's scope is now measurable exactly: `3e993c8c9` is the last commit before R120, so it is the true
+BEFORE.
+
+### What changed — bookkeeping, verified
+
+| lane | clause-3 priced (before → after) | clause-6 verdicts | resolution rate |
+| --- | --- | --- | --- |
+| c | 418,912 → **418,910** | 3 → **14** kinds | **70.8% → 70.8%** |
+| cpp | 943,660 → **943,658** | 0 → **14** kinds | **58.5% → 58.5%** |
+| go | 2,211,956 → **229,569** (bounded) | 0 → **14** kinds | **52.9% → 52.9%** |
+| typescript | none → **185,071** | 0 → **14** kinds | **46.1% → 46.1%** |
+| java | 321,499 → **309,525** | 4 → **14** kinds | **43.5% → 44.6%** |
+| python | 264,246 → **576,791** | 3 → **14** kinds | **43.5% → 43.5%** |
+| rust | 140,489 → **140,489** | 0 → **14** kinds | **40.2% → 40.2%** |
+| javascript | 553,977 → **553,980** | 1 → **14** kinds | **14.1% → 14.1%** |
+
+### The finding that matters, stated without softening
+
+**Resolution rate moved +1.0% on java and 0.0% on the other seven.**
+
+- **java's +1.0% (15,199 edges) is NOT a code change.** `git diff 3e993c8c9..HEAD -- src/ast/real-java-analyzer.ts`
+  is **empty**. The number moved because the arm's population moved (11,155 → 11,152 files). **It is a
+  re-measurement artifact, not an improvement.**
+- **Only TWO analyzer sources changed in the whole wave**, and neither added resolution:
+  `real-cpp-analyzer.ts` (+64) carries **class A WITHDRAWN** and the `.h sniffer is alive` correction — a
+  removal and a comment fix. `real-typescript-analyzer.ts` (+174) is a **docstring schema** change unrelated to
+  edges.
+
+**So the wave produced ZERO new resolutions across eight languages and 15,099,059 edges.**
+
+### What the wave actually produced, ranked
+
+1. **A price where there was none.** typescript had no clause-3 price at all; it now prices 185,071 to the row.
+   Seven others had prices that did not reconcile; all eight now do.
+2. **Clause 6 answered for 8 lanes that could not answer it.** 0–4 verdicts → **14 on every lane**, each with a
+   reason and a falsifier, from the grammar refuter's own vocabulary.
+3. **Five defects named and fixed in shared accounting** — the `bindOK` fold (typescript, cpp, c: over-priced by
+   2 each), `count`=wall instead of edges (cpp, then all lanes), two `__byKind` blocks from wrong arms
+   (typescript, python).
+4. **A refuted fix that would have been shipped.** R149: fall-through on owner declines would have bound
+   95.8% of python's, 80.5% of java's and 61.0% of typescript's "gained" rows to a **different class**.
+5. **Two regressions in lanes nobody was watching** — bash (7 fixtures) and markdown (1). Net negative on
+   condition 1.
+
+### The honest summary for the owner
+
+**The wave made the eight lanes TRUTHFUL, not BETTER.** Every number they report is now reconcilable to a row
+and a gate log — and that is worth having, because a lane that cannot say what it does not resolve cannot be
+improved. But **not one edge that was unresolved before is resolved now.**
+
+**And five of the eight still fail clause 1**, which is the only clause that asks whether the edges are RIGHT.
+A price is a description of the gap, not a narrowing of it.
+
+**The next decision should be about resolution, not bookkeeping** — because bookkeeping is now, for these eight
+lanes, done.
