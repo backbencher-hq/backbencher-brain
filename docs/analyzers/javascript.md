@@ -1369,3 +1369,34 @@ PASS**.
 **Evidence:** `validation/m14/measurements/js-final/` (`gate-arm-A.log`, `gate-arm-B.log` — the raw
 240 MB `--dump` files are gitignored and reproduced by one command), `split-arm-A.json`,
 `validation/m14/instruments/javascript/incoming-declaration.json`.
+
+### The trap, stated for the next reader: two keys named `otherUnresolved`
+
+Checking this declaration against R147's standard found the defect in a sharper form than TypeScript's.
+**Two keys with the SAME NAME hold DIFFERENT quantities**, both measured on the committed file:
+
+| key | value | what it holds |
+| --- | ---: | --- |
+| `meta.closure.otherUnresolved` | **448,657** | plain unresolved — that block lists `bindOK` nowhere, so it does not fold it in |
+| `Σ types[k].otherUnresolved` | **1,192,511** | `unresolved + bindOK`, per kind |
+
+The identity `types[k].otherUnresolved === types[k].closure.unresolved + types[k].closure.bindOK` holds
+for **all 14 kinds**, and `js-causes.ts` now ASSERTS it and exits 3 if it ever stops holding. The
+per-type sum is the larger trap because it is what a reader reaches by summing the declaration's own
+type table — and pricing it would book 743,854 verified edges as unfixed work. `meta.bucketNameCollision`
+now states both meanings, the identity, the overstatement, and that **`causeRulings` is authority**.
+
+### The 3-row drift, named rather than smoothed
+
+`meta.closure` was written by an arm whose `unresolved` was 448,657; the pricing arm measured 448,660.
+That difference is this lane's own long-recorded **UNATTRIBUTED +3** (see the 2026-12-04 section) — it is
+NOT a residual and NOT an error in either count. The block is **marked, not rewritten**: it is the raw
+evidence the committed run logs are checked against, and the two arms that produced the price agree with
+each other byte-identically, so the price rests on a self-consistent pair.
+
+### Clause 3 is a WHOLE-POPULATION statement, and the gate enforces it
+
+A 300-file slice run correctly FAILS clause 3 — *"zero rulings over a 13,748-edge residual … no ruling
+… was measured over this run's population"*. That is the clause working, not a regression: the six
+causes are measured over `12394/12394` and cannot be claimed for a different population. A reader who
+re-runs this lane on a subset and sees clause 3 fail should read the population string, not the verdict.
