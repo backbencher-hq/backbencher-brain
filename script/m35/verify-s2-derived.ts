@@ -167,7 +167,21 @@ async function runSuite(): Promise<void> {
     // ── 5. history interplay: recorded state immutable ──
     await run("bb_patterns", { scope: "all", limit: 50, recordRun: true })
     const hist = JSON.parse(await run("bb_patterns", { history: true, limit: 5 }))
-    check("patterns history: returns runs (recorded state kept)", Array.isArray(hist) ? hist.length >= 0 : typeof hist === "object", "history shape intact")
+    // G-3/T6: the old predicate was `Array.isArray(hist) ? hist.length >= 0 : typeof hist === "object"`.
+    // BOTH branches are true for any array or any object, so it was a type test on a
+    // JSON.parse result and could not fail — it reported "recorded state kept" while
+    // checking nothing about the recorded state. The line above calls `recordRun: true`, so
+    // the property that matters is that the run is actually THERE.
+    const histArray = Array.isArray(hist)
+      ? hist
+      : Array.isArray((hist as any)?.runs)
+        ? (hist as any).runs
+        : []
+    check(
+      "patterns history: returns runs (recorded state kept)",
+      histArray.length > 0,
+      `history held ${histArray.length} run(s) after recordRun: true — ${JSON.stringify(hist).slice(0, 160)}`,
+    )
     check("patterns history: no staleness markers injected into history", !JSON.stringify(hist).includes("[stale]"), "")
     await run("bb_security", { recordRun: true })
     const secHist = JSON.parse(await run("bb_security", { history: true, limit: 5 }))

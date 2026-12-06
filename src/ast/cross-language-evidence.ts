@@ -161,6 +161,17 @@ export interface CrossLanguageEvidenceOutcome {
    * measurement; a zero without one is the defect this phase exists to end.
    */
   unavailableReasons: Partial<Record<DerivedBridgeMechanism, string>>
+  /**
+   * XL-6: how many include-chain walks hit INCLUDE_CHAIN_MAX_DEPTH.
+   *
+   * The counter existed and was incremented since the walk was written, and was then
+   * discarded — so the doc comment above promised "the bound is DECLARED in the outcome"
+   * while the outcome had no such field. A bounded closure that does not say it was
+   * bounded is indistinguishable from a complete one: a C/C++ header graph deeper than 8
+   * hops silently reported a floor as the whole reachable set. Now it is returned, and a
+   * non-zero value means "the closure is a floor".
+   */
+  chainDepthExhausted: number
 }
 
 /** The declared mechanisms an edge's own stored metadata may assert. A declared
@@ -199,6 +210,8 @@ export function applyCrossLanguageEvidence(
     "http-contract": 0,
     "generated-code": 0,
   }
+  // XL-6: the include-chain ceiling, hoisted so the outcome can report it.
+  let chainDepthExhaustedTotal = 0
   const out: CrossLanguageEvidenceOutcome = {
     scanned: 0,
     marked,
@@ -212,6 +225,10 @@ export function applyCrossLanguageEvidence(
       unavailableReasons: {},
     },
     unavailableReasons: {},
+    // XL-6: assigned from the walk's own counter before the outcome is returned. It starts
+    // at 0 because the walk has not run yet; the assignment below is what makes the field
+    // truthful rather than a constant.
+    chainDepthExhausted: 0,
   }
 
   // A SCOPED run restricts every statement to rows whose source or target file
@@ -303,8 +320,9 @@ export function applyCrossLanguageEvidence(
     // A bare BASENAME is DELIBERATELY not accepted: two headers can share a
     // basename in different directories, and a basename is a name — the exact
     // class of evidence this module refuses.
-    const importPathCount = markImportPathEdges(rawDb, projectId, useScope)
-    marked["import-path"] = importPathCount
+    const importPathResult = markImportPathEdges(rawDb, projectId, useScope)
+    marked["import-path"] = importPathResult.marked
+    chainDepthExhaustedTotal = importPathResult.chainDepthExhausted
 
     // ── 3. MECHANISMS ASSERTED BY THE ROW ITSELF (ffi / subprocess /
     // http-contract / generated-code). A declaration is evidence only when it is
@@ -423,6 +441,8 @@ export function applyCrossLanguageEvidence(
     }
   }
 
+  // XL-6: publish the ceiling, so a bounded closure cannot be read as a complete one.
+  out.chainDepthExhausted = chainDepthExhaustedTotal
   if (out.unavailable) log.warn("cross-language evidence could not be computed", { reason: out.unavailable })
   return out
 }
@@ -435,7 +455,11 @@ export function applyCrossLanguageEvidence(
  * Returns the number of rows now marked `import-path`, measured from the written
  * index rather than from the number of UPDATEs issued.
  */
-function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): number {
+function markImportPathEdges(
+  rawDb: RawDb,
+  projectId: string,
+  scoped: boolean,
+): { marked: number; chainDepthExhausted: number } {
   // The cross-family candidate edges, with both endpoints' files and languages.
   const candidates = rawDb
     .prepare(
@@ -459,7 +483,7 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
     targetFileId: string
     targetRelPath: string
   }>
-  if (candidates.length === 0) return 0
+  if (candidates.length === 0) return { marked: 0, chainDepthExhausted: 0 }
 
   // Every project file, by id and by path, so a resolved specifier is one lookup.
   const relPathById = new Map<string, string>()
@@ -696,7 +720,10 @@ function markImportPathEdges(rawDb: RawDb, projectId: string, scoped: boolean): 
           AND bridge_mechanism IN ('import-path', 'include-chain')`,
     )
     .get(projectId) as { c: number }
-  return Number(row?.c ?? 0)
+  // XL-6: return the ceiling alongside the count. The walk counted the edges whose
+  // breadth-first traversal hit INCLUDE_CHAIN_MAX_DEPTH and then threw the number away,
+  // so a closure that was a FLOOR was indistinguishable from a complete one.
+  return { marked: Number(row?.c ?? 0), chainDepthExhausted }
 }
 
 /**

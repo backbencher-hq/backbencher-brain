@@ -45,6 +45,25 @@ interface Outcome {
 
 const outcomes: Outcome[] = []
 
+/**
+ * Per-suite wall-clock cap for a CHILD PROCESS, and why it has to exist.
+ *
+ * These suites drive real indexers, real `bb index` subprocesses and real
+ * SIGKILLed lock holders. Measured on this machine: the slowest suite
+ * (resume-equivalence, 151-file abort fixture + several CLI runs) takes ~83s,
+ * incremental-changed ~106s, checkpoint-durability ~99s. A whole-suite run is
+ * therefore comfortably over 200s, and this script has no global timeout of its
+ * own — a single wedged child (a lock that is never reclaimed, a worker that
+ * never exits) would hang the runner forever with no output and no verdict.
+ *
+ * 15 minutes per suite is ~9x the slowest measurement: generous enough that a
+ * slow or loaded machine never trips it, tight enough that a hang is reported as
+ * a failure with the suite's partial output instead of becoming an infinite
+ * wait. SpawnSync kills the child on timeout and returns `status: null`, which
+ * the accounting below reports as its own outcome rather than as a pass.
+ */
+const SUITE_TIMEOUT_MS = 15 * 60 * 1000
+
 for (const file of suites) {
   const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" }
   if (withRepair) env.BB_TEST_INSERT_SYMBOL_REPAIR = "1"
@@ -56,6 +75,8 @@ for (const file of suites) {
     env,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
+    timeout: SUITE_TIMEOUT_MS,
+    killSignal: "SIGKILL",
   })
   const output = `${r.stdout ?? ""}${r.stderr ?? ""}`
   // The indexer is chatty on stderr; keep the readable lines only.
@@ -64,11 +85,18 @@ for (const file of suites) {
   const summary = lines.find((l) => /^[a-z-]+: \d+\/\d+ passed/.test(l)) ?? ""
   const verdict = lines.filter((l) => /(ALL PASS|FAILURE\(S\)|CRASHED)/.test(l)).slice(-1)[0] ?? ""
   const m = /(\d+)\/(\d+) passed, (\d+) failed, (\d+) negative/.exec(summary)
+  // A timeout must never look like a clean run: spawnSync reports it as a
+  // non-zero status with `signal` set and no summary line, which would
+  // otherwise be reported as "0/0 passed, exit -1" and lose the reason.
+  const timedOut = r.error?.name === "TimeoutError" || (r.status === null && r.signal === "SIGKILL")
+  if (timedOut) {
+    failures.push(`TIMEOUT after ${Math.round(SUITE_TIMEOUT_MS / 1000)}s — the suite was killed; its partial output is above`)
+  }
   outcomes.push({
     name: file.replace(/\.ts$/, ""),
-    code: r.status ?? -1,
+    code: timedOut ? -1 : (r.status ?? -1),
     passed: m ? Number(m[1]) : 0,
-    failed: m ? Number(m[3]) : 0,
+    failed: m ? Number(m[3]) : (timedOut ? 1 : 0),
     negatives: m ? Number(m[4]) : 0,
     tail: [...failures, ...(verdict ? [verdict] : [])].slice(0, 40),
   })

@@ -1723,7 +1723,7 @@ export function isContainsEdge(label: string): boolean {
  * deliberately-distinct local into a relationship. The check is Unicode-aware, because a declaration
  * may legitimately be named in a non-ASCII script.
  */
-function isPlainIdentifier(t: string): boolean {
+export function isPlainIdentifier(t: string): boolean {
   return /^[\p{L}\p{Nl}_$][\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}_$]*$/u.test(t)
 }
 

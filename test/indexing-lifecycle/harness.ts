@@ -300,6 +300,87 @@ export function diffSnapshots(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// END-STATE COMPARABILITY: the derived pass must match on BOTH sides
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// THE TEST BUG THIS EXISTS TO PREVENT. Almost every suite here compares an
+// "actual" index against a "clean full" reference with diffSnapshots(). That is
+// only a real comparison when both sides were derived to the SAME degree.
+//
+// It was not. The reference was built with `indexProjectParallel(..., {
+// skipPostProcessing: true })`, while the subject was produced by a path that
+// runs a derived pass — `bb index --resume`/`--changed` run the BOUNDED pass
+// (parallel-indexer.ts:10064), and the in-process fallback's FINAL
+// storeResults flush runs resolution inline (parallel-indexer.ts:1535,
+// `skipResolution: false`) where the worker-pool path defers every row to the
+// derived pass. Derived passes BIND relationship targets: measured on the tiny
+// 6-module fixture, the identical source yields
+//
+//     skipPostProcessing : 24 `exports` rows with target_symbol_id IS NULL  (EXT:)
+//     after a derived pass: 0 NULL, 24 bound to src/modN.ts:<name>:<line>
+//
+// so the two snapshots differed by 18-38 relationship rows that describe the
+// SAME FACT in two spellings. The assertion was comparing "is derived" against
+// "is not derived", not "is this resume correct" — and it failed on a correct
+// product.
+//
+// The fix is NOT to relax the comparison. It is to bring both sides to the same
+// derived state with a PRODUCT surface (`runPostProcessing`, the same entry
+// `bb index --post` and MCP bb_index mode=post call) before snapshotting, and to
+// ASSERT that the normalisation actually changed something on every side it was
+// applied to. If a normalisation is a no-op where it was expected to resolve
+// rows, the fixture stopped exercising the derived pass and the resulting
+// "equal" would be vacuous — so `normalizeDerived` reports what it did and the
+// caller checks it.
+
+/** What a derived-state normalisation actually did. Used to prove it was not a no-op. */
+export interface DerivedNormalisation {
+  /** Relationship rows whose target changed (bound or unbound) by the pass. */
+  changedRows: number
+  /** `exports` rows still unresolved afterwards. */
+  unresolvedExports: number
+}
+
+/**
+ * Run the derived-data pass on a project so a snapshot of it is comparable to a
+ * snapshot of any other FULLY-derived index.
+ *
+ * Idempotent, and safe on an already-derived index (the phases just re-measure).
+ * This is the product's own documented remediation for deferred derived data —
+ * `bb index --post` — not a test-side rewrite.
+ *
+ * `lockHeld` is left at its default (false) so the pass takes the project lock
+ * like the shipped `bb index --post` does. Passing true here would skip the
+ * acquire and race a concurrently-running indexer, which is another agent's
+ * scope in this repo; the lock is cheap and this is a single-shot call.
+ */
+export async function normalizeDerived(projectId: string): Promise<DerivedNormalisation> {
+  const { runPostProcessing } = await import("../../src/ast/parallel-indexer")
+  const db = await rawDb(projectId)
+  const countResolved = () =>
+    Number(
+      (db
+        .prepare(
+          "SELECT COUNT(*) c FROM brain_relationship WHERE project_id = ? AND target_external IS NOT NULL AND target_symbol_id IS NOT NULL",
+        )
+        .get(projectId) as any).c,
+    )
+  const before = countResolved()
+  await runPostProcessing(projectId, { lockHeld: false })
+  const after = countResolved()
+  return {
+    changedRows: Math.abs(after - before),
+    unresolvedExports: Number(
+      (db
+        .prepare(
+          "SELECT COUNT(*) c FROM brain_relationship WHERE project_id = ? AND relationship_type = 'exports' AND target_symbol_id IS NULL",
+        )
+        .get(projectId) as any).c,
+    ),
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // "Was this file re-parsed?" — the sentinel instrument
 // ─────────────────────────────────────────────────────────────────────────────
 

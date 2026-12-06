@@ -831,6 +831,11 @@ export function resolveReferences(
       // still the calling symbol's own indexed range, which is what the
       // `declaration` substitute uses and what the caller declaration line
       // comes from.
+      // EN-4: see rich_hover.ts — `confidence` is a per-analyzer LITERAL (0.9 on 60.1% of
+      // edges), so it cannot order a symbol's edges on its own and the `r.id` tiebreak was
+      // deciding. The binding basis is the real evidence strength, so it is the second key.
+      // Stated as a JS comment, not a `--` comment in the SQL: backticks inside a template
+      // literal terminate it.
       `SELECT r.id, r.source_symbol_id, r.target_symbol_id,
               r.confidence, r.relationship_type,
               ${STORED_LINE_SELECT},
@@ -846,7 +851,16 @@ export function resolveReferences(
        LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
        LEFT JOIN brain_file tf ON tf.id = ts.file_id
        WHERE r.target_symbol_id = ?
-       ORDER BY r.confidence DESC, r.id`,
+       ORDER BY r.confidence DESC,
+                CASE COALESCE(json_extract(r.metadata, '$.bindingBasis'), '')
+                  WHEN 'import-path' THEN 0
+                  WHEN 'include-graph' THEN 0
+                  WHEN 'r1-qualified-name' THEN 1
+                  WHEN 'i13-ranked' THEN 2
+                  WHEN 'r2-bare-name' THEN 3
+                  ELSE 2
+                END,
+                r.id`,
     )
     .all(symbol.id) as EdgeRow[];
 

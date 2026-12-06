@@ -211,13 +211,30 @@ export namespace CrossLanguageIntelligencePersister {
         //
         // This predicate used to be `source.language !== target.language`, which reads
         // `unknown` as if it were a language name and therefore counts "markdown vs
-        // unknown" as a cross-language pair. Measured on the live index (7,346 files /
-        // 215,525 symbols / 783,725 relationships): the persister's predicate selects
-        // **473,811** edges, of which only **1,191** have two genuinely different
-        // languages. The other **472,620** are false positives where exactly ONE
-        // endpoint carries `unknown` (an orphan/unindexed symbol — `langOf` in
-        // `cross-language-intelligence.ts` deliberately leaves those as `"unknown"` so
-        // the absence stays visible).
+        // unknown" as a cross-language pair. The original measurement was 473,811 edges
+        // selected, of which 1,191 had two genuinely different languages and 472,620 were
+        // false positives where exactly ONE endpoint carried `unknown` (an orphan symbol —
+        // `langOf` in `cross-language-intelligence.ts` deliberately leaves those as
+        // `"unknown"` so the absence stays visible).
+        //
+        // XL-7: THOSE NUMBERS ARE A HISTORICAL RECORD, NOT A LIVE CLAIM, and they were
+        // being read as one. Quoting a frozen count as if it were current is the same
+        // defect class as the `214,122 of 214,235` figure that was wrong in three ways.
+        //
+        // THE MEASUREMENT THAT MATTERS, re-taken at the current index:
+        //   · rows whose two endpoints carry different KNOWN languages ... 871
+        //   · of those, rows carrying an evidenced bridge mechanism .......  20
+        //
+        // The gap is the point. 871 is a LABEL-BOUNDARY count — "these two files have
+        // different language strings" — not a count of hand-offs. 851 of the 871 are
+        // name coincidences whose only support was the differing label, which is exactly
+        // what XL-4/XL-10 removed. The product's honest cross-language number is the
+        // EVIDENCED one (20 here, 905 on aspnetcore), and any surface that reports 871 as
+        // "real hand-offs" is reporting the label boundary again.
+        //
+        // So this predicate is correct for what it does — it stops counting an absent
+        // language as a second language — but it is NOT the definition of a hand-off.
+        // `is_cross_language` plus a non-null `bridge_mechanism` is.
         //
         // I9's fix stopped both endpoints being `"unknown"` (that count is now 0). It did
         // not stop ONE endpoint being `"unknown"`, and that is the larger population —
@@ -781,7 +798,9 @@ export namespace CrossLanguageIntelligencePersister {
       line_count: 0,
       language: null,
       last_modified: Date.now(),
-      indexed_at: new Date().toISOString(),
+      // SC-11: `indexed_at` was dropped from the schema (no writer, no reader).
+      // This placeholder row was its only source, and a synthetic
+      // `cross_lang_file_*` row's timestamp is not an index fact anyway.
       layer: null,
       is_test_file: false,
       is_config_file: false,

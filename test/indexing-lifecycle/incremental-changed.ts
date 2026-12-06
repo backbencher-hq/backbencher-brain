@@ -137,8 +137,15 @@ suite.section("3. a file deleted from disk is purged by `--changed`")
   suite.check("the deleted file's brain_file row is purged (no ghost file row)", ghost.c === 0, `rows=${ghost.c}`)
   const ghostSyms = db.prepare("SELECT COUNT(*) c FROM brain_symbol WHERE project_id = ? AND id LIKE ?").get(pid, `${pid}:src/mod7.ts:%`) as any
   suite.check("the deleted file's symbols are purged too", ghostSyms.c === 0, `rows=${ghostSyms.c}`)
-  const refAfterDelete = await cleanRebuild(fx.root, pid)
+  // SNAPSHOT BEFORE THE REBUILD. This read used to happen AFTER cleanRebuild(),
+  // which wipes the project and re-indexes it — so both sides of the comparison
+  // were snapshots of the SAME freshly-wiped index and the assertion could not
+  // fail. It "passed" while asserting nothing, which is the exact defect class
+  // this campaign removes (see docs/index-integrity/BOARD.md rows G-3/G-4).
+  // Capturing the incremental state first makes the comparison real: it now
+  // asks whether the `--changed`-after-delete index equals a clean rebuild.
   const snapAfterDelete = await snapshotIndex(pid, fx.root)
+  const refAfterDelete = await cleanRebuild(fx.root, pid)
   const delDiff = diffSnapshots(refAfterDelete, snapAfterDelete, "clean-full", "incremental-after-delete")
   suite.check("END STATE: the index equals a clean full index after a deletion", delDiff.length === 0, delDiff.slice(0, 3).join(" || "))
 }

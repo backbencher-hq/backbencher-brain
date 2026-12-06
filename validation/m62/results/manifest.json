@@ -34,11 +34,11 @@
         "status": "known-gap",
         "verifierCommand": "npx tsx script/m62/verify-governance.ts",
         "evidenceFile": "G1.json",
-        "passed": 9,
-        "failed": 2,
-        "realFailed": 2,
+        "passed": 7,
+        "failed": 4,
+        "realFailed": 4,
         "negativeCases": 8,
-        "recordCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc"
+        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1"
       }
     },
     {
@@ -72,15 +72,15 @@
         "mutantsCaught": 9,
         "mutantsTotal": 9,
         "negativeCases": 9,
-        "recordCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
-        "recordSealedAt": "2026-11-09T10:22:32.864Z"
+        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
+        "recordSealedAt": "2026-12-03T21:42:21.392Z"
       }
     },
     {
       "code": "A2",
       "githubIssue": 876,
       "tool": "m62-consumers",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "consumer adoption: the engine, the hub payload, bb_graph, the webview mirror and the declared kinds; the permanence lint",
       "acceptanceCriteria": [
         "no surface shows an unlabeled substitute or a fabricated position; the engine has no positional fallback",
@@ -99,17 +99,17 @@
         "script/m62/verify-consumers.ts"
       ],
       "evidence": {
-        "status": "verified",
+        "status": "known-gap",
         "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
         "evidenceFile": "A2.json",
-        "passed": 33,
-        "failed": 0,
+        "passed": 32,
+        "failed": 1,
         "realFailed": 0,
         "mutantsCaught": 8,
         "mutantsTotal": 8,
         "negativeCases": 8,
-        "recordCommit": "52d54dac5bb8a8ff0e5f99dd1ea1a75eb91d6cdc",
-        "recordSealedAt": "2026-11-09T10:22:53.529Z"
+        "recordCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
+        "recordSealedAt": "2026-12-03T21:42:52.623Z"
       }
     },
     {
@@ -150,7 +150,7 @@
       "code": "X1",
       "githubIssue": 878,
       "tool": "m62-closure",
-      "status": "verified",
+      "status": "known-gap",
       "scope": "the lane closure audit: M62 plus the IDE lane re-audited at one HEAD, with generated packs",
       "acceptanceCriteria": [
         "the audit requires the m62 ledger closed, every M62 gate re-executed in the same run, and the lane bars fresh by relevance",

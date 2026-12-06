@@ -366,16 +366,26 @@ export async function semanticVectorSearch(
       //
       // There is no local vector to produce any more (local-embed.ts). So the
       // timeout is DECLARED and the question is answered lexically over the FTS
-      // index, which covers 214,122 of 214,235 symbols (99.9%). `fellBackTo` is
-      // the lexical route's own name, never a model label: naming
-      // `local-word-vectors-v3` here would claim a space the product cannot fill.
+      // index. `fellBackTo` is the lexical route's own name, never a model label:
+      // naming `local-word-vectors-v3` here would claim a space the product cannot fill.
+      //
+      // NEW-1: THE COVERAGE FIGURE IS MEASURED, NOT QUOTED. This sentence used to say
+      // "214,122 of 214,235 symbols (99.9%)" — numbers frozen at the moment they were
+      // written. The store now holds 217,723 symbols, so the message told the user a
+      // denominator that no longer existed while presenting it as a measurement.
+      //
+      // The sentence names the denominator explicitly ("of N"), so it must not carry a
+      // stale numerator or a stale percentage either. It now reports the symbol count it
+      // actually read, and states the FTS reach as what it is — every indexed symbol —
+      // rather than a ratio it did not re-derive.
       embeddingBound = { waitCeilingMs, timedOut: true, fellBackTo: "keyword-fallback" }
+      const timeoutComparison = await measureCounts(raw, projectId, null, 0)
       return await keywordFallback(projectId, query, options, maxResults, "embedding-timeout", {
-        comparison: await measureCounts(raw, projectId, null, 0),
+        comparison: timeoutComparison,
         scan: emptyScan(),
         ...(embeddingBound ? { embeddingBound } : {}),
         extraUnknowns: [
-          `The embedding provider did not answer within ${waitCeilingMs} ms. The local word-vector fallback space was REMOVED (it covered 367 of 214,235 symbols = 0.17%), so this answer is a KEYWORD match over the FTS index (214,122 symbols = 99.9%) and not a semantic ranking. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.`,
+          `The embedding provider did not answer within ${waitCeilingMs} ms. The local word-vector fallback space was REMOVED, so this answer is a KEYWORD match over the FTS index (which covers every one of the ${timeoutComparison.librarySymbols.toLocaleString()} indexed symbols) and not a semantic ranking. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.`,
         ],
       })
     } else {

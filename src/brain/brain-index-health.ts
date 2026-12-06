@@ -1015,17 +1015,38 @@ export async function checkEmbeddingCoverage(rawDb: any, projectId: ProjectID): 
   //
   // The all-symbols share is still printed, so nothing is hidden — it is just
   // no longer the number the verdict is derived from.
+  // RV-A-3: COUNT ONLY VECTORS A QUERY CAN READ.
+  //
+  // This counted every row in the table, including the retired `tfidf-v1` sparse rows
+  // (`embedding_blob IS NULL`, no dense vector, unreadable by any path). Worse, the
+  // DENOMOMINATOR below was derived from those same rows, so the two errors moved
+  // together: adding 12 UNREADABLE rows moved the verdict from `error` at 79% to `pass`
+  // at 84%. A score that RISES when the store gets less able to answer is a check that
+  // cannot fail in the direction it exists for.
+  //
+  // Measured on the live store: it reported `ok` at 56.1% when the honest figure against
+  // its own denominator was 19.1% — below its own `error: 20` threshold. The verdict was
+  // inverted, not merely optimistic.
+  //
+  // `embedding_blob IS NOT NULL` is the exact test for "a query can read this", and it is
+  // deliberately model-agnostic: a future provider that stores dense vectors counts
+  // automatically without this line changing.
   const embedRow = rawDb.prepare(`
-    SELECT COUNT(DISTINCT entity_id) as count FROM brain_semantic_embedding WHERE project_id = ?
+    SELECT COUNT(DISTINCT entity_id) as count FROM brain_semantic_embedding
+    WHERE project_id = ? AND embedding_blob IS NOT NULL
   `).get(projectId) as any
   const embedded = embedRow?.count ?? 0
 
   // Which kinds the embedder actually targets here, and how many symbols exist
   // of each. Bounded by the vocabulary of kinds (a handful), so this stays cheap
   // enough for the indexer's hot path.
+  //
+  // RV-A-3: the denominator must be built from READABLE vectors only. Deriving the
+  // target kinds from unreadable rows let the denominator absorb the same fiction as
+  // the numerator, which is what made the score go UP when 12 unreadable rows were added.
   const targetKinds = rawDb.prepare(`
     SELECT entity_type AS kind, COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding
-    WHERE project_id = ? GROUP BY entity_type ORDER BY c DESC
+    WHERE project_id = ? AND embedding_blob IS NOT NULL GROUP BY entity_type ORDER BY c DESC
   `).all(projectId) as any[]
 
   let targetSymbols = 0

@@ -1,638 +1,733 @@
 {
-  "meta": {
-    "lang": "python",
-    "asked": "the whole-population declaration of python's 14-value vocabulary, measured over the WHOLE admitted population in ONE arm; this is not a sample",
-    "instrument": "script/m14/incoming-gate.ts, read by script/m14/completion-gate.ts",
-    "instrumentVersion": "2026-10-22 (eleven-term closure, five-bucket coarsening, causeRulings)",
-    "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-    "populationRule": "the ADMITTED set is the GIT-TRACKED set under the 1 MiB cap, NOT the disk: git ls-files per checkout under $PWD/.corpus, keeping .py/.pyi/.pyw, dropping paths absent on disk and paths over 1 MiB. MEASURED 2026-10-22: 14,093 tracked = 11,559 admitted + 2,533 absent + 1 over cap.",
-    "corpusRoot": "$PWD/.corpus",
-    "corpusTotal": 11559,
-    "parsed": 11559,
-    "sample": 11559,
-    "extension": "py,pyi,pyw",
-    "corpusRepos": 51,
-    "corpusReposNote": "51 is the GATE's own basis (one repository per admitted file group, script/m14/incoming-gate.ts:526). The corpus itself carries 202 checkouts, 52 of which hold any .py/.pyi/.pyw at all -- two different questions with two different answers, and both are stated.",
-    "arm": "no --index, the fail-closed control",
-    "armReason": "every cause ruling's count is read from THIS arm's TABLE 1, so the declaration and its rulings cannot disagree about which measurement they describe. The indexed arm is measured on the same population and published beside it.",
-    "edges": 1332030,
-    "closure": {
-      "formula": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges",
-      "thisArm": "1,332,030 = 579,258 + 368,213 + 209,162 + 13,217 + 0 + 0 + 133,044 + 29,136 + 0 + 0 + 0",
-      "residual": "residual = amb(decl) + unresolved",
-      "ambKind_AND_collRes_REPORTED_BESIDE": "amb(kind) is a SUBSET of amb(decl) and collRes a SUBSET of resolved; both are reported beside the closure and NEVER added to it"
-    },
-    "sourceCell": "validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74",
-    "generated": "2026-10-22",
-    "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 — the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) — the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2)."
+ "meta": {
+  "lang": "python",
+  "asked": "the whole-population declaration of python's 14-value vocabulary, measured over the WHOLE admitted population in ONE arm; this is not a sample",
+  "instrument": "script/m14/incoming-gate.ts, read by script/m14/completion-gate.ts",
+  "instrumentVersion": "2026-10-22 (eleven-term closure, five-bucket coarsening, causeRulings)",
+  "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
+  "populationRule": "the ADMITTED set is the GIT-TRACKED set under the 1 MiB cap, NOT the disk: git ls-files per checkout under $PWD/.corpus, keeping .py/.pyi/.pyw, dropping paths absent on disk and paths over 1 MiB. MEASURED 2026-10-22: 14,093 tracked = 11,559 admitted + 2,533 absent + 1 over cap.",
+  "corpusRoot": "$PWD/.corpus",
+  "corpusTotal": 11559,
+  "parsed": 11559,
+  "sample": 11559,
+  "extension": "py,pyi,pyw",
+  "corpusRepos": 51,
+  "corpusReposNote": "51 is the GATE's own basis (one repository per admitted file group, script/m14/incoming-gate.ts:526). The corpus itself carries 202 checkouts, 52 of which hold any .py/.pyi/.pyw at all -- two different questions with two different answers, and both are stated.",
+  "arm": "no --index, the fail-closed control",
+  "armReason": "every cause ruling's count is read from THIS arm's TABLE 1, so the declaration and its rulings cannot disagree about which measurement they describe. The indexed arm is measured on the same population and published beside it.",
+  "edges": 1332030,
+  "closure": {
+   "formula": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges",
+   "thisArm": "1,332,030 = 579,258 + 368,213 + 209,162 + 13,217 + 0 + 0 + 133,044 + 29,136 + 0 + 0 + 0",
+   "residual": "residual = amb(decl) + unresolved",
+   "ambKind_AND_collRes_REPORTED_BESIDE": "amb(kind) is a SUBSET of amb(decl) and collRes a SUBSET of resolved; both are reported beside the closure and NEVER added to it"
   },
-  "types": {
-    "calls": {
-      "edges": 538198,
-      "resolved": 191510,
-      "ambiguous": 162044,
-      "otherUnresolved": 113041,
-      "external": 71603,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 191510,
-        "amb(decl)": 162044,
-        "unresolved": 99824,
-        "bindOK": 13217,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 55041,
-        "ext?": 16562,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 82682,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "uses": {
-      "edges": 391624,
-      "resolved": 133221,
-      "ambiguous": 187817,
-      "otherUnresolved": 49450,
-      "external": 21136,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 133221,
-        "amb(decl)": 187817,
-        "unresolved": 49450,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 17063,
-        "ext?": 4073,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 75650,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "contains": {
-      "edges": 136287,
-      "resolved": 136233,
-      "ambiguous": 0,
-      "otherUnresolved": 54,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 136233,
-        "amb(decl)": 0,
-        "unresolved": 54,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 95730,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "imports": {
-      "edges": 100237,
-      "resolved": 26476,
-      "ambiguous": 8814,
-      "otherUnresolved": 42424,
-      "external": 22523,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 26476,
-        "amb(decl)": 8814,
-        "unresolved": 42424,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 22453,
-        "ext?": 70,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 2891,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "references": {
-      "edges": 62316,
-      "resolved": 26557,
-      "ambiguous": 5968,
-      "otherUnresolved": 2033,
-      "external": 27758,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 26557,
-        "amb(decl)": 5968,
-        "unresolved": 2033,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 20896,
-        "ext?": 6862,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 2280,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "exports": {
-      "edges": 3043,
-      "resolved": 2751,
-      "ambiguous": 279,
-      "otherUnresolved": 13,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 2751,
-        "amb(decl)": 279,
-        "unresolved": 13,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 145,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "extends": {
-      "edges": 21004,
-      "resolved": 14132,
-      "ambiguous": 2640,
-      "otherUnresolved": 44,
-      "external": 4188,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 14132,
-        "amb(decl)": 2640,
-        "unresolved": 44,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 3859,
-        "ext?": 329,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 1000,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "implements": {
-      "edges": 334,
-      "resolved": 193,
-      "ambiguous": 0,
-      "otherUnresolved": 3,
-      "external": 138,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 193,
-        "amb(decl)": 0,
-        "unresolved": 3,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 42,
-        "ext?": 96,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "overrides": {
-      "edges": 33541,
-      "resolved": 33541,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 33541,
-        "amb(decl)": 0,
-        "unresolved": 0,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "instantiates": {
-      "edges": 13175,
-      "resolved": 13175,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 13175,
-        "amb(decl)": 0,
-        "unresolved": 0,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "decorates": {
-      "edges": 32271,
-      "resolved": 1469,
-      "ambiguous": 651,
-      "otherUnresolved": 15317,
-      "external": 14834,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 1469,
-        "amb(decl)": 651,
-        "unresolved": 15317,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 13690,
-        "ext?": 1144,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 596,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "renders": {
-      "edges": 0,
-      "resolved": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 0,
-        "amb(decl)": 0,
-        "unresolved": 0,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "mixes_in": {
-      "edges": 0,
-      "resolved": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 0,
-        "amb(decl)": 0,
-        "unresolved": 0,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
-    },
-    "part_of": {
-      "edges": 0,
-      "resolved": 0,
-      "ambiguous": 0,
-      "otherUnresolved": 0,
-      "external": 0,
-      "unclassed": 0,
-      "closure": {
-        "resolved": 0,
-        "amb(decl)": 0,
-        "unresolved": 0,
-        "bindOK": 0,
-        "bind?": 0,
-        "bindFAIL": 0,
-        "extOK": 0,
-        "ext?": 0,
-        "extFAIL": 0,
-        "causeOK": 0,
-        "causeFAIL": 0
-      },
-      "reported_beside_never_added": {
-        "collRes": 0,
-        "amb(kind)": 0,
-        "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      }
+  "sourceCell": "validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74",
+  "generated": "2026-10-22",
+  "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 — the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) — the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2)."
+ },
+ "types": {
+  "calls": {
+   "edges": 538198,
+   "resolved": 191510,
+   "ambiguous": 162044,
+   "otherUnresolved": 113041,
+   "external": 71603,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 191510,
+    "amb(decl)": 162044,
+    "unresolved": 99824,
+    "bindOK": 13217,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 55041,
+    "ext?": 16562,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 82682,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "uses": {
+   "edges": 391624,
+   "resolved": 133221,
+   "ambiguous": 187817,
+   "otherUnresolved": 49450,
+   "external": 21136,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 133221,
+    "amb(decl)": 187817,
+    "unresolved": 49450,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 17063,
+    "ext?": 4073,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 75650,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "contains": {
+   "edges": 136287,
+   "resolved": 136233,
+   "ambiguous": 0,
+   "otherUnresolved": 54,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 136233,
+    "amb(decl)": 0,
+    "unresolved": 54,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 95730,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "imports": {
+   "edges": 100237,
+   "resolved": 26476,
+   "ambiguous": 8814,
+   "otherUnresolved": 42424,
+   "external": 22523,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 26476,
+    "amb(decl)": 8814,
+    "unresolved": 42424,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 22453,
+    "ext?": 70,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 2891,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "references": {
+   "edges": 62316,
+   "resolved": 26557,
+   "ambiguous": 5968,
+   "otherUnresolved": 2033,
+   "external": 27758,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 26557,
+    "amb(decl)": 5968,
+    "unresolved": 2033,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 20896,
+    "ext?": 6862,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 2280,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "exports": {
+   "edges": 3043,
+   "resolved": 2751,
+   "ambiguous": 279,
+   "otherUnresolved": 13,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 2751,
+    "amb(decl)": 279,
+    "unresolved": 13,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 145,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "extends": {
+   "edges": 21004,
+   "resolved": 14132,
+   "ambiguous": 2640,
+   "otherUnresolved": 44,
+   "external": 4188,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 14132,
+    "amb(decl)": 2640,
+    "unresolved": 44,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 3859,
+    "ext?": 329,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 1000,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "implements": {
+   "edges": 334,
+   "resolved": 193,
+   "ambiguous": 0,
+   "otherUnresolved": 3,
+   "external": 138,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 193,
+    "amb(decl)": 0,
+    "unresolved": 3,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 42,
+    "ext?": 96,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "overrides": {
+   "edges": 33541,
+   "resolved": 33541,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 33541,
+    "amb(decl)": 0,
+    "unresolved": 0,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "instantiates": {
+   "edges": 13175,
+   "resolved": 13175,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 13175,
+    "amb(decl)": 0,
+    "unresolved": 0,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "decorates": {
+   "edges": 32271,
+   "resolved": 1469,
+   "ambiguous": 651,
+   "otherUnresolved": 15317,
+   "external": 14834,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 1469,
+    "amb(decl)": 651,
+    "unresolved": 15317,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 13690,
+    "ext?": 1144,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 596,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "renders": {
+   "edges": 0,
+   "resolved": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 0,
+    "amb(decl)": 0,
+    "unresolved": 0,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "mixes_in": {
+   "edges": 0,
+   "resolved": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 0,
+    "amb(decl)": 0,
+    "unresolved": 0,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  },
+  "part_of": {
+   "edges": 0,
+   "resolved": 0,
+   "ambiguous": 0,
+   "otherUnresolved": 0,
+   "external": 0,
+   "unclassed": 0,
+   "closure": {
+    "resolved": 0,
+    "amb(decl)": 0,
+    "unresolved": 0,
+    "bindOK": 0,
+    "bind?": 0,
+    "bindFAIL": 0,
+    "extOK": 0,
+    "ext?": 0,
+    "extFAIL": 0,
+    "causeOK": 0,
+    "causeFAIL": 0
+   },
+   "reported_beside_never_added": {
+    "collRes": 0,
+    "amb(kind)": 0,
+    "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
+   }
+  }
+ },
+ "causeRulings": {
+  "ambiguous-name-declared-more-than-once": {
+   "name": "ambiguous-name-declared-more-than-once — the target's name has 2+ declarations in the project, none of them in the row's own file",
+   "count": 367594,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "ofWhichCalls": 161969,
+   "accountsFor": "63.7% of the 576791-edge residual; 44.0% of the class is `calls`. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently. Python's leaf-name policy (`self.store.get()` -> `get`) puts a great many rows in exactly this position: `get`, `save`, `update`, `items` are declared once per class that implements them, so a project with 40 models declares `get` 40 times. This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted the correct name and the project genuinely carries several answers.",
+   "falsifier": {
+    "what": "the class is not what the gate's own dump says it is",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a run where the dump's rows with an ambiguous outcome, decls>1 and ownFileDeclares=N do not number 367594 — or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
+   }
+  },
+  "ambiguous-target-is-not-a-plain-identifier": {
+   "name": "ambiguous-target-is-not-a-plain-identifier — the row's own file declares the target, but the target is a qualified spelling the own-file tie-break cannot bind",
+   "count": 0,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "ofWhichCalls": 0,
+   "accountsFor": "0.0% of the residual. These are the only rows where the own-file tie-break had a declaration in hand and could not act, because the target is qualified (a MEMBER spelling) rather than a plain identifier. The tie-break is UNREACHABLE BY RULE here, not broken. The class is small on python because python's member targets are reduced to their LEAF by the analyzer before publication.",
+   "falsifier": {
+    "what": "these rows are reachable by the own-file tie-break after all",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a single row in this class whose dump `plain` column reads Y — that would mean the tie-break had a plain identifier in the row's own file and did not bind it, which is an analyzer defect and not a cause"
+   }
+  },
+  "target-declared-nowhere-in-the-admitted-population": {
+   "name": "target-declared-nowhere-in-the-admitted-population — no file in the project declares the target's spelling at all",
+   "count": 160648,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "ofWhichCalls": 91614,
+   "accountsFor": "27.9% of the residual; 52.1% of the class is `calls`. Every one names something the run's key space cannot hold: a dependency's member (`append`, `get`, `dumps`, `send`, `encode`), a stdlib/builtin name, a test-framework matcher, or a name a wildcard import binds (`from mod import *`), which no declaration in the run carries because the star import is a runtime decision about a module's namespace. The analyzer is not wrong about the edge — it published a real call — but a PER-FILE name model has no way to bind a member whose owner's declaration lives outside the run.",
+   "falsifier": {
+    "what": "these names ARE declared somewhere in the run's population",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs"
+   }
+  },
+  "owner-channel-declined": {
+   "name": "owner-channel-declined — the row carries metadata.owner and the owner channel declined to re-bind it",
+   "count": 32581,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "ofWhichCalls": 7442,
+   "accountsFor": "5.6% of the residual. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the owner channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore deliberately unreachable — so `ownFileDeclares=Y` on these rows is the rule working, not a bind that failed. R141 measured that falling through to the name model instead would gain 27,773 resolved edges on python (and 25,503 ambiguous); `py-owner-decline.ts` prices WHICH clause declines and whether the name model would have answered the row.",
+   "falsifier": {
+    "what": "these rows did not reach the owner channel",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 32581 carry it."
+   }
+  },
+  "present-not-bound-outside-the-own-file": {
+   "name": "present-not-bound-outside-the-own-file — the project declares the name, the row carries no owner, and the declaration is not in the row's own file",
+   "count": 0,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "accountsFor": "0.0% of the residual. These are the rows where none of the gate's answers applies: the name model has a declaration count above zero and the row is not ambiguous, so the count must be exactly one elsewhere in the project — and the row still did not bind. They are separated from `defect` by the own-file test alone, which is why the class exists: a row whose own file declares the name is a bug, and a row whose declaration sits in another file is a scope question the per-file model cannot answer.",
+   "falsifier": {
+    "what": "this class is mis-populated",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a row in this class reporting `decls`=0 (that would be nothingAnywhere) or `own`=Y (that would be defect). MEASURED: 0 rows, all decls>0, all own=N, all owner=N."
+   }
+  },
+  "decorates-target-is-a-builtin-or-framework-decorator": {
+   "name": "decorates-target-is-a-builtin-or-framework-decorator — a decorator whose name is a language builtin or an imported framework decorator",
+   "count": 15968,
+   "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+   "ofWhichCalls": 0,
+   "accountsFor": "all 15968 of this kind's residual. THE CAUSE IS ALREADY RULED ELSEWHERE: W10_decorator_not_in_project (15,968 rows) prices the decorator wall for the DECLARATION's arm, and sampling the corpus confirmed it is legitimate — the real decorators are `pytest.fixture`, `classmethod`, `property`, `staticmethod`, `mock.patch`, `functools.wraps`: genuinely foreign/builtin names, not project declarations the analyzer failed to emit. DECIDED, not deferred: `@property` is an interpreter-provided descriptor and no admitted file declares it, so no resolution is being lost.",
+   "falsifier": {
+    "what": "a decorator target the run's own key space could have answered",
+    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > arm.log 2>&1 && npx tsx script/m14/py-wall-split.ts arm.log --json > split.json && npx tsx script/m14/py-causes.ts arm.log split.json",
+    "wouldFail": "a decorates row with decls > 0 or with a claim the project refutes. MEASURED: all 15968 report decls=0, and extFAIL for this kind is 0."
+   }
+  },
+  "__byKind": {
+   "calls": {
+    "count": 535420,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 535420 edge(s) of this kind. `call` nodes: the callee leaf of a call expression, with builtins filtered and a dunder kept only where an in-file hierarchy proves it (`real-python-analyzer.ts` `extractCalls`). The largest kind because python is call-dense and every `self.x()` is one.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
     }
-  },
-  "causeRulings": {
-    "W1_runtime_receiver_typing": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 149274,
-      "countFrom": "TABLE 1 of this arm: calls.unresolved + uses.unresolved",
-      "disposition": "RULED UNDECIDABLE (python has no static receiver typing; the class of the object a call is made on is a RUNTIME fact, and no rung of the grammar ladder can add one)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:59 (W1) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:60 (calls) and :61 (uses)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-type-census.ts --corpus --out /tmp/python-w1.json",
-        "wouldFail": "wouldFail: a row counted here whose RECEIVER's type is DECLARED IN ITS OWN FILE (a self.receiver or a local binding with a declared class) would refute the claim that the receiver's type is a runtime fact, and the gate would have to move it out of this cause and into a defect."
-      }
-    },
-    "W2_project_local_imports": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 42424,
-      "countFrom": "TABLE 1 of this arm: imports.unresolved",
-      "disposition": "RULED UNDECIDABLE (a module a project VENDORS or that lives outside the run's scope is not a declaration the run can reach; the import names a module, and no grammar change can make a module resolve to a file the run does not carry)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:143 (W2) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:63 (imports)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-project-local-imports-census.ts --out /tmp/python-w2.json",
-        "wouldFail": "wouldFail: an import in this bucket whose target module IS a file of this run's own scope would refute the claim, because a reachable module that still does not resolve is an ANALYZER defect, not an undecidable."
-      }
-    },
-    "W3_external_unverified": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 29136,
-      "countFrom": "TABLE 1 of this arm: the ext? term summed over every type (the gate's TOTAL row reads 29,136)",
-      "disposition": "RULED UNDECIDABLE (the name is not declared in this run and IS claimed by a package the project does not carry; the arbiter can neither verify nor refute membership from bytes it does not have, and silence about a package is not evidence about its membership)",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:182 (W3) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:74 (TOTAL ext?)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-type-census.ts --corpus --out /tmp/python-w3.json",
-        "wouldFail": "wouldFail: an ext? row whose name IS declared inside this run's own scope would refute it (the run declares it, so the arbiter had the truth in hand and failed to use it)."
-      }
-    },
-    "W4_leaf_name_collisions": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 28726,
-      "countFrom": "the own-file tie-break's measured price: overrides 21,069 (100 %) + instantiates 7,657 (100 %) rows MOVED OUT of ambiguity by the tie-break, which is why this arm's overrides and instantiates ambiguous rows read 0",
-      "disposition": "RULED UNDECIDABLE, with a MEASURED FALSIFIER THAT WAS DISCHARGED: the claim is that an ambiguous row in these two types carries no owner or static receiver proof, and the measurement found 0 such rows",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:262 (W4) + validation/m14/measurements/python-tiebreak-price-2026-10-21.json (per-label price)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-tiebreak-price.ts --out /tmp/python-w4.json",
-        "wouldFail": "wouldFail: an ambiguity row of overrides or instantiates that CARRIES an owner proof or a statically declared receiver would refute the ruling. MEASURED: 0 such rows (the tie-break resolves all 28,726 of them by the row's OWN FILE, and the claim-free share equals the whole-class share, so the resolution is not buying a wrong pick)."
-      }
-    },
-    "W5_local_bindings": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 13217,
-      "countFrom": "TABLE 1 of this arm: calls.bindOK (bind? and bindFAIL are 0 in every row)",
-      "disposition": "CLAIMED, NOT RESOLVED: the arbiter binds these to a local binding with a declaration-level claim. A claim is not a resolution and is never folded into `resolved`; the gate counts it in its own bucket",
-      "from": "validation/m14/verification/PYTHON-D7-WALLS.md:275 (W5) + validation/m14/measurements/python-cell-noindex-2026-10-21.txt:60 (calls.bindOK)",
-      "evidenceClass": "measured whole-population",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/py-owner-absent-join.ts --out /tmp/python-w5.json",
-        "wouldFail": "wouldFail: a bindOK row whose bound owner is NOT a local binding of the row's own file would refute the claim, because a claim that cannot name its owner is not a claim."
-      }
-    },
-    "W12_decorates_direction": {
-      "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-      "count": 1469,
-      "countFrom": "TABLE 1 of this arm: decorates.resolved. THE WALL IS CLOSED: the 32,271 published rows are the DIRECTION THE FLEET ADOPTED (decorated declaration -> decorator), and this count is what that direction resolves",
-      "disposition": "RESOLVED BY THE ENUM CORRECTION (commit 5ecb97134), NOT BY A LANE EDIT: the shared vocabulary's doc comment was the outlier against three agreeing emitters, the fleet oracle and the proposal page, and it was corrected to the emitted direction. The lane moved no edge. The measured price of the REJECTED direction is the record: 31,602 of 32,251 rows (98.0 %) change class, and it would have left 31,484 unresolved",
-      "from": "validation/m14/verification/PYTHON-CLASSIFICATION-2026-10-21.md:1254 (W12) + src/ast/types.ts:120-135 (the corrected direction) + validation/m14/measurements/python-decorates-direction-2026-10-21.json",
-      "evidenceClass": "measured whole-population, both directions",
-      "falsifier": {
-        "run": "BB_CORPUS_ROOT=\"$PWD/.corpus\" bun run script/m14/python-decorates-direction.ts --out /tmp/python-w12.json",
-        "wouldFail": "wouldFail: if the REJECTED direction resolved a LARGER share than the adopted one, the correction would have been wrong. MEASURED: adopted resolves 27,385/32,251 (84.9 %); rejected resolves 748/32,251 (2.3 %). A relation that resolves 2.3 % is not a relation."
-      }
-    },
-    "__byKind": {
-      "calls": {
-        "count": 535420,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population"
-        }
-      },
-      "uses": {
-        "count": 389979,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population"
-        }
-      },
-      "contains": {
-        "count": 135658,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population"
-        }
-      },
-      "imports": {
-        "count": 99825,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population"
-        }
-      },
-      "references": {
-        "count": 62499,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population"
-        }
-      },
-      "exports": {
-        "count": 3043,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population"
-        }
-      },
-      "extends": {
-        "count": 22803,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population"
-        }
-      },
-      "implements": {
-        "count": 363,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population"
-        }
-      },
-      "overrides": {
-        "count": 33483,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population"
-        }
-      },
-      "instantiates": {
-        "count": 13134,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population"
-        }
-      },
-      "decorates": {
-        "count": 32257,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-          "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population"
-        }
-      },
-      "renders": {
-        "count": 0,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "expressibility": {
-          "verdict": "produced",
-          "reason": "MEASURED ZERO, and the claim that fixes it is NOT 'python cannot say it': the grammar refuter FIRES here. The gate reads 274 node-type ids -> 264 distinct names and its `renders` candidate list hits `_collection_elements` and `_collection_elements_repeat1` (the element list of a list/set/dict LITERAL), so a `notExpressible` verdict is REFUTED by the vocabulary and cannot be stated. That hit is a FALSE POSITIVE — `_collection_elements` is collection syntax, not rendering — but the refuter can only refute, never refine, so the honest state is the one this gate has a shape for: EXPRESSIBLE, measured ZERO. Python's nearest construct is a template (Django/Jinja2), and a template is a STRING LITERAL whose rendered tree is not in the AST at all; the render CALL is already published as `calls`. This zero is therefore a real zero, not an inexpressibility claim. The lane doc and script/m14/spec/python-completeness.json previously recorded this as `grammar-absence` on the strength of '0 node types hit element' — TRUE of the 128 NAMED types, FALSE of the 274 ids the gate actually reads.",
-          "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-            "wouldFail": "a renders edge appears in TABLE 1 on this population, OR the grammar vocabulary is re-measured and its renders candidate list no longer hits any node (which would make a notExpressible claim statable again)"
-          }
-        }
-      },
-      "mixes_in": {
-        "count": 0,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "expressibility": {
-          "verdict": "produced",
-          "reason": "MEASURED ZERO, and this is an ANALYZER GAP, not a language limitation. The reference for the claim is the grammar itself: the refuter's `mixes_in` candidate list (mixin/trait/include) hits NO node among the 274 ids, so the check is UNREFUTED — the floor, never a proof. Against it stands the language fact: python has multiple inheritance and cooperative `super()` (`class MyView(LoginRequiredMixin, View)` is the idiomatic mixin), so the RELATION exists and is visible in the base list. What python lacks is any SYNTAX that marks a base as a mixin rather than a supertype — under the MRO every base is nominal — which is why the analyzer publishes all 22,803 such clauses as `extends` and none as `mixes_in`. Ruled PRODUCED-and-zero rather than notExpressible because claiming a language cannot express a relation its users write every day would be a false exclusion that hides a real emission gap.",
-          "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-            "wouldFail": "a mixes_in edge appears in TABLE 1, OR a python construct is found that distinguishes a mixin base from a nominal supertype (which would remove the last excuse for this zero)"
-          }
-        }
-      },
-      "part_of": {
-        "count": 0,
-        "degraded": 0,
-        "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
-        "source": "validation/m14/measurements/py-r2/whole-population-run1.log",
-        "expressibility": {
-          "verdict": "produced",
-          "reason": "MEASURED ZERO and a DEFECT. The refuter FIRES: the 274-id vocabulary carries `module` and `module_repeat1`, so a `notExpressible` claim is REFUTED mechanically. The relation is real and structural in python — a module belongs to the package that holds it, and `__init__.py` is what makes a package exist rather than a directory — so file -> package is expressible from the path plus the presence of `__init__.py`. The analyzer emits nothing for it, which is an emission gap and is recorded as a measured zero rather than an exclusion.",
-          "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
-            "wouldFail": "a part_of edge appears in TABLE 1 on this population"
-          }
-        }
-      }
+   },
+   "uses": {
+    "count": 389979,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 389979 edge(s) of this kind. member READS (`self.x`, `obj.attr`) — `extractMemberUses`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
     }
+   },
+   "contains": {
+    "count": 135658,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 135658 edge(s) of this kind. computed from `ownerName` on symbols in one pass — class members, enum members. The only kind that resolves 100% BY CONSTRUCTION: a container's member is declared in the same file, so the key space always holds it.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "imports": {
+    "count": 99825,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 99825 edge(s) of this kind. `import_statement` / `import_from_statement` -> `${modulePath}:${item}`. Conditional imports stay observations but their bound names are withheld from unconditional external claims.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "references": {
+    "count": 62499,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 62499 edge(s) of this kind. type-annotation references (`x: T`, `-> T`, `isinstance(x, T)`) sourced to whoever WROTE the annotation, deduped per (source, target, kind).",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "exports": {
+    "count": 3043,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 3043 edge(s) of this kind. `__all__` assigned a list, tuple or SET literal — one edge per string item, with the declaring form recorded.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"exports\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "extends": {
+    "count": 22803,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 22803 edge(s) of this kind. `class_definition` base list, leaf form (`Repository[User]` -> `Repository`).",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "implements": {
+    "count": 363,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 363 edge(s) of this kind. two mechanisms: a base the file's own IMPORT proves is an interface (`abc.ABC`, `typing.Protocol`) relabels the base edge, and `ABC.register(C)` publishes a virtual registration.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "overrides": {
+    "count": 33483,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 33483 edge(s) of this kind. a method whose name is found walking the real MRO of the class's DECLARATION (`name@startLine`), never its name.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "instantiates": {
+    "count": 13134,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 13134 edge(s) of this kind. an uppercase-head call whose target is in the in-file `declaredTypes` set. Python has no `new` keyword.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "decorates": {
+    "count": 32257,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this arm: 32257 edge(s) of this kind. one row per `decorator` per decorated declaration, source = the decorated declaration, target = the decorator's name AS WRITTEN; the edge's line is the decorator's own line.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter"
+     }
+    }
+   },
+   "renders": {
+    "count": 0,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO, and the claim that fixes it is NOT 'python cannot say it': the grammar refuter FIRES here. The gate reads 274 node-type ids -> 264 distinct names and its `renders` candidate list hits `_collection_elements` and `_collection_elements_repeat1` (the element list of a list/set/dict LITERAL), so a `notExpressible` verdict is REFUTED by the vocabulary and cannot be stated. That hit is a FALSE POSITIVE — `_collection_elements` is collection syntax, not rendering — but the refuter can only refute, never refine, so the honest state is the one this gate has a shape for: EXPRESSIBLE, measured ZERO. Python's nearest construct is a template (Django/Jinja2), and a template is a STRING LITERAL whose rendered tree is not in the AST at all; the render CALL is already published as `calls`. This zero is therefore a real zero, not an inexpressibility claim. The lane doc and script/m14/spec/python-completeness.json previously recorded this as `grammar-absence` on the strength of '0 node types hit element' — TRUE of the 128 NAMED types, FALSE of the 274 ids the gate actually reads.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "a renders edge appears in TABLE 1 on this population, OR the grammar vocabulary is re-measured and its renders candidate list no longer hits any node (which would make a notExpressible claim statable again)"
+     }
+    }
+   },
+   "mixes_in": {
+    "count": 0,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO, and this is an ANALYZER GAP, not a language limitation. The reference for the claim is the grammar itself: the refuter's `mixes_in` candidate list (mixin/trait/include) hits NO node among the 274 ids, so the check is UNREFUTED — the floor, never a proof. Against it stands the language fact: python has multiple inheritance and cooperative `super()` (`class MyView(LoginRequiredMixin, View)` is the idiomatic mixin), so the RELATION exists and is visible in the base list. What python lacks is any SYNTAX that marks a base as a mixin rather than a supertype — under the MRO every base is nominal — which is why the analyzer publishes all 22,803 such clauses as `extends` and none as `mixes_in`. Ruled PRODUCED-and-zero rather than notExpressible because claiming a language cannot express a relation its users write every day would be a false exclusion that hides a real emission gap.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "a mixes_in edge appears in TABLE 1, OR a python construct is found that distinguishes a mixin base from a nominal supertype (which would remove the last excuse for this zero)"
+     }
+    }
+   },
+   "part_of": {
+    "count": 0,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO and a DEFECT. The refuter FIRES: the 274-id vocabulary carries `module` and `module_repeat1`, so a `notExpressible` claim is REFUTED mechanically. The relation is real and structural in python — a module belongs to the package that holds it, and `__init__.py` is what makes a package exist rather than a directory — so file -> package is expressible from the path plus the presence of `__init__.py`. The analyzer emits nothing for it, which is an emission gap and is recorded as a measured zero rather than an exclusion.",
+     "falsifier": {
+      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+      "wouldFail": "a part_of edge appears in TABLE 1 on this population"
+     }
+    }
+   }
+  }
+ },
+ "resolution_caveats": [
+  "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ELEVEN-TERM CLOSURE, NOT THE ELEVEN TERMS: the gate has five buckets (resolved, external, ambiguous, otherUnresolved, unclassed) and the closure has eleven terms, so the binding* and cause* edges -- which the gate has no bucket of their own for -- are counted in otherUnresolved, and every row publishes the eleven terms themselves in `closure` so a reader can see exactly which edge is in which bucket.",
+  "amb(kind) AND collRes ARE REPORTED BESIDE EVERY ROW AND ARE NEVER ADDED TO ANY BUCKET OR TO THE CLOSURE: collRes is a subset of resolved and amb(kind) is a subset of amb(decl); the closure formula excludes both, and this declaration excludes both.",
+  "THE `unclassed` CEILING IS 0, ALWAYS, AND IT IS 0 IN EVERY ROW HERE: each row's five buckets sum to that row's `edges` exactly, and the generator REFUSES TO WRITE when a row does not close.",
+  "THIS LANE'S `resolved` MEANS: the arbiter found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT. A wrong-but-declared pick is `resolved` in this instrument too, and no bucket here can distinguish a right pick from a wrong one. A reader must not compare this bucket to another lane's as if the two meant the same thing.",
+  "THE OWN-FILE TIE-BREAK IS ACTIVE IN THIS DECLARATION AND ITS PRICE IS PUBLISHED: an ambiguous row resolves when the row's OWN FILE declares the target. It moved 83,039 rows out of ambiguous into resolved (L-16 twin over the same key space with the same arbiter; the independent falsifier agreed; the instrument exits non-zero on disagreement and did not fire). The ceiling is the whole-class share and it EQUALS the measured price because the claim-carrying own-file count is 0 -- so the tie-break is not buying a wrong pick. The artifact is validation/m14/measurements/python-tiebreak-price-2026-10-21.json.",
+  "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Measured over $PWD/.corpus: 14,093 tracked .py/.pyi/.pyw = 11,559 admitted + 2,533 tracked-but-absent-on-disk + 1 over the 1 MiB cap, and the three add to the tracked count exactly. A DISK WALK IS A DIFFERENT POPULATION and its number is not comparable to this one.",
+  "THIS DECLARATION IS THE NO-INDEX ARM (`index=no`) ON PURPOSE, because every cause ruling's count is read from that arm's TABLE 1. The indexed (production) arm is measured on the SAME population and is published beside it in validation/m14/measurements/python-cell-indexed-2026-10-21.txt: its closure is 1,332,030 = 598,262 resolved + 353,408 amb(decl) + 199,036 unresolved + 24,276 bindOK + 142,750 extOK + 14,298 ext?. The difference between the two arms is the PROJECT INDEX's cross-file override pairing and nothing else: the context delta is exactly the `overrides` class (33,546 -> 12,514 = -21,032) and every other type moves 0."
+ ],
+ "notes": [
+  "EVERY NUMBER IN THIS DECLARATION CARRIES THE RULE THAT PRODUCED IT: the population carries its rule (git-tracked under the cap), the node-type counts elsewhere in this lane carry the grammar's digest (wasm/tree-sitter-python.wasm sha256 16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47, 274 node-type ids, 128 named ids, 32 fields, PLUS the universal ERROR and MISSING pair), and the closure carries its formula. A number that does not say which rule produced it cannot be compared.",
+  "n = 11 OF 11 FOR THIS LANE, AND ELEVEN IS NOT A SHRUNK DENOMINATOR: the ten canonical values plus `decorates` are IMPLEMENTED and measured on the whole population; `renders`, `mixes_in` and `part_of` are RULED UNDECIDABLE with the R1/R2/R3 rung named unavailable for each, and a payload of 0 edges is published for each IN THIS DECLARATION so the three are visible rather than absent. A type in GRAMMAR REMEDY PENDING would stay in this denominator; python has none, so nothing is in flight and nothing is excused.",
+  "THE THREE RULED VALUES ARE PRESENT IN `types` AS ZERO ROWS ON PURPOSE: a reader can see that they were measured and are not merely missing, and the coverage block in script/m14/spec/python-completeness.json carries their `excluded` entries with the grammar-absence evidence and the review doc's line numbers.",
+  "THE HERITAGE BLIND SPOT IS CLOSED AND IT IS CLOSED BY MEASUREMENT, NOT BY ASSERTION: the lane's own probe resolved the analyzer's private baseClassLeaf over the whole population and found 26,023 classes with 23,473 base clauses, of which 21,335 publish an edge and every one of the 1,889 remaining leaf-resolved clauses is the analyzer's OWN deliberate self-base suppression (class X(X)), and the 249 shape-misses are keyword arguments (TypedDict total=False, and metaclass= which is not an instance-MRO base), splats, calls and comments -- none of which is a base class. NO DEFECT IS PUBLISHED FOR THEM."
+ ],
+ "methodologyNotes": {
+  "_what_this_field_is": "These are NOT causes and price NO edges. Each was a `causeRulings` entry written for a 11,559-file arm, with a falsifier and a count that either measured a DIFFERENT population or measured something that is not an unresolved edge. They are kept because their falsifiers still run",
+  "W1_runtime_receiver_typing": {
+   "name": "W1 — runtime receiver typing",
+   "whyNotACause": "It is a TABLE 1 SUM (`calls.unresolved + uses.unresolved`) on the 11,559-file arm, so it is a restatement of the residual's composition, not a decomposition of it. Pricing it would price the same edges twice — and it names a mechanism (dynamic typing) whose own share is now measured row by row by `owner-channel-declined` and `target-declared-nowhere-in-the-admitted-population`, which is the useful form.",
+   "from": "validation/m14/verification/PYTHON-D7-WALLS.md:59",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "a run where `calls.unresolved + uses.unresolved` is not a subset of the residual — which would mean the two columns are not what this note says they are"
+   }
   },
-  "resolution_caveats": [
-    "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ELEVEN-TERM CLOSURE, NOT THE ELEVEN TERMS: the gate has five buckets (resolved, external, ambiguous, otherUnresolved, unclassed) and the closure has eleven terms, so the binding* and cause* edges -- which the gate has no bucket of their own for -- are counted in otherUnresolved, and every row publishes the eleven terms themselves in `closure` so a reader can see exactly which edge is in which bucket.",
-    "amb(kind) AND collRes ARE REPORTED BESIDE EVERY ROW AND ARE NEVER ADDED TO ANY BUCKET OR TO THE CLOSURE: collRes is a subset of resolved and amb(kind) is a subset of amb(decl); the closure formula excludes both, and this declaration excludes both.",
-    "THE `unclassed` CEILING IS 0, ALWAYS, AND IT IS 0 IN EVERY ROW HERE: each row's five buckets sum to that row's `edges` exactly, and the generator REFUSES TO WRITE when a row does not close.",
-    "THIS LANE'S `resolved` MEANS: the arbiter found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT. A wrong-but-declared pick is `resolved` in this instrument too, and no bucket here can distinguish a right pick from a wrong one. A reader must not compare this bucket to another lane's as if the two meant the same thing.",
-    "THE OWN-FILE TIE-BREAK IS ACTIVE IN THIS DECLARATION AND ITS PRICE IS PUBLISHED: an ambiguous row resolves when the row's OWN FILE declares the target. It moved 83,039 rows out of ambiguous into resolved (L-16 twin over the same key space with the same arbiter; the independent falsifier agreed; the instrument exits non-zero on disagreement and did not fire). The ceiling is the whole-class share and it EQUALS the measured price because the claim-carrying own-file count is 0 -- so the tie-break is not buying a wrong pick. The artifact is validation/m14/measurements/python-tiebreak-price-2026-10-21.json.",
-    "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Measured over $PWD/.corpus: 14,093 tracked .py/.pyi/.pyw = 11,559 admitted + 2,533 tracked-but-absent-on-disk + 1 over the 1 MiB cap, and the three add to the tracked count exactly. A DISK WALK IS A DIFFERENT POPULATION and its number is not comparable to this one.",
-    "THIS DECLARATION IS THE NO-INDEX ARM (`index=no`) ON PURPOSE, because every cause ruling's count is read from that arm's TABLE 1. The indexed (production) arm is measured on the SAME population and is published beside it in validation/m14/measurements/python-cell-indexed-2026-10-21.txt: its closure is 1,332,030 = 598,262 resolved + 353,408 amb(decl) + 199,036 unresolved + 24,276 bindOK + 142,750 extOK + 14,298 ext?. The difference between the two arms is the PROJECT INDEX's cross-file override pairing and nothing else: the context delta is exactly the `overrides` class (33,546 -> 12,514 = -21,032) and every other type moves 0."
-  ],
-  "notes": [
-    "EVERY NUMBER IN THIS DECLARATION CARRIES THE RULE THAT PRODUCED IT: the population carries its rule (git-tracked under the cap), the node-type counts elsewhere in this lane carry the grammar's digest (wasm/tree-sitter-python.wasm sha256 16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47, 274 node-type ids, 128 named ids, 32 fields, PLUS the universal ERROR and MISSING pair), and the closure carries its formula. A number that does not say which rule produced it cannot be compared.",
-    "n = 11 OF 11 FOR THIS LANE, AND ELEVEN IS NOT A SHRUNK DENOMINATOR: the ten canonical values plus `decorates` are IMPLEMENTED and measured on the whole population; `renders`, `mixes_in` and `part_of` are RULED UNDECIDABLE with the R1/R2/R3 rung named unavailable for each, and a payload of 0 edges is published for each IN THIS DECLARATION so the three are visible rather than absent. A type in GRAMMAR REMEDY PENDING would stay in this denominator; python has none, so nothing is in flight and nothing is excused.",
-    "THE THREE RULED VALUES ARE PRESENT IN `types` AS ZERO ROWS ON PURPOSE: a reader can see that they were measured and are not merely missing, and the coverage block in script/m14/spec/python-completeness.json carries their `excluded` entries with the grammar-absence evidence and the review doc's line numbers.",
-    "THE HERITAGE BLIND SPOT IS CLOSED AND IT IS CLOSED BY MEASUREMENT, NOT BY ASSERTION: the lane's own probe resolved the analyzer's private baseClassLeaf over the whole population and found 26,023 classes with 23,473 base clauses, of which 21,335 publish an edge and every one of the 1,889 remaining leaf-resolved clauses is the analyzer's OWN deliberate self-base suppression (class X(X)), and the 249 shape-misses are keyword arguments (TypedDict total=False, and metaclass= which is not an instance-MRO base), splats, calls and comments -- none of which is a base class. NO DEFECT IS PUBLISHED FOR THEM."
-  ]
+  "W2_project_local_imports": {
+   "name": "W2 — project-local imports",
+   "whyNotACause": "It is TABLE 1's `imports.unresolved` on the 11,559-file arm — a per-KIND column, not a cause. The per-kind counts live in `__byKind` (clause 6's namespace), and clause 3's own rule (R113) excludes kind names from its sum for exactly this reason: a kind count is a denominator, a cause count is a price.",
+   "from": "validation/m14/verification/PYTHON-D7-WALLS.md:143",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "an `imports` row in TABLE 1 whose unresolved column is not the number this note quotes"
+   }
+  },
+  "W3_external_unverified": {
+   "name": "W3 — external claims no check can reach",
+   "whyNotACause": "`ext?` is not part of clause 3's residual at all: it is the EXTERNAL bucket, printed beside the closure and never folded into `ambiguous + unresolved`. A cause priced from it would be double-counting a term the residual does not contain.",
+   "from": "validation/m14/verification/PYTHON-D7-WALLS.md:182",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "a run whose `ext?` term is included in the `N ambiguous + M unresolved` verdict line — which would mean the buckets are not disjoint"
+   }
+  },
+  "W4_leaf_name_collisions": {
+   "name": "W4 — the own-file tie-break's price",
+   "whyNotACause": "It is a property of edges that ALREADY RESOLVED (`overrides` and `instantiates` rows MOVED OUT of ambiguity by the tie-break). It cannot account for one unresolved edge by construction. The live collision class is priced as `ambiguous-name-declared-more-than-once`, from the dump.",
+   "from": "validation/m14/verification/PYTHON-D7-WALLS.md:262",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "a non-zero `overrides`/`instantiates` ambiguous row in TABLE 1, which would mean the tie-break did NOT move them"
+   }
+  },
+  "W5_local_bindings": {
+   "name": "W5 — local bindings (bindOK)",
+   "whyNotACause": "`bindOK` is a VERIFIED OUTCOME, not a gap: a target spelled `<callable>\\u0000<binding>`, a spelling no declaration can carry, so the row cannot resolve BY CONSTRUCTION and is verified by reading its own separator. It is the `otherUnresolved = bindOK + unresolved` accounting trap this round has now mis-read five times; pricing it would book verified edges as unfixed work.",
+   "from": "validation/m14/verification/PYTHON-D7-WALLS.md:275",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "a `bindOK` row whose target does NOT contain the separator — that would mean the bucket is holding rows that are not bindings"
+   }
+  },
+  "W12_decorates_direction": {
+   "name": "W12 — the decorates direction ruling",
+   "whyNotACause": "It is a KIND count (`decorates.resolved`) and a direction argument already settled by the shared enum correction. The KIND's residual is priced by `decorates-target-is-a-builtin-or-framework-decorator`; the direction question prices nothing.",
+   "from": "validation/m14/verification/PYTHON-CLASSIFICATION-2026-10-21.md:1254",
+   "falsifier": {
+    "run": "npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
+    "wouldFail": "a decorates row whose SOURCE is the decorator and whose TARGET is the declaration — the rejected direction"
+   }
+  }
+ },
+ "_causeRulings_derivation": {
+  "from": "the arm's own dump (750160 rows) joined by script/m14/py-wall-split.ts, priced by this generator",
+  "rule": "every class is a partition of the gate's declared non-resolved set; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
+  "residual": 576791,
+  "priced": 576791,
+  "defect": 0,
+  "note": "`defect` is 0. A non-zero defect count is NOT priced here — it is refused, because an analyzer failing to bind a name its own file declares is a bug to fix, not a cause to rule.",
+  "bindOK_accounting": "`closure.otherUnresolved` = `bindOK` + `unresolved`. bindOK is a VERIFIED outcome and is NOT part of the residual. The residual priced here is the gate's own `amb(decl) + unresolved`."
+ }
 }
