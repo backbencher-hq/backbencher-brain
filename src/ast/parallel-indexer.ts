@@ -10667,8 +10667,21 @@ export async function runPostProcessing(
         }
       } catch {}
       {
-        const extra = enrichResult as typeof enrichResult & { danglingSources?: number; unresolvedTargets?: number; truncated?: boolean }
+        // EN-3: `enrichmentCoverage()` existed with ZERO production callers, so the corrected
+        // metric was never displayed by any surface — the fix added a right answer nobody read.
+        // Reported here, which is the pass that produces the rows it describes.
         const notes: string[] = []
+        try {
+          const { enrichmentCoverage } = await import("../brain/brain-relationship-enrichment")
+          const cov = enrichmentCoverage(rawDb as any, projectId)
+          if (cov.eligible > 0) {
+            notes.push(
+              `context ${cov.percent}% of ${cov.eligible.toLocaleString()} reachable rows` +
+                (cov.danglingSources > 0 ? ` (${cov.danglingSources.toLocaleString()} sources dangle)` : ""),
+            )
+          }
+        } catch { /* the coverage note is informational; never fail the pass for it */ }
+        const extra = enrichResult as typeof enrichResult & { danglingSources?: number; unresolvedTargets?: number; truncated?: boolean }
         if (extra.danglingSources) notes.push(`${extra.danglingSources.toLocaleString()} dangling sources`)
         if (extra.unresolvedTargets) notes.push(`${extra.unresolvedTargets.toLocaleString()} unresolved targets`)
         if (extra.truncated) notes.push("pass truncated")
