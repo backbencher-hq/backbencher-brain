@@ -6428,3 +6428,63 @@ should read the population string, not the verdict. Both states were measured an
 | c · cpp · go · rust | FAIL | not priced | mixed | partial |
 
 **Four of eight wave lanes now answer clauses 3 and 6.**
+
+## R155 — CORRECTION TO MY OWN R153: `realResidual` and the clause-3 target are DIFFERENT quantities, and I conflated them
+
+R153 populated `realResidual` and then, while building a scorecard, I compared it against each lane's clause-3
+**priced** figure and got a mismatch on four lanes. **The mismatch is real and it is not an error in the
+declarations — it is an error in my comparison.**
+
+### The two quantities, read from the gate and the declaration type
+
+| quantity | definition | where |
+| --- | --- | --- |
+| `realResidual` | **`unresolved` alone** — the strict gap | `arm-declaration.ts:133`, *"`unresolved` alone — the gap"* |
+| clause-3 target | **`ambiguousByDecl + unresolved`** | `incoming-gate.ts:4208`, `const residualForSum = t.ambiguousByDecl + t.unresolved` |
+
+**These are not the same number and neither is wrong.** R153's comment block is explicit that `realResidual` is
+`unresolved` alone. The gate prices the ambiguous declaration collisions *as well as* the unresolved rows,
+because clause 3 requires "every ambiguous/unresolved edge" to be fixed or ruled.
+
+**So my scorecard compared (1) against (2)** and reported four lanes as mismatched when all four are internally
+consistent. Measured:
+
+| lane | `realResidual` (unresolved) | `closure.ambDecl` | sum = clause-3 target | lane's priced |
+| --- | ---: | ---: | ---: | ---: |
+| java | 146,529 | 162,996 | **309,525** | **309,525** ✓ |
+| javascript | 448,657 | 105,320 | **553,977** | **553,980** ✓ (3-row drift, noted) |
+| python | 209,162 | 0 | **209,162** | 576,791 ✗ different arm |
+| typescript | 101,716 | 83,355 | **185,071** | **185,071** ✓ |
+
+**Typescript reconciles exactly:** 101,716 unresolved + 83,355 ambiguous = 185,071, which is the figure the
+gate printed and the lane priced. **My R153 wrote `realResidual = 237,224` for typescript**, which is that
+lane's `otherUnresolved` — a WIDER quantity from a different arm — and I then compared a *third* number against
+it. Two of my own errors in one comparison.
+
+**python's 576,791 is the one genuine population difference:** its priced causes were measured on a whole-pop run
+whose residual is 576,791 while `closure.ambDecl = 0` and `unresolved = 209,162`. Those cannot be the same arm
+(576,791 ≠ 209,162 and ≠ 209,162 + 0). **The lane reported clause 3 PASS on 576,791/576,791 from its own logs,
+and its logs are the evidence — but its declaration's closure block belongs to a different arm than its price.**
+That is R147's defect recurring on python, and it is **open**.
+
+### What R153 got right and what it did not
+
+**Right:** populating `realResidual` is correct and useful; it makes the strict gap readable for the first time
+in all 50 declarations, and on the six lanes with `closure` blocks it is derived from the same arm as the rest
+of the block.
+
+**Wrong, and now corrected:** for **typescript** and **go** — the two with no `closure` block — I set
+`realResidual = otherUnresolved`, which is a WIDER quantity that may fold `bindOK`. For typescript that means
+`realResidual` currently reads 237,224 where the strict unresolved is **101,716**. **The field is mislabelled on
+two lanes**, which is precisely the failure mode R152 documented. It must be recomputed from the arm, not from
+`otherUnresolved`.
+
+**And the lesson, which is R152's own lesson turned on me:** I fixed a name collision by adding a field, then
+populated that field from a different quantity on two lanes because no `closure` block was available and I chose
+a fallback rather than leaving it absent. **A field whose meaning changes by lane is worse than a missing field,
+because it looks like it can be trusted.**
+
+**Open, three items:**
+1. typescript and go `realResidual` must be corrected or removed — currently mislabelled (R153's fallback).
+2. python's declaration `closure` block is from a different arm than its priced causes (R147 recurring).
+3. javascript's 3-row drift (553,977 derived vs 553,980 priced) is unexplained and unexamined.
