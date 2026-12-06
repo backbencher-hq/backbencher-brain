@@ -1,0 +1,243 @@
+{
+  "instrument": "script/m14/rust-bykind-refuter.ts",
+  "grammarSource": "script/m14/incoming-gate.ts (candidate table lifted from source at run time; no second copy authored)",
+  "vocabularyNodeIds": 355,
+  "vocabularyDistinctNames": 327,
+  "note": "REFUTED = 'notExpressible' is UNAVAILABLE for this kind: the grammar carries node names containing a candidate spelling. UNREFUTED = no candidate spelling matched. UNREFUTED is NOT proof of inexpressibility — a node list can refute a claim, never establish one.",
+  "rows": [
+    {
+      "kind": "calls",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "call",
+        "invocation"
+      ],
+      "witnessCount": 2,
+      "witnesses": [
+        "call_expression",
+        "macro_invocation"
+      ]
+    },
+    {
+      "kind": "uses",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "use",
+        "reference",
+        "type_identifier"
+      ],
+      "witnessCount": 18,
+      "witnesses": [
+        "_use_clause",
+        "else_clause",
+        "reference_expression",
+        "reference_pattern",
+        "reference_type",
+        "scoped_type_identifier",
+        "scoped_use_list",
+        "type_identifier",
+        "use",
+        "use_as_clause",
+        "use_bounds",
+        "use_bounds_repeat1",
+        "use_declaration",
+        "use_list",
+        "use_list_repeat1",
+        "use_wildcard",
+        "where_clause",
+        "where_clause_repeat1"
+      ]
+    },
+    {
+      "kind": "contains",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "block",
+        "body",
+        "declaration",
+        "class_body"
+      ],
+      "witnessCount": 21,
+      "witnesses": [
+        "_block_comment_content",
+        "_block_doc_comment_marker",
+        "async_block",
+        "block",
+        "block_comment",
+        "const_block",
+        "declaration_list",
+        "declaration_list_repeat1",
+        "extern_crate_declaration",
+        "field_declaration",
+        "field_declaration_list",
+        "field_declaration_list_repeat1",
+        "gen_block",
+        "let_declaration",
+        "match_block",
+        "match_block_repeat1",
+        "ordered_field_declaration_list",
+        "ordered_field_declaration_list_repeat1",
+        "try_block",
+        "unsafe_block",
+        "use_declaration"
+      ]
+    },
+    {
+      "kind": "imports",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "import",
+        "include",
+        "require"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "references",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "identifier",
+        "reference",
+        "variable"
+      ],
+      "witnessCount": 10,
+      "witnesses": [
+        "field_identifier",
+        "identifier",
+        "metavariable",
+        "reference_expression",
+        "reference_pattern",
+        "reference_type",
+        "scoped_identifier",
+        "scoped_type_identifier",
+        "shorthand_field_identifier",
+        "type_identifier"
+      ]
+    },
+    {
+      "kind": "exports",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "export",
+        "package"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "extends",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "extends",
+        "superclass",
+        "heritage",
+        "inheritance",
+        "inherit"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "implements",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "implements",
+        "interface",
+        "implementation"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "overrides",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "override",
+        "modifier"
+      ],
+      "witnessCount": 4,
+      "witnesses": [
+        "extern_modifier",
+        "function_modifiers",
+        "function_modifiers_repeat1",
+        "visibility_modifier"
+      ]
+    },
+    {
+      "kind": "instantiates",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "new",
+        "instantiation",
+        "object_creation",
+        "construct"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "decorates",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "decorator",
+        "annotation",
+        "attribute",
+        "directive"
+      ],
+      "witnessCount": 3,
+      "witnesses": [
+        "attribute",
+        "attribute_item",
+        "inner_attribute_item"
+      ]
+    },
+    {
+      "kind": "renders",
+      "refuter": "UNREFUTED",
+      "candidateSpellings": [
+        "element",
+        "tag",
+        "markup",
+        "component",
+        "template",
+        "jsx"
+      ],
+      "witnessCount": 0,
+      "witnesses": []
+    },
+    {
+      "kind": "mixes_in",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "mixin",
+        "trait",
+        "include"
+      ],
+      "witnessCount": 6,
+      "witnesses": [
+        "higher_ranked_trait_bound",
+        "removed_trait_bound",
+        "trait",
+        "trait_bounds",
+        "trait_bounds_repeat1",
+        "trait_item"
+      ]
+    },
+    {
+      "kind": "part_of",
+      "refuter": "REFUTED",
+      "candidateSpellings": [
+        "module",
+        "namespace",
+        "package",
+        "file"
+      ],
+      "witnessCount": 2,
+      "witnesses": [
+        "source_file",
+        "source_file_repeat1"
+      ]
+    }
+  ]
+}
