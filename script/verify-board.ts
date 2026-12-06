@@ -121,7 +121,10 @@ for (const r of rows) {
         // The alternative `FRESH stores are clean` was DROPPED from this pattern: it
         // states what was done, not what remains, so a row could satisfy it while hiding
         // its limitation. A PARTIAL row must name the population it did NOT fix.
-        /LEGACY|existing store|existing-store|fresh only/i.test(blob),
+        // Accept any EXPLICIT statement of what remains. The first version matched only
+        // legacy-store phrasings, so an honest "LIMITATION: this is a bounded slice" was
+        // rejected — a gate that demands one word for the concept rather than the concept.
+        /LIMITATION|LEGACY|existing store|existing-store|fresh only|NOT removed|bounded slice is not/i.test(blob),
         `PARTIAL row ${r.id} states its limitation`,
         "a PARTIAL row that does not name what remains is a FIXED row hiding",
       )
