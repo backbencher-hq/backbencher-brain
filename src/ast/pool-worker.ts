@@ -1923,7 +1923,25 @@ export async function parseFile(filePath: string, projectPath: string, context?:
           endLine: s.range.endLine,
           startIndex: s.range.startIndex,
           endIndex: s.range.endIndex,
-          visibility: s.visibility || "public",
+          // SC-16 — SECOND WRITE SITE, and the reason the first fix was INERT.
+          //
+          // `parallel-indexer.ts:5674` was changed from `symbol.visibility || "public"` to
+          // `|| null`, and the commit that did it never touched this file. But THIS is where
+          // a parsed symbol becomes the record the INSERT reads, so the default was stamped
+          // here first and the downstream fix had nothing left to correct.
+          //
+          // Measured on a fresh index at HEAD: a JSON file's 3 symbols and a Markdown
+          // file's 2 symbols ALL carried `visibility='public'` with no analyzer behind the
+          // claim — a data format has no visibility modifier. A/B on one line:
+          //     shipped              json 4 public / 0 null, markdown 2 public / 0 null
+          //     fabricator removed   json 0 public / 4 null, markdown 0 public / 2 null
+          //
+          // The SC-16 gate greps five ANALYZER files, so it cannot see a default applied in
+          // the worker — it stayed green with the fabrication restored. That is why the row
+          // read FIXED: the proof and the defect were in different files.
+          //
+          // Omitted when absent, never defaulted. A caller that wants "public" must say so.
+          visibility: s.visibility,
           parameters: s.parameters,
           returnType: s.returnType,
           // ── api_contract_path IS READ FROM HERE, NOT FROM `metadata` ────────
