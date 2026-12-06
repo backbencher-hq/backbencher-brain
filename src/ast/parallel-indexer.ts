@@ -53,12 +53,12 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // sides name a language and the two differ.
 //
 // XL-7: THE NUMBERS THAT USED TO BE HERE WERE A LABEL-BOUNDARY COUNT QUOTED AS A HAND-OFF
-// COUNT. This said "473,811 candidate edges became **1,191** real ones". The 1,191 was how
-// many rows the LABEL predicate admitted — a count of rows where both endpoints name a
-// language — and it was then described as "real" hand-offs, which is a different claim
-// entirely. A label boundary says two endpoints HAVE language tags; it says nothing about
-// whether a mechanism connects them. The evidenced count is the number of rows carrying a
-// `bridge_mechanism`, and that is the number a reader needs.
+// COUNT. It quoted a candidate-edge total and then a smaller figure as the number of REAL
+// hand-offs. That smaller figure was how many rows the LABEL predicate admitted — rows where
+// both endpoints name a language — and it was presented as a hand-off count, which is a
+// different claim entirely. A label boundary says two endpoints HAVE language tags; it says
+// nothing about whether a mechanism connects them. The evidenced count is the number of rows
+// carrying a `bridge_mechanism`, and that is the number a reader needs.
 //
 // Neither figure is restated here as a literal, because a frozen count in a comment is how
 // the previous one went stale. The measured comparison lives in
