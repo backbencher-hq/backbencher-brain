@@ -1075,10 +1075,15 @@ export async function checkEmbeddingCoverage(rawDb: any, projectId: ProjectID): 
     }
   }
 
-  // Get model breakdown
+  // Get model breakdown.
+  //
+  // SEM-2 (remaining site): this census goes straight into the user-facing `Models:` clause
+  // of the check description, so including unreadable rows listed a retired `tfidf-v1` space
+  // as if it were a model answering queries. Filtered by the same readability test as the
+  // coverage count above — the numbers in this check must describe one population.
   const models = rawDb.prepare(`
     SELECT embedding_model, COUNT(*) as count FROM brain_semantic_embedding
-    WHERE project_id = ?
+    WHERE project_id = ? AND embedding_blob IS NOT NULL
     GROUP BY embedding_model
   `).all(projectId) as any[]
   const modelDesc = models.map((m: any) => `${m.embedding_model}: ${m.count}`).join(", ")

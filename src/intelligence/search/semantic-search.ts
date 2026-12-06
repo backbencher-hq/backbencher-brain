@@ -219,10 +219,17 @@ async function measureCounts(
   let comparableEmbeddings = 0
   try {
     librarySymbols = ((raw.prepare("SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ?").get(projectId) as any)?.c ?? 0)
-    libraryEmbeddings = ((raw.prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ?").get(projectId) as any)?.c ?? 0)
+    // SEM-2 (remaining site): this counted every row, including retired `tfidf-v1` sparse
+    // entries with `embedding_blob IS NULL` that no read path can use, so `libraryCoverage`
+    // could report a share of symbols that cannot answer a query. Same test as `bb index`,
+    // `bb stats` and the health provider: readable == `embedding_blob IS NOT NULL`.
+    libraryEmbeddings = ((raw.prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_blob IS NOT NULL").get(projectId) as any)?.c ?? 0)
     if (model !== null) {
+      // Scoped to a model AND dimension, so a NULL-blob row could not match it in practice —
+      // but the readability test is added anyway: one population, one predicate, at every
+      // site. A rule that holds only where it happens to be redundant is not a rule.
       comparableEmbeddings = ((raw
-        .prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ? AND vector_dimension = ?")
+        .prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ? AND vector_dimension = ? AND embedding_blob IS NOT NULL")
         .get(projectId, model, dimension) as any)?.c ?? 0)
     }
   } catch {

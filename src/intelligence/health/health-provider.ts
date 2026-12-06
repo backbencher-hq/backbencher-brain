@@ -216,6 +216,13 @@ export interface UnifiedHealthReport {
   }
   embeddings: {
     total: number
+    /**
+     * SEM-2: rows present in `brain_semantic_embedding` that NO read path can use — the
+     * retired `tfidf-v1` sparse entries stored with `embedding_blob IS NULL`. Counted and
+     * reported beside `total` so the table size and the usable population can never be
+     * mistaken for one another.
+     */
+    unreadableRows: number
     embeddedEntities: number
     symbolCoveragePercent: number
     /**
@@ -648,7 +655,7 @@ function emptyIndexReport(
       checked: 0, total: 0, fresh: 0, stale: 0, missing: 0, staleFiles: [], missingFiles: [], unresolved: 0, isComplete: true,
       reasons: { byKind: zeroReasons, freshVerifiedByContent: 0, freshVerifiedByMetadata: 0, isSample: false },
     },
-    embeddings: { total: 0, embeddedEntities: 0, symbolCoveragePercent: 0, library: { embedded: 0, symbols: 0, percent: 0 }, configured: null, spaces: [], models: [], embeddedByEntityType: [], unembeddedKinds: [], byLanguage: [], lastRun: null },
+    embeddings: { total: 0, unreadableRows: 0, embeddedEntities: 0, symbolCoveragePercent: 0, library: { embedded: 0, symbols: 0, percent: 0 }, configured: null, spaces: [], models: [], embeddedByEntityType: [], unembeddedKinds: [], byLanguage: [], lastRun: null },
     schema: { version: null, migration: null, tables: 0 },
     runtime: { runtime: typeof Bun !== "undefined" ? "bun" : "node", version: process.version, database: "sqlite" },
     timing,
@@ -989,14 +996,24 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       return String(a.language) < String(b.language) ? -1 : 1
     }) as Array<{ language: string; files: number; symbols: number }>
   }
-  const modelRows = raw.prepare("SELECT embedding_model AS model, COUNT(*) c, GROUP_CONCAT(DISTINCT vector_dimension) dims FROM brain_semantic_embedding WHERE project_id=? GROUP BY embedding_model ORDER BY c DESC").all(projectId) as any[]
+  // SEM-2 (remaining sites). This reported `300% of symbols` on a store whose only rows
+  // were 6 RETIRED `tfidf-v1` sparse entries with `embedding_blob IS NULL` — no read path can
+  // use them. `bb index` and `bb stats` were both fixed to test readability; this file and
+  // `semantic-search.ts` were not, which is the "the fix reached one of two sites" shape for
+  // the FIFTH time in this campaign. `embedding_blob IS NOT NULL` is the exact test for "a
+  // query can read this", and it is deliberately model-agnostic.
+  const modelRows = raw.prepare("SELECT embedding_model AS model, COUNT(*) c, GROUP_CONCAT(DISTINCT vector_dimension) dims FROM brain_semantic_embedding WHERE project_id=? AND embedding_blob IS NOT NULL GROUP BY embedding_model ORDER BY c DESC").all(projectId) as any[]
+  // Counted separately so the excluded population is NAMED, not silently dropped.
+  const unreadableEmbeddingRows = Number(
+    (raw.prepare("SELECT COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_blob IS NULL").get(projectId) as any)?.c ?? 0,
+  )
   // Which kinds the embedder actually touched; verbose output only, bounded by
   // the number of distinct entity_type values rather than the row count.
   const entityTypeRows = options.verbose === true
-    ? (raw.prepare("SELECT entity_type, COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? GROUP BY entity_type ORDER BY c DESC").all(projectId) as any[])
+    ? (raw.prepare("SELECT entity_type, COUNT(*) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_blob IS NOT NULL GROUP BY entity_type ORDER BY c DESC").all(projectId) as any[])
     : []
   const embeddingTotal = modelRows.reduce((sum, row) => sum + Number(row.c ?? 0), 0)
-  const embeddedEntities = (raw.prepare("SELECT COUNT(DISTINCT entity_id) c FROM brain_semantic_embedding WHERE project_id=?").get(projectId) as any)?.c ?? 0
+  const embeddedEntities = (raw.prepare("SELECT COUNT(DISTINCT entity_id) c FROM brain_semantic_embedding WHERE project_id=? AND embedding_blob IS NOT NULL").get(projectId) as any)?.c ?? 0
   // ── configured-space coverage + pending backfill (P2-3) ──────────────────
   // The one `symbolCoveragePercent` number conflated two different measurements:
   // library-wide coverage (every stored vector, whatever model) and the share of
@@ -1773,6 +1790,10 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     },
     embeddings: {
       total: embeddingTotal,
+      // SEM-2: rows in the table that NO read path can use (retired `tfidf-v1` sparse
+      // entries). Reported beside `total` rather than dropped, so a reader can see why the
+      // table may be larger than the usable population instead of being left to guess.
+      unreadableRows: unreadableEmbeddingRows,
       embeddedEntities,
       symbolCoveragePercent: symbols > 0 ? Math.round((embeddedEntities / symbols) * 1000) / 10 : 0,
       // Two measurements that were one number before: library-wide coverage
