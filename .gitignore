@@ -176,3 +176,7 @@ benchmarks/.work/
 # here, including a 5x-duplicated 33 MB payload; they are evidence of a measurement, not
 # inputs to one. Keep the pattern ignored so the next lane cannot re-add them.
 .scratch-*
+# the JS lane's whole-population gate logs: the raw --dump files are 240 MB each and are
+# reproduced by one command; the .log forms (dump rows stripped) are committed.
+validation/m14/measurements/js-final/gate-arm-*.txt
+validation/m14/measurements/js-final/probe-*.txt
