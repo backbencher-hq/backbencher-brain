@@ -1256,3 +1256,116 @@ SAME run, or the number is not quoted.**
 `.jsaudit/index-arm/index-arm.out` + `.err` (the degraded arm, and the file), `.jsaudit/gap3-strip.mjs`,
 `.jsaudit/gap3-ab.mjs` + `.json`, `.jsaudit/gap3-fixture.mjs`, `.jsaudit/gap3-mechanism.mjs`,
 `.jsaudit/vocab-probe.mjs`, `.jsaudit/clause6-harness.mjs`.
+
+---
+
+## 2026-12-05 — CLAUSE 3 IS PRICED, and clause 6 was never the problem
+
+This lane's residual is now priced to the row, by the TypeScript lane's method (R142 → R143 → R145 →
+R146), with the accounting rule R147 established. Everything below is from ONE whole-population run
+(`12,394/12,394` parsed, `degraded 0`, `failed 0`, `--index`) and its own `--dump`.
+
+### The number clause 3 prices is 553,980, and the two bigger numbers are not it
+
+| quantity | value | definition |
+| --- | ---: | --- |
+| this lane's declaration `ambiguous + otherUnresolved` | **1,105,923** | two raw bucket columns, one of them an umbrella |
+| this lane's `otherUnresolved` alone | **1,192,511** | `= bindOK + unresolved` |
+| **the gate's clause-3 residual** | **553,980** | `amb(decl) 105,320 + unresolved 448,660` — non-resolved AFTER excluding external AND binding outcomes |
+
+`bindOK` / `bindingVerified` is **743,854 rows on this lane**, and it is a VERIFIED OUTCOME: the target
+is spelled `<callable>\u0000<binding>`, a spelling no declaration can answer BY CONSTRUCTION. It cannot
+resolve and it cannot be a gap. Pricing either larger figure would book 743,854 verified edges as
+unfixed work — the exact error R147 names on TypeScript, where the lane was told its bindOK was 0 and
+it was 130,899. **The generator now REFUSES to write if the wider figure ever equals the residual**, so
+the confusion cannot be reintroduced silently.
+
+### The defect split, from the gate's own dump (no re-implementation)
+
+Population: **1,421,972** non-resolved rows dumped, twice byte-identical. Every class is a partition of
+rows the gate has ALREADY declared non-resolved, by facts it printed about them (columns 10–13, R138).
+
+| class | rows | what it establishes |
+| --- | ---: | --- |
+| `extClaim` | 867,992 | external (124,138) + **binding (743,854)** — the gate is not calling these gaps |
+| **`walls`** (the residual) | **553,980** | `553,980 + 867,992 = 1,421,972`, exactly |
+| `nothingAnywhere` | 436,695 | `decls=0`: the project declares the name NOWHERE |
+| `ambMulti` | 105,314 | 2+ declarations, none in the row's own file |
+| `presentNotBound` | 11,965 | declared somewhere, and the row still did not bind |
+| `ownerDeclined` | 11,965 | **all of `presentNotBound`** — the owner channel's input, declined |
+| `crossFile` | **0** | empty BECAUSE all 11,965 reached the owner channel |
+| `ambInFile` | **6** | ambiguous AND the own file declares it |
+| **`defect`** | **0** | the three-term control, below |
+
+**THE CONTROL IS THREE TERMS: `own=Y AND plain=Y AND owner=N` → 0.** The two-term version
+(`own=Y AND plain=Y`) reads **11,965** here and would book every owner-declined row as a defect. The
+owner channel is checked BEFORE the tie-break by design (`incoming-rule.ts:2311`), so the tie-break is
+deliberately unreachable on those rows. **The split instrument counts this class explicitly** rather
+than letting a reader subtract it, which is the structural fix R138's addendum asked for.
+
+Per kind (walls only; `contains` and `overrides` are not in the dump at all because they are 100%
+resolved and therefore never non-resolved):
+
+| kind | walls | ambMulti | nothingAnywhere | presentNotBound | of which ownerDeclined | DEFECT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| calls | 352,214 | 73,882 | 270,896 | 7,434 | 7,434 | 0 |
+| uses | 179,764 | 28,177 | 147,052 | 4,531 | 4,531 | 0 |
+| imports | 16,825 | 2,636 | 14,189 | 0 | 0 | 0 |
+| instantiates | 3,892 | 210 | 3,682 | 0 | 0 | 0 |
+| exports | 864 | 396 | 468 | 0 | 0 | 0 |
+| references | 373 | 13 | 360 | 0 | 0 | 0 |
+| extends | 40 | 0 | 40 | 0 | 0 | 0 |
+| renders | 8 | 0 | 8 | 0 | 0 | 0 |
+| decorates | **0** | 0 | 0 | 0 | 0 | 0 |
+| mixes_in | **0** | 0 | 0 | 0 | 0 | 0 |
+
+**`decorates` and `mixes_in` are NOT zero-edge kinds and their residual is zero for a good reason:**
+all 4,811 `decorates` rows and all 83 `mixes_in` rows carry the gate's BINDING outcome. The kind is
+produced; the residual class is empty because every row is verified by construction. Reported this way
+because a bare `0` in a residual column reads as "absent" and these two are the opposite of absent.
+
+### Clause 3: six causes, priced to an EXACT match
+
+| cause | count | accounts for |
+| --- | ---: | --- |
+| `target-declared-nowhere-in-the-admitted-population` | 436,695 | 78.8% — dependency members, DOM/Node builtins, test-runner globals, package-imported components |
+| `ambiguous-name-declared-more-than-once` | 105,314 | 19.0% — the store's bare-name/LIMIT-1 choice |
+| `owner-channel-declined` | 11,965 | 2.2% — production's documented withdrawal |
+| `ambiguous-target-is-not-a-plain-identifier` | 6 | 0.001% — the tie-break's precondition fails on a dotted target |
+| `target-declared-only-outside-the-rows-own-file` | **0** (measured) | empty because every present-unbound row reached the owner channel |
+| `mixes_in-target-is-a-project-mixin-the-store-never-binds` | **0** (measured) | empty because all 83 rows are binding-verified |
+| **TOTAL** | **553,980** | **= the gate's residual, exactly** |
+
+Every cause carries a population string (`parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs
+index=yes`) and a RUN FALSIFIER. The generator exits 3 WITHOUT WRITING unless the six sum to the run's
+residual exactly.
+
+### Clause 6: 14 of 14 kinds PRODUCED, and no kind is ruled away
+
+Re-measured on this run: `calls 740,325 · uses 787,386 · imports 43,812 · contains 31,700 ·
+instantiates 17,543 · exports 15,877 · overrides 8,759 · decorates 4,814 · extends 1,806 · renders
+1,759 · references 1,459 · mixes_in 83 · implements 1 · part_of 0`.
+
+**There is no zero-edge kind that needs a ruling**: `mixes_in` holds 83 edges (not 0), `implements`
+holds 1, and only `part_of` is 0 — and it was ruled on the LANGUAGE with a falsifier, not on the
+grammar. 0 declared not-expressible, 0 REFUTED, and the gate's refuter still reads the grammar's own
+vocabulary so "nothing to refute" stays distinguishable from "the refuter did not run".
+
+### What clause 3 passing does NOT mean
+
+The gate's own scope line bounds it: *"Scope of a PASS: this population, this analyzer digest,
+resolution only."* It does not say the edges point at the RIGHT declaration — that is the differential's
+question. Clause 1 still FAILS, and that is the correct state: clause 3's job is to price the residual,
+not to make it disappear. The lane stands at **clause 1 FAIL · clause 3 PASS · clause 4 PASS · clause 6
+PASS**.
+
+### Instruments added this round
+
+| instrument | what it does | what it refuses |
+| --- | --- | --- |
+| `script/m14/js-wall-split.ts` | partitions the gate's OWN non-resolved rows by the gate's own columns | exits 3 on a truncated dump, a pre-R138 dump shape, a per-kind `dumped ≠ edges − resolved` disagreement, or an ambiguous outcome whose `decls` contradicts its branch |
+| `script/m14/js-causes.ts` | prices those classes into `causeRulings` | exits 3 if the causes do not sum to the residual exactly; if the wider (binding-inclusive) figure equals the residual; if `degraded`/`failed` is non-zero; or if `defect` is non-zero — a defect is fixed, never priced |
+
+**Evidence:** `validation/m14/measurements/js-final/` (`gate-arm-A.log`, `gate-arm-B.log` — the raw
+240 MB `--dump` files are gitignored and reproduced by one command), `split-arm-A.json`,
+`validation/m14/instruments/javascript/incoming-declaration.json`.
