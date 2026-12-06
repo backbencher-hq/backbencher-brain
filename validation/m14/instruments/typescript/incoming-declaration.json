@@ -225,34 +225,40 @@
     },
     "__byKind": {
       "calls": {
-        "count": 528445,
+        "count": 527769,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
-        }
+        },
+        "wall": 387367,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "imports": {
-        "count": 108007,
+        "count": 107968,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
-        }
+        },
+        "wall": 62627,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "extends": {
-        "count": 3330,
+        "count": 3329,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
-        }
+        },
+        "wall": 1589,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "implements": {
         "count": 275,
@@ -265,44 +271,52 @@
         }
       },
       "uses": {
-        "count": 62814,
+        "count": 62785,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
-        }
+        },
+        "wall": 6508,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "references": {
-        "count": 122188,
+        "count": 122152,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's references row reports a different edge count for this population"
-        }
+        },
+        "wall": 53819,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "contains": {
-        "count": 91749,
+        "count": 91740,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
-        }
+        },
+        "wall": 0,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "instantiates": {
-        "count": 16905,
+        "count": 16903,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
-        }
+        },
+        "wall": 6839,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "overrides": {
         "count": 677,
@@ -315,14 +329,16 @@
         }
       },
       "exports": {
-        "count": 40662,
+        "count": 40652,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
-        }
+        },
+        "wall": 2633,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "decorates": {
         "count": 2119,
@@ -335,14 +351,16 @@
         }
       },
       "renders": {
-        "count": 17565,
+        "count": 17578,
         "degraded": 0,
         "population": "parsed=17372/17372 admitted=17372 exts=ts,tsx,mts,cts index=no",
         "source": "validation/m14/measurements/typescript-arm-c9-2026-11-25.log (re-measured 2026-12-05)",
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's renders row reports a different edge count for this population"
-        }
+        },
+        "wall": 11809,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "mixes_in": {
         "count": 2,

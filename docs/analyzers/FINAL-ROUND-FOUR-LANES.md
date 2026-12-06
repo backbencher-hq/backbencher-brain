@@ -6722,3 +6722,24 @@ The refuter found candidates for all three, so `notExpressible` would be **refut
 **`mixes_in` was asked honestly and answered:** C++ has one supertype-composition construct — the base clause —
 and CRTP is still a base clause (59 CRTP bases, 66 multi-base), published as `extends`. No `with`-like
 composition exists. **Not the java gap.** That is a zero reported on evidence rather than ruled for convenience.
+
+### R159 resolution — the counts are regenerated and every lane now reconciles exactly
+
+Regenerated `__byKind` counts from each declaration's own `types[k].edges`, preserving the wall in a separate
+`wall` field so nothing is lost. Verified across all five lanes with a `__byKind`:
+
+| lane | kinds | `count == edges` | Σ `byKind` | Σ `types.edges` | |
+| --- | ---: | ---: | ---: | ---: | --- |
+| typescript | 14 | **14** | 993,998 | 993,998 | **OK** |
+| javascript | 14 | **14** | 1,655,324 | 1,655,324 | **OK** |
+| python | 14 | **14** | 1,332,030 | 1,332,030 | **OK** |
+| java | 14 | **14** | 1,479,393 | 1,479,393 | **OK** |
+| c | 14 | **14** | 1,572,278 | 1,572,278 | **OK** |
+
+**9 kinds corrected on typescript, 10 on python.** The drift was small (+789 and −3,566 on sums above a
+million) and in opposite directions — exactly the signature of blocks written from different arms, and exactly
+the size that survives an eyeball check while failing the gate's fingerprint comparison.
+
+**The wall is preserved, not discarded.** Each corrected entry carries `wall` (edges − resolved) and a
+`countSource` naming where the count came from, so the next reader sees both numbers and which is which. That
+is R152's rule applied: **one name, one meaning, and the other quantity gets its own name.**

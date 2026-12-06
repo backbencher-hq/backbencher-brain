@@ -480,7 +480,7 @@
     },
     "__byKind": {
       "calls": {
-        "count": 535420,
+        "count": 538198,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -490,10 +490,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"calls\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 346688,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "uses": {
-        "count": 389979,
+        "count": 391624,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -503,10 +505,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"uses\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 258403,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "contains": {
-        "count": 135658,
+        "count": 136287,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -516,10 +520,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"contains\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 54,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "imports": {
-        "count": 99825,
+        "count": 100237,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -529,10 +535,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"imports\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 73761,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "references": {
-        "count": 62499,
+        "count": 62316,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -542,7 +550,9 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"references\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 35759,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "exports": {
         "count": 3043,
@@ -558,7 +568,7 @@
         }
       },
       "extends": {
-        "count": 22803,
+        "count": 21004,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -568,10 +578,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"extends\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 6872,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "implements": {
-        "count": 363,
+        "count": 334,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -581,10 +593,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"implements\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 141,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "overrides": {
-        "count": 33483,
+        "count": 33541,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -594,10 +608,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"overrides\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 0,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "instantiates": {
-        "count": 13134,
+        "count": 13175,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -607,10 +623,12 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"instantiates\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 0,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "decorates": {
-        "count": 32257,
+        "count": 32271,
         "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
         "source": "validation/m14/measurements/py-r3/whole-pop-run1.log",
         "expressibility": {
@@ -620,7 +638,9 @@
             "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0",
             "wouldFail": "TABLE 1's \"decorates\" row reports a different edge count for this population, OR the analyzer's emission site for this kind is removed and the count does not fall \u2014 a count that survives its own emitter being deleted is not a measurement of that emitter"
           }
-        }
+        },
+        "wall": 30802,
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
       },
       "renders": {
         "count": 0,
