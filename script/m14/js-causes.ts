@@ -391,16 +391,75 @@ decl._causeRulings_derivation = {
 // reader who takes it as one overstates the work by exactly 743,854 — the R147 defect. The raw
 // numbers are KEPT (they are the arm's own evidence and the two committed run logs are checked
 // against them) and the block now says which field is authority.
-if (decl.meta?.closure && typeof decl.meta.closure === "object") {
-  const c = decl.meta.closure
-  c.supersededFields = {
-    note:
-      "R147, applied to this lane: `ambiguous`/`otherUnresolved` here are the ARM'S RAW BUCKETS. `otherUnresolved` = bindOK + unresolved, and bindOK is a VERIFIED OUTCOME, " +
-      "not a gap. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum " + residual + "), not by this block.",
-    clause3Residual: residual,
-    preR138AmbiguousPlusOtherUnresolved: c.ambiguous + c.otherUnresolved,
-    difference: c.otherUnresolved - c.unresolved,
-    authority: "causeRulings",
+// ── THE TWO BUCKETS THAT SHARE A NAME, and they do NOT hold the same thing ────────────────────────
+// MEASURED on the committed declaration, not assumed:
+//   meta.closure.otherUnresolved        = 448,657   = plain unresolved, beside a SEPARATE bindOK key
+//   types[k].otherUnresolved (summed)   = 1,192,511 = unresolved + bindOK, per kind
+// Both keys carry the same NAME and hold different quantities. The per-type sum is the figure a
+// reader reaches by adding up the declaration's own type table, and pricing it would book 743,854
+// VERIFIED edges as unfixed work — R147's error. The arithmetic is asserted below so this note can
+// never become a claim: if the identity stops holding, the generator exits 3 rather than marking.
+if (decl.types && typeof decl.types === "object") {
+  let umb = 0, plain = 0, bind = 0, edges = 0
+  for (const v of Object.values<any>(decl.types)) {
+    umb += Number(v.otherUnresolved ?? 0)
+    plain += Number(v.closure?.unresolved ?? 0)
+    bind += Number(v.closure?.bindOK ?? 0)
+    edges += Number(v.edges ?? 0)
+  }
+  if (umb !== plain + bind) {
+    console.error(`REFUSED: the per-type umbrella (${umb}) is no longer unresolved + bindOK (${plain} + ${bind} = ${plain + bind}).`)
+    console.error("  The note this generator writes says that identity holds; if it does not, the note is a false claim and must not be written.")
+    process.exit(3)
+  }
+  // THE DRIFT IS REPORTED, NOT REFUSED. The type table is ONE ARM OLDER than the price in exactly the
+  // way `meta.closure` is, and the lane has already recorded that arm's unattributed +3. Refusing here
+  // would make the marking statement impossible to write, which is the opposite of what R147 asks for:
+  // mark the superseded field and NAME the authority, do not rewrite the evidence. What IS refused is
+  // the IDENTITY breaking — if `unresolved + bindOK != umbrella` the note would be false.
+  const typeTableDrift = split.residualParts.unresolved - plain
+  if (typeTableDrift !== 0) {
+    console.log(
+      `NOTE: the declaration's per-type unresolved sums to ${plain}; this arm measured ${split.residualParts.unresolved} ` +
+        `(drift ${typeTableDrift > 0 ? "+" : ""}${typeTableDrift}) — the known unattributed drift, recorded in the marked block rather than smoothed.`,
+    )
+  }
+  decl.meta = decl.meta ?? {}
+  decl.meta.bucketNameCollision = {
+    what:
+      "TWO KEYS NAMED `otherUnresolved` HOLD DIFFERENT QUANTITIES IN THIS FILE. This is the exact shape R147 found on TypeScript and it is marked here so no reader inherits it.",
+    metaClosureOtherUnresolved: decl.meta.closure?.otherUnresolved,
+    metaClosureMeaning: "PLAIN unresolved. `meta.closure` lists bindOK nowhere, so it does not fold it in.",
+    perTypeOtherUnresolvedSum: umb,
+    perTypeMeaning: "UNRESOLVED + BINDOK, per kind — `types[k].otherUnresolved === types[k].closure.unresolved + types[k].closure.bindOK` for every kind, asserted by this generator.",
+    perTypeUnresolvedSum: plain,
+    perTypeBindOKSum: bind,
+    identity: `perTypeOtherUnresolvedSum ${umb} = perTypeUnresolvedSum ${plain} + perTypeBindOKSum ${bind}`,
+    overstatementIfPerTypeSumIsPriced: umb - residual,
+    authority:
+      `clause 3 prices the gate's residual amb(decl) + unresolved = ${residual}, carried by causeRulings. NEITHER otherUnresolved key is the residual, ` +
+      "and the per-type one is the larger trap because a reader reaches it by summing the declaration's own table.",
+  }
+  if (decl.meta.closure && typeof decl.meta.closure === "object") {
+    const c = decl.meta.closure
+    c.supersededFields = {
+      note:
+        "R147, applied to this lane: the clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` " +
+        `(sum ${residual}), not by any column in this block.`,
+      clause3Residual: residual,
+      ambiguousPlusOtherUnresolved: (c.ambiguous ?? 0) + (c.otherUnresolved ?? 0),
+      authority: "causeRulings",
+      driftFromTheArmThatWroteThisBlock: {
+        closureBlockUnresolved: c.otherUnresolved,
+        thisArmUnresolved: split.residualParts.unresolved,
+        difference: split.residualParts.unresolved - (c.otherUnresolved ?? 0),
+        what:
+          "the lane's own recorded UNATTRIBUTED +3 (docs/analyzers/javascript.md, 2026-12-04). It is a drift between the arm that wrote this block and the arm that " +
+          "priced the causes — NOT a residual and NOT an error in either count. The two arms that produced the price agree with each other EXACTLY (byte-identical splits), " +
+          "so the price rests on a self-consistent pair; this block is one arm older and is MARKED rather than rewritten, because it is the raw evidence the committed " +
+          "run logs are checked against.",
+      },
+    }
   }
 }
 

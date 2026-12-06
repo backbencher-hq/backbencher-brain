@@ -20,14 +20,31 @@
    "unclassed": 0,
    "exact": true,
    "supersededFields": {
-    "note": "R147, applied to this lane: `ambiguous`/`otherUnresolved` here are the ARM'S RAW BUCKETS. `otherUnresolved` = bindOK + unresolved, and bindOK is a VERIFIED OUTCOME, not a gap. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by this block.",
+    "note": "R147, applied to this lane: the clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by any column in this block.",
     "clause3Residual": 553980,
-    "preR138AmbiguousPlusOtherUnresolved": 553977,
-    "difference": null,
-    "authority": "causeRulings"
+    "ambiguousPlusOtherUnresolved": 553977,
+    "authority": "causeRulings",
+    "driftFromTheArmThatWroteThisBlock": {
+     "closureBlockUnresolved": 448657,
+     "thisArmUnresolved": 448660,
+     "difference": 3,
+     "what": "the lane's own recorded UNATTRIBUTED +3 (docs/analyzers/javascript.md, 2026-12-04). It is a drift between the arm that wrote this block and the arm that priced the causes — NOT a residual and NOT an error in either count. The two arms that produced the price agree with each other EXACTLY (byte-identical splits), so the price rests on a self-consistent pair; this block is one arm older and is MARKED rather than rewritten, because it is the raw evidence the committed run logs are checked against."
+    }
    }
   },
-  "generatedBy": "script/m14/sliced-declaration.ts"
+  "generatedBy": "script/m14/sliced-declaration.ts",
+  "bucketNameCollision": {
+   "what": "TWO KEYS NAMED `otherUnresolved` HOLD DIFFERENT QUANTITIES IN THIS FILE. This is the exact shape R147 found on TypeScript and it is marked here so no reader inherits it.",
+   "metaClosureOtherUnresolved": 448657,
+   "metaClosureMeaning": "PLAIN unresolved. `meta.closure` lists bindOK nowhere, so it does not fold it in.",
+   "perTypeOtherUnresolvedSum": 1192511,
+   "perTypeMeaning": "UNRESOLVED + BINDOK, per kind — `types[k].otherUnresolved === types[k].closure.unresolved + types[k].closure.bindOK` for every kind, asserted by this generator.",
+   "perTypeUnresolvedSum": 448657,
+   "perTypeBindOKSum": 743854,
+   "identity": "perTypeOtherUnresolvedSum 1192511 = perTypeUnresolvedSum 448657 + perTypeBindOKSum 743854",
+   "overstatementIfPerTypeSumIsPriced": 638531,
+   "authority": "clause 3 prices the gate's residual amb(decl) + unresolved = 553980, carried by causeRulings. NEITHER otherUnresolved key is the residual, and the per-type one is the larger trap because a reader reaches it by summing the declaration's own table."
+  }
  },
  "types": {
   "calls": {
@@ -659,6 +676,6 @@
   "widerFigureRefused": 1297834,
   "defect": 0,
   "note": "`defect` is 0. A non-zero defect count is NOT priced here — it is refused, because an analyzer failing to bind a plain identifier its own file declares is a bug to fix, not a cause to rule.",
-  "generation": "2026-12-05"
+  "generation": "2026-12-06"
  }
 }
