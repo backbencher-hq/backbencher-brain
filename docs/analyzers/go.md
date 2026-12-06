@@ -1994,3 +1994,272 @@ row carries `external:true` and NO `resolution` claim (previously every row said
 `resolution:"unresolved"` for a resolution that was never attempted — the ISSUE-03
 "contradiction"). The page provenance now states the Go classification basis, so a project with
 no recorded module path reads as a classification limit rather than as zero coupling.
+
+---
+
+## ROUND 5 — the incoming walls, measured (`validation/m14/go/GO-R5-INCOMING-WALLS.md`)
+
+Five jobs against the `incoming-declaration.json` block. Everything below is **bounded** — a
+1,000-file stride or a whole single repository — and no figure is presented as whole-population.
+The full evidence, controls and commands are in the linked page; this is the verdict table.
+
+**The declaration itself is STALE.** It was measured **2026-10-26** against analyzer sha256
+`f273180c…`; the analyzer at HEAD is `70779863…`. Every count in it is a claim about a tree that
+no longer exists, which is why none is carried forward here.
+
+| # | job | measured finding | verdict |
+| --- | --- | --- | --- |
+| 1 | `imports` 4 % of 316,504 | of 427 rows in the stride, **161 (37.7 %) name a package INSIDE the project**, 158 stdlib, 104 third-party, 4 undecided. Negative control fires exactly (+3). | **diagnosis CONFIRMED, fix REFUSED as laundering** |
+| 2 | `overrides` 0 % of 1,001 | the 0 % is measured against a target the analyzer stopped emitting on **2026-11-04** (`5b3feb738`); live rows are name-shaped and **0 of 7 resolve on whole-repo caddy** | **STALE READING, not a broken derivation** |
+| 3/4 | `calls`/`uses`/`references` walls | `uses` carries the largest **same-file defect: 1,200 of 5,080 walls** name a declaration in their own file. Control fires exactly (+3). | **file-scope defect class, quantified** |
+| 5 | `causeRulings.__byKind` | Go's **216-node** grammar vocabulary measured against the clause-6 refuter | **blocked on memory; `part_of` NOT ruled** |
+
+### JOB 1 — why the obvious import fix is refused
+
+`target: imp.module` puts a **module path** in a name space; no Go declaration may contain `/`,
+`.` or `-`. The lead's proposed remedy — retarget an internal import to its package's published
+symbol **name** — was measured, not assumed:
+
+| if retargeted to the package's published symbol name | rows |
+| --- | --- |
+| would **RESOLVE** | **3** |
+| would **AMBIGUOUS** (the other wall column) | **158** |
+| no declaration | 0 |
+
+Because Go publishes the package clause **once per file** (`real-go-analyzer.ts:601`), a package
+directory declares its name once per `.go` file in it (`db` 24×, `iam` 53×, `store` 55×), and the
+gate resolves a bare name only when it is unique **in the project**. The retarget moves 158 rows
+between two columns that are both walls. **Not shipped.** The real remedy is a directory-keyed
+resolution channel the gate and production do not have — outside this lane.
+
+### JOB 5 — `part_of` is a GAP, not a ruling
+
+The earlier ruling (Go has no `part`/`include`/`#load`) is true about *include syntax* and wrong
+about the relationship: **a Go file belongs to exactly one package, via its own `package`
+clause.** That is `part_of`. It is silent because emitting it naively is expensive — measured on
+caddy (361 files): **11 would resolve, 350 would go ambiguous**. And the clause-6 grammar refuter
+**REFUTES** a `notExpressible` claim for `part_of` (`package`~`package_clause`,
+`file`~`source_file`), so it may not be ruled. Correctly left unruled and priced.
+
+`decorates` is the opposite: no candidate node in the 216-node vocabulary except `comment`, which
+is precisely the shape `decorates` does *not* describe (`//go:build` is passive metadata, not an
+applied callable). That ruling survives.
+
+### JOB 3/4 — the same-file defect, per kind (whole-repo caddy, 361 files)
+
+| kind | edges | walls | DEFECT (own file declares it once) | ambInFile | crossFile | nothingAnywhere | extClaim |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| calls | 14,420 | 9,529 | **571** | 198 | 3,301 | 2,382 | 3,077 |
+| uses | 8,134 | 5,080 | **1,200** | 252 | 1,885 | 1,743 | 0 |
+| references | 7,318 | 4,270 | **637** | 233 | 1,037 | 275 | 2,088 |
+| instantiates | 3,561 | 1,525 | **132** | 121 | 785 | 83 | 404 |
+| imports | 2,802 | 2,698 | 0 | 0 | 0 | 958 | 1,740 |
+| overrides | 7 | 7 | 0 | 7 | 0 | 0 | 0 |
+
+Negative control fires exactly: planting a same-file-once name raises `calls` DEFECT 571 → 574.
+
+---
+
+## ROUND 6 — the `uses` same-file defect is RETRACTED (`validation/m14/go/GO-R6-USES-SAMEFILE.md`)
+
+Round 5 reported a `uses` same-file defect class of **1,200 rows**. **That class does not exist.**
+This round measured it against the gate's own rule and withdrew it. The analyzer was **not changed**,
+so every per-kind figure is byte-identical before and after — the deliverable is the retraction.
+
+Whole-repo `caddy` (361 of 361 files), analyzer `70779863d249171a`, run twice **byte-identical**,
+instrument self-test **PASS (control fired)**, parse failures **0**, degraded **0**.
+
+| set | rows |
+| --- | --- |
+| round-5 "DEFECT" rows (own file declares target exactly once) | 1,200 |
+| gate's **actual** non-resolved `uses` rows | 3,628 |
+| **intersection** | **0** |
+| round-5 "DEFECT" rows the gate **RESOLVES** | **1,200** |
+
+### Why round 5 was wrong — a proxy, never reconciled with the gate
+
+Round 5's definition of "wall" was `projectDecl(target) !== 1`, a **pure declaration-count** test.
+The gate does not resolve on count alone: `classifyEdge` (`script/m14/incoming-rule.ts:2343`) has an
+**own-file tie-break** returning `resolved` when the row's own file declares the target and the
+target is a plain identifier, and production has the matching passes (`_res_name_own`,
+`src/ast/parallel-indexer.ts:7280-7301`; `_res_qname_own`, `:7231-7247`).
+
+**The arithmetic closes exactly:** `5,080` (proxy walls) `− 3,628` (gate non-resolved) `= 1,452`,
+and `1,452 = 1,200 DEFECT + 252 ambInFile`. The two "own-file" columns were the entire gap.
+
+### Mechanism table (1,452 rows), judged by the gate's own `classifyEdge`
+
+| mechanism (`metadata.relationshipType`) | rows | tie-break ON | tie-break OFF | emission site |
+| --- | --- | --- | --- | --- |
+| `go_selector_use` (`opts.Field`, leaf target, owner struct in own file) | **1,374** | **resolved** | `ambDeclOnly` | `real-go-analyzer.ts:5586` |
+| `identifier_usage` (bare identifier read) | **78** | **resolved** | `ambBoth` | `real-go-analyzer.ts:5505` |
+
+Both derivations are **correct**; no fix applied. Retargeting either to a "more bound" spelling to
+move a table would be the same laundering this lane refused for `imports` in round 5.
+
+### Controls — all four capable of firing
+
+| # | control | result |
+| --- | --- | --- |
+| C1 | 1,452 rows through `classifyEdge`, tie-break ON | 1,452 resolved, 0 non-resolved |
+| C2 | same rows, tie-break **OFF** | 1,452 become walls — the rule does all of the work |
+| C3 | plant 43 `uses` reads whose own file declares the target once | OFF: 1,452 → **1,495 (exactly +43)**; ON: **+0** |
+| C4 | join round-5 rows against the gate dump | intersection **0**; `5,080 − 3,628 = 1,452 = 1,200 + 252` |
+
+### The REAL residual (`uses`, 3,628 rows) — and it is not ours to fix this round
+
+| class | rows |
+| --- | --- |
+| `crossFile` — declared in **another file** of the project | **1,885** |
+| `nothingAnywhere` — declared **nowhere** in the project | **1,743** |
+
+These reproduce round 5's `crossFile` 1,885 and `nothingAnywhere` 1,743 **exactly**, and both are
+**not same-file defects**. `references` was measured the same way and has the **same** artifact:
+1,312 gate non-resolved, **0** own-file-once, control **0**.
+
+### What survives round 5
+
+The `imports` refusal, the `overrides` stale-reading correction, the `part_of` priced GAP and the
+`decorates` not-expressible ruling are untouched. `causeRulings.__byKind` remains blocked on a
+single-process whole-population run (this session: 1–4 GB available of 15 GB, load 15–16).
+
+---
+
+## ROUND 7 — are the unresolved edges correctly CHARACTERISED? (`validation/m14/go/GO-R7-UNRESOLVED-CHARACTERISATION.md`)
+
+Three bounded clause-3 answers, whole-repo `caddy` (361/361), no whole-population run, self-test PASS,
+parse failures 0, degraded 0. Each one overturns or reprices a number carried from rounds 5–6.
+
+| # | question | measured answer | verdict |
+| --- | --- | --- | --- |
+| a | is there a STATED outcome for the 376 INTERNAL imports? | the only channel available moves all 376 into **`externalVerified`** — the false claim that an in-project package is external | **REFUSED — a ruling is owed at the gate's vocabulary, not a claim against the project's facts** |
+| b | price the `part_of` GAP | under the **real** rule **361 of 361 resolve, 0 walls**. R128's "11 resolve / 350 ambiguous" was the round-6 proxy error again | **NOT A GAP by cost — the "expensive" justification is measured false** |
+| c | would a cross-file channel resolve `crossFile` 1,885? | **90 would resolve, 1,795 re-price into `ambiguous`**. And **0 rows carry `metadata.owner`**, so the owner channel the gate already has reaches none of them | **re-priced, not resolved** |
+
+### (a) the false-externality refusal
+
+`go.mod` module is `github.com/caddyserver/caddy/v2`; 376 emitted imports name a directory of this
+project (all 376 exist on disk). A `moduleNamespace` claim moves them to `externalVerified` (296) /
+`externalUnverified` (80), **0 resolved**. `externalVerified` is a claim the project CONFIRMS, and here
+the project confirms the opposite. Refused — this is the `imports` retarget in a second costume.
+
+The `cause` kind is the right *shape* (it returns `causeDeclared` and never touches a resolution
+number), but for a module path its base is the **host** (`targetOwner(...) === "github"`), which names
+nothing useful. The 161/376 deserve a ruling in the gate's own vocabulary:
+**`imports·target-is-a-module-path`** — `target: imp.module` at `real-go-analyzer.ts:742` is a Go
+module path, and this gate resolves against a **name** key space that no Go declaration can occupy
+(no `/`, `.` or `-` in an identifier). Count 376 on caddy, falsifier: any `imports` row whose target
+contains `/` resolving would refute it. **Not written into `causeRulings.__byKind`** — the population
+fingerprint still cannot match from 51 slices.
+
+### (b) `part_of` is cheap, not expensive
+
+| model | resolved | non-resolved |
+| --- | --- | --- |
+| **REAL RULE** (own-file tie-break ON) | **361 of 361** | **0** |
+| R128 proxy (count-only) | 10 | 351 |
+
+A Go file **declares its own package clause in itself**, so `part_of(that file -> that name)` is
+own-file-declared **by construction** and the tie-break binds it. The multiplicity that R128 read as
+the obstacle is exactly what the tie-break defeats. Controls: **D1** tie-break off → 351 of 361 become
+non-resolved (rule is load-bearing); **D2** negative control on an absent name → **0 of 361 resolve**
+(the probe is not answering yes to everything).
+
+`part_of` still **cannot be declared `notExpressible`** — the grammar refuter still finds `package` ·
+`source_file`. Both facts stand together: *not expressible* is false, and *expensive* is also false.
+What remains is an unmet coverage obligation, not a cost decision.
+
+### (c) the channel is built and idle for want of one metadata key
+
+| class | rows | would RESOLVE | would go AMBIGUOUS |
+| --- | --- | --- | --- |
+| `crossFile` | 1,885 | **90** | **1,795** |
+| `nothingAnywhere` | 1,743 | 0 | 0 |
+
+A cross-file channel buys 90 and moves 1,795 between two wall columns. The decisive measurement is the
+precondition: the gate **already has** an owner channel that binds member reads
+(`owner-channel.ts`, `OWNER_FILTER_KINDS.uses`), and it reaches **zero** of these rows because the Go
+analyzer publishes **no `metadata.owner` on any `uses` row**. The blocker is not a missing resolution
+strategy — it is that Go does not state the receiver's type.
+
+---
+
+## ROUND 8 — feeding `metadata.owner`: STOPPED, the blocker is in the CONSUMER (`validation/m14/go/GO-R8-OWNER-SEAL-STOPPED.md`)
+
+Brief condition (d) fired: **shipping the seal today would cost 1,936 resolved rows and buy 37.** The
+re-pricing problem is in the consumer, not the producer. **No analyzer change was made.**
+
+Whole-repo `caddy` (361/361), self-test PASS, parse failures 0, degraded 0. All 8,134 non-external
+`uses` rows:
+
+| state | resolved | ambDeclOnly | ambBoth | unresolved |
+| --- | --- | --- | --- | --- |
+| **today** (no owner) | **4,506** | 1,270 | 615 | 1,743 |
+| **seal alone** (owner emitted, consumer as shipped) | **2,570** | 1,201 | 574 | 3,789 |
+| **seal + consumer accepts `struct`** | **4,156** | 1,201 | 574 | 2,203 |
+
+**LOSS seal alone 1,936 · LOSS seal+struct 387 · GAIN seal+struct 37.** Net loss either way.
+
+### Why — a DECLINE is not a fall-through
+
+`classifyEdge` (`incoming-rule.ts:2311`) treats a declined owner as authoritative in the negative
+direction: it returns `unresolved` and does **not** fall back to the name model. That is correct —
+production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every `calls`/`uses` row
+carrying `metadata.owner`. So **an owner the channel cannot bind is worse than no owner at all**: the
+row loses the binding it already had.
+
+### The root cause is one kind string
+
+| | value |
+| --- | --- |
+| `OWNER_CLASS_LIKE` (`owner-channel.ts:57`) | `class`, `interface`, `trait`, `enum` |
+| `CLASS_LIKE` (`member-owner-resolution.ts:69`) | `class`, `interface`, `trait`, `enum` |
+| **Go publishes a struct as** | **`struct`** |
+
+```
+ownerChannelVerdict with the gate's own pools           -> declined / ownerAbsent
+same pools with struct treated as class-like           -> resolved / direct
+```
+
+`ownerAbsent` is the wrong verdict and the expensive one: the struct **is** present, with the member,
+in the row's own file.
+
+### (a) What owner each row SHOULD carry — classified, not guessed
+
+| receiver story | rows | owner |
+| --- | --- | --- |
+| method receiver `func (h *T)` | **2,063** | `T` — structurally exact, from Go's own clause |
+| package qualifier `pprof.Index` | 1,308 | **none** — a package is not a class-like owner |
+| bare identifier (no receiver) | 1,524 | **none** |
+| unknown receiver type | ~3,490 | **none** — emit nothing; silence is the contract |
+
+### (b) The ceiling, under a FIXED consumer
+
+| consumer | owner channel resolves |
+| --- | --- |
+| **as shipped** | **0 of 2,063** |
+| **`struct` admitted** | **1,586 of 2,063** |
+
+The key is worth 1,586 bindings — but the net table shows they are largely **not new resolutions**:
+they are rows the name model already answered, re-answered.
+
+### (c) Negative controls — all four discriminate
+
+| # | case | verdict |
+| --- | --- | --- |
+| C1 | owner present, declares the member | `resolved`/`direct` |
+| C2 | owner **absent** | **`declined`/`ownerAbsent`** ✓ |
+| C3 | owner present, member names nothing | **`declined`/`noMember`** ✓ |
+| C4 | owner present, target of wrong kind | **`declined`/`noMember`** ✓ |
+
+The controls are sound, which is why the 1,936 loss is a real number and not a broken probe.
+
+### The order that must happen instead
+
+1. **Consumer first** — admit `struct` to `OWNER_CLASS_LIKE` **and** `CLASS_LIKE`. That is a
+   **fleet-wide** file: `SymbolKind.Struct` is published by **12 analyzers** (c, cpp, csharp, elixir,
+   erlang, fsharp, go, nim, objective-c, rust, solidity, swift), so it must be measured against those
+   lanes before shipping. **This lane does not own it.**
+2. **Then** the producer seal, restricted to the 2,063 receiver-clause rows, never the unknowns.
+3. **Re-measure the 387 loss** — a correct owner exists there but the channel's answer differs from
+   the name model's. That residue is the real question, not this key.
