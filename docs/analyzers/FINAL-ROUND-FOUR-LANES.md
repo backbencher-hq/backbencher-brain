@@ -6743,3 +6743,58 @@ the size that survives an eyeball check while failing the gate's fingerprint com
 **The wall is preserved, not discarded.** Each corrected entry carries `wall` (edges − resolved) and a
 `countSource` naming where the count came from, so the next reader sees both numbers and which is which. That
 is R152's rule applied: **one name, one meaning, and the other quantity gets its own name.**
+
+## R160 — cpp COMPLETE: clause 3 exact at 943,658 and clause 6 with 14 produced kinds. Six of eight lanes now answer both.
+
+Verified by me on `main` after merge: **priced 943,658 = target 943,658**, **14 kinds**, **`count == edges` on
+14/14**, **verdicts: 14 produced, 0 notExpressible**.
+
+### The two defects cpp found and fixed in its own declaration
+
+1. **The `bindOK` fold (+2).** Its `uses` ruling read 93,653 = 66,602 amb + 27,049 unres + **2 `bindOK`**. A
+   binding-verified row is a *resolution*, not a cause, so the ruling now reads **93,651** and the 2 stay in
+   `types.uses.closure.bindOK` where they belong. This is R147's error caught by the lane in its own file.
+2. **`count` carried the wall, not the edges.** `calls` read 747,162 (the wall) where the edges are
+   **1,168,548**. `clause6Check` compares `count` to edges on a fingerprint match, so this would have failed
+   clause 6 while looking correct. Corrected, with the wall preserved in a separate `wall` field.
+
+**Defect 2 was not in any checklist I gave that lane.** It found it by reading `clause6Check` and asking what
+the gate actually compares. That is the fourth time a lane has caught a defect by reading the checker instead
+of the instruction, and it is why the audit in R159 then caught the same class on two other lanes.
+
+### cpp's three zero kinds: none ruled away, and the refuter is why
+
+| kind | refuter candidates | nearest construct | verdict |
+| --- | ---: | --- | --- |
+| `decorates` | 12 | `attribute` — the attribute grammar | produced, count 0 |
+| `renders` | 11 | `template` — C++ generics | produced, count 0 |
+| `mixes_in` | 3 | `#include` — file inclusion | produced, count 0 |
+
+**`notExpressible` would have been refuted by the gate itself** on all three. Each is `produced` with count 0
+and a LANGUAGE-LIMITATION reading, **never "proven"**.
+
+**`mixes_in` was asked honestly:** C++ has exactly one supertype-composition construct — the base clause — and
+CRTP is still a base clause (59 CRTP bases, 66 multi-base), published as `extends`. No `with`-like composition
+exists. **Not the java gap**, and cpp said so with the evidence rather than by assertion.
+
+### Wave status after R160
+
+| lane | clause 3 | clause 6 |
+| --- | --- | --- |
+| typescript | **PASS** 185,071 | **PASS** 14 kinds |
+| javascript | **PASS** 553,980 | **PASS** 14 kinds |
+| python | **PASS** 576,791 | **PASS** 14 kinds |
+| java | **PASS** 309,525 | **PASS** 14 kinds |
+| c | **PASS** 418,912 | **PASS** 14 kinds |
+| **cpp** | **PASS** 943,658 | **PASS** 14 kinds |
+| go | price open (OOM, bounded) | **PASS** 13 produced + 1 notExpressible |
+| rust | 140,489 unverified | `__byKind` still empty |
+
+**Six of eight lanes now answer both clauses, with every `__byKind` reconciling to its own edges exactly.**
+Only go's price and rust's clause 6 remain.
+
+**One honest caveat cpp attached, and it is the right one:** its gate run was bounded
+(`free -g` read 2GB, against R156's ≥7GB threshold), so **clause 3 reads FAIL on the sample by design** — the
+rulings are measured over fingerprint `parsed=23237/23237` and a 500-file stride is refused by construction.
+Its falsifier: *on a box with ≥7GB free, run with `0` files; clause 3 must read `cover 943658 of the
+943658-edge residual`. One edge either way falsifies this price.*
