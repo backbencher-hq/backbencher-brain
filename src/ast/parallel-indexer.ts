@@ -11677,12 +11677,23 @@ export async function runBoundedPostProcessing(
 
   // ── 3a. THE BINDING GATES, WHICH THIS ARM NEVER RAN (L1/W2) ────────────────
   //
-  // The full pass runs `applyP02PackageScopedBinding` then `applyP02BindingGates`
-  // BEFORE `applyCrossLanguageEvidence` (lines ~7999/8001), so a name-coincidence
-  // binding is withdrawn before anything certifies it. This bounded arm resolved
-  // rows at ~11300 and marked cross-language evidence at ~11385 and never called
-  // EITHER gate — so a `--changed` run stored and then CERTIFIED the bindings the
-  // full pass refuses.
+  // XL-4: THE ORDER IN THIS COMMENT WAS WRONG, AND THE CODE FOLLOWED IT.
+  //
+  // It said the full pass runs the gates BEFORE `applyCrossLanguageEvidence`. Measured at
+  // HEAD, the full pass does the OPPOSITE — `applyCrossLanguageEvidence` at :7027, then
+  // `applyP02BindingGates` at :7038. An independent verifier caught the inversion and I
+  // reproduced it, so this arm had the order backwards relative to the pass it claims to
+  // mirror, inside the very block added to make the two agree.
+  //
+  // The difference is not cosmetic. A gate that runs BEFORE evidence judges a row no
+  // mechanism has certified yet, so it WITHDRAWS the hand-off and the evidence pass then has
+  // nothing left to certify. A/B on identical fixture state: gate-first leaves bound 1 -> 0;
+  // evidence-first leaves bound 1 with mechanism 1.
+  //
+  // The block now runs AFTER the evidence pass (below), which is what "in the full pass's own
+  // order" actually means. This bounded arm also previously never called EITHER gate, so a
+  // `--changed` run stored and CERTIFIED bindings the full pass refuses — that part was
+  // correct and is kept.
   //
   // MEASURED on this index (7,291 files / 776,577 edges): `is_cross_language = 1`
   // on 2 edges, but the population whose ENDPOINTS sit in different languages is
@@ -11699,17 +11710,6 @@ export async function runBoundedPostProcessing(
   // copy), scoped to the changed files and their importers. Idempotent.
   // The full pass records no separate phase for the gates — they are part of the
   // relationships phase's own accounting, so this arm records none either.
-  if (touchedFileIds.length > 0) {
-    try {
-      applyP02PackageScopedBinding(rawDb as any, projectId)
-      const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
-      if (boundedGateStats.unbound > 0) {
-        _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
-      }
-    } catch (e: any) {
-      log.warn("bounded binding gates failed", { error: e?.message })
-    }
-  }
 
   // 3b. macro binding + cross-language evidence, SCOPED to what this run touched.
   //
@@ -11742,6 +11742,19 @@ export async function runBoundedPostProcessing(
         writeCrossLanguagePhaseOutcome(rawDb as any, projectId, { unavailable: e?.message ?? String(e) })
       } catch {}
       log.warn("bounded cross-language evidence failed", { error: e?.message })
+    }
+  }
+
+
+  if (touchedFileIds.length > 0) {
+    try {
+      applyP02PackageScopedBinding(rawDb as any, projectId)
+      const boundedGateStats = applyP02BindingGates(rawDb as any, projectId)
+      if (boundedGateStats.unbound > 0) {
+        _log.log(`  bounded: binding gates withdrew ${boundedGateStats.unbound} name-coincidence binding(s)`)
+      }
+    } catch (e: any) {
+      log.warn("bounded binding gates failed", { error: e?.message })
     }
   }
 
