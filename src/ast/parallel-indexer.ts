@@ -50,10 +50,22 @@ import { computeAndStoreProjectHealth } from "./project-health"
 // been a no-op. THAT SPECIFIC BLOCKER IS GONE and the sentence was kept here past
 // the date it stopped being true: I9 (`411e342f5`) made the mapper read the real
 // `s.language`, and `71012c224` restricted the flag predicate to pairs where BOTH
-// sides name a language and the two differ — measured on the live index,
-// 473,811 candidate edges became **1,191** real ones (one-unknown 472,620,
-// both-unknown 182,881, same-known 127,033; sums to 783,725) and
-// `validation/m14/verify-cross-language-label.ts` holds it at **18/18**.
+// sides name a language and the two differ.
+//
+// XL-7: THE NUMBERS THAT USED TO BE HERE WERE A LABEL-BOUNDARY COUNT QUOTED AS A HAND-OFF
+// COUNT. This said "473,811 candidate edges became **1,191** real ones". The 1,191 was how
+// many rows the LABEL predicate admitted — a count of rows where both endpoints name a
+// language — and it was then described as "real" hand-offs, which is a different claim
+// entirely. A label boundary says two endpoints HAVE language tags; it says nothing about
+// whether a mechanism connects them. The evidenced count is the number of rows carrying a
+// `bridge_mechanism`, and that is the number a reader needs.
+//
+// Neither figure is restated here as a literal, because a frozen count in a comment is how
+// the previous one went stale. The measured comparison lives in
+// `script/xl/verify-xl7-boundary-vs-evidence.mts`, which recomputes both from the store and
+// fails if a row advertises a cross-language fact without a mechanism behind it.
+//
+// `validation/m14/verify-cross-language-label.ts` holds the label predicate itself at 18/18.
 //
 // So the engine is not unwired because it cannot see languages. It is unwired
 // because WIRING IT WOULD DESTROY THIS MODULE'S OUTPUT, measured on a copy:
