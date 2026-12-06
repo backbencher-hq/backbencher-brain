@@ -6626,3 +6626,34 @@ Three lanes to restart, in order of value:
 
 And **c** needs its blanket label replaced with real causes, plus the 2-row correction — lower value than the
 three above, so it is queued after them.
+
+## R158 — go answers clause 6: 13 produced, 1 notExpressible with a falsifier
+
+Go's `__byKind` is now populated for all 14 kinds, verified by me from the declaration:
+
+| verdict | kinds |
+| --- | ---: |
+| `produced` | **13** |
+| `notExpressible` | **1** (`decorates`, with a run falsifier) |
+
+**`decorates` is the honest ruling.** The refuter found no candidate node among the live 216-node vocabulary,
+which is the same evidence java's lane used — except java reported `decorates` as a **GAP** because its grammar
+has 18 annotation nodes. Go's grammar has none, so `notExpressible` survives, and it is recorded as
+**UNREFUTED, never proven**.
+
+**`part_of` is `produced`, not ruled** — which is the correct and harder answer. Go's own measurement shows it
+resolves **361 of 361** with the tie-break (351 without), and `package_clause` refutes any `notExpressible`
+claim. So it is a **priced GAP**: the kind is expressible, the analyzer does not emit it, and that is a defect
+carried in the ledger rather than closed by a ruling.
+
+**Counts (bounded population, labelled as such):** calls 1,697,203 · uses 1,066,364 · references 1,097,425 ·
+contains 588,879 · exports 404,011 · imports 316,504.
+
+**Still open on this lane:** the clause-3 price remains **2,211,956** against a whole-population residual that
+has never been measured (the arm OOM-killed at 4.16GB, R156). The `__byKind` counts above come from a bounded
+run and are labelled with their population string — which is the honest form: **a bounded count with a
+population label is a measurement; a bounded count wearing a whole-population fingerprint would not be**, and
+the gate's fingerprint check (`:3756`) refuses that anyway.
+
+**What this means for the wave:** six of eight lanes now answer clause 6 — typescript, javascript, python, java,
+c, and go. cpp and rust have their counts but not yet their verdicts, and both are being finished.
