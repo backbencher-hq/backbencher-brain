@@ -20,14 +20,31 @@
       "unclassed": 0,
       "exact": true,
       "supersededFields": {
-        "note": "R147, applied to this lane: `ambiguous`/`otherUnresolved` here are the ARM'S RAW BUCKETS. `otherUnresolved` = bindOK + unresolved, and bindOK is a VERIFIED OUTCOME, not a gap. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by this block.",
+        "note": "R147, applied to this lane: the clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by any column in this block.",
         "clause3Residual": 553980,
-        "preR138AmbiguousPlusOtherUnresolved": 553977,
-        "difference": null,
-        "authority": "causeRulings"
+        "ambiguousPlusOtherUnresolved": 553977,
+        "authority": "causeRulings",
+        "driftFromTheArmThatWroteThisBlock": {
+          "closureBlockUnresolved": 448657,
+          "thisArmUnresolved": 448660,
+          "difference": 3,
+          "what": "the lane's own recorded UNATTRIBUTED +3 (docs/analyzers/javascript.md, 2026-12-04). It is a drift between the arm that wrote this block and the arm that priced the causes \u2014 NOT a residual and NOT an error in either count. The two arms that produced the price agree with each other EXACTLY (byte-identical splits), so the price rests on a self-consistent pair; this block is one arm older and is MARKED rather than rewritten, because it is the raw evidence the committed run logs are checked against."
+        }
       }
     },
-    "generatedBy": "script/m14/sliced-declaration.ts"
+    "generatedBy": "script/m14/sliced-declaration.ts",
+    "bucketNameCollision": {
+      "what": "TWO KEYS NAMED `otherUnresolved` HOLD DIFFERENT QUANTITIES IN THIS FILE. This is the exact shape R147 found on TypeScript and it is marked here so no reader inherits it.",
+      "metaClosureOtherUnresolved": 448657,
+      "metaClosureMeaning": "PLAIN unresolved. `meta.closure` lists bindOK nowhere, so it does not fold it in.",
+      "perTypeOtherUnresolvedSum": 1192511,
+      "perTypeMeaning": "UNRESOLVED + BINDOK, per kind \u2014 `types[k].otherUnresolved === types[k].closure.unresolved + types[k].closure.bindOK` for every kind, asserted by this generator.",
+      "perTypeUnresolvedSum": 448657,
+      "perTypeBindOKSum": 743854,
+      "identity": "perTypeOtherUnresolvedSum 1192511 = perTypeUnresolvedSum 448657 + perTypeBindOKSum 743854",
+      "overstatementIfPerTypeSumIsPriced": 638531,
+      "authority": "clause 3 prices the gate's residual amb(decl) + unresolved = 553980, carried by causeRulings. NEITHER otherUnresolved key is the residual, and the per-type one is the larger trap because a reader reaches it by summing the declaration's own table."
+    }
   },
   "types": {
     "calls": {
@@ -54,9 +71,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 278327,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "uses": {
       "edges": 787386,
@@ -82,9 +97,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 151583,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "contains": {
       "edges": 31700,
@@ -110,9 +123,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "imports": {
       "edges": 43812,
@@ -138,9 +149,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 14189,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "references": {
       "edges": 1459,
@@ -166,9 +175,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 360,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "exports": {
       "edges": 15877,
@@ -194,9 +201,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 468,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "extends": {
       "edges": 1806,
@@ -222,9 +227,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 40,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "implements": {
       "edges": 1,
@@ -250,9 +253,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "overrides": {
       "edges": 8759,
@@ -278,9 +279,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "instantiates": {
       "edges": 17543,
@@ -306,9 +305,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 3682,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "decorates": {
       "edges": 4814,
@@ -334,9 +331,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "renders": {
       "edges": 1759,
@@ -362,9 +357,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 8,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "mixes_in": {
       "edges": 83,
@@ -390,9 +383,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     },
     "part_of": {
       "edges": 0,
@@ -418,9 +409,7 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+      }
     }
   },
   "causeRulings": {
@@ -512,6 +501,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 740325 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 740325 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "imports": {
@@ -521,6 +514,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 43812 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 43812 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "extends": {
@@ -530,6 +527,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"extends\" row reports an edge count other than 1806 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 1806 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "implements": {
@@ -539,6 +540,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 1 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 1 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "uses": {
@@ -548,6 +553,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 787386 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 787386 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "references": {
@@ -557,6 +566,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 1459 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 1459 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "contains": {
@@ -566,6 +579,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 31700 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 31700 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "instantiates": {
@@ -575,6 +592,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 17543 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 17543 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "overrides": {
@@ -584,6 +605,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"overrides\" row reports an edge count other than 8759 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 8759 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "exports": {
@@ -593,6 +618,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 15877 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 15877 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "decorates": {
@@ -602,6 +631,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 4814 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 4814 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "renders": {
@@ -611,6 +644,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"renders\" row reports an edge count other than 1759 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 1759 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "mixes_in": {
@@ -620,6 +657,10 @@
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
           "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 83 over this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 83 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "part_of": {
@@ -687,6 +728,6 @@
     "widerFigureRefused": 1297834,
     "defect": 0,
     "note": "`defect` is 0. A non-zero defect count is NOT priced here \u2014 it is refused, because an analyzer failing to bind a plain identifier its own file declares is a bug to fix, not a cause to rule.",
-    "generation": "2026-12-05"
+    "generation": "2026-12-06"
   }
 }

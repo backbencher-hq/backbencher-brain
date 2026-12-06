@@ -515,6 +515,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"calls\" edge count other than 595194; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 595194 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "uses": {
@@ -524,6 +528,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"uses\" edge count other than 266902; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 266902 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "contains": {
@@ -533,6 +541,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"contains\" edge count other than 527917; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 527917 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "imports": {
@@ -542,6 +554,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"imports\" edge count other than 41796; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 41796 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "references": {
@@ -551,6 +567,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"references\" edge count other than 102995; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 102995 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "exports": {
@@ -560,6 +580,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"exports\" edge count other than 6548; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 6548 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "extends": {
@@ -569,6 +593,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"extends\" edge count other than 6138; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 6138 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "implements": {
@@ -578,6 +606,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"implements\" edge count other than 584; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 584 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "overrides": {
@@ -587,6 +619,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"overrides\" edge count other than 4763; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 4763 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "instantiates": {
@@ -596,6 +632,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"instantiates\" edge count other than 570; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 570 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "part_of": {
@@ -605,6 +645,10 @@
         "falsifier": {
           "run": "export BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories && node script/m14/kind-block.mjs validation/m14/measurements/c-arm-whole.txt --json",
           "wouldFail": "TABLE 1 on the whole admitted population reports a \"part_of\" edge count other than 18871; or the log reports degraded>0 or parse failures>0, which voids the count"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 18871 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "renders": {

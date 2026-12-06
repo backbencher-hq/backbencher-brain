@@ -239,6 +239,15 @@ for await (const raw of rl) {
 }
 
 if (dumpRows === 0) {
+  // A pre-R138 dump (nine columns) is NOT "a file with no dump rows" — every row was seen and
+  // rejected by the shape check. Reporting it as a usage error would send a reader to add `--dump`
+  // to a command that already had it, which is the wrong repair for a real schema mismatch.
+  if (shortRows > 0) {
+    console.error(`REFUSED (exit 3): ${shortRows} DUMP row(s) carried fewer than 13 columns and 0 carried the appended fact columns.`)
+    console.error("  This dump predates R138, so columns 10-13 (decls/own/plain/owner) do not exist and no class can be read from it.")
+    console.error("  Re-run the gate WITH the current script/m14/incoming-gate.ts — it is not a missing --dump flag.")
+    process.exit(3)
+  }
   console.error(`no DUMP rows in ${FILE} — was the gate run with --dump?`)
   process.exit(2)
 }

@@ -234,7 +234,11 @@
           "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
         },
         "wall": 387367,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 527769 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "imports": {
         "count": 107968,
@@ -246,7 +250,11 @@
           "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
         },
         "wall": 62627,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 107968 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "extends": {
         "count": 3329,
@@ -258,7 +266,11 @@
           "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
         },
         "wall": 1589,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 3329 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "implements": {
         "count": 275,
@@ -268,6 +280,10 @@
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 275 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "uses": {
@@ -280,7 +296,11 @@
           "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
         },
         "wall": 6508,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 62785 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "references": {
         "count": 122152,
@@ -292,7 +312,11 @@
           "wouldFail": "TABLE 1's references row reports a different edge count for this population"
         },
         "wall": 53819,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 122152 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "contains": {
         "count": 91740,
@@ -304,7 +328,11 @@
           "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
         },
         "wall": 0,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 91740 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "instantiates": {
         "count": 16903,
@@ -316,7 +344,11 @@
           "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
         },
         "wall": 6839,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 16903 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "overrides": {
         "count": 677,
@@ -326,6 +358,10 @@
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 677 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "exports": {
@@ -338,7 +374,11 @@
           "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
         },
         "wall": 2633,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 40652 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "decorates": {
         "count": 2119,
@@ -348,6 +388,10 @@
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's decorates row reports a different edge count for this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 2119 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "renders": {
@@ -360,7 +404,11 @@
           "wouldFail": "TABLE 1's renders row reports a different edge count for this population"
         },
         "wall": 11809,
-        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)"
+        "countSource": "types[k].edges \u2014 regenerated so sum(byKind)==sum(types.edges) (R159)",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 17578 edges over this population \u2014 the kind is emitted and counted."
+        }
       },
       "mixes_in": {
         "count": 2,
@@ -370,6 +418,10 @@
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's mixes_in row reports a different edge count for this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 2 edges over this population \u2014 the kind is emitted and counted."
         }
       },
       "part_of": {
@@ -380,6 +432,10 @@
         "falsifier": {
           "run": "npx tsx script/m14/incoming-gate.ts typescript ts,tsx 0",
           "wouldFail": "TABLE 1's part_of row reports a different edge count for this population"
+        },
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "PRODUCED with 49 edges over this population \u2014 the kind is emitted and counted."
         }
       }
     }
