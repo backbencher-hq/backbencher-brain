@@ -6235,3 +6235,72 @@ misuse as a price is ended.
 
 **Three of eight wave lanes now answer clauses 3 and 6.** Clause 1 fails everywhere and correctly — it is the
 resolution node, and every lane is truthful about it rather than pricing it away.
+
+## R152 — THE ROOT CAUSE OF EVERY `bindOK` MISCOUNT: `otherUnresolved` is TWO DIFFERENT NUMBERS under one name
+
+I have been corrected on `bindOK` accounting **six times** this round (c, go, java, python, rust, typescript)
+and every correction was the same mistake. The javascript lane found why, and it is a schema defect, not my
+carelessness alone.
+
+**`otherUnresolved` appears as TWO keys that share a name and hold different quantities:**
+
+| key | javascript value | what it actually holds |
+| --- | ---: | --- |
+| `meta.closure.otherUnresolved` | **448,657** | plain unresolved — that block lists `bindOK` nowhere |
+| `Σ types[k].otherUnresolved` | **1,192,511** | **unresolved + bindOK**, per kind |
+
+Verified by me from the declaration: `Σ types[k].closure.bindOK = 743,854`, and
+`1,192,511 − 743,854 = 448,657`. **The identity `types[k].otherUnresolved == closure.unresolved +
+closure.bindOK` holds for all 14 kinds.**
+
+**So both of my readings were right about their own source and wrong about the other's.** A reader who sums
+the per-kind table gets 1,192,511 and concludes the lane has 1.19M gaps. A reader who opens `meta.closure`
+gets 448,657. **The name is identical and the quantities differ by 2.7×.**
+
+**`meta.closure.unresolved` reads 0** while `meta.closure.otherUnresolved` reads 448,657 — so that block does
+not even use `unresolved` for the quantity a reader expects. Three numbers, one name family, no way to tell
+which is which without cross-checking.
+
+**The lane's response is the correct one:** `js-causes.ts` now **asserts the identity and exits 3 if it ever
+stops holding.** A property that has caused six external miscounts should be enforced by the generator, not
+documented in a comment.
+
+### Why this matters more than any single lane's number
+
+Every clause-3 price in this wave is computed as a share of a residual whose name collides. **A lane that
+prices `Σ otherUnresolved` over-declares by its `bindOK`; a lane that prices `meta.closure.otherUnresolved`
+is correct.** The three passing lanes all happened to use the gate's own residual line, which sidesteps the
+collision — but nothing enforced that, and javascript is the first lane to make it structural.
+
+**This should be renamed, not annotated.** `types[k].otherUnresolved` should be `unresolvedPlusBindOK` or the
+per-kind block should carry `bindOK` and `unresolved` separately, as `meta.closure` half does. That is a
+generator change across every lane's declaration file and it is **not done** — recording it as the highest-value
+schema fix remaining, because it will otherwise keep producing exactly this error in wave 2.
+
+### javascript's own result, and it is the fifth pass
+
+| cause | count |
+| --- | ---: |
+| `target-declared-nowhere-in-the-admitted-population` | 436,695 |
+| `ambiguous-name-declared-more-than-once` | 105,314 |
+| `owner-channel-declined` | 11,965 |
+| `ambiguous-target-is-not-a-plain-identifier` | 6 |
+| `target-declared-only-outside-the-rows-own-file` | **0 measured** |
+| `mixes_in-target-is-a-project-mixin-the-store-never-binds` | **0 measured** |
+| **TOTAL** | **553,980 = residual, exact** |
+
+**The split closes exactly:** `walls 553,980 + extClaim 867,992 = 1,421,972` non-resolved rows.
+**DEFECT = 0, crossFile = 0, ambInFile = 6.** The three-term control reads **0**; the two-term version reads
+**11,965** and would book every owner-declined row as a defect.
+
+**Two kinds have a zero RESIDUAL that is not a zero edge count, and the lane wrote them that way:** `decorates`
+(4,811 rows, all binding-verified) and `mixes_in` (83 rows, all binding-verified). The kind is produced; the
+residual class is empty because every row is verified by construction. **That is the distinction R150's audit
+rule got wrong**, and the correct form is now in two lanes' declarations.
+
+**The generator refusal is exercised, not asserted:** perturbing the residual by 1 → refused; injecting 5
+defects → refused; marking the arm degraded → refused. A refusal that has never fired is a claim.
+
+**And a caveat worth carrying:** clause 3 PASS is a whole-population statement. A 300-file slice correctly
+FAILS it — measured — because the causes are measured over 12,394/12,394. Anyone re-running a lane on a
+subset and seeing clause 3 fail should read the population string, not the verdict.
