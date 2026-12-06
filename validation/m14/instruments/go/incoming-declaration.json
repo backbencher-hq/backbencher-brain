@@ -92,9 +92,7 @@
         "arbitraryTwin": 771159,
         "nothingAnywhere": 592778,
         "noTarget": 0
-      },
-      "realResidual": 436470,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "uses": {
       "edges": 1066364,
@@ -113,9 +111,7 @@
         "arbitraryTwin": 444280,
         "nothingAnywhere": 206698,
         "noTarget": 0
-      },
-      "realResidual": 216047,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "contains": {
       "edges": 588879,
@@ -134,9 +130,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "imports": {
       "edges": 316504,
@@ -155,9 +149,7 @@
         "arbitraryTwin": 31112,
         "nothingAnywhere": 285038,
         "noTarget": 0
-      },
-      "realResidual": 179869,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "references": {
       "edges": 1097425,
@@ -176,9 +168,7 @@
         "arbitraryTwin": 511880,
         "nothingAnywhere": 162184,
         "noTarget": 0
-      },
-      "realResidual": 118217,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "exports": {
       "edges": 404011,
@@ -197,9 +187,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "extends": {
       "edges": 2683,
@@ -218,9 +206,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "implements": {
       "edges": 9014,
@@ -239,9 +225,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "overrides": {
       "edges": 1001,
@@ -260,9 +244,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 1001,
         "noTarget": 0
-      },
-      "realResidual": 1001,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "instantiates": {
       "edges": 261733,
@@ -281,9 +263,7 @@
         "arbitraryTwin": 119905,
         "nothingAnywhere": 64265,
         "noTarget": 0
-      },
-      "realResidual": 60986,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "decorates": {
       "edges": 0,
@@ -296,9 +276,7 @@
       "_ambKind": 0,
       "collRes": 0,
       "ambKind": 0,
-      "_intent": null,
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "_intent": null
     },
     "renders": {
       "edges": 11,
@@ -317,9 +295,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "mixes_in": {
       "edges": 13477,
@@ -338,9 +314,7 @@
         "arbitraryTwin": 0,
         "nothingAnywhere": 0,
         "noTarget": 0
-      },
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      }
     },
     "part_of": {
       "edges": 0,
@@ -353,9 +327,7 @@
       "_ambKind": 0,
       "collRes": 0,
       "ambKind": 0,
-      "_intent": null,
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "_intent": null
     }
   },
   "wallCensus": {

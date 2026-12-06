@@ -25,9 +25,7 @@
       "external": 158912,
       "ambiguous": 62701,
       "otherUnresolved": 165754,
-      "unclassed": 0,
-      "realResidual": 165754,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "uses": {
       "edges": 62785,
@@ -35,9 +33,7 @@
       "external": 0,
       "ambiguous": 192,
       "otherUnresolved": 6316,
-      "unclassed": 0,
-      "realResidual": 6316,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "contains": {
       "edges": 91740,
@@ -45,9 +41,7 @@
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
-      "unclassed": 0,
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "imports": {
       "edges": 107968,
@@ -55,9 +49,7 @@
       "external": 39067,
       "ambiguous": 10577,
       "otherUnresolved": 12983,
-      "unclassed": 0,
-      "realResidual": 12983,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "references": {
       "edges": 122152,
@@ -65,9 +57,7 @@
       "external": 15922,
       "ambiguous": 4344,
       "otherUnresolved": 33553,
-      "unclassed": 0,
-      "realResidual": 33553,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "exports": {
       "edges": 40652,
@@ -75,9 +65,7 @@
       "external": 832,
       "ambiguous": 545,
       "otherUnresolved": 1256,
-      "unclassed": 0,
-      "realResidual": 1256,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "extends": {
       "edges": 3329,
@@ -85,9 +73,7 @@
       "external": 195,
       "ambiguous": 66,
       "otherUnresolved": 1328,
-      "unclassed": 0,
-      "realResidual": 1328,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "implements": {
       "edges": 275,
@@ -95,9 +81,7 @@
       "external": 16,
       "ambiguous": 0,
       "otherUnresolved": 74,
-      "unclassed": 0,
-      "realResidual": 74,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "overrides": {
       "edges": 677,
@@ -105,9 +89,7 @@
       "external": 0,
       "ambiguous": 173,
       "otherUnresolved": 23,
-      "unclassed": 0,
-      "realResidual": 23,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "instantiates": {
       "edges": 16903,
@@ -115,9 +97,7 @@
       "external": 0,
       "ambiguous": 2783,
       "otherUnresolved": 4056,
-      "unclassed": 0,
-      "realResidual": 4056,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "decorates": {
       "edges": 2119,
@@ -125,9 +105,7 @@
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 1997,
-      "unclassed": 0,
-      "realResidual": 1997,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "renders": {
       "edges": 17578,
@@ -135,9 +113,7 @@
       "external": 0,
       "ambiguous": 1962,
       "otherUnresolved": 9847,
-      "unclassed": 0,
-      "realResidual": 9847,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "mixes_in": {
       "edges": 2,
@@ -145,9 +121,7 @@
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
-      "unclassed": 0,
-      "realResidual": 0,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     },
     "part_of": {
       "edges": 49,
@@ -155,9 +129,7 @@
       "external": 0,
       "ambiguous": 12,
       "otherUnresolved": 37,
-      "unclassed": 0,
-      "realResidual": 37,
-      "realResidualSource": "otherUnresolved (no closure block on this declaration; bindOK is 0 or already excluded)"
+      "unclassed": 0
     }
   },
   "totals": {

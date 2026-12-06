@@ -6488,3 +6488,27 @@ because it looks like it can be trusted.**
 1. typescript and go `realResidual` must be corrected or removed — currently mislabelled (R153's fallback).
 2. python's declaration `closure` block is from a different arm than its priced causes (R147 recurring).
 3. javascript's 3-row drift (553,977 derived vs 553,980 priced) is unexplained and unexamined.
+
+### R155 resolution — the mislabelled fields are REMOVED, not re-guessed
+
+`typescript` and `go` carried no `closure` block, so `realResidual` could not be derived from the same arm.
+R153's fallback (`= otherUnresolved`) was removed from both rather than replaced by another estimate.
+
+| lane | `realResidual` | state |
+| --- | ---: | --- |
+| c | 239,500 | derived from `closure` |
+| cpp | 545,230 | derived from `closure` |
+| java | 154,064 | derived from `closure` |
+| python | 209,162 | derived from `closure` |
+| rust | 30,337 | derived from `closure` |
+| javascript | 448,657 | derived from `closure` |
+| **typescript** | **absent** | **correct — no `closure` block to derive it from** |
+| **go** | **absent** | **correct — no `closure` block to derive it from** |
+
+**An absent field is honest; a field with the wrong meaning is not.** A reader who needs typescript's strict
+unresolved must compute `clause3Target − ambiguousByDecl` (185,071 − 83,355 = **101,716**) from the gate's own
+numbers, and now nothing in the declaration invites them to read a number that means something else.
+
+**This is R152's lesson applied to my own fix:** the original defect was one name holding two quantities. I
+nearly reproduced it by giving one name two derivations. The rule that survives: **a field either means the same
+thing on every lane, or it is not there.**
