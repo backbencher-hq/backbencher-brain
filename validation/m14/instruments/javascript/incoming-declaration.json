@@ -1,664 +1,692 @@
 {
- "meta": {
-  "lang": "javascript",
-  "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge — the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
-  "sample": 12394,
-  "corpusTotal": 12394,
-  "parsed": 12394,
-  "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-  "populationRule": {
-   "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions js,mjs,cjs,jsx from the router's one table, files present on disk and at most 1 MiB"
+  "meta": {
+    "lang": "javascript",
+    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
+    "sample": 12394,
+    "corpusTotal": 12394,
+    "parsed": 12394,
+    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+    "populationRule": {
+      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions js,mjs,cjs,jsx from the router's one table, files present on disk and at most 1 MiB"
+    },
+    "resolvedScope": "the file's OWN PROJECT (production's scope; index=yes \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
+    "measuredEdges": 1655324,
+    "slices": 1,
+    "closure": {
+      "resolved": 233355,
+      "external": 124138,
+      "ambiguous": 105320,
+      "otherUnresolved": 448657,
+      "unclassed": 0,
+      "exact": true,
+      "supersededFields": {
+        "note": "R147, applied to this lane: `ambiguous`/`otherUnresolved` here are the ARM'S RAW BUCKETS. `otherUnresolved` = bindOK + unresolved, and bindOK is a VERIFIED OUTCOME, not a gap. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by this block.",
+        "clause3Residual": 553980,
+        "preR138AmbiguousPlusOtherUnresolved": 553977,
+        "difference": null,
+        "authority": "causeRulings"
+      }
+    },
+    "generatedBy": "script/m14/sliced-declaration.ts"
   },
-  "resolvedScope": "the file's OWN PROJECT (production's scope; index=yes — the analyzer sees one file at a time, and the arbiter holds the project)",
-  "measuredEdges": 1655324,
-  "slices": 1,
-  "closure": {
-   "resolved": 233355,
-   "external": 124138,
-   "ambiguous": 105320,
-   "otherUnresolved": 448657,
-   "unclassed": 0,
-   "exact": true,
-   "supersededFields": {
-    "note": "R147, applied to this lane: `ambiguous`/`otherUnresolved` here are the ARM'S RAW BUCKETS. `otherUnresolved` = bindOK + unresolved, and bindOK is a VERIFIED OUTCOME, not a gap. The clause-3 residual the gate uses excludes external AND binding outcomes and is carried by `causeRulings` (sum 553980), not by this block.",
-    "clause3Residual": 553980,
-    "preR138AmbiguousPlusOtherUnresolved": 553977,
-    "difference": null,
-    "authority": "causeRulings"
-   }
+  "types": {
+    "calls": {
+      "edges": 740325,
+      "resolved": 109723,
+      "external": 72845,
+      "ambiguous": 73884,
+      "otherUnresolved": 483873,
+      "unclassed": 0,
+      "_ambKind": 34823,
+      "_collRes": 0,
+      "closure": {
+        "edges": 740325,
+        "resolved": 109723,
+        "collRes": 0,
+        "ambDecl": 73884,
+        "ambKind": 34823,
+        "unresolved": 278327,
+        "extOK": 72845,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 205546,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 278327,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "uses": {
+      "edges": 787386,
+      "resolved": 63749,
+      "external": 30711,
+      "ambiguous": 28181,
+      "otherUnresolved": 664745,
+      "unclassed": 0,
+      "_ambKind": 15107,
+      "_collRes": 0,
+      "closure": {
+        "edges": 787386,
+        "resolved": 63749,
+        "collRes": 0,
+        "ambDecl": 28181,
+        "ambKind": 15107,
+        "unresolved": 151583,
+        "extOK": 30711,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 513162,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 151583,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "contains": {
+      "edges": 31700,
+      "resolved": 31700,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 25003,
+      "closure": {
+        "edges": 31700,
+        "resolved": 31700,
+        "collRes": 25003,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "imports": {
+      "edges": 43812,
+      "resolved": 6712,
+      "external": 20275,
+      "ambiguous": 2636,
+      "otherUnresolved": 14189,
+      "unclassed": 0,
+      "_ambKind": 1465,
+      "_collRes": 0,
+      "closure": {
+        "edges": 43812,
+        "resolved": 6712,
+        "collRes": 0,
+        "ambDecl": 2636,
+        "ambKind": 1465,
+        "unresolved": 14189,
+        "extOK": 20275,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 14189,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "references": {
+      "edges": 1459,
+      "resolved": 311,
+      "external": 224,
+      "ambiguous": 13,
+      "otherUnresolved": 911,
+      "unclassed": 0,
+      "_ambKind": 4,
+      "_collRes": 0,
+      "closure": {
+        "edges": 1459,
+        "resolved": 311,
+        "collRes": 0,
+        "ambDecl": 13,
+        "ambKind": 4,
+        "unresolved": 360,
+        "extOK": 224,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 551,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 360,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "exports": {
+      "edges": 15877,
+      "resolved": 7647,
+      "external": 0,
+      "ambiguous": 396,
+      "otherUnresolved": 7834,
+      "unclassed": 0,
+      "_ambKind": 108,
+      "_collRes": 0,
+      "closure": {
+        "edges": 15877,
+        "resolved": 7647,
+        "collRes": 0,
+        "ambDecl": 396,
+        "ambKind": 108,
+        "unresolved": 468,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 7366,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 468,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "extends": {
+      "edges": 1806,
+      "resolved": 114,
+      "external": 83,
+      "ambiguous": 0,
+      "otherUnresolved": 1609,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 1806,
+        "resolved": 114,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 40,
+        "extOK": 83,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 1569,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 40,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "implements": {
+      "edges": 1,
+      "resolved": 1,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 1,
+        "resolved": 1,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "overrides": {
+      "edges": 8759,
+      "resolved": 8759,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 8759,
+        "resolved": 8759,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "instantiates": {
+      "edges": 17543,
+      "resolved": 4551,
+      "external": 0,
+      "ambiguous": 210,
+      "otherUnresolved": 12782,
+      "unclassed": 0,
+      "_ambKind": 111,
+      "_collRes": 0,
+      "closure": {
+        "edges": 17543,
+        "resolved": 4551,
+        "collRes": 0,
+        "ambDecl": 210,
+        "ambKind": 111,
+        "unresolved": 3682,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 9100,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 3682,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "decorates": {
+      "edges": 4814,
+      "resolved": 3,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 4811,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 4814,
+        "resolved": 3,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 4811,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "renders": {
+      "edges": 1759,
+      "resolved": 85,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 1674,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 1759,
+        "resolved": 85,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 8,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 1666,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 8,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "mixes_in": {
+      "edges": 83,
+      "resolved": 0,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 83,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 83,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 83,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    },
+    "part_of": {
+      "edges": 0,
+      "resolved": 0,
+      "external": 0,
+      "ambiguous": 0,
+      "otherUnresolved": 0,
+      "unclassed": 0,
+      "_ambKind": 0,
+      "_collRes": 0,
+      "closure": {
+        "edges": 0,
+        "resolved": 0,
+        "collRes": 0,
+        "ambDecl": 0,
+        "ambKind": 0,
+        "unresolved": 0,
+        "extOK": 0,
+        "extUnk": 0,
+        "extFAIL": 0,
+        "bindOK": 0,
+        "bindUnk": 0,
+        "bindFAIL": 0,
+        "causeOK": 0,
+        "causeFAIL": 0
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
+    }
   },
-  "generatedBy": "script/m14/sliced-declaration.ts"
- },
- "types": {
-  "calls": {
-   "edges": 740325,
-   "resolved": 109723,
-   "external": 72845,
-   "ambiguous": 73884,
-   "otherUnresolved": 483873,
-   "unclassed": 0,
-   "_ambKind": 34823,
-   "_collRes": 0,
-   "closure": {
-    "edges": 740325,
-    "resolved": 109723,
-    "collRes": 0,
-    "ambDecl": 73884,
-    "ambKind": 34823,
-    "unresolved": 278327,
-    "extOK": 72845,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 205546,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
+  "causeRulings": {
+    "target-declared-nowhere-in-the-admitted-population": {
+      "name": "target-declared-nowhere-in-the-admitted-population \u2014 no file in the project declares the target's spelling at all",
+      "count": 436695,
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 270896,
+      "accountsFor": "78.8% of the 553980-edge residual and the single largest class; 62.0% of it is `calls`. Every one of these names something the run's key space cannot hold: a dependency's member (`closest`, `setAttribute`, `removeAttribute`, `addClass` dominate the head of this lane's distribution), a DOM/Node builtin, a test-runner global, or a JSX component imported from a package the run does not admit. The analyzer is not wrong about the edge \u2014 it published a real call or read \u2014 but a PER-FILE name model has no way to bind a member whose owner's declaration lives in a package outside the admitted set. This is the lane's declared per-file-model wall, and its size is what this count states. Note that the host-global and package claims the lane DOES publish (`isExternalTarget`, 124,138 rows) are already excluded from this residual by the gate, so what remains here is the part no claim class reaches.",
+      "falsifier": {
+        "what": "these names ARE declared somewhere in the run's population",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs; MEASURED: all 436695 report decls=0."
+      }
+    },
+    "ambiguous-name-declared-more-than-once": {
+      "name": "ambiguous-name-declared-more-than-once \u2014 the target's name has 2+ declarations in the project and none of them is in the row's own file",
+      "count": 105314,
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 73882,
+      "accountsFor": "19.0% of the 553980-edge residual; 70.2% of it is `calls`. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently (its own ORDER BY is `s.id` compared as TEXT \u2014 the lexicographically smallest line, not the intended symbol). This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted a correct name and the project genuinely carries several answers to it. The JS population is unusually exposed to this class because it is a 93-repo corpus of largely UNRELATED projects, and a common member name (`render`, `init`, `get`, `set`) is declared by many of them.",
+      "falsifier": {
+        "what": "the class is not what the gate's own dump says it is",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a run where the dump's rows with an ambiguous outcome, decls>1 and own=N do not number 105314 \u2014 or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
+      }
+    },
+    "ambiguous-target-is-not-a-plain-identifier": {
+      "name": "ambiguous-target-is-not-a-plain-identifier \u2014 the row's own file is among the declarations, but the target is a qualified/dotted spelling the own-file tie-break cannot bind",
+      "count": 6,
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 2,
+      "accountsFor": "0.0% of the residual. These are the only rows in the whole residual where the own-file tie-break (`incoming-rule.ts`, `ownFileDeclares === true && isPlainIdentifier(tgt)`) had a declaration in hand and could not act \u2014 because the target is dotted (`Lib.Base`, `React.Component`) or a module-qualified spelling. The tie-break is UNREACHABLE BY RULE here, not broken: for a qualified target the binding is a MEMBER, and a member is not a name a declaration key can answer.",
+      "falsifier": {
+        "what": "these rows are reachable by the own-file tie-break after all",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a single row in this class whose dump `plain` column reads Y \u2014 that would put a plain identifier in the row's own file and the tie-break did not bind it, which is an analyzer defect and not a cause. MEASURED: 6 rows, 0 with plain=Y."
+      }
+    },
+    "owner-channel-declined": {
+      "name": "owner-channel-declined \u2014 the row carries metadata.owner and the owner channel declined to re-bind it",
+      "count": 11965,
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 7434,
+      "accountsFor": "2.2% of the residual, out of 20032 rows that reached the owner channel at all. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore DELIBERATELY UNREACHABLE \u2014 so an `ownFileDeclares=Y` flag on these rows is the rule working, not a bind that failed. Pricing them as defects would book work that does not exist: that is R134's error for go, in mirror image, and the reason the three-term control exists (see the defect class below, which is 0).",
+      "falsifier": {
+        "what": "these rows did not reach the owner channel",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 11965 carry it."
+      }
+    },
+    "target-declared-only-outside-the-rows-own-file": {
+      "name": "target-declared-only-outside-the-rows-own-file \u2014 the project declares the name, the row's own file does not, and no owner was published",
+      "count": 0,
+      "measuredZero": {
+        "why": "MEASURED ZERO, and the zero is LOAD BEARING rather than absent: `presentNotBound` is 11965 and 11965 of those carry `metadata.owner`, so this class is empty because EVERY present-but-unbound row in this lane reached the owner channel and was declined there \u2014 not because the shape does not occur. On a lane that publishes no `metadata.owner` (go, per R136) this class is the whole of `presentNotBound`; here it is nothing, and the difference is the analyzer's owner coverage, not the name model.",
+        "whatItWouldLookLike": "a non-zero count means rows where the project declares the target, the row's OWN file does not, and the analyzer had NO receiver type to publish \u2014 i.e. a row the owner channel could never have served. MEASURED on this run: 11965 presentNotBound, 11965 owner-declined, 0 otherwise."
+      },
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 0,
+      "accountsFor": "0.0% of the residual. Rows where `decls > 0`, the declaration is NOT in the edge's own file, the target is NOT reported ambiguous, and the row carries NO `metadata.owner`. The name model could not bind it because binding a cross-file name requires either uniqueness in the project (or the row would have resolved) or an import seam the per-file analyzer cannot supply. This is the class the owner channel exists to serve \u2014 and these would be the rows where the analyzer had NO receiver type to publish. The `owner` column separates them from the class above: `ownerDeclined` reached the channel and was declined; this one never reached it.",
+      "falsifier": {
+        "what": "these rows are reachable by the own-file tie-break after all",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class with `own=Y` and `plain=Y` and no owner \u2014 that is the DEFECT class, and the split reports it separately as a number that must be 0. MEASURED: DEFECT = 0, crossFile = 0, ownerDeclined = 11965 of presentNotBound 11965."
+      }
+    },
+    "mixes_in-target-is-a-project-mixin-the-store-never-binds": {
+      "name": "mixes_in-target-is-a-project-mixin-the-store-never-binds \u2014 a composition-clause mixin whose name IS a project symbol, on a kind production has no resolution rule for",
+      "count": 0,
+      "measuredZero": {
+        "why": "MEASURED ZERO **as a residual class**, and this kind is emphatically NOT a zero-edge kind: the analyzer PRODUCES 83 `mixes_in` rows over this population and clause 6 counts them. All 83 carry the gate's BINDING outcome (83 rows in the dump), i.e. their target is spelled `<callable>\\u0000<binding>` \u2014 a verified outcome, not a gap. So this kind's residual is 0 because its edges are all verified as bindings, not because the kind is unexercised or unmodelled.",
+        "whatItWouldLookLike": "a `mixes_in` row whose target is a PLAIN identifier naming a project symbol and which the store leaves unresolved \u2014 that would be a real gap and it would raise this count above 0. MEASURED on this run: 0 such rows; the kind's 83 dumped rows are all binding-verified."
+      },
+      "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
+      "ofWhichCalls": 0,
+      "accountsFor": "this kind's residual is ZERO while its PRODUCTION is not: the analyzer emits 83 rows and all of them are verified as bindings (see measuredZero). The lane emits `mixes_in` from a call in the HERITAGE clause \u2014 a class-producing expression by construction \u2014 so `class App extends Route.extend(WithWatchers)` publishes `extends \u2192 Route` plus one `mixes_in` per argument. The mixin is a real project symbol, and `metadata.importedBinding` is populated on these rows so the CLAIM is present. **What is missing is a resolution RULE**: `member-owner-resolution.ts` and `parallel-indexer.ts` have no `mixes_in` branch at all, so the store never attempts these rows. That is a store decision covering 50 lanes, not an emission defect in this lane \u2014 which is why it is DECIDED here rather than left inside a name-model class that would misdescribe it. Note what this kind is NOT: it is not a zero-edge kind. It PRODUCES 83 rows and clause 6 counts them.",
+      "falsifier": {
+        "what": "the store does have a mixes_in rule, in which case these rows are a name-model failure and not a missing rule",
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a `mixes_in` row in this class whose target is declared in its OWN file and still fails to resolve \u2014 with the store's rule absent that is neither expected nor fatal here, but with a rule present it would be a real bind failure. MEASURED on this run: 0 such rows, and `grep -c mixes_in src/ast/member-owner-resolution.ts src/ast/parallel-indexer.ts` = 0/0."
+      }
+    },
+    "__byKind": {
+      "calls": {
+        "count": 740325,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 740325 over this population"
+        }
+      },
+      "imports": {
+        "count": 43812,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 43812 over this population"
+        }
+      },
+      "extends": {
+        "count": 1806,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"extends\" row reports an edge count other than 1806 over this population"
+        }
+      },
+      "implements": {
+        "count": 1,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 1 over this population"
+        }
+      },
+      "uses": {
+        "count": 787386,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 787386 over this population"
+        }
+      },
+      "references": {
+        "count": 1459,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 1459 over this population"
+        }
+      },
+      "contains": {
+        "count": 31700,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 31700 over this population"
+        }
+      },
+      "instantiates": {
+        "count": 17543,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 17543 over this population"
+        }
+      },
+      "overrides": {
+        "count": 8759,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"overrides\" row reports an edge count other than 8759 over this population"
+        }
+      },
+      "exports": {
+        "count": 15877,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 15877 over this population"
+        }
+      },
+      "decorates": {
+        "count": 4814,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 4814 over this population"
+        }
+      },
+      "renders": {
+        "count": 1759,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"renders\" row reports an edge count other than 1759 over this population"
+        }
+      },
+      "mixes_in": {
+        "count": 83,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
+          "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 83 over this population"
+        }
+      },
+      "part_of": {
+        "count": 0,
+        "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
+        "source": ".jsaudit/head-run1.out",
+        "expressibility": {
+          "verdict": "produced",
+          "reason": "EXPRESSIBLE, MEASURED ZERO \u2014 and the grammar refuter is why this is not a notExpressible ruling. The family's `part_of` (src/ast/types.ts) is a unit whose code is INCLUDED INTO another unit's single scope \u2014 the part imports nothing and cannot be resolved as a separate module \u2014 and every lane that emits it does so from an inclusion DIRECTIVE (C/C++ `#include \"x\"`, Julia `include(\"x\")`, bash `source`, CSS `@import`, Dart `part`, Erlang `-include`, F# `#load`, HCL modules). ECMAScript has no inclusion directive: every module, ESM and CJS alike, is evaluated in its OWN scope, so an `import`/`require` names a SEPARATE unit and merges no declarations. The grammar's own vocabulary still carries module-shaped nodes (`_module_export_name`, `namespace_export`, `namespace_import`), and the gate's refuter maps `part_of` to [\"module\",\"namespace\",\"package\",\"file\"], so it reports part_of REFUTED for this grammar (.jsaudit/vocab-probe.mjs) \u2014 an inexpressibility claim here is refused BY THE VOCABULARY, whatever its prose. The honest state is therefore PRODUCED WITH A COUNT OF ZERO: the construct family this kind names does not occur in ECMAScript source, and the analyzer emits nothing for it. The two nearest constructs are NOT it and are already modelled: a class declared as a class-field value (`class Outer { static Inner = class Inner {} }`) is `contains`, and `export * from './x'` merges an export surface while both modules keep their own scope, which is `imports`/`exports`.",
+          "falsifier": {
+            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index; then: node script/m14/kind-audit.mjs | grep javascript",
+            "wouldFail": "a run in which TABLE 1's `part_of` row is non-zero, or the analyzer emits a part_of edge for any ECMAScript file in the admitted set \u2014 either would mean the kind is produced and this zero is wrong. Equivalently: an ES proposal that evaluates another unit's DECLARATIONS in the includer's scope would make the language express it, and this ruling would then be false."
+          }
+        }
+      }
+    }
   },
-  "uses": {
-   "edges": 787386,
-   "resolved": 63749,
-   "external": 30711,
-   "ambiguous": 28181,
-   "otherUnresolved": 664745,
-   "unclassed": 0,
-   "_ambKind": 15107,
-   "_collRes": 0,
-   "closure": {
-    "edges": 787386,
-    "resolved": 63749,
-    "collRes": 0,
-    "ambDecl": 28181,
-    "ambKind": 15107,
-    "unresolved": 151583,
-    "extOK": 30711,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 513162,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
+  "resolution_caveats": [
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=yes \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
+    "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
+    "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",
+    "THE WALL COUNTS ARE TABLE 1's EXACT COLUMNS, summed over the slices; the NAMES quoted in each ruling are the arm's own 25-name-capped worklist, cited as evidence of WHICH cause and never as a count."
+  ],
+  "methodologyNotes": {
+    "_what_this_field_is": "These are NOT causes and price NO edges. A cause names a class of edges and gives their number; a note states how a relation is read, how large a SITE population is, or a property of edges that ALREADY RESOLVED. The reasoning is kept because its falsifiers still run and still matter \u2014 it simply no longer claims to decompose a residual it cannot decompose. The TS lane retired six entries this way (R145); deleting the reasoning would have thrown away real work.",
+    "binding-verified-rows-are-not-a-gap": {
+      "name": "the 743,854 binding-verified rows are a VERIFIED OUTCOME, not unpriced work",
+      "whyNotACause": "`bindOK` is the gate saying `this target IS SPELLED AS A BINDING` (`<callable>\\u0000<binding>`), a spelling no declaration can answer BY CONSTRUCTION. It cannot resolve and it cannot be a gap. This lane's `otherUnresolved` = `bindOK + unresolved` (1,192,511), while the gate's clause-3 residual is `amb(decl) + unresolved` (553980). Pricing the wider figure would book 743,854 verified edges as unfixed work \u2014 the exact error R147 names on TypeScript, where the lane was told its bindOK was 0 and it was 130,899. This note exists so the next reader does not repeat it.",
+      "from": "the gate's own TABLE 1 `bindOK` column, and the split's `bindingVerified` field",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "the split reporting a `bindingVerified` of 0 while TABLE 1's bindOK column is non-zero \u2014 the two are read from ONE run and must agree; a zero must never read as \"there are none\" when it means \"they were counted somewhere else\"."
+      }
+    },
+    "collRes-is-a-property-of-resolved-edges": {
+      "name": "collRes (`contains` LIMIT-1 picks) is not a residual of this formula",
+      "whyNotACause": "`collRes` counts the share of edges that ALREADY RESOLVED where the target had more than one declaration and production's tie-break chose one. It cannot account for one unresolved edge, so it cannot price the residual by construction. Reported beside `resolved`, never added.",
+      "from": "the gate's own `collRes` column, printed beside `resolved`",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "a run whose collRes is 0 with a non-zero resolved count on a corpus that demonstrably contains same-name declarations"
+      }
+    },
+    "per-file-scope-is-the-lanes-declared-limit": {
+      "name": "the analyzer's scope is PER FILE and INDEX-LESS",
+      "whyNotACause": "This is the mechanism behind causes 1, 2 and 5 \u2014 not a fourth cause. It is stated once here rather than repeated into each count, because a methodology statement that is priced three times would triple the residual.",
+      "from": "`real-javascript-analyzer.ts` parses one file and resolves against that file's own symbol table; `index=no` in the run's fingerprint is the gate agreeing",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
+        "wouldFail": "the run's fingerprint reporting `index=yes`, i.e. a project index WAS in play, which would make 'a per-file model cannot bind a cross-file name' false of this run"
+      }
+    }
   },
-  "contains": {
-   "edges": 31700,
-   "resolved": 31700,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 25003,
-   "closure": {
-    "edges": 31700,
-    "resolved": 31700,
-    "collRes": 25003,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 0,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "imports": {
-   "edges": 43812,
-   "resolved": 6712,
-   "external": 20275,
-   "ambiguous": 2636,
-   "otherUnresolved": 14189,
-   "unclassed": 0,
-   "_ambKind": 1465,
-   "_collRes": 0,
-   "closure": {
-    "edges": 43812,
-    "resolved": 6712,
-    "collRes": 0,
-    "ambDecl": 2636,
-    "ambKind": 1465,
-    "unresolved": 14189,
-    "extOK": 20275,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 0,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "references": {
-   "edges": 1459,
-   "resolved": 311,
-   "external": 224,
-   "ambiguous": 13,
-   "otherUnresolved": 911,
-   "unclassed": 0,
-   "_ambKind": 4,
-   "_collRes": 0,
-   "closure": {
-    "edges": 1459,
-    "resolved": 311,
-    "collRes": 0,
-    "ambDecl": 13,
-    "ambKind": 4,
-    "unresolved": 360,
-    "extOK": 224,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 551,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "exports": {
-   "edges": 15877,
-   "resolved": 7647,
-   "external": 0,
-   "ambiguous": 396,
-   "otherUnresolved": 7834,
-   "unclassed": 0,
-   "_ambKind": 108,
-   "_collRes": 0,
-   "closure": {
-    "edges": 15877,
-    "resolved": 7647,
-    "collRes": 0,
-    "ambDecl": 396,
-    "ambKind": 108,
-    "unresolved": 468,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 7366,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "extends": {
-   "edges": 1806,
-   "resolved": 114,
-   "external": 83,
-   "ambiguous": 0,
-   "otherUnresolved": 1609,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 1806,
-    "resolved": 114,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 40,
-    "extOK": 83,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 1569,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "implements": {
-   "edges": 1,
-   "resolved": 1,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 1,
-    "resolved": 1,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 0,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "overrides": {
-   "edges": 8759,
-   "resolved": 8759,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 8759,
-    "resolved": 8759,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 0,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "instantiates": {
-   "edges": 17543,
-   "resolved": 4551,
-   "external": 0,
-   "ambiguous": 210,
-   "otherUnresolved": 12782,
-   "unclassed": 0,
-   "_ambKind": 111,
-   "_collRes": 0,
-   "closure": {
-    "edges": 17543,
-    "resolved": 4551,
-    "collRes": 0,
-    "ambDecl": 210,
-    "ambKind": 111,
-    "unresolved": 3682,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 9100,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "decorates": {
-   "edges": 4814,
-   "resolved": 3,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 4811,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 4814,
-    "resolved": 3,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 4811,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "renders": {
-   "edges": 1759,
-   "resolved": 85,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 1674,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 1759,
-    "resolved": 85,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 8,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 1666,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "mixes_in": {
-   "edges": 83,
-   "resolved": 0,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 83,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 83,
-    "resolved": 0,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 83,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
-  },
-  "part_of": {
-   "edges": 0,
-   "resolved": 0,
-   "external": 0,
-   "ambiguous": 0,
-   "otherUnresolved": 0,
-   "unclassed": 0,
-   "_ambKind": 0,
-   "_collRes": 0,
-   "closure": {
-    "edges": 0,
-    "resolved": 0,
-    "collRes": 0,
-    "ambDecl": 0,
-    "ambKind": 0,
-    "unresolved": 0,
-    "extOK": 0,
-    "extUnk": 0,
-    "extFAIL": 0,
-    "bindOK": 0,
-    "bindUnk": 0,
-    "bindFAIL": 0,
-    "causeOK": 0,
-    "causeFAIL": 0
-   }
+  "_causeRulings_derivation": {
+    "from": "the arm's own dump (1421972 non-resolved rows) joined by script/m14/js-wall-split.ts, priced by script/m14/js-causes.ts",
+    "rule": "every class is a partition of the gate's declared non-resolved set, excluding the gate's own external AND binding outcomes; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
+    "residual": 553980,
+    "priced": 553980,
+    "residualParts": {
+      "ambDecl": 105320,
+      "unresolved": 448660
+    },
+    "bindingVerifiedNotPriced": 743854,
+    "widerFigureRefused": 1297834,
+    "defect": 0,
+    "note": "`defect` is 0. A non-zero defect count is NOT priced here \u2014 it is refused, because an analyzer failing to bind a plain identifier its own file declares is a bug to fix, not a cause to rule.",
+    "generation": "2026-12-05"
   }
- },
- "causeRulings": {
-  "target-declared-nowhere-in-the-admitted-population": {
-   "name": "target-declared-nowhere-in-the-admitted-population — no file in the project declares the target's spelling at all",
-   "count": 436695,
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 270896,
-   "accountsFor": "78.8% of the 553980-edge residual and the single largest class; 62.0% of it is `calls`. Every one of these names something the run's key space cannot hold: a dependency's member (`closest`, `setAttribute`, `removeAttribute`, `addClass` dominate the head of this lane's distribution), a DOM/Node builtin, a test-runner global, or a JSX component imported from a package the run does not admit. The analyzer is not wrong about the edge — it published a real call or read — but a PER-FILE name model has no way to bind a member whose owner's declaration lives in a package outside the admitted set. This is the lane's declared per-file-model wall, and its size is what this count states. Note that the host-global and package claims the lane DOES publish (`isExternalTarget`, 124,138 rows) are already excluded from this residual by the gate, so what remains here is the part no claim class reaches.",
-   "falsifier": {
-    "what": "these names ARE declared somewhere in the run's population",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs; MEASURED: all 436695 report decls=0."
-   }
-  },
-  "ambiguous-name-declared-more-than-once": {
-   "name": "ambiguous-name-declared-more-than-once — the target's name has 2+ declarations in the project and none of them is in the row's own file",
-   "count": 105314,
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 73882,
-   "accountsFor": "19.0% of the 553980-edge residual; 70.2% of it is `calls`. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently (its own ORDER BY is `s.id` compared as TEXT — the lexicographically smallest line, not the intended symbol). This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted a correct name and the project genuinely carries several answers to it. The JS population is unusually exposed to this class because it is a 93-repo corpus of largely UNRELATED projects, and a common member name (`render`, `init`, `get`, `set`) is declared by many of them.",
-   "falsifier": {
-    "what": "the class is not what the gate's own dump says it is",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a run where the dump's rows with an ambiguous outcome, decls>1 and own=N do not number 105314 — or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
-   }
-  },
-  "ambiguous-target-is-not-a-plain-identifier": {
-   "name": "ambiguous-target-is-not-a-plain-identifier — the row's own file is among the declarations, but the target is a qualified/dotted spelling the own-file tie-break cannot bind",
-   "count": 6,
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 2,
-   "accountsFor": "0.0% of the residual. These are the only rows in the whole residual where the own-file tie-break (`incoming-rule.ts`, `ownFileDeclares === true && isPlainIdentifier(tgt)`) had a declaration in hand and could not act — because the target is dotted (`Lib.Base`, `React.Component`) or a module-qualified spelling. The tie-break is UNREACHABLE BY RULE here, not broken: for a qualified target the binding is a MEMBER, and a member is not a name a declaration key can answer.",
-   "falsifier": {
-    "what": "these rows are reachable by the own-file tie-break after all",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a single row in this class whose dump `plain` column reads Y — that would put a plain identifier in the row's own file and the tie-break did not bind it, which is an analyzer defect and not a cause. MEASURED: 6 rows, 0 with plain=Y."
-   }
-  },
-  "owner-channel-declined": {
-   "name": "owner-channel-declined — the row carries metadata.owner and the owner channel declined to re-bind it",
-   "count": 11965,
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 7434,
-   "accountsFor": "2.2% of the residual, out of 20032 rows that reached the owner channel at all. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore DELIBERATELY UNREACHABLE — so an `ownFileDeclares=Y` flag on these rows is the rule working, not a bind that failed. Pricing them as defects would book work that does not exist: that is R134's error for go, in mirror image, and the reason the three-term control exists (see the defect class below, which is 0).",
-   "falsifier": {
-    "what": "these rows did not reach the owner channel",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 11965 carry it."
-   }
-  },
-  "target-declared-only-outside-the-rows-own-file": {
-   "name": "target-declared-only-outside-the-rows-own-file — the project declares the name, the row's own file does not, and no owner was published",
-   "count": 0,
-   "measuredZero": {
-    "why": "MEASURED ZERO, and the zero is LOAD BEARING rather than absent: `presentNotBound` is 11965 and 11965 of those carry `metadata.owner`, so this class is empty because EVERY present-but-unbound row in this lane reached the owner channel and was declined there — not because the shape does not occur. On a lane that publishes no `metadata.owner` (go, per R136) this class is the whole of `presentNotBound`; here it is nothing, and the difference is the analyzer's owner coverage, not the name model.",
-    "whatItWouldLookLike": "a non-zero count means rows where the project declares the target, the row's OWN file does not, and the analyzer had NO receiver type to publish — i.e. a row the owner channel could never have served. MEASURED on this run: 11965 presentNotBound, 11965 owner-declined, 0 otherwise."
-   },
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 0,
-   "accountsFor": "0.0% of the residual. Rows where `decls > 0`, the declaration is NOT in the edge's own file, the target is NOT reported ambiguous, and the row carries NO `metadata.owner`. The name model could not bind it because binding a cross-file name requires either uniqueness in the project (or the row would have resolved) or an import seam the per-file analyzer cannot supply. This is the class the owner channel exists to serve — and these would be the rows where the analyzer had NO receiver type to publish. The `owner` column separates them from the class above: `ownerDeclined` reached the channel and was declined; this one never reached it.",
-   "falsifier": {
-    "what": "these rows are reachable by the own-file tie-break after all",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a row in this class with `own=Y` and `plain=Y` and no owner — that is the DEFECT class, and the split reports it separately as a number that must be 0. MEASURED: DEFECT = 0, crossFile = 0, ownerDeclined = 11965 of presentNotBound 11965."
-   }
-  },
-  "mixes_in-target-is-a-project-mixin-the-store-never-binds": {
-   "name": "mixes_in-target-is-a-project-mixin-the-store-never-binds — a composition-clause mixin whose name IS a project symbol, on a kind production has no resolution rule for",
-   "count": 0,
-   "measuredZero": {
-    "why": "MEASURED ZERO **as a residual class**, and this kind is emphatically NOT a zero-edge kind: the analyzer PRODUCES 83 `mixes_in` rows over this population and clause 6 counts them. All 83 carry the gate's BINDING outcome (83 rows in the dump), i.e. their target is spelled `<callable>\\u0000<binding>` — a verified outcome, not a gap. So this kind's residual is 0 because its edges are all verified as bindings, not because the kind is unexercised or unmodelled.",
-    "whatItWouldLookLike": "a `mixes_in` row whose target is a PLAIN identifier naming a project symbol and which the store leaves unresolved — that would be a real gap and it would raise this count above 0. MEASURED on this run: 0 such rows; the kind's 83 dumped rows are all binding-verified."
-   },
-   "population": "parsed=12394/12394 admitted=12394 exts=js,jsx,mjs,cjs index=yes",
-   "ofWhichCalls": 0,
-   "accountsFor": "this kind's residual is ZERO while its PRODUCTION is not: the analyzer emits 83 rows and all of them are verified as bindings (see measuredZero). The lane emits `mixes_in` from a call in the HERITAGE clause — a class-producing expression by construction — so `class App extends Route.extend(WithWatchers)` publishes `extends → Route` plus one `mixes_in` per argument. The mixin is a real project symbol, and `metadata.importedBinding` is populated on these rows so the CLAIM is present. **What is missing is a resolution RULE**: `member-owner-resolution.ts` and `parallel-indexer.ts` have no `mixes_in` branch at all, so the store never attempts these rows. That is a store decision covering 50 lanes, not an emission defect in this lane — which is why it is DECIDED here rather than left inside a name-model class that would misdescribe it. Note what this kind is NOT: it is not a zero-edge kind. It PRODUCES 83 rows and clause 6 counts them.",
-   "falsifier": {
-    "what": "the store does have a mixes_in rule, in which case these rows are a name-model failure and not a missing rule",
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a `mixes_in` row in this class whose target is declared in its OWN file and still fails to resolve — with the store's rule absent that is neither expected nor fatal here, but with a rule present it would be a real bind failure. MEASURED on this run: 0 such rows, and `grep -c mixes_in src/ast/member-owner-resolution.ts src/ast/parallel-indexer.ts` = 0/0."
-   }
-  },
-  "__byKind": {
-   "calls": {
-    "count": 740325,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 740325 over this population"
-    }
-   },
-   "imports": {
-    "count": 43812,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 43812 over this population"
-    }
-   },
-   "extends": {
-    "count": 1806,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"extends\" row reports an edge count other than 1806 over this population"
-    }
-   },
-   "implements": {
-    "count": 1,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 1 over this population"
-    }
-   },
-   "uses": {
-    "count": 787386,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 787386 over this population"
-    }
-   },
-   "references": {
-    "count": 1459,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 1459 over this population"
-    }
-   },
-   "contains": {
-    "count": 31700,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 31700 over this population"
-    }
-   },
-   "instantiates": {
-    "count": 17543,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 17543 over this population"
-    }
-   },
-   "overrides": {
-    "count": 8759,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"overrides\" row reports an edge count other than 8759 over this population"
-    }
-   },
-   "exports": {
-    "count": 15877,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 15877 over this population"
-    }
-   },
-   "decorates": {
-    "count": 4814,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 4814 over this population"
-    }
-   },
-   "renders": {
-    "count": 1759,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"renders\" row reports an edge count other than 1759 over this population"
-    }
-   },
-   "mixes_in": {
-    "count": 83,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index",
-     "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 83 over this population"
-    }
-   },
-   "part_of": {
-    "count": 0,
-    "population": "parsed=12394/12394 admitted=12394 exts=js,mjs,cjs,jsx index=yes",
-    "source": ".jsaudit/head-run1.out",
-    "expressibility": {
-     "verdict": "produced",
-     "reason": "EXPRESSIBLE, MEASURED ZERO — and the grammar refuter is why this is not a notExpressible ruling. The family's `part_of` (src/ast/types.ts) is a unit whose code is INCLUDED INTO another unit's single scope — the part imports nothing and cannot be resolved as a separate module — and every lane that emits it does so from an inclusion DIRECTIVE (C/C++ `#include \"x\"`, Julia `include(\"x\")`, bash `source`, CSS `@import`, Dart `part`, Erlang `-include`, F# `#load`, HCL modules). ECMAScript has no inclusion directive: every module, ESM and CJS alike, is evaluated in its OWN scope, so an `import`/`require` names a SEPARATE unit and merges no declarations. The grammar's own vocabulary still carries module-shaped nodes (`_module_export_name`, `namespace_export`, `namespace_import`), and the gate's refuter maps `part_of` to [\"module\",\"namespace\",\"package\",\"file\"], so it reports part_of REFUTED for this grammar (.jsaudit/vocab-probe.mjs) — an inexpressibility claim here is refused BY THE VOCABULARY, whatever its prose. The honest state is therefore PRODUCED WITH A COUNT OF ZERO: the construct family this kind names does not occur in ECMAScript source, and the analyzer emits nothing for it. The two nearest constructs are NOT it and are already modelled: a class declared as a class-field value (`class Outer { static Inner = class Inner {} }`) is `contains`, and `export * from './x'` merges an export surface while both modules keep their own scope, which is `imports`/`exports`.",
-     "falsifier": {
-      "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts javascript js,mjs,cjs,jsx 0 --index; then: node script/m14/kind-audit.mjs | grep javascript",
-      "wouldFail": "a run in which TABLE 1's `part_of` row is non-zero, or the analyzer emits a part_of edge for any ECMAScript file in the admitted set — either would mean the kind is produced and this zero is wrong. Equivalently: an ES proposal that evaluates another unit's DECLARATIONS in the includer's scope would make the language express it, and this ruling would then be false."
-     }
-    }
-   }
-  }
- },
- "resolution_caveats": [
-  "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=yes — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
-  "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
-  "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
-  "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",
-  "THE WALL COUNTS ARE TABLE 1's EXACT COLUMNS, summed over the slices; the NAMES quoted in each ruling are the arm's own 25-name-capped worklist, cited as evidence of WHICH cause and never as a count."
- ],
- "methodologyNotes": {
-  "_what_this_field_is": "These are NOT causes and price NO edges. A cause names a class of edges and gives their number; a note states how a relation is read, how large a SITE population is, or a property of edges that ALREADY RESOLVED. The reasoning is kept because its falsifiers still run and still matter — it simply no longer claims to decompose a residual it cannot decompose. The TS lane retired six entries this way (R145); deleting the reasoning would have thrown away real work.",
-  "binding-verified-rows-are-not-a-gap": {
-   "name": "the 743,854 binding-verified rows are a VERIFIED OUTCOME, not unpriced work",
-   "whyNotACause": "`bindOK` is the gate saying `this target IS SPELLED AS A BINDING` (`<callable>\\u0000<binding>`), a spelling no declaration can answer BY CONSTRUCTION. It cannot resolve and it cannot be a gap. This lane's `otherUnresolved` = `bindOK + unresolved` (1,192,511), while the gate's clause-3 residual is `amb(decl) + unresolved` (553980). Pricing the wider figure would book 743,854 verified edges as unfixed work — the exact error R147 names on TypeScript, where the lane was told its bindOK was 0 and it was 130,899. This note exists so the next reader does not repeat it.",
-   "from": "the gate's own TABLE 1 `bindOK` column, and the split's `bindingVerified` field",
-   "falsifier": {
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "the split reporting a `bindingVerified` of 0 while TABLE 1's bindOK column is non-zero — the two are read from ONE run and must agree; a zero must never read as \"there are none\" when it means \"they were counted somewhere else\"."
-   }
-  },
-  "collRes-is-a-property-of-resolved-edges": {
-   "name": "collRes (`contains` LIMIT-1 picks) is not a residual of this formula",
-   "whyNotACause": "`collRes` counts the share of edges that ALREADY RESOLVED where the target had more than one declaration and production's tie-break chose one. It cannot account for one unresolved edge, so it cannot price the residual by construction. Reported beside `resolved`, never added.",
-   "from": "the gate's own `collRes` column, printed beside `resolved`",
-   "falsifier": {
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "a run whose collRes is 0 with a non-zero resolved count on a corpus that demonstrably contains same-name declarations"
-   }
-  },
-  "per-file-scope-is-the-lanes-declared-limit": {
-   "name": "the analyzer's scope is PER FILE and INDEX-LESS",
-   "whyNotACause": "This is the mechanism behind causes 1, 2 and 5 — not a fourth cause. It is stated once here rather than repeated into each count, because a methodology statement that is priced three times would triple the residual.",
-   "from": "`real-javascript-analyzer.ts` parses one file and resolves against that file's own symbol table; `index=no` in the run's fingerprint is the gate agreeing",
-   "falsifier": {
-    "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=2000000 npx tsx script/m14/incoming-gate.ts javascript js,jsx,mjs,cjs 0 --dump > arm.log 2>&1 && npx tsx script/m14/js-wall-split.ts arm.log --json > split.json && npx tsx script/m14/js-causes.ts arm.log split.json",
-    "wouldFail": "the run's fingerprint reporting `index=yes`, i.e. a project index WAS in play, which would make 'a per-file model cannot bind a cross-file name' false of this run"
-   }
-  }
- },
- "_causeRulings_derivation": {
-  "from": "the arm's own dump (1421972 non-resolved rows) joined by script/m14/js-wall-split.ts, priced by script/m14/js-causes.ts",
-  "rule": "every class is a partition of the gate's declared non-resolved set, excluding the gate's own external AND binding outcomes; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
-  "residual": 553980,
-  "priced": 553980,
-  "residualParts": {
-   "ambDecl": 105320,
-   "unresolved": 448660
-  },
-  "bindingVerifiedNotPriced": 743854,
-  "widerFigureRefused": 1297834,
-  "defect": 0,
-  "note": "`defect` is 0. A non-zero defect count is NOT priced here — it is refused, because an analyzer failing to bind a plain identifier its own file declares is a bug to fix, not a cause to rule.",
-  "generation": "2026-12-05"
- }
 }

@@ -41,7 +41,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "uses": {
       "edges": 11029,
@@ -67,7 +69,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "contains": {
       "edges": 5563196,
@@ -93,7 +97,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "imports": {
       "edges": 82,
@@ -119,7 +125,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "references": {
       "edges": 26789,
@@ -145,7 +153,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "exports": {
       "edges": 1203,
@@ -171,7 +181,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "extends": {
       "edges": 2981,
@@ -197,7 +209,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "implements": {
       "edges": 113,
@@ -223,7 +237,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "overrides": {
       "edges": 15,
@@ -249,7 +265,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "instantiates": {
       "edges": 0,
@@ -275,7 +293,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "decorates": {
       "edges": 0,
@@ -301,7 +321,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "renders": {
       "edges": 0,
@@ -327,7 +349,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "mixes_in": {
       "edges": 0,
@@ -353,7 +377,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "part_of": {
       "edges": 0,
@@ -379,7 +405,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     }
   },
   "causeRulings": {

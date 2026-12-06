@@ -1,7 +1,7 @@
 {
   "meta": {
     "lang": "bash",
-    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge — the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
+    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
     "sample": 3479,
     "corpusTotal": 3479,
     "parsed": 3479,
@@ -9,7 +9,7 @@
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions sh,bash,zsh from the router's one table, files present on disk and at most 1 MiB"
     },
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
+    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 154351,
     "slices": 1,
     "closure": {
@@ -49,7 +49,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 28960,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "uses": {
       "edges": 70336,
@@ -75,7 +77,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 7052,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "contains": {
       "edges": 33769,
@@ -101,7 +105,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "imports": {
       "edges": 0,
@@ -127,7 +133,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "references": {
       "edges": 614,
@@ -153,7 +161,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 564,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "exports": {
       "edges": 1719,
@@ -179,7 +189,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "extends": {
       "edges": 0,
@@ -205,7 +217,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "implements": {
       "edges": 0,
@@ -231,7 +245,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "overrides": {
       "edges": 87,
@@ -257,7 +273,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "instantiates": {
       "edges": 0,
@@ -283,7 +301,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "decorates": {
       "edges": 0,
@@ -309,7 +329,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "renders": {
       "edges": 0,
@@ -335,7 +357,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "mixes_in": {
       "edges": 0,
@@ -361,7 +385,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "part_of": {
       "edges": 517,
@@ -387,62 +413,64 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 87,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     }
   },
   "causeRulings": {
     "calls_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
       "count": 32332,
-      "what": "calls: 14883 of 47309 edges resolved; the remaining 32332 are 3372 ambiguous + 28960 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry — so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `python`, `jar`, `module`, `id`, `basename`, `dirname`, `defaults`, `sed`.",
+      "what": "calls: 14883 of 47309 edges resolved; the remaining 32332 are 3372 ambiguous + 28960 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry \u2014 so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `python`, `jar`, `module`, `id`, `basename`, `dirname`, `defaults`, `sed`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
-        "wouldFail": "a run in which one of those 32332 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
+        "wouldFail": "a run in which one of those 32332 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "uses_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
       "count": 14818,
-      "what": "uses: 54410 of 70336 edges resolved; the remaining 14818 are 7766 ambiguous + 7052 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `git_push.sh.git_host`, `git_push.sh.git_user_id`, `git_push.sh.git_repo_id`, `git_push.sh.release_note`, `GTK_DEBUG_LAUNCHER`, `GTK_DEBUG_GDB`, `PREFIX`, `srcdir`.",
+      "what": "uses: 54410 of 70336 edges resolved; the remaining 14818 are 7766 ambiguous + 7052 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `git_push.sh.git_host`, `git_push.sh.git_user_id`, `git_push.sh.git_repo_id`, `git_push.sh.release_note`, `GTK_DEBUG_LAUNCHER`, `GTK_DEBUG_GDB`, `PREFIX`, `srcdir`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
-        "wouldFail": "a run in which one of those 14818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
+        "wouldFail": "a run in which one of those 14818 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "references_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
       "count": 594,
-      "what": "references: 20 of 614 edges resolved; the remaining 594 are 30 ambiguous + 564 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `defines.sh`, `$bundle_res/environment.sh`, `../collection/setup.sh`, `collection-tests/git-common.bash`, `$1`.",
+      "what": "references: 20 of 614 edges resolved; the remaining 594 are 30 ambiguous + 564 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `defines.sh`, `$bundle_res/environment.sh`, `../collection/setup.sh`, `collection-tests/git-common.bash`, `$1`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 594 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
+        "wouldFail": "a run in which one of those 594 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "exports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
       "count": 304,
-      "what": "exports: 1415 of 1719 edges resolved; the remaining 304 are 303 ambiguous + 1 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `runme.sh.ANSIBLE_CACHE_PLUGIN`, `runme.sh.ANSIBLE_CACHE_PLUGIN_CONNECTION`, `runme.sh.ANSIBLE_NOCOLOR`, `runme.sh.ANSIBLE_COLLECTIONS_PATH`, `hooks-add-hook`.",
+      "what": "exports: 1415 of 1719 edges resolved; the remaining 304 are 303 ambiguous + 1 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `runme.sh.ANSIBLE_CACHE_PLUGIN`, `runme.sh.ANSIBLE_CACHE_PLUGIN_CONNECTION`, `runme.sh.ANSIBLE_NOCOLOR`, `runme.sh.ANSIBLE_COLLECTIONS_PATH`, `hooks-add-hook`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
-        "wouldFail": "a run in which one of those 304 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
+        "wouldFail": "a run in which one of those 304 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "overrides_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no",
       "count": 2,
-      "what": "overrides: 85 of 87 edges resolved; the remaining 2 are 2 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `_git-auto-fetch_zle-line-init`, `_magic-enter_accept-line`.",
+      "what": "overrides: 85 of 87 edges resolved; the remaining 2 are 2 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `_git-auto-fetch_zle-line-init`, `_magic-enter_accept-line`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
-        "wouldFail": "a run in which one of those 2 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts bash 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
+        "wouldFail": "a run in which one of those 2 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "part_of_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3367/3367 admitted=3367 exts=sh,bash,zsh index=no",
       "count": 196,
-      "what": "part_of: 295 of 491 edges resolved; the remaining 196 are 111 ambiguous + 85 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled; 295 + 111 + 85 = 491 closes the type). an inclusion whose target file is outside the admitted set or declares no symbol named after itself. The arm's worklist samples the ambiguous/unresolved names for this type: `setup.sh`, `capture.sh`, `vars.sh`, `utils.sh`, `environment.sh`, `activate`, `bash_completion`, `_assert-in-container`. WHERE THE OTHER SITES WENT, because this ruling otherwise describes only its own residue: every `source`/`.` site in the corpus is partitioned by `validation/m14/fixtures/bash/probe-bash-part-of-sites.mts`, whose output line is `PARTITION  522 source/. sites = 470 eligible + 18 child-process + 34 no-nameable-part  -> EXACT` and `EDGES      470 eligible - 0 refused-by-guard + 0 wrongly-refused = 470 part_of rows  -> EXACT` (VERDICT PASS). So of 522 sites: 470 are eligible and every one publishes its row 1:1 (0 refused by the guard, 0 wrongly refused, 0 rows with no site), 18 are child-process inclusions that bind inside a forked shell and are REFUSED by construction, and 34 have no nameable last segment (an expression decides the part). The 196 counted here are not a publishing loss: they are the subset of those 470 published rows whose TARGET is ambiguous in the project (111) or names nothing the project declares (85) — a resolution question about the published target, not a missing edge.",
+      "what": "part_of: 295 of 491 edges resolved; the remaining 196 are 111 ambiguous + 85 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled; 295 + 111 + 85 = 491 closes the type). an inclusion whose target file is outside the admitted set or declares no symbol named after itself. The arm's worklist samples the ambiguous/unresolved names for this type: `setup.sh`, `capture.sh`, `vars.sh`, `utils.sh`, `environment.sh`, `activate`, `bash_completion`, `_assert-in-container`. WHERE THE OTHER SITES WENT, because this ruling otherwise describes only its own residue: every `source`/`.` site in the corpus is partitioned by `validation/m14/fixtures/bash/probe-bash-part-of-sites.mts`, whose output line is `PARTITION  522 source/. sites = 470 eligible + 18 child-process + 34 no-nameable-part  -> EXACT` and `EDGES      470 eligible - 0 refused-by-guard + 0 wrongly-refused = 470 part_of rows  -> EXACT` (VERDICT PASS). So of 522 sites: 470 are eligible and every one publishes its row 1:1 (0 refused by the guard, 0 wrongly refused, 0 rows with no site), 18 are child-process inclusions that bind inside a forked shell and are REFUSED by construction, and 34 have no nameable last segment (an expression decides the part). The 196 counted here are not a publishing loss: they are the subset of those 470 published rows whose TARGET is ambiguous in the project (111) or names nothing the project declares (85) \u2014 a resolution question about the published target, not a missing edge.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count. At HEAD (3,367 files / 150,981 edges) that reads `part_of 491 295 0 111 0 85` -> 111 + 85 = 196.",
-        "wouldFail": "a run in which one of those 196 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions. The partition half has its own falsifier: `probe-bash-part-of-sites.mts` exits 1 when `522 = 470 + 18 + 34` stops closing or an eligible site stops publishing."
+        "run": "npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for part_of are the count. At HEAD (3,367 files / 150,981 edges) that reads `part_of 491 295 0 111 0 85` -> 111 + 85 = 196.",
+        "wouldFail": "a run in which one of those 196 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions. The partition half has its own falsifier: `probe-bash-part-of-sites.mts` exits 1 when `522 = 470 + 18 + 34` stops closing or an eligible site stops publishing."
       },
       "_superseded_population": "parsed=3479/3479 admitted=3479 exts=sh,bash,zsh index=no   [HISTORY: the 2026-10-31 declaration's population, on which count 198 was measured, with TABLE 1 part_of edges 517 / resolved 319 / ambiguous 111 / unresolved 87.",
       "_superseded_count": 198
@@ -468,7 +496,7 @@
           "reason": "BASH HAS NO IMPORT: its only inclusion construct is source/., published as part_of (BD16) because the sourced text runs in the CALLING shell's scope",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes imports — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes imports \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -482,7 +510,7 @@
           "reason": "BASH HAS NO INHERITANCE: no superclass, no heritage clause, no prototype chain; redeclaring a function REPLACES it (which is what overrides measures)",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes extends — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes extends \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -496,7 +524,7 @@
           "reason": "BASH HAS NO INTERFACES: nothing states that a function or file satisfies a contract; no interface type, no implements clause",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes implements — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes implements \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -540,7 +568,7 @@
           "reason": "BASH HAS NO OBJECT CONSTRUCTION: running a command is invocation, published as calls; no classes, no new, no allocator",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes instantiates — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes instantiates \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -574,7 +602,7 @@
           "reason": "BASH HAS NO DECORATOR SYNTAX: trap installs a signal handler and set -e changes the failure policy; neither wraps a declaration",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes decorates — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes decorates \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -588,7 +616,7 @@
           "reason": "BASH HAS NO RENDERING CONSTRUCT: it emits bytes to file descriptors; no element tree, no template, no component",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes renders — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes renders \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -602,7 +630,7 @@
           "reason": "BASH HAS NO MIXIN: source/. is TEXT SPLICING into the calling shell's one scope, not member injection from another unit",
           "falsifier": {
             "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts bash sh,bash,zsh 0",
-            "wouldFail": "the grammar or the analyzer carries a construct that composes mixes_in — the inexpressibility claim is then false, not merely unproven"
+            "wouldFail": "the grammar or the analyzer carries a construct that composes mixes_in \u2014 the inexpressibility claim is then false, not merely unproven"
           }
         }
       },
@@ -619,7 +647,7 @@
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
     "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
     "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",

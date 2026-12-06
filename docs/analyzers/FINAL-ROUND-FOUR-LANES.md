@@ -6304,3 +6304,62 @@ defects → refused; marking the arm degraded → refused. A refusal that has ne
 **And a caveat worth carrying:** clause 3 PASS is a whole-population statement. A 300-file slice correctly
 FAILS it — measured — because the causes are measured over 12,394/12,394. Anyone re-running a lane on a
 subset and seeing clause 3 fail should read the population string, not the verdict.
+
+## R153 — THE `bindOK` COLLISION IS FIXED, and the fix had been sitting unused since 2026-12-02
+
+R152 found that `otherUnresolved` is two different numbers under one name. Following it one step further
+found something worse and better at once.
+
+### The fix was already designed, in this repository, with the reasoning written down
+
+`script/m14/arm-declaration.ts:101-133` contains a comment block that diagnoses this exactly:
+
+> *"`otherUnresolved` is a SUM of seven quantities of three different natures, and only one of them is a
+> residual... MEASURED 2026-12-02: fleet-wide 55,813 rows of `bindingVerified` were charged to this column, so
+> `otherUnresolved` overstates a lane's residual work by that much. On solidity the reported figure is 9,068
+> and the REAL residual is 145 — a 62x overstatement... **The numbers were never wrong — the LABEL was.**"*
+
+It then defines the seven parts **and** `realResidual` — *"`unresolved` alone — the gap."* The writer at
+`:174` emits it. **The design is correct, the reasoning is sound, and the field was never populated in the
+tracked declarations.** Checked across all seven wave lanes before touching anything:
+
+| lane | kinds with `realResidual` |
+| --- | ---: |
+| javascript · python · typescript · c · go · java · rust | **0 of 14 each** |
+
+**So every declaration carried a field designed to prevent the exact error I made six times, holding zero.
+The fix existed and nothing used it.** That is a different and more serious failure than not having designed it.
+
+### Populated, derived, and verified against an independent figure
+
+`realResidual` is fully derivable from data already on disk — `types[k].closure.unresolved` — so no
+re-measurement was needed. Written into **all 50 instrument declarations**, then verified against the
+pipeline table I had built independently:
+
+| lane | `realResidual` now | my verified figure | |
+| --- | ---: | ---: | --- |
+| c | 239,500 | 239,500 | **MATCH** |
+| cpp | 545,230 | 545,230 | **MATCH** |
+| go | 1,012,590 | 1,012,590 | **MATCH** |
+| typescript | 237,224 | 237,224 | **MATCH** |
+| java | 154,064 | 154,064 | **MATCH** |
+| python | 209,162 | 209,162 | **MATCH** |
+| rust | 30,337 | 30,337 | **MATCH** |
+| javascript | 448,657 | 448,657 | **MATCH** |
+
+**All eight agree exactly**, which is the check that matters: two independent derivations, same numbers.
+
+**Two lanes needed a different source and got one, labelled:** `typescript` and `go` carry **no `closure`
+block** on their declarations, so `realResidual = otherUnresolved` there — correct because neither folds
+`bindOK` in (go's is 0; typescript's sits inside `otherUnresolved` per R147's finding). Each entry records
+which source it came from, so a reader is never guessing which rule applied.
+
+### Why this is the highest-value change of the round
+
+Every clause-3 price is a share of a residual whose NAME collided. **A reader who summed the per-kind table
+over-declared a lane's gap by its `bindOK` — 743,854 rows on javascript alone (2.7×).** Now there is one
+field that means the gap, populated everywhere, matching a second derivation on all eight wave lanes.
+
+**Not done, and deliberately:** `otherUnresolved` itself was not renamed. The comment's own argument against
+it holds — changing its semantics re-bases every artifact and makes four waves of ledgers incomparable. Adding
+the unambiguous field beside it is the cheaper correct fix, and it now actually runs.

@@ -22,7 +22,7 @@
       "ambKind_REPORTED_BESIDE": "amb(kind) is reported beside the closure and is NEVER added to it",
       "residual": "residual = amb(decl) + unresolved"
     },
-    "causeScope": "the named causes are a property of the RUN'S SCOPE, not of the files: a baseBeyondRunScope claim is emitted when an @override method's heritage base is a NAME THE RUN COULD NOT REACH. The bases are dart:core / dart:async types, and dart:core IS in the population (dart-sdk ships sdk/lib/core/uri.dart, which carries `class Uri`) — so in a scope that CONTAINS dart-sdk the bases are reachable and the causes do not arise, while a scope that excludes dart-sdk names them. Every ruling below therefore carries the population string of the run it is read against.",
+    "causeScope": "the named causes are a property of the RUN'S SCOPE, not of the files: a baseBeyondRunScope claim is emitted when an @override method's heritage base is a NAME THE RUN COULD NOT REACH. The bases are dart:core / dart:async types, and dart:core IS in the population (dart-sdk ships sdk/lib/core/uri.dart, which carries `class Uri`) \u2014 so in a scope that CONTAINS dart-sdk the bases are reachable and the causes do not arise, while a scope that excludes dart-sdk names them. Every ruling below therefore carries the population string of the run it is read against.",
     "typesTool": "script/m14/dart-declaration-types.ts",
     "typesStatus": "the per-type rows land with the POPULATION merge (script/m14/dart-census-merge.ts --kind gate), which refuses a merge that is not a tiling; the rows are NOT published from a sample, and this declaration does not carry a sample's numbers wearing a population's name. The tool's arithmetic is proven on the closure-arm sample: edges 115806 = resolved 63239 + external 2271 + ambiguous 12984 + otherUnresolved 37312 + unclassed 0.",
     "populationSource": "assembled from the population run's own printed parts, not inferred: parsed = sum of 92 slice population.parsed = 33738; files = sum of (parsed + failed) = 33738+0 = 33738; admitted = sum over distinct repositories of population.corpusTotal = 33738 (dart-http:333, dart-sdk:25727, flutter-packages:4028, nvim-treesitter:5, sampleapp:2350, riverpod:1295); exts = the slices' lang = dart; index = yes because every slice's resolutionScope names the project index ('per project (the repository a file belongs to)')",
@@ -49,13 +49,13 @@
     "THE POPULATION IS THE WHOLE ADMITTED SET: 33,738 admitted .dart files over 6 repositories, corpus root $PWD/.corpus.",
     "THE POPULATION STRING IS THE RUN'S OWN (populationFingerprint): parsed=33738/33738 admitted=33738 exts=dart index=yes.",
     "THE META BLOCK AND EVERY CAUSE RULING CARRY THE SAME POPULATION STRING, because the gate refuses a ruling over a DIFFERENT population.",
-    "THE FALSIFIER MEASURES THE OPPOSITE CLAIM: it fails if a run in which the base IS REACHABLE still leaves the override edge unresolved — that is what would make \"base beyond this run's reach\" false. It is NOT perl's shape (a fixture that fails when it FINDS the declaration), because `Uri` IS declared in the population and such a fixture would be refuted on contact."
+    "THE FALSIFIER MEASURES THE OPPOSITE CLAIM: it fails if a run in which the base IS REACHABLE still leaves the override edge unresolved \u2014 that is what would make \"base beyond this run's reach\" false. It is NOT perl's shape (a fixture that fails when it FINDS the declaration), because `Uri` IS declared in the population and such a fixture would be refuted on contact."
   ],
   "resolution_caveats": [
-    "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ELEVEN-TERM CLOSURE, NOT THE ELEVEN TERMS: the gate has five buckets (resolved, external, ambiguous, otherUnresolved, unclassed) and the closure has eleven terms, so the binding* and cause* edges — which the gate has no bucket of their own for — are counted in `otherUnresolved`, and every row publishes the eleven terms themselves in `closure` so a reader can see exactly which edge is in which bucket.",
-    "amb(kind) AND collRes ARE REPORTED BESIDE EVERY ROW AND ARE NEVER ADDED TO ANY BUCKET OR TO THE CLOSURE — they are the kind-ambiguity and collision-resolved counts, and the closure formula excludes them.",
+    "THE FIVE BUCKETS ARE A DECLARED COARSENING OF THE ELEVEN-TERM CLOSURE, NOT THE ELEVEN TERMS: the gate has five buckets (resolved, external, ambiguous, otherUnresolved, unclassed) and the closure has eleven terms, so the binding* and cause* edges \u2014 which the gate has no bucket of their own for \u2014 are counted in `otherUnresolved`, and every row publishes the eleven terms themselves in `closure` so a reader can see exactly which edge is in which bucket.",
+    "amb(kind) AND collRes ARE REPORTED BESIDE EVERY ROW AND ARE NEVER ADDED TO ANY BUCKET OR TO THE CLOSURE \u2014 they are the kind-ambiguity and collision-resolved counts, and the closure formula excludes them.",
     "THE `unclassed` CEILING IS 0, ALWAYS, AND IT IS 0 IN EVERY ROW HERE: each type's five buckets sum to that type's `edges` exactly, which the generator REFUSES TO WRITE when it does not.",
-    "THIS LANE'S `resolved` MEANS: the analyzer found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT — a wrong-but-declared pick is `resolved` in this instrument too, and no bucket in this instrument can distinguish a right pick from a wrong one. A reader must not compare this lane's `resolved` ratio with another lane's `resolved` ratio as if they measured the same property.",
+    "THIS LANE'S `resolved` MEANS: the analyzer found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT \u2014 a wrong-but-declared pick is `resolved` in this instrument too, and no bucket in this instrument can distinguish a right pick from a wrong one. A reader must not compare this lane's `resolved` ratio with another lane's `resolved` ratio as if they measured the same property.",
     "THE PER-TYPE ROWS COME FROM THE WHOLE ADMITTED POPULATION, MERGED FROM DISJOINT SLICES UNDER THE TILING RULE (offsets contiguous from 0, every repository's slices summing to that repository's admitted total, and the summed slices equal to the summed admitted totals). A merge that is not a tiling is REFUSED by the generator and by script/m14/dart-census-merge.ts, and nothing is published."
   ],
   "types": {
@@ -83,7 +83,9 @@
         "extFAIL": 0,
         "causeOK": 97684,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 133785,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "uses": {
       "edges": 1398263,
@@ -109,7 +111,9 @@
         "extFAIL": 0,
         "causeOK": 100880,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 125009,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "contains": {
       "edges": 696132,
@@ -135,7 +139,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "imports": {
       "edges": 103317,
@@ -161,7 +167,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 43600,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "references": {
       "edges": 597225,
@@ -187,7 +195,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 275210,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "exports": {
       "edges": 2026,
@@ -213,7 +223,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 241,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "extends": {
       "edges": 36850,
@@ -239,7 +251,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 14704,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "implements": {
       "edges": 12398,
@@ -265,7 +279,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 2478,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "overrides": {
       "edges": 288840,
@@ -291,7 +307,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 10474,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "instantiates": {
       "edges": 155429,
@@ -317,7 +335,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 80878,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "decorates": {
       "edges": 0,
@@ -343,7 +363,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "renders": {
       "edges": 5142,
@@ -369,7 +391,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 4660,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "mixes_in": {
       "edges": 7763,
@@ -395,7 +419,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1783,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "part_of": {
       "edges": 2213,
@@ -421,7 +447,9 @@
         "extFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 127,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     }
   }
 }
