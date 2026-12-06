@@ -90,6 +90,10 @@ for (const l of LABELS) {
   }
 }
 
+const PREV_PATH = "validation/m14/instruments/java/incoming-declaration.json"
+let previous: any = {}
+try { previous = JSON.parse(readFileSync(PREV_PATH, "utf8")) } catch { previous = {} }
+
 const declaration: any = {
   meta: {
     lang: "java",
@@ -110,7 +114,15 @@ const declaration: any = {
     causeGenerator: "script/m14/java-causes.ts — writes `causeRulings` from the SAME arm's dump and refuses unless the classes sum to the gate's residual exactly",
   },
   types,
-  causeRulings: {},
+  // ── CARRIED THROUGH, NOT WRITTEN HERE ────────────────────────────────────────────────────────────
+  // `causeRulings` belongs to `script/m14/java-causes.ts`, which prices it off the SAME arm's dump and
+  // refuses to write unless the classes sum to the gate's residual exactly. This generator must NOT
+  // emit a price: a hand-written or stale one is worse than none, and R147 named that exact defect —
+  // a declaration carrying two populations' answers. The fields are carried through UNCHANGED so a
+  // re-run of this file cannot silently delete a price that another generator measured.
+  ...(previous.causeRulings ? { causeRulings: previous.causeRulings } : { causeRulings: {} }),
+  ...(previous.methodologyNotes ? { methodologyNotes: previous.methodologyNotes } : {}),
+  ...(previous._causeRulings_derivation ? { _causeRulings_derivation: previous._causeRulings_derivation } : {}),
   resolution_caveats: [
     "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with the project index answering names — a target declared in another project, or a dependency's member, is genuinely out of its reach.",
     "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
@@ -125,6 +137,10 @@ const declaration: any = {
 const FULL_FORM = /^parsed=\d+\/\d+ admitted=\d+ exts=java index=yes$/
 if (!FULL_FORM.test(declaration.meta.population)) { console.error("REFUSED (6): the meta population is not the full form"); process.exit(6) }
 for (const k of Object.keys(declaration.causeRulings)) {
+  // `__byKind` is clause 6's namespace (a KIND census), not a cause: its members carry the ledger's
+  // own fields and no top-level `population`, so requiring the cause FP on it would refuse every
+  // declaration that answers clause 6 at all. It is checked by the cause generator instead.
+  if (k === "__byKind") continue
   if (!FULL_FORM.test(declaration.causeRulings[k].population)) { console.error(`REFUSED (6): causeRuling ${k} population is not the full form`); process.exit(6) }
 }
 
