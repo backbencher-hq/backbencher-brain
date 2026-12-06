@@ -6564,3 +6564,65 @@ absent one.
 | `part_of` | resolves **361/361** with the tie-break — a priced **GAP**, not expensive, and `package_clause` refutes `notExpressible` |
 | `metadata.owner` on `uses` | **R149: sealing is a NET LOSS** — 95.8% of python's gained bindings were wrong class. Not touching it |
 | `decorates` | `notExpressible`, no candidate node among 216 — **UNREFUTED**, reported as unrefuted and never as proven |
+
+## R157 — SESSION RESUME: five lanes complete, three open, and c/cpp over-price by exactly their `bindOK`
+
+The session was restarted and every lane stopped. This records the exact state found on resume, verified from
+tracked declarations — not from memory of the previous session.
+
+### Verified state of the eight wave lanes
+
+| lane | clause-3 priced | `__byKind` kinds | state |
+| --- | ---: | ---: | --- |
+| typescript | 185,071 | 14 | **COMPLETE** |
+| javascript | 553,980 | 14 | **COMPLETE** |
+| python | 576,791 | 14 | **COMPLETE** |
+| java | 309,525 | 14 | **COMPLETE** |
+| c | 418,912 | 14 | complete-ish — **over-prices by 2** |
+| cpp | 943,660 | **0** | **OPEN** — price present, clause 6 absent |
+| go | 2,211,956 | **0** | **OPEN** — whole-pop arm OOM-killed (R156) |
+| rust | 140,489 | **0** | **OPEN** — price present, clause 6 absent |
+
+**Five of eight now answer both clauses.** That survived the restart because every number is in a tracked
+declaration rather than a chat transcript.
+
+### The defect found on resume — the `bindOK` over-price, in two more lanes
+
+Checking c and cpp against the gate's own definition (`clause3Target = ambDecl + unresolved`,
+`incoming-gate.ts:4208`) both fail by exactly **2**:
+
+| lane | priced | `ambDecl + unresolved` | over by | `closure.bindOK` |
+| --- | ---: | ---: | ---: | ---: |
+| c | 418,912 | 418,910 | **+2** | **2** |
+| cpp | 943,660 | 943,658 | **+2** | **2** |
+
+**The over-price equals the `bindOK` count on both lanes exactly.** So both have folded their two
+binding-verified rows into a *cause* — the same error R147 caught on typescript, and R152 named at the schema
+level. The rows are verified outcomes that must be excluded, and including them makes clause 3 declare 2 more
+edges than exist.
+
+**This is why the over-price matters even at 2 rows:** a price must be exact to be a price. A lane that
+over-declares by any amount has priced an edge that is not in the residual, and the direction is the
+dangerous one — it makes a lane look more thorough than it is.
+
+### Also found: c's causes are ONE BLANKET LABEL, not a real decomposition
+
+C's ten causes are all named `*_targets_not_decidable_from_the_published_name` — `calls` 263,528, `uses`
+91,157, `imports` 41,396, `part_of` 16,770 and so on. That is a **per-kind count restated**, not a cause: it
+says "these rows are not decidable" without saying *why* any of them is not decidable. The four complete lanes
+name distinct mechanisms (`target-declared-nowhere`, `ambiguous-name-declared-more-than-once`,
+`owner-channel-declined`, `decorates-target-is-a-builtin`). **C's price sums correctly and explains nothing** —
+so it passes the arithmetic half of clause 3 and fails the part that makes a price useful. Recorded as a
+real weakness rather than a pass.
+
+### Relaunch plan
+
+Three lanes to restart, in order of value:
+1. **cpp** — the largest residue in the fleet (545,230 unresolved) and it needs clause 6 plus a real cause
+   decomposition. Its `__byKind` is absent entirely.
+2. **go** — price deferred behind an OOM (R156); needs a bounded, honestly-labelled arm.
+3. **rust** — smallest residual (30,337) but no clause 6; also the lane whose owner-channel work produced
+   R140/R141/R149.
+
+And **c** needs its blanket label replaced with real causes, plus the 2-row correction — lower value than the
+three above, so it is queued after them.
