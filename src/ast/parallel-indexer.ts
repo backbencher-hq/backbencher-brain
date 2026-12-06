@@ -3206,7 +3206,29 @@ export async function reconcileEmbeddingModel(
     storedModels.length === 0 ||
     storedModels.some((row) => row.model !== cfg.model) ||
     (cfg.dimension !== undefined && storedModels.some((row) => row.dimension !== cfg.dimension && row.model === cfg.model))
-  if (!mismatched) return { ...empty, status: "in-sync", storedModels }
+
+  // COVERAGE IS NOT MODEL IDENTITY (AB-1). The pass used to return `in-sync` as soon as every
+  // STORED row carried the configured model, and never asked how many symbols had no row at all.
+  // Measured on .corpus/lodash: 2,030 of 3,576 symbols held a vector and 1,546 held none, yet the
+  // pass reported `in-sync` and re-running `bb index` could not repair it — so semantic search was
+  // silently 57% covered with no way to recover short of `--force`.
+  //
+  // The two states are different questions and both must be answered: a WRONG MODEL invalidates
+  // stored vectors, and a MISSING VECTOR is lost coverage. `mismatched` alone answered the first.
+  // Counting the uncovered symbols here is what makes the second answerable, because the very next
+  // statement is the "in-sync" fast path that would otherwise skip them.
+  const uncoveredSymbols = Number(
+    (rawDb
+      .prepare(
+        `SELECT COUNT(*) AS c FROM brain_symbol s
+           LEFT JOIN brain_semantic_embedding e
+             ON e.project_id = s.project_id AND e.entity_id = s.id AND e.embedding_model = ?
+          WHERE s.project_id = ? AND e.entity_id IS NULL`,
+      )
+      .get(cfg.model, projectId) as any)?.c ?? 0,
+  )
+  empty.symbols = uncoveredSymbols
+  if (!mismatched && uncoveredSymbols === 0) return { ...empty, status: "in-sync", storedModels }
 
   if (embeddingDrainPending()) return { ...empty, status: "busy", storedModels }
 
@@ -5420,6 +5442,26 @@ const insertFile = rawDb.prepare(`
                  // skips a redundant edge — never a missing relationship.
                  containsPairs.add(`${srcLeaf} ${tgtLeaf}`)
                  containsPairs.add(`${tgtLeaf} ${srcLeaf}`)
+                 // AB-2: ALSO register the SHORT source leaf. This is ADDITIVE ON PURPOSE — it can
+                 // only make the guard fire MORE often, never less, so no edge that deduped before
+                 // can start duplicating.
+                 //
+                 // The JSON lane emits BOTH endpoints as qualified paths (`libs.Clean 2.4[0]` ->
+                 // `libs.Clean 2.4[0].name`) while the writer probes the owner leaf and
+                 // `symbol.name`. Keyed on the long source spelling the guard never matched, so
+                 // every JSON containment was stored twice — once by the analyzer with
+                 // `endpoints: "qualified_path"`, once synthesized with `endpoints: null`.
+                 // Measured: lodash 0 -> 52 groups, cloogle.org 37 -> 160 (131 in one `libs.json`).
+                 //
+                 // Registering the short form ALONGSIDE the long one is what keeps the YAML lane
+                 // intact: a YAML owner's id embeds its DOTTED name (`.github.workflows.ci-bun`),
+                 // so the writer legitimately probes the long spelling and needs that key present.
+                 // Replacing instead of adding fixed JSON and broke YAML (0 -> 26 groups).
+                 const srcLeafTail = srcLeaf.includes(".") ? srcLeaf.split(".").pop()! : srcLeaf
+                 if (srcLeafTail && srcLeafTail !== srcLeaf) {
+                   containsPairs.add(`${srcLeafTail} ${tgtLeaf}`)
+                   containsPairs.add(`${tgtLeaf} ${srcLeafTail}`)
+                 }
                }
              }
            }

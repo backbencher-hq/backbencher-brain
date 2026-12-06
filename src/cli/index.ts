@@ -509,9 +509,20 @@ async function cmdIndex(
           const previous = info.storedModels.length > 0
             ? info.storedModels.map((row) => `${row.model} (${row.dimension}d)`).join(", ")
             : "no vectors yet"
-          console.log(
-            `  embeddings: configured model changed — ${previous} → ${info.configuredModel}; re-embedding ${info.symbols.toLocaleString()} of ${info.totalSymbols.toLocaleString()} symbol(s) still on another model…`,
-          )
+          // Two different reasons reach this pass (AB-1): every stored vector is on another model
+          // (a migration), or some symbols simply have no vector under the configured one (lost
+          // coverage). Reporting the first for both told a user whose model never changed that it
+          // had changed. The stored models name the fact, so the sentence is chosen from it.
+          const modelChanged = info.storedModels.some((row) => row.model !== info.configuredModel)
+          if (modelChanged) {
+            console.log(
+              `  embeddings: configured model changed — ${previous} → ${info.configuredModel}; re-embedding ${info.symbols.toLocaleString()} of ${info.totalSymbols.toLocaleString()} symbol(s) still on another model…`,
+            )
+          } else {
+            console.log(
+              `  embeddings: ${info.symbols.toLocaleString()} of ${info.totalSymbols.toLocaleString()} symbol(s) have no vector yet under ${info.configuredModel}; backfilling (existing vectors kept)…`,
+            )
+          }
         },
         onProgress: ({ done, total }) => {
           const pct = total > 0 ? Math.floor((done / total) * 100) : 100
