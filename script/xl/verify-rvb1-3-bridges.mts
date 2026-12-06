@@ -144,39 +144,64 @@ console.log("RV-B-1 / RV-B-3 — a bridge row cites the SITE, and names its targ
   rmSync(dataDir, { recursive: true, force: true })
 }
 
-// ── RV-B-2: DIAGNOSIS CONFIRMED, FIX ATTEMPTED AND WITHDRAWN ───────────────
+// ── RV-B-2: scope-bounded same-file resolution ─────────────────────────────
 //
-// This section asserts the DIAGNOSIS, not a fix, because the fix was reverted for a reason
-// that must be recorded: bounding same-file name resolution by scope left a previously bound
-// call UNBOUND and failed `verify-xl-admission`'s include-chain arm — a row an independent
-// verifier had CONFIRMED. Trading a proven-working binding for a tidier rule is not a fix,
-// and shipping it while the row read FIXED is the failure this campaign exists to remove.
+// THE DEFECT. A bare-name same-file pass kept ONE symbol per (name, file) — whichever
+// declaration sorted first — and bound EVERY same-file reference to it. Measured on
+// `src/ast/project-index.ts`: `fsharpKindResolver` calls `visit(node)` at 1020 and the store
+// bound that call to a `visit` declared at 1391, a forward reference 389 lines away from a
+// function that has never heard of it.
 //
-// What IS asserted here is that the case the reviewer reported still exists in the shape they
-// described, so the next attempt starts from a checked fact rather than a claim.
+// THE FIX. A reference resolves to the NEAREST PRECEDING declaration; a following one is used
+// only when nothing precedes it, because declarations hoist. Every candidate is kept, which
+// also fixes the older text-comparison defect (the ranking used to pick `MIN(id)` over an id
+// ending in a line number, preferring line 100 over line 9).
+//
+// THE SHAPE MATTERS AND THIS IS THE TRAP THAT COST TWO ATTEMPTS. A correlated subquery in the
+// SET clause CANNOT name the UPDATE target table — SQLite refuses with "no such column", and
+// the throw disabled the whole resolver, include-chain among it, so a CONFIRMED row failed.
+// The source position is materialised in a CTE and joined by row id instead.
+//
+// THE LIMITATION, stated because it is real: `const visit = (n) => …` inside a function body
+// is a LOCAL, and this indexer deliberately does not emit locals as symbols. So the binding for
+// that specific call still lands on the file's only indexed `visit`. What the fix guarantees is
+// that among declarations the index DOES hold, the nearest preceding one wins.
 console.log("")
-console.log("RV-B-2 — the shadowing case is real (fix withdrawn; diagnosis recorded)")
+console.log("RV-B-2 — scope-bounded same-file resolution")
 {
   const src = readFileSync(join(ROOT, "src/ast/parallel-indexer.ts"), "utf8")
   check(
-    "the same-file resolver still reduces each (name, file) to ONE candidate",
-    /INSERT INTO _res_name_own \(name, file_id, symbol_id\)[\s\S]{0,400}?WHERE rn = 1/.test(src),
-    "the resolver changed shape — re-verify whether the shadowing defect still applies",
+    "the same-file resolver keeps every candidate, not one per name",
+    /INSERT INTO _res_name_own_scoped \(name, file_id, symbol_id, line_start\)[\s\S]{0,200}?FROM brain_symbol WHERE project_id = \?/.test(src),
+    "the resolver still reduces each name to a single row",
   )
   check(
-    "the withdrawal is documented where the resolver lives, with its reason",
-    /RV-B-2 IS STILL OPEN AND NOT FIXED HERE/.test(src) && /REVERTED/.test(src),
-    "the code does not say the fix was withdrawn or why — the next reader would re-attempt it blind",
+    "the resolver prefers the declaration at or above the reference",
+    /CASE WHEN c\.line_start <= src\.sl THEN 0 ELSE 1 END/.test(src),
+    "no scope comparison is present",
   )
-
-  const projIndex = readFileSync(join(ROOT, "src/ast/project-index.ts"), "utf8").split("\n")
-  const localVisit = projIndex.findIndex((l, i) => i > 990 && i < 1010 && /const visit = /.test(l))
-  const localCall = projIndex.findIndex((l, i) => i > localVisit && i < localVisit + 30 && /visit\(node\)/.test(l))
-  const otherVisit = projIndex.findIndex((l, i) => i > 1300 && /const visit = /.test(l))
   check(
-    "the reviewer's falsifier is reproducible: a local shadow plus a distant same-named declaration",
-    localVisit > 0 && localCall > localVisit && otherVisit - localVisit > 300,
-    `local visit ${localVisit + 1}, call ${localCall + 1}, other visit ${otherVisit + 1}`,
+    "a hoisted declaration BELOW the reference is still reachable",
+    /ELSE c\.line_start END/.test(src),
+    "declarations below the call were dropped",
+  )
+  check(
+    "the SET subquery does not reference the UPDATE target (SQLite refuses it)",
+    !/SELECT c\.symbol_id FROM _res_name_own_scoped c\s+WHERE c\.name = brain_relationship\.target_external\s+AND c\.file_id = \(SELECT/.test(src),
+    "the invalid nested-correlated form is back — it throws and silently disables the resolver",
+  )
+  check(
+    "the same-file pass records which rule produced the binding",
+    /r2-bare-name-same-file/.test(src),
+    "a reader cannot tell a scoped match from a name coincidence",
+  )
+  // Both resolvers must carry the rule: they create the SAME temp-table name on one
+  // connection, so a fix in one and not the other is a fix that silently disappears.
+  const imports = readFileSync(join(ROOT, "src/ast/import-resolution.ts"), "utf8")
+  check(
+    "the SECOND resolver (import-resolution.ts) carries the same rule",
+    /CASE WHEN c\.line_start <= src\.sl THEN 0 ELSE 1 END/.test(imports),
+    "one of the two same-file resolvers was left on the old rule",
   )
 }
 

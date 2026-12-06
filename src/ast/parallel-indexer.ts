@@ -7356,8 +7356,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // so the own file's NAME match is the intended target and the cross-file qualified-name match
     // is a coincidence. This runs after the own-file qualified-name pass (a stronger signal within
     // the same file) and before the project-wide statements.
-    rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _res_name_own (name TEXT, file_id TEXT, symbol_id TEXT NOT NULL)`)
-    rawDb.run(`DELETE FROM _res_name_own`)
+    rawDb.run(`DROP TABLE IF EXISTS _res_name_own_scoped`)
+    rawDb.run(`CREATE TEMP TABLE _res_name_own_scoped (name TEXT, file_id TEXT, symbol_id TEXT NOT NULL, line_start INTEGER)`)
+    rawDb.run(`DELETE FROM _res_name_own_scoped`)
     // ── R2: THE PASS THAT ACTUALLY DECIDES THIS CASE, AND IT COMPARED TEXT ──────
     //
     // This is the own-file bare-name pass, and it is what binds a call to a same-named
@@ -7380,27 +7381,62 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // declaration sorts first, e.g. `fsharpKindResolver`'s `visit` (1002) resolving to the
     // `visit` at 1391.
     rawDb.prepare(
-      `INSERT INTO _res_name_own (name, file_id, symbol_id)
-       SELECT name, file_id, symbol_id FROM (
-         SELECT name, file_id, id AS symbol_id,
-                ROW_NUMBER() OVER (
-                  PARTITION BY name, file_id
-                  ORDER BY COALESCE(line_start, 0) ASC, id ASC
-                ) AS rn
-         FROM brain_symbol WHERE project_id = ?
-       ) WHERE rn = 1`
+      `INSERT INTO _res_name_own_scoped (name, file_id, symbol_id, line_start)
+       SELECT name, file_id, id, COALESCE(line_start, 0)
+         FROM brain_symbol WHERE project_id = ?`
     ).run(projectId)
-    rawDb.run(`CREATE INDEX IF NOT EXISTS _res_name_own_idx ON _res_name_own(name, file_id)`)
+    rawDb.run(`CREATE INDEX IF NOT EXISTS _res_name_own_scoped_idx ON _res_name_own_scoped(name, file_id)`)
+    // RV-B-2: A SAME-FILE NAME MATCH IS NOT A VISIBILITY PROOF.
+    //
+    // This pass kept ONE symbol per (name, file) — whichever declaration sorted first — and
+    // bound EVERY same-file reference to it. Measured on `src/ast/project-index.ts`:
+    // `fsharpKindResolver` declares `const visit` at 1002 and calls `visit(node)` at 1020, but
+    // the store bound that call to the OTHER `visit` at 1391 — a forward reference 389 lines
+    // away, from a function that has never heard of it.
+    //
+    // A reference resolves to the NEAREST PRECEDING declaration; a following one is used only
+    // when nothing precedes it, because declarations hoist and dropping that case would lose
+    // real bindings. Keeping every candidate also fixes the older text-comparison defect: the
+    // ranking used to pick `MIN(id)` over an id ending in a line number, so it preferred line
+    // 100 over line 9.
+    //
+    // THE SHAPE MATTERS. A first attempt put `brain_relationship.source_symbol_id` directly in
+    // the SET subquery's WHERE clause, which SQLite REFUSES — "no such column" — and the throw
+    // silently disabled this whole resolver, include-chain included. The source position is
+    // materialised in a CTE and joined by row id instead.
     const r0ownName = rawDb.run(`
+      WITH src AS (
+        SELECT r.id AS rid,
+               (SELECT file_id FROM brain_symbol WHERE id = r.source_symbol_id)   AS fid,
+               (SELECT line_start FROM brain_symbol WHERE id = r.source_symbol_id) AS sl
+          FROM brain_relationship r
+         WHERE r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
+           AND r.project_id = '${projectId}'
+      )
       UPDATE brain_relationship
-      SET target_symbol_id = _res_name_own.symbol_id,
-          is_cross_file = 0
-      FROM _res_name_own
-      WHERE brain_relationship.target_external = _res_name_own.name
-        AND _res_name_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
-        AND brain_relationship.target_symbol_id IS NULL
+      SET target_symbol_id = (
+            SELECT c.symbol_id
+              FROM _res_name_own_scoped c, src
+             WHERE src.rid = brain_relationship.id
+               AND c.name = brain_relationship.target_external
+               AND c.file_id = src.fid
+             ORDER BY
+               CASE WHEN c.line_start <= src.sl THEN 0 ELSE 1 END,
+               CASE WHEN c.line_start <= src.sl THEN -c.line_start ELSE c.line_start END,
+               c.symbol_id
+             LIMIT 1
+          ),
+          is_cross_file = 0,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r2-bare-name-same-file')
+      WHERE brain_relationship.target_symbol_id IS NULL
         AND brain_relationship.target_external IS NOT NULL
         AND brain_relationship.project_id = '${projectId}'
+        AND EXISTS (
+              SELECT 1 FROM _res_name_own_scoped c, src
+               WHERE src.rid = brain_relationship.id
+                 AND c.name = brain_relationship.target_external
+                 AND c.file_id = src.fid
+            )
     `)
 
     // Strategy 1: Qualified name exact match (fast JOIN)

@@ -939,11 +939,12 @@ export function resolveNameTargets(
     db.run(`CREATE TEMP TABLE IF NOT EXISTS _res_qname (qualified_name TEXT PRIMARY KEY, symbol_id TEXT NOT NULL, file_id TEXT)`)
     db.run(`CREATE TEMP TABLE IF NOT EXISTS _res_name (name TEXT, symbol_id TEXT NOT NULL, file_id TEXT, cnt INTEGER)`)
     db.run(`CREATE TEMP TABLE IF NOT EXISTS _res_qname_own (qualified_name TEXT, file_id TEXT, symbol_id TEXT NOT NULL)`)
-    db.run(`CREATE TEMP TABLE IF NOT EXISTS _res_name_own (name TEXT, file_id TEXT, symbol_id TEXT NOT NULL)`)
+    db.run(`DROP TABLE IF EXISTS _res_name_own_scoped`)
+    db.run(`CREATE TEMP TABLE _res_name_own_scoped (name TEXT, file_id TEXT, symbol_id TEXT NOT NULL, line_start INTEGER)`)
     db.run(`DELETE FROM _res_qname`)
     db.run(`DELETE FROM _res_name`)
     db.run(`DELETE FROM _res_qname_own`)
-    db.run(`DELETE FROM _res_name_own`)
+    db.run(`DELETE FROM _res_name_own_scoped`)
     db.prepare(
       `INSERT OR IGNORE INTO _res_qname (qualified_name, symbol_id, file_id)
        SELECT qualified_name, MIN(id), MIN(file_id) FROM brain_symbol
@@ -960,14 +961,14 @@ export function resolveNameTargets(
        WHERE project_id = ? AND qualified_name IS NOT NULL GROUP BY qualified_name, file_id`,
     ).run(projectId)
     db.prepare(
-      `INSERT INTO _res_name_own (name, file_id, symbol_id)
-       SELECT name, file_id, MIN(id) FROM brain_symbol
-       WHERE project_id = ? GROUP BY name, file_id`,
+      `INSERT INTO _res_name_own_scoped (name, file_id, symbol_id, line_start)
+       SELECT name, file_id, id, COALESCE(line_start, 0)
+         FROM brain_symbol WHERE project_id = ?`,
     ).run(projectId)
     db.run(`CREATE INDEX IF NOT EXISTS _res_name_idx ON _res_name(name)`)
     db.run(`CREATE INDEX IF NOT EXISTS _res_name_uniq_idx ON _res_name(name, cnt)`)
     db.run(`CREATE INDEX IF NOT EXISTS _res_qname_own_idx ON _res_qname_own(qualified_name, file_id)`)
-    db.run(`CREATE INDEX IF NOT EXISTS _res_name_own_idx ON _res_name_own(name, file_id)`)
+    db.run(`CREATE INDEX IF NOT EXISTS _res_name_own_scoped_idx ON _res_name_own_scoped(name, file_id)`)
 
     const scannedRow = db.prepare(
       `SELECT COUNT(*) AS c FROM brain_relationship
@@ -991,17 +992,58 @@ export function resolveNameTargets(
         AND brain_relationship.project_id = '${projectId}'${scopeClause}
     `).run(...scopeArgs)
 
-    const r0ownName = db.prepare(`
+    // RV-B-2: A SAME-FILE NAME MATCH IS NOT A VISIBILITY PROOF.
+    //
+    // This pass kept ONE symbol per (name, file) — whichever declaration sorted first — and
+    // bound EVERY same-file reference to it. Measured on `src/ast/project-index.ts`:
+    // `fsharpKindResolver` declares `const visit` at 1002 and calls `visit(node)` at 1020, but
+    // the store bound that call to the OTHER `visit` at 1391 — a forward reference 389 lines
+    // away, from a function that has never heard of it.
+    //
+    // A reference resolves to the NEAREST PRECEDING declaration; a following one is used only
+    // when nothing precedes it, because declarations hoist and dropping that case would lose
+    // real bindings. Keeping every candidate also fixes the older text-comparison defect: the
+    // ranking used to pick `MIN(id)` over an id ending in a line number, so it preferred line
+    // 100 over line 9.
+    //
+    // THE SHAPE MATTERS. A first attempt put `brain_relationship.source_symbol_id` directly in
+    // the SET subquery's WHERE clause, which SQLite REFUSES — "no such column" — and the throw
+    // silently disabled this whole resolver, include-chain included. The source position is
+    // materialised in a CTE and joined by row id instead.
+    const r0ownName = db.run(`
+      WITH src AS (
+        SELECT r.id AS rid,
+               (SELECT file_id FROM brain_symbol WHERE id = r.source_symbol_id)   AS fid,
+               (SELECT line_start FROM brain_symbol WHERE id = r.source_symbol_id) AS sl
+          FROM brain_relationship r
+         WHERE r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
+           AND r.project_id = '${projectId}'${scopeClause}
+      )
       UPDATE brain_relationship
-      SET target_symbol_id = _res_name_own.symbol_id,
-          is_cross_file = 0
-      FROM _res_name_own
-      WHERE brain_relationship.target_external = _res_name_own.name
-        AND _res_name_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
-        AND brain_relationship.target_symbol_id IS NULL
+      SET target_symbol_id = (
+            SELECT c.symbol_id
+              FROM _res_name_own_scoped c, src
+             WHERE src.rid = brain_relationship.id
+               AND c.name = brain_relationship.target_external
+               AND c.file_id = src.fid
+             ORDER BY
+               CASE WHEN c.line_start <= src.sl THEN 0 ELSE 1 END,
+               CASE WHEN c.line_start <= src.sl THEN -c.line_start ELSE c.line_start END,
+               c.symbol_id
+             LIMIT 1
+          ),
+          is_cross_file = 0,
+          metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r2-bare-name-same-file')
+      WHERE brain_relationship.target_symbol_id IS NULL
         AND brain_relationship.target_external IS NOT NULL
         AND brain_relationship.project_id = '${projectId}'${scopeClause}
-    `).run(...scopeArgs)
+        AND EXISTS (
+              SELECT 1 FROM _res_name_own_scoped c, src
+               WHERE src.rid = brain_relationship.id
+                 AND c.name = brain_relationship.target_external
+                 AND c.file_id = src.fid
+            )
+    `)
 
     const r1 = db.prepare(`
       UPDATE brain_relationship
