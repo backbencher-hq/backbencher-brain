@@ -6857,3 +6857,70 @@ consecutive lanes failed while attempting the bounded run** and the whole-popula
 4.16GB (R156). I am running that bounded arm myself rather than launch a third lane at it — the task is a single
 command plus arithmetic, and a lane has now failed at it twice, which is evidence the delegation is wrong rather
 than the task.
+
+## R162 — rust's `mixes_in` is 11,176, not zero — and the refuter has a BLIND SPOT that makes an unchecked `notExpressible` possible
+
+### The finding that overturns an assumption
+
+Three of the four "usual zero suspects" are **not zero on rust**:
+
+| kind | rust edges | what it means |
+| --- | ---: | --- |
+| `mixes_in` | **11,176** | 11,176 derive args over 32 traits — census agrees exactly |
+| `decorates` | **15,930** | **the opposite of java's R154 gap** — rust emits it fully |
+| `part_of` | **3** | the census's 3 literal `include!` sites |
+| `renders` | **0** | **corpus absence, not inexpressibility** — the emitter exists at `real-rust-analyzer.ts:6091-6160` and two fixtures pin it at 1 and 2 |
+
+**`renders` is `produced`, not `notExpressible`** — the emitter exists and works; there are simply no render
+macros in 2,532 files. That is the correct call and a different finding from "rust cannot say it".
+
+**And `decorates` at 15,930 is the sharpest cross-lane datum of the round:** rust emits `decorates` in volume
+via `attribute`/`attribute_item` while **java emits zero** despite having 18 annotation nodes (R154). The same
+kind, the same capability, opposite outcomes — which is exactly what the RULED-vs-GAP distinction exists to
+expose.
+
+### The refuter blind spot, stated rather than relied on
+
+`imports` / `exports` / `extends` / `implements` / `instantiates` are all **UNREFUTED on rust**, because rust
+spells them `use_declaration` / `impl_item` — **none of which contains any candidate spelling the refuter
+matches on.** So a `notExpressible` claim on any of those five **would have passed the gate unchecked.**
+
+**Rust claimed none of them, and said why.** That is the correct handling: a refuter that cannot refute is not
+evidence *for* a claim, and treating silence as support is how a ruling becomes unfalsifiable.
+
+### Applied to my own R161 verdicts — both survive, but on meaning rather than spelling
+
+I wrote two `notExpressible` claims. Tested against the blind spot:
+
+| claim | refuter hits | survives? |
+| --- | --- | --- |
+| **c / `renders`** | **none** among 326 node types | **yes** — and C has no UI or template layer at all, so it survives on meaning, not just on absence of a spelling |
+| **java / `mixes_in`** | `with`, `try_with_resources_statement` | **yes** — but only after examining the hit: `try_with_resources_statement` is a **resource scope**, not composition. Java has no mixin construct |
+
+**The java one is the close call.** A naive check would have seen `with` and either (a) declared the claim
+refuted and written a false `produced`, or (b) ignored the hit and claimed `notExpressible` without looking.
+The hit was examined and rejected on what the node *is* — which is the only way a substring refuter can be used
+honestly.
+
+### What the blind spot implies for the fleet
+
+`KIND_CANDIDATES` is **shared by all 50 lanes** and matches by substring. Any lane whose grammar spells a
+construct without the candidate words gets an **unfalsifiable `notExpressible`**. Widening the list is a
+Lead-level change to a file every lane depends on, and it is **not done** — recorded as an open item, with the
+mitigation that a lane should state WHY a construct is absent, not merely that no node matched.
+
+### rust's final state
+
+| clause | result |
+| --- | --- |
+| 3 | **ok — 15 rulings cover 140,489 of 140,489**, over-price **0** |
+| 6 | **ok — 14 produced, 0 not-expressible, 0 refuted** |
+| 1 | FAIL 140,489 — unchanged and correct |
+
+**And rust does NOT have c/cpp's over-price defect** — its `bindOK` is 9,899 and would have shown as 9,899 if
+folded, not 0. That is a clean negative control on the fix itself.
+
+**One guard removed, correctly:** rust wrote a refusal for "kind counts must not fit under the residual". It
+derived that a kind's residual is a subset of its edges, so `Σresidual ≤ Σedges` always — the guard **could only
+fire if every edge were unresolved.** A guard that cannot fail is the html defect (R98), so it was removed with
+the derivation recorded. **The guard that CAN fail (cause sum = kind sum) is mutation-checked.**
