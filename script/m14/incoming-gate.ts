@@ -1559,9 +1559,16 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       //     gate counts — so an unrooted population would measure the defect and not the
       //     fix, on the same input.
       const idx = indexInfo?.byRepo.get(repoOf(f))
+      // THE RUN'S OWN ADMITTED EXTENSIONS, given to the analyzer because the analyzer CANNOT SEE THEM.
+      // A lane's claim (`importProjectFile`) is refuted when it names a file this run does not admit, so
+      // the admit-list is a property of the RUN — and the router's table is not it: `.h` routes to the C
+      // lane while a cpp invocation may admit `.h`. Without this field the analyzer fell back to a
+      // hardcoded list, and a measured 1,607 include rows that name real, admitted files were refused a
+      // claim for that reason alone (`script/m14/cpp-include-split-project.ts`). Passing `exts` is the
+      // caller's half of the fix; the analyzer's half takes it only when it is non-empty.
       r = idx === undefined
-        ? await parseFile(f, repoOf(f), { projectRoot: repoOf(f) } as any)
-        : await parseFile(f, repoOf(f), { projectIndex: idx, projectRoot: repoOf(f) } as any)
+        ? await parseFile(f, repoOf(f), { projectRoot: repoOf(f), admittedExtensions: exts } as any)
+        : await parseFile(f, repoOf(f), { projectIndex: idx, projectRoot: repoOf(f), admittedExtensions: exts } as any)
     } catch {
       failed++
       continue

@@ -2239,3 +2239,169 @@ identical numbers for the pre-fix and post-fix analyzers (a set of one duplicate
 of one). It now compares MULTISETS per file, which is what the "one edge per (kind, target)" contract
 actually states. Wiring `deriveCppPartOfTruth` into `differential.ts`'s cpp arm is a master-owned
 change and remains the one open item; the oracle and its check are ready for it.
+
+---
+
+## The include split, the `-h` fracture, and the withdrawn class-A fix (measured 2026-12-05)
+
+Three questions about `imports` (1% of 47,108) and `part_of` (8% of 46,929) were settled by
+measurement this round. Instrument: `script/m14/cpp-include-split-project.ts` — one process, both
+branches in the SAME run, symbols from `ASTEngine.parseFile`, class B decided by production's own
+`fileClaimForTarget` **including the ancestor candidates `part_of` passes**. Run twice
+byte-identically at 1,000 files / 3,716 include edges / 31 projects, parse failures 0, degraded 0.
+
+### The A/B/C split, in the project-scoped key space the verdict uses
+
+| class | all admitted (n=3,716) | cpp-parsed only (n=2,779) | meaning |
+|---|---:|---:|---|
+| A_STEM_SYMBOL | 64 (1.7%) | 45 (1.6%) | stem matches a TYPE-LIKE declaration |
+| A_NONTYPE_ONLY | 370 (10.0%) | 251 (9.0%) | stem matches only a variable/property/method |
+| B_FILE_ONLY | 233 (6.3%) | 233 (8.4%) | no symbol; the written path names an admitted file |
+| C_FOREIGN | 3,049 (82.1%) | 2,250 (81.0%) | system/toolchain header |
+
+By written form, cpp-parsed only: **angle (imports)** A=1.6% / B=8.4% / C=81.0%; **quoted (part_of)**
+A=0.9% / B=11.3% / C=78.7%.
+
+Two corrections to earlier round-internal figures, both from this instrument:
+
+- **The 62% class-B figure was a repo-global artifact.** A file stem in ANOTHER repository cannot
+  make a row ambiguous, because the arbiter resolves inside the edge's own project. Class B is 6.3%
+  project-scoped, and 8.4% when restated over the files the cpp grammar actually parses.
+- **The 13.8% class-A figure counted declarations no header may claim.** 370 of 434 stem matches are
+  variable/property/method — `#include <memory>` matching a FIELD named `memory`. Splitting on the
+  matched declaration's KIND takes class A to ~1.7%.
+
+### The `-h` fracture: one constant, 1,607 rows, zero refutations
+
+`INCLUDE_CLAIM_EXTS` (real-cpp-analyzer.ts:2013) omitted `h` while this lane's declared population
+admits it. Measured: **1,607** include rows name a file that exists on disk AND in the run's own
+population and are refused a claim only by that list; **0** of them are refused by the population
+itself. Every one is `.h` — one constant value, and the fracture is nothing else.
+
+The fix is STRUCTURAL, not the constant: `AnalyzeContext` is open (`[key: string]: any`), so the
+caller now passes `admittedExtensions` (`incoming-gate.ts`, beside `projectRoot`) and the analyzer
+uses it, falling back to the constant only for callers that name no population. The constant was
+the wrong place for a RUN-level fact: `language-detection.ts` routes `.h` to the C lane, while a cpp
+invocation may admit it. Verified: with `.h` admitted, `extFAIL` is **0** on every kind and the
+`part_of` file claims now verify (114 in the 1,000-file run) instead of being withheld.
+
+The 1,524 refutations recorded beside that constant were real — they were measured when the lane did
+NOT admit `.h`. The comment outlived its condition. The measurement, not the comment, now decides.
+
+### Class A was implemented, measured, and WITHDRAWN — its safe subset was zero
+
+Retargeting an angle include to its stem was implemented exactly as specified (only when the stem
+matches a TYPE-LIKE declaration in the caller's index). Measured on a whole-project index (duckdb,
+4,698 files, `complete: true`, 681 angle includes):
+
+- 76 would retarget; **65 (85.5%) name a C++ standard header** — `vector` 33, `atomic` 16,
+  `unordered_map` 14, `bitset` 1, `deque` 1. duckdb declares its own `struct vector`, so
+  `#include <vector>` (i.e. `std::vector`) would bind an unrelated project struct.
+- A standard-header guard (a language fact, not a heuristic) leaves **11**, and **11 of 11** bind a
+  POSIX system header to a type the index recorded from a USE: `sys/stat.h` → `stat`, because
+  `struct stat st_;` is recorded as a declaration. It is an ELABORATED TYPE SPECIFIER
+  ([dcl.type.elab]) — a `struct_specifier` with a name and NO body — a REFERENCE, not a declaration.
+  Verified on the grammar: `struct_specifier name=stat hasBody=false`.
+
+`typeNodes` records named specifiers with and without a body identically, so `typeKinds` is not
+sound as a "this name names a header" oracle. **Safe subset after the guard: zero.** The target
+stays the written path; the helpers were removed rather than left dead. Verified by withdrawal:
+TABLE 1 is byte-identical to the pre-change baseline at the same population, `tsc` clean.
+
+A note that outlives the fix: class A could only ever fire when `index.complete === true`, which a
+stride sample can never satisfy. The same 300-file sample builds `complete=false` (5,025 names,
+701 typeKinds); the whole file set builds `complete=true` (58,472 names, 8,902 typeKinds). **Every
+bounded gate run exercises the analyzer with the index-consuming arms CLOSED.**
+
+### The population is 69.5% `.h`, and 76.5% of it is parsed by the C grammar
+
+Over the git-tracked population of the 11 declared extensions: **21,800** files, of which
+`.h` = **15,151 (69.5%)** · `.cpp` 3,429 · `.hpp` 1,937 · `.cc` 1,261 · `.ipp` 11 · `.cxx` 3 · `.cu` 3
+· `.inl` 3 · `.hxx` 2. Routing those `.h` files through production `detectLanguage(file, CONTENT)`,
+600 sampled at stride 25: **c 76.5% · cpp 21.5% · objective-c 2.0%**. So ~11,591 declared files
+(~53% of the population) are handed to a grammar that is not this analyzer.
+
+**The `.h` sniffer is ALIVE in the analysis path.** `pool-worker.ts:1597` omits `content`, but that
+value feeds only `extractFallback` (the regex tier). `parseFile` routes via
+`ASTEngine.detectLanguage(filePath, content)` (engine.ts:1921 → :1418 → language-detection.ts:410),
+which passes content. Measured: 21.5% of `.h` are correctly handed to cpp on their content, and a
+C++-shaped header probe yields `lang=cpp` with `[namespace, class, method]` while the same text with
+C constructs yields `lang=c` with `[property, struct, function]`. The dead call is a different,
+fallback-tier code path — do not "fix" it expecting the population to change.
+
+### The snappy `extFAIL` is a population mismatch, not an unsound claim
+
+`third_party/snappy/snappy_version.hpp` is git-tracked and present; cpp's population admits `.hpp`.
+Measured both ways: the claim is EMITTED under a cpp population (which admits `.hpp`) and WITHHELD
+under a C population (`c,h`), which is the post-fix behaviour of `admittedExtensions`. The claim is
+true of the filesystem and of cpp's own population; it reads false only from inside a run whose
+admit-list differs. Nothing is withdrawn.
+
+### Clause 6 — `causeRulings.__byKind`, all 14 kinds WITH verdicts (R157)
+
+`script/m14/cpp-bykind-verdicts.ts` writes the block. It refuses on four things: a kind absent from
+the declaration, a kind whose closure terms do not sum to its edges, a `notExpressible` verdict
+without a reason AND a run falsifier, and a `notExpressible` verdict on a kind the grammar refuter
+finds a candidate node for. Its negative control plants a `notExpressible` on `decorates` — a kind
+the refuter hits — and fails if that is accepted.
+
+**`count` IS THE KIND'S EDGE COUNT, NOT ITS WALL.** `clause6Check` (R114, `incoming-gate.ts:3835`)
+compares a declared `count` against the run's measured EDGES and fails when they disagree. The
+earlier block carried the ambiguous+unresolved wall (calls 747,162 against 1,168,548 edges), which
+no whole-population run could accept. The wall is not lost — it stays in `wall`/`wallBreakdown`.
+This is the same reading java and javascript carry: `count == edges` for 14 of 14 kinds on both.
+
+| kind | verdict | count (edges) | wall |
+|---|---|---:|---:|
+| calls | produced | 1,168,548 | 321,702 amb + 425,460 unres |
+| uses | produced | 221,727 | 66,602 amb + 27,049 unres |
+| contains | produced | 680,139 | 0 |
+| imports | produced | 47,108 | 504 amb + 46,201 unres |
+| references | produced | 86,896 | 375 amb + 4,123 unres |
+| exports | produced | 7,930 | 961 amb + 1,010 unres |
+| extends | produced | 10,469 | 1,540 amb + 3,073 unres |
+| implements | produced | 959 | 1 amb + 86 unres |
+| overrides | produced | 5,784 | 121 amb + 129 unres |
+| instantiates | produced | 3,481 | 570 amb + 903 unres |
+| part_of | produced | 46,929 | 6,052 amb + 37,196 unres |
+| decorates | produced (ZERO, refuter fired) | 0 | 0 |
+| renders | produced (ZERO, refuter fired) | 0 | 0 |
+| mixes_in | produced (ZERO, refuter fired) | 0 | 0 |
+
+#### The three zero-edge kinds are all `produced`, and that is a measurement, not a dodge
+
+The refuter runs the gate's OWN `KIND_CANDIDATES` against the served grammar's node names — 489 node
+types for cpp. It finds candidates for **all three** zero kinds, so a `notExpressible` verdict would
+be REFUTED BY THE GATE and may not be written:
+
+| kind | candidate nodes | what the hit actually is |
+|---|---:|---|
+| decorates | 12 | substring artifact: `attribute`/`__attribute__` — the attribute grammar, not a decorator |
+| renders | 11 | substring artifact: `template` — C++ generics, not markup |
+| mixes_in | 3 | substring artifact: `include`/`preproc_include` — file inclusion, not member composition |
+
+Each is recorded as `produced` with a stated reading of **LANGUAGE-LIMITATION**, and the reason says
+exactly what the nearest construct is and why it is not the kind's contract. None is written as
+"proven": a node list can refute an inexpressibility claim, it can never establish one, so every
+entry carries the floor explicitly. `zeroReading` names the reading so it is machine-readable too.
+
+`mixes_in` was asked honestly, as R154's standard requires: C++ has exactly ONE supertype-composition
+construct and it is the base clause, where every entry DECLARES a base (is-a, with base subobject,
+vtable and base-constructor semantics). Templates do not change that — a CRTP base `class D : B<D>`
+is still a base clause and is published as `extends` (59 CRTP bases, 66 multi-base clauses in the
+lane's own census). There is no `with`-like composition that does NOT declare a base, which is the
+one thing the kind needs. So this is **not** the java `decorates` gap: cpp has no construct at all.
+
+`uses` prices **93,651** in clause 3 (see the bindOK correction below). `contains` is a COUNT, not a
+ruling.
+
+#### The 2-row bindOK over-price, corrected to the row
+
+`uses` published 93,653, which is 66,602 ambiguous + 27,049 unresolved + **2** `closure.bindOK`. A
+`bindOK` row is a VERIFIED outcome — the target is spelled `<callable>\u0000<binding>`, a form no
+declaration can answer by construction — so it is not a cause and may not be priced as one. It stays
+in `types.uses.closure.bindOK`, and the ruling now reads **93,651**, which is the clause-3 target for
+that kind exactly. This is the same error R147 caught on typescript.
+
+**Clause 3 now sums to 943,658 = ambDecl 398,428 + unresolved 545,230, EXACTLY** — the gate's own
+definition at `incoming-gate.ts:4208`. The over-price of 2 was this lane's entire `bindOK`.

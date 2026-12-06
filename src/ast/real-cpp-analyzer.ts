@@ -2004,14 +2004,31 @@ export class RealCppAnalyzer implements ASTEngine.LanguageAnalyzer {
     // (the fixture runner does not), and then NO claim is stated — an unrooted path would be a claim
     // about a project the analyzer invented. This is html/css's rule for the same claim.
     const claimProjectRoot = typeof (context as any)?.projectRoot === "string" ? String((context as any).projectRoot) : ""
-    // THE EXTENSIONS THE CLAIM MAY NAME, and the list is the ARBITER'S, not the language's. `fileClaimForTarget`
-    // refuses a candidate whose extension the key space does not hold ("the clause that took refutations from
-    // 392 to 0 across five lanes"), and the population a run admits is the CPP extensions — a C header
-    // (`.h`) is admitted by the C lane's population, not this one. Measured at the whole population with
-    // `.h` in this list: **1,524 `importProjectFile` refutations**, because every quoted include of a C
-    // header named a file this run does not admit. Dropping it costs those rows their claim and takes
-    // `extFAIL` back to 0, which is the trade the rule's own docstring prescribes.
-    const INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu"]
+    // THE EXTENSIONS THE CLAIM MAY NAME, and the list is the POPULATION'S, not the language's.
+    // `fileClaimForTarget` refuses a candidate whose extension the run's key space does not hold ("the
+    // clause that took refutations from 392 to 0 across five lanes"), so this list exists to stop a claim
+    // naming a file the RUN does not admit. That makes it a fact about the RUN, and the analyzer cannot
+    // observe the run: `language-detection.ts` routes `.h` to the C LANE (`c: "c", h: "c"`), while a cpp
+    // invocation MAY admit `.h` — this lane's own declaration does, over 23,237 files. So the run is
+    // asked, and the constant below is only the fallback for callers that name no population.
+    //
+    // WHY THE CONSTANT IS THE WRONG PLACE FOR THE ANSWER, measured rather than argued: a 1,000-file
+    // project-scoped census (`script/m14/cpp-include-split-project.ts`) found **1,607** include rows whose
+    // named file exists ON DISK and in the run's own population, refused ONLY because `.h` was absent
+    // here — with **0** of them refuted by that population. That is 1,607 rows of verified file evidence
+    // discarded by a constant, and the fix is not "add .h": it is to take the list from the caller, so the
+    // next lane with a widened population does not re-make the mistake.
+    //
+    // The 1,524 refutations recorded here were real, and they were the PRICE OF A DIFFERENT POPULATION:
+    // they were measured when this lane did not admit `.h`, so every quoted include of a C header named a
+    // file the run would not have. Once the run admits `.h`, the same claim is verified by that run. The
+    // comment outlived its condition, which is why the measurement — not the comment — now decides.
+    const CONTRACT_INCLUDE_CLAIM_EXTS = ["cpp", "cc", "cxx", "c++", "hpp", "hxx", "ipp", "inl", "cu"]
+    const contextExps = (context as any)?.admittedExtensions
+    const INCLUDE_CLAIM_EXTS =
+      Array.isArray(contextExps) && contextExps.length > 0
+        ? contextExps.filter((e: any): e is string => typeof e === "string" && e.length > 0)
+        : CONTRACT_INCLUDE_CLAIM_EXTS
     const patterns: Record<string, boolean> = {}
     const frameworks: Record<string, boolean> = {}
     let memorySafetyScore = 100
@@ -4032,6 +4049,37 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
           // project's include roots, which is why the FILE claim (which stats a real path) survives and
           // this one does not.
           const isQuotedPart = !isSystem
+          // ★ CLASS A WAS BUILT, MEASURED, AND WITHDRAWN — the number is why, and the ruling is
+          // LANGUAGE-LEVEL so it cannot be retired by a better index.
+          //
+          // Retargeting an angle include to its stem was the one fix both the lead's lane and this one
+          // agreed on, and it was implemented exactly as specified: retarget only when the stem matches
+          // a TYPE-LIKE declaration in the caller's project index, never a variable. Measured on a
+          // WHOLE-project index (duckdb, 4,698 files, `complete: true`, 681 angle includes):
+          //
+          //   would retarget, unguarded .......................... 76
+          //   of those, the stem is a C++ STANDARD header name ..... 65  (85.5%)
+          //     `vector` 33, `atomic` 16, `unordered_map` 14, `bitset` 1, `deque` 1
+          //   after a standard-header guard ....................... 11
+          //   of those 11, binding a POSIX system header to a
+          //   type the index recorded from a USE ................... 11  (100%)
+          //
+          // The first class is the fabrication the brief forbids: duckdb declares its own
+          // `struct vector` (`src/common/types/value.cpp`), so `#include <vector>` — which means
+          // `std::vector` — would have bound to an unrelated project struct.
+          //
+          // The second class is the same defect one level deeper, and it is why a guard cannot fix it:
+          // `sys/stat.h` was retargeted to `stat` because the INDEX records `struct stat st_;` as a
+          // declaration of type `stat`. It is not. A `struct_specifier` with a NAME and NO BODY is a
+          // REFERENCE to an existing type ([dcl.type.elab]); the grammar cannot tell the two apart
+          // without reading the body, and `typeNodes` records both. So the index's `typeKinds` is not
+          // sound as a "this name is a header" oracle, and every consumer of it inherits that.
+          //
+          // ⇒ THE SAFE SUBSET AFTER THE GUARD IS ZERO. A fix whose entire yield is wrong edges is not
+          // a small fix, it is a new defect class, so the target stays the written path — unchanged
+          // from before this round. The measurement is kept in `docs/analyzers/cpp.md` and in
+          // `validation/cpp-audit/class-a-withdrawn.json` so the next round starts from the numbers
+          // rather than repeating them.
           const edgeTarget = isQuotedPart ? cppPartSymbol(includePath) : includePath
           const edgeType = isQuotedPart ? "part_of" : "imports"
           if (!referencesSeen.has(depKey(edgeType, edgeTarget))) {

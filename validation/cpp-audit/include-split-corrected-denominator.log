@@ -1,0 +1,67 @@
+cpp-include-split-project — the analyzer emits a written specifier; the arbiter resolves against SYMBOL NAMES in the edge's own project
+corpus: <corpus-root>/bb_tests/repositories
+population: 1000 parsed of 1000 sampled of 21747 files on disk (stride 21)
+parse failures: 0   degraded (regex fallback): 0
+include edges: 3716   projects: 31   symbols indexed: 62272
+
+class           count   share   meaning
+------------------------------------------------------------------------------------------------
+A_STEM_SYMBOL      64    1.7%   stem IS a symbol declared in this project — a rename BINDS
+B_FILE_ONLY       233    6.3%   no symbol; the written path names an admitted file — a FILE claim is the honest shape
+A_NONTYPE_ONLY    370   10.0%   stem matches only a variable/property/method — binding it would FABRICATE a header dependency
+C_FOREIGN        3049   82.1%   neither — system/toolchain header, external, needs a priced cause
+
+BY WRITTEN FORM (the branch the analyzer splits on)
+  angle   kind=imports  n= 1680  A=45 (2.7%)  A'=187  B=2 (0.1%)  C=1446 (86.1%)
+  quoted  kind=part_of  n= 2036  A=19 (0.9%)  A'=183  B=231 (11.3%)  C=1603 (78.7%)
+
+RESTATED OVER FILES THE CPP ANALYZER ACTUALLY PARSED (the corrected denominator)
+  parsed as cpp           2779 include edge(s)
+  parsed as c              882 include edge(s)
+  parsed as objective-c     55 include edge(s)
+  cpp-only population: n=2779  A=45 (1.6%)  A'=251  B=233 (8.4%)  C=2250 (81.0%)
+
+CLASS A BY THE KIND OF DECLARATION THE STEM MATCHED (the safety proof for a rename)
+  type                                  22
+  namespace                             21
+  struct                                10
+  class                                  4
+  function+macro+struct                  4
+  struct+type                            2
+  class+property                         1
+  of class A, matched ONLY by a non-type declaration (variable/property — NOT bindable as a header): 0
+
+THE `-h` FRACTURE (the decision the extension list makes)
+  rows where a FILE exists on disk and is refused ONLY by INCLUDE_CLAIM_EXTS being narrower than the run: 1607
+  of those, refused even by the RUN's own population (would be a real refutation): 0
+    .h: 1607 row(s)
+  rows that already carry a usable claim under the shipped list: 282
+
+EXAMPLES (target <- file:line)
+  A_STEM_SYMBOL  vm/dart.h  <- dart-sdk/runtime/vm/app_snapshot.cc:18
+  A_STEM_SYMBOL  vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/compiler/aot/aot_call_specializer.cc:20
+  A_STEM_SYMBOL  vm/kernel.h  <- dart-sdk/runtime/vm/compiler/frontend/kernel_binary_flowgraph.h:16
+  A_STEM_SYMBOL  vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/ffi_callback_metadata_test.cc:16
+  A_STEM_SYMBOL  vm/compiler/jit/compiler.h  <- dart-sdk/runtime/vm/kernel_isolate.cc:8
+  A_STEM_SYMBOL  duckdb.hpp  <- duckdb/extension/parquet/include/parquet_float16.hpp:13
+  A_NONTYPE_ONLY bin/thread.h  <- dart-sdk/runtime/bin/process_win.cc:20
+  A_NONTYPE_ONLY bin/thread.h  <- dart-sdk/runtime/bin/socket.h:13
+  A_NONTYPE_ONLY memory  <- dart-sdk/runtime/vm/app_snapshot.cc:5
+  A_NONTYPE_ONLY vm/heap/heap.h  <- dart-sdk/runtime/vm/app_snapshot.cc:23
+  A_NONTYPE_ONLY vm/object.h  <- dart-sdk/runtime/vm/app_snapshot.cc:26
+  A_NONTYPE_ONLY vm/object.h  <- dart-sdk/runtime/vm/compiler/aot/aot_call_specializer.cc:26
+  B_FILE_ONLY    benchmark_configuration.hpp  <- duckdb/benchmark/include/benchmark.hpp:14
+  B_FILE_ONLY    core_functions/aggregate/quantile_helpers.hpp  <- duckdb/extension/core_functions/include/core_functions/aggregate/quantile_sort_tree.hpp:14
+  B_FILE_ONLY    include/icu-dateadd.hpp  <- duckdb/extension/icu/icu-current.cpp:1
+  B_FILE_ONLY    include/icu-current.hpp  <- duckdb/extension/icu/icu-current.cpp:7
+  B_FILE_ONLY    include/icu-casts.hpp  <- duckdb/extension/icu/icu-current.cpp:8
+  B_FILE_ONLY    column_reader.hpp  <- duckdb/extension/parquet/include/reader/null_column_reader.hpp:11
+  C_FOREIGN      Cocoa/Cocoa.h  <- Clyde/NSTextView+JSDExtensions.h:36
+  C_FOREIGN      Cocoa  <- Clyde/NSTextView+JSDExtensions.h:36
+  C_FOREIGN      SuiteSparse_config  <- Matrix/src/SuiteSparse/CAMD/Include/camd.h:26
+  C_FOREIGN      Rinternals.h  <- Matrix/src/subassign.h:4
+  C_FOREIGN      UIKit/UIKit.h  <- afnetworking/Example/iOS Example/Controllers/GlobalTimelineViewController.h:23
+  C_FOREIGN      UIKit  <- afnetworking/Example/iOS Example/Controllers/GlobalTimelineViewController.h:23
+
+controls: A fired, C fired, F fired, F' fired, stem-rule self-check passed — both directions
+json: .artifacts/split-lang.json
