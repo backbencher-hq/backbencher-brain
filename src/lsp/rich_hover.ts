@@ -727,6 +727,20 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
   // qualified name is stronger than one bound by bare-name ranking, whatever both stamped
   // themselves.
   //
+  // THE KEYS MUST BE DISTINCT, AND THEY WERE NOT. `i13-ranked` and the `ELSE` arm both
+  // mapped to 2, so the tiebreak could not separate the two LARGEST populations and was
+  // INERT for 599,058 of 775,926 rows (77%): i13-ranked 194,314 + no-basis 404,744. A
+  // ranking that gives two different evidence tiers the same key is not a ranking of
+  // evidence. The order is now declared first→last: a declared bridge, then derived
+  // ordering, then bare-name guessing, then ambiguity, and a row with NO basis last — it
+  // carries no evidence, so it must not outrank one that does.
+  //
+  // Measured basis distribution: (none) 404,744 · i13-ranked 194,314 · r1-qualified-name
+  // 133,185 · r2-bare-name 41,338 · r3-suffix-global 2,305 · ambiguous-name-only 38.
+  //
+  // `navigation.ts` carries the IDENTICAL ordering. Two readers ranking the same evidence
+  // differently is its own defect, so the two are kept in step.
+  //
   // NOTE: this explanation is a JS comment, NOT a `--` comment inside the SQL. Backticks
   // inside a template literal terminate it, which is the same defect that broke
   // schema-ddl.ts for another lane this wave.
@@ -755,7 +769,9 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
                   WHEN 'r1-qualified-name' THEN 1
                   WHEN 'i13-ranked' THEN 2
                   WHEN 'r2-bare-name' THEN 3
-                  ELSE 2
+                  WHEN 'r3-suffix-global' THEN 4
+                  WHEN 'ambiguous-name-only' THEN 5
+                  ELSE 6
                 END,
                 r.id`,
     )

@@ -858,7 +858,9 @@ export function resolveReferences(
                   WHEN 'r1-qualified-name' THEN 1
                   WHEN 'i13-ranked' THEN 2
                   WHEN 'r2-bare-name' THEN 3
-                  ELSE 2
+                  WHEN 'r3-suffix-global' THEN 4
+                  WHEN 'ambiguous-name-only' THEN 5
+                  ELSE 6
                 END,
                 r.id`,
     )
