@@ -6924,3 +6924,65 @@ folded, not 0. That is a clean negative control on the fix itself.
 derived that a kind's residual is a subset of its edges, so `Σresidual ≤ Σedges` always — the guard **could only
 fire if every edge were unresolved.** A guard that cannot fail is the html defect (R98), so it was removed with
 the derivation recorded. **The guard that CAN fail (cause sum = kind sum) is mutation-checked.**
+
+## R163 — c had the same bindOK fold as cpp. Fixed. And the correct accounting rule, finally stated once.
+
+### c's over-price was the identical defect
+
+| kind | stated | `ambDecl` | `unresolved` | target | |
+| --- | ---: | ---: | ---: | ---: | --- |
+| calls | 263,528 | 101,000 | 162,528 | 263,528 | ok |
+| **uses** | **91,157** | 74,275 | 16,880 | **91,155** | **+2** |
+| imports | 41,396 | 247 | 41,149 | 41,396 | ok |
+| part_of | 16,770 | 1,617 | 15,153 | 16,770 | ok |
+| **TOTAL** | **418,912** | | | **418,910** | **+2** |
+
+**Every kind was exact except `uses`, which was over by exactly `closure.bindOK = 2`** — the same two rows, the
+same defect, the same lane-pair as cpp. Corrected to **91,155** with the excluded count recorded on the entry.
+**C now sums to 418,910 exactly.**
+
+**Third occurrence of one defect:** typescript (R147), cpp (R160), c (R163). All three folded binding-verified
+rows into a cause. That is not three mistakes — it is one design that makes the fold easy, and the fix is a
+rule rather than three edits.
+
+### The accounting rule, stated once
+
+```
+clause-3 target  = Σ (closure.ambDecl + closure.unresolved)     — what must be PRICED
+realResidual     = Σ closure.unresolved                          — the strict gap (R155)
+cause counts     must sum to the TARGET, with NOTHING from closure.bindOK
+```
+
+**`closure.bindOK` is a RESOLUTION.** It is never a cause, never a gap, and never part of the target. Any cause
+that includes it over-declares the gap by exactly that amount.
+
+### Verified state of the eight wave lanes, from each lane's OWN gate log
+
+| lane | priced | residual | proof |
+| --- | ---: | ---: | --- |
+| typescript | 185,071 | 185,071 | log: `cover 185071 of the 185071-edge` |
+| javascript | 553,980 | 553,980 | log: `cover 553980 of the 553980-edge` |
+| python | 576,791 | 576,791 | log: `cover 576791 of the 576791-edge`, **twice** |
+| java | 309,525 | 309,525 | log: `cover 309525 of the 309525-edge` |
+| **c** | **418,910** | **418,910** | **corrected this round** |
+| cpp | 943,658 | 943,658 | bounded arm; whole-pop falsifier stated |
+| rust | 140,489 | 140,489 | **15 rulings cover 140,489 of 140,489** |
+| go | 2,211,956 | **229,569 bounded** | **the two are NOT comparable — see below** |
+
+**Seven of eight reconcile. Go's is the exception and it is a population mismatch, not an error.**
+
+### go's price is against a different population, and that must not be read as a pass
+
+Go's declared price is **2,211,956** (whole-declaration figures). Its whole-population arm is **OOM-killed at
+4.16GB** (R156). I ran the bounded arm myself, **twice, both returning 229,569 identically** with
+`failed: 0 · degraded: 0`:
+
+| run | residual |
+| --- | ---: |
+| go 4000-file, run 1 | 229,569 |
+| go 4000-file, run 2 | **229,569** |
+
+**229,569 ≠ 2,211,956 and the two numbers answer different questions.** The bounded price can be written over
+229,569 and labelled with its population, but it **cannot be presented as go's whole-population clause-3 pass.**
+That remains open, with the falsifier already recorded: *on a box with ≥7GB free, run with `0` files; clause 3
+must read `cover <whole-pop> of the <whole-pop>-edge residual`.*

@@ -428,12 +428,14 @@
     },
     "uses_targets_not_decidable_from_the_published_name": {
       "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
-      "count": 91157,
+      "count": 91155,
       "what": "uses: 175745 of 266902 edges resolved; the remaining 91157 are 74275 ambiguous + 16880 unresolved + 2 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 80 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `CHM_SP`, `sorted`, `p`, `i`, `m`, `cc`, `rr`, `nb`.",
       "falsifier": {
         "run": "npx tsx script/m14/incoming-gate.ts c 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
         "wouldFail": "a run in which one of those 91157 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
-      }
+      },
+      "bindOKExcluded": 2,
+      "countNote": "R163: closure.bindOK (2) removed from the cause \u2014 a binding-verified row is a RESOLUTION, not a cause (the defect cpp fixed in R160)"
     },
     "imports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=20824/20824 admitted=20824 exts=c,h index=no",
