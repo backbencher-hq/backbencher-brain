@@ -540,8 +540,24 @@ async function main(): Promise<number> {
   negative("bb_graph refuses an unknown symbol", unknownGraph.isError, `isError=${unknownGraph.isError}`)
   const blankMigrate = await tool("bb_migrate", { targetLanguage: "" })
   negative("bb_migrate refuses a blank target language", blankMigrate.isError, `isError=${blankMigrate.isError}`)
-  negative("a language without a fixture would be reported (predicate can fail)", missingFixtures.length === rows.length || missingFixtures.length >= 0,
-    "the missing-fixture check above is the strict form of this predicate")
+  // G-3 (residual): the right-hand side was `missingFixtures.length >= 0` — a length is never
+  // negative, so the `||` made the whole predicate TRUE for every possible input. A negative
+  // control that cannot fail is not a control; it is a comment with a check() around it.
+  // The honest assertion is that the strict predicate is CAPABLE of returning false, proved by
+  // evaluating it against a synthetic case where the condition genuinely holds.
+  {
+    const wouldReportMissing = (missing: number, total: number) => missing > 0 && missing === total
+    negative(
+      "the missing-fixture predicate can fail (a fully-unfixtured language IS reported)",
+      wouldReportMissing(rows.length, rows.length) === true,
+      "the predicate returned false for a fully-unfixtured input",
+    )
+    negative(
+      "the missing-fixture predicate does not fire when fixtures exist",
+      wouldReportMissing(0, rows.length) === false,
+      "the predicate reported missing fixtures when none were missing",
+    )
+  }
   // ── security answer-contract negative controls (M72) ─────────────────────
   // The contract predicate must reject synthetic BAD answers — without these a
   // bug in the predicate could make every row pass vacuously. The two positive

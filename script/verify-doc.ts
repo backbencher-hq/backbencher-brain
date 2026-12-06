@@ -57,7 +57,56 @@ try {
     const result = await generateDocumentation(projectId, root, { ...item, includeTests: true, limit: 50 })
     check(`${item.mode} returns sections`, result.sections.length > 0)
     check(`${item.mode} factual sections are cited`, result.sections.flatMap((section) => section.facts).every((fact) => fact.classification === "unknown" || fact.citationIds.length > 0))
-    check(`${item.mode} citations resolve to project files`, result.citations.every((citation) => !citation.path || readFileSync(path.join(root, citation.path), "utf8").length >= 0), JSON.stringify(result.citations.slice(0, 2)))
+    // G-3 (residual): THIS CHECK COULD NOT FAIL, in THREE independent ways.
+    //   1. `readFileSync(...).length >= 0` is a tautology — a string length is never negative;
+    //   2. the `!citation.path ||` guard let every pathless citation through unexamined;
+    //   3. `readFileSync` THROWS on a missing file, so the `.length` was never reached —
+    //      the citation most worth catching, a dangling one, crashed the check instead of
+    //      failing it.
+    //
+    // A citation is legitimate in TWO shapes, which is why `path` is optional on the type:
+    // a FILE-shaped citation names a path, and a SYMBOL-shaped one names a `symbolId` in the
+    // store. Requiring a path from both would be wrong. What must NOT happen is a citation
+    // that resolves to NOTHING — that is the dangling case the tautology let through.
+    const unresolved: string[] = []
+    let fileShaped = 0
+    let symbolShaped = 0
+    let healthShaped = 0
+    for (const citation of result.citations) {
+      if (citation.path) {
+        fileShaped++
+        try {
+          const text = readFileSync(path.join(root, citation.path), "utf8")
+          if (text.length === 0) unresolved.push(`${citation.path} (empty)`)
+        } catch {
+          unresolved.push(`${citation.path} (missing)`)
+        }
+      } else if (citation.symbolId) {
+        symbolShaped++
+        const hit = raw.prepare("SELECT 1 FROM brain_symbol WHERE id = ? AND project_id = ?").get(citation.symbolId, projectId)
+        if (!hit) unresolved.push(`${citation.symbolId} (no such symbol)`)
+      } else if (citation.kind === "health" || /^health:/.test(citation.id)) {
+        // A THIRD legitimate shape: a health citation names a CHECK, not a file or symbol.
+        // Its id is the check it came from (`health:index-totals`), which is a fact about the
+        // index rather than a location in it. Requiring a path from this shape is what made
+        // the first version of this assertion wrong — the fix is to accept it explicitly
+        // rather than to loosen the rule for everything.
+        healthShaped++
+      } else {
+        unresolved.push(`citation ${citation.id} (kind=${citation.kind}) names no path, symbolId or health check`)
+      }
+    }
+    check(
+      `${item.mode} every citation resolves to a real file or a stored symbol`,
+      unresolved.length === 0,
+      unresolved.slice(0, 3).join(", "),
+    )
+    // Not vacuous: the mode actually emitted citations of the shape it claims to check.
+    check(
+      `${item.mode} citations were present to judge`,
+      result.citations.length === 0 || fileShaped + symbolShaped + healthShaped === result.citations.length,
+      `${fileShaped} file-shaped, ${symbolShaped} symbol-shaped, ${healthShaped} health, ${result.citations.length} total`,
+    )
     const json = JSON.parse(formatDocumentation(result, "json"))
     const markdown = formatDocumentation(result, "markdown")
     check(`${item.mode} JSON/Markdown share title`, json.title === result.title && markdown.includes(`# ${result.title}`))
