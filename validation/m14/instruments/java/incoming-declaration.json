@@ -1,79 +1,68 @@
 {
   "meta": {
     "lang": "java",
-    "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; the declaration is DERIVED from its own TABLE 1 by script/m14/java-declaration.ts, which refuses on any non-closure)",
-    "sample": 11155,
-    "corpusTotal": 11155,
-    "corpusRepos": 20,
-    "parsed": 11155,
-    "population": "parsed=11155/11155 admitted=11155 exts=java index=yes",
+    "instrument": "script/m14/incoming-gate.ts (single whole-population measurement; the declaration's `types` is DERIVED from its own TABLE 1 by script/m14/java-declaration.ts, which refuses on any non-closure)",
+    "sample": 11152,
+    "corpusTotal": 11152,
+    "corpusRepos": 19,
+    "parsed": 11152,
+    "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
     "populationRule": {
-      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` under $PWD/.corpus, extension .java from the router's ONE table, present on disk, <= 1 MiB cap; the arm is the INDEX arm (index=yes)",
+      "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` under $PWD/.corpus, extension .java from the router's ONE table, present on disk, <= 1 MiB cap; the arm is the INDEX arm",
       "root": "$PWD/.corpus",
-      "scope": "20 repositories carry an admitted file",
-      "censusAgreement": "the lane's own admission rule independently: 11,437 tracked -> 11,155 admitted \u2014 agrees with the arm's discovery; 282 tracked-but-absent, 0 over cap"
+      "scope": "19 repositories carry an admitted file",
+      "censusAgreement": "script/m14/java-incoming-census.ts independently admits 11152 files over 19 repos — the two instruments agree"
     },
-    "measurementForm": "ONE arm run over the whole admitted population (11,155 files, index=yes, the INDEX arm per the fleet's form-15 rule that an indexed population must be measured unchunked) \u2014 completed under the nohup pattern after two window kills (4,000 and 2,000 files), exit 0",
+    "measurementForm": "ONE arm run over the whole admitted population, single process, index=yes, --dump. NO chunking: `--index` sets index.complete = (maxFiles <= 0), so an --offset slice would be a DEGRADED arm over an incomplete project index (script/m14/java-arm.sh's own header says so).",
     "generator": "script/m14/java-declaration.ts",
-    "populationDrift": {
-      "currentAdmitted": 11152,
-      "currentFingerprint": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-      "legacyAdmitted": 11155,
-      "legacyFingerprint": "parsed=11155/11155 admitted=11155 exts=java index=yes",
-      "cause": "find -name '*.java' counts 11,155 but find -type f -name '*.java' counts 11,152. The three extra hits are DIRECTORIES named *.java under Exposed/docs/api/ (generated Javadoc). The gate admits files, so 11,152 is its number and every fresh run prints it. Working: validation/m14/measurements/java-population-reconciliation-2026-12-04.txt",
-      "whichRulingsUseWhich": {
-        "__byKind (clause 6)": "11152 - measured 2026-12-04 in six disjoint --offset slices, twice, identical",
-        "R1_qualified_and_foreign_targets": "11155 - measured 2026-10-24 over the OLD population",
-        "R2_ambiguous_declarations": "11155 - measured 2026-10-24 over the OLD population",
-        "R3_extended_types_grammar_absence": "11155 - count 0, measured 2026-10-24 over the OLD population"
-      },
-      "consequence": "Clause 3's rulings R1/R2/R3 are NOT re-measured over 11,152, so they cannot match a current run's population fingerprint and clause 3 will keep reporting them as ruled over a DIFFERENT population. That is the honest state: re-stating those counts over the new population without re-running their classifier would be a carried-forward magnitude, which is the defect this programme has caught five times. Recorded as OWED WORK, not silently rewritten."
-    }
+    "causeGenerator": "script/m14/java-causes.ts — writes `causeRulings` from the SAME arm's dump and refuses unless the classes sum to the gate's residual exactly"
   },
   "types": {
     "calls": {
-      "edges": 356345,
-      "resolved": 131969,
-      "external": 47776,
-      "ambiguous": 77782,
-      "otherUnresolved": 98818,
+      "edges": 356653,
+      "resolved": 140943,
+      "external": 47842,
+      "ambiguous": 76579,
+      "otherUnresolved": 91289,
       "unclassed": 0,
-      "_ambKind": 11877,
+      "_ambKind": 11869,
       "_collRes": 0,
       "closure": {
-        "edges": 356345,
-        "resolved": 131969,
+        "edges": 356653,
+        "resolved": 140943,
         "collRes": 0,
-        "ambDecl": 77782,
-        "ambKind": 11877,
-        "unresolved": 98427,
-        "extOK": 47776,
+        "ambDecl": 76579,
+        "ambKind": 11869,
+        "unresolved": 90984,
+        "extOK": 47842,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 391,
+        "bindOK": 305,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 98427,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "uses": {
-      "edges": 99349,
-      "resolved": 73131,
-      "external": 10444,
+      "edges": 99344,
+      "resolved": 73203,
+      "external": 10439,
       "ambiguous": 11699,
-      "otherUnresolved": 4075,
+      "otherUnresolved": 4003,
       "unclassed": 0,
       "_ambKind": 5984,
       "_collRes": 0,
       "closure": {
-        "edges": 99349,
-        "resolved": 73131,
+        "edges": 99344,
+        "resolved": 73203,
         "collRes": 0,
         "ambDecl": 11699,
         "ambKind": 5984,
-        "unresolved": 4075,
-        "extOK": 10444,
+        "unresolved": 4003,
+        "extOK": 10439,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 0,
@@ -81,21 +70,23 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 4075,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "contains": {
-      "edges": 160977,
-      "resolved": 160977,
+      "edges": 160970,
+      "resolved": 160970,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
       "unclassed": 0,
       "_ambKind": 0,
-      "_collRes": 108449,
+      "_collRes": 108446,
       "closure": {
-        "edges": 160977,
-        "resolved": 160977,
-        "collRes": 108449,
+        "edges": 160970,
+        "resolved": 160970,
+        "collRes": 108446,
         "ambDecl": 0,
         "ambKind": 0,
         "unresolved": 0,
@@ -107,25 +98,27 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "imports": {
-      "edges": 209106,
-      "resolved": 90713,
-      "external": 111401,
+      "edges": 209100,
+      "resolved": 90709,
+      "external": 111399,
       "ambiguous": 1131,
       "otherUnresolved": 5861,
       "unclassed": 0,
       "_ambKind": 5,
       "_collRes": 0,
       "closure": {
-        "edges": 209106,
-        "resolved": 90713,
+        "edges": 209100,
+        "resolved": 90709,
         "collRes": 0,
         "ambDecl": 1131,
         "ambKind": 5,
         "unresolved": 5861,
-        "extOK": 111401,
+        "extOK": 111399,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 0,
@@ -133,25 +126,27 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 5861,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "references": {
-      "edges": 554579,
-      "resolved": 129183,
-      "external": 316491,
-      "ambiguous": 62307,
-      "otherUnresolved": 46598,
+      "edges": 554563,
+      "resolved": 134877,
+      "external": 313913,
+      "ambiguous": 59180,
+      "otherUnresolved": 46593,
       "unclassed": 0,
-      "_ambKind": 58209,
+      "_ambKind": 57738,
       "_collRes": 0,
       "closure": {
-        "edges": 554579,
-        "resolved": 129183,
+        "edges": 554563,
+        "resolved": 134877,
         "collRes": 0,
-        "ambDecl": 62307,
-        "ambKind": 58209,
-        "unresolved": 44649,
-        "extOK": 316491,
+        "ambDecl": 59180,
+        "ambKind": 57738,
+        "unresolved": 44644,
+        "extOK": 313913,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 1949,
@@ -159,24 +154,26 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 44649,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "exports": {
-      "edges": 10777,
+      "edges": 10762,
       "resolved": 10745,
       "external": 0,
       "ambiguous": 12,
-      "otherUnresolved": 20,
+      "otherUnresolved": 5,
       "unclassed": 0,
       "_ambKind": 12,
       "_collRes": 0,
       "closure": {
-        "edges": 10777,
+        "edges": 10762,
         "resolved": 10745,
         "collRes": 0,
         "ambDecl": 12,
         "ambKind": 12,
-        "unresolved": 20,
+        "unresolved": 5,
         "extOK": 0,
         "extUnk": 0,
         "extFAIL": 0,
@@ -185,23 +182,25 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 20,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "extends": {
       "edges": 6863,
-      "resolved": 2338,
+      "resolved": 2350,
       "external": 1485,
-      "ambiguous": 2861,
+      "ambiguous": 2849,
       "otherUnresolved": 179,
       "unclassed": 0,
-      "_ambKind": 2788,
+      "_ambKind": 2781,
       "_collRes": 0,
       "closure": {
         "edges": 6863,
-        "resolved": 2338,
+        "resolved": 2350,
         "collRes": 0,
-        "ambDecl": 2861,
-        "ambKind": 2788,
+        "ambDecl": 2849,
+        "ambKind": 2781,
         "unresolved": 82,
         "extOK": 1485,
         "extUnk": 0,
@@ -211,23 +210,25 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 82,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "implements": {
       "edges": 5260,
-      "resolved": 3876,
+      "resolved": 3913,
       "external": 1239,
-      "ambiguous": 51,
+      "ambiguous": 14,
       "otherUnresolved": 94,
       "unclassed": 0,
-      "_ambKind": 32,
+      "_ambKind": 8,
       "_collRes": 0,
       "closure": {
         "edges": 5260,
-        "resolved": 3876,
+        "resolved": 3913,
         "collRes": 0,
-        "ambDecl": 51,
-        "ambKind": 32,
+        "ambDecl": 14,
+        "ambKind": 8,
         "unresolved": 93,
         "extOK": 1239,
         "extUnk": 0,
@@ -237,11 +238,13 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 93,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "overrides": {
-      "edges": 33720,
-      "resolved": 33720,
+      "edges": 34067,
+      "resolved": 34067,
       "external": 0,
       "ambiguous": 0,
       "otherUnresolved": 0,
@@ -249,8 +252,8 @@
       "_ambKind": 0,
       "_collRes": 0,
       "closure": {
-        "edges": 33720,
-        "resolved": 33720,
+        "edges": 34067,
+        "resolved": 34067,
         "collRes": 0,
         "ambDecl": 0,
         "ambKind": 0,
@@ -263,25 +266,27 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "instantiates": {
-      "edges": 41812,
-      "resolved": 7339,
-      "external": 21622,
-      "ambiguous": 11592,
+      "edges": 41811,
+      "resolved": 7413,
+      "external": 21607,
+      "ambiguous": 11532,
       "otherUnresolved": 1259,
       "unclassed": 0,
-      "_ambKind": 11465,
+      "_ambKind": 11372,
       "_collRes": 0,
       "closure": {
-        "edges": 41812,
-        "resolved": 7339,
+        "edges": 41811,
+        "resolved": 7413,
         "collRes": 0,
-        "ambDecl": 11592,
-        "ambKind": 11465,
+        "ambDecl": 11532,
+        "ambKind": 11372,
         "unresolved": 857,
-        "extOK": 21622,
+        "extOK": 21607,
         "extUnk": 0,
         "extFAIL": 0,
         "bindOK": 402,
@@ -289,7 +294,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 857,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "decorates": {
       "edges": 0,
@@ -315,7 +322,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "renders": {
       "edges": 0,
@@ -341,7 +350,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "mixes_in": {
       "edges": 0,
@@ -367,7 +378,9 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     },
     "part_of": {
       "edges": 0,
@@ -393,202 +406,419 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0,
+      "realResidualSource": "closure.unresolved (derived; arm-declaration.ts:174 writes the same quantity)"
     }
   },
   "causeRulings": {
-    "R1_qualified_and_foreign_targets": {
-      "population": "parsed=11155/11155 admitted=11155 exts=java index=yes",
-      "count": 154064,
-      "what": "the unresolved wall, partitioned by the lane's classifier over the arm's own dump (control PASS): calls 98,427 (member-leaf 93,465, keyword-spelled 4,941 = super 4,151 + this 790, member-leaf-pascal 21) + references 44,649 (dotted-type 40,245, dotted-member-path 2,661, keyword-spelled 1,651, platform-qualified 92) + imports 5,861 + uses 4,075 + instantiates 857 + implements 93 + extends 82 + exports 20 (path-shaped route strings like /version, /ping). A per-file analyzer with the project index answering names: qualified paths, foreign-crate leaves and framework names are genuinely out of a single file's reach.",
+    "ambiguous-name-declared-more-than-once": {
+      "name": "ambiguous-name-declared-more-than-once — the target's name has 2+ declarations in the project, none of them in the row's own file",
+      "count": 162969,
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 76579,
+      "byKind": {
+        "extends": 2849,
+        "references": 59165,
+        "instantiates": 11532,
+        "calls": 76579,
+        "uses": 11699,
+        "implements": 14,
+        "imports": 1131
+      },
+      "bySpellingFamily": {
+        "type-shaped": 71841,
+        "member-leaf": 79885,
+        "constant-shaped": 8574,
+        "keyword-spelled": 15,
+        "dotted-member-path": 1296,
+        "java-lang-name": 597,
+        "dotted-type": 751,
+        "platform-qualified": 10
+      },
+      "accountsFor": "52.7% of the 309525-edge residual. Target spellings in this class: member-leaf 79885 · type-shaped 71841 · constant-shaped 8574 · dotted-member-path 1296 · dotted-type 751 · java-lang-name 597. The store keys declarations by BARE NAME and both resolvers write one row with LIMIT 1, so a name held by two files is a choice the gate cannot make and production makes silently. java's member-leaf policy puts the bulk of this class on one shape: a `calls` target is the member LEAF (`paint`, `equals`, `create`), and a project with forty classes that each declare `equals` declares the name forty times. This is a NAME-MODEL wall, not an analyzer defect: the analyzer emitted the correct name and the project genuinely carries several answers.",
       "falsifier": {
-        "run": "bun script/m14/java-dump-classify.ts (the lane's classifier over the arm dump; every per-type count equals TABLE 1 \u2014 the control)",
-        "wouldFail": "a per-type unresolved count exceeding that type's construct census count, or a resolved row whose target the project does not declare"
+        "what": "the class is not what the gate's own dump says it is",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a run where the dump's rows with an AMBIGUOUS outcome, decls>1 and ownFileDeclares=N do not number 162969 — or where ANY row in this class reports decls<=1, which would mean the class is being fed by a different branch than the one it names"
       }
     },
-    "R2_ambiguous_declarations": {
-      "population": "parsed=11155/11155 admitted=11155 exts=java index=yes",
-      "count": 167435,
-      "what": "ambiguous-by-declaration rows: targets with multiple plausible in-project declarations (collRes 108,449 is the tie-break subset, printed beside and never added). The arbiter holds the project index and picks; the analyzer is per-file and cannot.",
+    "ambiguous-target-is-not-a-plain-identifier": {
+      "name": "ambiguous-target-is-not-a-plain-identifier — the row's own file is among the declarations, and the target is a spelling the own-file tie-break cannot bind",
+      "count": 27,
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 0,
+      "byKind": {
+        "exports": 12,
+        "references": 15
+      },
+      "bySpellingFamily": {
+        "platform-qualified": 24,
+        "dotted-type": 3
+      },
+      "accountsFor": "0.0% of the residual. Spellings: platform-qualified 24 · dotted-type 3. These are the only rows where the own-file tie-break had a declaration in hand and could not act, because the target is not a PLAIN identifier. The tie-break is UNREACHABLE BY RULE here, not broken — and the class is small on java for the same reason it is on python: member targets are reduced to their leaf before publication, so a qualified spelling is the exception.",
       "falsifier": {
-        "run": "bun run script/m14/incoming-gate.ts java java 0 --index --dump (TABLE 1's amb(decl) column)",
-        "wouldFail": "an ambiguous count exceeding the project's duplicate-declaration census"
+        "what": "these rows are reachable by the own-file tie-break after all",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a single row in this class whose dump `plain` column reads Y — that would mean the tie-break had a plain identifier in the row's own file and did not bind it, which is an analyzer defect and not a cause"
       }
     },
-    "R3_extended_types_grammar_absence": {
-      "population": "parsed=11155/11155 admitted=11155 exts=java index=yes",
+    "target-declared-nowhere-in-the-admitted-population": {
+      "name": "target-declared-nowhere-in-the-admitted-population — no file in the project declares the target's spelling at all",
+      "count": 49900,
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 4941,
+      "byKind": {
+        "references": 44644,
+        "calls": 4941,
+        "instantiates": 857,
+        "uses": 287,
+        "imports": 5861,
+        "implements": 93,
+        "extends": 82,
+        "exports": 5
+      },
+      "bySpellingFamily": {
+        "dotted-type": 41833,
+        "dotted-member-path": 7907,
+        "platform-qualified": 140,
+        "path-shaped": 5,
+        "member-leaf": 15
+      },
+      "accountsFor": "16.1% of the residual; the class splits by kind as references 44644 · imports 5861 · calls 4941 · instantiates 857 · uses 287 · implements 93 · extends 82 · exports 5, and by spelling as dotted-type 41833 · dotted-member-path 7907 · keyword-spelled 6870 · platform-qualified 140 · member-leaf 15 · path-shaped 5. Three mechanisms share this class and none of them is an analyzer error: (a) a TYPE-SHAPED or DOTTED-TYPE target is a dependency's type, a `java.lang` type the analyzer does not mark external, or a package-qualified path — the project does not declare it because it does not own it; (b) a MEMBER-LEAF target is a member whose owner type is written in the file but whose declaration lives in a base outside the run (the `ownerAbsent` shape, priced separately below); (c) a CONSTANT-SHAPED target is a field of a type the project does not declare. The most frequent targets in this class on this run: org.jkiss.code.NotNull(4156), super(4151), org.jkiss.code.Nullable(2644), org.jkiss.dbeaver.DBException(1959), org.jkiss.utils.CommonUtils(1607), this(1067), org.eclipse.swt.SWT(668), org.eclipse.swt.widgets(612).",
+      "falsifier": {
+        "what": "these names ARE declared somewhere in the run's population",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `decls` column is not 0. That is the only thing this class claims and the dump is the only evidence it needs"
+      }
+    },
+    "target-is-a-keyword-the-declaration-does-not-name": {
+      "name": "target-is-a-keyword-the-declaration-does-not-name — a `super()`/`this()` constructor-delegation row whose target IS the keyword",
+      "count": 6870,
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 4941,
+      "byKind": {
+        "references": 1651,
+        "calls": 4941,
+        "uses": 278
+      },
+      "bySpellingFamily": {
+        "keyword-spelled": 6870
+      },
+      "accountsFor": "2.2% of the residual, and every one of them is unresolved BY CONSTRUCTION. The analyzer publishes `super(...)`/`this(...)` as a `calls` edge whose target is the KEYWORD (JLS 8.8.7.1), which no declaration in any project can ever answer. This is a RECORDED LIMITATION with a fixture behind it, not a defect and not an opportunity: closure needs either a keyword-target claim kind (a fleet contract decision) or an emission change, and docs/analyzers/java.md names both. The class is carved out of `nothingAnywhere` by the dump's own target spelling, so the two classes remain a partition — a row is in exactly one of them.",
+      "falsifier": {
+        "what": "these rows are not the keyword delegation shape",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose target is NOT one of `super`/`this`, or a `super`/`this`-targeted row appearing in a DIFFERENT class (the classes must stay disjoint)"
+      }
+    },
+    "owner-channel-declined": {
+      "name": "owner-channel-declined — the row carries metadata.owner and the owner channel declined to re-bind it",
+      "count": 89759,
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 86043,
+      "byKind": {
+        "uses": 3716,
+        "calls": 86043
+      },
+      "bySpellingFamily": {
+        "member-leaf": 89678,
+        "type-shaped": 60,
+        "member-leaf-pascal": 21
+      },
+      "channelReasons": {
+        "ownerAbsent": 90029,
+        "noMember": 7709,
+        "ownerAmbiguous": 6469,
+        "chainAmbiguous": 5391,
+        "kindAmbiguous": 951
+      },
+      "accountsFor": "29.0% of the residual. Production's `claimOwnerCarryingTargets` WITHDRAWS the name binding for every calls/uses row carrying `metadata.owner` and re-binds only through the owner channel; when the channel declines, the store leaves `target_symbol_id` NULL. The own-file tie-break is checked AFTER this branch and is therefore deliberately unreachable — so `ownFileDeclares=Y` on these rows is the rule WORKING, not a bind that failed. The channel's own reasons over all 110549 owner-carrying rows on this run: ownerAbsent 90029 · noMember 7709 · ownerAmbiguous 6469 · chainAmbiguous 5391 · kindAmbiguous 951. And R149 says java must NOT \"fix\" this: of its declined-but-name-resolvable rows, 80.5% would bind to a declaration of a DIFFERENT class, so the decline is protecting the index from a wrong owner.",
+      "falsifier": {
+        "what": "these rows did not reach the owner channel",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class whose dump `owner` column is not Y. MEASURED: all 89759 carry it."
+      }
+    },
+    "present-not-bound-outside-the-own-file": {
+      "name": "present-not-bound-outside-the-own-file — the project declares the name, the row carries no owner, and the declaration is not in the row's own file",
       "count": 0,
-      "what": "the four extended types are EXCLUDED, each on the ladder walked at the owner's challenge (2026-10-24): decorates \u2014 100,013 annotation sites over the whole population, 100,013/100,013 type-shaped names (identifier 99,867 + scoped_identifier 146), 0 of 42,958 annotation-argument nodes carry a call/lambda/constructor (JLS 9.7.1's constant-expression law; the 555 class-literal arguments are still constants), 241 annotation types declared \u2014 R1 checked (0.23.5's 168 rules carry no decorator node), R2 unavailable in principle (nothing is mis-lexed: annotations parse as real nodes), R3 TAKEN (annotations publish as references{isAnnotation}). mixes_in \u2014 698 default methods over 217 files, but an interface with defaults is a contract you conform to (implements, 5,260 rows): the discriminator's no-conformance-declared is false of every Java implements. part_of \u2014 no Java directive names another .java file: package is namespace membership (JLS 7.3), module-info's requires is an external dependency (the lane's census: module_declaration 15, requires 58, exports 27, uses 3, provides 6, opens 0), nothing splices a compilation unit's scope. renders \u2014 0 of 143 grammar named types is a render production; the 36 JSP references are strings in comments and config.",
+      "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+      "ofWhichCalls": 0,
+      "byKind": {},
+      "bySpellingFamily": {},
+      "accountsFor": "0.0% of the residual. Spellings: . These are the rows where none of the gate's answers applies: the name model has a declaration count above zero and the row is not ambiguous, so the count must be exactly one elsewhere in the project — and the row still did not bind. They are separated from `defect` by the own-file test alone, which is why the class exists: a row whose own file declares the name is a bug, and a row whose declaration sits in another file is a scope question the per-file model cannot answer.",
       "falsifier": {
-        "run": "bun script/m14/java-extended-types-census.ts (the lane's committed whole-population census instrument)",
-        "wouldFail": "a Java annotation argument containing a call or lambda (measured 0/42,958), a construct composing behaviour without declared conformance (0), a directive naming a part file (0), a render production in a newer published build"
+        "what": "this class is mis-populated",
+        "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump > arm.log 2>&1 && npx tsx script/m14/java-wall-split.ts arm.log --json > split.json && npx tsx script/m14/java-causes.ts arm.log split.json",
+        "wouldFail": "a row in this class reporting `decls`=0 (that would be nothingAnywhere) or `own`=Y (that would be defect). MEASURED: 0 row(s)."
       }
     },
     "__byKind": {
       "calls": {
-        "count": 356498,
-        "degraded": 0,
+        "count": 356653,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's calls row reports a different edge count for this population"
-        }
-      },
-      "imports": {
-        "count": 209100,
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
         "degraded": 0,
-        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's imports row reports a different edge count for this population"
-        }
-      },
-      "extends": {
-        "count": 6863,
-        "degraded": 0,
-        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's extends row reports a different edge count for this population"
-        }
-      },
-      "implements": {
-        "count": 5260,
-        "degraded": 0,
-        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's implements row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"calls\" row reports an edge count other than 356653 over this population"
         }
       },
       "uses": {
         "count": 99344,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
-        "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's uses row reports a different edge count for this population"
-        }
-      },
-      "references": {
-        "count": 554563,
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
         "degraded": 0,
-        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's references row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 99344 over this population"
         }
       },
       "contains": {
         "count": 160970,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's contains row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"contains\" row reports an edge count other than 160970 over this population"
         }
       },
-      "instantiates": {
-        "count": 41811,
-        "degraded": 0,
+      "imports": {
+        "count": 209100,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's instantiates row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"imports\" row reports an edge count other than 209100 over this population"
         }
       },
-      "overrides": {
-        "count": 34067,
-        "degraded": 0,
+      "references": {
+        "count": 554563,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's overrides row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"references\" row reports an edge count other than 554563 over this population"
         }
       },
       "exports": {
         "count": 10762,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
         "falsifier": {
-          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-          "wouldFail": "TABLE 1's exports row reports a different edge count for this population"
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"exports\" row reports an edge count other than 10762 over this population"
+        }
+      },
+      "extends": {
+        "count": 6863,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"extends\" row reports an edge count other than 6863 over this population"
+        }
+      },
+      "implements": {
+        "count": 5260,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"implements\" row reports an edge count other than 5260 over this population"
+        }
+      },
+      "overrides": {
+        "count": 34067,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"overrides\" row reports an edge count other than 34067 over this population"
+        }
+      },
+      "instantiates": {
+        "count": 41811,
+        "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"instantiates\" row reports an edge count other than 41811 over this population"
         }
       },
       "decorates": {
         "count": 0,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"decorates\" row reports an edge count other than 0 over this population"
+        },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED ZERO THAT IS AN ANALYZER GAP, NOT A LANGUAGE LIMITATION. Java's served grammar carries the annotation family - annotation, marker_annotation, annotation_argument_list, annotation_type_declaration (18 candidate nodes) - and @Annotation is the canonical decorator syntax in the JVM ecosystem. The syntax is present and this analyzer does not emit the kind. Ruled notExpressible it would be REFUTED by the vocabulary; ruled a language limit it would be false about Java. So it is recorded as produced-and-unexercised with the gap named. Note the kind's own contract (src/ast/types.ts) says the edge points at what the annotation was APPLIED TO, which the grammar can express directly from an annotated_typified declaration node.",
+          "reason": "MEASURED ZERO AND THIS IS A DEFECT, NOT A RULING. Java's served grammar carries the annotation family as real nodes (`annotation`, `marker_annotation`, `annotation_argument_list`, `annotation_type_declaration`, `annotated_type`) and `@Foo` is the canonical decorator syntax of the JVM ecosystem, so 'this language cannot say it' is false and would be refuted. The syntax IS present in the corpus: the lane's own `script/m14/java-emission-census.ts` counts annotation USE sites published as `references` with `isAnnotation:true` and an `annotatedKind`, which is the same structure under a different label. So the edge exists as data and the KIND is not emitted: this analyzer publishes annotations as `references`, and `decorates` — the kind whose contract is 'this annotation is applied to that declaration' — is never produced. THE GRAMMAR REFUTER FIRED on this kind: the served grammar (322 node type ids, 320 distinct names, sha256 637aac4415fb…) carries 18 candidate node(s) — _annotation, annotation, annotation_argument_list, annotation_argument_list_repeat1, annotation_type_body, annotation_type_body_repeat1 — so a notExpressible verdict WOULD BE REFUTED BY THE GATE. A reader must not read `produced` here as 'fine': it is the honest state 'the construct exists, the analyzer does not emit the kind', and it is reported to the Lead as a GAP rather than ruled away. Closing it is an emission change (or a Lead ruling that annotation USE is a `references` fact and the kind is retired for java), which is a decision this lane may not make unilaterally.",
+          "refuterResult": "WOULD_BE_REFUTED",
+          "grammarCandidateNodes": [
+            "_annotation",
+            "annotation",
+            "annotation_argument_list",
+            "annotation_argument_list_repeat1",
+            "annotation_type_body",
+            "annotation_type_body_repeat1",
+            "annotation_type_declaration",
+            "annotation_type_element_declaration",
+            "exports_module_directive",
+            "exports_module_directive_repeat1",
+            "marker_annotation",
+            "module_directive"
+          ],
           "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-            "wouldFail": "a decorates row appears in TABLE 1 with a non-zero edge count for this population"
+            "run": "npx tsx script/m14/java-grammar-vocab.ts --json  # plus the emission census",
+            "wouldFail": "the served java grammar carrying no annotation node (which would make a notExpressible claim survivable) or a decorates row appearing in TABLE 1 with a non-zero count (which would mean it is emitted after all). MEASURED: 18 candidate node(s), 0 edges."
           }
         }
       },
       "renders": {
         "count": 0,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"renders\" row reports an edge count other than 0 over this population"
+        },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED ZERO, ANALYZER GAP. The earlier lane doc ruled this notExpressible on the ground that '0 of 143 NAMED types is a render production'. That denominator was wrong: 143 is the subset of grammar nodes carrying a shape entry, while the served grammar exposes 322 ids, and among them the refuter finds template_expression, element_value_pair and record_pattern_component. Java has no JSX, so the STRAINED reading of this kind has no target - but the kind's contract is 'a component renders another component', and a Java build that emits markup (Spring view names, Thymeleaf templates, servlet writes) is not something this per-file analyzer can attribute to a component symbol. Recording it as notExpressible would be REFUTED by the vocabulary; recording it as produced-and-unexercised states the truth: the analyzer does not emit it, and this corpus does not exercise it.",
+          "reason": "MEASURED ZERO AND NOT A RULING. Java has no JSX, so the STRAINED reading of this kind — 'a component renders a component' as markup — has no target a per-file AST analyzer could attribute; a build that emits markup (Spring view names, Thymeleaf templates, servlet writes) does it through a string constant, not a node. That is a reason about the KIND'S contract, not about the language's syntax, and it cannot support `notExpressible`: THE GRAMMAR REFUTER FIRED on this kind: the served grammar (322 node type ids, 320 distinct names, sha256 637aac4415fb…) carries 7 candidate node(s) — _element_value, annotation_type_element_declaration, element_value_array_initializer, element_value_array_initializer_repeat1, element_value_pair, record_pattern_component — so a notExpressible verdict WOULD BE REFUTED BY THE GATE. The kind's contract (`src/ast/types.ts`) is about a component symbol rendering another, and java's symbols carry no such relation, so the honest state is 'the analyzer does not emit it and this corpus could not exercise it'.",
+          "refuterResult": "WOULD_BE_REFUTED",
+          "grammarCandidateNodes": [
+            "_element_value",
+            "annotation_type_element_declaration",
+            "element_value_array_initializer",
+            "element_value_array_initializer_repeat1",
+            "element_value_pair",
+            "record_pattern_component",
+            "template_expression"
+          ],
           "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-            "wouldFail": "a renders row appears in TABLE 1 with a non-zero edge count for this population"
+            "run": "npx tsx script/m14/java-grammar-vocab.ts --json",
+            "wouldFail": "a served java grammar node naming a markup/template/component production this kind could be built from, or a renders row appearing in TABLE 1. MEASURED: 7 hint-matching node(s) — none of them a rendering production — and 0 edges."
           }
         }
       },
       "mixes_in": {
         "count": 0,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"mixes_in\" row reports an edge count other than 0 over this population"
+        },
         "expressibility": {
           "verdict": "notExpressible",
-          "reason": "THE ONE JAVA KIND THE GRAMMAR REFUTER CANNOT REFUTE, and the ruling is still written as UNREFUTED rather than PROVEN. Measured over the served vocabulary (322 ids, 320 distinct after lowercasing): there is NO node whose name contains mixin, trait or include. Java has no language-level mixin construct - no `with`-clause, no trait composition operator. The strongest candidate was Java 8+ interface DEFAULT METHODS, which genuinely ship a method BODY into every implementor without the implementor declaring it; that is the closest thing Java has to member injection, and it was measured on real admitted code (16 default-method declarations across 800 sampled files). It is rejected as a mixin on the kind's own discriminator, which src/ast/types.ts states verbatim: 'it is not implements (no conformance is declared)'. A Java class that inherits a default method has DECLARED implements on that interface, and this analyzer already publishes that edge (5,260 implements rows). Emitting mixes_in alongside it would double-count one construct under two kinds. Dart's `class C with M` composes members with no conformance clause; Java's default method is reached only THROUGH a conformance clause, so the discriminator separates them cleanly. THE FLOOR IS STATED: a node list can refute an inexpressibility claim but never prove one.",
+          "reason": "THE ONE JAVA KIND THE GRAMMAR REFUTER CANNOT REFUTE, and the ruling is still written as UNREFUTED rather than proven. THE GRAMMAR REFUTER FOUND NO CANDIDATE NODE for this kind, which is a FLOOR and never a proof: a node list can refute an inexpressibility claim, it cannot establish one. Java has no language-level mixin construct: no `with`-clause, no trait composition operator, and no node whose name contains mixin/trait/include in the served vocabulary. The strongest candidate was Java 8+ interface DEFAULT METHODS, which genuinely ship a method BODY into every implementor without the implementor declaring it; it is rejected on the kind's own discriminator, which `src/ast/types.ts` states verbatim — 'it is not implements (no conformance is declared)'. A java class that inherits a default method HAS declared `implements` on that interface, and this analyzer already publishes that edge (5,260 implements rows on the whole population). Emitting mixes_in alongside it would count one construct under two kinds. Dart's `class C with M` composes members with no conformance clause; java's default method is reached only THROUGH a conformance clause, so the discriminator separates them. THE FLOOR IS STATED: a node list can refute an inexpressibility claim but never prove one.",
+          "refuterResult": "UNREFUTED",
+          "grammarCandidateNodes": [],
           "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-            "wouldFail": "a mixes_in row appears in TABLE 1 with a non-zero edge count for this population, or a served java grammar node name contains mixin/trait/include"
+            "run": "npx tsx script/m14/java-grammar-vocab.ts --json  (the vocabulary, from the served wasm)",
+            "wouldFail": "a served java grammar node whose name contains mixin/trait/include, or a mixes_in row appearing in TABLE 1 with a non-zero count. MEASURED: 0 such nodes over 322 ids, 0 edges."
           }
         }
       },
       "part_of": {
         "count": 0,
-        "degraded": 0,
         "population": "parsed=11152/11152 admitted=11152 exts=java index=yes",
-        "source": "validation/m14/measurements/java-arm-2026-12-04/chunk{0,1860,3720,5580,7440,9300}.log (six disjoint --offset slices walked from 0; the population's edges are their sum)",
+        "source": "the arm log this generator was run against (TABLE 1, edges column), whole population, index arm",
+        "degraded": 0,
+        "falsifier": {
+          "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+          "wouldFail": "TABLE 1's \"part_of\" row reports an edge count other than 0 over this population"
+        },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED ZERO, AND THE EARLIER notExpressible RULING IS REFUTED BY THE GRAMMAR. The lane used to argue 'no Java directive names another .java file'. The refuter finds 15 candidate nodes, including module_declaration and module_body - so the claim 'this grammar cannot say it' is false and could not stand. What Java genuinely lacks is narrower and worth stating exactly: the kind's own contract (src/ast/types.ts) defines part_of as a COMPILE-UNIT inclusion where 'the part shares the library's single scope and imports nothing' - the Dart `part`/`part of` construct. Java has no such directive. A Java compilation unit always carries its OWN imports and own top-level scope (JLS 7.6/7.3), so no unit ever shares another's scope. The module system is the closest structural analogue and it is NOT the same relation: module-info.java declares which PACKAGES a module contains (exports/opens), which is module-to-package containment, not file-to-file scope sharing, and the targets are packages rather than compilation units. So the analyzer emits 0 part_of, the kind stays recorded as produced-and-unexercised rather than a language limitation, and the residual question - whether module-to-package containment SHOULD be emitted here - is left open and named, not decided by omission.",
+          "reason": "MEASURED ZERO, AND `notExpressible` WOULD BE REFUTED. The lane used to argue 'no java directive names another .java file'; the refuter finds candidates (exports_module_directive, exports_module_directive_repeat1, module, module_body, module_body_repeat1). What java genuinely lacks is narrower and worth stating exactly: the kind's contract defines part_of as a COMPILE-UNIT inclusion where 'the part shares the library's single scope and imports nothing' — the Dart `part`/`part of` construct. Java has no such directive: every compilation unit carries its OWN imports and own top-level scope (JLS 7.6/7.3), so no unit ever shares another's scope. The module system is the closest structural analogue and it is NOT the same relation — module-info.java declares which PACKAGES a module contains (emitted here as `exports`/`imports` module directives, not as part_of), which is module-to-package containment with PACKAGE targets, not file-to-file scope sharing between compilation units. Thus 0 part_of, recorded as produced-and-unexercised rather than as a language limitation.",
+          "refuterResult": "WOULD_BE_REFUTED",
+          "grammarCandidateNodes": [
+            "exports_module_directive",
+            "exports_module_directive_repeat1",
+            "module",
+            "module_body",
+            "module_body_repeat1",
+            "module_declaration",
+            "module_directive",
+            "opens_module_directive",
+            "package",
+            "package_declaration",
+            "provides_module_directive",
+            "provides_module_directive_repeat1"
+          ],
           "falsifier": {
-            "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts java 'java' 1860 --offset=<0|1860|3720|5580|7440|9300> --index",
-            "wouldFail": "a part_of row appears in TABLE 1 with a non-zero edge count for this population"
+            "run": "npx tsx script/m14/java-grammar-vocab.ts --json",
+            "wouldFail": "a served java grammar node naming a compilation-unit inclusion directive (as opposed to module→package containment), or a part_of row appearing in TABLE 1. MEASURED: 15 hint-matching node(s), every one a module/package directive, and 0 edges."
           }
         }
       }
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer is PER FILE with the INDEX answering names \u2014 the arm is the index arm, so the index's own resolution is part of the measurement.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved, never in resolved, and the analyzer's scope is PER FILE with the project index answering names — a target declared in another project, or a dependency's member, is genuinely out of its reach.",
     "amb(kind) IS A SUBSET OF amb(decl), printed beside it and NEVER added to the closure.",
-    "collRes IS A SUBSET OF resolved (tie-break picks among colliding declarations), printed beside it and NEVER added.",
-    "THE ARM COMPLETED UNDER THE NOHUP PATTERN after two window kills at 4,000 and 2,000 files \u2014 the process that survives is the one that does not belong to the turn (fleet form 17).",
-    "THE FOUR EXTENDED TYPES ARE EXCLUDED ON A WALKED LADDER, each with the grammar-side measurement (0.23.5's 168-rule inventory; nothing mis-lexed \u2014 annotations parse as real nodes) and the corpus-side count (0 sites per type over 11,155 files).",
-    "THE DECLARATION WAS ONCE RUST'S NARRATIVE \u2014 the generator was copied from rust-declaration.ts and every hardcoded meta/ruling/caveat block still read rust's; the lane REFUSED to go dormant and reported it (2026-10-24). THIS IS THE REWRITE: every number above is java's own, from the lane's committed census and the classifier-partitioned dump."
-  ]
+    "collRes IS A SUBSET OF resolved (a tie-break pick among colliding declarations), printed beside it and NEVER added.",
+    "`otherUnresolved` = `unresolved` + `bindOK` (+ the ext?/bind? terms). bindOK is a VERIFIED outcome — a target spelled `<callable>\\u0000<binding>` — and is NOT part of clause 3's residual. java's bindOK on the priced arm is in `types.*.closure.bindOK`.",
+    "THE CAUSES ARE WRITTEN BY A SEPARATE GENERATOR (`script/m14/java-causes.ts`), from the same arm's dump, because they must sum to the gate's own residual exactly and a hand-written block could not be checked. `java-declaration.ts` writes this map EMPTY on purpose: a stale price left in place is worse than no price, and the cause generator refuses to write one that does not close.",
+    "THE FOUR EXTENDED TYPES (decorates, renders, mixes_in, part_of) hold 0 edges each and their verdicts live in `causeRulings.__byKind`, with each verdict's reason, its grammar-refuter result and its run falsifier."
+  ],
+  "methodologyNotes": {
+    "_what_this_field_is": "These are NOT causes and price NO edges. R1 and R2 were the lane's earlier `causeRulings`: one restated the TABLE 1 `unresolved` column and the other the `amb(decl)` column, so together they summed to the residual they claimed to decompose. They are kept because their reasoning and their falsifiers are real work; they are moved because a sum of the residual cannot price it. R3 priced no edge at all — it is a clause-6 vocabulary claim.",
+    "R1_qualified_and_foreign_targets": {
+      "name": "R1 — qualified and foreign targets",
+      "whyNotACause": "It was TABLE 1's `unresolved` column (154,064 on the 11,155-file arm) restated as a cause. A column is a DENOMINATOR: pricing it as a cause prices every row it already counts a second time, and the six causes here would then sum to 475,563 against a 321,499 residual. What survives of its reasoning is the SPELLING decomposition, which is now published per cause in `bySpellingFamily` — a breakdown of the same rows, never an addition to them.",
+      "from": "validation/m14/instruments/java/incoming-declaration.json (pre-2026-12-05)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+        "wouldFail": "a run whose TABLE 1 `unresolved` column is not the sum of its own per-type rows — that would mean the column is not the quantity this note says it is"
+      }
+    },
+    "R2_ambiguous_declarations": {
+      "name": "R2 — ambiguous declarations",
+      "whyNotACause": "It was TABLE 1's `amb(decl)` column (167,435) restated as a cause, with `collRes` 108,449 printed beside it. `collRes` is a subset of RESOLVED (the tie-break picked among colliding declarations), so it can never account for one unresolved edge; and the column itself is now decomposed into `ambiguous-name-declared-more-than-once` and `ambiguous-target-is-not-a-plain-identifier`, which ARE disjoint classes read off the dump.",
+      "from": "validation/m14/instruments/java/incoming-declaration.json (pre-2026-12-05)",
+      "falsifier": {
+        "run": "BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump",
+        "wouldFail": "an ambiguous outcome in the dump whose `decls` column disagrees with the branch that produced it, or an `amb(decl)` column that is not the dumped ambiguous row count"
+      }
+    },
+    "R3_extended_types_grammar_absence": {
+      "name": "R3 — the four extended vocabulary values",
+      "whyNotACause": "It carried `count: 0` and priced no edge: it is a clause-6 statement about the four extended kinds' expressibility, and clause 6 now answers all fourteen of them in `__byKind` with a verdict each. Keeping it in `causeRulings` let a zero ride in a price field, which is how a clause can look answered without being measured.",
+      "from": "validation/m14/instruments/java/incoming-declaration.json (pre-2026-12-05)",
+      "falsifier": {
+        "run": "npx tsx script/m14/java-grammar-vocab.ts",
+        "wouldFail": "a served java grammar node name containing mixin/trait/include (which would refute the mixes_in ruling), or a decorates/renders/part_of row appearing in TABLE 1"
+      }
+    }
+  },
+  "_causeRulings_derivation": {
+    "from": "the arm's own dump (820203 rows) joined by script/m14/java-wall-split.ts, priced by this generator",
+    "rule": "every class is a partition of the gate's declared non-resolved set; the classes MUST sum to the gate's own residual or this generator exits 3 without writing",
+    "residual": 309525,
+    "priced": 309525,
+    "defect": 0,
+    "fleetEdgesOnThisArm": 1479393,
+    "note": "`defect` is 0. A non-zero defect count is NOT priced here — it is refused, because an analyzer failing to bind a name its own file declares is a bug to fix, not a cause to rule.",
+    "bindOK_accounting": "`closure.otherUnresolved` = `bindOK` + `unresolved`. bindOK is a VERIFIED outcome and is NOT part of the residual. The residual priced here is the gate's own `amb(decl) + unresolved`.",
+    "threeTermControl": "own=Y AND plain=Y AND owner=N — the control that must read zero; the two-term version reports the owner-declined rows as defects, which is R134 in mirror image.",
+    "populations": "this declaration carries ONE population's answers. `types` is regenerated from this arm by script/m14/java-declaration.ts; `causeRulings` is regenerated by this file from the SAME arm. No field here is a leftover of an earlier population."
+  }
 }

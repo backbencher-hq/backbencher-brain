@@ -1,0 +1,13 @@
+  … 2000/11152 parsed (0 failed, 0 degraded) 67s — MySQLTableIndexColumn.java
+  … 4000/11152 parsed (0 failed, 0 degraded) 125s — DBDReferenceUtils.java
+  … 6000/11152 parsed (0 failed, 0 degraded) 184s — NoteDirectEditPolicy.java
+  … 8000/11152 parsed (0 failed, 0 degraded) 267s — PrimaryKeyValueCreator.java
+  … 10000/11152 parsed (0 failed, 0 degraded) 321s — IllegalNameError.java
+  owner channel (production rule, modelled): 267810 row(s) carried metadata.owner · resolved 157261 · declined 110549 (direct 133982 · ownerAbsent 90029 · sameKindDuplicate 13575 · inherited 9704 · noMember 7709 · ownerAmbiguous 6469 · chainAmbiguous 5391 · kindAmbiguous 951)
+  owner channel vs name model: 50608 row(s) the name count called ambiguous/unresolved and the channel resolves; 17071 row(s) the channel DECLINED whose name would have resolved — production holds those NULL (withdrawn binding)
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 5 row(s) asked · namespace branch: 0 of 258 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 5 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)

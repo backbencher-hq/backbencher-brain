@@ -9,7 +9,7 @@
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions toml from the router's one table, files present on disk and at most 1 MiB"
     },
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
+    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 26714,
     "slices": 5,
     "closure": {
@@ -47,7 +47,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "uses": {
       "edges": 0,
@@ -73,7 +74,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "contains": {
       "edges": 25033,
@@ -99,7 +101,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "imports": {
       "edges": 331,
@@ -125,7 +128,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 5
     },
     "references": {
       "edges": 1350,
@@ -151,7 +155,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 11
     },
     "exports": {
       "edges": 0,
@@ -177,7 +182,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "extends": {
       "edges": 0,
@@ -203,7 +209,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "implements": {
       "edges": 0,
@@ -229,7 +236,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "overrides": {
       "edges": 0,
@@ -255,7 +263,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "instantiates": {
       "edges": 0,
@@ -281,7 +290,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "decorates": {
       "edges": 0,
@@ -307,7 +317,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "renders": {
       "edges": 0,
@@ -333,7 +344,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "mixes_in": {
       "edges": 0,
@@ -359,7 +371,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "part_of": {
       "edges": 0,
@@ -385,31 +398,32 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     }
   },
   "causeRulings": {
     "imports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1485/1485 admitted=1485 exts=toml index=no",
       "count": 5,
-      "what": "imports: 0 of 331 edges resolved; the remaining 5 are 0 ambiguous + 5 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 5 slices — EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `SubProjectB`, `dependency`, `dependency`.",
+      "what": "imports: 0 of 331 edges resolved; the remaining 5 are 0 ambiguous + 5 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 5 slices \u2014 EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `SubProjectB`, `dependency`, `dependency`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts toml 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
-        "wouldFail": "a run in which one of those 5 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts toml 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
+        "wouldFail": "a run in which one of those 5 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "references_targets_not_decidable_from_the_published_name": {
       "population": "parsed=1485/1485 admitted=1485 exts=toml index=no",
       "count": 11,
-      "what": "references: 1339 of 1350 edges resolved; the remaining 11 are 0 ambiguous + 11 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 5 slices — EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Cargo.workspace.dependencies.anyhow`, `Cargo.workspace.dependencies.biome_string_case`, `Cargo.workspace.dependencies.biome_ungrammar`, `Cargo.workspace.dependencies.proc-macro2`.",
+      "what": "references: 1339 of 1350 edges resolved; the remaining 11 are 0 ambiguous + 11 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 5 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `Cargo.workspace.dependencies.anyhow`, `Cargo.workspace.dependencies.biome_string_case`, `Cargo.workspace.dependencies.biome_ungrammar`, `Cargo.workspace.dependencies.proc-macro2`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts toml 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 11 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts toml 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
+        "wouldFail": "a run in which one of those 11 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "THE POPULATION IS A UNION OF DISJOINT SLICES, not one process: the merge refuses a hole, an overlap and a closure whose eleven terms do not sum, and this generator re-checks the union against the closure artifact before writing.",
     "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
     "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",

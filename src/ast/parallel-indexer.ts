@@ -5376,8 +5376,31 @@ const insertFile = rawDb.prepare(`
                if ((r.type || r.relationshipType || "") !== "contains") continue
                const rSrc = r.source || r.sourceId || r.fromSymbol || r.from || ""
                const rTgt = r.target || r.targetId || r.toSymbol || r.to || ""
+               // L-4: THE LEAF KEY IS NOT ENOUGH, AND THE FAILURE IS MEASURED.
+               //
+               // The leaf reduction below is right for what it was built for (colon-bearing
+               // xml names, proven 1.0x on two repositories). But it keys on the LEAF of a
+               // name the analyzer may have emitted QUALIFIED. A Dart `contains` from
+               // `Drawable` to `draw` arrives here with rTgt = `Drawable.draw`, whose leaf
+               // is `Drawable.draw`, not `draw` — while the guard at the writer probes
+               // `symbol.name` = `draw`. The keys differ by construction, the guard never
+               // fires, and the SAME containment fact is stored twice under two ids:
+               //
+               //   ...inherit.dart:Drawable:1:draw:contains:2:<symbolId>
+               //   ...inherit.dart:Drawable:1:Drawable.draw:contains:2
+               //
+               // Measured on a 4-line Dart fixture: 3 duplicate groups from 1 file. On the
+               // live store: 5,126 groups / 5,392 excess rows, `contains` 4,166 of them.
+               //
+               // This is the fix the note below already prescribes: "a shape-appropriate leaf
+               // (strip `:<digits>` from ids, then take the last colon segment) OR A KEY OVER
+               // RESOLVED IDS is what the guard actually needs". Take the last colon segment
+               // of the qualified spelling too, so `Drawable.draw` and `draw` agree.
                const srcLeaf = rSrc.replace(/^.*:([^:]+):?\d*$/, "$1")
-               const tgtLeaf = rTgt.replace(/^.*:([^:]+):?\d*$/, "$1")
+               const tgtLeafRaw = rTgt.replace(/^.*:([^:]+):?\d*$/, "$1")
+               // The QUALIFIED tail: `A.b.c` -> `c`. Applied to the target only, so the
+               // owner half keeps the behaviour the xml measurement validated.
+               const tgtLeaf = tgtLeafRaw.includes(".") ? tgtLeafRaw.split(".").pop()! : tgtLeafRaw
                if (srcLeaf && tgtLeaf) {
                  // Space separator (deliberate): must match the has() lookup
                  // below. Symbol names containing spaces (e.g. F# backtick

@@ -33,11 +33,20 @@
 > `notExpressible` rulings, so read that section before quoting any of them.
 >
 > **Real corpus** (`BB_CORPUS_ROOT`, 11,152 `.java` files across 19 repositories, whole
-> population): 1,479,238 edges, 643,264 resolved, **`overrides` 34,067 of 34,067 resolved —
-> 0 ambiguous, 0 unresolved**, and `extFAIL` / `bindFAIL` / `causeFAIL` all **0**. The incoming
-> gate still returns `VERDICT: FAIL` on clause 1 (174,366 ambiguous + 341,852 unresolved), which
-> is whole-lane bare-name resolution in `calls`/`references`/`instantiates` — not an override or
-> fixture defect.
+> population, **2026-12-05 unchunked arm**): 1,479,393 edges, 659,190 resolved, **`overrides`
+> 34,067 of 34,067 resolved — 0 ambiguous, 0 unresolved**, and `extFAIL` / `bindFAIL` / `causeFAIL`
+> all **0**. The incoming gate returns `VERDICT: FAIL` on clause 1 only (162,996 ambiguous +
+> 146,529 unresolved = **309,525**), which is whole-lane bare-name resolution in
+> `calls`/`references`/`instantiates` — not an override or fixture defect.
+>
+> **Clause 3 PASSES (2026-12-05):** the 309,525-edge residual is partitioned into six disjoint
+> causes that sum to it EXACTLY, each with a run falsifier, DEFECT = 0 under the three-term control.
+> **Clause 6 PASSES:** all 14 kinds answered (13 produced, 1 not-expressible).
+> `decorates` is the lane's one real GAP — java HAS the annotation syntax and the analyzer publishes
+> it as `references{isAnnotation}` instead. Evidence:
+> `validation/m14/measurements/java-arm-2026-12-05/` (two BYTE-IDENTICAL whole-population runs,
+> `degraded: 0` / `failed: 0` on both). The 2026-12-04 six-chunk figures (1,479,238 edges) are
+> **superseded by that arm**, which is the authority for every number in it.
 >
 > **GitHub Actions are currently ENABLED** (`1a0510718` re-enabled the `ec6a39ce7` temporary
 > disable, and that commit is in `origin/main`), including

@@ -171,6 +171,14 @@ export interface ComposedIndexStatus {
   /** What `--resume` would do about this checkpoint, with the reason. */
   checkpoint: IndexCheckpoint
   dbStats: { files: number; symbols: number; relationships: number }
+  /**
+   * RV-A-1: WHY `dbStats` could not be read, or absent when it was read.
+   *
+   * `dbStats` is a measurement and a failure is not a measurement of zero. This field
+   * lets a caller say "unknown" instead of printing `0 files 0 symbols`, which is what
+   * `bb stats`/`bb status` did when the index could not be opened.
+   */
+  dbUnreadable?: string
 }
 
 export function statusPath(projectId: string): string {
@@ -393,6 +401,19 @@ export async function composeStatus(projectId: string): Promise<ComposedIndexSta
   // The measurement is only skipped when the DB FILE is absent, so this never
   // creates a database as a side effect of asking about one.
   const dbFileExists = existsSync(BrainDatabase.getPath(projectId))
+  // RV-A-1: A FAILED READ IS NOT A MEASUREMENT OF ZERO.
+  //
+  // The catch here used to `return { files: 0, symbols: 0, relationships: 0 }`, so an index
+  // that EXISTS but cannot be opened was reported as an EMPTY index. Measured by corrupting
+  // only the 16-byte SQLite header of an indexed store: `bb stats` went from `4 files |
+  // 18 symbols` to `no index for <path>. Run: bb index <path>` and exited 0 — while
+  // `bb projects` reported the SAME FILE as `UNREADABLE (file is not a database)` and
+  // `bb health` exited 1. The product contradicted itself about one file, and the message
+  // it chose told the user to rebuild an index that was already there.
+  //
+  // This is the campaign's recurring shape: a fabricated value that reads as a measurement.
+  // `dbUnreadable` carries the failure so callers can say "unknown" instead of "zero".
+  let dbUnreadable: string | undefined
   const dbStats = (live || lastRun || dbFileExists)
     ? await (async () => {
       try {
@@ -400,10 +421,15 @@ export async function composeStatus(projectId: string): Promise<ComposedIndexSta
         const r = await DB.getRawInstance(projectId)
         const one = (sql: string) => (r.prepare(sql).get() as any)?.c ?? 0
         return { files: one("SELECT COUNT(*) c FROM brain_file"), symbols: one("SELECT COUNT(*) c FROM brain_symbol"), relationships: one("SELECT COUNT(*) c FROM brain_relationship") }
-      } catch { return { files: 0, symbols: 0, relationships: 0 } }
+      } catch (e: unknown) {
+        dbUnreadable = String((e as { message?: string })?.message ?? e).slice(0, 200)
+        return { files: 0, symbols: 0, relationships: 0 }
+      }
     })()
     : { files: 0, symbols: 0, relationships: 0 }
-  return { hasIndex: !!(live || lastRun) || dbStats.files > 0, live, lastRun, isRunning, checkpoint, dbStats }
+  // `hasIndex` must NOT be derived from an unreadable read: the file is there.
+  const hasIndex = !!(live || lastRun) || dbFileExists || dbStats.files > 0
+  return { hasIndex, live, lastRun, isRunning, checkpoint, dbStats, ...(dbUnreadable ? { dbUnreadable } : {}) }
 }
 
 export function clearStatus(projectId: string): void {

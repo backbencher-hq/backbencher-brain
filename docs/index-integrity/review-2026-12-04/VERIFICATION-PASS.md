@@ -905,3 +905,127 @@ The 16 open rows are all P3 (`SC-2`, `SC-5`, `SC-10`, `SC-11`, `SEM-3`, `EN-3`, 
 `G-6`, `L-3`, `L-4`, `XL-8`, `DW-1..DW-4`): dead weight, columns with no writer or reader,
 enrichment refinements, and the repo-hygiene items. None ships a false statement to a user and
 none is a documented capability that does not exist.
+
+## 28. Wave 10 — the reviewers, and what chasing one red line found
+
+### Both adversarial reviews delivered
+
+**Reviewer B (cross-language) attacked the layer this campaign declared finished — and it
+largely SURVIVED.** That is worth recording as plainly as the failures:
+
+| invariant | violations |
+|---|---:|
+| `is_cross_language=1` with same-language endpoints | **0** |
+| `bridge_mechanism` set on `is_cross_language=0` | **0** |
+| `is_cross_language=1` with NULL mechanism | **0** |
+| `is_cross_language=1` with a dangling endpoint | **0** |
+| `contains` rows spanning two files | **0** |
+| wrong callees in a 20-row binding sample | **0** |
+
+All 775,926 rows measured. Its three findings are citation/field-semantics (P2), and it
+explicitly *declined* to claim a false-orphan-clear that its own measurement did not
+support. A reviewer that says "this survived" and shows what it tested is worth more
+than one that manufactures findings.
+
+**Reviewer A found three defects the campaign had missed**, all the same family — a
+fabricated zero, or a superset read as a measurement:
+
+| id | severity | what |
+|---|---|---|
+| `RV-A-1` | **P1** | `bb stats` reports an UNREADABLE index as a measured `0 files 0 symbols` and exits **0**, while `bb projects` calls the same file `UNREADABLE ... unknown, not zero` |
+| `RV-A-2` | P2 | the `SEM-2` fix reached `bb index` but not `bb stats` — 10,373 vs 30,508 usable vectors for one store |
+| `RV-A-3` | P2 | the Embedding Coverage check counts unreadable vectors as coverage: adding **12 unreadable** rows moves it from error@79% to **pass@84%** — a worse store PASSES |
+
+`RV-A-1` is fixed; `RV-A-2`/`RV-A-3` remain open with owners.
+
+### Chasing one red line in `npm test` found three more
+
+The package smoke gate printed `FAIL: npm pack succeeded` — and `npm test` still exited 0.
+
+| id | what |
+|---|---|
+| `SEM-3` | `local-embed.ts` **did not compile** (`BASE_WORDS`, `log` referenced after the space that owned them was deleted) — breaking `tsc --noEmit` for the whole repo, hence `npm pack`, hence this gate |
+| `G-8` | the gate **failed open**: a bare `return` on the no-tarball path skipped both the summary and `process.exit`, so it printed two `FAIL:` lines and exited **0** |
+| `G-9` | the same commit that dropped `derived: <pass>` also dropped the `run:` line — two documented output lines removed by one refactor |
+
+**That sequence is the campaign in miniature.** A broken file (`SEM-3`) broke a build step,
+which broke a gate, which had been quietly passing everything because it could not fail
+(`G-8`). Fixing the gate is what made the other two visible. The alarm was red and the
+exit code was green — the exact defect class `G-3`/`G-4` were opened for.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide** — the first clean typecheck in
+several rounds. Board: **56 rows · 34 fixed · 14 open · 1 deferred · 6 withdrawn · 1 merged**,
+`verify-board` PASS, now handling multi-segment ids (`RV-A-1`) after the gate's own
+single-segment regex was found to misreport them as dangling.
+
+## 29. Wave 11 — zero open rows
+
+### The board is closed
+
+| state | count |
+|---|---:|
+| FIXED | **45** |
+| PARTIAL | **3** |
+| WITHDRAWN | 6 |
+| MERGED | 1 |
+| DEFERRED | 1 |
+| **OPEN** | **0** |
+
+### Every accepted row runs its own command
+
+I executed all 47 `accept_cmd`s as shell commands and compared exit codes to the declared
+`accept_exit`. **44/47 passed.** All three failures were my commands, not wrong fixes:
+
+| row | why the command failed |
+|---|---|
+| `G-3` | creates real stores under `~/.bb`, which this environment cannot create — it died on `mkdir`, not on an assertion |
+| `SC-5` | an escaped `\|\|` that shell-splits the second grep, plus a symbol spelling the fix does not use |
+| `DW-2` | asserted 0 remaining `tmp-*` scripts; **5 legitimately remain** because they are referenced |
+
+Now **47/47**. That is the third time this wave that a row's evidence was weaker than its
+claim: the fixes were right and the PROOFS were wrong. Running them is the only way to find
+that out.
+
+### What closed in this wave
+
+| id | what | before → after |
+|---|---|---|
+| `SC-2` | `docstring` had no writer the TS analyzer reached | 0/4,040 → **1,568/4,040**, 0 fabrications |
+| `SC-5` | interface-method generics never stored | `select<T>` was NULL → `["T"]` |
+| `SC-10` | `api_contract_path` FABRICATED `http://127.0.0.1:` from a substituted template | **1 → 0** |
+| `SC-11` | `indexed_at`/`is_dynamic`: no writer, no reader | removed from both DDLs — **PARTIAL** (legacy stores keep them) |
+| `RV-A-2` | the SEM-2 fix reached `bb index` but not `bb stats` | one store, two numbers (10,373 vs 30,508) → **one number, named** |
+| `RV-A-3` | coverage counted unreadable vectors as coverage | a store with **0 readable vectors** reported `ok` → **`error`** |
+| `L-4` | duplicate containment rows | **3 dup groups → 0**; corrected the board's 25,805 to a true **5,392** |
+| `XL-8` | 17-value enum, 0 written by `bb index` | boundary documented **in the type**, 0 producers invented |
+| `EN-3` | `context` coverage measured the resolver, not enrichment | **67.9% → 100%** of the reachable population |
+| `EN-4` | `confidence` is a literal; **the row's "no consumer reads it" was FALSE** | 2 real `ORDER BY` consumers now break ties on the binding basis |
+| `DW-3` | 160 MB of committed scratch output | 14 tracked files → **0**, pattern gitignored |
+| `DW-2` | unreachable `script/` files | 44 unreferenced `tmp-*` removed, provably inert — **PARTIAL** |
+| `DW-1` | dead `src/` exports | inventory made falsifiable — **PARTIAL**, deletions refused on weak evidence |
+| `DW-4` | suites unreachable from npm | **219/219** as one script |
+
+### Three defects the campaign's own reviewers found after "done"
+
+`RV-A-1` (P1), `RV-A-2`, `RV-A-3` were all found by an adversarial reviewer attacking work
+that had already been marked FIXED. All three were the same family — **a fabricated zero, or
+a superset read as a measurement** — and `RV-A-3` was the worst: a health check whose verdict
+*improved* when the store got less able to answer.
+
+### Corrections to the record
+
+The board was not merely incomplete; three of its numbers were wrong, and each correction
+located the actual defect:
+
+- **`L-4`: 25,805 → 5,392.** SQL groups NULLs together, so 20,413 NULL-source rows were
+  counted as duplicates of one another.
+- **`EN-4`: "no consumer ranks on confidence" was FALSE.** Two do. Found by grepping for the
+  `ORDER BY` instead of trusting the row.
+- **`XL-8`: 21/23 values → 17/19.** My own first draft read the enum by eye.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide**. `verify-board` PASS with
+**56 rows · 0 open**. 47/47 rows pass their own accept_cmd.

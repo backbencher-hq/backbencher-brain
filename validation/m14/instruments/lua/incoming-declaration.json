@@ -1,7 +1,7 @@
 {
   "meta": {
     "lang": "lua",
-    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge — the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
+    "instrument": "script/m14/incoming-gate.ts over ONE WHOLE-POPULATION PROCESS (no slices, no merge \u2014 the run's own TOTAL row IS the closure); this declaration is DERIVED from that TABLE 1 by script/m14/sliced-declaration.ts, which refuses on any non-closure",
     "sample": 3255,
     "corpusTotal": 3255,
     "parsed": 3255,
@@ -9,7 +9,7 @@
     "populationRule": {
       "rule": "the admitted set is the GIT-TRACKED set: per-checkout `git ls-files` over $PWD/.corpus, extensions lua from the router's one table, files present on disk and at most 1 MiB"
     },
-    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no — the analyzer sees one file at a time, and the arbiter holds the project)",
+    "resolvedScope": "the file's OWN PROJECT (production's scope; index=no \u2014 the analyzer sees one file at a time, and the arbiter holds the project)",
     "measuredEdges": 220114,
     "slices": 1,
     "closure": {
@@ -47,7 +47,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 10436
     },
     "uses": {
       "edges": 55031,
@@ -73,7 +74,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 3331
     },
     "contains": {
       "edges": 55369,
@@ -99,7 +101,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "imports": {
       "edges": 6605,
@@ -125,7 +128,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1794
     },
     "references": {
       "edges": 40065,
@@ -151,7 +155,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 13003
     },
     "exports": {
       "edges": 5171,
@@ -177,7 +182,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 1075
     },
     "extends": {
       "edges": 171,
@@ -203,7 +209,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 48
     },
     "implements": {
       "edges": 0,
@@ -229,7 +236,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "overrides": {
       "edges": 67,
@@ -255,7 +263,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "instantiates": {
       "edges": 122,
@@ -281,7 +290,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "decorates": {
       "edges": 1,
@@ -307,7 +317,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "renders": {
       "edges": 0,
@@ -333,7 +344,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "mixes_in": {
       "edges": 0,
@@ -359,7 +371,8 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     },
     "part_of": {
       "edges": 0,
@@ -385,76 +398,77 @@
         "bindFAIL": 0,
         "causeOK": 0,
         "causeFAIL": 0
-      }
+      },
+      "realResidual": 0
     }
   },
   "causeRulings": {
     "calls_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 29036,
-      "what": "calls: 25323 of 57512 edges resolved; the remaining 29036 are 18600 ambiguous + 10436 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry — so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `Para`, `dir`, `find`, `load`, `Proto`, `uint8`, `uint32`, `string`.",
+      "what": "calls: 25323 of 57512 edges resolved; the remaining 29036 are 18600 ambiguous + 10436 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a call edge whose target is a NAME ONLY (`Clone`, `Errorf`, `Encode`, `Do`): the language lets many types declare the same method name and a call is disambiguated by its RECEIVER, which the published target spelling does not carry \u2014 so the arbiter sees several declarations of that name and the row is ambiguous, not wrong. The unresolved tail is calls into packages outside the admitted set. The arm's worklist samples the ambiguous/unresolved names for this type: `Para`, `dir`, `find`, `load`, `Proto`, `uint8`, `uint32`, `string`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
-        "wouldFail": "a run in which one of those 29036 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for calls are the count",
+        "wouldFail": "a run in which one of those 29036 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "uses_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 13744,
-      "what": "uses: 41231 of 55031 edges resolved; the remaining 13744 are 10413 ambiguous + 3331 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `data`, `str`, `t`, `config`, `pinfo`, `tree`, `PI_DISSECTOR_BUG`, `PI_ERROR`.",
+      "what": "uses: 41231 of 55031 edges resolved; the remaining 13744 are 10413 ambiguous + 3331 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a `uses` edge whose target name is declared in several files of the project or in none of them (a field or package-level name read across files): the analyzer's scope is PER FILE, so a name it cannot see declared here is stated rather than resolved. The arm's worklist samples the ambiguous/unresolved names for this type: `data`, `str`, `t`, `config`, `pinfo`, `tree`, `PI_DISSECTOR_BUG`, `PI_ERROR`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
-        "wouldFail": "a run in which one of those 13744 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for uses are the count",
+        "wouldFail": "a run in which one of those 13744 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "imports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 2034,
-      "what": "imports: 720 of 6605 edges resolved; the remaining 2034 are 240 ambiguous + 1794 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `lyaml`, `cjson`, `socket`, `ffi`, `luacov.stats`, `luacov.reporter`, `luacov.runner`, `pl.utils`.",
+      "what": "imports: 720 of 6605 edges resolved; the remaining 2034 are 240 ambiguous + 1794 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an import specifier naming a package the admitted set does not carry (a standard-library or third-party module path): an import names a MODULE and creates binding scope, so no per-file declaration can answer it. The arm's worklist samples the ambiguous/unresolved names for this type: `lyaml`, `cjson`, `socket`, `ffi`, `luacov.stats`, `luacov.reporter`, `luacov.runner`, `pl.utils`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
-        "wouldFail": "a run in which one of those 2034 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for imports are the count",
+        "wouldFail": "a run in which one of those 2034 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "references_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 27741,
-      "what": "references: 12283 of 40065 edges resolved; the remaining 27741 are 14738 ambiguous + 13003 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `header`, `format`, `name`, `file`, `DEC`, `HEX`, `NONE`, `prefs`.",
+      "what": "references: 12283 of 40065 edges resolved; the remaining 27741 are 14738 ambiguous + 13003 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). a reference whose target name is declared several times in the project, or nowhere in it: the read is a NAME, and the file-scoped analyzer can only answer for names it can see. The arm's worklist samples the ambiguous/unresolved names for this type: `header`, `format`, `name`, `file`, `DEC`, `HEX`, `NONE`, `prefs`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
-        "wouldFail": "a run in which one of those 27741 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for references are the count",
+        "wouldFail": "a run in which one of those 27741 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "exports_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 2896,
-      "what": "exports: 2275 of 5171 edges resolved; the remaining 2896 are 1821 ambiguous + 1075 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `json`, `execute`, `getenv`, `unsetenv`, `nav`, `_infer`, `_combine`, `_decode_arg`.",
+      "what": "exports: 2275 of 5171 edges resolved; the remaining 2896 are 1821 ambiguous + 1075 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an export whose target name collides across the project: the exported declaration exists, but the arbiter cannot pick which one the name means. The arm's worklist samples the ambiguous/unresolved names for this type: `json`, `execute`, `getenv`, `unsetenv`, `nav`, `_infer`, `_combine`, `_decode_arg`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
-        "wouldFail": "a run in which one of those 2896 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for exports are the count",
+        "wouldFail": "a run in which one of those 2896 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "extends_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 53,
-      "what": "extends: 118 of 171 edges resolved; the remaining 53 are 5 ambiguous + 48 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `self`, `cjson.array_mt`, `conf_constants._NOP_TOSTRING_MT`, `configuration.global_mt`, `configuration.sandbox_mt`.",
+      "what": "extends: 118 of 171 edges resolved; the remaining 53 are 5 ambiguous + 48 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). the target names nothing this file declares. The arm's worklist samples the ambiguous/unresolved names for this type: `self`, `cjson.array_mt`, `conf_constants._NOP_TOSTRING_MT`, `configuration.global_mt`, `configuration.sandbox_mt`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
-        "wouldFail": "a run in which one of those 53 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for extends are the count",
+        "wouldFail": "a run in which one of those 53 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     },
     "overrides_targets_not_decidable_from_the_published_name": {
       "population": "parsed=3255/3255 admitted=3255 exts=lua index=no",
       "count": 1,
-      "what": "overrides: 66 of 67 edges resolved; the remaining 1 are 1 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices — EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `M.io.lines`.",
+      "what": "overrides: 66 of 67 edges resolved; the remaining 1 are 1 ambiguous + 0 unresolved + 0 spelled as a binding + 0 with a declared cause (TABLE 1's own columns, summed over 1 slices \u2014 EXACT, not sampled). an override whose target names a method declared on several types. The arm's worklist samples the ambiguous/unresolved names for this type: `M.io.lines`.",
       "falsifier": {
-        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) — TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
-        "wouldFail": "a run in which one of those 1 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration — either would mean the wall was the run's scope, not the corpus's name collisions."
+        "run": "npx tsx script/m14/incoming-gate.ts lua 0 (the whole population in one process) \u2014 TABLE 1's ambiguous + unresolved + bindOK + causeOK columns for overrides are the count",
+        "wouldFail": "a run in which one of those 1 edges resolves (the count falls) or one of the sampled names resolves to a SINGLE declaration \u2014 either would mean the wall was the run's scope, not the corpus's name collisions."
       }
     }
   },
   "resolution_caveats": [
-    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no — a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
+    "A CAUSE IS STATED, NOT RESOLVED: unresolved rows live in otherUnresolved (which also holds the binding-spelled and declared-cause rows), never in resolved, and the analyzer's scope is PER FILE with index=no \u2014 a target declared in another file of the project is genuinely out of its reach and the arbiter (which holds the project) is what answers it.",
     "THE POPULATION IS ONE WHOLE-POPULATION PROCESS, not a union of slices: every admitted file was measured by a single run, and that run's own TOTAL row is the closure the per-type sums are checked against.",
     "`collRes` IS A SUBSET OF `resolved` AND IS NEVER ADDED: a resolved edge whose target had more than one declaration in the project, so production's own-file tie-break chose the row. The resolved column is a FLOOR on correct resolution, not a count of correct edges.",
     "`amb(kind)` IS A SUBSET OF `amb(decl)`: it counts distinct KINDS among the colliding declarations, while amb(decl) counts distinct DECLARATIONS.",

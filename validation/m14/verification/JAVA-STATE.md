@@ -784,3 +784,58 @@ the same failure inverted**:
 * **M12 remains `passed:false`** (TP=95 FP=105 FN=21 unknown=6). Nothing here touches it.
 * **`decorates`/`renders`/`part_of` remain unemitted.** They are now recorded as GAPS rather than as
   language limitations, which is a worse verdict for the lane and a truer one.
+
+## 2026-12-05 — CLAUSE 3 PRICED TO THE ROW, and the owed unchunked run EXECUTED
+
+Both open items this file recorded on 2026-12-04 are now closed by measurement, not by argument.
+
+### The unchunked whole-population run executed, twice identically
+
+`BB_CORPUS_ROOT=$HOME/bb_tests/repositories BB_DUMP_LIMIT=3000000 npx tsx script/m14/incoming-gate.ts java java 0 --index --dump`
+
+| run | population | edges | clause 3 | clause 6 | failed | degraded |
+| --- | --- | ---: | --- | --- | ---: | ---: |
+| run2 | `parsed=11152/11152 admitted=11152 exts=java index=yes` | 1,479,393 | **ok** | **ok** | 0 | 0 |
+| run3 | same | 1,479,393 | **ok** | **ok** | 0 | 0 |
+
+`run2.log.gz` and `run3.log.gz` are **byte-identical** (820,472 lines each), so the R114
+count-vs-run check — which needs a fingerprint equal to `parsed=11152/11152` — now executes over a
+real whole population instead of a chunk. The per-kind edge census moved slightly from the six-chunk
+sum (calls 356,498 → 356,653, references 554,563 → 554,563, overrides 34,067 unchanged) because an
+unchunked run is a different arm, not because anything drifted.
+
+### Clause 3: 309,525 priced = 309,525 residual. EXACT.
+
+The residual is `amb(decl) 162,996 + unresolved 146,529`. Six disjoint classes from the gate's own
+`--dump` sum to it exactly, and `script/m14/java-causes.ts` refuses to write otherwise.
+
+| cause | count |
+| --- | ---: |
+| `ambiguous-name-declared-more-than-once` | 162,969 |
+| `owner-channel-declined` | 89,759 |
+| `target-declared-nowhere-in-the-admitted-population` | 49,900 |
+| `target-is-a-keyword-the-declaration-does-not-name` | 6,870 |
+| `ambiguous-target-is-not-a-plain-identifier` | 27 |
+| `present-not-bound-outside-the-own-file` | 0 |
+| **TOTAL** | **309,525** |
+
+**DEFECT = 0 across all 309,525 walls** under the three-term control
+(`own=Y AND plain=Y AND owner=N`). The two-term version would have reported 89,759 phantom defects —
+every one carrying `metadata.owner`, whose decline precedes the tie-break by design. That is R134 in
+mirror image and it is why the control keeps its third term.
+
+### Clause 6: 14 kinds, 13 produced + 1 not-expressible, and the lane's ONE real gap named
+
+`decorates` holds 0 edges, is declared `produced` (not `notExpressible` — the refuter would refute
+that claim with 18 candidate nodes), and is **reported as a GAP**: java's annotation syntax is in the
+corpus and the analyzer publishes it as `references{isAnnotation}` under a different kind. `renders`
+and `part_of` likewise move from `notExpressible` to `produced`-with-a-reason. `mixes_in` is the only
+kind the refuter cannot refute, and it is recorded as UNREFUTED, never as proven.
+
+### Superseded, named rather than deleted
+
+The `types` block and every count above are from the 2026-12-05 unchunked arm. The 2026-12-04
+six-chunk figures this file quoted earlier (`1,479,238` edges, `1,478,788` in the pre-wave
+declaration) are **superseded by the arm in `validation/m14/measurements/java-arm-2026-12-05/`**,
+which is the authority for every number in it. R147's rule: one population's answers per field, and
+the authority is named.

@@ -1,0 +1,6 @@
+# The raw run logs are 124 MB each (one DUMP line per non-resolved edge). They are regenerable from the
+# exact command in README.md and every committed census names the log it came from. Committing them
+# would put 248 MB of TSV in the repository to record what a derivation already states.
+whole-pop-run*.log
+probe-*.log
+probe-*.err

@@ -39,7 +39,43 @@ export namespace CrossLanguageIntelligence {
   // ======================== CORE TYPES ========================
 
   /**
-   * Cross-language relationship types - TRACING
+   * Cross-language relationship types — AN ANALYSIS-LAYER VOCABULARY, NOT A STORED ONE.
+   *
+   * XL-8: READ THIS BEFORE ADDING A VALUE OR A PRODUCER.
+   *
+   * Measured at HEAD: this enum declares 17 distinct values across 19 member names (two
+   * legacy aliases re-use a string), and `bb index` writes **NONE** of them. The
+   * relationship types actually stored in `brain_relationship` are the fourteen the
+   * pipeline emits: calls, contains, references, uses, imports, exports, instantiates,
+   * implements, extends, overrides, decorates, mixes_in, part_of, renders.
+   *
+   * The reason is structural, not an oversight: this enum's only consumer is
+   * `CrossLanguageRelationshipMapper`, and the mapper is reachable only through
+   * `CrossLanguageIntelligence.mapCrossLanguageRelationships`, which **nothing in the
+   * index path calls**. A scan of src/ and script/ finds zero callers. The mapper is a
+   * complete, working analysis API with no caller — 3,965 lines across the two files.
+   *
+   * So there are TWO vocabularies and they answer different questions:
+   *
+   *   STORED  (`bridge_mechanism` + `relationship_type` on a `brain_relationship` row)
+   *           is authoritative for what the index knows. It is written by the pipeline,
+   *           guarded by the admission policy in `cross-language-evidence.ts`, and it is
+   *           the ONLY thing any MCP tool or SQL query can read. If you want the index to
+   *           say something new, this is the layer to extend.
+   *
+   *   ANALYSIS (`CrossLanguageRelationType`, below) describes hand-offs an analysis pass
+   *           could infer from a richer service topology — API calls, message queues,
+   *           schema contracts. It has NO producer in this indexer, because the indexer
+   *           does not read Dockerfiles, OpenAPI specs, protobuf IDLs or broker configs.
+   *
+   * The honest resolution is therefore to state the boundary, not to build 17 producers:
+   * only `api_call` and `kmp_expect_actual` are even produced by the mapper, and neither
+   * reaches a store. A value added here without a caller is a documented capability that
+   * does not exist, which is exactly the defect class this enum already represents.
+   *
+   * The two legacy aliases (`DeploymentRelationship`, `ProtocolRelationship`) are kept
+   * because removing an exported enum member is a breaking change for consumers outside
+   * this repo, and they are marked as aliases so nobody counts the vocabulary twice.
    */
   export enum CrossLanguageRelationType {
     // === API & SERVICE COMMUNICATION ===
@@ -881,7 +917,9 @@ export namespace CrossLanguageIntelligence {
       line_count: 0,
       language: null,
       last_modified: Date.now(),
-      indexed_at: new Date().toISOString(),
+      // SC-11: `indexed_at` was dropped from the schema (no writer, no reader).
+      // This placeholder row was its only source, and a synthetic
+      // `cross_lang_file_*` row's timestamp is not an index fact anyway.
       content: null,
       system: null,
       layer: null,

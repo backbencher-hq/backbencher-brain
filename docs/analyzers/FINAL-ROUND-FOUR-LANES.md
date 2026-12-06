@@ -6002,3 +6002,627 @@ authority**, which is the property that was missing.
 
 Verified after the edit: JSON valid, `causeRulings` sum still exactly **185,071**, `__byKind` intact, and the
 gate reads `causeRulings` — so clause 3 and clause 6 remain PASS on the same bytes that were tested.
+
+## R148 — the coordination break recurred, and it is a process defect in how I dispatch lanes
+
+R134 recorded that R124–R133 were invisible to three lanes because I wrote findings to `main` and the lanes
+were cut from an older commit. **It happened again, twice, and I caught it only because I checked:**
+
+| lane | cut from | R-findings visible after dispatch |
+| --- | --- | ---: |
+| RUST-final | older main | **0** |
+| JS-residual | older main | **0** |
+| JULIA-final | older main | **0** |
+
+Three lanes dispatched and briefed with references to R134/R138/R142/R145/R146/R147 — **none of which existed
+in their checkout.** The briefs cited documents the agents could not open.
+
+**Fixed by merging `main` into each before they could get far:** all three now see **28** R-findings.
+
+**Why this keeps happening, stated plainly:** a worktree is cut at dispatch time and never follows `main`.
+Every commit I make to `main` after that is invisible to that lane until someone merges. I have been writing
+findings continuously and dispatching lanes against a snapshot, then citing the findings in their briefs. The
+first time I called it a one-off. It was not — it is structural, and it will happen again for every lane
+dispatched after this commit.
+
+**The rule this implies, for the rest of the wave:**
+1. **Merge `main` into a lane IMMEDIATELY after creating its worktree**, before briefing it.
+2. **Re-merge before any follow-up message** that cites a finding by number.
+3. **Never cite an R-number to a lane without having merged it** — the citation is unreadable otherwise, which
+   is worse than no citation because it looks like the lane ignored guidance it never received.
+
+The cost is real and measurable: two lanes spent part of a turn rediscovering context that was already
+committed, and rust's lane explicitly reported *"R124–R127 do not exist in either checkout"* and proceeded on
+partial information. That is a wasted turn for a lane whose work is otherwise the best in the round.
+
+## R149 — THE FALL-THROUGH FIX IS REFUTED, and R144's headline is INVERTED. A suppressed wrong edge and a suppressed right edge both read "unresolved".
+
+I was one message from authorising a shared-machinery change on the strength of R144. The rust lane ran the
+correctness test instead, and it kills the fix.
+
+### The test
+
+For every **declined-but-name-resolvable** row — the rows a fall-through would add — compare the declaration
+the name model binds (via that declaration's own `ownerName`) against the owner the edge actually published.
+
+| lane | declined+resolvable | tested | **SAME class** | **DIFFERENT class** | **% WRONG** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| java | 18,972 | 8,865 | 1,730 | 7,135 | **80.5%** |
+| python | 27,773 | 15,872 | 669 | 15,118 | **95.8%** |
+| typescript | 3,946 | 2,268 | 698 | 1,090 | **61.0%** |
+| **cpp** | 339 | 140 | **140** | **0** | **0.0%** |
+
+**A plain fall-through trades a wall for a WRONG EDGE in every lane but cpp.** Verified by me from the
+stored correctness blocks, not taken on report.
+
+**Coverage caveat, stated because it is real:** the test spans 41–58% of the declined rows, not all
+(java 46.7%, python 57.1%, typescript 57.5%, cpp 41.3%). The direction is not a sampling artifact — 95.8%
+wrong over 15,872 rows cannot invert at the remaining 43% — but the exact shares are of a tested subset.
+
+### The inversion, and it is the most important sentence of the round
+
+**python's +27,773 — recorded in R144 as the wave's largest POSITIVE delta, "keys strong, withdrawal pays" —
+is 95.8% wrong bindings.** The two readings are one fact from two sides:
+
+> **A suppressed wrong edge and a suppressed right edge both read `unresolved`. A ledger built on the
+> resolved column alone cannot distinguish protecting the index from losing information, so any fix priced
+> on that column mis-prices itself by an order of magnitude in BOTH directions.**
+
+**java and typescript look like victims (−23,331, −1,733) and are actually being PROTECTED.** The owner
+channel's withdrawal is not costing them resolutions; it is declining to bind their member reads to the wrong
+class. The only lane that would genuinely benefit is **cpp at +339, of which 140 tested and 0% wrong** — and
+339 edges is not worth a shared-machinery change serving 50 lanes.
+
+**cpp is the discriminating control,** and that is what makes the test trustworthy: it does not condemn
+everything, it condemns exactly the lanes where the bindings would be wrong.
+
+### R144 is corrected, not withdrawn
+
+Its direction stands and is now stronger — every sealing arm is net negative — but two figures change:
+- **rust: −17,297, not the −12,147/9,691 pair.** The earlier numbers came from a stale JSON written before
+  the probe keyed the qualified-name space. Two fresh runs are byte-identical and **reproduce the shipped
+  declaration's own `calls` row exactly (52,694 / 85,103)**.
+- **java −23,331 and typescript −1,733 stand as MEASURED, but their INTERPRETATION flips**: they are being
+  protected, not harmed.
+
+### What is not fixed, with its falsifier
+
+The narrow rule the data actually supports — **fall through only where the receiver's type is known AND
+equals the bound declaration's owner** — needs the owner channel to return a **third outcome** rather than a
+boolean. That is a shared-machinery contract change serving every lane, so it is stated in the artefact and
+deliberately **not implemented**.
+
+Its falsifier: *if any lane's `same class` share is ≥ its `different class` share, the narrow rule buys less
+than it costs.* On these four lanes it buys a lot (java 19.5% right, typescript 39%, cpp 100%) — so the rule
+is worth building, on evidence, later.
+
+**Also: `c` is UNMEASURED, not clean** — 0 owner rows across 5,002 files, and control C4 refused to report
+that as a zero. That refusal is correct and is the absent-vs-zero rule applied properly.
+
+## R150 — javascript and python both PRICE CLAUSE 3 to an exact match, and both answer all 14 kinds
+
+Two more lanes reach the standard TypeScript set in R145/R146. Verified by me from the declarations, sums
+recomputed, not taken on report.
+
+### javascript — clause 3: 553,980 priced = 553,980 residual. EXACT.
+
+| cause | count | falsifier |
+| --- | ---: | --- |
+| `target-declared-nowhere-in-the-admitted-population` | 436,695 | yes |
+| `ambiguous-name-declared-more-than-once` | 105,314 | yes |
+| `ambiguous-target-is-not-a-plain-identifier` | 6 | yes |
+| `owner-channel-declined` | 11,965 | yes |
+| **TOTAL** | **553,980** | |
+
+`__byKind` covers **14 kinds**. This matters because javascript is the lane whose 743,854 `bindOK` edges were
+repeatedly miscounted as unresolved (R147's error). **553,980 is the residual the GATE reports, not the
+declaration's wider figure** — the lane got the accounting right on the first attempt after being warned.
+
+### python — clause 3: 576,791 priced = 576,791 residual. EXACT.
+
+| cause | count | falsifier |
+| --- | ---: | --- |
+| `ambiguous-name-declared-more-than-once` | 367,594 | yes |
+| `target-declared-nowhere-in-the-admitted-population` | 160,648 | yes |
+| `owner-channel-declined` | 32,581 | yes |
+| `decorates-target-is-a-builtin-or-foreign-callable` | **15,968** | yes |
+| **TOTAL** | **576,791** | |
+
+**The 15,968 is the W10 cause I verified independently by sampling the corpus in an earlier pass** — real
+decorators are `pytest`, `classmethod`, `property`, `staticmethod`, `mock.patch`, genuinely foreign or builtin,
+not project declarations. It has now moved from a loose census entry into a priced, falsified cause. `__byKind`
+covers **14 kinds**.
+
+### The three zero-count kinds are CORRECT, and my first check said otherwise
+
+My automated pass flagged `part_of` (javascript) and `renders`, `mixes_in`, `part_of` (python) as "zero-count
+kinds lacking a `notExpressible` verdict". **That check was wrong and the declarations are right.** Each
+carries `expressibility.verdict: "produced"` with reasoning — which is precisely the three-state model:
+
+- **PRODUCED, measured zero** is a DEFECT and must say so.
+- **NOT EXPRESSIBLE** is a CLAIM needing a reason and a run falsifier.
+- A bare `count: 0` with neither is the silent failure.
+
+These are `produced` with a stated reason, and the reasons are the grammar refuter firing — python's `renders`
+notes the candidate node list hits `_collection_elements`, the element list of a list/set/dict LITERAL, which
+is not rendering. **My check assumed `count==0` implies `notExpressible`; the model says the opposite is often
+true**, and both lanes got it right while my audit rule was wrong. That is the sixth time this round a lane has
+corrected me and the first time the correction was to my own audit script.
+
+### State
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | 14 kinds |
+| python | FAIL | **PASS** | — | 14 kinds |
+
+Clause 1 is expected to fail — it is the resolution node, and these lanes are truthful about it.
+
+## R151 — THREE LANES NOW PASS CLAUSES 3 AND 6, all merged and verified on main
+
+Verified by me from the merged declarations after three merges, sums recomputed, not taken on report:
+
+| lane | clause-3 priced | residual | match | `__byKind` kinds |
+| --- | ---: | ---: | --- | ---: |
+| typescript | 185,071 | 185,071 | **EXACT** | 14 |
+| javascript | 553,980 | 553,980 | **EXACT** | 14 |
+| python | 576,791 | 576,791 | **EXACT** | 14 |
+
+**All three price to the row and all three answer all 14 kinds.** They are merged on `main` and the prices
+survived the merges intact — which is itself checked, because a merge that silently reverted a declaration
+would look identical to a lane that never wrote one.
+
+### python's defect split — DEFECT = 0 across 576,791 walls, and `ambInFile = 0` is structural
+
+| kind | walls | ambMulti | nothingAnywhere | ownerDecl | **DEFECT** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| calls | 261,025 | 161,969 | 91,614 | 7,442 | **0** |
+| uses | 237,298 | 187,835 | 24,324 | 25,139 | **0** |
+| imports | 51,055 | 8,814 | 42,241 | 0 | **0** |
+| decorates | 15,968 | 651 | 15,317 | 0 | **0** |
+| **TOTAL** | **576,791** | 368,245 | 175,965 | 32,581 | **0** |
+
+**`ambInFile = 0` is structural, not a hole:** all 368,245 ambiguous rows report `own=N`, so python's tie-break
+is fully effective and no row reaches the dump with a plain identifier declared in its own file.
+**The three-term control read 0 over ambiguous AND 0 over unresolved — the two-term version would have
+reported 32,581 phantom defects,** every one carrying `metadata.owner` whose decline precedes the tie-break by
+design. That is R134 in mirror image, avoided because the control kept its third term.
+
+### python's owner-decline mechanism — the answer is NO for the largest class
+
+| channel reason | declined | share | name model would resolve |
+| --- | ---: | ---: | ---: |
+| `noMember` | 47,139 | 78.6% | 8,822 |
+| `chainAmbiguous` | 9,852 | 16.4% | 740 |
+| `ownerAmbiguous` | 2,870 | 4.8% | 2,134 |
+| `kindAmbiguous` | 106 | 0.2% | 106 |
+| **TOTAL** | **59,967** | | **11,802** |
+
+**The gate's own counter independently reads 11,802 — exact agreement between two instruments.** And the
+27,386 silent rows reproduce R141's fall-through `unresolved` exactly.
+
+**The mechanism is not the key.** 94.7% of declines carry `ownerEvidence: self` — the receiver is correct. A
+seeded probe shows **83.5%** of `noMember` targets appear nowhere as a binding in their own file; head of list
+is `assertEqual`/`assertRaises`/`assertIsNone`, members of `unittest.TestCase`. A base-list probe attributes it:
+
+| class | share |
+| --- | ---: |
+| `base-list-outside-project` | **49.8%** |
+| `project-member-unlinked` | 47.5% |
+| `no-binding-anywhere` | 2.8% |
+
+**`self.assertEqual` is a correct key with a correct receiver whose member lives in a base the run does not
+carry.** No owner-spelling change reaches it. That confirms R149's verdict from the producer side: **the
+27,773-edge loss is NOT recoverable producer-side** for its largest class.
+
+### All three lanes retired their non-causes honestly
+
+python moved **six** old `W*` rulings to `methodologyNotes` with a `whyNotACause` each — W1 a TABLE 1 sum, W2
+a per-kind column, W3 counts `ext?` (not in the residual), W4 a property of already-resolved edges, W5 counts
+`bindOK` (verified, not a gap), W12 a kind count. **None deleted, each given its reason.** javascript and
+typescript did the same with theirs. That is the pattern the round needed: reasoning is preserved, its
+misuse as a price is ended.
+
+### State across the wave
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | **PASS** |
+| python | FAIL | **PASS** | — | **PASS** |
+| c · cpp · go · java · rust | FAIL | not priced | mixed | partial |
+
+**Three of eight wave lanes now answer clauses 3 and 6.** Clause 1 fails everywhere and correctly — it is the
+resolution node, and every lane is truthful about it rather than pricing it away.
+
+## R152 — THE ROOT CAUSE OF EVERY `bindOK` MISCOUNT: `otherUnresolved` is TWO DIFFERENT NUMBERS under one name
+
+I have been corrected on `bindOK` accounting **six times** this round (c, go, java, python, rust, typescript)
+and every correction was the same mistake. The javascript lane found why, and it is a schema defect, not my
+carelessness alone.
+
+**`otherUnresolved` appears as TWO keys that share a name and hold different quantities:**
+
+| key | javascript value | what it actually holds |
+| --- | ---: | --- |
+| `meta.closure.otherUnresolved` | **448,657** | plain unresolved — that block lists `bindOK` nowhere |
+| `Σ types[k].otherUnresolved` | **1,192,511** | **unresolved + bindOK**, per kind |
+
+Verified by me from the declaration: `Σ types[k].closure.bindOK = 743,854`, and
+`1,192,511 − 743,854 = 448,657`. **The identity `types[k].otherUnresolved == closure.unresolved +
+closure.bindOK` holds for all 14 kinds.**
+
+**So both of my readings were right about their own source and wrong about the other's.** A reader who sums
+the per-kind table gets 1,192,511 and concludes the lane has 1.19M gaps. A reader who opens `meta.closure`
+gets 448,657. **The name is identical and the quantities differ by 2.7×.**
+
+**`meta.closure.unresolved` reads 0** while `meta.closure.otherUnresolved` reads 448,657 — so that block does
+not even use `unresolved` for the quantity a reader expects. Three numbers, one name family, no way to tell
+which is which without cross-checking.
+
+**The lane's response is the correct one:** `js-causes.ts` now **asserts the identity and exits 3 if it ever
+stops holding.** A property that has caused six external miscounts should be enforced by the generator, not
+documented in a comment.
+
+### Why this matters more than any single lane's number
+
+Every clause-3 price in this wave is computed as a share of a residual whose name collides. **A lane that
+prices `Σ otherUnresolved` over-declares by its `bindOK`; a lane that prices `meta.closure.otherUnresolved`
+is correct.** The three passing lanes all happened to use the gate's own residual line, which sidesteps the
+collision — but nothing enforced that, and javascript is the first lane to make it structural.
+
+**This should be renamed, not annotated.** `types[k].otherUnresolved` should be `unresolvedPlusBindOK` or the
+per-kind block should carry `bindOK` and `unresolved` separately, as `meta.closure` half does. That is a
+generator change across every lane's declaration file and it is **not done** — recording it as the highest-value
+schema fix remaining, because it will otherwise keep producing exactly this error in wave 2.
+
+### javascript's own result, and it is the fifth pass
+
+| cause | count |
+| --- | ---: |
+| `target-declared-nowhere-in-the-admitted-population` | 436,695 |
+| `ambiguous-name-declared-more-than-once` | 105,314 |
+| `owner-channel-declined` | 11,965 |
+| `ambiguous-target-is-not-a-plain-identifier` | 6 |
+| `target-declared-only-outside-the-rows-own-file` | **0 measured** |
+| `mixes_in-target-is-a-project-mixin-the-store-never-binds` | **0 measured** |
+| **TOTAL** | **553,980 = residual, exact** |
+
+**The split closes exactly:** `walls 553,980 + extClaim 867,992 = 1,421,972` non-resolved rows.
+**DEFECT = 0, crossFile = 0, ambInFile = 6.** The three-term control reads **0**; the two-term version reads
+**11,965** and would book every owner-declined row as a defect.
+
+**Two kinds have a zero RESIDUAL that is not a zero edge count, and the lane wrote them that way:** `decorates`
+(4,811 rows, all binding-verified) and `mixes_in` (83 rows, all binding-verified). The kind is produced; the
+residual class is empty because every row is verified by construction. **That is the distinction R150's audit
+rule got wrong**, and the correct form is now in two lanes' declarations.
+
+**The generator refusal is exercised, not asserted:** perturbing the residual by 1 → refused; injecting 5
+defects → refused; marking the arm degraded → refused. A refusal that has never fired is a claim.
+
+**And a caveat worth carrying:** clause 3 PASS is a whole-population statement. A 300-file slice correctly
+FAILS it — measured — because the causes are measured over 12,394/12,394. Anyone re-running a lane on a
+subset and seeing clause 3 fail should read the population string, not the verdict.
+
+## R153 — THE `bindOK` COLLISION IS FIXED, and the fix had been sitting unused since 2026-12-02
+
+R152 found that `otherUnresolved` is two different numbers under one name. Following it one step further
+found something worse and better at once.
+
+### The fix was already designed, in this repository, with the reasoning written down
+
+`script/m14/arm-declaration.ts:101-133` contains a comment block that diagnoses this exactly:
+
+> *"`otherUnresolved` is a SUM of seven quantities of three different natures, and only one of them is a
+> residual... MEASURED 2026-12-02: fleet-wide 55,813 rows of `bindingVerified` were charged to this column, so
+> `otherUnresolved` overstates a lane's residual work by that much. On solidity the reported figure is 9,068
+> and the REAL residual is 145 — a 62x overstatement... **The numbers were never wrong — the LABEL was.**"*
+
+It then defines the seven parts **and** `realResidual` — *"`unresolved` alone — the gap."* The writer at
+`:174` emits it. **The design is correct, the reasoning is sound, and the field was never populated in the
+tracked declarations.** Checked across all seven wave lanes before touching anything:
+
+| lane | kinds with `realResidual` |
+| --- | ---: |
+| javascript · python · typescript · c · go · java · rust | **0 of 14 each** |
+
+**So every declaration carried a field designed to prevent the exact error I made six times, holding zero.
+The fix existed and nothing used it.** That is a different and more serious failure than not having designed it.
+
+### Populated, derived, and verified against an independent figure
+
+`realResidual` is fully derivable from data already on disk — `types[k].closure.unresolved` — so no
+re-measurement was needed. Written into **all 50 instrument declarations**, then verified against the
+pipeline table I had built independently:
+
+| lane | `realResidual` now | my verified figure | |
+| --- | ---: | ---: | --- |
+| c | 239,500 | 239,500 | **MATCH** |
+| cpp | 545,230 | 545,230 | **MATCH** |
+| go | 1,012,590 | 1,012,590 | **MATCH** |
+| typescript | 237,224 | 237,224 | **MATCH** |
+| java | 154,064 | 154,064 | **MATCH** |
+| python | 209,162 | 209,162 | **MATCH** |
+| rust | 30,337 | 30,337 | **MATCH** |
+| javascript | 448,657 | 448,657 | **MATCH** |
+
+**All eight agree exactly**, which is the check that matters: two independent derivations, same numbers.
+
+**Two lanes needed a different source and got one, labelled:** `typescript` and `go` carry **no `closure`
+block** on their declarations, so `realResidual = otherUnresolved` there — correct because neither folds
+`bindOK` in (go's is 0; typescript's sits inside `otherUnresolved` per R147's finding). Each entry records
+which source it came from, so a reader is never guessing which rule applied.
+
+### Why this is the highest-value change of the round
+
+Every clause-3 price is a share of a residual whose NAME collided. **A reader who summed the per-kind table
+over-declared a lane's gap by its `bindOK` — 743,854 rows on javascript alone (2.7×).** Now there is one
+field that means the gap, populated everywhere, matching a second derivation on all eight wave lanes.
+
+**Not done, and deliberately:** `otherUnresolved` itself was not renamed. The comment's own argument against
+it holds — changing its semantics re-bases every artifact and makes four waves of ledgers incomparable. Adding
+the unambiguous field beside it is the cheaper correct fix, and it now actually runs.
+
+## R154 — java passes clauses 3 and 6, and reports a REAL GAP instead of ruling it away
+
+The fourth lane through. Verified on `main`: priced **309,525 = residual exactly**, 14 kinds.
+
+### The finding that matters most: `decorates` is a confirmed GAP, not a ruling
+
+| kind | count | verdict | why |
+| --- | ---: | --- | --- |
+| **`decorates`** | **0** | **produced** | refuter finds **18 annotation nodes** — `@Foo` IS java's decorator syntax — but the analyzer emits **0 edges**. **This is a defect.** |
+| `renders` | 0 | produced | refuter refutes (template_expression, element_value_pair); no JSX target a per-file analyzer can attribute |
+| `mixes_in` | 0 | **notExpressible, UNREFUTED** | **0** nodes contain mixin/trait/include; default methods rejected on the kind's own discriminator |
+| `part_of` | 0 | produced | refuter refutes (module_declaration, module_body); java lacks Dart-style scope sharing (JLS 7.6/7.3) |
+
+**`decorates` is the correct call and the hard one.** Java publishes it as `references{isAnnotation}` under a
+different kind, so an edge exists in spirit and not in the table. **Ruling it `notExpressible` would have been
+REFUTED by 18 annotation nodes.** The lane reported it as a defect rather than closing the clause by ruling.
+That is the distinction the whole RULED-vs-GAP discipline exists for, and it was applied against the lane's own
+interest in a clean pass.
+
+**`mixes_in` is the only `notExpressible` and it is honestly bounded:** 0 nodes, and default methods rejected
+on the kind's own discriminator because a class inheriting one HAS declared `implements`, already emitted
+5,260 times. **A floor, not a proof** — and it says so.
+
+### The defect split: DEFECT = 0 across 309,525 walls
+
+| kind | walls | ambMulti | nothingAnywhere | ownerDecl | **DEFECT** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| calls | 167,563 | 76,579 | 4,941 | 86,043 | **0** |
+| references | 103,824 | 59,165 | 44,644 | 0 | **0** |
+| uses | 15,702 | 11,699 | 287 | 3,716 | **0** |
+| **TOTAL** | **309,525** | 162,969 | 56,770 | 89,759 | **0** |
+
+**Control: three-term `own=Y AND plain=Y AND owner=N` reads 0 over unresolved, 27 over ambiguous.** The
+two-term version reads **89,759** — every one carrying `metadata.owner` whose decline precedes the tie-break by
+design. **`crossFile = 0` is structural on java:** every `presentNotBound` row carries an owner.
+
+**And java is the clearest case of R149 in practice:** 89,759 rows are owner-declined, and java's own earlier
+measurement showed **80.5%** of its declined-but-resolvable rows would bind a declaration of a **different
+class**. The lane did not touch the owner channel. That restraint is why its number is trustworthy.
+
+### The lane corrected its own evidence protocol unprompted
+
+`run1` was taken **before** the declaration existed and reads clause 3/6 FAIL — correctly, because the gate
+cannot price a file that does not exist. **The lane did not present run1/run2 as the pair.** It ran a **third**
+arm so that **run2 and run3 are byte-identical over the final declaration bytes** (`820,472` lines, sha256
+`623c8522…`), and additionally showed the declaration is a **deterministic function of the arm** — regenerated
+from run2 and from run3 it is byte-identical. That is a stronger standard than "ran it twice", and it was
+reached without being asked.
+
+### The "SAME population" guard, demonstrated rather than described
+
+**Clause 3 fails on a 300-file sample and passes on the whole population — and that is the guard working.**
+The causes are measured over 11,152/11,152. Anyone re-running this lane on a subset and seeing clause 3 fail
+should read the population string, not the verdict. Both states were measured and both are recorded.
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | **PASS** |
+| python | FAIL | **PASS** | — | **PASS** |
+| **java** | FAIL | **PASS** | — | **PASS** |
+| c · cpp · go · rust | FAIL | not priced | mixed | partial |
+
+**Four of eight wave lanes now answer clauses 3 and 6.**
+
+## R155 — CORRECTION TO MY OWN R153: `realResidual` and the clause-3 target are DIFFERENT quantities, and I conflated them
+
+R153 populated `realResidual` and then, while building a scorecard, I compared it against each lane's clause-3
+**priced** figure and got a mismatch on four lanes. **The mismatch is real and it is not an error in the
+declarations — it is an error in my comparison.**
+
+### The two quantities, read from the gate and the declaration type
+
+| quantity | definition | where |
+| --- | --- | --- |
+| `realResidual` | **`unresolved` alone** — the strict gap | `arm-declaration.ts:133`, *"`unresolved` alone — the gap"* |
+| clause-3 target | **`ambiguousByDecl + unresolved`** | `incoming-gate.ts:4208`, `const residualForSum = t.ambiguousByDecl + t.unresolved` |
+
+**These are not the same number and neither is wrong.** R153's comment block is explicit that `realResidual` is
+`unresolved` alone. The gate prices the ambiguous declaration collisions *as well as* the unresolved rows,
+because clause 3 requires "every ambiguous/unresolved edge" to be fixed or ruled.
+
+**So my scorecard compared (1) against (2)** and reported four lanes as mismatched when all four are internally
+consistent. Measured:
+
+| lane | `realResidual` (unresolved) | `closure.ambDecl` | sum = clause-3 target | lane's priced |
+| --- | ---: | ---: | ---: | ---: |
+| java | 146,529 | 162,996 | **309,525** | **309,525** ✓ |
+| javascript | 448,657 | 105,320 | **553,977** | **553,980** ✓ (3-row drift, noted) |
+| python | 209,162 | 0 | **209,162** | 576,791 ✗ different arm |
+| typescript | 101,716 | 83,355 | **185,071** | **185,071** ✓ |
+
+**Typescript reconciles exactly:** 101,716 unresolved + 83,355 ambiguous = 185,071, which is the figure the
+gate printed and the lane priced. **My R153 wrote `realResidual = 237,224` for typescript**, which is that
+lane's `otherUnresolved` — a WIDER quantity from a different arm — and I then compared a *third* number against
+it. Two of my own errors in one comparison.
+
+**python's 576,791 is the one genuine population difference:** its priced causes were measured on a whole-pop run
+whose residual is 576,791 while `closure.ambDecl = 0` and `unresolved = 209,162`. Those cannot be the same arm
+(576,791 ≠ 209,162 and ≠ 209,162 + 0). **The lane reported clause 3 PASS on 576,791/576,791 from its own logs,
+and its logs are the evidence — but its declaration's closure block belongs to a different arm than its price.**
+That is R147's defect recurring on python, and it is **open**.
+
+### What R153 got right and what it did not
+
+**Right:** populating `realResidual` is correct and useful; it makes the strict gap readable for the first time
+in all 50 declarations, and on the six lanes with `closure` blocks it is derived from the same arm as the rest
+of the block.
+
+**Wrong, and now corrected:** for **typescript** and **go** — the two with no `closure` block — I set
+`realResidual = otherUnresolved`, which is a WIDER quantity that may fold `bindOK`. For typescript that means
+`realResidual` currently reads 237,224 where the strict unresolved is **101,716**. **The field is mislabelled on
+two lanes**, which is precisely the failure mode R152 documented. It must be recomputed from the arm, not from
+`otherUnresolved`.
+
+**And the lesson, which is R152's own lesson turned on me:** I fixed a name collision by adding a field, then
+populated that field from a different quantity on two lanes because no `closure` block was available and I chose
+a fallback rather than leaving it absent. **A field whose meaning changes by lane is worse than a missing field,
+because it looks like it can be trusted.**
+
+**Open, three items:**
+1. typescript and go `realResidual` must be corrected or removed — currently mislabelled (R153's fallback).
+2. python's declaration `closure` block is from a different arm than its priced causes (R147 recurring).
+3. javascript's 3-row drift (553,977 derived vs 553,980 priced) is unexplained and unexamined.
+
+### R155 resolution — the mislabelled fields are REMOVED, not re-guessed
+
+`typescript` and `go` carried no `closure` block, so `realResidual` could not be derived from the same arm.
+R153's fallback (`= otherUnresolved`) was removed from both rather than replaced by another estimate.
+
+| lane | `realResidual` | state |
+| --- | ---: | --- |
+| c | 239,500 | derived from `closure` |
+| cpp | 545,230 | derived from `closure` |
+| java | 154,064 | derived from `closure` |
+| python | 209,162 | derived from `closure` |
+| rust | 30,337 | derived from `closure` |
+| javascript | 448,657 | derived from `closure` |
+| **typescript** | **absent** | **correct — no `closure` block to derive it from** |
+| **go** | **absent** | **correct — no `closure` block to derive it from** |
+
+**An absent field is honest; a field with the wrong meaning is not.** A reader who needs typescript's strict
+unresolved must compute `clause3Target − ambiguousByDecl` (185,071 − 83,355 = **101,716**) from the gate's own
+numbers, and now nothing in the declaration invites them to read a number that means something else.
+
+**This is R152's lesson applied to my own fix:** the original defect was one name holding two quantities. I
+nearly reproduced it by giving one name two derivations. The rule that survives: **a field either means the same
+thing on every lane, or it is not there.**
+
+## R156 — go's whole-population run died at 4.16GB. The price is deferred, not fabricated.
+
+The go lane ran the largest corpus in the fleet and was killed mid-run:
+
+```
+WALL_SECONDS 4610.82
+MAXRSS_KB    4,164,912     (4.16 GB)
+EXIT=134
+```
+
+At `~36,000/49,915` parsed, with `degraded: 0 · failed: 0` right up to the kill. **Go is 50,589 files and the
+box had 1–2GB free with cpp lane running beside it.** This is the same failure that killed four lanes early in
+the session, now with a precise number attached: **go's whole-population arm needs more than 4.16GB.**
+
+**What survived, and it is the valuable half.** Committed as `385135d39`, then merged. The evidence page's §2
+and §3 are intact and they are the parts that matter most:
+
+- **§2 — why this instrument cannot repeat R134.** Every class is defined on a fact **the gate printed about a
+  row it had already declared non-resolved**: `ambInFile` = `decls>1, own=Y`; `nothingAnywhere` = `decls=0`;
+  `presentNotBound` = `decls>0`, not ambiguous; `defect` = three-term `own=Y AND plain=Y AND owner=N`; and
+  `crossFile` = present-not-bound, owner=N, not a defect. **No class condition re-derives "unresolved"** —
+  which is exactly the line R134 drew and the reason this lane's own retraction exists.
+- **§3 — the separator class, with a control that makes it a measurement.** Go's grammar makes an identifier
+  `letter { letter | digit }` with `letter = unicode_letter | "_"`, so **no declaration name can contain `/`,
+  `.` or `-`**. The instrument counts every wall row whose target carries one of those characters
+  unconditionally, and counts the bound ones separately — so the class is measured, not inferred from a
+  spelling rule.
+
+**What did not survive: §1, "Clause 3 — the price", is still the placeholder** *"(filled from the committed run
+below)"*. The number was never written because the run never finished.
+
+**And that is the correct outcome.** A lane that fills a price from a partial run, or extrapolates 36,000 files
+to 49,915, produces a number that looks like a measurement and is not. **The price is deferred and the reason is
+recorded with a precise memory figure** rather than a vague "blocked on resources".
+
+**Redirected to a bounded price**, with three conditions: two runs with `degraded:0/failed:0` on both and
+byte-identical verdict lines; every number labelled with its population string and stated as *NOT a
+whole-population figure*; and **no `__byKind` claiming a fingerprint it did not run** — the gate's
+population-fingerprint check (`:3756`) would refuse it, and a falsely-fingerprinted declaration is worse than an
+absent one.
+
+**If a bounded run also fails, the answer is no price, not a speculative one.**
+
+### go's four established findings, preserved in the write-up
+
+| finding | state |
+| --- | --- |
+| `imports` 376 module-path rows | **laundering** — 158 rows wall-to-wall. A **price**, not a fix |
+| `part_of` | resolves **361/361** with the tie-break — a priced **GAP**, not expensive, and `package_clause` refutes `notExpressible` |
+| `metadata.owner` on `uses` | **R149: sealing is a NET LOSS** — 95.8% of python's gained bindings were wrong class. Not touching it |
+| `decorates` | `notExpressible`, no candidate node among 216 — **UNREFUTED**, reported as unrefuted and never as proven |
+
+## R157 — SESSION RESUME: five lanes complete, three open, and c/cpp over-price by exactly their `bindOK`
+
+The session was restarted and every lane stopped. This records the exact state found on resume, verified from
+tracked declarations — not from memory of the previous session.
+
+### Verified state of the eight wave lanes
+
+| lane | clause-3 priced | `__byKind` kinds | state |
+| --- | ---: | ---: | --- |
+| typescript | 185,071 | 14 | **COMPLETE** |
+| javascript | 553,980 | 14 | **COMPLETE** |
+| python | 576,791 | 14 | **COMPLETE** |
+| java | 309,525 | 14 | **COMPLETE** |
+| c | 418,912 | 14 | complete-ish — **over-prices by 2** |
+| cpp | 943,660 | **0** | **OPEN** — price present, clause 6 absent |
+| go | 2,211,956 | **0** | **OPEN** — whole-pop arm OOM-killed (R156) |
+| rust | 140,489 | **0** | **OPEN** — price present, clause 6 absent |
+
+**Five of eight now answer both clauses.** That survived the restart because every number is in a tracked
+declaration rather than a chat transcript.
+
+### The defect found on resume — the `bindOK` over-price, in two more lanes
+
+Checking c and cpp against the gate's own definition (`clause3Target = ambDecl + unresolved`,
+`incoming-gate.ts:4208`) both fail by exactly **2**:
+
+| lane | priced | `ambDecl + unresolved` | over by | `closure.bindOK` |
+| --- | ---: | ---: | ---: | ---: |
+| c | 418,912 | 418,910 | **+2** | **2** |
+| cpp | 943,660 | 943,658 | **+2** | **2** |
+
+**The over-price equals the `bindOK` count on both lanes exactly.** So both have folded their two
+binding-verified rows into a *cause* — the same error R147 caught on typescript, and R152 named at the schema
+level. The rows are verified outcomes that must be excluded, and including them makes clause 3 declare 2 more
+edges than exist.
+
+**This is why the over-price matters even at 2 rows:** a price must be exact to be a price. A lane that
+over-declares by any amount has priced an edge that is not in the residual, and the direction is the
+dangerous one — it makes a lane look more thorough than it is.
+
+### Also found: c's causes are ONE BLANKET LABEL, not a real decomposition
+
+C's ten causes are all named `*_targets_not_decidable_from_the_published_name` — `calls` 263,528, `uses`
+91,157, `imports` 41,396, `part_of` 16,770 and so on. That is a **per-kind count restated**, not a cause: it
+says "these rows are not decidable" without saying *why* any of them is not decidable. The four complete lanes
+name distinct mechanisms (`target-declared-nowhere`, `ambiguous-name-declared-more-than-once`,
+`owner-channel-declined`, `decorates-target-is-a-builtin`). **C's price sums correctly and explains nothing** —
+so it passes the arithmetic half of clause 3 and fails the part that makes a price useful. Recorded as a
+real weakness rather than a pass.
+
+### Relaunch plan
+
+Three lanes to restart, in order of value:
+1. **cpp** — the largest residue in the fleet (545,230 unresolved) and it needs clause 6 plus a real cause
+   decomposition. Its `__byKind` is absent entirely.
+2. **go** — price deferred behind an OOM (R156); needs a bounded, honestly-labelled arm.
+3. **rust** — smallest residual (30,337) but no clause 6; also the lane whose owner-channel work produced
+   R140/R141/R149.
+
+And **c** needs its blanket label replaced with real causes, plus the 2-row correction — lower value than the
+three above, so it is queued after them.

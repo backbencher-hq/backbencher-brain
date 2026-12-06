@@ -20,7 +20,23 @@ CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, ap
         line_count INTEGER,
         language TEXT,
         last_modified REAL,
-        indexed_at TEXT,
+        -- SC-11 (review 2026-12-04), REMOVED 2026-12-05: 'indexed_at TEXT' used
+        -- to sit here and was DEAD WEIGHT. Measured on the 7,383-file reference
+        -- store: 0 non-NULL. The only two assignments in the tree both wrote a
+        -- SYNTHETIC 'cross_lang_file_*' placeholder row
+        -- (cross-language-intelligence-persister.ts, cross-language-intelligence.ts),
+        -- never a real indexed file — the real statement (parallel-indexer.ts
+        -- insertFile) never named the column. And nothing read it: freshness is
+        -- decided from 'file_hash'/'size_bytes'/'last_modified', not from this.
+        -- No writer, no reader, so it is dropped rather than left for a future
+        -- lane to re-measure. See docs/index-integrity/WAVE-2-TABLES.md's
+        -- brain_query_cache removal for the same reasoning.
+        --
+        -- A store created BEFORE this change still carries the column: SQLite has
+        -- no DROP COLUMN before 3.35, and this file is CREATE TABLE IF NOT EXISTS
+        -- so it never touches an existing table (SC-27 class). The column is now
+        -- never selected or inserted, so a legacy store keeps a NULL-only column
+        -- that costs nothing and is never read. Nothing breaks.
         layer TEXT,
         is_test_file INTEGER,
         is_config_file INTEGER,
@@ -155,7 +171,19 @@ CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, ap
         is_external INTEGER,
         package_name TEXT,
         line_number INTEGER,
-        is_dynamic INTEGER,
+        -- SC-11 (review 2026-12-04), REMOVED 2026-12-05: 'is_dynamic INTEGER'
+        -- used to sit here and was DEAD WEIGHT. Measured on the 32,978-row
+        -- reference store: 0 non-NULL. The identifier appeared in src/ ONLY in
+        -- brain.sql.ts and schema-ddl.ts — no INSERT named it, no UPDATE named
+        -- it, and nothing selected it (the dynamic-vs-static import fact is
+        -- carried on 'brain_relationship.metadata' as 'isDynamic'/'isDynamicImport',
+        -- which IS written and IS read; see real-typescript-analyzer's
+        -- dynamic-import branch). So this column was a second, empty spelling of
+        -- a fact that already has a populated home, not a missing feature.
+        --
+        -- A store created BEFORE this change still carries the column (CREATE
+        -- TABLE IF NOT EXISTS never alters an existing table, SC-27 class); it
+        -- stays NULL-only and unread, which is exactly its behaviour today.
         resolved_symbol_id TEXT,
         time_created INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000),
         time_updated INTEGER NOT NULL DEFAULT (strftime('%s', 'now') * 1000),

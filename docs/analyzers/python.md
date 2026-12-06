@@ -2368,3 +2368,147 @@ other 72,548 are not: `W3` counts `ext?`, `W5` counts `bindOK`, `W12` counts `de
 them to reach the residual would count a resolution as a non-resolution. **385,677 residual edges
 carry no named cause.** Re-issue the population string from a fresh run *before* re-issuing any
 ruling, then price the uncovered 385,677.
+
+## R148 — clause 3 and clause 6 BOTH PASS, twice identically, and the owner decline is NOT a weak key
+
+Two whole-population runs at the declared arm (`index=no`), same command, **byte-identical**
+(`cmp` clean, 129,255,784 B each), `parse failures: 0   degraded (regex fallback): 0` on BOTH:
+
+```
+BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=2000000 \
+  npx tsx script/m14/incoming-gate.ts python 'py,pyi,pyw' 0 --dump > whole-pop-run<N>.log 2> …
+```
+
+Population: `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`, 49 repos.
+
+```
+clause 1 FAIL — 576,791 ambiguous/unresolved
+clause 2 ok   — causeFAIL 0
+clause 3 ok   — 7 declared ruling(s) cover 576791 of the 576791-edge residual over this run's population
+clause 4 ok   — extFAIL 0 · bindFAIL 0 · causeFAIL 0
+clause 6 ok   — 14 kinds: 14 produced (11 non-zero, 3 measured ZERO), 0 not-expressible
+```
+
+Evidence: `validation/m14/measurements/py-r3/` (README states the population rule and why the 124 MB
+dumps are regenerated rather than committed).
+
+### The wall split, from the gate's own dump
+
+| kind | walls | extClaim | ambInFile | ambMulti | nothingAnywhere | presentNotBound | **DEFECT** | crossFile | ownerDecl |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| calls | 261,025 | 83,947 | 0 | 161,969 | 91,614 | 7,442 | **0** | 0 | 7,442 |
+| uses | 237,298 | 20,652 | 0 | 187,835 | 24,324 | 25,139 | **0** | 0 | 25,139 |
+| imports | 51,055 | 22,312 | 0 | 8,814 | 42,241 | 0 | **0** | 0 | 0 |
+| references | 8,461 | 27,356 | 0 | 6,057 | 2,404 | 0 | **0** | 0 | 0 |
+| exports | 292 | 0 | 0 | 279 | 13 | 0 | **0** | 0 | 0 |
+| extends | 2,689 | 4,130 | 0 | 2,640 | 49 | 0 | **0** | 0 | 0 |
+| implements | 3 | 151 | 0 | 0 | 3 | 0 | **0** | 0 | 0 |
+| decorates | 15,968 | 14,821 | 0 | 651 | 15,317 | 0 | **0** | 0 | 0 |
+| **TOTAL** | **576,791** | 173,369 | **0** | 368,245 | 175,965 | 32,581 | **0** | **0** | 32,581 |
+
+**The three-term control (R138 addendum) reads ZERO on both outcomes:** `own=Y AND plain=Y AND owner=N`
+is **0** over ambiguous and **0** over unresolved. The TWO-TERM version would have reported
+**32,581 defects** — every one of them a row carrying `metadata.owner`, whose decline is checked
+BEFORE the tie-break by design (`incoming-rule.ts:2309/2311`). That is R134's error in mirror image,
+and it did not happen here because the control carried its third term.
+
+**`ambInFile = 0` is a structural fact, not a hole.** Every one of the 368,245 ambiguous rows reports
+`own=N`: for python the tie-break is *fully effective* — a row whose own file declares the target, and
+whose target is a plain identifier, is resolved and never reaches the dump. There is no class of
+python rows the tie-break had in hand and could not bind.
+
+### Clause 3 — 7 causes, exact to the row
+
+| cause | count |
+| --- | ---: |
+| `ambiguous-name-declared-more-than-once` | 367,594 |
+| `target-declared-nowhere-in-the-admitted-population` | 160,648 |
+| `owner-channel-declined` | 32,581 |
+| `decorates-target-is-a-builtin-or-framework-decorator` | 15,968 |
+| `ambiguous-target-is-not-a-plain-identifier` | **0** |
+| `present-not-bound-outside-the-own-file` | **0** |
+| **TOTAL** | **576,791** |
+
+`script/m14/py-causes.ts` **refuses to write** unless the causes sum to the gate's residual exactly,
+and refuses outright if `DEFECT` is non-zero. The three zero-count causes are kept because a zero that
+is *stated* is a measurement and absence is not.
+
+**The six old `W*` rulings were not weak — they were measuring the wrong thing**, and are moved to
+`methodologyNotes` with `whyNotACause`, not deleted:
+
+| ruling | why it cannot price the residual |
+| --- | --- |
+| `W1` | a TABLE 1 SUM (`calls.unresolved + uses.unresolved`) — a restatement of the residual's composition, not a decomposition |
+| `W2` | TABLE 1's `imports.unresolved` — a per-KIND column (R113: a kind count is a denominator) |
+| `W3` | counts `ext?`, which is **not in the residual at all** |
+| `W4` | a property of edges that **already RESOLVED** (moved out of ambiguity by the tie-break) |
+| `W5` | counts `bindOK` — a **VERIFIED OUTCOME**, not a gap |
+| `W12` | a KIND count (`decorates.resolved`) and a settled direction argument |
+
+### Clause 6 — all 14 kinds carry a count AND a verdict
+
+`__byKind` previously carried a verdict (`expressibility`) only for the three measured zeros. The
+eleven non-zero kinds passed because `stated > 0` short-cuts the zero branch, leaving **no field a
+reader could check** — the shape R146 named. They now each carry
+`expressibility.verdict: "produced"`, a reason naming the analyzer's emission site, and a falsifier
+that fails in **both** directions: the run must produce the kind at this count, *and* a count that
+survives its own emitter being deleted is not a measurement of that emitter.
+
+`script/m14/py-bykind.ts` reads every count from the run's own TABLE 1 and refuses on a partial table.
+It recorded **0 superseded counts** — the declaration's 14 kind counts were already this population's,
+which is the first time this round a lane's kind block needed no re-pointing.
+
+### The owner decline: 27,773 is real, but it is NOT a weak-key defect
+
+R141 measured that falling through to the name model would gain python **27,773** resolved edges. That
+number stands and is not re-derived here. What was open was **why** the keys decline, and whether a
+producer-side fix could recover them without the ambiguous cost.
+
+`script/m14/py-owner-decline.ts` reads the gate's own per-row channel verdict (dump columns 14–16,
+appended by R138's rule) and joins it to what `classifyEdge` returns for the SAME row with the channel
+withheld. The gate's own counter and this census **agree exactly**: 11,802 declined rows whose name
+would have resolved, 4,724 the channel resolves that the name count could not.
+
+| channel reason | declined | share | name model: resolve | ambiguous | silent |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `noMember` | 47,139 | 78.6% | 8,822 | 11,128 | 27,189 |
+| `chainAmbiguous` | 9,852 | 16.4% | 740 | 9,112 | 0 |
+| `ownerAmbiguous` | 2,870 | 4.8% | 2,134 | 539 | 197 |
+| `kindAmbiguous` | 106 | 0.2% | 106 | 0 | 0 |
+| **TOTAL** | **59,967** | | **11,802** | **20,779** | **27,386** |
+
+**The 27,386 silent rows reproduce R141's fall-through `unresolved` count exactly** — two instruments,
+one rule, same number.
+
+**The mechanism is not the key.** 94.7% of declines carry `ownerEvidence: self`, i.e. the *correct*
+receiver. A seeded 3,000-row probe reads **83.5%** of `noMember` targets as names appearing nowhere as
+a binding in their own file, and the head of that list is `assertEqual`, `assertRaises`, `assertIsNone`
+— members of `unittest.TestCase`. A seeded 400-row probe against each class's base list splits it:
+
+| class | share | what it is |
+| --- | ---: | --- |
+| `base-list-outside-project` | 49.8% | the **ANCESTOR WALK's boundary** — the chain stops at a base the run does not admit |
+| `project-member-unlinked` | 47.5% | the name is declared somewhere in the project; a candidate for inspection, not a fix size |
+| `no-binding-anywhere` | 2.8% | no base and no binding — genuinely unprovable receiver |
+
+**So the answer to "would a narrower producer-side fix recover the 27,773" is NO for the largest
+class, and the reason is structural.** `self.assertEqual` is a *correct key with a correct receiver*
+whose member lives in a base class the run does not carry; no change to the owner spelling the analyzer
+emits can reach it — only a widened channel contract could, and that is not this lane's to change.
+
+**A getter/property on an instance attribute is the other reachable shape**, and it is the one a
+producer-side fix *could* address without touching the channel: `self.convs = nn.Sequential(...)` makes
+`convs` a member the analyzer never publishes as a symbol, so the pool cannot hold it. That is 9.3% of
+`noMember`, and closing it means a new emission class (instance attributes as members), not a better
+key — a decision for the owner, not a measurement.
+
+### The instrument was wrong twice before it reported anything
+
+Both defects were caught by its own controls and neither number reached this page:
+1. the class-extent scanner started on the class's own declaration line, so every class read as
+   base-less and the whole census collapsed into the wrong class;
+2. `^(\s*)class` let `\s` eat the preceding blank line, so the recorded indent was the blank line's and
+   every class's extent covered nothing.
+
+The second is the same failure shape as the `\s`-in-a-delimiter class the round has recorded before:
+a whitespace class where a *horizontal* whitespace class was meant.
