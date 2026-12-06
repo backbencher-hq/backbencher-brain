@@ -130,6 +130,13 @@ function family(language: string | null | undefined): string {
  *  assuming a fuller text exists. */
 const MAX_BODY_CHARS = 4000
 
+/** Newlines in a prefix — used to turn a byte offset inside a symbol body into a file line. */
+function countNewlines(text: string): number {
+  let n = 0
+  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) n++
+  return n
+}
+
 export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boolean): BridgeDerivationResult {
   const counts: Record<DerivedBridgeMechanism, number> = {
     "generated-code": 0,
@@ -203,6 +210,14 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
      * stable across runs or every reindex would duplicate the bridge.
      */
     const repByFile = new Map<string, string>()
+    // RV-B-3: `target_external` is populated as a NAME everywhere else in the store
+    // (192,791 rows), but THIS module bound a FILE PATH into it — 18 of 20 bridge rows carried
+    // `src/ast/engine.ts` where every other row carries `engine`. A shared column with two
+    // meanings is a type violation even when nothing currently breaks: the orphan pass
+    // harvests `leafName()` from this column and was reading extensions (`ts`, `sh`) as
+    // symbol names. Kept in lockstep with `repByFile` so the name and the id always describe
+    // the SAME symbol.
+    const repNameByFile = new Map<string, string>()
     {
       const rows = rawDb
         .prepare(
@@ -216,13 +231,17 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
         const current = repByFile.get(row.file_id)
         if (current === undefined) {
           repByFile.set(row.file_id, row.id)
+          repNameByFile.set(row.file_id, row.name)
           continue
         }
         // Prefer a callable/declarable symbol over a container when the container sorts
         // first (a `module` wrapper usually does).
         if (!PREFERRED.has(row.symbol_type)) continue
         const currentType = rows.find((r) => r.id === current)?.symbol_type ?? ""
-        if (!PREFERRED.has(currentType)) repByFile.set(row.file_id, row.id)
+        if (!PREFERRED.has(currentType)) {
+          repByFile.set(row.file_id, row.id)
+          repNameByFile.set(row.file_id, row.name)
+        }
       }
     }
 
@@ -278,7 +297,9 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
         projectId,
         sourceSymbolId,
         targetSymbolId,
-        pathById.get(targetFileId) ?? null,
+        // RV-B-3: a NAME, matching every other writer of this column. The path is already
+        // recorded in `bridgeEvidence`, where a path is what is meant.
+        repNameByFile.get(targetFileId) ?? null,
         BRIDGE_REL_TYPE,
         confidence,
         typeof evidence.line === "number" ? evidence.line : null,
@@ -431,6 +452,36 @@ const GENERATED_CONVENTIONS: ReadonlyArray<{ test: RegExp; sourceExts: string[] 
  *  convention into a guess, which is the one thing this pass must not do. */
 const GENERATED_SIBLING_MAX_CLIMB = 3
 
+/** The SOURCE stem a generated artifact's filename encodes.
+ *
+ *  One function so the two lookups cannot disagree: the `byStem` index and the
+ *  convention-sibling probe must normalise identically or a generated file is indexed
+ *  under one name and searched under another.
+ *
+ *  Handles every convention this module recognises:
+ *    `x_pb2.py` / `x_pb2_grpc.py`  -> `x`        (python protobuf)
+ *    `X.pb.go`, `X.pb.js`          -> `X`        (Go / JS protobuf)
+ *    `X.pb.cs`, `XGrpc.cs`         -> `X`        (C# protobuf — PascalCased)
+ *    `X.Designer.cs`               -> `X`        (resx-generated)
+ *    `X.g.dart`, `X.g.cs`          -> `X`        (build_runner / source generators)
+ *    `X.g.ts`, `X.g.js`            -> `X`        (graphql codegen)
+ *  A file carrying none of them keeps its plain basename stem. */
+function generatedStemOf(base: string): string {
+  const lower = base.toLowerCase()
+  const noExt = base.replace(/\.[^.]+$/, "")
+  // Payload suffixes first, so `x_pb2_grpc.py` loses both parts.
+  let stem = noExt.replace(/_pb2(_grpc)?$/i, "")
+  if (/\.pb$/i.test(stem)) stem = stem.replace(/\.pb$/i, "")
+  if (/\.Designer$/i.test(stem)) stem = stem.replace(/\.Designer$/i, "")
+  if (/\.g$/i.test(stem)) stem = stem.replace(/\.g$/i, "")
+  // `Grpc` is stripped ONLY for .cs: grpc_csharp_plugin appends it to the C# class
+  // file. Stripping it from every extension would rename an unrelated `mygrpc.py`.
+  if (lower.endsWith(".cs") && /Grpc$/i.test(stem) && stem.length > "Grpc".length) {
+    stem = stem.replace(/Grpc$/i, "")
+  }
+  return stem
+}
+
 /** Markers a generator leaves in the file it writes. The captured group is the hint at
  *  the generator or source artifact. */
 const GENERATED_MARKERS: ReadonlyArray<RegExp> = [
@@ -450,13 +501,38 @@ function deriveGeneratedCode(
   addBridge: (m: "generated-code", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
 ): number {
   // Names by basename without extension, so a generated `_pb2.py` can find its `.proto`.
+  //
+  // XL-2: the stem normalisation must strip the C# protobuf suffixes too, and the
+  // lookup must be CASE-INSENSITIVE. `protoc --csharp_out` PASCAL-CASES its output —
+  // `greet.proto` becomes `Greet.cs`, and grpc_csharp_plugin writes `GreetGrpc.cs` —
+  // so a case-sensitive stem comparison can never match the lowercase `.proto` name.
   const byStem = new Map<string, string[]>()
   for (const f of files) {
     const base = f.relative_path.slice(f.relative_path.lastIndexOf("/") + 1)
-    const stem = base.replace(/\.[^.]+$/, "").replace(/_pb2(_grpc)?$/i, "").replace(/\.Designer$/i, "").replace(/\.g$/i, "")
-    if (!byStem.has(stem)) byStem.set(stem, [])
-    byStem.get(stem)!.push(f.id)
+    const stem = generatedStemOf(base)
+    const key = stem.toLowerCase()
+    if (!byStem.has(key)) byStem.set(key, [])
+    byStem.get(key)!.push(f.id)
   }
+
+  // A case-insensitive path index, used ONLY by the filename-convention probe.
+  //
+  // `protoc` PascalCases its C# output, so `greet.proto` and `GreetGrpc.cs` are the
+  // same artifact spelled in two cases. An exact-case probe can never join them. When
+  // two indexed paths differ ONLY in case the entry is REMOVED rather than picked:
+  // that is genuine ambiguity, and the soundness rule this module uses everywhere else
+  // is that an ambiguous name is refused rather than guessed.
+  const idByPathCaseInsensitive = new Map<string, string>()
+  const ambiguousCasePaths = new Set<string>()
+  for (const f of files) {
+    const key = f.relative_path.toLowerCase()
+    if (idByPathCaseInsensitive.has(key) && idByPathCaseInsensitive.get(key) !== f.id) {
+      ambiguousCasePaths.add(key)
+      continue
+    }
+    idByPathCaseInsensitive.set(key, f.id)
+  }
+  for (const key of ambiguousCasePaths) idByPathCaseInsensitive.delete(key)
 
   /** The symbol that DECLARES the file generated: any symbol whose bounded body carries
    *  a generator marker. The marker text is kept as the evidence string. */
@@ -506,11 +582,13 @@ function deriveGeneratedCode(
     // match wins and the climb stops at the project root, so a sibling in the
     // generated file's own directory still takes precedence.
     if (conv && conv.sourceExts.length > 0) {
-      const stem = base.replace(/\.[^.]+$/, "").replace(/_pb2(_grpc)?$/i, "").replace(/\.Designer$/i, "")
+      const stem = generatedStemOf(base)
       let dir = f.relative_path.includes("/") ? f.relative_path.slice(0, f.relative_path.lastIndexOf("/") + 1) : ""
       for (let climb = 0; climb <= GENERATED_SIBLING_MAX_CLIMB; climb++) {
         for (const ext of conv.sourceExts) {
-          const candidate = idByPath.get(`${dir}${stem}.${ext}`)
+          // CASE-INSENSITIVE: protoc PascalCases its C# output (`greet.proto` ->
+          // `Greet.cs` / `GreetGrpc.cs`), so an exact-case probe never matches.
+          const candidate = idByPathCaseInsensitive.get(`${dir}${stem}.${ext}`.toLowerCase())
           if (candidate && candidate !== f.id) {
             sourceFileId = candidate
             evidence =
@@ -688,10 +766,21 @@ function deriveSubprocess(
         // XL-3, target side: the thing being spawned must be CODE too. Without this a
         // code file that spawns a `.md` (some tools do) would bind to a doc symbol.
         if (!codeFileIds.has(targetFileId.fileId)) continue
+        // RV-B-1: `line` was `row.line_start` — the SOURCE SYMBOL's declaration line, not the
+        // line the spawn actually happens on. Measured: `javascript-arm.ts` `main` cited 163
+        // while the real spawn is at 184, 21 lines off. The callee was right in every case
+        // audited, so this is a citation defect rather than a wrong hand-off — but a citation
+        // a reader cannot trust is not evidence. `body` is the symbol's source from its first
+        // character, so the site is the declaration line plus the newlines before the match.
+        const spawnedAtLine = row.line_start + countNewlines(body.slice(0, call.index))
         addBridge("subprocess", row.id, targetFileId.fileId, 0.85, {
           invokedLiteral: literal,
           resolvedBy: targetFileId.resolvedBy,
-          line: row.line_start,
+          line: spawnedAtLine,
+          // Both are recorded: the symbol's declaration line and the site, because "where the
+          // symbol lives" and "where it does this" are different questions and a reader may
+          // legitimately want either.
+          declaredAtLine: row.line_start,
         })
       }
     }

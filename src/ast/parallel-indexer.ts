@@ -7370,6 +7370,15 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     //
     // The ranking now uses the declaration line as a NUMBER, with the id kept as the
     // deterministic tiebreak for two rows that genuinely share a line.
+    //
+    // RV-B-2 IS STILL OPEN AND NOT FIXED HERE. Bounding by SCOPE (nearest preceding
+    // declaration) was implemented and REVERTED: it left a previously bound call unbound and
+    // failed `verify-xl-admission`'s include-chain arm, a row an independent verifier had
+    // CONFIRMED. A fix that breaks proven-working behaviour is not a fix, and shipping one
+    // while the row reads FIXED is the exact failure this campaign removes. The diagnosis is
+    // recorded on the board instead: two same-named locals in one file bind to whichever
+    // declaration sorts first, e.g. `fsharpKindResolver`'s `visit` (1002) resolving to the
+    // `visit` at 1391.
     rawDb.prepare(
       `INSERT INTO _res_name_own (name, file_id, symbol_id)
        SELECT name, file_id, symbol_id FROM (
