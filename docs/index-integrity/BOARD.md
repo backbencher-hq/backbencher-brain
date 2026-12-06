@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 0 · Fixed this wave: 45 · Deferred: 1 · Withdrawn: 6 · Merged: 1 · Partial: 3.**
+**Last verified:** 2026-12-05, HEAD `e3292553e`. **Open: 3 · Fixed this wave: 45 · Deferred: 1 · Withdrawn: 6 · Merged: 1 · Partial: 3.**
 
 ---
 
@@ -53,6 +53,9 @@ States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folde
 | `L-2` | containment 76.8% dangling: the non-code-target gate refused `contains` edges to json/markdown children | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/xl/verify-l2-containment.mts` · accept_exit: 0 · PROOF: 118,056 of 153,733 `contains` rows were dangling, 117,897 of them marked `refused-non-code-target-language` (json 92,076, markdown 24,832). `contains` is same-file STRUCTURE, not a name lookup, so the guard cannot apply. Fixture: 14 dangling → **0**. |
 
 ## P2 — the numbers are wrong
+| `RV-B-1` | bridge rows record the SOURCE SYMBOL's declaration line as `line_number`, not the bridge SITE — 12 of 14 rows cite a header rather than the spawn/import line | **OPEN** — owner: lane-xl · Falsifier: `javascript-arm.ts` `main` cites line **163**; the real spawn is **184** — 21 lines off. `cross-language-bridges.ts:751`. The CALLEE is correct in every case audited, so this is a citation defect, not a wrong hand-off. |
+| `RV-B-2` | a same-file `calls` row binds a name to a declaration the caller cannot see: `project-index.ts:1017` (inside local `visit` at 1002) binds to a NESTED `visit` at **1391**, 374 lines away in an unrelated constant | **OPEN** — owner: lane-xl · Blast radius measured: **667 rows / 0.25%** of calls, concentrated in scratch scripts. Same-file binding does not prove visibility — the resolver matches by name within a file without checking scope. |
+| `RV-B-3` | `target_external` holds a FILE PATH on 18 of 20 bridge rows, while all 192,791 other rows store a NAME (94.6%) — a type violation in a shared column | **OPEN** — owner: lane-xl · `orphans.ts:597` `leafName()` harvests file extensions (`c`, `ts`, `sh`) from these. The ambiguity rule saves it today (500 symbols are named `c`), so NO false-orphan-clear is claimed — only the confirmed type violation. |
 
 | `G-9` | the same refactor that dropped `derived: <pass>` also dropped the `run:` line (workers · languages · phase timings · wall time), which `verify-package-install.ts:124` asserts reaches the summary | **FIXED** | fix_commit: `next` · accept_cmd: `npx tsx script/verify-package-install.ts` · accept_exit: 0 · PROOF: `run:` now prints `1 workers · 1 language · discovery 30ms · parse 389ms · derive 82ms · total 0.9s`. Two documented lines were dropped by one commit; both are back. |
 
