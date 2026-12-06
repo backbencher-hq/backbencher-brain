@@ -6657,3 +6657,68 @@ the gate's fingerprint check (`:3756`) refuses that anyway.
 
 **What this means for the wave:** six of eight lanes now answer clause 6 — typescript, javascript, python, java,
 c, and go. cpp and rust have their counts but not yet their verdicts, and both are being finished.
+
+## R159 — cpp found a SECOND clause-6 defect: `count` must be EDGES, not the wall. And two lanes' `__byKind` came from a different arm.
+
+### The defect cpp found, verified in the gate
+
+`clause6Check` (`incoming-gate.ts:3835`) compares a kind's stated `count` against **the run's measured EDGES**
+for that kind, gated on an exact population-fingerprint match. cpp's first `__byKind` carried the **wall**
+(edges − resolved) — `calls 747,162` where the edges are **1,168,548**. That would have failed clause 6 on
+any run that matched the fingerprint, and it would have *looked* correct because the numbers were real.
+
+**cpp corrected it:** `count` = edges, wall preserved separately in `wall`/`wallBreakdown`. Its table now reads
+calls 1,168,548 · uses 221,727 · contains 680,139 · imports 47,108 · references 86,896 · exports 7,930 ·
+extends 10,469 · implements 959 · overrides 5,784 · instantiates 3,481 · part_of 46,929.
+
+### The audit that followed, on every lane that has a `__byKind`
+
+Checked `count == types[kind].edges` for all 14 kinds per lane:
+
+| lane | kinds | `count == edges` | verdict |
+| --- | ---: | ---: | --- |
+| javascript | 14 | **14** | correct |
+| java | 14 | **14** | correct |
+| c | 14 | **14** | correct |
+| cpp | 14 | **14** | correct (after the fix) |
+| **typescript** | 14 | **5** | **wrong arm** |
+| **python** | 14 | **4** | **wrong arm** |
+
+**TypeScript and python are not walls-vs-edges bugs — they are a different defect:** their `__byKind` sums to a
+different total than their own declaration:
+
+| lane | Σ `byKind` | Σ `types.edges` | delta |
+| --- | ---: | ---: | ---: |
+| typescript | 994,787 | 993,998 | **+789** |
+| python | 1,328,464 | 1,332,030 | **−3,566** |
+
+**Small, consistent, and in opposite directions.** That is the signature of a `__byKind` written from a
+*different run* than the declaration's `types` block — the same class of defect as R147 (a declaration carrying
+two populations' answers) and R155 (a field whose meaning shifts by lane). **A delta of 789 on a million edges
+would pass any eyeball check and fail the gate on the fingerprint.**
+
+### Why this matters beyond two lanes
+
+Both lanes' clause-3 prices are **correct** (185,071 and 576,791, each verified exact against the gate's own
+printed residual). Their clause-6 blocks are the part that drifted. So the honest status is:
+
+| lane | clause 3 | clause 6 |
+| --- | --- | --- |
+| typescript | **PASS** (185,071 exact) | **counts from a different arm — must be regenerated** |
+| python | **PASS** (576,791 exact) | **counts from a different arm — must be regenerated** |
+| javascript · java · c · cpp | PASS | **PASS**, counts == edges on 14/14 |
+| go | price open | **PASS** — 13 produced, 1 notExpressible |
+
+**The fix is mechanical and needs no new measurement:** regenerate each `__byKind`'s counts from the
+declaration's own `types` block, so `Σ byKind == Σ types.edges` exactly. That is a generator change, not a run.
+
+### And cpp's three zero kinds were correctly NOT ruled away
+
+The refuter found candidates for all three, so `notExpressible` would be **refuted by the gate itself**:
+`decorates` 12 (`attribute` — the attribute grammar), `renders` 11 (`template` — C++ generics), `mixes_in` 3
+(`#include`). Each is `produced` with count 0 and a reading of LANGUAGE-LIMITATION naming the nearest construct,
+**never "proven"**.
+
+**`mixes_in` was asked honestly and answered:** C++ has one supertype-composition construct — the base clause —
+and CRTP is still a base clause (59 CRTP bases, 66 multi-base), published as `extends`. No `with`-like
+composition exists. **Not the java gap.** That is a zero reported on evidence rather than ruled for convenience.
