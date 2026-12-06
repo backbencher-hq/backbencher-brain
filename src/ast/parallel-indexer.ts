@@ -10229,7 +10229,21 @@ export async function indexProjectParallel(
         (phases.postProcessingPhases?.some((p) => p.outcome === "failed") ?? false)
           ? "partial"
           : "complete",
-        errors: stats.structuredErrors,
+        // SC-25 (second site): this writer decided "partial" from a failed PHASE but passed
+        // only `stats.structuredErrors`, so a parse-clean run that died in post-processing
+        // recorded `partial` with an EMPTY error list — the live store showed exactly that
+        // (`status=partial, indexing_errors=[]`). A status that says "incomplete" and cannot
+        // say WHICH part is only half an answer.
+        errors: [
+          ...stats.structuredErrors,
+          ...(phases.postProcessingPhases ?? [])
+            .filter((p) => p.outcome === "failed")
+            .map((p) => ({
+              phase: p.name,
+              message: `post-processing phase "${p.name}" failed — this part of the index is incomplete or stale`,
+              timestamp: Date.now(),
+            })),
+        ],
         performanceStats: {
           schemaVersion: 1,
           runs: [persistedRun],
@@ -12178,7 +12192,24 @@ export async function reindexFilesParallel(
         healedZeroLines: (prior?.healedZeroLines ?? 0) + bounded.healedZeroLines,
         importResolvedInEdges: (prior?.importResolvedInEdges ?? 0) + bounded.importResolvedInEdges,
       }
-      if (partial) await BrainDatabase.updateIndexStatus(projectId, { status: "partial" })
+      // SC-25 (third site): this arm set `partial` with NO reason at all, so a `--changed`
+      // run that failed a phase produced a status carrying no evidence of what failed. The
+      // bounded arm knows which phases it ran; when one fails it names it.
+      if (partial) {
+        const failedPhases = (bounded.phases ?? []).filter((p: any) => p.outcome === "failed").map((p: any) => p.name)
+        await BrainDatabase.updateIndexStatus(projectId, {
+          status: "partial",
+          ...(failedPhases.length > 0
+            ? {
+                errors: failedPhases.map((name: string) => ({
+                  phase: name,
+                  message: `bounded post-processing phase "${name}" failed — this part of the index is incomplete or stale`,
+                  timestamp: Date.now(),
+                })),
+              }
+            : {}),
+        })
+      }
     } catch (error) {
       log.error("failed to repair relationships after file deletion", { error })
       result.errors++

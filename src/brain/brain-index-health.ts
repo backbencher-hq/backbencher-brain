@@ -525,8 +525,24 @@ function indexedErrorsNote(rawDb: any, projectId: ProjectID): string {
   try {
     const raw = rawDb.prepare(`SELECT indexing_errors FROM brain_index_status WHERE project_id = ?`).get(projectId) as any
     const parsed = raw?.indexing_errors ? JSON.parse(String(raw.indexing_errors)) : null
-    const n = Array.isArray(parsed) ? parsed.length : null
-    return n ? ` — ${n} file(s) errored during the run` : ""
+    if (!Array.isArray(parsed) || parsed.length === 0) return ""
+    // SC-25 (the READER half). The writers now record WHICH phase failed, and this function
+    // used to report only `parsed.length` — so a `partial` status still arrived at the user as
+    // "N file(s) errored", or as nothing at all when the entries were PHASE failures rather
+    // than file failures. The live store showed the symptom plainly:
+    //     status=partial, indexing_errors=[]
+    // A status that says the index is incomplete and cannot say which part is only half an
+    // answer, so the phase names are named here.
+    const phaseFailures = parsed
+      .map((e: any) => (typeof e?.phase === "string" && e.phase.length > 0 ? e.phase : null))
+      .filter((p: string | null): p is string => p !== null)
+    const fileErrors = parsed.length - phaseFailures.length
+    const parts: string[] = []
+    if (phaseFailures.length > 0) {
+      parts.push(`post-processing phase(s) failed: ${[...new Set(phaseFailures)].join(", ")}`)
+    }
+    if (fileErrors > 0) parts.push(`${fileErrors} file(s) errored during the run`)
+    return parts.length > 0 ? ` — ${parts.join("; ")}` : ""
   } catch { /* the message is best-effort; the status itself is the claim */ }
   return ""
 }
