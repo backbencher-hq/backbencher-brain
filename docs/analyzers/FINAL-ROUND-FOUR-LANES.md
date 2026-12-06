@@ -7117,3 +7117,27 @@ against a gate log.** But BOOM is six conditions over fifty languages, and:
 
 **No lane passes BOOM, and none is close.** Recording that in the ledger is the only way the report to the owner
 stays honest.
+
+### R165 addendum — the 8 fixture failures are REAL assertion mismatches, not harness noise
+
+Read from the run log, not inferred:
+
+| fixture | what the assertion says |
+| --- | --- |
+| `bash/array-element-binding` | **expected symbol not found** — two vars, `i` owner `rewrite_completion` and `scoped` owner `declare_local_array`, are absent from the emit |
+| `markdown/payload-lines-evidence` | **off-by-one on every range** — `code_block` expected `endLine=21`, got `20`; another expected 27, got 26; a third expected 2, got 1 |
+
+**Two different failure shapes, both real:**
+
+- **markdown is a systematic off-by-one** on `endLine` across three separate assertions. That is one defect in
+  range computation, not eight independent bugs — and it is the cheapest kind to fix once located.
+- **bash is symbol ABSENCE** — declarations the analyzer no longer emits. Seven fixtures name symbols that are
+  gone, which is the signature of an emission regression rather than a range slip.
+
+**Both lanes are outside the wave and were unobserved while it ran.** The baseline
+(`validation/m14/fixture-baseline.json`, written by `c930eea7b`) records **0 failures on all 50 lanes**, so
+against that baseline both are regressions by definition — nothing in the baseline anticipated them.
+
+**This is the concrete cost of an 8-lane wave over a 50-language fleet:** work that was green went red in two
+lanes nobody was watching, and the only reason it was caught is that I ran the fleet fixture suite instead of
+trusting the wave's own reports.
