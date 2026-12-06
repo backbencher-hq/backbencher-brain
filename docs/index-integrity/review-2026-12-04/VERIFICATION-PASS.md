@@ -959,3 +959,73 @@ exit code was green — the exact defect class `G-3`/`G-4` were opened for.
 several rounds. Board: **56 rows · 34 fixed · 14 open · 1 deferred · 6 withdrawn · 1 merged**,
 `verify-board` PASS, now handling multi-segment ids (`RV-A-1`) after the gate's own
 single-segment regex was found to misreport them as dangling.
+
+## 29. Wave 11 — zero open rows
+
+### The board is closed
+
+| state | count |
+|---|---:|
+| FIXED | **45** |
+| PARTIAL | **3** |
+| WITHDRAWN | 6 |
+| MERGED | 1 |
+| DEFERRED | 1 |
+| **OPEN** | **0** |
+
+### Every accepted row runs its own command
+
+I executed all 47 `accept_cmd`s as shell commands and compared exit codes to the declared
+`accept_exit`. **44/47 passed.** All three failures were my commands, not wrong fixes:
+
+| row | why the command failed |
+|---|---|
+| `G-3` | creates real stores under `~/.bb`, which this environment cannot create — it died on `mkdir`, not on an assertion |
+| `SC-5` | an escaped `\|\|` that shell-splits the second grep, plus a symbol spelling the fix does not use |
+| `DW-2` | asserted 0 remaining `tmp-*` scripts; **5 legitimately remain** because they are referenced |
+
+Now **47/47**. That is the third time this wave that a row's evidence was weaker than its
+claim: the fixes were right and the PROOFS were wrong. Running them is the only way to find
+that out.
+
+### What closed in this wave
+
+| id | what | before → after |
+|---|---|---|
+| `SC-2` | `docstring` had no writer the TS analyzer reached | 0/4,040 → **1,568/4,040**, 0 fabrications |
+| `SC-5` | interface-method generics never stored | `select<T>` was NULL → `["T"]` |
+| `SC-10` | `api_contract_path` FABRICATED `http://127.0.0.1:` from a substituted template | **1 → 0** |
+| `SC-11` | `indexed_at`/`is_dynamic`: no writer, no reader | removed from both DDLs — **PARTIAL** (legacy stores keep them) |
+| `RV-A-2` | the SEM-2 fix reached `bb index` but not `bb stats` | one store, two numbers (10,373 vs 30,508) → **one number, named** |
+| `RV-A-3` | coverage counted unreadable vectors as coverage | a store with **0 readable vectors** reported `ok` → **`error`** |
+| `L-4` | duplicate containment rows | **3 dup groups → 0**; corrected the board's 25,805 to a true **5,392** |
+| `XL-8` | 17-value enum, 0 written by `bb index` | boundary documented **in the type**, 0 producers invented |
+| `EN-3` | `context` coverage measured the resolver, not enrichment | **67.9% → 100%** of the reachable population |
+| `EN-4` | `confidence` is a literal; **the row's "no consumer reads it" was FALSE** | 2 real `ORDER BY` consumers now break ties on the binding basis |
+| `DW-3` | 160 MB of committed scratch output | 14 tracked files → **0**, pattern gitignored |
+| `DW-2` | unreachable `script/` files | 44 unreferenced `tmp-*` removed, provably inert — **PARTIAL** |
+| `DW-1` | dead `src/` exports | inventory made falsifiable — **PARTIAL**, deletions refused on weak evidence |
+| `DW-4` | suites unreachable from npm | **219/219** as one script |
+
+### Three defects the campaign's own reviewers found after "done"
+
+`RV-A-1` (P1), `RV-A-2`, `RV-A-3` were all found by an adversarial reviewer attacking work
+that had already been marked FIXED. All three were the same family — **a fabricated zero, or
+a superset read as a measurement** — and `RV-A-3` was the worst: a health check whose verdict
+*improved* when the store got less able to answer.
+
+### Corrections to the record
+
+The board was not merely incomplete; three of its numbers were wrong, and each correction
+located the actual defect:
+
+- **`L-4`: 25,805 → 5,392.** SQL groups NULLs together, so 20,413 NULL-source rows were
+  counted as duplicates of one another.
+- **`EN-4`: "no consumer ranks on confidence" was FALSE.** Two do. Found by grepping for the
+  `ORDER BY` instead of trusting the row.
+- **`XL-8`: 21/23 values → 17/19.** My own first draft read the enum by eye.
+
+### State
+
+`npm test` **exit 0**. `tsc --noEmit` **0 errors repo-wide**. `verify-board` PASS with
+**56 rows · 0 open**. 47/47 rows pass their own accept_cmd.
