@@ -6363,3 +6363,68 @@ field that means the gap, populated everywhere, matching a second derivation on 
 **Not done, and deliberately:** `otherUnresolved` itself was not renamed. The comment's own argument against
 it holds — changing its semantics re-bases every artifact and makes four waves of ledgers incomparable. Adding
 the unambiguous field beside it is the cheaper correct fix, and it now actually runs.
+
+## R154 — java passes clauses 3 and 6, and reports a REAL GAP instead of ruling it away
+
+The fourth lane through. Verified on `main`: priced **309,525 = residual exactly**, 14 kinds.
+
+### The finding that matters most: `decorates` is a confirmed GAP, not a ruling
+
+| kind | count | verdict | why |
+| --- | ---: | --- | --- |
+| **`decorates`** | **0** | **produced** | refuter finds **18 annotation nodes** — `@Foo` IS java's decorator syntax — but the analyzer emits **0 edges**. **This is a defect.** |
+| `renders` | 0 | produced | refuter refutes (template_expression, element_value_pair); no JSX target a per-file analyzer can attribute |
+| `mixes_in` | 0 | **notExpressible, UNREFUTED** | **0** nodes contain mixin/trait/include; default methods rejected on the kind's own discriminator |
+| `part_of` | 0 | produced | refuter refutes (module_declaration, module_body); java lacks Dart-style scope sharing (JLS 7.6/7.3) |
+
+**`decorates` is the correct call and the hard one.** Java publishes it as `references{isAnnotation}` under a
+different kind, so an edge exists in spirit and not in the table. **Ruling it `notExpressible` would have been
+REFUTED by 18 annotation nodes.** The lane reported it as a defect rather than closing the clause by ruling.
+That is the distinction the whole RULED-vs-GAP discipline exists for, and it was applied against the lane's own
+interest in a clean pass.
+
+**`mixes_in` is the only `notExpressible` and it is honestly bounded:** 0 nodes, and default methods rejected
+on the kind's own discriminator because a class inheriting one HAS declared `implements`, already emitted
+5,260 times. **A floor, not a proof** — and it says so.
+
+### The defect split: DEFECT = 0 across 309,525 walls
+
+| kind | walls | ambMulti | nothingAnywhere | ownerDecl | **DEFECT** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| calls | 167,563 | 76,579 | 4,941 | 86,043 | **0** |
+| references | 103,824 | 59,165 | 44,644 | 0 | **0** |
+| uses | 15,702 | 11,699 | 287 | 3,716 | **0** |
+| **TOTAL** | **309,525** | 162,969 | 56,770 | 89,759 | **0** |
+
+**Control: three-term `own=Y AND plain=Y AND owner=N` reads 0 over unresolved, 27 over ambiguous.** The
+two-term version reads **89,759** — every one carrying `metadata.owner` whose decline precedes the tie-break by
+design. **`crossFile = 0` is structural on java:** every `presentNotBound` row carries an owner.
+
+**And java is the clearest case of R149 in practice:** 89,759 rows are owner-declined, and java's own earlier
+measurement showed **80.5%** of its declined-but-resolvable rows would bind a declaration of a **different
+class**. The lane did not touch the owner channel. That restraint is why its number is trustworthy.
+
+### The lane corrected its own evidence protocol unprompted
+
+`run1` was taken **before** the declaration existed and reads clause 3/6 FAIL — correctly, because the gate
+cannot price a file that does not exist. **The lane did not present run1/run2 as the pair.** It ran a **third**
+arm so that **run2 and run3 are byte-identical over the final declaration bytes** (`820,472` lines, sha256
+`623c8522…`), and additionally showed the declaration is a **deterministic function of the arm** — regenerated
+from run2 and from run3 it is byte-identical. That is a stronger standard than "ran it twice", and it was
+reached without being asked.
+
+### The "SAME population" guard, demonstrated rather than described
+
+**Clause 3 fails on a 300-file sample and passes on the whole population — and that is the guard working.**
+The causes are measured over 11,152/11,152. Anyone re-running this lane on a subset and seeing clause 3 fail
+should read the population string, not the verdict. Both states were measured and both are recorded.
+
+| lane | clause 1 | clause 3 | clause 4 | clause 6 |
+| --- | --- | --- | --- | --- |
+| typescript | FAIL | **PASS** | PASS | **PASS** |
+| javascript | FAIL | **PASS** | — | **PASS** |
+| python | FAIL | **PASS** | — | **PASS** |
+| **java** | FAIL | **PASS** | — | **PASS** |
+| c · cpp · go · rust | FAIL | not priced | mixed | partial |
+
+**Four of eight wave lanes now answer clauses 3 and 6.**
