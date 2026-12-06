@@ -509,264 +509,361 @@
   },
   "__byKind": {
    "calls": {
-    "count": 747162,
-    "shape": "walled",
+    "count": 1168548,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 1168548,
     "resolved": 419473,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 747162,
     "wallBreakdown": {
      "ambiguous": 321702,
      "unresolved": 425460
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 1168548 edge(s) of this kind, of which 419473 resolved and 747162 did not (321702 ambiguous + 425460 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's calls row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `calls` row reports 0 edges, or reports an edge count other than 1168548, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "uses": {
-    "count": 93651,
-    "shape": "walled",
+    "count": 221727,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 221727,
     "resolved": 128074,
     "bindOK": 2,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 93651,
     "wallBreakdown": {
      "ambiguous": 66602,
      "unresolved": 27049
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 221727 edge(s) of this kind, of which 128074 resolved and 93651 did not (66602 ambiguous + 27049 unresolved; 2 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's uses row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `uses` row reports 0 edges, or reports an edge count other than 221727, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "contains": {
     "count": 680139,
-    "shape": "clean",
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 680139,
     "resolved": 680139,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 0,
-    "why": "every edge binds to exactly one declaration; contains is emitted post-loop from the completed symbol table, so no edge can miss",
+    "wallBreakdown": {
+     "ambiguous": 0,
+     "unresolved": 0
+    },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "clean",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 680139 edge(s) of this kind, of which 680139 resolved and 0 did not (0 ambiguous + 0 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's contains row reports a non-zero ambiguous or unresolved count for this kind"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `contains` row reports 0 edges, or reports an edge count other than 680139, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "imports": {
-    "count": 46705,
-    "shape": "walled",
+    "count": 47108,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 47108,
     "resolved": 403,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 46705,
     "wallBreakdown": {
      "ambiguous": 504,
      "unresolved": 46201
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 47108 edge(s) of this kind, of which 403 resolved and 46705 did not (504 ambiguous + 46201 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's imports row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `imports` row reports 0 edges, or reports an edge count other than 47108, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "references": {
-    "count": 4498,
-    "shape": "walled",
+    "count": 86896,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 86896,
     "resolved": 82398,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 4498,
     "wallBreakdown": {
      "ambiguous": 375,
      "unresolved": 4123
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 86896 edge(s) of this kind, of which 82398 resolved and 4498 did not (375 ambiguous + 4123 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's references row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `references` row reports 0 edges, or reports an edge count other than 86896, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "exports": {
-    "count": 1971,
-    "shape": "walled",
+    "count": 7930,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 7930,
     "resolved": 5959,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 1971,
     "wallBreakdown": {
      "ambiguous": 961,
      "unresolved": 1010
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 7930 edge(s) of this kind, of which 5959 resolved and 1971 did not (961 ambiguous + 1010 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's exports row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `exports` row reports 0 edges, or reports an edge count other than 7930, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "extends": {
-    "count": 4613,
-    "shape": "walled",
+    "count": 10469,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 10469,
     "resolved": 5856,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 4613,
     "wallBreakdown": {
      "ambiguous": 1540,
      "unresolved": 3073
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 10469 edge(s) of this kind, of which 5856 resolved and 4613 did not (1540 ambiguous + 3073 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's extends row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `extends` row reports 0 edges, or reports an edge count other than 10469, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "implements": {
-    "count": 87,
-    "shape": "walled",
+    "count": 959,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 959,
     "resolved": 872,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 87,
     "wallBreakdown": {
      "ambiguous": 1,
      "unresolved": 86
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 959 edge(s) of this kind, of which 872 resolved and 87 did not (1 ambiguous + 86 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's implements row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `implements` row reports 0 edges, or reports an edge count other than 959, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "overrides": {
-    "count": 250,
-    "shape": "walled",
+    "count": 5784,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 5784,
     "resolved": 5534,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 250,
     "wallBreakdown": {
      "ambiguous": 121,
      "unresolved": 129
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 5784 edge(s) of this kind, of which 5534 resolved and 250 did not (121 ambiguous + 129 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's overrides row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `overrides` row reports 0 edges, or reports an edge count other than 5784, over this population — then the kind is not produced here and the verdict is wrong."
     }
    },
    "instantiates": {
-    "count": 1473,
-    "shape": "walled",
+    "count": 3481,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 3481,
     "resolved": 2008,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 1473,
     "wallBreakdown": {
      "ambiguous": 570,
      "unresolved": 903
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 3481 edge(s) of this kind, of which 2008 resolved and 1473 did not (570 ambiguous + 903 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's instantiates row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `instantiates` row reports 0 edges, or reports an edge count other than 3481, over this population — then the kind is not produced here and the verdict is wrong."
+    }
+   },
+   "decorates": {
+    "count": 0,
+    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+    "edges": 0,
+    "resolved": 0,
+    "bindOK": 0,
+    "wall": 0,
+    "wallBreakdown": {
+     "ambiguous": 0,
+     "unresolved": 0
+    },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "notApplicable",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO AND NOT RULED AWAY — the grammar refuter FIRED on this kind. The served 489-node cpp grammar carries 12 candidate node(s) for it (__attribute__, __attribute, attribute_specifier, attribute, attribute_declaration, attributed_declarator, attributed_statement, _function_attributes_start, …), so a `notExpressible` verdict WOULD BE REFUTED BY THIS GATE and may not be written. ISO C++ HAS NO DECORATOR-APPLICATION CONSTRUCT. The nearest construct is ATTRIBUTES ([dcl.attr], `__attribute__((...))`, `[[nodiscard]]`): compiler metadata evaluated inside the attribute's own grammar, and nothing is applied to the declaration at construction time, while this kind's contract is an APPLIED CALLABLE. The refuter's hit here is a SUBSTRING ARTIFACT — it matched `attribute`/`__attribute__` in the node names, which is the attribute grammar, not a decorator. So the substantive reading is a language limitation, but `notExpressible` MAY NOT BE WRITTEN, because the gate's refuter would REFUTE it on those same node names. Recorded as `produced` with this reason: THE ZERO IS A LANGUAGE LIMITATION AS FAR AS THIS ANALYZER CAN SEE, AND UNPROVEN either way. THE ZERO IS THE LANGUAGE'S LIMITATION AS FAR AS THIS ANALYZER CAN SEE — stated as a reading, not as a proof. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "WOULD_BE_REFUTED",
+     "grammarCandidateNodes": [
+      "__attribute__",
+      "__attribute",
+      "attribute_specifier",
+      "attribute",
+      "attribute_declaration",
+      "attributed_declarator",
+      "attributed_statement",
+      "_function_attributes_start",
+      "_function_attributes_end",
+      "attribute_declaration_repeat1",
+      "attributed_declarator_repeat1",
+      "preproc_directive"
+     ],
+     "zeroReading": "LANGUAGE-LIMITATION"
+    },
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `decorates` row reports a NON-ZERO edge count over this population (the kind is produced after all), or the served grammar stops carrying any candidate node for it (then the reading above must be replaced by an unrefuted notExpressible claim)."
+    }
+   },
+   "renders": {
+    "count": 0,
+    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+    "edges": 0,
+    "resolved": 0,
+    "bindOK": 0,
+    "wall": 0,
+    "wallBreakdown": {
+     "ambiguous": 0,
+     "unresolved": 0
+    },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "notApplicable",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO AND NOT RULED AWAY — the grammar refuter FIRED on this kind. The served 489-node cpp grammar carries 11 candidate node(s) for it (template, template_declaration, template_instantiation, template_parameter_list, template_template_parameter_declaration, template_type, template_method, template_function, …), so a `notExpressible` verdict WOULD BE REFUTED BY THIS GATE and may not be written. C++ HAS NO MARKUP/COMPONENT CONSTRUCT, so no symbol renders another. Nothing in the grammar creates an element a component could render; the nearest data is an ordinary call whose NAME is a render verb (`Draw`, `Render`, `Paint`, `Show`, `AddChild`), which is a `calls` edge and is already published there. The refuter's hit is a SUBSTRING ARTIFACT — `template` matched `template_declaration`/`template_instantiation`, which are C++ GENERICS, not markup. `notExpressible` may not be written because the refuter fires on that artifact. Reading: LANGUAGE LIMITATION, unproven. THE ZERO IS THE LANGUAGE'S LIMITATION AS FAR AS THIS ANALYZER CAN SEE — stated as a reading, not as a proof. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "WOULD_BE_REFUTED",
+     "grammarCandidateNodes": [
+      "template",
+      "template_declaration",
+      "template_instantiation",
+      "template_parameter_list",
+      "template_template_parameter_declaration",
+      "template_type",
+      "template_method",
+      "template_function",
+      "template_argument_list",
+      "template_parameter_list_repeat1",
+      "template_argument_list_repeat1"
+     ],
+     "zeroReading": "LANGUAGE-LIMITATION"
+    },
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `renders` row reports a NON-ZERO edge count over this population (the kind is produced after all), or the served grammar stops carrying any candidate node for it (then the reading above must be replaced by an unrefuted notExpressible claim)."
+    }
+   },
+   "mixes_in": {
+    "count": 0,
+    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
+    "edges": 0,
+    "resolved": 0,
+    "bindOK": 0,
+    "wall": 0,
+    "wallBreakdown": {
+     "ambiguous": 0,
+     "unresolved": 0
+    },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "notApplicable",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED ZERO AND NOT RULED AWAY — the grammar refuter FIRED on this kind. The served 489-node cpp grammar carries 3 candidate node(s) for it (#include, preproc_include_token2, preproc_include), so a `notExpressible` verdict WOULD BE REFUTED BY THIS GATE and may not be written. C++ HAS EXACTLY ONE SUPERTYPE-COMPOSITION CONSTRUCT AND IT IS THE BASE CLAUSE. Every entry in `class D : A, B` DECLARES A BASE CLASS — is-a, with base subobject, vtable and base-constructor semantics — which this kind's contract explicitly excludes ('a mixin is not `extends`; there is no single base and the `with` list is not an inheritance clause'). Templates do NOT change this: a CRTP base `class D : B<D>` is still a base clause and is published as `extends` (the lane's own census counts 59 CRTP bases and 66 multi-base clauses, all declared bases). There is no `with`-like composition that does NOT declare a base, which is the one thing this kind needs. The refuter's hit is a SUBSTRING ARTIFACT: `include` matched `#include`/`preproc_include`, which is FILE inclusion, not member composition. Reading: LANGUAGE LIMITATION, not a defect — but unproven, and `notExpressible` may not be written because the refuter fires. THE ZERO IS THE LANGUAGE'S LIMITATION AS FAR AS THIS ANALYZER CAN SEE — stated as a reading, not as a proof. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "WOULD_BE_REFUTED",
+     "grammarCandidateNodes": [
+      "#include",
+      "preproc_include_token2",
+      "preproc_include"
+     ],
+     "zeroReading": "LANGUAGE-LIMITATION"
+    },
+    "falsifier": {
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `mixes_in` row reports a NON-ZERO edge count over this population (the kind is produced after all), or the served grammar stops carrying any candidate node for it (then the reading above must be replaced by an unrefuted notExpressible claim)."
     }
    },
    "part_of": {
-    "count": 43248,
-    "shape": "walled",
+    "count": 46929,
     "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
     "edges": 46929,
     "resolved": 3681,
     "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
     "wall": 43248,
     "wallBreakdown": {
      "ambiguous": 6052,
      "unresolved": 37196
     },
+    "source": "validation/m14/instruments/cpp/incoming-declaration.json — per-kind closure derived from the 555 disjoint TABLE 1 slices; [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+    "shape": "walled",
+    "expressibility": {
+     "verdict": "produced",
+     "reason": "MEASURED NON-ZERO on this population: 46929 edge(s) of this kind, of which 3681 resolved and 43248 did not (6052 ambiguous + 37196 unresolved; 0 spelled as a binding, a VERIFIED outcome). The kind is emitted and exercised, so there is nothing to rule about whether the language can say it. [population: parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no]",
+     "refuterResult": "NOT-APPLICABLE (edges > 0: a produced kind cannot be contradicted by a candidate node)"
+    },
     "falsifier": {
-     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 1000",
-     "wouldFail": "TABLE 1's part_of row reports a different ambiguous+unresolved count for this population, OR one of those edges resolves — either would mean the wall was the run's scope, not the corpus"
+     "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories BB_DUMP_LIMIT=100000000 npx tsx script/m14/incoming-gate.ts cpp cpp,hpp,hxx,cc,hh,cxx,c++,h,ipp,inl,cu 0 --dump",
+     "wouldFail": "TABLE 1's `part_of` row reports 0 edges, or reports an edge count other than 46929, over this population — then the kind is not produced here and the verdict is wrong."
     }
-   },
-   "decorates": {
-    "count": 0,
-    "shape": "notApplicable",
-    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
-    "edges": 0,
-    "resolved": 0,
-    "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
-    "ruling": "language-not-applicable",
-    "why": "ISO C++ has NO decorator-application construct. The nearest construct is ATTRIBUTES ([dcl.attr]): compiler metadata; even a call-shaped argument is evaluated inside the attribute's own grammar and nothing is applied to the declaration, while the contract's value is an APPLIED CALLABLE.",
-    "nearMissCensus": {
-     "instrument": "script/cpp-audit/relationship-coverage.ts",
-     "evidence": "validation/cpp-audit/relationship-coverage.json",
-     "attributeSites": 1425,
-     "attributeArgumentCalls": 28
-    },
-    "emittedAs": "calls (attribute-argument calls), exports (export attributes)",
-    "fixture": "cpp/ruled-decorates-attribute",
-    "falsifier": "a standardised C++ construct that names a callable and APPLIES it to a declaration at construction time — then this kind is expressible and this ruling is wrong",
-    "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
-   },
-   "renders": {
-    "count": 0,
-    "shape": "notApplicable",
-    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
-    "edges": 0,
-    "resolved": 0,
-    "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
-    "ruling": "language-not-applicable",
-    "why": "C++ has no component/markup construct, so no callable can RENDER another component. The nearest constructs are ordinary calls whose names are render verbs.",
-    "nearMissCensus": {
-     "instrument": "script/cpp-audit/relationship-coverage.ts",
-     "evidence": "validation/cpp-audit/relationship-coverage.json",
-     "renderVerbCalleeCalls": 763,
-     "breakdown": "Draw 185, Render 175, Paint 150, AddChild 91, paint 57, Show 40, ..."
-    },
-    "emittedAs": "calls",
-    "fixture": "cpp/ruled-renders-verb-calls",
-    "falsifier": "a C++ language construct in which a callable produces a component of a declared component type as output, distinguishable from a call by syntax or standard semantics",
-    "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
-   },
-   "mixes_in": {
-    "count": 0,
-    "shape": "notApplicable",
-    "population": "parsed=23237/23237 admitted=23237 exts=cpp,cc,cxx,c++,hpp,hxx,hh,h,ipp,inl,cu index=no",
-    "edges": 0,
-    "resolved": 0,
-    "bindOK": 0,
-    "source": "validation/m14/instruments/cpp/incoming-declaration.json — meta closure, DERIVED from the 555 disjoint TABLE 1 slices by script/m14/sliced-declaration.ts",
-    "ruling": "language-not-applicable",
-    "why": "C++ has exactly ONE supertype-composition construct — the base clause — and every entry DECLARES A BASE CLASS (is-a, with base constructor/vtable/subtyping semantics). The canonical value needs a `with`-like composition that does NOT declare a base.",
-    "nearMissCensus": {
-     "instrument": "script/cpp-audit/relationship-coverage.ts",
-     "evidence": "validation/cpp-audit/relationship-coverage.json",
-     "baseClauses": 3695,
-     "bases": 3790,
-     "multiBaseClauses": 66,
-     "crtpBases": 59
-    },
-    "emittedAs": "extends",
-    "fixture": "cpp/ruled-mixes-in-crtp",
-    "falsifier": "a C++ language construct composing a class's members WITHOUT declaring it as a base class",
-    "falsifierRun": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/cpp-audit/relationship-coverage.ts"
    }
   }
  },

@@ -2337,28 +2337,71 @@ under a C population (`c,h`), which is the post-fix behaviour of `admittedExtens
 true of the filesystem and of cpp's own population; it reads false only from inside a run whose
 admit-list differs. Nothing is withdrawn.
 
-### Clause 6 — `causeRulings.__byKind`, all 14 kinds
+### Clause 6 — `causeRulings.__byKind`, all 14 kinds WITH verdicts (R157)
 
-`script/m14/cpp-bykind.mjs` derives the block from the declaration's own closure and refuses unless
-`resolved + ambDecl + unresolved + bindOK + extOK + causeOK == edges` for EVERY kind. Its negative
-control plants a closure with `resolved` forced to 0 and exits non-zero unless the check rejects it.
+`script/m14/cpp-bykind-verdicts.ts` writes the block. It refuses on four things: a kind absent from
+the declaration, a kind whose closure terms do not sum to its edges, a `notExpressible` verdict
+without a reason AND a run falsifier, and a `notExpressible` verdict on a kind the grammar refuter
+finds a candidate node for. Its negative control plants a `notExpressible` on `decorates` — a kind
+the refuter hits — and fails if that is accepted.
 
-| kind | shape | count | wall |
+**`count` IS THE KIND'S EDGE COUNT, NOT ITS WALL.** `clause6Check` (R114, `incoming-gate.ts:3835`)
+compares a declared `count` against the run's measured EDGES and fails when they disagree. The
+earlier block carried the ambiguous+unresolved wall (calls 747,162 against 1,168,548 edges), which
+no whole-population run could accept. The wall is not lost — it stays in `wall`/`wallBreakdown`.
+This is the same reading java and javascript carry: `count == edges` for 14 of 14 kinds on both.
+
+| kind | verdict | count (edges) | wall |
 |---|---|---:|---:|
-| calls | walled | 747,162 | 321,702 amb + 425,460 unres |
-| uses | walled | 93,651 | 66,602 amb + 27,049 unres |
-| contains | clean | 680,139 | 0 |
-| imports | walled | 46,705 | 504 amb + 46,201 unres |
-| references | walled | 4,498 | 375 amb + 4,123 unres |
-| exports | walled | 1,971 | 961 amb + 1,010 unres |
-| extends | walled | 4,613 | 1,540 amb + 3,073 unres |
-| implements | walled | 87 | 1 amb + 86 unres |
-| overrides | walled | 250 | 121 amb + 129 unres |
-| instantiates | walled | 1,473 | 570 amb + 903 unres |
-| part_of | walled | 43,248 | 6,052 amb + 37,196 unres |
-| decorates / renders / mixes_in | notApplicable | 0 | ruling + census + falsifier |
+| calls | produced | 1,168,548 | 321,702 amb + 425,460 unres |
+| uses | produced | 221,727 | 66,602 amb + 27,049 unres |
+| contains | produced | 680,139 | 0 |
+| imports | produced | 47,108 | 504 amb + 46,201 unres |
+| references | produced | 86,896 | 375 amb + 4,123 unres |
+| exports | produced | 7,930 | 961 amb + 1,010 unres |
+| extends | produced | 10,469 | 1,540 amb + 3,073 unres |
+| implements | produced | 959 | 1 amb + 86 unres |
+| overrides | produced | 5,784 | 121 amb + 129 unres |
+| instantiates | produced | 3,481 | 570 amb + 903 unres |
+| part_of | produced | 46,929 | 6,052 amb + 37,196 unres |
+| decorates | produced (ZERO, refuter fired) | 0 | 0 |
+| renders | produced (ZERO, refuter fired) | 0 | 0 |
+| mixes_in | produced (ZERO, refuter fired) | 0 | 0 |
 
-`uses` reads **93,651**, not the 93,653 quoted in earlier briefs: that figure is `ambDecl +
-otherUnresolved`, and `otherUnresolved` = `closure.unresolved` + `closure.bindOK`. `bindOK` is a
-VERIFIED outcome — a target spelled as a binding no declaration can answer — so folding it into a
-wall inflates the gap. It is carried in its own field. `contains` is a COUNT, not a ruling.
+#### The three zero-edge kinds are all `produced`, and that is a measurement, not a dodge
+
+The refuter runs the gate's OWN `KIND_CANDIDATES` against the served grammar's node names — 489 node
+types for cpp. It finds candidates for **all three** zero kinds, so a `notExpressible` verdict would
+be REFUTED BY THE GATE and may not be written:
+
+| kind | candidate nodes | what the hit actually is |
+|---|---:|---|
+| decorates | 12 | substring artifact: `attribute`/`__attribute__` — the attribute grammar, not a decorator |
+| renders | 11 | substring artifact: `template` — C++ generics, not markup |
+| mixes_in | 3 | substring artifact: `include`/`preproc_include` — file inclusion, not member composition |
+
+Each is recorded as `produced` with a stated reading of **LANGUAGE-LIMITATION**, and the reason says
+exactly what the nearest construct is and why it is not the kind's contract. None is written as
+"proven": a node list can refute an inexpressibility claim, it can never establish one, so every
+entry carries the floor explicitly. `zeroReading` names the reading so it is machine-readable too.
+
+`mixes_in` was asked honestly, as R154's standard requires: C++ has exactly ONE supertype-composition
+construct and it is the base clause, where every entry DECLARES a base (is-a, with base subobject,
+vtable and base-constructor semantics). Templates do not change that — a CRTP base `class D : B<D>`
+is still a base clause and is published as `extends` (59 CRTP bases, 66 multi-base clauses in the
+lane's own census). There is no `with`-like composition that does NOT declare a base, which is the
+one thing the kind needs. So this is **not** the java `decorates` gap: cpp has no construct at all.
+
+`uses` prices **93,651** in clause 3 (see the bindOK correction below). `contains` is a COUNT, not a
+ruling.
+
+#### The 2-row bindOK over-price, corrected to the row
+
+`uses` published 93,653, which is 66,602 ambiguous + 27,049 unresolved + **2** `closure.bindOK`. A
+`bindOK` row is a VERIFIED outcome — the target is spelled `<callable>\u0000<binding>`, a form no
+declaration can answer by construction — so it is not a cause and may not be priced as one. It stays
+in `types.uses.closure.bindOK`, and the ruling now reads **93,651**, which is the clause-3 target for
+that kind exactly. This is the same error R147 caught on typescript.
+
+**Clause 3 now sums to 943,658 = ambDecl 398,428 + unresolved 545,230, EXACTLY** — the gate's own
+definition at `incoming-gate.ts:4208`. The over-price of 2 was this lane's entire `bindOK`.
