@@ -534,10 +534,62 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
         //
         // The reason travels WITH the claim (`languageNamespaceBasis`) so the disposition can be read
         // off the edge; it is not a key any claim channel reads, so it cannot misfire.
+        //
+        // THE CLAIM IS ALSO PUBLISHED AS THE RESOLUTION BASIS, and that second half is the fix
+        // measured below — the `languageNamespace` key above is verified by the m14 gate and read by
+        // NOTHING in production.
+        //
+        // MEASURED at HEAD on this project's live store (`brain.db`, read-only): the lane has 4,227
+        // referential edges of which **135 are bound, 0 declared external and 4,092 unresolved
+        // (96.8%)** — the worst ratio of any lane with real volume. The 4,092 are not a name-space
+        // failure: they are **16 distinct spellings**, and 4,057 of them (99.1%) name one of these
+        // five specification scalars. The analyzer already PROVED that (`languageNamespace` is on
+        // 4,077 of the 4,092), and the shared arbiter already VERIFIES it — running
+        // `script/m14/incoming-rule.ts:classifyEdge` over this lane's production emission classifies
+        // all 4,080 credited rows as `externalVerified/namespace`, 0 refuted.
+        //
+        // So the defect is not the claim, it is that the claim never reached the column the store
+        // reads. `brain_relationship.target_basis` is a GENERATED column whose only external branch
+        // is `json_extract(metadata, '$.isExternalTarget') = 1` (`src/brain/schema-ddl.ts:137`), and
+        // `languageNamespace` appears ZERO times anywhere in `src/` outside the analyzers that emit
+        // it. A row can therefore carry a verified, refutable, spec-backed external claim and still
+        // read `unresolved`. Measured across the whole store, **4,346 rows in 12 lanes** are in that
+        // state (graphql 4,077 · java 131 · python 83 · scala 22 · rust 13 · others).
+        //
+        // THIS LANE CAN ONLY FIX ITS OWN HALF, and the honest half is here: publish the same,
+        // already-verified fact through the key the store actually reads, exactly as the JS/TS lanes
+        // do (`src/ast/premerge-js-analyzer.ts:5659`) and as python already does on its dual-claimed
+        // rows. Nothing is inferred at this site — the guard is the same closed
+        // `SPEC_BUILTIN_SCALAR_SET` membership test, and the proof string says which list was
+        // consulted.
+        //
+        // WHAT THIS DOES NOT DO: it cannot make a false claim true. `isExternalTarget` here asserts
+        // "this spelling is one of the five scalars the GraphQL specification predeclares, so no
+        // document of the project answers it" — a statement about the LANGUAGE, which holds whether
+        // or not some markdown table elsewhere has a column headed `ID`. The one disclosed collision
+        // is exactly that: 11 project symbols carry the spelling `ID` (10 markdown table properties
+        // and one TypeScript constant, measured) and 20 edges name it. Those 20 are the cost this
+        // lane already accepted in writing for the namespace claim above ("the claim also re-reads
+        // the edges whose name a project answers anyway... 1,398 are a bare-name collision with two
+        // FIELDS called ID"), and the arbiter verifies them as `externalVerified` rather than
+        // refuting them. A markdown cell is not a GraphQL type, so this is not laundering a
+        // project-local name into an external claim: no GraphQL document in the project declares any
+        // of the five (measured: 0).
         ...(SPEC_BUILTIN_SCALAR_SET.has(target)
           ? {
               languageNamespace: [...SPEC_BUILTIN_SCALARS],
               languageNamespaceBasis: "graphql-spec-builtin-scalar",
+              // THE STORE-FACING HALF. `externalReason` is a stable bucket name; `externalProof`
+              // states the evidence so the claim is auditable from the row alone rather than from
+              // this comment; `bindingPolicy` names the disposition in the same vocabulary the
+              // indexer's refusal pass uses (`declared-external-import` at
+              // `parallel-indexer.ts:4204` is the sibling).
+              isExternalTarget: true,
+              externalReason: "graphql-spec-builtin-scalar",
+              externalProof:
+                "the target is one of the five scalars the GraphQL specification predeclares " +
+                "(String, Int, Float, Boolean, ID), and no document of this project declares it",
+              bindingPolicy: "declared-external-spec-builtin",
             }
           : {}),
       })
