@@ -191,6 +191,12 @@ const R_BASE_NAMESPACE_NAMES: readonly string[] = [
   "is.symbol", "is.language", "is.environment", "is.atomic", "is.recursive",
   // ── shape, sequence and selection ────────────────────────────────────────────────────────────
   "length", "lengths", "names", "unname", "unlist", "seq_len", "seq_along", "seq.int", "seq",
+  // THE FRAME AND DIMENSION VOCABULARY. Added 2026-12-07 after a CONSTRUCTED corpus
+  // (`data.frame` shaping, `subset`/`transform` pipelines, S3 dispatch) exercised every one of
+  // these and the list did not carry them, so 9 edges read `unresolved` on names the project
+  // declares nowhere. All eleven are `package:base`.
+  "dim", "nrow", "ncol", "rownames", "colnames", "structure", "subset", "transform",
+  "UseMethod", "stopifnot", "list.files",
   "rep", "rep_len", "rev", "sort", "order", "unique", "match", "which", "which.max", "which.min",
   "c", "list", "vector", "numeric", "character", "integer", "logical", "double", "raw", "complex",
   "matrix", "array", "factor", "data.frame", "split", "unsplit",

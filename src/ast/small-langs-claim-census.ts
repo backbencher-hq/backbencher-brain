@@ -166,6 +166,91 @@ for (const lang of Object.keys(LANGS)) {
   totals[lang] = t
 }
 
+/**
+ * ── THE PROMOTION AUDIT (`--promotion`) ──────────────────────────────────────────────────────
+ *
+ * A SECOND, INDEPENDENT question about the STORE rather than about an analyzer: does the shared
+ * cross-key promotion in `parallel-indexer.ts` statement 2c (a) see every claim key that exists,
+ * (b) leave alone every row whose name the project declares, and (c) refuse a TEXT-valued
+ * `metadata.external`?
+ *
+ * It is a verification of LEAD code, so it reports its findings and edits nothing. Run it against a
+ * store produced by `bb index` on a real corpus:
+ *
+ *     BB_STORE=/path/to/brain.db npx tsx src/ast/small-langs-claim-census.ts --promotion
+ *
+ * THE THREE ARMS, each one a question with a wrong answer available:
+ *
+ *   1. MISSED KEYS. Every JSON key on an unresolved row whose name is a *claim-like* spelling is
+ *      counted. A key carrying a proof that no promotion reads is a defect of the same class
+ *      `isExternal`/`languageNamespace`/`external` were.
+ *   2. THE REFUTABILITY GUARD. Of the rows statement 2c promoted (`externalReason =
+ *      'claimed-key-promoted'`), how many name a symbol the project DECLARES? The answer must be
+ *      zero: the guard's whole purpose is that a promotion can never launder a local name.
+ *   3. THE `= 1` RULE. `metadata.external` is also used as a TEXT marker (`"providedFunction"`).
+ *      A TEXT value must never be promoted; this arm counts any that were.
+ *
+ * AND ONE ORDERING FINDING, measured rather than asserted. `2c` requires `target_symbol_id IS NULL`
+ * and runs BEFORE statement 4, which UNBINDS cross-language rows and stamps
+ * `bindingPolicy = 'refused-cross-language-leaf'`. A row that 4 unbinds is therefore not visible to
+ * 2c on that pass: it keeps its proof and its unbound state, and the store reports it unresolved.
+ * Arm 4 counts exactly that population — proof present, unrefutable, still unpromoted, and stamped
+ * by the later rejection — so the size of the ordering gap is a number rather than an argument.
+ */
+if (process.argv.includes("--promotion")) {
+  const auditSql = (sql: string) => storeQuery(sql)
+  const one = (sql: string): number => Number(auditSql(sql).trim() || 0)
+  const rows = (sql: string): string[] => auditSql(sql).split("\n").filter(Boolean)
+  const out: Record<string, any> = {}
+
+  // ARM 1 — every claim-like key on an unresolved row, with its value SHAPE.
+  out.claimLikeKeys = rows(`
+    SELECT j.key || '=' || COALESCE(j.type,'?') || '  n=' || COUNT(*)
+    FROM brain_relationship r, json_each(r.metadata) j
+    WHERE r.target_symbol_id IS NULL
+      AND (j.key LIKE '%xternal%' OR j.key LIKE '%tandard%' OR j.key LIKE 'isStdlib%'
+           OR j.key LIKE '%amespace%' OR j.key LIKE '%ostGlobal%' OR j.key LIKE '%tandalone%')
+    GROUP BY j.key, j.type ORDER BY COUNT(*) DESC`)
+
+  // ARM 2 — the refutability guard on the rows 2c promoted.
+  out.promoted = one(`SELECT COUNT(*) FROM brain_relationship
+    WHERE json_extract(metadata,'$.externalReason') = 'claimed-key-promoted'`)
+  out.promotedButRefutable = one(`SELECT COUNT(*) FROM brain_relationship r
+    WHERE json_extract(r.metadata,'$.externalReason') = 'claimed-key-promoted'
+      AND r.target_symbol_id IS NULL
+      AND EXISTS (SELECT 1 FROM brain_symbol bs WHERE bs.name = r.target_external)`)
+
+  // ARM 3 — a TEXT-valued `external` must never be promoted.
+  out.promotedTextExternal = one(`SELECT COUNT(*) FROM brain_relationship
+    WHERE json_type(metadata,'$.external') = 'text'
+      AND json_extract(metadata,'$.isExternalTarget') = 1`)
+
+  // ARM 4 — THE ORDERING GAP: proof present, unrefutable, unpromoted, and stamped by the
+  // LATER cross-language rejection (which can only tag a row it had just unbound).
+  out.orderingGap = one(`SELECT COUNT(*) FROM brain_relationship r
+    WHERE r.target_symbol_id IS NULL
+      AND json_extract(r.metadata,'$.isExternalTarget') IS NOT 1
+      AND (json_extract(r.metadata,'$.isExternal') = 1
+           OR json_type(r.metadata,'$.languageNamespace') IS NOT NULL
+           OR json_extract(r.metadata,'$.external') = 1)
+      AND json_extract(r.metadata,'$.bindingPolicy') = 'refused-cross-language-leaf'
+      AND NOT EXISTS (SELECT 1 FROM brain_symbol bs WHERE bs.name = r.target_external)`)
+
+  if (JSON_MODE) console.log(JSON.stringify(out, null, 2))
+  else {
+    console.log("PROMOTION AUDIT — statement 2c against this store")
+    console.log("")
+    console.log("ARM 1 · claim-like keys on unresolved rows:")
+    for (const r of out.claimLikeKeys) console.log("   " + r)
+    console.log("")
+    console.log(`ARM 2 · rows promoted by 2c: ${out.promoted}`)
+    console.log(`        of those, naming a project declaration (MUST be 0): ${out.promotedButRefutable}`)
+    console.log(`ARM 3 · TEXT-valued external promoted (MUST be 0): ${out.promotedTextExternal}`)
+    console.log(`ARM 4 · ORDERING GAP (proof + unrefutable + unpromoted + later-rejected): ${out.orderingGap}`)
+  }
+  process.exit(0)
+}
+
 if (JSON_MODE) {
   console.log(JSON.stringify({ declarations: decl.size, languages: totals }, null, 2))
 } else {
