@@ -112,6 +112,17 @@ Binding them would raise the resolved count and lower the graph's honesty — th
 (`errors.New` → `session.New`). The fixture now asserts the **opposite**: an unproven receiver
 stays unresolved *and named*.
 
+## AB-15 — the gate had the same defect, and a sibling lane closed it
+
+Fix 1a fixed the three WITHDRAWAL paths. It did not touch the P0-2 gate — this campaign's most
+repeated defect shape, a fix that landed at one of N sites. The gate only ADDED a policy tag, so a
+row bound by `r2-bare-name` and then refused still carried `bindingBasis: "r2-bare-name"` with a NULL
+target: the store claiming to know how it chose a binding it had just removed. Closed in `d5cb08276`
+(`tag()` and Fix 2's declaration now `json_remove` the basis as they write the policy).
+
+Live store after both: **1** contradictory row remains (a `calls`/`trim` row whose basis survived a
+non-gate path), down from 297,065 at HEAD before this work.
+
 ## Falsification
 
 `script/xl/verify-resolution-fixes.mts` — 10 checks, all passing. Every arm was proven
