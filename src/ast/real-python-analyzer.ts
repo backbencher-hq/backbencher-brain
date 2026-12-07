@@ -690,8 +690,21 @@ const PY_BUILTIN_NAMESPACE: ReadonlySet<string> = new Set(
  *            member NAME and not the interpreter's namespace. Measured on the 400-file gate
  *            row: including `uses` certified 409 edges, 200 of them edges the project had
  *            already RESOLVED — the false-claim class, removed by this exclusion.
- *   `calls`  EXCLUDED, because the call emitter already returns on a builtin target
- *            (`PYTHON_BUILTINS` at the top of `processOneCall`), so a call can never name one.
+ *            THE ONE QUALIFICATION IS ADDITIVE AND NARROW: `uses` itself is still excluded for the
+ *            reason above. What the exclusion does not reach is a row whose TARGET is a namespace
+ *            name, and that shape was measured and refused (see the `uses` note inside
+ *            `certifyLanguageNamespaceRoutes`): the claim is verified against the TARGET, so a
+ *            member-leaf target cannot carry it, and widening the claim kind is the shared
+ *            arbiter's decision, not this lane's.
+ *   `calls`  EXCLUDED for the BLANKET claim, and the exclusion is right for the reason it gives:
+ *            the call emitter returns on a `PYTHON_BUILTINS` target (`processOneCall`), so a bare
+ *            `len(x)` / `print(x)` can never be an edge at all. What it does NOT cover is every
+ *            name in the NAMESPACE that is not a call in the filter — `SystemExit`,
+ *            `AssertionError`, `ValueError` are raised, not called, and are edge targets. Those
+ *            are admitted by `PY_NAMESPACE_BARE_CALL_REASONS` below: the row must be a CALL whose
+ *            reason says the callee is a BARE name, and the target must be OUTSIDE the call filter.
+ *            Measured on this population: 26 rows (24 `raise SystemExit(...)`, 2
+ *            `raise AssertionError(...)`), all previously unmarked and reading `unresolved`.
  *   `contains`, `exports`, `imports`, `overrides`, `instantiates` name declarations and import
  *            specifiers rather than language namespaces.
  *
@@ -704,6 +717,40 @@ const PY_BUILTIN_NAMESPACE: ReadonlySet<string> = new Set(
 const PY_NAMESPACE_CLAIM_TYPES: ReadonlySet<string> = new Set([
   "references", "extends", "implements", "decorates",
 ])
+
+/**
+ * THE NAMESPACE NAMES THE CALL EMITTER CAN NEVER HAVE SWALLOWED — the interpreter's namespace
+ * MINUS the call filter (`PYTHON_BUILTINS`), computed from the two declared lists rather than
+ * written out again.
+ *
+ * WHY THE SUBTRACTION IS THE GUARD. `PY_NAMESPACE_CLAIM_TYPES` excluded `calls` because the call
+ * emitter returns on a `PYTHON_BUILTINS` target — true, and it says exactly which names a `calls`
+ * row can therefore never carry. The 86 names the namespace holds and the filter does not are
+ * legal call targets, and the lane measures them: `raise SystemExit(main())` is a `calls` row with
+ * reason `bare-name-callee` and target `SystemExit`, and before this set it carried no claim and
+ * read `unresolved`. The subtraction keeps the original exclusion's property intact — a claim on a
+ * name the filter DID swallow is unreachable — while closing the half the exclusion assumed away.
+ */
+const PY_NAMESPACE_CALL_SURVIVORS: ReadonlySet<string> = (() => {
+  const out = new Set<string>()
+  for (const n of PY_BUILTIN_NAMESPACE) if (!PYTHON_BUILTINS.has(n)) out.add(n)
+  return out
+})()
+
+/**
+ * THE REASON CODES ON WHICH A `calls` EDGE'S TARGET IS A NAME THE SOURCE WROTE BARE.
+ *
+ * `bare-name-callee` is the call emitter's own code for `f(...)` where `f` is not bound in an
+ * enclosing function (`isLocalCalleeName`) — the shape `raise ValueError(...)` and `raise
+ * SystemExit(...)` produce. `in-file-class-constructor` is NOT here: an `instantiates` row names a
+ * class THIS FILE declared, which is the opposite of a namespace name.
+ *
+ * The other call codes carry receivers (`dispatch-on-receiver`, `external-member-call`) or are
+ * covered by their own claim mechanisms, and a `calls` row whose reason is not in this set keeps
+ * the old, blanket exclusion.
+ */
+const PY_NAMESPACE_BARE_CALL_REASONS: ReadonlySet<string> = new Set(["bare-name-callee"])
+
 
 /**
  * THE REASON CODES THAT SAY THE NAME IS BOUND IN THIS FILE, NOT IN THE LANGUAGE.
@@ -7589,14 +7636,46 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
     }
+    // THE IMPORT-BOUND NAMES, for the guard list above and nothing else. `boundByImport` is this
+    // certifier's REFUSAL list — "a file that imports this name owns it, not the interpreter" —
+    // and the two claim branches below each re-derive their own import evidence from
+    // `moduleImportBindings` where the fact they need is the INVERSE (an import is what makes the
+    // name a module). Keeping the two roles apart is what stops a refusal from being read as
+    // evidence.
     for (const r of ctx.relationships) {
       const md = r.metadata as Record<string, any> | undefined
       if (!md || typeof md !== "object") continue
       if (md.languageNamespace !== undefined) continue
       const label = String(r.type ?? r.relationshipType ?? "")
-      if (!PY_NAMESPACE_CLAIM_TYPES.has(label)) continue
       const tgt = String(r.target ?? "")
-      if (tgt.length === 0 || !PY_BUILTIN_NAMESPACE.has(tgt)) continue
+      if (tgt.length === 0) continue
+      // ── A CALL WHOSE TARGET IS A NAMESPACE NAME THE EMITTER COULD NOT SWALLOW ──────────────
+      // `raise SystemExit(main())` / `raise AssertionError(...)` are `calls` rows; the emitter's
+      // builtin filter only covers the CALLABLE builtins, so the exception and warning names reach
+      // the edge set and used to read `unresolved`. The three guards here are the ones the
+      // existing claim already stated (not declared here, not imported here, not a local binding)
+      // plus the reason code, which is what makes the target a name the source wrote BARE rather
+      // than a receiver's member leaf.
+      if (label === "calls") {
+        if (!PY_NAMESPACE_BARE_CALL_REASONS.has(String(md.reasonCode ?? ""))) continue
+        if (!PY_NAMESPACE_CALL_SURVIVORS.has(tgt)) continue
+        if (declaredHere.has(tgt)) continue
+        if (boundByImport.has(tgt)) continue
+        if (PY_NAMESPACE_REFUSING_REASONS.has(String(md.reasonCode ?? ""))) continue
+        md.languageNamespace = [...PY_BUILTIN_NAMESPACE]
+        continue
+      }
+      // ── A MEMBER READ IS NOT ADMITTED HERE, AND THAT WAS MEASURED, NOT ASSUMED ──────────────
+      // The tempting extension is the `uses` row whose route is a module (`os.path`, `sys.argv`):
+      // the LEAF is not a namespace name, but the ROOT is. It was implemented and MEASURED on this
+      // population and the arbiter REFUTED it on **119 rows** — and the refutation is the arbiter
+      // being right. The namespace claim is verified by matching its declared roots against the
+      // TARGET (`namespaceMatchOf(tgt, roots)`), and on a `uses` row the target is the member LEAF,
+      // so the claim can never verify a route. Widening the claim kind is not this lane's edit to
+      // make (the arbiter is shared by every lane), so the row keeps the old reading: the leaf it
+      // publishes is not a name the interpreter owns, and `unresolved` is the honest answer.
+      if (!PY_NAMESPACE_CLAIM_TYPES.has(label)) continue
+      if (!PY_BUILTIN_NAMESPACE.has(tgt)) continue
       if (declaredHere.has(tgt)) continue
       if (boundByImport.has(tgt)) continue
       if (PY_NAMESPACE_REFUSING_REASONS.has(String(md.reasonCode ?? ""))) continue
