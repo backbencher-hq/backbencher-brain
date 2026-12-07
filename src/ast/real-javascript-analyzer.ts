@@ -4997,7 +4997,38 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 confidence: 0.6,
                 ...this.lineField(node),
                 metadata: {
-                  isFieldAccess: true, bareRead: true,
+                  // JS-LANE FIX 2 (2026-12-06) — THIS ROW IS NOT A FIELD ACCESS, AND SAYING IT IS
+                  // COST 919 ROWS THEIR DECLARATION.
+                  //
+                  // `isFieldAccess` is the family's statement "a MEMBER was written at this site".
+                  // Two consumers act on it and both act on that meaning:
+                  //   · `parallel-indexer.ts:4171` REFUSES the name binding for every row carrying
+                  //     it (`UPDATE … SET target_symbol_id = NULL … WHERE json_extract(metadata,
+                  //     '$.isFieldAccess') = 1`) — correct for a member leaf, which no declaration
+                  //     can be found for by name;
+                  //   · `pool-worker.ts:1403` treats it as WRITTEN-SITE EVIDENCE that lifts the
+                  //     API-name fabrication guard.
+                  // This site is the BARE-IDENTIFIER walk. Its OWN gate above (`isMemberPart`, the
+                  // `p7?.type === "member_expression"` test) refuses any identifier whose parent is
+                  // a member_expression, so a row it emits is BY CONSTRUCTION not a member read —
+                  // and the AST agrees: of the 2,822 rows this site emits on this repository's 117
+                  // javascript files, **2,664 are written where no member_expression encloses the
+                  // identifier** (parameters, loop heads, call arguments, `return x`, class
+                  // heritage — `.tmp-js-lane/positions.py`, which reads the tree). The marker was
+                  // therefore false on essentially every bare identifier read it stamped, and on
+                  // the live store it put **919 rows** through a refusal whose stated predicate
+                  // ("this is a property read") is not true of them: 140 of the 919 name a
+                  // declaration the row's OWN FILE publishes, which the store's own resolver
+                  // (`resolveTargetStmt`: own file first) answers without any guessing.
+                  //
+                  // WHAT THE ROW STILL SAYS, and why that is enough: `bareRead: true` is this
+                  // site's own claim and it is TRUE — a bare identifier was read. The two existing
+                  // consumers are unaffected in what they can see: the fabrication guard has no
+                  // family entry for a bare name (its API-name families are member names — see
+                  // `NOISE_TARGET_FAMILIES`), and the binding claim is decided at emission, so the
+                  // store keeps declaring it (`localBinding: true`) exactly as before the marker
+                  // was introduced.
+                  bareRead: true,
                   ...(boundRead ? { localBinding: true } : {}),
                   ...(bScopeId ? { localBindingScope: bScopeId } : {}),
                   ...(importedRead ? { importedBinding: importedRead } : {}),
@@ -5270,6 +5301,38 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       if (t === "for_statement" || t === "for_in_statement") {
         const loopScope = newScope(n, "block", scope, false)
+        // JS-LANE FIX 1 (2026-12-06): A for-in/of HEADER BINDS TOO — AND THIS MODEL DID NOT RECORD IT.
+        //
+        // ECMA-262 §14.7.5.6 ForIn/OfHeadEvaluation creates a LEXICAL binding for the header's
+        // LEFT side, so a read of that name inside the loop body is a local binding by the
+        // language's own rule. Every other binding position is recorded here through a
+        // `variable_declarator` — but the pinned grammar writes a plain loop header
+        // (`for (const e of xs)`, `for (let k in o)`, and the sloppy-mode `for (var v of xs)`)
+        // as `for_in_statement` with the left side being a BARE `identifier` NODE, never a
+        // declarator. Measured with the grammar on this repository's own corpus: **374 such loop
+        // heads across 74 of the 117 javascript files** (`.tmp-js-lane/loophole.py`, which reads the
+        // tree rather than the model). So the model had no scope that declared those names, and
+        // every read of one fell through `isLocalBindingName`'s `resolveBindingKind` — which is what
+        // makes a read lose its claim and, through the store, look for a declaration that cannot
+        // exist. Recorded here in the loop's own scope with the SAME sticky `var` rule the
+        // `variable_declarator` branch applies (the grammar exposes the keyword as `kind`), and the
+        // same pair reader the declarator and parameter branches use, so a destructuring header
+        // (`for (const [a, b] of xs)`) binds both names rather than neither.
+        if (t === "for_in_statement") {
+          const left = n.childForFieldName("left")
+          const kindNode = n.childForFieldName("kind")
+          const kindText = kindNode?.text ?? ""
+          // NO `kind` IS NOT A DECLARATION. `for (x of xs)` with no keyword ASSIGNS an existing
+          // binding (ECMA-262 §14.7.5.6 step 5, the "ForIn/OfBodyEvaluation with assignment"
+          // path): the grammar reports `kind` as NULL there, and recording `x` as a binding of
+          // this loop would deny the declaration it actually names — the exact false claim this
+          // model exists to avoid. Only a written `const` / `let` / `var` declares.
+          const declares = kindText === "const" || kindText === "let" || kindText === "var"
+          if (left && declares) {
+            const headTarget = kindText === "var" ? hoistTarget(loopScope) : loopScope
+            for (const pair of this.collectPatternPairs(left)) addName(headTarget, pair.name, pair.node)
+          }
+        }
         for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) walk(c, loopScope) }
         return
       }

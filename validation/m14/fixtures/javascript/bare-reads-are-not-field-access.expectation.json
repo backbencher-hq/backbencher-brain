@@ -1,0 +1,72 @@
+{
+  "fixtureId": "javascript/bare-reads-are-not-field-access",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JS-LANE FIXES 1 AND 2 (2026-12-06), both measured on the live store before they were written. FIX 2: the bare-identifier READ site stamped `isFieldAccess: true` on every row it emitted, but that marker is the family's statement 'a MEMBER was written at this site' and two consumers act on that meaning — `parallel-indexer.ts:4171` refuses the name binding for every row carrying it, and `pool-worker.ts:1403` reads it as written-site evidence. The site's own gate ('isMemberPart', the parent-node test directly above it) already refuses any identifier whose parent is a member_expression, so the marker was FALSE on the rows it stamped: measured from the tree on this repository's 117 javascript files, 2,664 of 2,822 such rows are written where no member_expression encloses the identifier (.tmp-js-lane/positions.py). On the live store the false marker left 919 rows refused under a predicate that was not true of them — 140 of them name a declaration the row's OWN FILE publishes, which the store's own resolver answers without guessing. FIX 1: a for-in/of HEADER is a lexical binding (ECMA-262 §14.7.5.6), but the pinned grammar writes `for (const e of xs)` as `for_in_statement` whose LEFT side is a bare identifier node, never a declarator, so the binding model recorded no scope for those names — measured 374 such headers across 74 of the 117 files (.tmp-js-lane/loophole.py). A read of one then failed isLocalBindingName's resolveBindingKind and lost its claim. AUTHORED AFTER THE RUN for the exact `from`/`target` pairs (each printed by the analyzer on this file), BEFORE the corpus re-measurement that prices the fix.",
+  "expectSymbols": [
+    { "name": "loopHeader", "kind": "function" },
+    { "name": "catcher", "kind": "function" },
+    { "name": "memberRead", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "loopHeader",
+      "target": "loopHeader\u0000e",
+      "meta.bareRead": true,
+      "meta.localBinding": true,
+      "note": "FIX 1 — `for (const e of xs)`: the loop header declares `e`, so its read inside the body is a local binding. Pre-fix this row published a BARE `e` (the model had no scope declaring it) and the store then looked for a declaration of `e` in the project."
+    },
+    {
+      "type": "uses",
+      "from": "catcher",
+      "target": "catcher\u0000err",
+      "meta.bareRead": true,
+      "meta.localBinding": true,
+      "note": "the catch-parameter control: this claim was already right and must stay right."
+    },
+    {
+      "type": "uses",
+      "from": "paramRead",
+      "target": "paramRead\u0000value",
+      "meta.bareRead": true,
+      "meta.localBinding": true,
+      "note": "the parameter control: already claimed, must stay claimed."
+    },
+    {
+      "type": "uses",
+      "from": "memberRead",
+      "target": "count",
+      "meta.isFieldAccess": true,
+      "note": "FIX 2's CONTROL — a genuine member read. The marker is TRUE for it and must survive the fix, or the guard has been over-corrected."
+    },
+    {
+      "type": "uses",
+      "from": "memberRead",
+      "target": "memberRead\u0000box",
+      "meta.isFieldAccess": true,
+      "meta.chainRoot": true,
+      "note": "FIX 2's second control — the chain ROOT of `box.count` is written inside a member_expression, so its marker is also true. Its target carries the local-binding claim spelling because `box` is this function's parameter."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "target": "loopHeader\u0000xs",
+      "meta.isFieldAccess": true,
+      "note": "FIX 2 — `xs` is a parameter read in a loop header, written OUTSIDE any member_expression. Pre-fix it carried the member marker."
+    },
+    {
+      "type": "uses",
+      "target": "paramRead\u0000value",
+      "meta.isFieldAccess": true,
+      "note": "FIX 2 — `return value` is a bare read of a parameter, not a member access."
+    },
+    {
+      "type": "uses",
+      "target": "catcher\u0000err",
+      "meta.isFieldAccess": true,
+      "note": "FIX 2 — `return err` is a bare read of a catch parameter, not a member access."
+    }
+  ]
+}
