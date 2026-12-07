@@ -54,10 +54,12 @@ const CPP_CITATION_STDLIB_ROOTS: ReadonlySet<string> = new Set([
  * `extOK` with the identical vocabulary.
  *
  * CONTRACT, unchanged from the C lane: cite ONLY a listed symbol, cite EXACTLY it (a single-element
- * `languageNamespace`), and only for an UNQUALIFIED spelling (`foo::malloc` names someone else's
- * function, not the C library's). `strict-absent` keeps the name model's answer wherever the run
- * declares the name itself — a project that defines `free` wins, the discipline that stopped the
- * `std::move` claim displacing duckdb's own `move`.
+ * `languageNamespace`), and only for a spelling that names the C library rather than some other scope.
+ * A THIRD-PARTY scope is refused (`foo::malloc` names someone else's function, not the C library's),
+ * while the `std` scope is ADMITTED because that is where ISO C++ puts the same function — see
+ * `cppIsoCLibraryCite`. `strict-absent` keeps the name model's answer wherever the run declares the
+ * name itself — a project that defines `free` wins, the discipline that stopped the `std::move` claim
+ * displacing duckdb's own `move`.
  */
 const CPP_CITATION_ISO_C_ROOTS: ReadonlySet<string> = new Set([
   "printf", "fprintf", "sprintf", "snprintf", "vprintf", "puts", "putchar", "fputs", "fputc",
@@ -75,15 +77,47 @@ const CPP_CITATION_ISO_C_ROOTS: ReadonlySet<string> = new Set([
   "char32_t", "time_t", "clock_t", "div_t", "ldiv_t",
 ])
 
-/** A BARE (unqualified) spelling of a committed ISO C library name, or {}. */
+/**
+ * A committed ISO C library name reached WITHOUT a project scope, or {}.
+ *
+ * TWO SPELLINGS NAME THE SAME C LIBRARY, and the contract has to admit both:
+ *
+ *   1. UNQUALIFIED (`printf`, `strncpy`) — in scope through a C header. This was the only admitted
+ *      form before the `std::` arm, and it stays the common one in C++ source.
+ *   2. `std::`-ROOTED (`std::printf`, `::std::printf`) — the SAME function, reached through the C++
+ *      header `<cstdio>`/`<cstring>`/`<cstdlib>`, which is exactly where ISO C reserves those names
+ *      in C++. The committed vocabulary `iso-c-stdlib` is the authority for the LEAF; `std` is not a
+ *      third-party namespace that could rename it, so the leaf is still the standard library's own.
+ *
+ * THE OLD GUARD REFUSED BOTH NON-UNQUALIFIED FORMS. `if (t.includes("::")) return {}` was written to
+ * stop `foo::malloc` — a project scope's own `malloc` is not ISO C's — but `::` is not a reliable
+ * proxy for "some other scope": it also rejects the ONE namespace that HOLDS the C library. Measured
+ * on the admitted corpus: 4 C++ translation units carrying NO ISO C call at all, so the corpus prices
+ * this at 0 rows — the lane's own fixture population is where it bites, and there all 3
+ * `std::`-qualified ISO C call sites (`std::strncpy`, `std::snprintf`, `std::printf`) published NO
+ * claim while the identical unqualified row reads `extOK`. The scale is small and stated as small:
+ * this is a CORRECTNESS gap in the claim's contract, not a recall win.
+ *
+ * WHAT STILL REFUSES, and this is the safety half of the contract:
+ *   · any OTHER scope (`foo::malloc`, `mylib::free`) — a scope's `malloc` may be someone else's;
+ *   · a DEEPER path under `std` (`std::foo::printf`) — ISO C's printf is a direct member of `std`;
+ *   · a leaf outside the committed vocabulary;
+ *   · a name the run itself declares — carried by `strict-absent` below, not by this test, so a
+ *     project that defines `printf` keeps the name model's answer.
+ */
 function cppIsoCLibraryCite(qualified: string, leaf: string): Record<string, unknown> {
   if (process.env.BB_CPP_CITATION === "0") return {}
   if (leaf === "" || !CPP_CITATION_ISO_C_ROOTS.has(leaf)) return {}
-  // Unqualified ONLY: any `::` in the source spelling means the author named a scope, and a scope's
-  // `free` is not ISO C's.
   const t = String(qualified ?? "").trim()
-  if (t.includes("::")) return {}
-  return { languageNamespace: [leaf], languageNamespacePolicy: "strict-absent" }
+  // `::std::printf` and `std::printf` are the same scope spelled with/without the global qualifier.
+  const unqual = t.startsWith("::") ? t.slice(2) : t
+  if (unqual === leaf) return { languageNamespace: [leaf], languageNamespacePolicy: "strict-absent" }
+  // A `std`-ROOTED spelling whose remainder IS the leaf, and nothing deeper.
+  const STD = "std::"
+  if (unqual.startsWith(STD) && unqual.length > STD.length && unqual.slice(STD.length).trim() === leaf) {
+    return { languageNamespace: [leaf], languageNamespacePolicy: "strict-absent" }
+  }
+  return {}
 }
 
 /** `metadata.languageNamespace` for a call this lane may CITE, or {} — see the block above.
