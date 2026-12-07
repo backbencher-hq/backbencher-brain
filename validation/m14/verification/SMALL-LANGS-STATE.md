@@ -206,3 +206,153 @@ Committed as `4958bc5e5`.
 
 `npx tsc --noEmit` clean (ignoring the pre-existing `src/ast/python-lane-probe.ts` error, which
 is another lane's file).
+
+---
+
+# ROUND 2 — external corpora, and an audit of statement 2c
+
+Reviewed 2026-12-07. Two parts, per the owner's brief.
+
+## The honest constraint, confirmed independently
+
+The 24 corpora at `.corpus/` carry **no** lua, scala or r, and 1 `.java` / 0 `.c` / 4 `.cpp`. My four
+languages have essentially no external corpus. I re-measured rather than taking this on trust, and it
+holds. So Part 1 constructs one, and Part 2 (the higher-value work) audits lead code on real corpora.
+
+## Part 2 — the audit of statement 2c (VERIFIED, not asserted)
+
+Two independent real corpora indexed with the current binary, in separate `BB_DATA_DIR` stores:
+
+| corpus | files | relationship rows | promoted by 2c | **refutable among them** | TEXT-`external` promoted | ordering gap |
+|---|---|---|---|---|---|---|
+| lodash (JS) | 66 | 54,281 | 640 | **0** | **0** | **73** |
+| express (JS) | 190 | — | 123 | **0** | **0** | **3** |
+
+Instrument: `npx tsx src/ast/small-langs-claim-census.ts --promotion` (read-only; `BB_STORE=<db>`).
+
+### Q1 — are there rows carrying a claim key the promotion did NOT include?
+
+**Yes, one, and it is correctly excluded.** `metadata.hostGlobal` appears on 53 unresolved lodash rows
+and 149 on express. It is **not** a claim: the writer at `premerge-js-analyzer.ts:3526` pairs it with
+`bindReason: "host-global-receiver"` — it is a *diagnostic reason* for why a call was left unresolved,
+not a statement that the target is outside the project. Promoting it would be a category error.
+Every other claim-like key found (`isExternal`, `isExternalTarget`, `languageNamespace`, `external`,
+`isStdlib`, `externalRef`, `stdlibModule`) is either already promoted, already refused with a
+measurement, or absent from these corpora. **No key is missing from 2c.**
+
+`isExternalTarget` occurs in two JSON types — `true` (analyzer-written) and `integer 1` (2c's own
+`json_set`) — and both are read identically by `target_basis`. Not a defect.
+
+### Q2 — does the `NOT EXISTS` guard protect rows whose name IS declared?
+
+**Yes, completely.** 640/640 (lodash) and 123/123 (express) promoted rows name **zero** project
+declarations. Measured directly:
+
+```sql
+SELECT COUNT(*) FROM brain_relationship r
+WHERE json_extract(r.metadata,'$.externalReason') = 'claimed-key-promoted'
+  AND r.target_symbol_id IS NULL
+  AND EXISTS (SELECT 1 FROM brain_symbol bs WHERE bs.name = r.target_external);
+-- lodash 0 · express 0
+```
+
+Rows the guard withheld are real: `test`, `parseInt`, `max`, `min`, `concat`, `indexOf` all name
+project declarations in lodash and were left alone.
+
+### Q3 — is the `= 1` rule behaving for TEXT-valued `external`?
+
+**Yes.** I tested all four shapes by inserting synthetic rows into a **copy** of the store and running
+2c's predicate verbatim:
+
+| metadata.external | promoted? | correct? |
+|---|---|---|
+| `"providedFunction"` (TEXT) | **no** | ✅ |
+| `"providedFunction"` + `isExternal:1` | yes (via `isExternal`) | ✅ |
+| `1` (integer) | yes | ✅ |
+| `true` (JSON bool) | yes | ✅ |
+
+Store confirmations: `json_type='text' AND isExternalTarget=1` → **0 rows** on both corpora. The
+`sql` lane's `"providedFunction"` marker is exactly what the `= 1` (not "presence") choice protects.
+
+### FINDING — a statement-ordering defect in 2c (lead's call, not mine to fix)
+
+**2c runs before statement 4, and statement 4 unbinds rows.** 2c requires
+`target_symbol_id IS NULL`; statement 4 (`parallel-indexer.ts:4353`) sets `target_symbol_id = NULL`
+and stamps `bindingPolicy = 'refused-cross-language-leaf'` on rows that were **still bound** when 2c
+ran. Every row 4 unbinds on a pass is therefore invisible to 2c on that same pass: it keeps its
+earned proof and its unbound state, and the store reports it unresolved.
+
+**Proved by controlled experiment** on a copy of the lodash store, same rows, only the order varied:
+
+| arm | order | promoted | rows left stranded |
+|---|---|---|---|
+| A (production) | 2c → 4 | **0** | **73** |
+| B (reversed) | 4 → 2c | **73** | **0** |
+
+The predicate itself is **correct** — run alone on a fresh copy it promotes 73/73. The defect is
+purely that it runs on the wrong side of statement 4. `bb index --post` does **not** heal it (measured:
+73 before, 73 after), because the bounded gate runs only when `touchedFileIds.length > 0`, which is
+empty on a post-only pass.
+
+**Suggested fix (lead-owned file, not edited by me):** move statement 2c after statement 4 in the
+`statements` array at `parallel-indexer.ts:4096`. Any statement with the `target_symbol_id IS NULL`
+precondition that means "gate 4 already refused this" must run after the gate that unbinds.
+
+## Part 1 — a CONSTRUCTED corpus (stated plainly: constructed, not external)
+
+**Why constructed:** the on-disk corpora contain zero R, lua and scala files, so there is nothing to
+measure those analyzers against. The corpus is at `.tmp-small-langs/corpus/small-langs` — 9 files,
+**not** a substitute for an external corpus and not reported as one.
+
+**Rust** (4 files + Cargo.toml): 3-module crate with `use` imports, a trait with two `impl`s,
+`Vec`/`HashMap`/`Arc<Mutex<>>`, iterator chains (`iter/map/collect`, `filter_map`), closures, a
+derive macro, `#[from]` conversion, and receiver-typed method calls. Declares 4 real dependencies.
+
+**R** (5 files): `data.frame` shaping, native pipe `|>`, `subset`/`transform` pipelines, S3
+`UseMethod` dispatch, `library()` calls, `source()` across files.
+
+### Measured result on the constructed corpus
+
+| language | canonical unresolved (before) | after | store-visible claims | refutable |
+|---|---|---|---|---|
+| rust | 33 calls + 4 refs | unchanged (correct) | 47 (`prelude` 37, `std-path` 6, `builtin-attribute` 4) | **0** |
+| r | 16 | **9** | 41 → **48** | **0** |
+
+Rust was **not** changed. Its residual is method leaves on receiver types a one-file analyzer cannot
+know (`to_string`, `map`, `iter`, `collect`, `lock`, `unwrap`, `insert`) plus the declared-dependency
+names (`Deserialize`, `Serialize`, `HashMap`, `Arc`, `Mutex`, `serde`). Binding those by leaf name is
+the retracted guess. `serde::{Deserialize, Serialize}` are `use`-imported and *do* carry
+`importedName`/`packageScope` claims — they stay unresolved because the arbiter cannot verify a
+specifier with no import evidence in a fixture-only tree, which is honest.
+
+### The defect the constructed corpus found — in MY OWN list
+
+Eleven `package:base` names were missing from `R_BASE_NAMESPACE_NAMES`: `dim`, `nrow`, `ncol`,
+`rownames`, `colnames`, `structure`, `subset`, `transform`, `UseMethod`, `stopifnot`, `list.files`.
+Added. `read.csv` (**utils**) and `aggregate` (**stats**) were **refused** — the list is
+`package:base` by construction, and widening it to "whatever the corpus uses" is the laundering shape
+it exists to prevent.
+
+**Paired falsification, from source, same corpus, same store:**
+
+| list | claims | refuted |
+|---|---|---|
+| 184 names (with the eleven) | **48** | 0 |
+| 173 names (reverted) | **41** | 0 |
+
+Store-level: canonical unresolved **56 → 49** with the fix, back to **56** when reverted.
+
+## What I refused this round
+
+1. **Editing `parallel-indexer.ts`** — the ordering defect is real and proven, but that file is
+   lead-owned. Reported with a controlled experiment and a one-line suggested fix instead.
+2. **Promoting `metadata.hostGlobal`** — measured to be a diagnostic (`bindReason:
+   host-global-receiver`), not a claim. Promoting it would be a category error, and the brief's own
+   `isStdlib` refusal is the same reasoning.
+3. **Binding rust's method leaves** — receiver type is unknowable from one file.
+4. **Adding `read.csv`/`aggregate` to the R list** — they are `utils` and `stats`, not `base`.
+5. **Treating the constructed corpus as external evidence** — it is constructed, and labelled as such.
+
+## Commits
+
+`76bcd9f6f` — the R list extension + the `--promotion` audit in the census instrument.
