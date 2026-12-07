@@ -177,6 +177,38 @@ if (twins.length === 2) {
   )
 }
 
+// THE SYMBOL'S OWN NAME MUST BE IN ITS OWN VECTOR.
+//
+// A retrieval property, not a bookkeeping one. The OLD builder failed it for 34,944 of 420,675
+// symbols (8.3%) on the reference store: the text was
+// `source_text || [name, qualified_name, docstring].join(" ")`, so `source_text` WON OUTRIGHT.
+// A JSON key whose source_text is the whole enclosing object, or a Markdown cell whose
+// source_text is the whole table row, produced a vector that never mentioned the symbol. The row
+// was "covered" and useless — the worst combination, because the coverage total looked fine.
+//
+// The text is not persisted (only the vector is), so this asserts the BUILDER directly, plus
+// totality: buildEmbeddingText must never return an empty string for any input shape.
+const { buildEmbeddingText } = await import("../../src/ast/parallel-indexer")
+const cases: Array<[string, Parameters<typeof buildEmbeddingText>[0]]> = [
+  ["documented class", { name: "SessionService", symbol_type: "class", docstring: "Handles user sessions.", source_text: "/** Handles user sessions. */ export class SessionService {", language: "typescript" }],
+  ["json key (STRUCTURAL, name only)", { name: "retries", symbol_type: "property", docstring: null, source_text: '{"timeout":5000,"retries":3}', language: "json" }],
+  ["markdown cell (STRUCTURAL)", { name: "L5 — SCOPED-VERIFIED", symbol_type: "type", docstring: null, source_text: "| a | b |\n|---|---|\n| x | y |", language: "markdown" }],
+  ["data member (name+doc)", { name: "seq", symbol_type: "property", docstring: "monotonic counter", source_text: "private seq = 0", language: "typescript" }],
+  ["code function", { name: "validateToken", symbol_type: "function", docstring: "Validates a token.", source_text: "export function validateToken(t: string) { return t.length > 0 }", language: "typescript" }],
+  ["docstring only, no source", { name: "lonely", symbol_type: "function", docstring: "does a thing", source_text: null, language: "typescript" }],
+  ["name only, nothing else", { name: "bare", symbol_type: "variable", docstring: null, source_text: null, language: "typescript" }],
+]
+for (const [label, row] of cases) {
+  const text = buildEmbeddingText(row)
+  const nm = String(row.name ?? "")
+  check(`own name retained: ${label}`, text.length > 0 && text.includes(nm.split(/\s+/)[0]), text.slice(0, 60) || "<empty>")
+}
+check(
+  "buildEmbeddingText is TOTAL (never empty, even for a nameless row)",
+  buildEmbeddingText({}).length > 0,
+  buildEmbeddingText({}),
+)
+
 // Structural-key languages get the SHORT text but must still be covered: this is the exact
 // population a "skip JSON" optimisation would quietly delete.
 const jsonCov = q(
