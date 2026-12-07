@@ -303,6 +303,7 @@ async function attemptRequest(
   options: EmbeddingRuntimeOptions,
   source: string,
   inputType?: "query" | "passage",
+  task?: string,
 ): Promise<AttemptResult> {
   // Stamped onto every error raised below, so a diagnostic reading a failure out
   // of this process can name WHICH endpoint and model it came from instead of
@@ -317,6 +318,12 @@ async function attemptRequest(
     // explicit, and the two sides are NOT interchangeable: passages for stored
     // symbols, query for the search query. Sending neither is a 400 from NIM.
     ...(inputType ? { input_type: inputType } : {}),
+    // JINA SPELLS IT `task`, AND IGNORES `input_type` ENTIRELY. Measured on
+    // jina-embeddings-v5-omni-small: `input_type: "passage"` returns the same vector as
+    // sending nothing (mean abs diff 0.017953), while task retrieval.passage vs
+    // retrieval.query really moves it (0.014046). Without this a Jina index embeds both
+    // sides identically, losing the asymmetric gain while appearing correctly configured.
+    ...(task ? { task } : {}),
   })
   const parsedUrl = new URL(url)
   const endpoint = parseEndpoint(cfg.baseURL)
@@ -490,7 +497,7 @@ export async function embedOpenAICompatible(
   texts: string[],
   cfg: EmbeddingConfig,
   optionsOverride?: EmbeddingRuntimeOptions,
-  requestOptions?: { inputType?: "query" | "passage" },
+  requestOptions?: { inputType?: "query" | "passage"; task?: string },
 ): Promise<number[][]> {
   if (!Array.isArray(texts) || texts.length === 0) return []
   const options = optionsOverride ?? readRuntimeOptions()
@@ -507,7 +514,7 @@ export async function embedOpenAICompatible(
   if (latched) throw latched
 
   try {
-    return await runProvider(texts, cfg, options, "primary", 1, requestOptions?.inputType)
+    return await runProvider(texts, cfg, options, "primary", 1, requestOptions?.inputType, requestOptions?.task)
   } catch (primaryError: any) {
     if (primaryError?.name !== "EmbeddingApiError") throw primaryError
     if (primaryError.kind === "auth" || primaryError.kind === "not_found") {
@@ -537,7 +544,7 @@ export async function embedOpenAICompatible(
     const fbLatched = authLatch.get(latchKey(fbCfg.baseURL, fbCfg.model))
     if (fbLatched) throw fbLatched
     try {
-      const vectors = await runProvider(texts, fbCfg, options, "fallback", options.fallbackRetries + 1, requestOptions?.inputType)
+      const vectors = await runProvider(texts, fbCfg, options, "fallback", options.fallbackRetries + 1, requestOptions?.inputType, requestOptions?.task)
       log.debug("fallback embedding provider served the batch", { model: fbCfg.model })
       return vectors
     } catch (fallbackError: any) {
@@ -560,6 +567,7 @@ async function runProvider(
   source: string,
   maxAttempts: number,
   inputType?: "query" | "passage",
+  task?: string,
 ): Promise<number[][]> {
   // One request per chunk, and the chunk size is a CEILING rather than a
   // partition: a 100-input indexing batch is still a single request, which is the
@@ -575,7 +583,7 @@ async function runProvider(
     let attempt = 0
     for (;;) {
       try {
-        const result = await attemptRequest(batch, cfg, options, source, inputType)
+        const result = await attemptRequest(batch, cfg, options, source, inputType, task)
         out.push(...result.vectors)
         break
       } catch (e: any) {

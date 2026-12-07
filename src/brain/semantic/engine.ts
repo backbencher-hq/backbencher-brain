@@ -76,6 +76,26 @@ export namespace SemanticEngine {
     return undefined
   }
 
+  /**
+   * Jina's REST API spells the asymmetry `task`, not `input_type`, and SILENTLY IGNORES
+   * `input_type`: measured on jina-embeddings-v5-omni-small, sending
+   * `input_type: "passage"` returns the same vector as sending nothing at all
+   * (mean abs diff 0.017953), while `task: "retrieval.passage"` vs `"retrieval.query"`
+   * really does move the vector (0.014046). So a Jina index built through the generic
+   * path would embed queries and passages identically and lose the asymmetric gain
+   * while LOOKING configured correctly.
+   *
+   * Only the retrieval family takes `retrieval.*`; the omni model also accepts them, and
+   * that is the family we benchmark (126.7 symbols/sec, 1024-dim).
+   */
+  export function embeddingTask(
+    cfg: { baseURL: string; model: string },
+    kind: "query" | "passage",
+  ): string | undefined {
+    if (!/api\.jina\.ai/i.test(cfg.baseURL)) return undefined
+    return kind === "query" ? "retrieval.query" : "retrieval.passage"
+  }
+
   /** Model name that produced the most recent embedding (API model, or
    *  "none" when no embedding has succeeded in this process). */
   export function lastEmbeddingError(): string | null {
@@ -260,6 +280,7 @@ export namespace SemanticEngine {
           }
           const res = await embedOpenAICompatible([text], cfg, undefined, {
             inputType: embeddingInputType(cfg, "query"),
+            task: embeddingTask(cfg, "query"),
           })
           if (res.length > 0) {
             _embeddingAvailable = true
@@ -454,7 +475,7 @@ export namespace SemanticEngine {
         throw open
       }
       try {
-        return await embedOpenAICompatible(slice, cfg, runtime, { inputType: embeddingInputType(cfg, "passage") })
+        return await embedOpenAICompatible(slice, cfg, runtime, { inputType: embeddingInputType(cfg, "passage"), task: embeddingTask(cfg, "passage") })
       } catch (e: any) {
         if (isRateLimitError(e)) {
           _apiRetryAttempt += 1
@@ -502,7 +523,7 @@ export namespace SemanticEngine {
             opts.timeoutMs !== undefined
               ? { ...readRuntimeOptions(), timeoutMs: opts.timeoutMs }
               : undefined,
-            { inputType: embeddingInputType(cfg, "passage") },
+            { inputType: embeddingInputType(cfg, "passage"), task: embeddingTask(cfg, "passage") },
           )
           if (embeddings.length > 0) {
             _apiRetryAt = 0
