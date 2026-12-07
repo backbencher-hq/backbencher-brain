@@ -7526,6 +7526,19 @@ class TypeScriptAnalysisRunner {
     }
     buildScopeTree(root)
     const classFields = new Map<string, ReceiverTypeHint>()
+    /**
+     * FIELD FACTS ARE KEYED BY CLASS INSTANCE, which is what `thisFieldOwner` returns
+     * (`<startIndex>:instance`) — a key that only means anything INSIDE ONE FILE. A parameter
+     * property's declared type is collected here and attached to the field AFTER the class-field
+     * walk, by (owner key, field name), so the instance key never has to be reconstructed from a
+     * class NAME.
+     */
+    const parameterPropertyTypes: {
+      classNode: Node
+      name: string
+      type: string
+      parameter: Node
+    }[] = []
     const topLevelClasses = new Map<string, Node | null>()
     const typeMembers = new Map<string, Map<string, string>>()
     const elementTypes = new Map<number, Map<string, string>>()
@@ -7959,6 +7972,24 @@ class TypeScriptAnalysisRunner {
             ownClassMembers.set(owner, names)
             if (extractModifiersFromNode(parameter).isPrivate)
               privateClassMembers.add(`${owner}:${pattern.text}`)
+            // A PARAMETER PROPERTY IS A FIELD THE FILE DECLARES, and its type is written on the
+            // parameter. It was recorded as an own MEMBER (so an inherited field cannot shadow it)
+            // but never as a TYPED member, so `class A { constructor(private svc: Service) {} }`
+            // + `this.svc.run()` produced NO owner, while the plain-field spelling
+            // (`svc: Service` in the class body) already resolved through the `this` evidence
+            // class. MEASURED on `test/fixtures/m45-studio/src/services/order-service.ts`: at HEAD
+            // all six `this.inventory.*` / `this.pricing.*` calls carried `typescriptUnresolvedReceiver`
+            // and the store withdrew them; with the type read, all six carry
+            // `owner=InventoryService|PricingService`. SIX rows on that file, 5 of them the whole
+            // in-corpus population of the shape (see the lane report).
+            const parameterType = this.annotationTypeName(parameter)
+            if (parameterType)
+              parameterPropertyTypes.push({
+                classNode: node,
+                name: pattern.text,
+                type: parameterType,
+                parameter,
+              })
           }
         }
         const side = extractModifiersFromNode(member).isStatic
@@ -8097,11 +8128,55 @@ class TypeScriptAnalysisRunner {
         })
       }
       if (ownerType && type && !extractModifiersFromNode(n).isStatic) {
+        // FIRST WRITER WINS, and the guard is PER MEMBER NAME — which is enough for TypeScript's
+        // declaration merging: two `interface Settings { ... }` blocks merge into ONE type and
+        // contribute DIFFERENT member names, so both are recorded. MEASURED on a two-block
+        // fixture: both members resolved before and after any change here, so a "drop the entry
+        // on conflict" rule would have had no population and could only remove owners on a
+        // construct the language rejects anyway. Kept as-is deliberately.
         const byMember = typeMembers.get(ownerType) ?? new Map<string, string>()
         if (!byMember.has(nameNode.text)) byMember.set(nameNode.text, type)
         typeMembers.set(ownerType, byMember)
       }
     }
+    // (a2) PARAMETER PROPERTIES — `constructor(private svc: Service) {}` declares the FIELD `svc`
+    // with the type written on the parameter. Attached here rather than during the class-body scan
+    // because the field tables are keyed by class INSTANCE, which only exists once the class nodes
+    // are known (`thisFieldOwner`).
+    //
+    // WHY THIS IS A MISS AND NOT A REFUSAL: the interface spelling of the same declaration
+    // (`interface A { svc: Service }`) already typed `this.<field>.m()` through the `this` evidence
+    // class; a parameter property declared the same member with the same written type and produced
+    // NO owner, so the row was withdrawn as an unproven receiver. The source states the type in
+    // both spellings; only one was read.
+    for (const p of parameterPropertyTypes) {
+      const instanceKey = `${p.classNode.startIndex}:instance`
+      const staticOwner = extractModifiersFromNode(p.parameter).isStatic
+      if (staticOwner) continue
+      if (this.hasEnclosingTypeParameter(p.classNode, p.type)) continue
+      const previous = classFields.get(`${instanceKey}:${p.name}`)
+      if (previous === undefined)
+        classFields.set(`${instanceKey}:${p.name}`, {
+          type: p.type,
+          evidence: "param-property",
+        })
+      else if (previous.type !== p.type) {
+        classFields.delete(`${instanceKey}:${p.name}`)
+        conflictedFields.add(`${instanceKey}:${p.name}`)
+      }
+      // THE SAME ATTACHMENT FOR THE NAME-KEYED MEMBER TABLE, which is what a member chain
+      // (`cfg.<paramProperty>.m()` and the destructuring path) reads: the class NAME is the key
+      // there, and the declaration merging rule above applies unchanged.
+      const className = enclosingTypeDeclName(p.parameter)
+      if (className) {
+        const byMember = typeMembers.get(className) ?? new Map<string, string>()
+        const previousType = byMember.get(p.name)
+        if (previousType === undefined) byMember.set(p.name, p.type)
+        else if (previousType !== p.type) byMember.delete(p.name)
+        typeMembers.set(className, byMember)
+      }
+    }
+
     // (b) DECLARATORS — the C1/C2/C3/C4/C6/C7 initialiser and annotation classes.
     for (const n of order(pendingDeclarators)) {
       const nameNode = n.childForFieldName("name") ?? n.namedChild(0)
@@ -9027,14 +9102,28 @@ class TypeScriptAnalysisRunner {
     }
   }
 
-  /** The name of the class/interface a member declaration belongs to, walking up to the body. */
+  /** The name of the class/interface/TYPE ALIAS a member declaration belongs to, walking up to
+   *  the body.
+   *
+   *  `type_alias_declaration` is here for the same reason the interface is: `type Ctx = { svc:
+   *  Service }` writes the member `svc` with its type `Service` in THIS FILE, and the receiver
+   *  `c: Ctx` then states its own type. It was absent, so every property_signature inside an alias
+   *  was collected and then dropped for want of an owner name — MEASURED on a three-line fixture:
+   *  `function f(c: Ctx) { c.svc.run() }` published NO owner and the store withdrew the row, while
+   *  the identical `interface Ctx { svc: Service }` spelling resolved through the `this`-path
+   *  table. The rule is unchanged (a member's declared type, read off the file's own declaration);
+   *  only the set of declaration forms it reads was too small.
+   *
+   *  A `property_signature` can only appear inside an `object_type`, so recognising the alias name
+   *  cannot attribute an `= SomeOther` alias's members to itself: it has none. */
   private enclosingTypeName(n: Node): string | null {
     let p: Node | null = n.parent
     while (p) {
       if (
         p.type === "class_declaration" ||
         p.type === "abstract_class_declaration" ||
-        p.type === "interface_declaration"
+        p.type === "interface_declaration" ||
+        p.type === "type_alias_declaration"
       ) {
         const name = p.childForFieldName("name") ?? p.namedChild(0)
         return name &&
@@ -13427,6 +13516,36 @@ const JS_GLOBAL_CONSTRUCTORS = new Set([
   "CompositionEvent",
   "BeforeUnloadEvent",
 ])
+
+/** The NAME of the class an own MEMBER is written in, read from the declaration's own `name`
+ *  field. The one difference from the method `enclosingTypeName` is the STOP rule: this helper
+ *  keeps walking through a function boundary, because a parameter property's type belongs to the
+ *  class that wrote it even when that class is declared inside a function — and the field tables it
+ *  feeds are keyed by class INSTANCE, which is unambiguous regardless of nesting. `enclosingTypeName`
+ *  stops at a function boundary on purpose (its answer feeds member WALKS, where a class nested in a
+ *  function is not a file-level type). */
+function enclosingTypeDeclName(node: Node): string | null {
+  for (let p: Node | null = node.parent; p; p = p.parent) {
+    if (
+      p.type === "class_declaration" ||
+      p.type === "abstract_class_declaration" ||
+      p.type === "interface_declaration"
+    ) {
+      const name = p.childForFieldName("name") ?? p.namedChild(0)
+      return name &&
+        (name.type === "type_identifier" || name.type === "identifier")
+        ? name.text
+        : null
+    }
+    if (
+      p.type === "statement_block" ||
+      p.type === "function_declaration" ||
+      p.type === "method_definition"
+    )
+      return null
+  }
+  return null
+}
 
 export class RealTypeScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
   analyze(
