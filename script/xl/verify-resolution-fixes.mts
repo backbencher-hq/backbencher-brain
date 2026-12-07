@@ -361,6 +361,83 @@ console.log("Fix 2c — a proof on the gate's key is visible to the store, unles
   )
 }
 
+// ── Fix L-2b: the non-code guard must not refuse an edge whose two ends are one file ─────────
+//
+// Gate 1 refuses any non-`contains` edge whose target is a symbol in a structural-key language
+// (json/yaml/xml/markdown/css...). Its premise is about a NAME COINCIDENCE falling on a data key —
+// a real risk across files. It is NOT a risk inside one document, where the analyzer parsed both
+// endpoints out of the same syntax tree. L-2 already granted that exemption to `contains`; this arm
+// pins it for every other type.
+//
+// Measured on the live store before the fix: 115 non-contains edges refused while their target's
+// `qualified_name` is declared in the SOURCE'S OWN FILE (json 79, xml 12, scss 5, css 4, ...).
+//
+// SEEDED, and it calls the PRODUCTION pass, because both earlier versions of a gate arm in this
+// file were vacuous: one queried a fixture that emitted none of the rows, one ran a COPY of the SQL
+// and so proved nothing about whether the shipped gate applies it.
+console.log("")
+console.log("Fix L-2b — a same-file edge is not refused as a non-code coincidence")
+{
+  const { applyP02BindingGates } = await import("../../src/ast/parallel-indexer")
+  // Two json-ish symbols in ONE file, plus a target symbol in ANOTHER file, so the two arms differ
+  // only in whether the endpoints share a file.
+  const mk = (id: string, name: string, fileId: string) => {
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+       VALUES (?, ?, ?, ?, ?, 'property', 'file', 1)`,
+    ).run(id, projectId, fileId, name, name)
+  }
+  const fileA = `${projectId}:seeded-a.json`
+  const fileB = `${projectId}:seeded-b.json`
+  // The seeded symbols need REAL brain_file rows: the FK is enforced, and the non-code predicate
+  // reads brain_file.language, so a fabricated file id would make this arm test nothing.
+  for (const fid of [fileA, fileB]) {
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_file
+         (id, project_id, relative_path, path, language, file_hash, has_syntax_errors,
+          time_created, time_updated)
+       VALUES (?, ?, ?, ?, 'json', 'seed', 0, 0, 0)`,
+    ).run(fid, projectId, fid.slice(projectId.length + 1), fid.slice(projectId.length + 1))
+  }
+  mk(`${projectId}:sym-src-a`, "sourceA", fileA)
+  mk(`${projectId}:sym-tgt-same`, "sameFileTarget", fileA)
+  mk(`${projectId}:sym-tgt-other`, "otherFileTarget", fileB)
+
+  const seedEdge = (id: string, src: string, tgt: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, ?, NULL, 'uses', 0.5, '{}')`,
+    ).run(id, projectId, src, tgt)
+
+  seedEdge(`${projectId}:rel:samefile`, `${projectId}:sym-src-a`, `${projectId}:sym-tgt-same`)
+  seedEdge(`${projectId}:rel:otherfile`, `${projectId}:sym-src-a`, `${projectId}:sym-tgt-other`)
+
+  applyP02BindingGates(db as any, projectId)
+
+  const samefile = one(
+    `SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:samefile`)
+  const otherfile = one(
+    `SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:otherfile`)
+
+  // The seeded files are .json, so the non-code predicate applies to BOTH rows' target language.
+  // The SAME-file row must survive; the cross-file row must still be refused.
+  check(
+    "a same-file edge to a non-code symbol is NOT refused",
+    samefile?.t !== null && samefile?.t !== undefined,
+    `target_symbol_id=${samefile?.t}`,
+  )
+  check(
+    "a CROSS-file edge to a non-code symbol is STILL refused (the guard still guards)",
+    otherfile?.t === null,
+    `target_symbol_id=${otherfile?.t}`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)

@@ -4107,6 +4107,25 @@ export function applyP02BindingGates(
     //
     //    The remaining types keep the gate unchanged: the guard exists for calls, uses,
     //    imports and the rest, and for those it is still right.
+    //    L-2b (2026-12-06, data-languages lane): THE SAME EXEMPTION IS OWED TO ANY EDGE
+    //    WHOSE TWO ENDPOINTS LIVE IN ONE FILE, not just to `contains`.
+    //
+    //    L-2 scoped this gate by relationship TYPE, and that fixed 117,897 containment rows.
+    //    But the premise it states — "this vocabulary has no callers", i.e. a name in a
+    //    structural-key language cannot be the thing an edge means — is a claim about a NAME
+    //    COINCIDENCE, and there is no coincidence when the analyzer emitted both endpoints from
+    //    the same document it parsed. Measured on the live store: **115 non-contains edges were
+    //    refused while their target's `qualified_name` is declared in the SOURCE'S OWN FILE** —
+    //    json 79, xml 12, scss 5, css 4, markdown 3, svelte 3, vue 3, html 2, toml 2, yaml 2.
+    //    Example: `package.json` emits `npm run build` as a `calls` edge whose target
+    //    `package.scripts.build` is the literal `qualified_name` of a symbol in that same file,
+    //    46/46 of its `calls` rows and 24/24 of its `uses` rows. Nulling those deletes a real
+    //    intra-document fact, exactly as L-2 found for containment.
+    //
+    //    The gate still fires for the population it exists for: an edge whose non-code target
+    //    lives in a DIFFERENT file, where a name match really could be a coincidence.
+    //    This cannot resurrect a wrong binding: the exemption only applies where the target is
+    //    already a stored symbol in the same file as the source, which is a fact the store holds.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-non-code-target-language")}
@@ -4115,7 +4134,12 @@ export function applyP02BindingGates(
        AND EXISTS (
          SELECT 1 FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
          WHERE ts.id = brain_relationship.target_symbol_id
-           AND lower(COALESCE(tf.language, '')) IN (${nonCode}))`,
+           AND lower(COALESCE(tf.language, '')) IN (${nonCode}))
+       AND NOT EXISTS (
+         SELECT 1 FROM brain_symbol ss
+         JOIN brain_symbol ts2 ON ts2.id = brain_relationship.target_symbol_id
+         WHERE ss.id = brain_relationship.source_symbol_id
+           AND ts2.file_id = ss.file_id)`,
     // 2. The analyzer's own external claim: a stdlib/module-path target, an
     //    external target, a package-qualified leaf whose owner is not resolved
     //    per file, or a property/field access. Binding any of these by name is
