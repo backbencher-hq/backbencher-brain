@@ -463,6 +463,79 @@ console.log("Fix L-2b — a same-file edge is not refused as a non-code coincide
   )
 }
 
+// ── TS-T1: a callable PROPERTY member is a stated spelling, not an inference ──────────────────
+//
+// `FILTER_KINDS.calls` admits {function, method, constructor}. TS/JS write callable members as
+// PROPERTIES (`interface Options { comment?: (c: string) => void }`), stored with
+// symbol_type='property', so the member was filtered out and the row withdrawn as
+// owner-without-provable-member even though the receiver's type states the member and the member's
+// type states it is callable.
+//
+// The guard is NOT "widen calls to property" — measured, that binds 298 rows including
+// package.json script keys (`build`, `test:unit`) whose return_type is 'string'. A property is
+// admitted ONLY when its stored return_type declares a callable type.
+//
+// Seeded and driven through the PRODUCTION pass, because four arms in this file have already been
+// vacuous by querying a fixture that emitted none of the rows, or by copying SQL instead of calling
+// the shipped function.
+console.log("")
+console.log("TS-T1 — a property is bindable as a call only when its type is CALLABLE")
+{
+  const { resolveMemberTargetsByOwner } = await import("../../src/ast/member-owner-resolution")
+  const fileX = `${projectId}:ts1-a.ts`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'ts1-a.ts', 'ts1-a.ts', 'typescript', 'seed', 0, 0, 0)`,
+  ).run(fileX, projectId)
+  const mkSym = (id: string, name: string, kind: string, owner: string | null, ret: string | null) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration,
+          owner_symbol_id, return_type)
+       VALUES (?, ?, ?, ?, ?, ?, 'file', 1, ?, ?)`,
+    ).run(id, projectId, fileX, name, name, kind, owner, ret)
+
+  mkSym(`${projectId}:ts1-class`, "Opts", "class", null, null)
+  // callable property: must be ADMITTED
+  mkSym(`${projectId}:ts1-callable`, "onRun", "property", `${projectId}:ts1-class`, "(c: string) => void")
+  // non-callable property: must stay FILTERED (the package.json script-key shape)
+  mkSym(`${projectId}:ts1-notcallable`, "build", "property", `${projectId}:ts1-class`, "string")
+  mkSym(`${projectId}:ts1-src-call`, "caller1", "function", null, null)
+  mkSym(`${projectId}:ts1-src-build`, "caller2", "function", null, null)
+
+  const mkEdge = (id: string, src: string, target: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, NULL, ?, 'calls', 0.5, ?)`,
+    ).run(id, projectId, src, target, JSON.stringify({ owner: "Opts" }))
+
+  mkEdge(`${projectId}:rel:ts1-callable`, `${projectId}:ts1-src-call`, "onRun")
+  mkEdge(`${projectId}:rel:ts1-build`, `${projectId}:ts1-src-build`, "build")
+
+  resolveMemberTargetsByOwner(db as any, projectId, { reconcile: true })
+
+  const callable = one(
+    `SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:ts1-callable`)
+  const notCallable = one(
+    `SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:ts1-build`)
+
+  check(
+    "a callable property member IS bound as a call target",
+    callable?.t === `${projectId}:ts1-callable`,
+    `target=${callable?.t}`,
+  )
+  check(
+    "a NON-callable property member is NOT bound (script-key guard holds)",
+    notCallable?.t === null || notCallable?.t === undefined,
+    `target=${notCallable?.t} for a property typed 'string'`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)

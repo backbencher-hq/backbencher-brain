@@ -79,6 +79,22 @@ const CLASS_LIKE = ["class", "interface", "trait", "enum"] as const
  * member symbol. Both lists are deliberately the census's, including `constructor` in `calls` and
  * `variable` in `uses`.
  */
+/**
+ * Does a stored `return_type` DECLARE a callable type? Used only to admit a `property` member into
+ * a `calls` resolution (see membersOf). Deliberately a narrow, positive test on the stored type
+ * string: an arrow signature (`(c: string) => void`), a parenthesised signature, or the bare
+ * `Function` type. A `string`/`number`/object-typed property is NOT callable and stays filtered, so
+ * package.json script keys cannot be bound as calls.
+ */
+function isCallablePropertyType(returnType: unknown): boolean {
+  if (typeof returnType !== "string") return false
+  const t = returnType.trim()
+  if (t === "") return false
+  if (t.includes("=>")) return true
+  if (t === "Function" || t === "function") return true
+  return t.startsWith("(")
+}
+
 const FILTER_KINDS: Record<string, Set<string>> = {
   calls: new Set(["function", "method", "constructor"]),
   uses: new Set(["function", "method", "property", "constant", "enum_member", "variable"]),
@@ -430,10 +446,10 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     }
 
     // ---- members, keyed by the declaration that owns them -------------------------------------
-    const membersByOwner = new Map<string, Map<string, { id: string; kind: string }[]>>()
+    const membersByOwner = new Map<string, Map<string, { id: string; kind: string; callable?: boolean }[]>>()
     for (const row of rawDb
       .prepare(
-        `SELECT id, name, symbol_type, owner_symbol_id FROM brain_symbol
+        `SELECT id, name, symbol_type, owner_symbol_id, return_type FROM brain_symbol
           WHERE project_id = ? AND owner_symbol_id IS NOT NULL AND owner_symbol_id != ''`,
       )
       .all(projectId) as any[]) {
@@ -444,7 +460,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       let byMember = membersByOwner.get(owner)
       if (!byMember) { byMember = new Map(); membersByOwner.set(owner, byMember) }
       const list = byMember.get(name) ?? (byMember.set(name, []), byMember.get(name)!)
-      list.push({ id, kind: String(row?.symbol_type ?? "") })
+      list.push({ id, kind: String(row?.symbol_type ?? ""), callable: isCallablePropertyType(row?.return_type) })
       // PHP methods are case insensitive; properties and constants retain case.
       if (phpClassIds.has(owner) && row.symbol_type === "method" && name !== name.toLowerCase()) {
         const folded = name.toLowerCase()
@@ -637,7 +653,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           continue
         }
       }
-      const membersOf = (id: string): { id: string; kind: string }[] => {
+      const membersOf = (id: string): { id: string; kind: string; callable?: boolean }[] => {
         const members = membersByOwner.get(id)
         const candidates = [...(members?.get(target) ?? [])]
         if (phpClassIds.has(id) && target !== target.toLowerCase()) {
@@ -645,7 +661,24 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
             if (method.kind === "method" && !candidates.some(candidate => candidate.id === method.id)) candidates.push(method)
           }
         }
-        return candidates.filter((m) => !allowed || allowed.has(m.kind))
+        // A CALLABLE PROPERTY IS A STATED SPELLING, NOT AN INFERENCE (TS-T1).
+        //
+        // `FILTER_KINDS.calls` admits {function, method, constructor}. TS/JS write callable members
+        // as PROPERTIES constantly — `interface Options { comment?: (c: string) => void }` — and the
+        // member is stored with symbol_type='property', so `membersOf` filtered out the only
+        // candidate and the row was withdrawn as `owner-without-provable-member` even though the
+        // receiver's type states the member and the member's type states it is callable.
+        //
+        // The guard is NOT "widen calls to include property": measured, that binds 298 rows
+        // including package.json script keys (`build`, `test:unit`, `ts-check`) whose owner is NULL
+        // and whose return_type is 'string'. A property is admitted ONLY when its stored
+        // return_type DECLARES a callable type — `=>` present, or a `(`-prefixed signature, or the
+        // bare `Function` type. Under that rule the TS lane measured 32/32 owner-carrying bindings
+        // admitted and ALL correct, with all 27 script-key shapes excluded.
+        return candidates.filter((m) => {
+          if (!allowed || allowed.has(m.kind)) return true
+          return m.kind === "property" && m.callable === true && allowed.has("function")
+        })
       }
 
       const direct = membersOf(ownerId)
