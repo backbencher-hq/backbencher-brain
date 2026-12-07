@@ -1,0 +1,26 @@
+=== [lodash] before=v0.2.4 ===
+16:59:17
+✓ indexed 76 files, 3576 symbols, 54807 relationships, 3576 embeddings in 49.8s
+=== [lodash] after=HEAD ===
+17:03:47
+  ✓ import lane: 0 symbol(s), 102 package name(s) of 169 row(s) — 29 specifier(s) name no indexed file, 38 name no symbol
+✓ indexed 76 files, 3576 symbols, 54587 relationships, 2030 embeddings in 55.1s
+=== [lodash] store sizes ===
+133M	<corpus-root>/mcp/backbencher-brain/.cmp/ab/lodash-before
+110M	<corpus-root>/mcp/backbencher-brain/.cmp/ab/lodash-after
+=== [argu] before=v0.2.4 ===
+17:05:57
+    ❌ Hash Drift (Stale Files): 15 of 45 indexed files have changed on disk since indexing. EXACT: every indexed file was content-hashed, so this is the project's drift count and this status is a measurement, not an estimate.
+✓ indexed 45 files, 1445 symbols, 5715 relationships, 513 embeddings in 11.5s
+=== [argu] after=HEAD ===
+17:06:48
+    ❌ Hash Drift (Stale Files): 15 of 45 indexed files have changed on disk since indexing. EXACT: every indexed file was content-hashed, so this is the project's drift count and this status is a measurement, not an estimate.
+✓ indexed 45 files, 1446 symbols, 5267 relationships, 647 embeddings in 17.8s
+=== [argu] store sizes ===
+26M	<corpus-root>/mcp/backbencher-brain/.cmp/ab/argu-before
+29M	<corpus-root>/mcp/backbencher-brain/.cmp/ab/argu-after
+=== [caddy] before=v0.2.4 ===
+17:07:30
+✓ indexed 393 files, 8573 symbols, 49874 relationships, 5314 embeddings in 130.6s
+=== [caddy] after=HEAD ===
+17:14:43
