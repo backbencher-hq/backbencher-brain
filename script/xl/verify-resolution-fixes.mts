@@ -275,6 +275,74 @@ console.log("Fix 1b — a refusal marker names the predicate that actually fired
   )
 }
 
+// ── Fix 2c: a claim published on the OTHER external key must not be invisible to the store ────
+//
+// TWO KEYS EXIST AND ARE NOT INTERCHANGEABLE. `metadata.isExternal` is the key
+// `script/m14/incoming-rule.ts` verifies; `metadata.isExternalTarget` is the key the STORE reads,
+// through the generated `brain_relationship.target_basis` column. Ten analyzers publish a complete
+// proof on the first and nothing on the second, so the row reads `unresolved` while the analyzer has
+// already proved where it comes from. Measured on the live store: 121 such rows.
+//
+// THIS ARM SEEDS ITS OWN ROWS. The first version queried the fixture and passed on a build with the
+// fix deleted, because the fixture emits no `isExternal`-only row at all — a check that cannot fail
+// is not evidence. So it now writes two rows that differ ONLY in refutability and runs the real
+// statement-2c predicate against them.
+console.log("")
+console.log("Fix 2c — a proof on the gate's key is visible to the store, unless it is refutable")
+{
+  const seed = (id: string, name: string, extra: Record<string, unknown>) => {
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, NULL, NULL, ?, 'uses', 0.5, ?)`,
+    ).run(id, projectId, name, JSON.stringify(extra))
+  }
+  // `readFileSync` is NOT declared by this fixture -> the claim is UNREFUTABLE and must be promoted.
+  seed(`${projectId}:rel:seed-unrefutable`, "readFileSync-not-declared-here", { isExternal: true })
+  // `Box` IS declared by the box.ts fixture -> the claim is REFUTABLE and must NOT be promoted.
+  seed(`${projectId}:rel:seed-refutable`, "Box", { isExternal: true })
+
+  // CALL THE PRODUCTION FUNCTION, not a copy of its SQL. A version of this arm that ran its own
+  // UPDATE proved the SQL text was right while proving nothing about whether the shipped pass
+  // applies it — it passed on a build with statement 2c deleted. Importing the real entry point is
+  // the only version of this check that can fail when the fix is removed.
+  const { applyP02BindingGates } = await import("../../src/ast/parallel-indexer")
+
+  const beforeUnref = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-unrefutable`)
+  check(
+    "the seeded unrefutable claim starts INVISIBLE to the store",
+    Number(beforeUnref?.v ?? 0) !== 1,
+    `isExternalTarget=${beforeUnref?.v}`,
+  )
+
+  applyP02BindingGates(db as any, projectId)
+
+  const afterUnref = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-unrefutable`)
+  check(
+    "an UNREFUTABLE claim on the gate key is promoted to the store key",
+    Number(afterUnref?.v ?? 0) === 1,
+    `isExternalTarget=${afterUnref?.v}`,
+  )
+
+  // NEGATIVE ARM: `Box` is declared by this fixture, so the promotion must skip it.
+  const afterRef = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-refutable`)
+  check(
+    "a REFUTABLE claim is NOT promoted (the guard is load-bearing)",
+    Number(afterRef?.v ?? 0) !== 1,
+    `isExternalTarget=${afterRef?.v} for a name the project declares`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)

@@ -4210,6 +4210,39 @@ export function applyP02BindingGates(
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'`,
+    // 2c. THE SAME CLAIM PUBLISHED ON THE WRONG KEY (bash lane's finding, generalised).
+    //
+    // There are TWO external-claim keys in this store and they are not interchangeable:
+    //   - `metadata.isExternal` is the key `script/m14/incoming-rule.ts` verifies (EXTERNAL_KEYS),
+    //     and BD12's pinned fixture asserts it;
+    //   - `metadata.isExternalTarget` is the key THE STORE reads. `brain_relationship.target_basis`
+    //     is a GENERATED COLUMN whose external branch tests exactly `$.isExternalTarget`, and
+    //     statement 2b above only fires on `importedBinding`.
+    //
+    // Ten analyzers publish a complete, earned proof on `isExternal` and nothing on
+    // `isExternalTarget`, so the row reads `target_basis='unresolved'` while the analyzer has
+    // already proved where it comes from. Measured on the live store: **121 rows carry
+    // `isExternal` and not `isExternalTarget`** — bash 58, markdown 55, c 4, clean 1, sql 1 —
+    // and **all 121 are unrefutable** (no project symbol bears their name, measured, so promoting
+    // them cannot launder a local name into an external claim).
+    //
+    // This is deliberately a STORE-side promotion and not ten analyzer edits: the proof is already
+    // on the row, the defect is that one consumer cannot see it, and fixing the reader once is the
+    // difference between one mechanism and ten copies of it. `externalReason` is `claimed-key-promoted`
+    // so the provenance of the claim stays visible rather than being rewritten as if the analyzer
+    // had always published this key.
+    `UPDATE brain_relationship
+     SET metadata = json_set(COALESCE(metadata, '{}'),
+           '$.isExternalTarget', 1,
+           '$.externalReason', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.externalReason'), 'claimed-key-promoted'),
+           '$.externalProof', 'the analyzer published this external claim on metadata.isExternal, the key the incoming gate verifies; this store reads isExternalTarget, so the claim was invisible to it',
+           '$.bindingPolicy', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy'), 'declared-external'))
+     WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
+       AND json_extract(metadata, '$.isExternal') = 1
+       AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
+       AND NOT EXISTS (
+         SELECT 1 FROM brain_symbol bs
+         WHERE bs.project_id = '${projectId}' AND bs.name = brain_relationship.target_external)`,
     // 3. An import of a bare module name must not cross a language boundary
     //    (L-2: a Go import of "os" cannot be satisfied by a YAML key). Same-
     //    language bare imports keep their pre-existing behavior — this gate is
