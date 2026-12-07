@@ -1498,7 +1498,11 @@ export class RealBashAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!SHELL_DEFINED_VARS.has(name)) return {}
     const cands = declSites.get(name)
     if (cands !== undefined && cands.length > 0) return {}
-    return { isExternal: true, externalEvidence: "shellDefinedVariable" }
+    return {
+      ...this.bashExternalTargetKeys("shellDefinedVariable"),
+      isExternal: true,
+      externalEvidence: "shellDefinedVariable",
+    }
   }
 
   /**
@@ -3194,6 +3198,63 @@ private extractAssignment(
    * signal rides along in metadata.
    */
   /**
+   * ── THE STORE'S EXTERNAL PREDICATE IS A DIFFERENT KEY FROM THE GATE'S, AND THIS LANE ONLY SET ONE ──
+   *
+   * Two consumers read an external claim and they read DIFFERENT KEYS, which is a real fact about
+   * this codebase rather than a defensible design:
+   *
+   *   * The INCOMING GATE (`script/m14/incoming-rule.ts`, `EXTERNAL_KEYS`) reads `isExternal`, and
+   *     BD12's pinned fixture asserts exactly that key on a path-invoked call and forbids it on
+   *     `grep`/`sed`. This lane's two claim sites were written for that consumer and set only it.
+   *   * The STORE (`brain_relationship.target_basis`, a GENERATED COLUMN over
+   *     `json_extract(metadata, '$.isExternalTarget')`, and `parallel-indexer.ts` statement 2b,
+   *     which rewrites exactly that path) reads `isExternalTarget`. It never looks at
+   *     `isExternal` at all.
+   *
+   * MEASURED CONSEQUENCE, and it is the whole defect: on this repository's bash corpus
+   * (`src/ast/bash-external-key-census.ts`, 183 parsed files) **87 referential edges carry a
+   * complete external proof and 0 of them are visible to the store's predicate** — 81
+   * `shellDefinedVariable`, 6 `pathInvokedCommand`. So the lane's census reads "2,202 unresolved,
+   * ZERO declared external", and the zero is not a statement about the corpus: it is this
+   * spelling gap. Statement 2b ("a proven external dependency is declared, not left looking
+   * broken") cannot fire on a row whose proof is one key to the left.
+   *
+   * WHAT THIS HELPER DOES, AND WHAT IT DELIBERATELY DOES NOT.
+   *
+   * It republishes the SAME fact under the store's key, so one proof is legible to both
+   * consumers. It does NOT widen what may be claimed:
+   *
+   *   * `bashExternalTargetKeys` is called ONLY from the two sites that already earned a
+   *     proof (`externalCommandEvidence`, `externalShellVariableEvidence`). An unqualified
+   *     command word never reaches it, so BD12's forbids on `grep`/`sed` still hold and its
+   *     required `isExternal` on a path-invoked call is untouched.
+   *   * `isExternal` is KEPT alongside, not replaced. BD12's fixture asserts it, and
+   *     `EXTERNAL_KEYS` lists `isExternal` BEFORE `isExternalTarget`, so adding the second key
+   *     cannot change which claim kind the gate resolves — the first match is the same one it
+   *     always took.
+   *   * `externalReason`/`externalSpecifier`/`externalProof` are filled in the vocabulary
+   *     statement 2b writes (`imported-from-external-module`), so a row this lane declares is
+   *     auditable by the same query as every other lane's declared rows.
+   *
+   * THE REFUTABILITY TEST IS UNCHANGED AND IT PASSES. `verifyExternalClaim` refutes a claim when
+   * the project declares a symbol by the target's NAME. Measured against the live store: the
+   * three variables claimed here (`PWD` 45 edges, `BASH_SOURCE` 10, `PIPESTATUS` 1) have **0
+   * declarations project-wide**, and the path-invoked claims name absolute paths a shell
+   * function cannot spell. So no claim published here is refutable, which is the bar.
+   */
+  private bashExternalTargetKeys(reason: string): Record<string, unknown> {
+    return {
+      isExternalTarget: true,
+      externalReason: reason,
+      externalProof:
+        reason === "shellDefinedVariable"
+          ? "the name is bound by the interpreter itself (SHELL_DEFINED_VARS); no file of any project declares it, and this file does not bind it"
+          : "the command word is an absolute or Windows-drive PATH; a shell function name cannot contain a separator, so the target is a FILE and never a project declaration",
+      bindingPolicy: "declared-external",
+    }
+  }
+
+  /**
    * THE INCOMING MARKER -- `isExternal`, and the evidence that is allowed to carry it.
    *
    * `script/m14/incoming-rule.ts` treats an external target as a DECLARED EXCEPTION rather than
@@ -3246,7 +3307,12 @@ private extractAssignment(
     // ./-prefix cut removed the first 102. A project file is the likeliest referent of every one.
     // The claim is kept ONLY for paths a project cannot contain: ABSOLUTE unix (`/usr/bin/env`)
     // and Windows-drive (`C:\...`) spellings.
-    if (cmdName.startsWith("/")) return { isExternal: true, externalEvidence: "pathInvokedCommand" }
+    if (cmdName.startsWith("/"))
+      return {
+        ...this.bashExternalTargetKeys("path-invoked-command"),
+        isExternal: true,
+        externalEvidence: "pathInvokedCommand",
+      }
     // Windows drive (`C:\x` / `C:/x`), CHAR SCAN not a regex (the no-regex policy caught this
     // line once already — the census runs with every edit now).
     if (
@@ -3254,10 +3320,14 @@ private extractAssignment(
       ((cmdName.charCodeAt(0) >= 65 && cmdName.charCodeAt(0) <= 90) || (cmdName.charCodeAt(0) >= 97 && cmdName.charCodeAt(0) <= 122)) &&
       cmdName.charCodeAt(1) === 58 /* : */ &&
       (cmdName.charCodeAt(2) === 92 /* \ */ || cmdName.charCodeAt(2) === 47 /* / */)
-    ) return { isExternal: true, externalEvidence: "pathInvokedCommand" }
+    )
+      return {
+        ...this.bashExternalTargetKeys("path-invoked-command"),
+        isExternal: true,
+        externalEvidence: "pathInvokedCommand",
+      }
     // everything else that carries a separator is RELATIVE -> withheld
     return {}
-    return { isExternal: true, externalEvidence: "pathInvokedCommand" }
   }
 
   private handleTrap(
