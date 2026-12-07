@@ -39,9 +39,45 @@ import { ASTEngine } from "./engine"
  * resolved against the containing document's own location. The `.git` walk mirrors the one the
  * css lane added for its file scopes; with no repository root there is no repo-relative path to
  * publish, and every target stays exactly as written.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * THE ROOT IS THE PROJECT'S, NOT WHATEVER REPOSITORY ENCLOSES IT (MD-G7, 2026-12-07)
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * The `.git` walk above is a FALLBACK, and on a real corpus it was the whole mechanism —
+ * which made every file-identity spelling WRONG. Measured on chartjs (143 markdown files,
+ * 673 referential edges) indexed from `.tmp-md-lane/corpus`, a directory that has no `.git`
+ * of its own: the walk climbs past the indexed project and stops at the ENCLOSING
+ * repository, so `docs/charts/line.md` published
+ * `.tmp-md-lane/corpus/docs/charts/line.md`. The store's own `relative_path` for that file
+ * is `docs/charts/line.md`, so the two ends of the edge spell DIFFERENT strings and the
+ * file model could not bind ANY of them: 402 of 486 unresolved referential edges named a
+ * file the project published, under a prefix the project does not know.
+ *
+ * The project root is not unknowable — `context.projectRoot` carries it, and
+ * `pool-worker.ts` populates it in production. It is preferred here for the same reason the
+ * yaml lane prefers it (`projectRelativePath`): the project being indexed is the unit whose
+ * identities are being published, and a repository that merely CONTAINS that project is a
+ * different scope. The `.git` walk stays as the fallback for a caller that hands no root
+ * (a probe, a fixture, the differential), so nothing that worked before changes.
  */
 const MD_REPO_ROOT = new Map<string, string>()
+
+/** The project root for the CURRENT file, set once per `analyze` from the caller's context.
+ *  Module-level rather than threaded through `walkInlineTree` because that function is
+ *  recursive over a tree and takes no path parameter; the analyzer instance is per-file, so
+ *  this is a per-file value in practice and is reset on every `analyze` entry. */
+let MD_PROJECT_ROOT = ""
+
 function markdownRepoRootOf(filePath: string): string {
+  if (MD_PROJECT_ROOT.length > 0) {
+    const rel = path.relative(MD_PROJECT_ROOT, path.resolve(filePath))
+    // A file OUTSIDE the declared root proves the root is not this file's project (a
+    // caller can hand one root while parsing a fixture from elsewhere). Falling through to
+    // the walk is the honest answer: do not publish an identity relative to a project the
+    // file does not belong to.
+    if (!rel.startsWith("..") && !path.isAbsolute(rel)) return MD_PROJECT_ROOT
+  }
   const abs = path.resolve(filePath)
   const dir = path.dirname(abs)
   const cached = MD_REPO_ROOT.get(dir)
@@ -123,6 +159,12 @@ export class RealMarkdownAnalyzer implements ASTEngine.LanguageAnalyzer {
     context?: ASTEngine.AnalyzeContext,
   ): ASTEngine.ParseResult {
     this.currentFilePath = filePath
+    // THE PROJECT ROOT, from the caller (see the note above `markdownRepoRootOf`). Read
+    // here and reset on every entry so a worker that reuses one analyzer across files in
+    // different projects cannot carry the previous file's root into this one. Empty means
+    // "this caller does not know the project", which is the pre-existing behaviour and
+    // leaves the `.git` fallback in charge.
+    MD_PROJECT_ROOT = typeof context?.projectRoot === "string" ? context.projectRoot : ""
     const symbols: ASTEngine.UniversalSymbol[] = []
     const relationships: ASTEngine.UniversalRelationship[] = []
     const imports: ASTEngine.ImportInfo[] = []

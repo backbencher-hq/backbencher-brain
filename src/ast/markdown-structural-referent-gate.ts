@@ -142,7 +142,11 @@ function census(db: string): Record<string, number> {
 export function runGate(db: string = STORE): GateResult {
   const failures: GateFailure[] = []
   const c = census(db)
-
+  // Assertion 5's candidate counts are computed in ONE self-contained statement rather
+  // than through temp tables: the `sqlite3` CLI gives every call its own connection, so a
+  // temp table created in one call does not exist in the next. Keeping the population
+  // count inside the same statement as the join that defines it is both correct here and
+  // impossible to get out of sync.
   // ── assertion 1: every arm-P binding is a real file identity, spelled exactly ──────────
   const badP = sqlRows(
     `SELECT r.id, r.target_external, COALESCE(f.relative_path,''), COALESCE(ts.name,'')
@@ -231,26 +235,60 @@ export function runGate(db: string = STORE): GateResult {
     })
   }
 
-  // ── assertion 5: the arms are proportional to the population ─────────────────────────
+  // ── assertion 5: the arms are proportional to WHAT THIS CORPUS CAN OFFER ─────────────
   //
-  // The FLOOR is the measured live population at the time of writing, less a stated slack.
-  // A floor rather than an equality: a reindex can move a handful of rows legitimately, and
-  // a gate that goes red on a legitimate move teaches a reader to update the constant. What
-  // must fail is the structural state this campaign exists to remove — a non-zero
-  // population with a ZERO arm.
-  const SLACK = 0.1
-  const P_FLOOR = Math.floor(221 * (1 - SLACK))
-  const H_FLOOR = Math.floor(56 * (1 - SLACK))
-  if (c.total! > 0 && c.armP! < P_FLOOR) {
+  // THE FIRST VERSION OF THIS ASSERTION WAS WRONG AND MEASURED SO. It compared each arm
+  // against a constant (221 / 56) taken from ONE corpus — this repository. On chartjs it
+  // read arm H = 0 and failed, which is not a defect: chartjs writes 46 same-document
+  // anchor links and all 46 are bound, by the store's own `r2-bare-name-same-file` arm
+  // BEFORE this resolver runs. An arm is "starved" only relative to the population it
+  // could have bound, and a constant from a different corpus cannot say that.
+  //
+  // So the denominator is CANDIDACY, computed from the store being checked: how many
+  // UNRESOLVED referential rows name a file identity (arm P's predicate), and how many
+  // UNRESOLVED `references` rows name a heading their own file declares (arm H's). The
+  // assertion is then: of the rows a structural fact could have bound, none may be left
+  // unresolved. That is the property this campaign is about, it is a fact about the data
+  // rather than about a constant, and it travels to any corpus.
+  //
+  // Rows already bound are excluded from the candidate count, because their binding is
+  // someone else's evidence — counting them would let a preceding arm's work mask this
+  // one's failure.
+  const [pCandRaw, hCandRaw] = sqlRows(
+    `SELECT
+       (SELECT count(*) FROM brain_relationship r
+          JOIN brain_symbol s ON s.id = r.source_symbol_id
+          JOIN brain_file   f ON f.id = s.file_id
+         WHERE lower(COALESCE(f.language,'')) = 'markdown' AND r.relationship_type = 'uses'
+           AND r.target_symbol_id IS NULL
+           AND EXISTS (SELECT 1 FROM brain_symbol ms JOIN brain_file mf ON mf.id = ms.file_id
+                        WHERE ms.symbol_type = 'module' AND ms.name = mf.relative_path
+                          AND ms.name = r.target_external)),
+       (SELECT count(*) FROM brain_relationship r
+          JOIN brain_symbol s ON s.id = r.source_symbol_id
+          JOIN brain_file   f ON f.id = s.file_id
+         WHERE lower(COALESCE(f.language,'')) = 'markdown' AND r.relationship_type = 'references'
+           AND r.target_symbol_id IS NULL
+           AND EXISTS (SELECT 1 FROM brain_symbol h
+                        WHERE h.file_id = s.file_id AND h.name = r.target_external
+                          AND h.symbol_type = 'type'
+                          AND (SELECT count(*) FROM brain_symbol h2
+                                WHERE h2.file_id = s.file_id AND h2.name = r.target_external
+                                  AND h2.symbol_type = 'type') = 1))`,
+    db,
+  )
+  const pCand = Number(pCandRaw?.[0] ?? 0)
+  const hCand = Number(hCandRaw?.[1] ?? 0)
+  if (pCand > 0) {
     failures.push({
-      assertion: "5-arm-P-proportional",
-      detail: `arm P bound ${c.armP} of ${c.total} referential rows; the measured floor is ${P_FLOOR} (221 measured on the live store, 10% slack). A non-zero population with a starved arm is the 100%-unresolved defect.`,
+      assertion: "5-arm-P-not-vacuous",
+      detail: `${pCand} unresolved row(s) name a file this project published, so arm P had ${pCand} terminal referent(s) it did not bind. A non-zero bindable population with a starved arm is the 100%-unresolved defect.`,
     })
   }
-  if (c.total! > 0 && c.armH! < H_FLOOR) {
+  if (hCand > 0) {
     failures.push({
-      assertion: "5-arm-H-proportional",
-      detail: `arm H bound ${c.armH} of ${c.total} referential rows; the measured floor is ${H_FLOOR} (56 measured).`,
+      assertion: "5-arm-H-not-vacuous",
+      detail: `${hCand} unresolved \`references\` row(s) name a heading their own file declares, so arm H had ${hCand} terminal referent(s) it did not bind.`,
     })
   }
 
@@ -264,12 +302,12 @@ export function runGate(db: string = STORE): GateResult {
 
 const SANDBOX = path.join(process.cwd(), ".mdsandbox")
 
-function buildScratch(outPath: string): void {
+function buildScratch(outPath: string, sourceDb: string = STORE): void {
   if (!existsSync(SANDBOX)) mkdirSync(SANDBOX, { recursive: true })
   if (existsSync(outPath)) rmSync(outPath)
   const py = `
 import sqlite3, os
-LIVE = ${JSON.stringify(STORE)}
+LIVE = ${JSON.stringify(sourceDb)}
 OUT  = ${JSON.stringify(outPath)}
 con = sqlite3.connect(OUT)
 con.execute("ATTACH DATABASE ? AS live", (LIVE,))
@@ -299,9 +337,9 @@ con.close()
 }
 
 /** Apply the resolver to a fresh scratch store and return its path. */
-function scratchWithResolverApplied(tag: string): { dbPath: string; counts: Record<string, number> } {
+function scratchWithResolverApplied(tag: string, sourceDb: string): { dbPath: string; counts: Record<string, number> } {
   const dbPath = path.join(SANDBOX, `gate-${tag}.db`)
-  buildScratch(dbPath)
+  buildScratch(dbPath, sourceDb)
   const db = openDatabase(dbPath)
   let counts: Record<string, number> = {}
   try {
@@ -313,10 +351,26 @@ function scratchWithResolverApplied(tag: string): { dbPath: string; counts: Reco
   return { dbPath, counts }
 }
 
-function mutate(dbPath: string, sql: string): void {
+/** Apply one mutation and report how many rows it ACTUALLY changed.
+ *
+ *  The count is the whole reason this returns a number: a mutation whose WHERE clause
+ *  matches nothing is a no-op, and a no-op that leaves the gate green is indistinguishable
+ *  from a caught mutant unless somebody notices it changed zero rows. `better-sqlite3`'s
+ *  `exec` does not report changes, so the statement is run through `run` when it is a
+ *  single UPDATE, which is every mutation here.
+ */
+function mutate(dbPath: string, sql: string): number {
   const db = openDatabase(dbPath)
   try {
+    const trimmed = sql.trim()
+    if (/^update\s/i.test(trimmed)) {
+      const res = db.run(trimmed)
+      return Number(res?.changes ?? 0)
+    }
     db.exec(sql)
+    // An `exec` of several statements cannot report per-statement changes; count by
+    // re-reading is out of scope, so report "some work happened" rather than a false 0.
+    return 1
   } finally {
     db.close()
   }
@@ -326,18 +380,40 @@ export interface MutantOutcome {
   id: string
   description: string
   caught: boolean
+  /** The mutant was a no-op on this store — there was nothing of the kind to mutate. NOT a
+   *  pass and NOT a failure: it says this corpus cannot test that mutation, which is a
+   *  statement about the corpus. Counted separately so a corpus with, say, no anchor links
+   *  cannot silently look like three caught mutants. */
+  notApplicable: boolean
   /** Which assertions went red. A mutant caught by the WRONG assertion is not caught. */
   failedAssertions: string[]
+  /** How many rows the mutation actually changed. Zero means the mutant was a no-op. */
+  changed: number
 }
 
-export function falsify(): { baseline: GateResult; mutants: MutantOutcome[] } {
+export function falsify(sourceDb: string = STORE): { baseline: GateResult; mutants: MutantOutcome[]; vacuous: string | null } {
   // 1. the baseline must be GREEN, or every mutant below proves nothing
-  const { dbPath, counts } = scratchWithResolverApplied("baseline")
+  const { dbPath, counts } = scratchWithResolverApplied("baseline", sourceDb)
   const baseline = runGate(dbPath)
   if (!baseline.ok) {
     return {
       baseline,
       mutants: [],
+      vacuous: null,
+    }
+  }
+  // 2. AND IT MUST HAVE A POPULATION. A scratch copy of a store that holds no markdown
+  //    edges makes every mutant below survive by doing nothing — which reads as "the
+  //    mutant was not caught" but proves only that there was nothing to revert. The
+  //    campaign has already paid for four vacuous arms; this is the guard against a
+  //    fifth. A store with zero referential rows is refused BY NAME rather than
+  //    reported as a passing falsifier.
+  if ((baseline.counts.total ?? 0) === 0) {
+    return {
+      baseline,
+      mutants: [],
+      vacuous:
+        "the source store holds ZERO markdown referential edges, so no mutant could revert anything. Point this at a store with a population (--db <path>) — a green falsifier over an empty population is a vacuous arm.",
     }
   }
 
@@ -346,14 +422,17 @@ export function falsify(): { baseline: GateResult; mutants: MutantOutcome[] } {
     const copy = path.join(SANDBOX, `gate-${id}.db`)
     if (existsSync(copy)) rmSync(copy)
     execFileSync("cp", [dbPath, copy])
-    mutate(copy, sql)
+    const changed = mutate(copy, sql)
     const r = runGate(copy)
     const failedAssertions = [...new Set(r.failures.map((f) => f.assertion))]
     mutants.push({
       id,
       description,
-      caught: !r.ok && failedAssertions.some((a) => a.startsWith(expect)),
+      // A mutant that changed nothing measured nothing, whatever the gate said.
+      caught: changed > 0 && !r.ok && failedAssertions.some((a) => a.startsWith(expect)),
+      notApplicable: changed === 0,
       failedAssertions,
+      changed,
     })
   }
 
@@ -364,7 +443,7 @@ export function falsify(): { baseline: GateResult; mutants: MutantOutcome[] } {
     `UPDATE brain_relationship
         SET target_symbol_id = NULL
       WHERE json_extract(metadata, '$.bindingBasis') = 'markdown-file-identity'`,
-    "5-arm-P-proportional",
+    "5-arm-P-not-vacuous",
   )
 
   // mutant B — the arm fired, but onto a DIFFERENT file's identity. This is the guess the
@@ -408,14 +487,16 @@ export function falsify(): { baseline: GateResult; mutants: MutantOutcome[] } {
   )
 
   void counts
-  return { baseline, mutants }
+  return { baseline, mutants, vacuous: null }
 }
 
 function main(): void {
   const argv = process.argv.slice(2)
   const doFalsify = argv.includes("--falsify")
+  const dbArg = argv.indexOf("--db")
+  const target = dbArg >= 0 ? argv[dbArg + 1]! : STORE
   if (!doFalsify) {
-    const r = runGate(STORE)
+    const r = runGate(target)
     console.log("MARKDOWN STRUCTURAL REFERENT GATE (live store, read-only)")
     console.log(JSON.stringify(r.counts, null, 2))
     if (!r.ok) {
@@ -426,8 +507,12 @@ function main(): void {
     console.log("\nGREEN — every bound row is a checked terminal referent and every unbound row states why")
     return
   }
-  const { baseline, mutants } = falsify()
+  const { baseline, mutants, vacuous } = falsify(target)
   console.log("FALSIFIER — the gate is run against mutations that revert the mechanism")
+  if (vacuous) {
+    console.log(`VACUOUS — ${vacuous}`)
+    process.exit(1)
+  }
   console.log(`baseline on the scratch copy: ${baseline.ok ? "GREEN" : "RED"}`)
   console.log(JSON.stringify(baseline.counts, null, 2))
   if (!baseline.ok) {
@@ -435,17 +520,26 @@ function main(): void {
     console.log("\nThe baseline is red, so every mutant below would prove nothing. RED")
     process.exit(1)
   }
-  let allCaught = true
+  let caught = 0
+  let na = 0
+  let survived = 0
   for (const m of mutants) {
-    console.log(`${m.caught ? "CAUGHT  " : "SURVIVED"} ${m.id}  (${m.failedAssertions.join(", ") || "no assertion fired"})`)
+    const verdict = m.notApplicable ? "N/A      " : m.caught ? "CAUGHT   " : "SURVIVED "
+    console.log(`${verdict} ${m.id}  (changed ${m.changed} row(s); ${m.failedAssertions.join(", ") || "no assertion fired"})`)
     console.log(`          ${m.description}`)
-    if (!m.caught) allCaught = false
+    if (m.notApplicable) na++
+    else if (m.caught) caught++
+    else survived++
   }
-  if (!allCaught) {
-    console.log("\nRED — a mutant survived, so an assertion does not measure what it claims")
+  if (survived > 0) {
+    console.log(`\nRED — ${survived} mutant(s) survived with a non-zero change, so an assertion does not measure what it claims`)
     process.exit(1)
   }
-  console.log(`\nGREEN — all ${mutants.length} mutants caught, each by the assertion that names its defect`)
+  if (caught === 0) {
+    console.log("\nRED — NOTHING WAS MEASURED: every mutant was a no-op on this corpus, so this run proves nothing")
+    process.exit(1)
+  }
+  console.log(`\nGREEN — ${caught} mutant(s) caught by the assertion that names their defect` + (na > 0 ? `, ${na} not applicable to this corpus (nothing of that kind to mutate)` : ""))
 }
 
 const isMain = (() => {
