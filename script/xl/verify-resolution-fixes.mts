@@ -50,6 +50,19 @@ mkdirSync(work, { recursive: true })
 //
 // a/util.ts declares ONE member called `onlyOnce` (Fix 3's input) and one called `twice`
 // elsewhere (Fix 3's negative arm). b/app.ts is the caller.
+// A FIELD READ is the row shape Fix 1b must tag correctly: `this.length` / `b.length` carry
+// `isFieldAccess: true` and NOTHING about the target's origin, so a refusal of it must not be
+// filed as an external claim.
+writeFileSync(
+  join(work, "box.ts"),
+  `export class Box {
+  length = 0
+  add(): void { this.length = this.length + 1 }
+}
+export const shared = new Box()
+export function readBox() { return shared.length }
+`,
+)
 writeFileSync(
   join(work, "util.ts"),
   `export class Widget {
@@ -220,6 +233,45 @@ console.log("Fix 1a — no row may carry a binding basis for a target that is go
     withdrawn.length > 0
       ? `  note: withdrawal markers present (${withdrawn.join(", ")})`
       : "  note: this fixture produced no withdrawal; the marker vocabulary is unexercised here",
+  )
+}
+
+// ── Fix 1b: a refusal marker must name the predicate that fired ─────────────────────────────
+//
+// The universal gate tagged EVERY row it refused `refused-external-claim`, including the rows its
+// last disjunct caught — `isFieldAccess = 1`, a property READ. Measured on the live store: 6,048
+// rows carried that tag while carrying NO external evidence at all, and 937 of them name a symbol
+// declared exactly once in this project. "External" was not imprecise there, it was false.
+//
+// This arm is a CONTROL on the vocabulary: any row tagged as an external refusal must actually
+// carry external evidence. A build where the tag went back to being universal fails it.
+console.log("")
+console.log("Fix 1b — a refusal marker names the predicate that actually fired")
+{
+  const mislabelled = one(
+    `SELECT COUNT(*) AS n FROM brain_relationship
+      WHERE project_id = ?
+        AND json_extract(metadata, '$.bindingPolicy') = 'refused-external-claim'
+        AND json_extract(metadata, '$.isStdlib') IS NOT 1
+        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
+        AND json_extract(metadata, '$.importedBinding') IS NULL
+        AND json_extract(metadata, '$.isPackageQualified') IS NOT 1`,
+  )
+  check(
+    "no row claims an external refusal without external evidence",
+    Number(mislabelled.n) === 0,
+    `${mislabelled.n} row(s) tagged external with no external evidence`,
+  )
+
+  const fieldRefused = one(
+    `SELECT COUNT(*) AS n FROM brain_relationship
+      WHERE project_id = ? AND json_extract(metadata, '$.bindingPolicy') = 'refused-field-access'
+        AND json_extract(metadata, '$.isFieldAccess') IS NOT 1`,
+  )
+  check(
+    "the field-access marker is only on field-access rows",
+    Number(fieldRefused.n) === 0,
+    `${fieldRefused.n} row(s) tagged field-access without the flag`,
   )
 }
 
