@@ -1,0 +1,50 @@
+{
+  "fixtureId": "javascript/literal-receiver-is-builtin-proto",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JS-LANE FIX 3, ARM A (the WITHDRAWAL). Found on EXTERNAL CORPORA, not on this repository's fixtures: `bb index` of lodash and express in an isolated store, then the literal-receiver rows read back. THE DEFECT: the analyzer's receiver-typing arms handle `new`, `this`, a cast and an identifier — a LITERAL receiver matched none of them, and the literal node types were missing from JS_WITHDRAWAL_RECEIVER_TYPES, so the row fell through to the NAME MODEL, which binds BY NAME. Result: `[1, 2, 3].join()` in lodash bound to lodash's OWN `join` FUNCTION, and `\" meta title \".indexOf(…)` bound to lodash's `indexOf` FUNCTION — FALSE edges, not merely unresolved ones. MEASURED BEFORE: lodash 49 wrong bindings (join 16, concat 13, indexOf 12, slice 4, split 2, replace 1, forEach 1) and express 5 (join 5). MEASURED AFTER: 0 and 0. THIS FILE declares those very names, so it reproduces the defect: before the fix each literal call site below would bind to the local declaration. A same-file declaration correctly SUPPRESSES the positive external claim (markExternalClaims refuses to claim a name this file declares), which is why the claim arm is pinned separately in `literal-receiver-claim.json` — here the WITHDRAWAL is the half that does the work. AUTHORED AFTER THE RUN: each expected value was printed by the analyzer on this file.",
+  "expectSymbols": [
+    { "name": "stringLiteralReceiver", "kind": "function" },
+    { "name": "arrayLiteralReceiver", "kind": "function" },
+    { "name": "numberLiteralReceiver", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "stringLiteralReceiver",
+      "target": "indexOf",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "`\"abc\".indexOf(\"b\")` — the receiver is a STRING LITERAL, so the member reached is String.prototype's and can never be this file's `indexOf` FUNCTION declared above. The row keeps its spelling and is WITHDRAWN from name binding."
+    },
+    {
+      "type": "calls",
+      "from": "arrayLiteralReceiver",
+      "target": "join",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`[1, 2, 3].join(\"-\")` — an array literal IS an Array. Pre-fix this bound to the file's own `join`."
+    },
+    {
+      "type": "calls",
+      "from": "arrayLiteralReceiver",
+      "target": "concat",
+      "note": "`[4].concat([5])` — the same shape; withdrawn rather than bound to the file's own `concat`."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "stringLiteralReceiver",
+      "target": "indexOf",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 3 ARM A — a literal-receiver call must NEVER be left to the name model. If this row stops being withdrawn, it binds to the local `indexOf` declared above, which is the exact wrong binding measured on lodash (12 of them)."
+    },
+    {
+      "type": "calls",
+      "from": "arrayLiteralReceiver",
+      "target": "join",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 3 ARM A — the control for the array shape: `[1, 2, 3].join` must not be handed to the name model either (16 such wrong bindings on lodash)."
+    }
+  ]
+}

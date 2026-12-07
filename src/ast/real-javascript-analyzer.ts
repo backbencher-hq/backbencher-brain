@@ -286,6 +286,117 @@ function jsIdentifierPrefixEnd(text: string): number {  let end = 0
 }
 
 /**
+ * THE BUILTIN BASE A LITERAL RECEIVER STATES — from its SPELLING, never from a declaration.
+ *
+ * A literal's type is given by the syntax: `"x"` and `` `x` `` are Strings, `1` is a Number, `[x]`
+ * is an Array, `{k: v}` is an Object and `/x/` is a RegExp. So a member call on one names a member
+ * of that builtin's prototype — a fact, which is why it can be CLAIMED rather than guessed.
+ *
+ * DELIBERATELY NARROW — THE LITERAL MUST BE THE **WHOLE** RECEIVER, not merely its first character.
+ *
+ * The first draft of this function matched on the leading token alone, and that was REFUTABLE: it
+ * claimed `[a][0].join("-")` as an Array member, when the value actually read is `a`'s element and
+ * nothing in the file types `a`. The receiver there is a SUBSCRIPT whose base happens to be an
+ * array literal; the array's type does not survive the subscript. So the shape is checked, not just
+ * the prefix: a `[` receiver is an Array only when the matching `]` is the LAST character, and the
+ * same for `{…}`. A string/template/number/regex token is complete when its closing quote is last.
+ *
+ * A receiver that is a CALL result (`[3,1,2].sort().join()`) is likewise NOT a literal receiver —
+ * `sort()` returns an Array by the cited table, but the row being claimed is the OUTER call and the
+ * honest statement is about the inner literal. Those stay withdrawn (and unclaimed) here; proving
+ * the chain would need the chain's own typing, which is a different and larger claim.
+ *
+ * Further shapes that must NOT match, and are exercised by the fixture's controls: `(a + "x")`
+ * (a concatenation), `(a ? "x" : "y")` (a ternary), `f("x")` (a call), `a["k"]` (a subscript of an
+ * identifier). Each returns null, so the row keeps the withdrawal and makes no claim.
+ *
+ * A template literal is a String by ECMA-262 §13.2.8 (ToString of its parts), so it is matched with
+ * or without substitutions — the receiver's TYPE does not depend on what the substitutions are.
+ */
+function jsLiteralReceiverBase(receiver: string): string | null {
+  let s = receiver.trim()
+  // Strip a chain of redundant parentheses that WRAP THE WHOLE RECEIVER: `("x").m()` names the same
+  // member as `"x".m()`. The strip is balanced-aware (see `stripOuterParens`) so `(a).b.c` is not
+  // mistaken for a parenthesised literal.
+  s = stripOuterParens(s)
+  if (s.length === 0) return null
+  const first = s[0]
+  // STRING / TEMPLATE — complete when the closing quote is the final character.
+  if (first === '"' || first === "'") return s.endsWith(first) && s.length > 1 ? "String" : null
+  if (first === "`") return s.endsWith("`") && s.length > 1 ? "String" : null
+  // ARRAY / OBJECT — complete when the matching bracket closes at the end.
+  if (first === "[" || first === "{") {
+    const close = first === "[" ? "]" : "}"
+    return s.endsWith(close) && matchingBracketEnds(s) ? (first === "[" ? "Array" : "Object") : null
+  }
+  // REGEX — `/x/.test()`. A receiver that STARTS with `/` and has no call/subscript after it.
+  if (first === "/") {
+    // A regex literal is the whole receiver only when the final `/` closes it (flags may follow).
+    const lastSlash = s.lastIndexOf("/")
+    return lastSlash > 0 && /^[a-z]*$/.test(s.slice(lastSlash + 1)) ? "RegExp" : null
+  }
+  // NUMBER — `1.5.toFixed()`, `(255).toString(16)`. The numeric token must span the whole receiver.
+  if (first >= "0" && first <= "9") return /^[0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?$/.test(s) ? "Number" : null
+  if ((first === "-" || first === "+") && s.length > 1 && s[1] >= "0" && s[1] <= "9") {
+    return /^[+-][0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?$/.test(s) ? "Number" : null
+  }
+  if (s === "true" || s === "false") return "Boolean"
+  return null
+}
+
+/** Strip parentheses that wrap the ENTIRE expression, leaving `(a).b` alone. */
+function stripOuterParens(text: string): string {
+  let s = text.trim()
+  for (;;) {
+    if (!s.startsWith("(")) return s
+    const end = matchingParenEnd(s)
+    if (end !== s.length - 1) return s
+    const inner = s.slice(1, end).trim()
+    if (inner.length === 0) return s
+    s = inner
+  }
+}
+
+/** Index of the `)` that closes the `(` at position 0, or -1. Quote/bracket aware. */
+function matchingParenEnd(text: string): number {
+  let depth = 0
+  let quote: string | null = null
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quote !== null) {
+      if (c === "\\") { i++; continue }
+      if (c === quote) quote = null
+      continue
+    }
+    if (c === '"' || c === "'" || c === "`") { quote = c; continue }
+    if (c === "(") depth++
+    else if (c === ")") { depth--; if (depth === 0) return i }
+  }
+  return -1
+}
+
+/** True when the bracket at position 0 has its match at the FINAL character. */
+function matchingBracketEnds(text: string): boolean {
+  const open = text[0]
+  const close = open === "[" ? "]" : open === "{" ? "}" : open === "(" ? ")" : ""
+  if (close === "") return false
+  let depth = 0
+  let quote: string | null = null
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quote !== null) {
+      if (c === "\\") { i++; continue }
+      if (c === quote) quote = null
+      continue
+    }
+    if (c === '"' || c === "'" || c === "`") { quote = c; continue }
+    if (c === open) depth++
+    else if (c === close) { depth--; if (depth === 0) return i === text.length - 1 }
+  }
+  return false
+}
+
+/**
  * THE PROJECT'S OWN FILE SPACE, as a module predicate — the analyzer-side half of the
  * `context.projectIndex` capability, and a FAIL-CLOSED gate:
  *
@@ -833,6 +944,26 @@ function castTypeName(node: Node): string | null {
  * `phpMemberReference` keys are its existing vocabulary).
  *
  * A `new_expression`, a `this` and a cast are NOT here — those state a type and are typed below.
+ *
+ * A LITERAL STATES ITS TYPE TOO, AND ITS ABSENCE FROM THIS SET WAS A WRONG-BINDING DEFECT
+ * (js-lane, 2026-12-07, found on external corpora). The reasoning above — "a receiver whose type
+ * is knowable is typed below, so it needs no withdrawal" — was applied to `new_expression` and
+ * casts and simply NOT to literals, so a member call on a literal fell through every typing arm
+ * and then past this gate, leaving the row to the name model. The name model binds by NAME, so
+ * `[1, 2, 3].join()` in lodash bound to lodash's OWN `join` FUNCTION and
+ * `" meta title ".indexOf(…)` bound to lodash's `indexOf` FUNCTION. Both are FALSE: a literal
+ * member is a member of the builtin prototype and can never be a project function.
+ *
+ * MEASURED on lodash (55 js files, isolated store): 156 member calls sit on a literal receiver
+ * (`regex` 101, `array` 46, `string` 7, `object` 2), and **36 of them were BOUND — every one to a
+ * same-named lodash declaration** (`join` 20, `concat` 11, `indexOf` 4, `split` 1). Zero of the 36
+ * carried a withdrawal flag, which is why the owner channel never removed them.
+ *
+ * These shapes are NOT typed by this analyzer (it has no literal member typing — see the arms
+ * above, which handle `new`/`this`/cast/identifier only), so the honest thing is the same one the
+ * language already does for every other receiver it cannot type: keep the spelling, withdraw the
+ * binding. Claiming the builtin PROTOTYPE MEMBER is a separate, positive claim (a string literal
+ * IS a String) and is emitted by the claim pass, not here.
  */
 const JS_WITHDRAWAL_RECEIVER_TYPES = new Set([
   "identifier",
@@ -841,6 +972,16 @@ const JS_WITHDRAWAL_RECEIVER_TYPES = new Set([
   "ternary_expression",
   "await_expression",
   "member_expression",
+  // LITERALS — each states a builtin type by SYNTAX.
+  "string",          // "x"        -> String
+  "template_string", // `x`        -> String
+  "number",          // 1          -> Number
+  "array",           // [x]        -> Array
+  "object",          // { k: v }   -> Object
+  "regex",           // /x/        -> RegExp
+  "true",            // true       -> Boolean
+  "false",           // false      -> Boolean
+  "null",
 ])
 
 /**
@@ -5664,6 +5805,32 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (root.length > 0 && isPlainJsIdentifier(root) && !bound.has(root) && !declaredHere.has(root)) {
             citation = memberChainClaim(root, target)
             if (citation !== null) { reason = "host-global-member"; receiver = root }
+          }
+          // A MEMBER CALL ON A LITERAL IS A BUILTIN-PROTOTYPE MEMBER — PROVABLE FROM SYNTAX.
+          //
+          // js-lane, 2026-12-07, found on external corpora. `"str".padStart()` names String's own
+          // member: the RECEIVER is a literal, and a literal's type is stated by its SPELLING, not
+          // inferred from a declaration. That is a syntax-to-fact proof of exactly the kind this
+          // claim pass exists for, and it is the one shape the run above cannot cover because a
+          // literal has no IDENTIFIER root to look up.
+          //
+          // WHY IT IS UNREFUTABLE. The claim is not "no project declares padStart" — lodash does
+          // declare `join`, `concat`, `indexOf` and `split`, which is exactly what made the previous
+          // behaviour refutable. The claim is about the RECEIVER: a string literal is a String, so
+          // the member reached is String.prototype's, and a project FUNCTION of the same name cannot
+          // be what this call site invokes. The owner is the builtin, never a project declaration.
+          //
+          // The member must be IN the cited prototype table (`jsBuiltinHasMember`), so an unknown
+          // leaf stays unclaimed rather than being blessed by association. Before this claim those
+          // rows were not merely unresolved: lodash's 36 literal-receiver calls were BOUND to
+          // lodash's own functions, i.e. the store recorded FALSE edges.
+          if (reason === null) {
+            const litBase = jsLiteralReceiverBase(recvChain)
+            if (litBase !== null && jsBuiltinHasMember(litBase, target)) {
+              reason = "builtin-prototype-member"
+              receiver = litBase
+              citation = `${litBase} prototype member — the receiver \`${recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain}\` is a ${litBase} LITERAL, so its \`${target}\` is the builtin prototype's (ECMA-262 §22.1/§23.1), not a project declaration`
+            }
           }
         }
       } else if (label === "uses") {

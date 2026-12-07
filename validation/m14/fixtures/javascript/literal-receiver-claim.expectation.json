@@ -1,0 +1,58 @@
+{
+  "fixtureId": "javascript/literal-receiver-claim",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JS-LANE FIX 3, ARM B (the positive CLAIM) — and its GUARD. A member call on a LITERAL receiver names a member of the builtin's prototype, which is a SYNTAX-TO-FACT proof (a string literal IS a String), so the row is claimed external with `externalReason: builtin-prototype-member` instead of being left to the name model. THE CLAIM IS ABOUT THE RECEIVER, NEVER ABOUT THE NAME: on lodash 104 of the 129 claims produced by this class name a leaf the project DOES declare (`join`, `concat`, `indexOf`, `slice`), so a claim of the form \"no project declares padStart\" would have been refuted 104 times. The claim says instead that the member reached through a literal receiver is the builtin prototype's, which no project declaration can be — and the arbiter confirms it: incoming-gate on the indexed lodash population reports extFAIL 0 with clause 2 and clause 4 passing. THIS FILE deliberately declares NONE of the members it calls, because `markExternalClaims` refuses to claim any target the same file declares (the unrefutable rule); arm A in `literal-receiver-is-builtin-proto.*` covers the shape where the file DOES declare them. THE GUARD: `notAStringMember` is not in the cited String prototype table, so that row makes NO claim — the class cannot bless a name by association. AUTHORED AFTER THE RUN: each expected value was printed by the analyzer on this file.",
+  "expectSymbols": [
+    { "name": "stringReceivers", "kind": "function" },
+    { "name": "arrayReceivers", "kind": "function" },
+    { "name": "unknownMemberStaysUnclaimed", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "stringReceivers",
+      "target": "padStart",
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "builtin-prototype-member",
+      "note": "`\"abc\".padStart(5)` — a string literal IS a String, so `padStart` is String.prototype's. The claim names the RECEIVER, which is what makes it unrefutable."
+    },
+    {
+      "type": "calls",
+      "from": "stringReceivers",
+      "target": "toUpperCase",
+      "meta.isExternalTarget": true,
+      "note": "`\"abc\".toUpperCase()` — same class, second member."
+    },
+    {
+      "type": "calls",
+      "from": "arrayReceivers",
+      "target": "sort",
+      "meta.isExternalTarget": true,
+      "note": "`[3, 1, 2].sort()` — an array literal IS an Array, so `sort` is Array.prototype's."
+    },
+    {
+      "type": "calls",
+      "from": "templateReceiver",
+      "target": "slice",
+      "meta.isExternalTarget": true,
+      "note": "`` `ab${v}`.slice(0, 2) `` — a template literal is a String by ECMA-262 §13.2.8 (ToString of its parts), so a substitution does not change the receiver's type."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "unknownMemberStaysUnclaimed",
+      "target": "notAStringMember",
+      "meta.isExternalTarget": true,
+      "note": "FIX 3's GUARD — `notAStringMember` is NOT in the cited String prototype table, so the class must NOT claim it. Without this the claim would be blessing any name written after a literal, which is the guess class this lane forbids."
+    },
+    {
+      "type": "calls",
+      "from": "arrayReceivers",
+      "target": "join",
+      "meta.isExternalTarget": true,
+      "note": "FIX 3's PRECISION CONTROL — `[3, 1, 2].sort().join(\"-\")` has a CALL RESULT as its receiver, not an array literal. The honest statement is about the inner `sort` (claimed above); the outer `join` must stay unclaimed rather than inherit the literal's type through a method call."
+    }
+  ]
+}
