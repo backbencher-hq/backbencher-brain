@@ -302,6 +302,13 @@ console.log("Fix 2c — a proof on the gate's key is visible to the store, unles
   seed(`${projectId}:rel:seed-unrefutable`, "readFileSync-not-declared-here", { isExternal: true })
   // `Box` IS declared by the box.ts fixture -> the claim is REFUTABLE and must NOT be promoted.
   seed(`${projectId}:rel:seed-refutable`, "Box", { isExternal: true })
+  // A THIRD key carries the same kind of claim: `languageNamespace` is the namespace vocabulary
+  // (GraphQL spec scalars, JVM reserved roots). It has zero consumers in src/ outside the analyzers
+  // that emit it, so it was invisible to the store for the same reason.
+  seed(`${projectId}:rel:seed-namespace`, "GraphQLScalarNotDeclaredHere", {
+    languageNamespace: "String",
+    languageNamespaceBasis: "graphql-spec-builtin-scalar",
+  })
 
   // CALL THE PRODUCTION FUNCTION, not a copy of its SQL. A version of this arm that ran its own
   // UPDATE proved the SQL text was right while proving nothing about whether the shipped pass
@@ -340,6 +347,17 @@ console.log("Fix 2c — a proof on the gate's key is visible to the store, unles
     "a REFUTABLE claim is NOT promoted (the guard is load-bearing)",
     Number(afterRef?.v ?? 0) !== 1,
     `isExternalTarget=${afterRef?.v} for a name the project declares`,
+  )
+
+  // THIRD KEY: a `languageNamespace` claim must be promoted on the same terms.
+  const afterNs = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-namespace`)
+  check(
+    "a `languageNamespace` claim on the third key is promoted too",
+    Number(afterNs?.v ?? 0) === 1,
+    `isExternalTarget=${afterNs?.v}`,
   )
 }
 

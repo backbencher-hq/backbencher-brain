@@ -4226,11 +4226,25 @@ export function applyP02BindingGates(
     // and **all 121 are unrefutable** (no project symbol bears their name, measured, so promoting
     // them cannot launder a local name into an external claim).
     //
-    // This is deliberately a STORE-side promotion and not ten analyzer edits: the proof is already
+    // THIS IS A THREE-KEY DEFECT, not two. A third key, `metadata.languageNamespace`, is the
+    // namespace claim the analyzers publish for a language's predeclared vocabulary (GraphQL's five
+    // spec scalars `String`/`Int`/`Float`/`Boolean`/`ID`, a JVM's reserved roots, a Python module
+    // namespace). Exhaustive grep: it has **ZERO consumers in src/ outside the analyzers that emit
+    // it**, and the store's generated column never tests it — so the same invisibility applies.
+    // Measured on the live store: 4,522 rows carry `languageNamespace`, of which **4,348** lack
+    // `isExternalTarget`; 4,283 of those are unrefutable and 65 name a project declaration (left
+    // alone by the guard, correctly).
+    //
+    // The graphql lane proved the claim is not merely plausible but VERIFIED: running the shared
+    // arbiter (`script/m14/incoming-rule.ts classifyEdge`) over the lane's own emission, 4,080 rows
+    // read `externalVerified` and 0 refuted. A verified, spec-backed external claim that the store
+    // reports as a resolution failure is exactly the defect class this statement exists for.
+    //
+    // This is deliberately a STORE-side promotion and not twelve analyzer edits: the proof is already
     // on the row, the defect is that one consumer cannot see it, and fixing the reader once is the
-    // difference between one mechanism and ten copies of it. `externalReason` is `claimed-key-promoted`
-    // so the provenance of the claim stays visible rather than being rewritten as if the analyzer
-    // had always published this key.
+    // difference between one mechanism and twelve copies of it. `externalReason` is
+    // `claimed-key-promoted` so the provenance stays visible rather than being rewritten as if the
+    // analyzer had always published the store's key.
     `UPDATE brain_relationship
      SET metadata = json_set(COALESCE(metadata, '{}'),
            '$.isExternalTarget', 1,
@@ -4238,7 +4252,8 @@ export function applyP02BindingGates(
            '$.externalProof', 'the analyzer published this external claim on metadata.isExternal, the key the incoming gate verifies; this store reads isExternalTarget, so the claim was invisible to it',
            '$.bindingPolicy', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy'), 'declared-external'))
      WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
-       AND json_extract(metadata, '$.isExternal') = 1
+       AND (json_extract(metadata, '$.isExternal') = 1
+            OR json_extract(metadata, '$.languageNamespace') IS NOT NULL)
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
        AND NOT EXISTS (
          SELECT 1 FROM brain_symbol bs
