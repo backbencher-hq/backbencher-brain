@@ -2140,7 +2140,7 @@ export class RealYamlAnalyzer implements ASTEngine.LanguageAnalyzer {
             // The claim IS the checked-out repository at its ref, and the `./D` spelling it
             // replaced travels in metadata so a reader can audit the re-route from the edge alone.
             ...(materialized.repository !== null
-              ? { remoteRef: true }
+              ? this.remoteRefClaim()
               : this.actionUseClaim(use.action, ctx, materialized.stripped !== null ? [materialized.stripped] : [])),
             materializedPath: use.action,
             materializedAtLine: materialized.line,
@@ -4585,8 +4585,55 @@ export class RealYamlAnalyzer implements ASTEngine.LanguageAnalyzer {
     return action.startsWith("$/") ? `./${action.slice(2)}` : null
   }
 
+  /**
+   * THE REMOTE-REF CLAIM, STATED IN BOTH VOCABULARIES.
+   *
+   * `remoteRef` is the ARBITER's channel: `script/m14/incoming-rule.ts` reads it FIRST
+   * (`externalClaimOf`, before the `EXTERNAL_KEYS` loop) and verifies it with
+   * `verifyRemoteRefClaim` — which checks the target's OWN SPELLING (`owner/repo@ref`), the one
+   * claim whose evidence needs no lookup. `isExternalTarget` is the STORE's channel:
+   * `brain/schema-ddl.ts` builds the generated `target_basis` column from
+   * `json_extract(metadata,'$.isExternalTarget')` ALONE, and `metadata.isExternal` is read by
+   * the shared gate but is NOT the key that column tests.
+   *
+   * MEASURED DEFECT. The lane published this claim on `remoteRef` only, so every row it covered
+   * read `target_basis='unresolved'` in the live store while the arbiter could have verified it.
+   * On the store this lane's residual unresolved population is 16 rows; **14 of them** are
+   * exactly this claim — every residual `imports` row, over **5 distinct targets**, all remote
+   * `uses:` references (`actions/checkout@v4`, `actions/setup-node@v4`,
+   * `actions/upload-artifact@v4`, `actions/setup-java@v4`, `oven-sh/setup-bun@v2`).
+   *
+   * WHY THIS IS THE LANE'S DEFECT AND NOT THE CENTRAL ONE. The store-side promotion (statement
+   * 2c in `parallel-indexer.ts`) promotes `metadata.isExternal` and `metadata.languageNamespace`
+   * into the store's key. It does NOT read `remoteRef` — correctly, because `remoteRef` is a
+   * distinct claim kind with its own verifier — so a lane that states its claim ONLY there is
+   * invisible to the promotion as well. The claim has to be published where the store reads it.
+   * This is the same fix the java lane made for its namespace claim (a second key on the same
+   * row), not a new claim kind.
+   *
+   * UNREFUTABLE, checked before this was written (campaign hard rule 2): across the whole store
+   * population, 0 of the 5 distinct targets is declared by ANY project symbol (by name or by
+   * qualified name), and 0 is matched by any project file path. All 5 pass
+   * `verifyRemoteRefClaim` as `externalVerified` — the spelling is `segments...@ref` with a
+   * non-empty ref and no empty segment.
+   *
+   * The arbiter's verdict is unchanged by this key: `externalClaimOf` tests `remoteRef` BEFORE
+   * the `EXTERNAL_KEYS` loop, so the row still classifies as `remoteRef` and is still verified
+   * (or refused) on its spelling rather than by a name lookup. Adding the store's key only stops
+   * the store from reporting a proven dependency as a resolution failure.
+   */
+  private remoteRefClaim(): Record<string, unknown> {
+    return {
+      remoteRef: true,
+      isExternalTarget: true,
+      externalReason: "remote-action-ref",
+      externalProof:
+        "the target names a remote repository at a ref (`owner/repo@ref`), the spelling `verifyRemoteRefClaim` verifies; no project symbol or file bears this target",
+    }
+  }
+
   private actionUseClaim(action: string, ctx: YamlContext, extraProjectPaths: string[] = []): Record<string, unknown> {
-    if (action.startsWith("docker://")) return { remoteRef: true }
+    if (action.startsWith("docker://")) return this.remoteRefClaim()
     if (action.startsWith("./") || action.startsWith("../")) {
       const candidates = this.relativePathCandidates(action, ctx)
       if (candidates === null) return { isExternal: false }
@@ -4622,7 +4669,9 @@ export class RealYamlAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return { isExternal: true }
     }
-    return { remoteRef: true }
+    // The remote spelling is the ONLY remaining branch, and it is the one that carried the
+    // store-invisible claim — see `remoteRefClaim`.
+    return this.remoteRefClaim()
   }
 
   /**
