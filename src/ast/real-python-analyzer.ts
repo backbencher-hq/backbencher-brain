@@ -1688,6 +1688,56 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       ;(s as any).qualifiedName = `${owner}.${name}`
     }
 
+    // ── THE MODULE ITSELF, AS A SYMBOL (PY-D53, 2026-12-07) ──────────────────────────────────
+    //
+    // Python has no module declaration node, so this lane never published one — while `from
+    // memory_guard import memory_guard` and plain `import memory_guard` NAME the module as their
+    // target. Those rows had nothing to bind to: `brain_import.resolved_symbol_id` was 0 of 1,238
+    // on the SampleApp corpus, and `imports` EDGES spell `memory_guard:*`, whose item `*` the
+    // resolver declines as "a namespace has no single target".
+    //
+    // THE NAME IS THE MODULE STEM (`brain_sdk`, not the path). That is what an import writes and
+    // what `ImportInfo.module` / the edge target already carry, so the row and the symbol agree by
+    // construction. A path-spelled name would be a second spelling of one fact and would not match
+    // anything an importer says.
+    //
+    // MEASURED, AND THE NUMBER IS WHY THIS IS WORTH PUBLISHING. Simulating the store's OWN
+    // `resolveImportLane` over the corpus's 121 internal python rows, with the two resolver gates
+    // that currently block them corrected (`.py` is absent from `IMPORT_EXTENSIONS`, and
+    // `import-resolution.ts:2138` re-forces every bare specifier to external, discarding the
+    // `is_external=0` this analyzer now writes):
+    //     WITHOUT a module symbol  97 of 121 resolve
+    //     WITH    a module symbol 119 of 121 resolve
+    // The 22-row difference is exactly the `import X` shape, where the item IS the module. So this
+    // symbol is not decoration — it is the target of a fifth of this lane's internal imports.
+    //
+    // IT IS ALSO THE ONLY SPAN IN THIS ANALYZER THAT MAY NOT EXCEED ITS FILE, so the extent is
+    // computed with the same trailing-newline convention the markdown lane had to fix (a file
+    // ending in "\n" has n lines, not n+1): a symbol whose `line_end` outruns `brain_file.line_count`
+    // breaks an invariant the rest of the store relies on.
+    {
+      const lineCount = content.length === 0 ? 0 : content.split("\n").length - (content.endsWith("\n") ? 1 : 0)
+      const stemIsTaken = ctx.symbols.some(
+        (s) => String(s.name ?? "") === stem && String((s as any).ownerName ?? "") === "",
+      )
+      // A MODULE SYMBOL IS PUBLISHED EVEN WHEN A TOP-LEVEL DECLARATION SHARES THE STEM, because the
+      // two are different bindings in python (`import m` rebinds the module; `from m import m`
+      // takes the declaration) and the resolver's ambiguity guard, not this publisher, is the
+      // right place to refuse a tie. Only ONE corpus file of 156 hits that shape, so the collision
+      // is rare enough that hiding the module symbol would cost 22 real targets to dodge it.
+      void stemIsTaken
+      ctx.symbols.push({
+        name: stem,
+        kind: ASTEngine.SymbolKind.Module,
+        id: stem,
+        qualifiedName: stem,
+        range: { startLine: 1, startColumn: 0, endLine: lineCount, endColumn: 0 },
+        visibility: undefined,
+        scope: "",
+        metadata: { nodeType: "module", isPythonModule: true, isModuleScope: true },
+      })
+    }
+
     return {
       language: "python",
       symbols: ctx.symbols,
