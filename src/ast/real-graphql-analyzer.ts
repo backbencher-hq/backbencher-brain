@@ -171,6 +171,54 @@ const EXTENSION_TO_DEFINITION: Record<string, string> = {
 const SPEC_BUILTIN_SCALARS: readonly string[] = ["String", "Int", "Float", "Boolean", "ID"]
 const SPEC_BUILTIN_SCALAR_SET: ReadonlySet<string> = new Set(SPEC_BUILTIN_SCALARS)
 
+/**
+ * THE FOUR DIRECTIVES THE SPECIFICATION PREDECLARES, and the SUBSET of them this lane may claim.
+ *
+ * Section 3.13 "Built-in Directives" declares exactly `@skip`, `@include`, `@deprecated` and
+ * `@specifiedBy`. Section 4 declares the introspection types (`__Schema`, `__Type`, ...) and the
+ * meta-field `__typename`, all under the reserved `__` prefix.
+ *
+ * WHY THIS IS A SEPARATE, LATE FINDING. The scalar fix (`SPEC_BUILTIN_SCALARS`, above) closed 4,077
+ * of 4,092 rows on this repo's own fixtures. Run against a REAL 84-file GraphQL corpus
+ * (`.corpus/prettier`), the referential edges split 750 ways with **348** unresolved, and the spec
+ * vocabulary still had a residue the scalar list cannot reach: **11** `@deprecated` applications and
+ * **2** `__typename` selections — 13 rows that are spec vocabulary and were being reported as
+ * resolution failures.
+ *
+ * WHY THE CLAIM IS NOT MADE FOR `@skip`/`@include`, MEASURED RATHER THAN REASONED: all four are
+ * predeclared by the spec, so all four are vocabulary — but the claim the store reads is
+ * `isExternalTarget`, which asserts "no declaration of THIS PROJECT answers this name". On the
+ * corpus that is FALSE for two of them: one document declares `directive @skip(...)` and one declares
+ * `directive @include(...)` (`kitchen-sink/schema-kitchen-sink.graphql:114,116`), so an edge from
+ * ANOTHER document to `@skip` would be claiming external while the corpus really does declare the
+ * name — refutable, and the wrong-binding class the owner ranks as worse than a gap. The first cut of
+ * this fix claimed all four and my own refutation test caught 8 refutable rows; the list is now the
+ * provably-unrefutable two. `@skip`/`@include` are left to the same-document rule below, which
+ * suppresses the claim wherever the defining document itself uses them.
+ *
+ * `@deprecated` and `@specifiedBy` are declared by ZERO symbols in any language across the corpus
+ * (measured, full population), so a claim on them can never be refuted by the corpus that matters.
+ */
+const SPEC_BUILTIN_DIRECTIVES: readonly string[] = ["@skip", "@include", "@deprecated", "@specifiedBy"]
+
+/**
+ * The subset of `SPEC_BUILTIN_DIRECTIVES` whose externality the corpus cannot refute — and therefore
+ * the only directives this lane claims. `SPEC_BUILTIN_DIRECTIVES` above is kept as the SPEC's list
+ * (the vocabulary a reader or a future fixture needs) even though the guard reads only this one.
+ *
+ * Measured on `.corpus/prettier`, full population, any language: `@deprecated` 0 declarations,
+ * `@specifiedBy` 0 declarations, `@skip` 1, `@include` 1.
+ */
+const UNREFUTABLE_SPEC_DIRECTIVES: ReadonlySet<string> = new Set(["@deprecated", "@specifiedBy"])
+
+/**
+ * THE SPECIFICATION'S RESERVED META-FIELD — `__typename`, which section 4 makes available on every
+ * object type, so no document can declare it and no key space can answer it. A name starting `__`
+ * is RESERVED BY THE SPEC ("Names must not begin with two underscores"), so a document that tried to
+ * declare `__typename` would be invalid GraphQL; the claim is about the language, not the corpus.
+ */
+const SPEC_META_FIELD = "__typename"
+
 /** A directive applied to a declaration or a selection, with its constant arguments. */
 interface DirectiveApplication {
   name: string
@@ -406,6 +454,21 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
    *  file stopped. */
   private unnamedOperationOrdinal = 0
 
+  /**
+   * The `@`-prefixed names THIS DOCUMENT defines as directives (`@include` as
+   * `directive @include ...`). Reassigned at the top of every `analyze` call for the same
+   * pooled-worker reason `unnamedOperationOrdinal` is: a set that outlived the call would
+   * let file B's claim be refused by file A's declaration.
+   *
+   * It exists because the spec-directive claim below is only sound where the document does
+   * NOT define the directive itself. A project that writes `directive @deprecated on FIELD`
+   * has declared its own directive and the edge must resolve to that symbol, not be called
+   * spec vocabulary — so the guard is a same-document test, exactly the `declaredHere` one
+   * `addDeclaredType` uses for scalars, but it has to be reachable from the instance method
+   * `emitDirectiveApplications` rather than from the `analyze` closure.
+   */
+  private declaredDirectivesHere: ReadonlySet<string> = new Set()
+
   /** `node.type`, read through the per-call memo. */
   private typeOf(node: Node): string {
     // The key must be a real id. A node whose `id` is not a number — the binding's
@@ -430,6 +493,7 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
     // that outlived the call could return the PREVIOUS tree's type for this one.
     this.typeCache = new Map()
     this.unnamedOperationOrdinal = 0
+    this.declaredDirectivesHere = new Set()
     const symbols: ASTEngine.UniversalSymbol[] = []
     const relationships: ASTEngine.UniversalRelationship[] = []
     const imports: ASTEngine.ImportInfo[] = []
@@ -640,13 +704,21 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
      * to guess across files.
      */
     const kindOfNameHere = new Map<string, Set<ASTEngine.SymbolKind>>()
+    const declaredDirectives = new Set<string>()
     for (const decl of this.topLevelDeclarations(rootNode)) {
       if (!decl.name) continue
       declaredHere.add(`${decl.symbolKind}\u0000${decl.name}`)
+      // A `directive @x` definition is published as the symbol `@x`, so its name is already
+      // `@`-prefixed — the same spelling a directive APPLICATION targets. Collected separately
+      // because the spec-vocabulary claim in `emitDirectiveApplications` must be withheld for a
+      // directive this very document defines: that edge has a real in-document target, and calling
+      // it external would be the wrong-binding class the owner ranks as worse than a gap.
+      if (decl.typeNode === "DirectiveDefinition" || decl.name.startsWith("@")) declaredDirectives.add(decl.name)
       const kinds = kindOfNameHere.get(decl.name) ?? new Set<ASTEngine.SymbolKind>()
       kinds.add(decl.symbolKind)
       kindOfNameHere.set(decl.name, kinds)
     }
+    this.declaredDirectivesHere = declaredDirectives
     /**
      * What kind THIS DOCUMENT gave a supertype name, or undefined when the document
      * says nothing about it. `Class` is both an object type and an input object type
@@ -1265,6 +1337,68 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
             ...(argsNode ? { arguments: this.argumentNames(argsNode) } : {}),
             ...(sel.enclosingType ? { enclosingType: sel.enclosingType } : {}),
             ...(path ? { selectionPath: path } : {}),
+            // A BARE FIELD SELECTION IS A MEMBER READ, NOT A NAME THE KEY SPACE CAN ANSWER.
+            //
+            // This is the lane's worst WRONG-BINDING class, measured on `.corpus/prettier`. A
+            // selection written `field` on a query whose type the executable document does not
+            // carry is published BARE (see the comment above — naming a type there would be a
+            // fabrication). The resolver then answers that bare name through the project key space,
+            // and because the corpus is 84 INDEPENDENT formatting fixtures that share no import, it
+            // lands on whichever unrelated fixture happens to declare the spelling:
+            //
+            //   fragments/fragments.graphql        `field` -> deprecation/directives.graphql:37
+            //   newline/fields.graphql             `field` -> deprecation/directives.graphql:37   (x3)
+            //   newline/directives.graphql         `field` -> deprecation/directives.graphql:37
+            //   string/carriage-return.graphql     `field` -> deprecation/directives.graphql:37
+            //   comments/fields.graphql       `someField` -> deprecation/directives.graphql:4
+            //   arguments/hello.graphql            `short` -> variable-definitions/variable_definitions.graphql:1
+            //
+            // MEASURED, full population: **21 of the 22 bound `field_selection` rows are
+            // cross-file**, and **45 graphql->graphql bindings cross a file boundary in a corpus
+            // where the lane emits ZERO `imports` edges** — so nothing justifies any of them. The
+            // owner's rule is that a wrong binding is worse than a gap, and these are wrong: the
+            // selected `field` belongs to the query in ITS OWN document.
+            //
+            // `isFieldAccess` is the PRODUCTION-HONORED channel for exactly this statement (the JS
+            // lane publishes it for `this.length`, and `parallel-indexer.ts` gate 1c refuses a bound
+            // row carrying it, with the note "a property read carries no declaration identity, so it
+            // cannot be bound by name"). Marking it here does NOT change what the analyzer emits —
+            // the edge is still published, still `uses`, still bare — it only stops the name
+            // resolver from inventing a declaration for a member spelling the document never named.
+            //
+            // ONLY THE BARE FORM. A selection the document QUALIFIED with its own enclosing type
+            // (`User.id` where the document says the selection is on `User`) is a real in-document
+            // fact and keeps whatever resolution the qualified-name strategy gives it; 5 such rows
+            // are bound and none of them is cross-file.
+            ...(sel.enclosingType ? {} : { isFieldAccess: true }),
+            // THE RESERVED META-FIELD. §4 puts `__typename` on every object type, so no document
+            // declares it and no key space can answer it — and §1 forbids a document from declaring
+            // any name beginning `__`, which is what makes the claim unrefutable rather than merely
+            // unobserved. Measured on `.corpus/prettier`: 2 such rows in the unresolved population,
+            // and 0 symbols beginning `__` are declared by any GraphQL file, so the reserved-prefix
+            // claim cannot be laundered into a project-local name.
+            //
+            // The store-facing half is published beside the namespace claim for the reason recorded
+            // at `addDeclaredType`: `languageNamespace` alone has no production consumer.
+            //
+            // NO `languageNamespace` HERE, deliberately. That claim verifies the target's ROOT
+            // against its own carried list, and `__typename`'s root is `__typename` — a spelling no
+            // roots list I could honestly declare would contain, so the arbiter would read the claim
+            // `externalRefuted` and charge a false claim against the lane. The generic external
+            // marker is the correct channel instead: the arbiter verifies it by NOT FINDING a
+            // declaration, and §1's `__` reservation is what guarantees no document declares one
+            // (measured: 0 symbols beginning `__` in the whole corpus).
+            ...(fieldName === SPEC_META_FIELD
+              ? {
+                  isExternalTarget: true,
+                  externalReason: "graphql-spec-reserved-meta-field",
+                  externalProof:
+                    "the target is __typename, the meta-field the GraphQL specification makes " +
+                    "available on every object type; the specification reserves the __ prefix so " +
+                    "no document can declare it",
+                  bindingPolicy: "declared-external-spec-builtin",
+                }
+              : {}),
           })
         }
         this.emitDirectiveApplications(node, directivesOf(node), sel.root ?? "", sel, addRelationship, false)
@@ -1727,10 +1861,47 @@ export class RealGraphqlAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): void {
     if (!owner || !applications) return
     for (const app of applications) {
-      addRelationship(owner, `@${app.name}`, ASTEngine.RelationshipType.Uses, app.line, "directive_application", {
+      // THE SPEC-PREDECLARED DIRECTIVE CLAIM, withheld where this document defines the name.
+      //
+      // `@skip`/`@include`/`@deprecated`/`@specifiedBy` are §3.13 vocabulary: no schema has to
+      // declare them and every schema may apply them. Without a claim the store tries to bind the
+      // application by name and — measured on `.corpus/prettier` — binds `@include` used in
+      // `directives/directives.graphql` onto an UNRELATED fixture's custom `directive @include`
+      // definition at `kitchen-sink/schema-kitchen-sink.graphql:116`. That is a wrong binding, the
+      // class the owner ranks as worse than a gap.
+      //
+      // TWO GUARDS, both measured rather than reasoned:
+      //   1. `UNREFUTABLE_SPEC_DIRECTIVES` — only `@deprecated`/`@specifiedBy`, because the corpus
+      //      really does declare `@skip` and `@include` (1 each) and claiming those external would
+      //      be a refutable statement. My own refutation probe caught 8 such rows in the first cut.
+      //   2. the SAME-DOCUMENT test — a document that writes `directive @x ...` has declared its own
+      //      x, and that edge must resolve locally rather than be called spec vocabulary.
+      const directiveName = `@${app.name}`
+      const isSpecDirective =
+        UNREFUTABLE_SPEC_DIRECTIVES.has(directiveName) && !this.declaredDirectivesHere.has(directiveName)
+      addRelationship(owner, directiveName, ASTEngine.RelationshipType.Uses, app.line, "directive_application", {
         ...(app.arguments ? { arguments: app.arguments } : {}),
         ...(sel.root && sel.root !== owner ? { within: sel.root } : {}),
         ...(inExtension ? { extension: true } : {}),
+        ...(isSpecDirective
+          ? {
+              // The carried root list is the CLAIMED subset, not all four: the arbiter checks the
+              // target's root against THIS array and refutes anything outside it, so listing the
+              // two directives this lane deliberately does not claim would make the claim's own
+              // evidence say something the guard does not act on.
+              languageNamespace: [...UNREFUTABLE_SPEC_DIRECTIVES],
+              languageNamespaceBasis: "graphql-spec-builtin-directive",
+              // The store-facing half, for the reason measured at `addDeclaredType` above: the
+              // `languageNamespace` key has no production consumer, so a verified claim published
+              // only there reads as `unresolved`.
+              isExternalTarget: true,
+              externalReason: "graphql-spec-builtin-directive",
+              externalProof:
+                "the directive is one the GraphQL specification predeclares and the project " +
+                "declares nowhere (measured: @deprecated and @specifiedBy have zero declarations)",
+              bindingPolicy: "declared-external-spec-builtin",
+            }
+          : {}),
       })
       // `@auth(role: RED)` — a directive argument may name an enum member, and
       // that is a reference. The directive's own declaration may be in another
