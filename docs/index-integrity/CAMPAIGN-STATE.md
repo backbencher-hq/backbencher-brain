@@ -114,3 +114,95 @@ it is the largest real gap left. **It is not a record defect. It is product work
 the command. Three of my own published numbers were wrong this campaign and one gate was a
 tautology. **"Data changed" ≠ "label changed". A gate never seen to fail does not exist. A fix
 without a before/after number is rejected.**
+
+---
+
+## OPERATIONAL STATE — 2026-12-07, cross-corpus wave
+
+Written because these facts were being lost in chat and cost cycles.
+
+### The main store is EMPTY of derived data, and it is the lead's fault, not corruption
+
+`~/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db` measured 2026-12-07 15:36:
+
+| table | rows |
+|---|---|
+| brain_file | 19,606 |
+| brain_symbol | 826,459 |
+| **brain_relationship** | **0** |
+| brain_import | 0 |
+
+`quick_check` = ok; `freelist_count` = 1,224,958 of 1,738,063 pages (~70% free, i.e. rows deleted,
+pages not reclaimed); `brain_index_status.status` = `partial`, `last_full_index` = 2026-12-04.
+**7.1 GB on disk for an empty relationship table.**
+
+CAUSE: the lead ran `bb index --force` on the main store. The wipe phase completed; the rebuild died
+under `database is locked` contention from orphaned index processes the lead had left behind after
+killing runs that were in fact healthy. **This is a process error, not corruption.**
+
+CONSEQUENCE: **every resolution number quoted before 2026-12-07 is unreproducible from the main
+store and must not be cited.** Re-measure on isolated stores. Nobody is currently rebuilding the main
+store — verified by checking every `bb index` process on the box; the other agent is indexing
+`.cmp/snap2`, a different project.
+
+### The 15 GB `.cmp` corpus polluted every earlier number
+
+`.cmp/` is byte-exact copies of released trees plus snapshots (untracked, regenerable). It was being
+self-indexed: **12,114 of 19,606 files were `.cmp`, carrying 1,462,162 of 2,271,686 relationships —
+63% of the graph.** Every number computed from that index described vendored copies of code this
+repository already indexes. Excluded in `cb12fda07` via `.bbignore`. Same class as the `.corpus*/`
+rule already there.
+
+### Lane isolation recipe (CORRECTED)
+
+`BB_DATA_DIR` isolates a lane's store. **Do NOT assume `/tmp` persists** — it differs per sandbox
+(one lane measured it wiped between tool calls, another measured it persisting). The workspace path
+is always safe and is gitignored by `.gitignore:162 /.tmp-*/`:
+
+```
+mkdir -p <repo>/.tmp-<lane>/corpus
+export BB_DATA_DIR=<repo>/.tmp-<lane>/bb-data
+./bin/bb index <repo>/.tmp-<lane>/corpus          # corpus copy under the same dir too
+```
+
+Indexing cost measured: **76 files ≈ 5m 21s** (parse 205 s, derive 61 s). Size corpora accordingly;
+`--skip-post-processing` then one `--post` avoids re-deriving five phases per experiment.
+
+### The canonical unresolved definition (all lanes must report against this)
+
+```sql
+SELECT COUNT(*) FROM brain_relationship
+WHERE relationship_type IN ('calls','uses','references','instantiates')
+  AND target_symbol_id IS NULL
+  AND json_extract(metadata,'$.isExternalTarget') IS NOT 1;
+```
+
+### FIVE metadata keys can carry an external claim; the store reads ONE
+
+`brain_relationship.target_basis` (`src/brain/schema-ddl.ts:134`) tests **only**
+`json_extract(metadata,'$.isExternalTarget')`. The arbiter's `EXTERNAL_KEYS`
+(`script/m14/incoming-rule.ts:56`) accepts several. Keys found INVISIBLE to the store, each with a
+lane that emits it:
+
+| key | found by | promoted by statement 2c? |
+|---|---|---|
+| `isExternal` | bash lane | yes |
+| `languageNamespace` | java + graphql lanes | yes |
+| `external` (integer 1 only) | lua/r lane | yes, `= 1` ONLY — the same key is a TEXT marker elsewhere |
+| `remoteRef` | data-langs lane | no — yaml lane dual-publishes instead |
+| **`isStdlib`** | **go lane** | **NO, and must not be** |
+
+**`isStdlib` is deliberately excluded, on measurement.** On the go lane's 472-file consul corpus,
+`isStdlib=1 AND target_symbol_id IS NULL` = 3,951 rows, of which **1,839 are REFUTABLE** — the corpus
+declares a symbol with that exact name: `T` (791), `Errorf` (228), `Context` (199), `Duration` (82),
+`New` (66), `Join`, `Contains`, `Unmarshal`. Promoting them wholesale would convert 1,839 rows from
+"unresolved" to **wrong external claims** — a resolved-but-INCORRECT result, which the owner has
+stated is worse than unresolved.
+
+The gate's own source agrees and says why (`incoming-rule.ts:1589`): `isExternalTarget` means "my
+file cannot see this", while `isStdlib` means something about the **name's origin** — and
+`verifyExternalClaim` asks "does the project declare the target?", a question about this project's
+declarations, posed to claims that are not about them. The correct Go-side fix is a **qualified**
+proof: dual-publish only where the edge is package-qualified to a stdlib import in the same file
+(`fmt.Errorf` cannot be the project's bare `Errorf`), which refuses the bare-read collisions by
+construction.
