@@ -9,6 +9,7 @@ import { cpus } from "os"
 import * as path from "path"
 import { fork, type ChildProcess } from "child_process"
 import { readFileSync, realpathSync } from "fs"
+import { bbWasmCandidates } from "../util/bb-data-dir"
 import * as Log from "../tool/brain-log"
 import {
   resolvePoolWorkerForkSafe,
@@ -1910,29 +1911,53 @@ export async function processWithWorkerPool(
       }
       if (wanted.size > 0) {
         const mod: any = await import("./project-index")
-        // The wasm lives beside this module's package root, resolved the same way
-        // `resolvePoolWorkerFork` resolves its own paths — from THIS file's location, so
-        // it is correct whether the code runs from `src/ast` or from `dist`.
-        const repoRoot = path.resolve(path.dirname(require("url").fileURLToPath(import.meta.url)), "..", "..")
+        // ── THE WASM PATH WAS WRONG IN THE PRODUCTION BINARY, AND IT DISABLED THIS WHOLE BLOCK ──
+        //
+        // This used to compute `repoRoot = dirname(import.meta.url) + "../.."`. From `src/ast`
+        // that is the repo root and every path works. But `bin/bb` runs `dist/`, and from `dist/`
+        // the same expression resolves to the directory ABOVE the checkout — measured:
+        // `dirname = <corpus-root>/mcp/backbencher-brain/dist` -> `../..` = `<corpus-root>/mcp`,
+        // where `wasm/tree-sitter-python.wasm` does not exist. So in the only path users run,
+        // `resolvePoolWorkerFork`-adjacent wasm lookups all missed, the project index was never
+        // built, and EVERY index-based claim silently degraded to its fallback:
+        // `projectIndexResolution`, `projectLocalModule`, `importedName`, `ownerMemberAbsent` all
+        // counted 0 and `brain_import.resolved_symbol_id` was 0/1,238. A fleet-wide silence, not a
+        // python-lane problem — found by the python lane, which noticed its own fix moved 0 rows.
+        //
+        // The fix is not a new path arithmetic, it is to use the resolver this repo already has:
+        // `bbWasmCandidates()` knows BOTH layouts (`src/ast` two levels down, `dist/` one level
+        // down) plus the data-dir cache and the cwd, and falls back safely. Reimplementing that
+        // here is what produced the defect.
+        const wasmCandidates = (file: string): string => {
+          const dir = path.dirname(require("url").fileURLToPath(import.meta.url))
+          const cands = bbWasmCandidates(dir, file)
+          // FIRST THAT EXISTS, not `[0]`. Candidate 0 is the SOURCE layout (`<moduleDir>/../../wasm`),
+          // which is correct from `src/ast` and WRONG from `dist/` — taking `[0]` blindly would have
+          // reproduced the very defect this replaced, one level lower. Verified from the bundle:
+          // candidates for tree-sitter-python.wasm are [miss, HIT, HIT, HIT].
+          const { existsSync: wasmExistsNow } = require("fs")
+          for (const c of cands) if (wasmExistsNow(c)) return c
+          return cands[0]
+        }
         const wasmByLang: Record<string, string> = {
           // RUBY (task-22): the same wasm the ruby analyzer loads (wasm/tree-sitter-ruby.wasm).
-          ruby: path.join(repoRoot, "wasm", "tree-sitter-ruby.wasm"),
+          ruby: wasmCandidates("tree-sitter-ruby.wasm"),
           // CLOJURE - the same asset the clojure analyzer loads (wasm/tree-sitter-clojure.wasm,
           // sha256 90f8866b74d04e16...), so the indexer and the analyzer parse with ONE grammar.
-          clojure: path.join(repoRoot, "wasm", "tree-sitter-clojure.wasm"),
-          solidity: path.join(repoRoot, "wasm", "tree-sitter-solidity.wasm"),
-          fsharp: path.join(repoRoot, "wasm", "tree-sitter-fsharp.wasm"),
-          protobuf: path.join(repoRoot, "wasm", "tree-sitter-protobuf.wasm"),
-          scss: path.join(repoRoot, "wasm", "tree-sitter-scss.wasm"),
+          clojure: wasmCandidates("tree-sitter-clojure.wasm"),
+          solidity: wasmCandidates("tree-sitter-solidity.wasm"),
+          fsharp: wasmCandidates("tree-sitter-fsharp.wasm"),
+          protobuf: wasmCandidates("tree-sitter-protobuf.wasm"),
+          scss: wasmCandidates("tree-sitter-scss.wasm"),
           // The wasm each ANALYZER loads, not the nearest filename: `wasm/typescript.wasm` also
           // exists, and the analyzer's head comment pins `tree-sitter-typescript.wasm`.
-          python: path.join(repoRoot, "wasm", "tree-sitter-python.wasm"),
+          python: wasmCandidates("tree-sitter-python.wasm"),
           // The cpp grammar the engine loads (engine.ts case "cpp": tree-sitter-cpp/tree-sitter-cpp.wasm).
-          cpp: path.join(repoRoot, "wasm", "tree-sitter-cpp.wasm"),
-          typescript: path.join(repoRoot, "wasm", "tree-sitter-typescript.wasm"),
+          cpp: wasmCandidates("tree-sitter-cpp.wasm"),
+          typescript: wasmCandidates("tree-sitter-typescript.wasm"),
           // Same rule for dart: `wasm/dart.wasm` also exists (same bytes today), but the dart
           // analyzer's head comment pins `tree-sitter-dart.wasm` (grammar line 20).
-          dart: path.join(repoRoot, "wasm", "tree-sitter-dart.wasm"),
+          dart: wasmCandidates("tree-sitter-dart.wasm"),
         }
         // The SPEC is per language for the reason project-index.ts gives: the generic extractor
         // reads `childForFieldName("name")`, which is true of Solidity and false of F# three ways
