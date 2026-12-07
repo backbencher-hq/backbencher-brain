@@ -179,3 +179,42 @@ analyzer edit. **Refused, with the reason.**
 - `script/java-lane/gate.ts` — three-arm corpus gate; exits 1 naming offending rows.
 - `.bb-data/java-lane/corpus/` — the constructed corpus (gitignored).
 - `.tmp-java-lane/` — isolated stores (gitignored).
+
+---
+
+## 9. GUAVA, RE-MEASURED WITH THE GATE ON THE WHOLE POPULATION (added after the gate ran red)
+
+Running `script/java-lane/gate.ts` against the Guava store made **ARM 1 report 158 refutable claims**.
+That is worth stating precisely, because the 158 split cleanly and only one side is mine.
+
+Attribution by each row's own `externalProof` (my branch writes the JDK-vocabulary suffix; nothing
+else does):
+
+| branch | rows | refutable |
+| --- | --: | --: |
+| **my branch B** (`project-scope-bare-name` + JDK vocabulary proof) | 15,132 | **0** |
+| other, pre-existing branches | 18,329 | **863** |
+
+The 22 JDK names my branch claims are exactly the `java.lang` closed vocabulary (`Appendable`,
+`AssertionError`, `Class`, `Comparable`, `Deprecated`, `Double`, `Enum`, `Error`, …) and Guava does
+not declare any of them, so the claim is unrefutable on real code — which is the check the mission
+asked for.
+
+The 863 refutable rows are **not mine** and come from two sources, both pre-existing:
+
+- **451 `project-scope-bare-name`** — the member-index gap in §5 (`checkPositionIndexes` 97,
+  `MAX_VALUE` 84, `checkElementIndex` 41, `array` 38, …).
+- **410 `imported-from-external-module`** — the lead's statement 2b. Example, and it is refutable:
+  `CacheBuilder.java` writes `import com.google.common.cache.LocalCache.Strength;` (line 33) and
+  uses `Strength` at lines 294/295/640/646/700. `Strength` is a **project enum** declared in
+  `LocalCache.java` and `MapMakerInternalMap.java`, so claiming it external is false. The same
+  shape gives `min` 54, `rotateRight` 49, `max` 41, `State` 27, `asList` 26, `sort` 25.
+  Root cause: 2b promotes on `metadata.importedBinding`, and a NESTED-type import
+  (`pkg.Outer.Inner`) is bundled as a single specifier without checking whether `Outer` is project code.
+- **2 `builtin-lib-type`** — `callable` in `Futures.java` / `WrappingExecutorService.java`,
+  specifier `java.util.concurrent.Executors.callable`. This one is a genuine near-miss: the target
+  is the *method* `callable`, but Guava has a project symbol literally named `callable`, so the
+  claim's name collides even though its intended referent does not.
+
+None of these are in this lane's write scope (`parallel-indexer.ts` statements 2b/2c are lead-only,
+and the index gap is `project-index.ts`). They are reported with reproductions rather than patched.

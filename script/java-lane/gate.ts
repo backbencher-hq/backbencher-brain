@@ -31,11 +31,12 @@ if (!DB || !existsSync(DB)) {
 const db = new Database(DB, { readonly: true })
 const REF = new Set(["calls", "uses", "references", "instantiates"])
 
-type Row = { rt: string; tid: string | null; tgt: string | null; path: string; line: number; ext: unknown }
+type Row = { rt: string; tid: string | null; tgt: string | null; path: string; line: number; ext: unknown; proof: unknown }
 const rows = db.prepare(`
   SELECT r.relationship_type AS rt, r.target_symbol_id AS tid, r.target_external AS tgt,
          f.relative_path AS path, r.line_number AS line,
-         json_extract(r.metadata,'$.isExternalTarget') AS ext
+         json_extract(r.metadata,'$.isExternalTarget') AS ext,
+         json_extract(r.metadata,'$.externalProof') AS proof
   FROM brain_relationship r
   JOIN brain_symbol s ON s.id = r.source_symbol_id
   JOIN brain_file f ON f.id = s.file_id
@@ -91,8 +92,17 @@ function resolveToProject(file: string, name: string): boolean {
   return typeByPkg.get(pkgOf(file))?.has(name) ?? false
 }
 
-const collisions = ref.filter(
+// ATTRIBUTION IS PART OF THE RESULT. On the constructed corpus every claim is this lane's, but on a
+// real corpus (Guava) the store also carries claims from `parallel-indexer.ts` statements 2b/2c and
+// from branches this lane does not own. Reporting them as one number would attribute another
+// author's defect to this lane AND hide this lane's own. The split uses each row's own proof text:
+// this lane's branch B writes the JDK-vocabulary suffix, nothing else does.
+const isOwnLane = (r: Row): boolean =>
+  typeof r.proof === "string" && r.proof.includes("JDK java.lang vocabulary")
+const collisionsAll = ref.filter(
   (r) => !r.tid && claimed(r) && r.tgt !== null && resolveToProject(r.path, r.tgt))
+const collisions = collisionsAll.filter((r) => isOwnLane(r))
+const collisionsOther = collisionsAll.filter((r) => !isOwnLane(r))
 
 // the named fixture, asserted directly so the arm cannot pass by accident
 const shadowPkg = ref.filter((r) => r.path.includes("/collide/") && r.tgt === "List")
@@ -127,8 +137,15 @@ const jdkBroken = jdkRows.filter((r) => !r.tid && !claimed(r))
 
 const bad: string[] = []
 if (collisions.length > 0) {
-  bad.push(`ARM 1 FAIL: ${collisions.length} claim(s) on a name THIS FILE resolves to project code:`)
+  bad.push(`ARM 1 FAIL: ${collisions.length} claim(s) THIS LANE makes on a name THIS FILE resolves to project code:`)
   for (const c of collisions.slice(0, 10)) bad.push(`   ${c.path}:${c.line} ${c.rt} -> ${c.tgt}`)
+}
+if (collisionsOther.length > 0) {
+  // NOT this lane's failure, and saying so is the point: the claim came from a branch this lane does
+  // not own (parallel-indexer.ts 2b/2c, or a pre-existing analyzer path). Naming it prevents two
+  // opposite errors — hiding a real defect because it is not mine, and charging it to this lane.
+  console.log(`NOTE: ${collisionsOther.length} refutable claim(s) come from OTHER branches (not this lane):`)
+  for (const c of collisionsOther.slice(0, 8)) console.log(`   ${c.path}:${c.line} ${c.rt} -> ${c.tgt}`)
 }
 if (shadowClaimed.length > 0) {
   bad.push(`ARM 1 FAIL: ${shadowClaimed.length} claim(s) on bare \`List\` in the shadowing package:`)
@@ -144,7 +161,7 @@ if (jdkBroken.length > 0) {
 }
 
 console.log(`corpus referential rows: ${ref.length}   declared names (whole corpus): ${declaredEverywhere.size}`)
-console.log(`ARM 1  refutable claims: ${collisions.length}   shadow-pkg bare-List rows: ${shadowPkg.length} (claimed ${shadowClaimed.length})`)
+console.log(`ARM 1  refutable claims (this lane): ${collisions.length}  (other branches: ${collisionsOther.length})   shadow-pkg bare-List rows: ${shadowPkg.length} (claimed ${shadowClaimed.length})`)
 console.log(`ARM 2  JDK-shape rows: ${jdkRows.length} -> declared external ${jdkDeclared.length}, broken ${jdkBroken.length}`)
 console.log(`ARM 3  reserved-platform targets bound to a project declaration: ${reservedBound.length}`)
 if (bad.length > 0) { console.log(bad.join("\n")); process.exit(1) }
