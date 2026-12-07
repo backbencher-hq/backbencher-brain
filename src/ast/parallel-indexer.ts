@@ -112,6 +112,7 @@ import {
 import { retargetCrossFileOverrides } from "./override-retarget"
 import { retargetJuliaMethodTableBindings } from "./julia-binding-collapse"
 import { claimOwnerCarryingTargets, resolveMemberTargetsByOwner } from "./member-owner-resolution"
+import { resolveMarkdownStructuralReferents } from "./markdown-structural-referent"
 import { reconcilePhpProjectOverrides } from "./php-project-overrides"
 import { reconcilePhpTypeTargets } from "./php-type-resolution"
 import { reconcilePhpFunctionTargets } from "./php-function-resolution"
@@ -11911,6 +11912,18 @@ export async function runBoundedPostProcessing(
     const _t = Date.now()
     try {
       const owners = resolveMemberTargetsByOwner(rawDb as any, projectId, { reconcile: true })
+      // The markdown lane's structural-referent arm. It resolves the two classes of markdown
+      // referential edge whose referent is a TERMINAL FACT about the file model — a link whose
+      // target IS a published document symbol named by its own relative_path, and a `#fragment`
+      // the edge's own file declares as a heading — and it writes the gate's refusal half, with a
+      // named reason, for every row it does not bind.
+      //
+      // WIRED HERE BECAUSE THE LANE DID NOT WIRE IT. The lane built and falsified this resolver but
+      // left it reachable only from its own gate script, so its measured 277/461 was a measurement
+      // of a script and not of the index. A resolver that no production path calls resolves
+      // nothing, and reporting its number as a fix is the exact failure mode this campaign keeps
+      // finding in other people's work.
+      const markdownReferents = resolveMarkdownStructuralReferents(rawDb as any, projectId)
       const overrides = reconcilePhpProjectOverrides(rawDb as any, projectId)
       const types = reconcilePhpTypeTargets(rawDb as any, projectId)
       const functions = reconcilePhpFunctionTargets(rawDb as any, projectId)
@@ -11922,6 +11935,9 @@ export async function runBoundedPostProcessing(
       gravityScope.push(...overrides.changedSourceIds, ...overrides.changedTargetIds)
       if (overrides.insertedOrUpdated || overrides.withdrawn) _log.log(`  bounded: reconciled ${overrides.insertedOrUpdated} PHP override(s), withdrew ${overrides.withdrawn}`)
       if (owners.reconciledChanges) _log.log(`  bounded: reconciled ${owners.reconciledChanges} receiver-owned relationship row(s)`)
+      if (markdownReferents.boundByFileIdentity || markdownReferents.boundByHeading) {
+        _log.log(`  bounded: bound ${markdownReferents.boundByFileIdentity} markdown link(s) by file identity, ${markdownReferents.boundByHeading} by same-document heading`)
+      }
       // SC-6: ancestry recovered from heritage EDGES because the stored column was empty.
       // Report it, because the whole point of the fallback is that the class graph exists for
       // languages whose `super_types` never fills — and a silent fallback is indistinguishable
