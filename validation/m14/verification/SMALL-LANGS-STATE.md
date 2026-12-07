@@ -356,3 +356,127 @@ Store-level: canonical unresolved **56 → 49** with the fix, back to **56** whe
 ## Commits
 
 `76bcd9f6f` — the R list extension + the `--promotion` audit in the census instrument.
+
+---
+
+# ROUND 3 — REAL external corpora (the constructed-corpus caveat is retired)
+
+Measured 2026-12-07 against corpora cloned for exactly the languages that had none.
+Every store was built with `--force` **then** `--post`, in an isolated `BB_DATA_DIR`; the
+first `--force` run of both big corpora reported `derived: partial`, so the post-pass is not
+optional and no number below is read off a partial run.
+
+| language | repo | files | referential edges | unresolved | external claims |
+|---|---|---|---|---|---|
+| R | ggplot2 | 360 | 7,640 | 2,466 (32.3%) | 2,615 |
+| Lua | lua-kong | 1,309 | 59,989 | 10,612 (17.7%) | 1,316 |
+| Scala | scala-small (scalatra) | 239 | 13,581 | 4,479 (33.0%) | 643 |
+| Rust | ripgrep (cloned by me) | 104 | 22,704 | 3,244 (14.3%) | 3,298 |
+
+## The promotion audit on real code — 9,294 rows, zero defects
+
+`npx tsx src/ast/small-langs-claim-census.ts --promotion` against all four stores:
+
+| corpus | promoted by 2c | refutable among them | TEXT-`external` promoted | ordering gap |
+|---|---|---|---|---|
+| ggplot2 | 2,910 | **0** | **0** | **0** |
+| lua-kong | 1,121 | **0** | **0** | **0** |
+| scalatra | 774 | **0** | **0** | **0** |
+| ripgrep | 4,489 | **0** | **0** | **0** |
+
+The 2c ordering fix (`81c861318`) is **confirmed on real corpora**: the ordering gap I measured at
+73 on lodash is now **0 on all four**. The `NOT EXISTS` guard and the `= 1` rule hold at 9,294 rows
+of real code, not 763 of fixture code.
+
+## R (ggplot2) — my base list on 360 real tidyverse files
+
+**The refutability question, answered.** Of my 2,730 `r-base-namespace` claims on real ggplot2:
+
+| outcome | count | correct? |
+|---|---|---|
+| promoted external, unrefutable | **2,210** | ✅ the claim was true and now counts |
+| project declares the name → **left to the name model** | **520** | ✅ `strict-absent` refused to hide a resolution |
+| of those, actually bound to the project declaration | 488 | ✅ resolution preserved, not overwritten |
+| of those, still unresolved after refusal | 31 | see below |
+| **promoted AND refuted (the dangerous class)** | **0** | ✅ |
+
+**Zero false external claims.** That is the property that matters: my list never turned a name
+ggplot2 declares into an external.
+
+### My eleven added names, each measured on real code
+
+| name | ggplot2 decls | claims | promoted | verdict |
+|---|---|---|---|---|
+| `dim` | 0 | 6 | 6 | ✅ correct |
+| `rownames` | 0 | 6 | 6 | ✅ correct |
+| `colnames` | 0 | 8 | 8 | ✅ correct |
+| `UseMethod` | 0 | 20 | 20 | ✅ correct |
+| `subset` / `stopifnot` / `list.files` | 0 | 0 | 0 | not exercised (R's `subset`/`stopifnot` never called here) |
+| `nrow` | 1 | 38 | **0** | ⚠️ refused — and the 1 decl is a TEST-LOCAL, see the defect below |
+| `ncol` | 1 | 10 | **0** | ⚠️ same |
+| `structure` | 1 yaml | 11 | **0** | ⚠️ refused by a YAML key named `structure` |
+| `transform` | 649 xml | 5 | **0** | ⚠️ refused by 649 SVG `transform` properties |
+
+The four ⚠️ are the **guard doing its job on a language-blind name space**, not my list being wrong:
+`strict-absent` refuses whenever ANY symbol in the project bears the name, regardless of language.
+The consequence is under-claiming (5 + 11 + 38 + 10 = 64 edges stay unresolved that are genuinely
+base R), never over-claiming. Under-claiming is the safe direction and I did not widen the guard.
+
+### Paired falsification on the real corpus (source-level, same store)
+
+| list | claims | unrefutable | refuted |
+|---|---|---|---|
+| 184 names (my eleven present) | **2,730** | 2,210 | 520 |
+| 173 names (my eleven reverted) | **2,626** | 2,170 | 456 |
+
+The eleven names add **104 claims**, **40 unrefutable** (genuine recoveries) and 64 refutable
+(guarded). They never add a promoted false claim.
+
+## Lua (kong) — the fourth key on 1,309 real files
+
+My `publishGateExternalKey` fix fired: **2,560 rows** carry `externalReason: "lua-stdlib-marked"`.
+
+| status | count |
+|---|---|
+| promoted external, unrefutable | **60** |
+| **refused — name bound by the file's own declaration** | **2,500** |
+
+The 2,500 refusals are **correct and important**: Kong writes `local assert = assert`,
+`local type = type`, `local pairs = pairs` at the top of nearly every module — aliasing the Lua
+standard library into a local for speed. My guard (a declaration at or before the edge withholds the
+mark) catches every one. Without it, 2,500 false external claims would have been promoted.
+**This is the first evidence that the lua shadowing guard works on real code**, not fixtures.
+
+## Scala (scalatra) and Rust (ripgrep)
+
+Accepted with **no change** — both already publish `languageNamespace` and `strict-absent`.
+Real-corpus results: scalatra 774 promoted / 0 refuted; ripgrep 4,489 promoted / 0 refuted. The
+rust residual (3,244) is method leaves on receiver types plus `use`-imported crate items whose
+specifier the arbiter cannot verify without import evidence; the scala residual (4,479) is the same
+class in a JVM codebase. **Binding either by leaf name remains the retracted guess.**
+
+## A DEFECT FOUND IN THE NAME MODEL (not mine, reported not fixed)
+
+While checking refutability I found false cross-file bindings in ggplot2:
+
+> `R/compat-plyr.R:101` calls `nrow(.variables)` — base R. It is bound at **confidence 1.0** to a
+> `variable` named `nrow` declared at `tests/testthat/test-legend-draw.R:199`, a test-local.
+
+Measured scope: **438 production `calls` rows bound to a symbol whose only declaration is in
+`tests/`** (97 rows in the opposite direction are correct — tests calling production code). The
+class is **independent of my list**: 51 of the 438 target names are not in my base list at all
+(`formals`, `gpar`, `cut`, `expand.grid`, `unit.c`, …, and `grDevices::as.raster` — a *qualified*
+call bound to an unqualified declaration). So this is a general name-model defect, not a
+consequence of my claims, and fixing it is outside my scope (`binding-resolution.ts` /
+the resolver). Reported with the reproduction above.
+
+## What remains unverified / refused
+
+1. **Rust is no longer fixture-only** — ripgrep gives it a real corpus (104 files, 22,704 edges).
+   The earlier caveat is retired for all four languages.
+2. **I did not widen `strict-absent` to be language-aware**, though it costs 64 under-claims on
+   ggplot2. Widening a guard to gain recall is how the `isStdlib` mistake happened.
+3. **I did not touch** `parallel-indexer.ts`, `binding-resolution.ts`, or any language not mine.
+4. The 31 refuted-but-still-unresolved R claims (`structure` 11, `matrix` 11, `transform` 5,
+   `stop` 4) are names declared **only in yaml/xml files**; refusing them is correct but the edge
+   stays unbound because no R declaration answers it. Honest residual, named.
