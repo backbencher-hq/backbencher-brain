@@ -72,6 +72,29 @@ Measured on the live store: **62,125 rows** carry `imported-from-external-module
 48,354 are `node:*` builtins and the rest bare packages. The `#…` path aliases (26 rows) are
 **excluded** because they resolve inside this project and declaring them external would be false.
 
+## Fix 1b — a refusal marker now names the predicate that fired
+
+`src/ast/parallel-indexer.ts`. The universal P0-2 gate tagged **every** row it refused
+`refused-external-claim`, including the rows its last disjunct caught: `isFieldAccess = 1`, which is
+a property READ (`this.length`), not an external claim at all. Measured on the live store:
+**6,048 rows carried `refused-external-claim` while carrying NO external evidence whatsoever** — no
+`isStdlib`, no `isExternalTarget`, no `importedBinding`, no `isPackageQualified`. 937 of them name a
+symbol declared **exactly once** in this project, so "external" was not imprecise, it was false.
+
+The predicate is unchanged (refusing a field read by name is still right — a field carries no
+declaration identity), but it is now two statements, each naming what it found:
+`refused-external-claim` for the four real external predicates, `refused-field-access` for the
+field read.
+
+| metric | before | after |
+| --- | --: | --: |
+| rows tagged external with no external evidence | 6,048 | **0** |
+| rows tagged `refused-field-access` | — | 6,053 |
+| bound / external / unresolved totals | 320,221 / 149,554 / 306,153 | **identical** |
+
+Totals unchanged is the point: this fix moves no edge. It stops the one column every audit filters
+on from asserting something false about 6,048 rows.
+
 ## Fix 3 — RETRACTED, and why
 
 The plan proposed a "member-unique" tier: bind a member call when exactly one member in the
@@ -98,7 +121,13 @@ load-bearing by reverting the change and confirming the gate goes red:
 | --- | --- |
 | Fix 2 (`AND 1=0` on statement 2b) | **2 FAIL** — `isExternalTarget` null, reason null |
 | Fix 1a (drop `json_remove` of basis) | **1 FAIL** — 1 contradictory row |
-| neither | 10 pass |
+| Fix 1b (fold field-access back under the external tag) | **1 FAIL** — 1 row tagged external with no external evidence |
+| neither | 12 pass |
+
+**A vacuous arm was caught and repaired.** The first Fix 1b arm passed on the BROKEN build, because
+the fixture emitted no `isFieldAccess` row at all — a check that cannot fail is not evidence. Adding
+a field-read case (`Box.length`) to the fixture made the arm fail on the reverted build and pass on
+the fixed one. Recorded here because the same trap is waiting for every future arm.
 
 Each fix also carries a negative control that passes on a broken build: a relative import must
 never be declared external, and a `twice`-declared member must stay unresolved.
@@ -111,6 +140,28 @@ clean HEAD** (verified by stashing this work and re-running) — they are pre-ex
 to resolution. `verify-graph-blindspots.ts` and `verify-import-resolution.ts` pass.
 
 ---
+
+## The ambiguous / absent split (the goal's remaining terms)
+
+The unresolved 306,153 partition by **why** the name did not bind, which is the distinction that
+decides whether any name-space rule can touch it:
+
+| verdict | rows | meaning |
+| --- | --: | --- |
+| **ambiguous** — the name has 2+ declarations in this project | 184,373 | a name rule may not choose between them |
+| **absent** — the name is declared nowhere in this project | 91,517 | nothing to choose |
+| **repairable-unique** — exactly one declaration exists | 26,390 | *looks* bindable, and is not |
+
+The last row is the important one. Of those 26,390, **24,539 carry a `withdrawn-*` marker** — the
+receiver was never proved, so binding by unique name is the guess Fix 3 refused. Only **1,851** lack
+a withdrawal marker, and inspecting those shows **1,850 are deliberate gate refusals**
+(1,214 `refused-external-claim`, 329 `refused-non-code-target-language`, 307
+`refused-cross-language-leaf`). **The name-space resolver is exhausted: there is no leftover
+correct binding reachable by name.**
+
+That is why the remaining work is not a resolver rule. The 184,373 ambiguous rows need the receiver's
+type (`arr.push` vs `path.join`); the 91,517 absent rows are mostly platform methods on local
+receivers (`stack.push`, `text.includes`, `"x".padStart`) that a type would also resolve.
 
 ## What this does NOT fix
 
