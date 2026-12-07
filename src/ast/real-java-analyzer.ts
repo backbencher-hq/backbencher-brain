@@ -6366,6 +6366,33 @@ currentPackage,
           && (md as any).relationshipType === "import_declaration_mention"
           && isJvmModule(target) && !declared.has(target)) {
         md.languageNamespace = [target]
+        // AND THE STORE-VISIBLE HALF OF THE SAME CLAIM (java lane, 2026-12-06).
+        //
+        // MEASURED DEFECT. This branch stated its claim in ONE of the two vocabularies the programme
+        // reads. `languageNamespace` is the ARBITER's channel (`script/m14/incoming-rule.ts`
+        // `extractExternalClaim` reads it FIRST and `namespaceMatchOf` verifies it), so
+        // `incoming-gate.ts` counts these rows `externalVerified`. `isExternalTarget` is the STORE's
+        // channel: `brain/schema-ddl.ts` builds the generated `target_basis` column from
+        // `json_extract(metadata,'$.isExternalTarget')` ALONE, so every row this branch claimed still
+        // read `target_basis='unresolved'` in the live store. The two instruments therefore disagreed
+        // about the SAME ROWS: on the store's java population, `java.util.List` carried 5 `imports`
+        // rows marked `builtin-lib-type` AND 5 `references` rows this branch claimed, with the
+        // references half counted as unresolved — 63 referential rows, 20 distinct targets, exactly
+        // the targets `java.*`/`javax.*` that JLS §6.1 reserves so no project may declare them.
+        //
+        // WHY THIS CLAIM IS UNREFUTABLE (rule 2 of this campaign). The target carries a reserved
+        // platform root (`java.`, `javax.`, `jdk.`, `sun.`, `com.sun.`), which JLS §6.1 / JPMS / JEP 260
+        // reserve to the platform, so project code cannot legally declare a competing namespace; the
+        // project key space is consulted anyway at the guard above when it is complete. Measured on
+        // the full store population: 0 of these 20 targets is declared by ANY project symbol, and 0
+        // of 20 by a Java symbol.
+        //
+        // NOT A NEW CLASS OF CLAIM: this is the same `builtin-lib-type` marker the `imports` sibling
+        // of every one of these rows already carries, with the same specifier vocabulary, so the
+        // store now states about a mention what it already stated about the import that produced it.
+        md.isExternalTarget = true
+        md.externalReason = "builtin-lib-type"
+        md.externalSpecifier = JVM_ROOTS.find((p) => target.startsWith(p)) ?? ""
         marked++
         continue
       }
@@ -6383,6 +6410,34 @@ currentPackage,
       if (JAVA_LANG_TYPES.has(target) && !importedFromJvm.has(target)
           && CLAIMED_KINDS.has(String(r?.type ?? ""))) {
         md.languageNamespace = [target]
+        // AND THE STORE-VISIBLE HALF, ONLY WHERE IT IS PROVABLE (java lane, 2026-12-06).
+        //
+        // THE DEFECT IS THE SAME ONE AS THE BRANCH ABOVE, but this branch's evidence is a CLOSED
+        // VOCABULARY rather than a reserved namespace, so the proof required is different and is
+        // demanded here rather than assumed. Measured on the live store: 70 referential rows are
+        // counted `unresolved` while the arbiter counts them `externalVerified`, on 11 distinct
+        // java.lang names (`String` 38, `AssertionError` 9, `IllegalArgumentException` 4,
+        // `Override` 5, `Exception` 4, `CharSequence` 3, `Long` 2, `IllegalStateException` 2,
+        // `Comparable` 1, `Iterable` 1, `Double` 1).
+        //
+        // WHY THE GUARD, AND WHY IT IS NOT PEDANTRY. JLS §7.3 implicitly imports `java.lang.*` into
+        // every compilation unit, so these names are USUALLY the platform types — but "usually" is
+        // precisely the claim this file's own doctrine refuses to publish into the store: a project
+        // MAY declare its own `String`, and then the marker would assert "outside the project" about
+        // a project class. The measurement found the risk is not hypothetical in this very
+        // repository: `Override` — which is on the JDK vocabulary list above — is ALSO declared by a
+        // project symbol (`RelationshipType.Override`, src/ast/types.ts), so 5 of these rows would
+        // become a FALSE external claim if the whole vocabulary were marked. The guard is therefore
+        // the campaign's rule 2 expressed in code: on a COMPLETE project index, a name the project
+        // declares is project code and is never claimed. Without a complete index the row keeps its
+        // existing arbiter-channel citation and stays unresolved in the store — fail-closed, the
+        // same `=== true` discipline the project-scope branch below already applies.
+        if (context?.projectIndex?.complete === true
+            && !context.projectIndex.symbolNames.has(target)) {
+          md.isExternalTarget = true
+          md.externalReason = "project-scope-bare-name"
+          md.externalProof = `ProjectIndex.complete === true; symbolNames has no "${target}"; the name is also in the JDK java.lang vocabulary (JLS 7.3 implicit import)`
+        }
         marked++
         continue
       }
