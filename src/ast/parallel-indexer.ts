@@ -1958,6 +1958,20 @@ export async function processWithWorkerPool(
           // Same rule for dart: `wasm/dart.wasm` also exists (same bytes today), but the dart
           // analyzer's head comment pins `tree-sitter-dart.wasm` (grammar line 20).
           dart: wasmCandidates("tree-sitter-dart.wasm"),
+          // JAVA AND JAVASCRIPT HAD A SPEC AND AN EXTENSION BUT NO GRAMMAR ENTRY, so their project
+          // index was NEVER BUILT and the spec was dead code. Found by the data-languages lane with a
+          // three-table audit. This is the MIRROR of the `.scss`/`.groovy` defect this file warns
+          // about twice: those were extension-without-spec (declarations indexed with the WRONG
+          // rules); these are extension-and-spec-without-wasm (NO index at all). The file's rule was
+          // "a lane is wired when BOTH halves exist" — it needs THREE: extension, spec AND grammar,
+          // because a spec with no grammar is equally inert.
+          //
+          // JAVA IS THE REAL DEFECT: real-java-analyzer.ts reads `projectIndex` 61 times, every one
+          // of them `context?.projectIndex`, so all 61 have always been undefined. JAVASCRIPT is
+          // mostly latent (2 reads, and `.js` is claim-only), but wiring it costs one line and
+          // removes the asymmetry. Both wasm files already ship in `wasm/`.
+          java: wasmCandidates("tree-sitter-java.wasm"),
+          javascript: wasmCandidates("tree-sitter-javascript.wasm"),
         }
         // The SPEC is per language for the reason project-index.ts gives: the generic extractor
         // reads `childForFieldName("name")`, which is true of Solidity and false of F# three ways
@@ -2010,21 +2024,60 @@ export async function processWithWorkerPool(
           dart: mod.DART_DECLARATION_SPEC,
         }
         const { existsSync: wasmExists } = await import("fs")
+        // ── ONE INDEX PER LANGUAGE, KEYED BY EVERY EXTENSION THAT LANGUAGE OWNS ─────────────────
+        //
+        // This used to build ONE INDEX PER EXTENSION, and `pool-worker.ts` selects by the file's
+        // own extension (`indexCache.get(extnameOf(filePath))`). So a `.cpp` file was handed an
+        // index built from `.cpp` files ALONE — never its header's declarations. Measured by the
+        // c-family lane on `.corpus/sampleapp/windows/runner`:
+        //
+        //   .cpp index typeKinds = [WindowClassRegistrar]           (no Win32Window/FlutterWindow)
+        //   .hpp index typeKinds = [FlutterWindow, Win32Window, Size, Point]
+        //
+        // The consequence is not a missing claim, it is a WRONG BINDING at confidence 1.0:
+        // `Win32Window::OnCreate` was bound to `FlutterWindow::OnCreate` (the ENCLOSING class) via
+        // `r2-bare-name-same-file`, because with the `.cpp`-only index the analyzer published no
+        // `owner` for the row at all, so the owner channel never saw it and the bare-name pass was
+        // free to bind across scopes. The true target is `win32_window.cpp:266`.
+        //
+        // The index is a PROJECT-scope artefact; splitting it by file extension was never a
+        // meaningful boundary, only an accident of this loop. Building once per language over the
+        // union of that language's files, then publishing the SAME serialized index under each of
+        // its extensions, makes a `.cpp` file see the declarations its `.hpp` header publishes.
+        //
+        // `.h` is also absent from PROJECT_INDEX_EXTENSIONS, so ordinary C++ header/impl layouts hit
+        // this on almost every project; the union fixes that too, for every language with multiple
+        // extensions (cpp 9, typescript 2, javascript 4, ruby, clojure 3, ...).
         const byExt: Record<string, unknown> = {}
+        const extsByLang = new Map<string, string[]>()
         for (const ext of wanted) {
           const lang = PROJECT_INDEX_EXTENSIONS[ext]
+          if (lang === undefined) continue
+          const list = extsByLang.get(lang) ?? (extsByLang.set(lang, []), extsByLang.get(lang)!)
+          list.push(ext)
+        }
+        for (const [lang, exts] of extsByLang) {
           const wasm = wasmByLang[lang]
           if (wasm === undefined || !wasmExists(wasm)) continue
-          if (CLAIM_ONLY_INDEX_EXTENSIONS.has(ext) && indexScope?.complete !== true) continue
-          const subset = files.filter((f) => f.toLowerCase().endsWith(ext))
+          // A claim-only language still needs a COMPLETE walk; if any of its extensions is
+          // claim-only the language-level index keeps that contract.
+          const claimOnly = exts.some((e) => CLAIM_ONLY_INDEX_EXTENSIONS.has(e))
+          if (claimOnly && indexScope?.complete !== true) continue
+          const subset = files.filter((f) => {
+            const base = f.slice(f.lastIndexOf("/") + 1)
+            const dot = base.lastIndexOf(".")
+            if (dot <= 0) return false
+            return exts.includes(base.slice(dot).toLowerCase())
+          })
           if (subset.length === 0) continue
           const built = await mod.buildProjectIndexFromDisk(wasm, subset, specByLang[lang] ?? mod.SOLIDITY_DECLARATION_SPEC)
           // THE COMPLETENESS CONTRACT, applied where the fact lives. No builder can set this itself —
           // only the run's caller knows whether its file list was the project — so the scope is the
           // only honest source, and false stays false: an incomplete index must never claim.
           if (indexScope?.complete === true) built.complete = true
-          byExt[ext] = mod.serializeProjectIndex(built)
-          log.info("project index built", { ext, files: subset.length, types: built.typeKinds.size })
+          const serialized = mod.serializeProjectIndex(built)
+          for (const ext of exts) byExt[ext] = serialized
+          log.info("project index built", { lang, exts: exts.join(","), files: subset.length, types: built.typeKinds.size })
         }
         if (Object.keys(byExt).length > 0) projectIndexes = byExt
       }
@@ -7423,6 +7476,35 @@ export interface ResolvePlanStats {
   largestIntermediate: number
 }
 
+/**
+ * The markdown structural-referent resolver, called from BOTH the full index and the bounded
+ * incremental post-pass.
+ *
+ * IT WAS ONLY IN THE BOUNDED PATH AND THAT WAS A REAL BUG. `runBoundedPostProcessing` runs on
+ * INCREMENTAL runs only (see its call site: `options.isIncremental && !skipPostProcessing`). A full
+ * `bb index <dir>` calls `resolveRelationships` and never reaches the bounded path — so on a fresh
+ * store the resolver was a no-op. Measured by the markdown lane on its own corpora: chartjs 402
+ * arm-P bindings under the bounded path, and the fresh store held 0 markdown-file-identity rows.
+ *
+ * A resolver that only fires on one of the two index paths is the same failure this campaign keeps
+ * finding: a correct answer nobody reaches. Both paths now call it.
+ */
+function applyMarkdownStructuralReferents(
+  rawDb: { prepare: (sql: string) => any },
+  projectId: ProjectID,
+  log_: { log: (m: string) => void },
+): void {
+  try {
+    const out = resolveMarkdownStructuralReferents(rawDb as any, projectId)
+    if (out.boundByFileIdentity || out.boundByHeading) {
+      log_.log(`  markdown: bound ${out.boundByFileIdentity} link(s) by file identity, ${out.boundByHeading} by same-document heading`)
+    }
+  } catch (e: any) {
+    // A resolver failure must not fail the run — it is an improvement pass, not a required phase.
+    log_.log(`  markdown: structural-referent resolution skipped (${e?.message ?? String(e)})`)
+  }
+}
+
 async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanStats | null> {
   const { BrainDatabase } = await import("../brain/database")
   const rawDb = await BrainDatabase.getRawInstance(projectId)
@@ -10857,6 +10939,10 @@ export async function runPostProcessing(
     let _t = Date.now()
     try {
       const relStats = await withHeartbeat("cross-file resolution", () => resolveRelationships(projectId))
+      // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
+      // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
+      // lane declares).
+      applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
       recordPhase("relationships", Date.now() - _t, "ok")
       // The plan's own numbers ride the phase line because the scaling gate
       // (`script/perf/verify-scaling-linear.ts`) parses THIS line: it has to read
@@ -11957,7 +12043,7 @@ export async function runBoundedPostProcessing(
       // of a script and not of the index. A resolver that no production path calls resolves
       // nothing, and reporting its number as a fix is the exact failure mode this campaign keeps
       // finding in other people's work.
-      const markdownReferents = resolveMarkdownStructuralReferents(rawDb as any, projectId)
+      applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
       const overrides = reconcilePhpProjectOverrides(rawDb as any, projectId)
       const types = reconcilePhpTypeTargets(rawDb as any, projectId)
       const functions = reconcilePhpFunctionTargets(rawDb as any, projectId)
@@ -11969,9 +12055,7 @@ export async function runBoundedPostProcessing(
       gravityScope.push(...overrides.changedSourceIds, ...overrides.changedTargetIds)
       if (overrides.insertedOrUpdated || overrides.withdrawn) _log.log(`  bounded: reconciled ${overrides.insertedOrUpdated} PHP override(s), withdrew ${overrides.withdrawn}`)
       if (owners.reconciledChanges) _log.log(`  bounded: reconciled ${owners.reconciledChanges} receiver-owned relationship row(s)`)
-      if (markdownReferents.boundByFileIdentity || markdownReferents.boundByHeading) {
-        _log.log(`  bounded: bound ${markdownReferents.boundByFileIdentity} markdown link(s) by file identity, ${markdownReferents.boundByHeading} by same-document heading`)
-      }
+
       // SC-6: ancestry recovered from heritage EDGES because the stored column was empty.
       // Report it, because the whole point of the fallback is that the class graph exists for
       // languages whose `super_types` never fills — and a silent fallback is indistinguishable

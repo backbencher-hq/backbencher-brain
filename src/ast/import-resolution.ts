@@ -1897,6 +1897,11 @@ export function settleImportTargets(db: MinimalDb, projectId: string): ImportSet
 /** Extension resolution order, exactly the TypeScript/Node ESM+CJS set the repo uses. */
 const IMPORT_EXTENSIONS: readonly string[] = [
   "", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".d.ts", ".json",
+  // PYTHON. This table is the resolution order for a specifier that names a FILE, and it had no
+  // python extension, so no python specifier could ever name a file even after its externality was
+  // correctly declared internal — 121 rows blocked behind gate A only to hit this one.
+  // `.pyi` is the stub twin of `.py` and is what a typed package ships beside its implementation.
+  ".py", ".pyi",
 ]
 
 /** Directory-index resolution order, appended to `<dir>` when the exact file is absent. */
@@ -2120,7 +2125,11 @@ export function resolveImportLane(
 
     const rows = db
       .prepare(
-        "SELECT id, file_id, import_path, imported_name, COALESCE(is_external, 0) AS isExternal " +
+        // `is_external` is read RAW, not COALESCEd: NULL means "the analyzer made no declaration"
+        // and must keep the bare-specifier fallback, while 0 means "declared internal" and must be
+        // respected. The COALESCE this replaced collapsed those two into 0, which would have made
+        // the declaration branch below fire on every row and forced every bare specifier internal.
+        "SELECT id, file_id, import_path, imported_name, is_external AS isExternal " +
           "FROM brain_import WHERE project_id = ? ORDER BY id",
       )
       .all(projectId) as Array<{
@@ -2128,14 +2137,36 @@ export function resolveImportLane(
         file_id: string
         import_path: string
         imported_name: string
-        isExternal: number
+        isExternal: number | null
       }>
     out.scanned = rows.length
 
     for (const row of rows) {
       const specifier = String(row.import_path ?? "")
       const item = String(row.imported_name ?? "")
-      const external = Number(row.isExternal) !== 0 || (!specifier.startsWith(".") && !specifier.startsWith("/"))
+      // ── A DECLARED `is_external = false` IS A DECLARATION, NOT A GAP ────────────────────────
+      //
+      // This used to OR the bare-specifier shape rule onto the row, which RE-FORCED every bare
+      // specifier to external and discarded what the analyzer had proved. `pool-worker.ts` already
+      // resolves externality with the analyzer's own declaration winning:
+      //     declared.isExternal === false  ->  false   (before the shape rule is ever consulted)
+      // so a stored `0` on a bare specifier can ONLY have come from a declaration. Ignoring it here
+      // meant the worker's answer was thrown away one file later.
+      //
+      // Measured by the python lane: `from brain_sdk import SampleAppBrain` is spelled exactly like
+      // `from typing import Optional`, and the worker fallback cannot tell them apart. Their
+      // analyzer now declares `is_external = 0` for the project's own modules (121 rows), and all
+      // 121 were discarded here. The same JS/TS bare-specifier idiom was already killed in the
+      // worker — it was still alive one file over.
+      //
+      // The shape rule remains the fallback for rows with NO declaration (NULL), which is the
+      // majority and must keep the historical behaviour.
+      const declaredExternal = row.isExternal === null || row.isExternal === undefined
+        ? null
+        : Number(row.isExternal) !== 0
+      const external = declaredExternal !== null
+        ? declaredExternal
+        : (!specifier.startsWith(".") && !specifier.startsWith("/"))
 
       // ── external: the package root is the whole contract (D3) ────────────
       if (external) {

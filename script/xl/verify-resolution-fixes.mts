@@ -536,6 +536,62 @@ console.log("TS-T1 — a property is bindable as a call only when its type is CA
   )
 }
 
+// ── Gate A: a DECLARED is_external=false must not be overridden by the shape rule ─────────────
+//
+// `import-resolution.ts` used to OR the bare-specifier shape rule onto every row:
+//     const external = Number(row.isExternal) !== 0 || (!spec.startsWith(".") && !spec.startsWith("/"))
+// so a row the analyzer had PROVED internal was re-forced external one file after the worker had
+// correctly respected the declaration. `pool-worker.ts` already resolves it the right way:
+// declared false wins before the shape rule is consulted.
+//
+// The subtlety that makes this arm worth having: the query used to COALESCE(is_external, 0), which
+// collapsed "no declaration" (NULL) and "declared internal" (0) into the same value. Reading it raw
+// is the whole fix — so this arm asserts BOTH branches: a declared 0 on a bare specifier is
+// internal, and a NULL on a bare specifier still falls back to the shape rule (external).
+console.log("")
+console.log("Gate A — a declared is_external=false survives the bare-specifier shape rule")
+{
+  const { resolveImportLane } = await import("../../src/ast/import-resolution")
+  const fileY = `${projectId}:gatea-b.py`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'gatea-b.py', 'gatea-b.py', 'python', 'seed', 0, 0, 0)`,
+  ).run(fileY, projectId)
+
+  const mkImport = (id: string, mod: string, name: string, ext: number | null) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_import
+         (id, project_id, file_id, imported_name, import_path, import_type, is_external)
+       VALUES (?, ?, ?, ?, ?, 'named', ?)`,
+    ).run(id, projectId, fileY, name, mod, ext)
+
+  // declared INTERNAL on a bare specifier -> must NOT be treated as a package
+  mkImport(`${projectId}:imp-declared-internal`, "our_own_module", "Thing", 0)
+  // no declaration on a bare specifier -> the historical shape rule must still call it external
+  mkImport(`${projectId}:imp-undeclared`, "some_npm_package", "Other", null)
+
+  resolveImportLane(db as any, projectId)
+
+  // The declared-internal row must not be recorded as an external package (no package_name set).
+  const pkgName = one(
+    `SELECT package_name AS p FROM brain_import WHERE project_id = ? AND id = ?`,
+    `${projectId}:imp-declared-internal`)
+  check(
+    "a declared-internal bare specifier is NOT reduced to an external package",
+    pkgName?.p === null || pkgName?.p === undefined,
+    `package_name=${pkgName?.p} (a package root means the declaration was discarded)`,
+  )
+  const pkgUndeclared = one(
+    `SELECT package_name AS p FROM brain_import WHERE project_id = ? AND id = ?`,
+    `${projectId}:imp-undeclared`)
+  check(
+    "an UNDECLARED bare specifier still falls back to the shape rule (package root kept)",
+    pkgUndeclared?.p !== null && pkgUndeclared?.p !== undefined,
+    `package_name=${pkgUndeclared?.p} (NULL means the shape fallback was lost)`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
