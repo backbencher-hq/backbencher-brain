@@ -4049,8 +4049,24 @@ export function applyP02BindingGates(
   if (!P02_BINDING_POLICY.enabled) return { unbound: 0 }
   const nonCode = p02NonCodeSqlList()
   const allowedPairs = p02AllowedPairSqlList()
+  // AB-15 (Fix 1a, SECOND SITE): a refusal must clear the basis it overrides.
+  //
+  // Fix 1a taught the WITHDRAWAL path (`member-owner-resolution.ts`) to write both halves of what
+  // it did — drop `bindingBasis`, name the cause in `bindingPolicy`. It did not touch THIS site, and
+  // that is the campaign's most repeated defect shape: a fix that landed at one of N sites.
+  //
+  // Here the refusal only ADDED a policy tag. So a row that had been bound by, say, `r2-bare-name`
+  // and was then refused still carried `bindingBasis: "r2-bare-name"` with `target_symbol_id NULL` —
+  // the store saying "this is how I chose the binding" about a row it had just un-bound. Measured on
+  // a fresh .corpus/lodash index: **573 rows** in exactly that state, spread over
+  // `refused-external-claim` (481) and `refused-non-code-target-language` (131), plus the
+  // `declared-external-import` rows Fix 2 writes (24), which have no target by construction.
+  //
+  // `json_remove` is the counterpart of Fix 1a's `json_remove(..., '$.bindingBasis')`: the basis
+  // describes a binding that is gone, so keeping it makes the one column every audit filters on
+  // lie. A later successful binding rewrites the basis, so nothing is lost that a re-bind needs.
   const tag = (reason: string) =>
-    `metadata = json_set(COALESCE(metadata, '{}'), '$.bindingPolicy', '${reason}')`
+    `metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'), '$.bindingPolicy', '${reason}')`
   const statements = [
     // 0. A MARKER DESCRIBES A REFUSAL, SO IT MUST NOT SURVIVE A RE-BINDING.
     //
@@ -4119,6 +4135,20 @@ export function applyP02BindingGates(
     //    removed the 241k rows the old pass invented. The claim is emitted by the
     //    analyzer from the import graph itself, so it is evidence, not inference; a row
     //    that carries it and crosses a file boundary is refused here.
+    //    THE TAG MUST NAME THE PREDICATE THAT FIRED (fix 1b, 2026-12-06). This statement used to
+    //    tag EVERY row it refused `refused-external-claim`, including the rows the LAST disjunct
+    //    caught — `isFieldAccess = 1`, which is a property READ (`this.length`), not an external
+    //    claim at all. Measured on the live store: **6,048 rows carried
+    //    `refused-external-claim` while carrying NO external evidence whatsoever** — no
+    //    `isStdlib`, no `isExternalTarget`, no `importedBinding`, no `isPackageQualified`. Their
+    //    only evidence is that the target is a field read, and 937 of them name a symbol declared
+    //    EXACTLY ONCE in this project, so "external" is not merely imprecise, it is false.
+    //
+    //    A marker that misnames its cause is the same defect class as a withdrawal that kept its
+    //    `bindingBasis`: it makes the one column every audit filters on describe something the row
+    //    is not. The predicate is unchanged — refusing a field access by name is still right,
+    //    because a field read carries no declaration identity — but the two refusals are now two
+    //    statements, each naming what it actually found.
     `UPDATE brain_relationship
      SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
          ${tag("refused-external-claim")}
@@ -4130,8 +4160,19 @@ export function applyP02BindingGates(
                 AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
                 AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%')
             OR (json_extract(metadata, '$.isPackageQualified') = 1
-                AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type'))
-            OR json_extract(metadata, '$.isFieldAccess') = 1)`,
+                AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type')))`,
+    // 1c. THE FIELD-ACCESS REFUSAL, NAMED FOR WHAT IT IS (fix 1b).
+    //
+    // A property read carries no declaration identity, so it cannot be bound by name — that part
+    // of the old gate was right and this statement keeps it. What was wrong is that it was filed
+    // under `refused-external-claim`, which asserts something about the target's ORIGIN that
+    // `isFieldAccess` says nothing about. Refusing a field read and refusing an external claim are
+    // two different findings about two different rows, and only one of them is about externality.
+    `UPDATE brain_relationship
+     SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
+         ${tag("refused-field-access")}
+     WHERE project_id = '${projectId}' AND target_symbol_id IS NOT NULL
+       AND json_extract(metadata, '$.isFieldAccess') = 1`,
     // 2b. FIX 2 — A PROVEN EXTERNAL DEPENDENCY IS DECLARED, NOT LEFT LOOKING BROKEN.
     //
     // Gate 2 above refuses a row whose analyzer already PROVED it refers to something outside the
@@ -4155,7 +4196,7 @@ export function applyP02BindingGates(
     // ORDER MATTERS: this runs AFTER gate 2, so it can only re-label rows gate 2 refused; it cannot
     // resurrect a row that is still bound. It is scoped to rows with no target by construction.
     `UPDATE brain_relationship
-     SET metadata = json_set(COALESCE(metadata, '{}'),
+     SET metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'),
            '$.isExternalTarget', 1,
            '$.externalReason', 'imported-from-external-module',
            '$.externalSpecifier', json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
