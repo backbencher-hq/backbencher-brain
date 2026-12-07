@@ -309,6 +309,11 @@ console.log("Fix 2c — a proof on the gate's key is visible to the store, unles
     languageNamespace: "String",
     languageNamespaceBasis: "graphql-spec-builtin-scalar",
   })
+  // A FOURTH spelling, `metadata.external`, is in the arbiter's EXTERNAL_KEYS but was in neither
+  // store-visible key space. Matched as `= 1` only: the same key is also used as a TEXT marker
+  // elsewhere, and promoting that would be a false claim.
+  seed(`${projectId}:rel:seed-external-fourth`, "LuaStdlibNotDeclaredHere", { external: 1 })
+  seed(`${projectId}:rel:seed-external-text`, "NotARealExternalClaim", { external: "providedFunction" })
 
   // CALL THE PRODUCTION FUNCTION, not a copy of its SQL. A version of this arm that ran its own
   // UPDATE proved the SQL text was right while proving nothing about whether the shipped pass
@@ -358,6 +363,26 @@ console.log("Fix 2c — a proof on the gate's key is visible to the store, unles
     "a `languageNamespace` claim on the third key is promoted too",
     Number(afterNs?.v ?? 0) === 1,
     `isExternalTarget=${afterNs?.v}`,
+  )
+
+  // FOURTH KEY: `metadata.external = 1` is a claim; `metadata.external = "<text>"` is not.
+  const afterFourth = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-external-fourth`)
+  check(
+    "a `metadata.external = 1` claim is promoted",
+    Number(afterFourth?.v ?? 0) === 1,
+    `isExternalTarget=${afterFourth?.v}`,
+  )
+  const afterText = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS v FROM brain_relationship
+      WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:seed-external-text`)
+  check(
+    "a TEXT `metadata.external` marker is NOT promoted (only the boolean is a claim)",
+    Number(afterText?.v ?? 0) !== 1,
+    `isExternalTarget=${afterText?.v}`,
   )
 }
 

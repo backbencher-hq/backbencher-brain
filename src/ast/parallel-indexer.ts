@@ -4251,7 +4251,7 @@ export function applyP02BindingGates(
     // and **all 121 are unrefutable** (no project symbol bears their name, measured, so promoting
     // them cannot launder a local name into an external claim).
     //
-    // THIS IS A THREE-KEY DEFECT, not two. A third key, `metadata.languageNamespace`, is the
+    // THIS IS A FOUR-KEY DEFECT, not two. A third key, `metadata.languageNamespace`, is the
     // namespace claim the analyzers publish for a language's predeclared vocabulary (GraphQL's five
     // spec scalars `String`/`Int`/`Float`/`Boolean`/`ID`, a JVM's reserved roots, a Python module
     // namespace). Exhaustive grep: it has **ZERO consumers in src/ outside the analyzers that emit
@@ -4264,6 +4264,14 @@ export function applyP02BindingGates(
     // arbiter (`script/m14/incoming-rule.ts classifyEdge`) over the lane's own emission, 4,080 rows
     // read `externalVerified` and 0 refuted. A verified, spec-backed external claim that the store
     // reports as a resolution failure is exactly the defect class this statement exists for.
+    //
+    // A FOURTH spelling, `metadata.external`, is the same defect one more time: it IS in the
+    // arbiter's EXTERNAL_KEYS, so the gate verifies those rows, but it was in NEITHER store-visible
+    // key space. Found by the small-languages lane on lua (17 rows: `tostring` 6, `insert` 4, …).
+    // It is matched as `= 1` ONLY, not as presence: `json_extract(metadata,'$.external')` is also
+    // used elsewhere as a TEXT marker (`"providedFunction"`), and promoting that to an external
+    // claim would be exactly the mislabelling this statement exists to stop. Measured: 42 rows
+    // carry the integer form, 20 of them unrefutable.
     //
     // This is deliberately a STORE-side promotion and not twelve analyzer edits: the proof is already
     // on the row, the defect is that one consumer cannot see it, and fixing the reader once is the
@@ -4278,7 +4286,8 @@ export function applyP02BindingGates(
            '$.bindingPolicy', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy'), 'declared-external'))
      WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
        AND (json_extract(metadata, '$.isExternal') = 1
-            OR json_extract(metadata, '$.languageNamespace') IS NOT NULL)
+            OR json_extract(metadata, '$.languageNamespace') IS NOT NULL
+            OR json_extract(metadata, '$.external') = 1)
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
        AND NOT EXISTS (
          SELECT 1 FROM brain_symbol bs
