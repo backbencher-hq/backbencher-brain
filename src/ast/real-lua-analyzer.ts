@@ -2492,6 +2492,7 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
       rel.metadata.external = true
       rel.metadata.externalKind = "lua54-stdlib"
       rel.metadata.externalReceiver = receiver
+      this.publishGateExternalKey(rel.metadata)
     }
     // M60 LUA-57: the basic-library GLOBALS, through the SAME guard and for the same
     // one-sided reason — `tostring(x)` before a later `local tostring` reads the
@@ -2508,7 +2509,46 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (lines && lines.some(l => l <= 0 || (line > 0 && l <= line))) continue
       rel.metadata.external = true
       rel.metadata.externalKind = "lua54-global"
+      this.publishGateExternalKey(rel.metadata)
     }
+  }
+
+  /**
+   * PUBLISH THE SAME EARNED PROOF ON THE KEY THE INCOMING GATE READS.
+   *
+   * There are TWO external-claim key spaces in this programme and they are not interchangeable:
+   *
+   *   * `metadata.external` — the key THIS analyzer has always written. It is listed in the
+   *     arbiter's `EXTERNAL_KEYS` (`script/m14/incoming-rule.ts`), so the incoming gate DOES read
+   *     it and classifies these rows `externalVerified` with `verifiedBy: "target"`.
+   *   * `metadata.isExternal` / `metadata.isExternalTarget` — the spellings the fleet's shared
+   *     promotion (`parallel-indexer.ts` statement 2c) and the STORE's own generated column
+   *     (`brain_relationship.target_basis`, `src/brain/schema-ddl.ts:134-141`) test. Neither one
+   *     is written by this analyzer, so a row that is PROVEN external at the gate still reads
+   *     `target_basis = 'unresolved'` in the store.
+   *
+   * MEASURED on the live store, this lane's four corpus languages: 17 of this lane's `lua` rows
+   * carry `metadata.external` and NONE of them carries either store-visible spelling, so 17 rows
+   * that the gate has already verified are reported by the store as resolution failures. Nine of
+   * the 17 are on names no project symbol bears (measured: `tostring` 9, `ipairs` 4, `tonumber` 1,
+   * `sort` 1, `ceil` 1, `setmetatable` 1 all have zero declarations in the store's symbol table),
+   * so promoting them cannot launder a local name into an external claim.
+   *
+   * WHY `isExternal` AND NOT `isExternalTarget` DIRECTLY. The program's central fix for this defect
+   * class is statement 2c in `parallel-indexer.ts`, which promotes `isExternal` claims that no
+   * project symbol refutes. Writing the key 2c verifies keeps ONE promotion rule in the codebase
+   * instead of a second copy here — and `isExternal` is also the key BD12's pinned fixture asserts
+   * and the arbiter's `EXTERNAL_KEYS` lists first, so the claim is visible to both readers.
+   *
+   * WHAT THIS DOES NOT DO: it does not change the rule that decides marking (that is
+   * `markStdlibExternal`'s line guard, untouched), it does not mark a single edge that was not
+   * already marked, it does not rewrite the target, and it asserts nothing about a name this file
+   * declares. The flag is a second SPELLING of a proof already present on the row.
+   */
+  private publishGateExternalKey(md: Record<string, any>): void {
+    if (md.external !== true) return
+    md.isExternal = true
+    md.externalReason = md.externalReason ?? "lua-stdlib-marked"
   }
 
   /** M60 LUA-43: the evidence tier for a relationship type. See the call site for

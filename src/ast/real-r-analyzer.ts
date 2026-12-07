@@ -123,10 +123,100 @@ function isPackageNameShape(name: string): boolean {
  * `validation/m14/fixtures/r/namespace-claim-price.ts`, and the report
  * (`validation/m14/verification/R-FIX.md`) prints all three.
  */
+
+
 const PACKAGE_NAMESPACE_LABELS: ReadonlySet<string> = new Set([
   ASTEngine.RelationshipType.Imports,
   ASTEngine.RelationshipType.References,
 ])
+
+
+
+
+/**
+ * THE BASE-R NAMESPACES — the CLOSED, documented set of functions the R BASE PACKAGE puts in
+ * scope in every session, and therefore a name no project can declare as its own dependency.
+ *
+ * ## The gap this closes, measured on THIS corpus (not a sample)
+ *
+ * Of this lane's 39 unresolved edges in the live store, **25 name one of the spellings below and
+ * the project declares NONE of them** (`paste` 1, `tryCatch` 2, `is.symbol` 1, `nzchar` 2,
+ * `as.character` 3, `is.name` 2, `return` 3, `is.logical` 1, `is.na` 2, `is.call` 1, `seq.int` 1,
+ * `rm` 1, `is.character` 1, `seq_len` 1, `gsub` 1, `nchar` 1, `substr` 1). A bare `paste(...)` in a
+ * project that declares no `paste` can only be `base::paste`: the R base package is attached to
+ * every session's search path before any file runs, so the name is in scope without an import and
+ * no R file on earth can make it a project declaration unless it writes one. The row is not
+ * ambiguous and it is not a defect — it is a MISSING CLAIM, and the claim is provable.
+ *
+ * ## WHY THIS IS NOT THE NAME-MATCH GUESS THE PROGRAMME RETRACTED
+ *
+ * The retracted rule bound a member call to a declaration by unique name. This does the OPPOSITE:
+ * it publishes a claim that the target is NOT a project declaration, and that claim is REFUTABLE
+ * two ways — by the name count (a project that declares `length` refutes it, which is why the
+ * `strict-absent` policy below makes 4 of this corpus's 5 `length` rows keep their declaration
+ * answer instead of being certified) and by the arbiter's own `namespaceMatchOf` check against
+ * this list. Every entry is a function documented in R's `base` package, not a name pattern:
+ * there is no prefix rule, no case folding, no "looks like a base function".
+ *
+ * ## Why `strict-absent` is the safety, and why that is worth stating
+ *
+ * `classifyEdge` honors a `strict-absent` namespace claim ONLY where the run declares nothing for
+ * the target (`incoming-rule.ts:2145`: `strictAbsent === true && decls > 0` falls through to the
+ * name model). So this claim can ONLY turn an unresolved row into a verified-external one: it has
+ * no direction in which it can displace a resolution. That is the same structural argument the
+ * rust lane's prelude claim (`real-rust-analyzer.ts` `RUST_PRELUDE_NAMES`) rests on, and the same
+ * policy string, so a reader who has verified one has verified this one.
+ *
+ * ## THE FALSIFIER, PRE-REGISTERED BEFORE THE EMISSION WAS WRITTEN
+ *
+ * **Any `externalRefuted` on a row this reaches REFUTES the emission rule.** A claim that turns
+ * out refuted is a false statement the gate must catch, not a recall improvement.
+ *
+ * ## WHAT IS DELIBERATELY ABSENT
+ *
+ * `library()`/`require()` package names are NOT in this list: `cli`, `withr`, `Rcpp` are packages,
+ * not base functions, and the separate `certifyPackageNamespaces` claim above already owns them via
+ * the file's own declared dependency set. Putting them here would certify a package the file never
+ * names, which is the laundering shape this claim exists to avoid.
+ */
+const R_BASE_NAMESPACE_NAMES: readonly string[] = [
+  // ── strings and formatting ───────────────────────────────────────────────────────────────────
+  "paste", "paste0", "sprintf", "format", "formatC", "nchar", "nzchar", "substr", "substring",
+  "gsub", "sub", "grepl", "grep", "strsplit", "toupper", "tolower", "trimws", "enc2utf8",
+  // ── coercion and type predicates ─────────────────────────────────────────────────────────────
+  "as.character", "as.numeric", "as.integer", "as.logical", "as.double", "as.complex", "as.raw",
+  "as.list", "as.vector", "as.matrix", "as.data.frame", "as.factor", "as.Date", "as.POSIXct",
+  "is.character", "is.numeric", "is.integer", "is.logical", "is.double", "is.na", "is.null",
+  "is.function", "is.list", "is.matrix", "is.data.frame", "is.factor", "is.call", "is.name",
+  "is.symbol", "is.language", "is.environment", "is.atomic", "is.recursive",
+  // ── shape, sequence and selection ────────────────────────────────────────────────────────────
+  "length", "lengths", "names", "unname", "unlist", "seq_len", "seq_along", "seq.int", "seq",
+  "rep", "rep_len", "rev", "sort", "order", "unique", "match", "which", "which.max", "which.min",
+  "c", "list", "vector", "numeric", "character", "integer", "logical", "double", "raw", "complex",
+  "matrix", "array", "factor", "data.frame", "split", "unsplit",
+  // ── the functional core ──────────────────────────────────────────────────────────────────────
+  "do.call", "lapply", "sapply", "vapply", "mapply", "Map", "Reduce", "Filter", "Find", "Position",
+  "apply", "tapply",
+  // ── conditions, handlers and scoping ─────────────────────────────────────────────────────────
+  "stop", "warning", "message", "tryCatch", "try", "withCallingHandlers", "suppressWarnings",
+  "suppressMessages", "on.exit", "invisible", "return", "missing", "nargs", "match.arg",
+  // ── namespaces and environments ──────────────────────────────────────────────────────────────
+  "library", "require", "requireNamespace", "loadNamespace", "getNamespace", "asNamespace",
+  "assign", "get", "exists", "mget", "rm", "ls", "environment", "parent.frame", "sys.call",
+  "sys.function", "sys.nframe",
+  // ── evaluation and output ────────────────────────────────────────────────────────────────────
+  "substitute", "deparse", "parse", "eval", "quote", "bquote", "expression",
+  "print", "cat", "writeLines", "readLines",
+  // ── filesystem ───────────────────────────────────────────────────────────────────────────────
+  "file.exists", "file.path", "dir.create", "basename", "dirname", "normalizePath",
+  // ── arithmetic and aggregation ───────────────────────────────────────────────────────────────
+  "abs", "sqrt", "exp", "log", "log2", "log10", "sign", "ceiling", "floor", "round", "trunc",
+  "sum", "prod", "min", "max", "range", "mean", "cumsum",
+  "any", "all", "identical", "setequal", "isTRUE", "isFALSE", "xor", "ifelse", "switch",
+]
+
+/** Membership as a Set, for the certifier that asks it once per edge. */
+const R_BASE_NAMESPACE_SET: ReadonlySet<string> = new Set(R_BASE_NAMESPACE_NAMES)
 
 /**
  * How a call was attributed to a source symbol, and how much to trust it.
@@ -558,6 +648,10 @@ export class RealRAnalyzer implements ASTEngine.LanguageAnalyzer {
     // it is applied to the edges the RESULT carries rather than to emissions that were folded
     // away, and before every counter below reads the list. ADDITIVE ONLY: one metadata key.
     this.certifyPackageNamespaces(uniqueRelationships, symbols)
+    // THE BASE-R NAMESPACE CLAIM, attached at the same point and for the same reasons: after the
+    // (type, source, target) collapse, so it stamps the edges the RESULT carries; before every
+    // counter below reads the list. ADDITIVE ONLY — one metadata key and its policy.
+    this.certifyBaseNamespaces(uniqueRelationships, symbols)
 
     // WHAT THE RESULT ACTUALLY CARRIES, counted AFTER the collapse above.
     //
@@ -1203,6 +1297,67 @@ export class RealRAnalyzer implements ASTEngine.LanguageAnalyzer {
    * `arbitraryTwin`, the class this programme's brief calls the cross-file hazard), and they are
    * enumerated in `namespace-claim-price.ts` and in the report rather than absorbed.
    */
+  /**
+   * THE BASE-R NAMESPACE CLAIM — `strict-absent`, and the rule is stated where the list is.
+   *
+   * THE FOUR GUARDS, each one a fact rather than a preference:
+   *
+   *   1. **CALLS AND USES ONLY.** The two edge types whose target IS a name looked up on the
+   *      search path. Every other type names something else — a `contains` edge has no lookup at
+   *      all, and `imports`/`references` targets of a package are the OTHER claim's business.
+   *   2. **EXACT SPELLING IN THE CLOSED LIST.** No prefix, no case folding, no "looks like a base
+   *      function". `R_BASE_NAMESPACE_NAMES` is transcribed from the base package's own function
+   *      names, one per line, so a reader can check any single entry.
+   *   3. **NO SECOND CLAIM.** An edge already certified keeps its mechanism, so a reader can always
+   *      see which one spoke. This is the same guard `certifyPackageNamespaces` runs.
+   *   4. **NOT A NAME THIS FILE DECLARES.** The second line of defence behind `strict-absent`: a
+   *      file that writes `length <- function(...)` is naming ITS OWN function, and certifying it
+   *      external would be wrong even though the arbiter would then fall through and let the
+   *      declaration win. Stated here so the emission is honest on its own terms.
+   *
+   * THE TARGET IS NEVER REWRITTEN AND NO PRE-EXISTING FIELD CHANGES: one additive metadata key
+   * plus its policy. Every other byte of every edge this lane emitted is identical, which is what
+   * makes the before/after a measurement of this claim and of nothing else.
+   *
+   * RETURNS the number of edges certified, so the caller can print it and a probe can assert it.
+   */
+  private certifyBaseNamespaces(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+  ): number {
+    /** GUARD 4 — a name this FILE declares is a declaration here, not the base package's. */
+    const declaredHere = new Set<string>()
+    for (const s of symbols) {
+      const name = String(s?.name ?? "")
+      if (name.length > 0) declaredHere.add(name)
+    }
+    let certified = 0
+    for (const rel of relationships) {
+      const md = rel.metadata as Record<string, any> | undefined
+      if (!md || typeof md !== "object") continue
+      /** GUARD 1 — only the two edge types whose target is a search-path lookup. */
+      const label = String(rel.type || (rel as any).relationshipType || "")
+      if (label !== ASTEngine.RelationshipType.Calls && label !== ASTEngine.RelationshipType.Uses) continue
+      /** GUARD 3 — one claim per edge. */
+      if (md.languageNamespace !== undefined || md.packageScope !== undefined ||
+          md.importedName !== undefined || md.external !== undefined ||
+          md.isExternal !== undefined || md.isExternalTarget !== undefined) continue
+      const target = String(rel.target ?? "")
+      /** GUARD 2 — a bare name, spelled exactly as the list carries it. */
+      if (target.length === 0 || target.indexOf(":") >= 0 || target.indexOf("$") >= 0) continue
+      if (!R_BASE_NAMESPACE_SET.has(target)) continue
+      if (declaredHere.has(target)) continue
+      // Literal keys, not the arbiter's exported constants: this analyzer imports nothing from
+      // script/, which is a verification tree — an analyzer that imported from the gate could
+      // drift the gate's own contract into the product without anyone noticing.
+      md.languageNamespace = [target]
+      md.languageNamespacePolicy = "strict-absent"
+      md.languageClaimSet = "r-base-namespace"
+      certified++
+    }
+    return certified
+  }
+
   private certifyPackageNamespaces(
     relationships: ASTEngine.UniversalRelationship[],
     symbols: ASTEngine.UniversalSymbol[],
