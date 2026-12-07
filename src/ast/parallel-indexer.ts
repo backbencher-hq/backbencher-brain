@@ -6638,7 +6638,25 @@ const insertFile = rawDb.prepare(`
              // covers the site ⇒ keep the historical choice (never invent an owner).
              // Narrow by construction: Go only — every other lane's first-wins behaviour is
              // byte-identical — and never `contains`, which already has its own span rule.
-             if (sourceSymbol && fileLang === "go" && relType !== "contains" && relLine !== null) {
+             // ── GENERALISED: THE CONTAINMENT FACT IS NOT A GO FACT ──────────────────────────
+             //
+             // This was Go-only, deliberately, because the Go lane found it first (bettercap
+             // 44/44 on `main.go:main:1`). But the mechanism is language-independent: a name
+             // that repeats inside one file is only ambiguous to an ORDERING rule, and the
+             // edge carries its own site line.
+             //
+             // Measured by the python lane on real corpus code: two `setUp` methods in
+             // different classes of one file (line 32 and line 335), and a call at line 339 was
+             // stored against the FIRST — a class the call cannot be executing in. Project-wide
+             // population: **286 rows whose source symbol's extent does not contain the edge's
+             // own line number, and 286 of 286 have a same-named candidate in the SAME FILE that
+             // DOES contain it.** So this is not a heuristic being widened; it is a correction
+             // that applies to every affected row with no candidate left over.
+             //
+             // The 'never contains' exclusion stays: `contains` already has its own span rule.
+             // The 'no candidate covers the site' branch keeps the historical choice, so a row
+             // this cannot prove is left exactly as it was.
+             if (sourceSymbol && relType !== "contains" && relLine !== null) {
                const named = result.symbols.filter((s: any) => s.name === sourceName || s.name === sourceLeaf)
                if (named.length > 1) {
                  let best: any = null
