@@ -49,3 +49,10 @@ validation/**/*.json
 .corpus*/
 .cpp-corpus/
 !bin/
+# `.cmp/` is a 15 GB COMPARISON CORPUS, not this repository: byte-exact copies of the released
+# v0.2.4 tree plus earlier snapshots, used by differential measurement. It is untracked and
+# regenerable. Measured 2026-12-07: indexing it added 12,114 files and 1,462,162 relationships to
+# the self-index — 63% of the whole graph — which LANDED IN EVERY RESOLUTION NUMBER: the store read
+# 2,271,686 relationships where the real tree has 809,524, and the run spent over an hour parsing
+# vendored copies of code this repository already indexes. Same class as `.corpus*/` above.
+.cmp/
