@@ -7305,6 +7305,83 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       delete md.isExternalTarget
       delete md.externalSpecifier
     }
+    // ── THE IMPORT ROWS, WHICH ARE A DIFFERENT SEAM FROM THE EDGES (PY-D52, 2026-12-07) ────────
+    //
+    // The loop above settles what the EDGE says. It does not settle what `brain_import` says, and
+    // the two are written from different fields: `brain_import.is_external` is projected by the
+    // worker from `ImportInfo.isExternal`, and this analyzer NEVER SET IT. So the column fell to
+    // the worker's fallback — `!module.startsWith(".") && !module.startsWith("/")`, a JS/TS idiom
+    // meaning "a bare specifier is a package" — applied to a language where `from brain_sdk import
+    // SampleAppBrain` and `from typing import Optional` are spelled identically, and where the
+    // project's OWN modules are imported bare because python puts their directory on `sys.path`.
+    //
+    // MEASURED on the SampleApp corpus (156 files, 1,238 import rows, complete project index):
+    // **121 rows are marked `is_external=1` while the root of their `import_path` is a module this
+    // project SHIPS** — 98 of them importing a name declared INSIDE that very file
+    // (`brain_sdk` -> `SampleAppBrain` in `tools/brain/sdk/python/brain_sdk.py`). The store was
+    // saying "not ours" about its own code, which is the one outcome this lane treats as a false
+    // statement.
+    //
+    // WHY THE INDEX IS THE ONLY HONEST EVIDENCE. A per-file analyzer cannot know whether
+    // `brain_sdk` is this project's module or a pip package — the name alone never says it. The
+    // complete project index does, and it carries the two facts this question needs:
+    // `index.modules` (every path, stem and directory segment the project ships) and
+    // `index.symbolCounts`.
+    //
+    // THE PREDICATE IS NOT `projectModuleLocalityOf`, AND THAT DIFFERENCE WAS MEASURED. That
+    // predicate answers a BINDING question ("does this dotted module line up with a real file, so
+    // the item can be bound?") and therefore requires TWO OR MORE segments — a one-segment name
+    // could match a same-named file anywhere, which is the false-binding class this lane already
+    // refused. Applied here it returns `unknown` for `brain_sdk`, `sys` and `memory_guard` alike,
+    // so it settled nothing: measured, the pass changed ZERO of the 1,238 rows.
+    //
+    // THIS question is different and needs a different rule: "may a reader look INSIDE the project
+    // for this module?" A one-segment import CAN name a project module (python puts the module's
+    // directory on `sys.path`, and SampleApp imports its own `brain_sdk`, `memory_guard`,
+    // `context_ranker` that way), and answering `false` here does not bind anything — it only says
+    // the module is not third-party.
+    //
+    // THE STDLIB EXCLUSION IS THE WHOLE SAFETY. `typing`, `sys`, `json` and `os` are exactly the
+    // spellings a project stem can collide with (this corpus has files named nothing like them, but
+    // a project MAY ship `json.py`), and a stdlib name is external by the LANGUAGE's manifest. So a
+    // root in the committed stdlib vocabulary keeps its external flag, whatever the project ships —
+    // measured on this corpus, that exclusion protects 1,041 of the 1,162 bare-specifier claims.
+    const projectRoots = new Set<string>()
+    for (const raw of index.modules ?? new Set<string>()) {
+      const text = String(raw)
+      let norm = ""
+      for (let i = 0; i < text.length; i++) norm += text[i] === "\\" ? "/" : text[i]
+      if (norm.length === 0) continue
+      const slash = norm.lastIndexOf("/")
+      const base = slash >= 0 ? norm.slice(slash + 1) : norm
+      const dot = base.lastIndexOf(".")
+      if (dot > 0 && base.slice(0, dot).length > 0) projectRoots.add(base.slice(0, dot))
+      if (slash > 0) {
+        const dir = norm.slice(0, slash)
+        const dSlash = dir.lastIndexOf("/")
+        projectRoots.add(dSlash >= 0 ? dir.slice(dSlash + 1) : dir)
+      }
+    }
+    for (const imp of ctx.imports) {
+      const module = String(imp.module ?? imp.path ?? "")
+      if (module === "" || module.startsWith(".") || module.startsWith("/")) continue
+      const root = module.split(".")[0] ?? ""
+      if (root === "") continue
+      // A stdlib name is external by the language's own manifest — never overridden here.
+      if (PY_STDLIB_MODULES.has(root)) continue
+      if (!projectRoots.has(root)) continue
+      // TWO KEYS, AND THE SECOND ONE IS THE ONE THAT REACHES THE STORE. `ImportInfo.isExternal`
+      // is the analyzer-side field, and the worker projection DOES read it — but only as a
+      // `=== true` test: its ternary checks `declared.isExternal === false` for the negative case
+      // and never `i.isExternal === false`, so a bare `false` on the field falls through to the
+      // bare-specifier heuristic and is read as external again. Measured directly: setting the
+      // field alone moved ZERO of the 1,238 rows. `metadata.isExternal` is the spelling that
+      // ternary DOES honour on the negative side, so both are written — the field for any direct
+      // reader of `ctx.imports`, the metadata for the projection.
+      ;(imp as Record<string, any>).isExternal = false
+      const md = (imp.metadata ?? (imp.metadata = {})) as Record<string, any>
+      md.isExternal = false
+    }
   }
 
   /**
