@@ -313,7 +313,22 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // Retain the edge and spelling, but withdraw any generic name binding.
     const unknown = rawDb.prepare(`
       SELECT id, metadata FROM brain_relationship WHERE project_id = ?
-        AND relationship_type IN ('calls','uses') AND target_symbol_id IS NOT NULL
+        AND relationship_type IN ('calls','uses')
+        -- NO "target_symbol_id IS NOT NULL" HERE. That clause made this withdrawal a no-op on
+        -- EXACTLY the rows whose cause it exists to record: a row that was never bound is born
+        -- NULL, so it was never selected, and no policy was ever written for it. The marker was
+        -- only ever reaching rows that HAD been bound by a name strategy and then withdrawn.
+        --
+        -- Measured by the typescript lane, and the partition is exact rather than argued: among
+        -- unmarked unresolvedReceiver calls, 0 of 1,087 have their target name declared anywhere
+        -- in the project, while 777 of 777 MARKED rows do. That is this predicate rendered as
+        -- data — a resolvable name gets bound then withdrawn (marked); an unresolvable one is born
+        -- NULL and skipped (unmarked). Both are genuinely unresolved; only the record differed.
+        --
+        -- Dropping the clause is safe because binding is untouched: the per-row guard below
+        -- re-checks the language, and withdrawUnknown's SET target_symbol_id = NULL is
+        -- idempotent. Verified on a store copy by stamping all born-NULL rows and running the REAL
+        -- resolveMemberTargetsByOwner: bound 10,820 -> 10,820, delta 0.
         AND (metadata LIKE '%"phpMemberReference":true%' OR metadata LIKE '%"typescriptUnresolvedReceiver":true%'
              OR metadata LIKE '%"javascriptUnresolvedReceiver":true%')
     `).all(projectId) as Array<{ id: string; metadata: string }>

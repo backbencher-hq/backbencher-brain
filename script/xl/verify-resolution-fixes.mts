@@ -592,6 +592,63 @@ console.log("Gate A — a declared is_external=false survives the bare-specifier
   )
 }
 
+// ── TS-T3: the withdrawal must reach rows that were BORN NULL ─────────────────────────────────
+//
+// The withdrawal SELECT carried `AND target_symbol_id IS NOT NULL`, so a row that was never bound
+// (born NULL) was never selected and never received its policy. The marker therefore only reached
+// rows that HAD been bound by a name strategy and then withdrawn — the exact opposite of the rows
+// whose cause it exists to record.
+//
+// Measured partition (typescript lane): unmarked unresolvedReceiver calls 0/1,087 have their target
+// name declared anywhere; marked rows 777/777 do. This arm asserts both directions: a born-NULL row
+// gets stamped AND keeps a NULL target, and binding is unchanged.
+console.log("")
+console.log("TS-T3 — a born-NULL unresolvedReceiver row still records its cause")
+{
+  const { resolveMemberTargetsByOwner } = await import("../../src/ast/member-owner-resolution")
+  const fileZ = `${projectId}:ts3-a.ts`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'ts3-a.ts', 'ts3-a.ts', 'typescript', 'seed', 0, 0, 0)`,
+  ).run(fileZ, projectId)
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_symbol
+       (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+     VALUES (?, ?, ?, 'callerZ', 'callerZ', 'function', 'file', 1)`,
+  ).run(`${projectId}:ts3-src`, projectId, fileZ)
+
+  // BORN NULL: no target_symbol_id. This is the row the old predicate skipped.
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_relationship
+       (id, project_id, source_symbol_id, target_symbol_id, target_external,
+        relationship_type, confidence, metadata)
+     VALUES (?, ?, ?, NULL, 'nothingDeclaresThis', 'calls', 1.0, ?)`,
+  ).run(
+    `${projectId}:rel:ts3-bornnull`,
+    projectId,
+    `${projectId}:ts3-src`,
+    JSON.stringify({ typescriptUnresolvedReceiver: true }),
+  )
+
+  resolveMemberTargetsByOwner(db as any, projectId, { reconcile: true })
+
+  const row = one(
+    `SELECT target_symbol_id AS t, json_extract(metadata,'$.bindingPolicy') AS p
+       FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:ts3-bornnull`)
+  check(
+    "a born-NULL unresolvedReceiver row receives its bindingPolicy",
+    typeof row?.p === "string" && String(row.p).includes("withdrawn"),
+    `bindingPolicy=${String(row?.p)} (null means the withdrawal still skips born-NULL rows)`,
+  )
+  check(
+    "and it stays UNBOUND (recording a reason must not create a binding)",
+    row?.t === null || row?.t === undefined,
+    `target=${String(row?.t)}`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
