@@ -3264,6 +3264,29 @@ export const backgroundEmbedMetrics = {
   rejected: 0,
   /** Jobs skipped entirely because the project/db was removed. */
   skipped: 0,
+  /**
+   * What the in-run embedding dedupe saved, for the last drained run.
+   *
+   * `savedProviderInputs` is the number of texts that were answered from the
+   * run-scoped map instead of being sent to the provider — i.e. the dedupe win
+   * measured in the provider's own unit. It is NOT a coverage number: every
+   * symbol still received its own vector and its own row (the map is expanded
+   * back to one vector per input before the caller ever sees it).
+   *
+   * Null until a run with dedupe activity has drained, so "no run yet" is never
+   * reported as "zero saved".
+   */
+  runDedupe: null as null | {
+    hits: number
+    misses: number
+    savedProviderInputs: number
+    inBatchDeduped: number
+    totalSaved: number
+    entries: number
+    usedBytes: number
+    budgetBytes: number
+    evictions: number
+  },
 }
 
 /**
@@ -3929,12 +3952,17 @@ async function drainBackgroundEmbeddings() {
         hits: runCache.hits,
         misses: runCache.misses,
         savedProviderInputs: runCache.savedProviderInputs,
+        inBatchDeduped: runCache.inBatchDeduped,
+        totalSaved: runCache.totalSaved,
         entries: runCache.entries,
         usedBytes: runCache.usedBytes,
         budgetBytes: runCache.budgetBytes,
         evictions: runCache.evictions,
       }
     }
+    // NOTE: the MAP is intentionally not released here — see
+    // SemanticEngine.beginEmbeddingRun(). It is space-guarded and byte-bounded, and
+    // keeping it lets a repair pass that queues→flushes per batch keep hitting it.
     SemanticEngine.endEmbeddingRun()
     // Race guard: a job queued while the loop was finishing.
     if (backgroundEmbedJobs.length > 0) {
@@ -4256,12 +4284,6 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
 }
 
 /**
- * P0-2 binding gates — the ONE refusal pass shared by every resolution arm.
- * Runs after the resolution strategies and BEFORE the cross-language marker, so
- * a refused binding can neither be traversed nor labelled cross-language.
- * Leaves the target unresolved (the analyzer's own declared limitation).
- */
-/**
  * GO PACKAGE LOCALITY — a bare callee cannot name a declaration in another package.
  *
  * Go's scoping rule is a LANGUAGE fact, not an inference: an unqualified identifier
@@ -4363,6 +4385,12 @@ export function applyGoPackageLocality(
   return out
 }
 
+/**
+ * P0-2 binding gates — the ONE refusal pass shared by every resolution arm.
+ * Runs after the resolution strategies and BEFORE the cross-language marker, so
+ * a refused binding can neither be traversed nor labelled cross-language.
+ * Leaves the target unresolved (the analyzer's own declared limitation).
+ */
 export function applyP02BindingGates(
   rawDb: { run(sql: string): { changes?: number } | undefined },
   projectId: string,
@@ -4554,7 +4582,8 @@ export function applyP02BindingGates(
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'`,
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'
+       `,
     // 3. An import of a bare module name must not cross a language boundary
     //    (L-2: a Go import of "os" cannot be satisfied by a YAML key). Same-
     //    language bare imports keep their pre-existing behavior — this gate is
