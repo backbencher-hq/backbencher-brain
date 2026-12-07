@@ -3131,6 +3131,103 @@ function reportEmbeddingIntegrity(
  */
 export const declaredDialectMetrics = { files: 0 }
 
+/**
+ * THE EMBEDDING TEXT POLICY (validation/ab/EMBEDDING-CURE.md, measured on the
+ * reference store at `.cmp/ab/whead`, 420,675 symbols).
+ *
+ * WHAT WAS WRONG. The snippet sent to the embedding provider was
+ * `source_text || name qualified_name docstring`, sliced to 4,000 chars — the
+ * symbol's whole BODY. A 4,000-character body does not make a better retrieval
+ * vector: it dilutes the identity signal that the name and the docstring already
+ * carry, and 64% of those characters belonged to JSON/YAML/Markdown/SQL
+ * lookup-table keys that `analysis-exclusions.ts` already declares have no
+ * callers. Measured consequence on the reference store: 123,009 distinct texts
+ * costing 13.68M tokens, for a cold bootstrap that could not finish in a day.
+ *
+ * WHAT REPLACES IT is identity-shaped text, chosen by language and symbol kind:
+ *   · structural-key languages  -> the NAME only (a key is its own identity;
+ *     its children are keys too, and the parent path adds nothing a search asks for)
+ *   · data members              -> name + docstring (no body: a field body is an
+ *     initializer expression, which is noise in a vector)
+ *   · everything else (code)    -> name + docstring + first 300 chars of source
+ *
+ * MEASURED EFFECT (`.artifacts/embbench/coverage-variants.py`, reproduced in
+ * validation/ab/embed-policy-verification.md): distinct texts 123,009 -> 76,719,
+ * tokens 13.68M -> 2.67M, 5.1x cheaper — with a vector for EVERY symbol, because
+ * this policy changes the TEXT, never the population.
+ *
+ * WHY `source_text`'s 300 chars come from the STORED body rather than the file:
+ * `boundSourceText` already bounded that column to 4,000 chars on a token
+ * boundary, it is the column `bb_search` content mode indexes, and reading it
+ * needs no second file I/O on the indexing hot path.
+ */
+const EMBED_STRUCTURAL_KEY_LANGUAGES = new Set([
+  "json", "yaml", "markdown", "sql", "graphql", "xml", "csv", "ini", "toml",
+])
+
+const EMBED_DATA_MEMBER_KINDS = new Set([
+  "property", "constant", "variable", "enum_member", "field",
+])
+
+/** First N chars of the body used for code symbols. Measured, see above. */
+const EMBED_CODE_SOURCE_CHARS = 300
+
+/** Whitespace collapsing: runs of any whitespace become one space, then trim. */
+function collapseEmbedWhitespace(text: string): string {
+  return text.replace(/\s+/g, " ").trim()
+}
+
+/**
+ * Build the text whose vector represents ONE symbol.
+ *
+ * THE HARD CONSTRAINT: this function NEVER returns "". Every symbol keeps a
+ * vector — the owner's requirement is that nothing goes unembedded, and a
+ * skipped symbol is a search capability lost with no error to show for it. A
+ * symbol always has a name, so the fallback chain
+ * (collapsed name -> qualified name -> kind -> "symbol") always terminates in
+ * text that carries SOMETHING identity-shaped. The old code had `if
+ * (!snippet.trim()) continue` at the call site, which silently dropped such a
+ * symbol; that guard is gone and this function's totality is what replaces it.
+ *
+ * Exported so the verification script measures THE SHIPPED FUNCTION rather than
+ * a re-implementation of it — a re-implementation would prove only that the two
+ * copies agree.
+ */
+export function buildEmbeddingText(row: {
+  name?: string | null
+  qualified_name?: string | null
+  symbol_type?: string | null
+  docstring?: string | null
+  source_text?: string | null
+  language?: string | null
+}): string {
+  const name = collapseEmbedWhitespace(row.name ?? "")
+  const kind = (row.symbol_type ?? "").trim().toLowerCase()
+  const language = (row.language ?? "").trim().toLowerCase()
+  const docstring = collapseEmbedWhitespace(row.docstring ?? "")
+
+  let text: string
+  if (EMBED_STRUCTURAL_KEY_LANGUAGES.has(language)) {
+    text = name
+  } else if (EMBED_DATA_MEMBER_KINDS.has(kind)) {
+    text = `${name} ${docstring}`
+  } else {
+    const body = collapseEmbedWhitespace((row.source_text ?? "").slice(0, EMBED_CODE_SOURCE_CHARS))
+    text = `${name} ${docstring} ${body}`
+  }
+  text = collapseEmbedWhitespace(text)
+  if (text) return text
+
+  // Totality fallbacks, in order of identity strength. A symbol always has a
+  // name (the store rejects an empty one), so in practice this is unreachable —
+  // which is the point: the coverage invariant is a PROPERTY OF THIS FUNCTION,
+  // not of the data happening to be well-formed.
+  const qualified = collapseEmbedWhitespace(row.qualified_name ?? "")
+  if (qualified) return qualified
+  if (kind) return kind
+  return "symbol"
+}
+
 export const backgroundEmbedMetrics = {
   // M40.A9: verifier-only observability for the background queue (read by
   // script/m21 gates). Product code consumes queue state via DB rows, not
@@ -3314,10 +3411,16 @@ export async function reconcileEmbeddingModel(
   // INCREMENTAL: symbols that already have a row for the configured model are
   // left alone; only the missing ones are sent. A rate-limited run that converted
   // 5,800 of 55,785 symbols makes the next run ask for 49,985, not 55,785.
+  // `f.language` is selected because the embedding text policy is chosen BY
+  // LANGUAGE for structural-key files (see buildEmbeddingText). Before this the
+  // query read the symbol alone and every JSON/YAML/Markdown key was embedded
+  // with its whole body, because the builder had no way to know it was a key.
   const rows = rawDb
     .prepare(
-      `SELECT s.id, s.file_id, s.name, s.qualified_name, s.symbol_type, s.docstring, s.source_text
+      `SELECT s.id, s.file_id, s.name, s.qualified_name, s.symbol_type, s.docstring, s.source_text,
+              f.language AS language
          FROM brain_symbol s
+         LEFT JOIN brain_file f ON f.id = s.file_id
          LEFT JOIN brain_semantic_embedding e
            ON e.project_id = s.project_id AND e.entity_id = s.id AND e.embedding_model = ?
         WHERE s.project_id = ? AND e.entity_id IS NULL`,
@@ -3330,11 +3433,15 @@ export async function reconcileEmbeddingModel(
       symbol_type: string
       docstring: string | null
       source_text: string | null
+      language: string | null
     }>
   const items: any[] = []
   for (const row of rows) {
-    const snippet = (row.source_text || [row.name, row.qualified_name, row.docstring].filter(Boolean).join(" ")).slice(0, 4000)
-    if (!snippet.trim()) continue
+    // NO `continue` ON EMPTY TEXT. buildEmbeddingText is total, so every row
+    // becomes an item and every symbol in the store keeps a vector. The old
+    // `if (!snippet.trim()) continue` was the only path by which a symbol could
+    // be silently left unembedded.
+    const snippet = buildEmbeddingText(row)
     items.push({ symbolId: row.id, fileId: row.file_id, name: row.name, kind: row.symbol_type, snippet })
   }
   const symbols = items.length
@@ -3499,7 +3606,21 @@ function queueBackgroundEmbeddings(
   items: any[],
   opts: { allowFallback?: boolean; quiet?: boolean; timeoutMs?: number } = {},
 ) {
-  if (items.length === 0) return
+  // ══ IN-RUN EMBEDDING DEDUPE — RUN LIFECYCLE ═════════════════════════════════
+  //
+  // Everything queued here between the moment the queue goes idle and the moment
+  // the drainer goes idle again is ONE embedding run, which is the unit the
+  // dedupe map lives for. Opening the run on the idle→busy transition (rather
+  // than per call) means a single `bb index` that queues hundreds of batches gets
+  // one map for the whole corpus — which is where the win is: measured on the
+  // reference store, 75.7% of symbols repeat text that appeared EARLIER IN THE
+  // SAME RUN, and most of those repeats are far apart in the queue.
+  //
+  // Opening it here rather than in the drainer is deliberate: the drainer can be
+  // re-entered by `setImmediate` from its own finally block, and a run boundary
+  // that resets mid-drain would silently throw away the map exactly when it is
+  // fullest.
+  if (!backgroundEmbedActive && backgroundEmbedQueuedItems === 0) SemanticEngine.beginEmbeddingRun()
   const embedBatchLimit = Number(process.env.BB_EMBEDDING_BATCH_LIMIT || 50000)
   if (items.length >= embedBatchLimit) {
     log.debug("skipping embeddings for oversized batch", { count: items.length, limit: embedBatchLimit })
@@ -3796,6 +3917,25 @@ async function drainBackgroundEmbeddings() {
     }
   } finally {
     backgroundEmbedActive = false
+    // The run is over: drop the dedupe map so a long-lived process (the MCP
+    // server, a watch loop) does not keep the last corpus's vectors resident.
+    // Nothing is lost — the map only ever saves REPEAT provider calls, and rows
+    // for this run are already durable. The per-run counters are snapshotted into
+    // `backgroundEmbedMetrics.runDedupe` below so the summary can still report
+    // what this run saved after the map is gone.
+    const runCache = SemanticEngine.embeddingRunCacheStats()
+    if (runCache.hits + runCache.misses > 0) {
+      backgroundEmbedMetrics.runDedupe = {
+        hits: runCache.hits,
+        misses: runCache.misses,
+        savedProviderInputs: runCache.savedProviderInputs,
+        entries: runCache.entries,
+        usedBytes: runCache.usedBytes,
+        budgetBytes: runCache.budgetBytes,
+        evictions: runCache.evictions,
+      }
+    }
+    SemanticEngine.endEmbeddingRun()
     // Race guard: a job queued while the loop was finishing.
     if (backgroundEmbedJobs.length > 0) {
       backgroundEmbedActive = true
@@ -4121,6 +4261,108 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
  * a refused binding can neither be traversed nor labelled cross-language.
  * Leaves the target unresolved (the analyzer's own declared limitation).
  */
+/**
+ * GO PACKAGE LOCALITY — a bare callee cannot name a declaration in another package.
+ *
+ * Go's scoping rule is a LANGUAGE fact, not an inference: an unqualified identifier
+ * resolves in the file block, then the package block, and NEVER in another package. So a
+ * `calls`/`uses`/`references` row whose source expression is BARE, whose bound target
+ * lives in a DIFFERENT package directory, and whose leaf IS declared in the calling
+ * package, is provably mis-bound — not merely uncertain.
+ *
+ * Measured on the go lane's 472-file consul draw: 9,284 such rows. Verified against real
+ * source rather than only against the store:
+ *   `agent/config/builder.go:431` writes `c = Merge(c, c2)`; `Merge` is declared in
+ *   `agent/config/merge.go`; the row was bound to `acl/enterprisemeta_ce.go`, a file that
+ *   declares NO `Merge` at all.
+ *   `internal/resource/resourcetest/acls.go:79` writes `res = Resource(...)`; `Resource`
+ *   is declared in that same package's `builder.go`.
+ *
+ * The repair is a REBIND, not a refusal, and only when it is provable:
+ *   - exactly ONE same-named candidate in the calling package -> rebind to it
+ *   - MULTIPLE candidates -> DECLINE and unbind with a named reason (7,705 rows measured;
+ *     choosing among same-package overloads is not a fact this pass has)
+ *   - the leaf is not declared in the calling package at all -> leave untouched. The
+ *     binding is then unproven, not refuted, and this pass does not touch unproven rows.
+ *
+ * The pure decision logic lives in `go-package-locality.ts` so a gate can call it without
+ * dragging in the indexer; this function is the store-side application of it.
+ */
+export function applyGoPackageLocality(
+  rawDb: any,
+  projectId: string,
+): { rebound: number; unbound: number; scanned: number } {
+  const out = { rebound: 0, unbound: 0, scanned: 0 }
+  // dir of a project-relative path, "" at the root
+  const dir = (p: string): string => {
+    const i = p.lastIndexOf("/")
+    return i < 0 ? "" : p.slice(0, i)
+  }
+  // package dir -> name -> symbol ids
+  const byPkg = new Map<string, Map<string, string[]>>()
+  for (const s of rawDb
+    .prepare(
+      `SELECT s.id AS id, s.name AS n, f.relative_path AS p
+         FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ?`,
+    )
+    .all(projectId) as any[]) {
+    const d = dir(String(s.p ?? ""))
+    let m = byPkg.get(d)
+    if (!m) byPkg.set(d, (m = new Map()))
+    const list = m.get(String(s.n)) ?? (m.set(String(s.n), []), m.get(String(s.n))!)
+    list.push(String(s.id))
+  }
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_symbol_id AS tid, r.target_external AS tgt,
+              sf.relative_path AS sp, tf.relative_path AS tp,
+              json_extract(r.metadata, '$.callExpression') AS expr
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = ss.file_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         JOIN brain_file tf ON tf.id = ts.file_id
+        WHERE r.project_id = ?
+          AND r.relationship_type IN ('calls','references','uses','instantiates')
+          AND r.target_symbol_id IS NOT NULL
+          AND sf.id <> tf.id
+          AND sf.language = 'go'`,
+    )
+    .all(projectId) as any[]
+  const setTarget = rawDb.prepare(
+    `UPDATE brain_relationship SET target_symbol_id = ?, metadata = ? WHERE id = ? AND project_id = ?`,
+  )
+  const now = Date.now()
+  for (const r of rows) {
+    out.scanned++
+    const expr = String(r.expr ?? r.tgt ?? "")
+    // Only a BARE expression is a package-locality question; `pkg.X` is decided by the
+    // qualifier's import path and belongs to a different rule.
+    if (expr.length === 0 || expr.includes(".") || expr.includes("/") || expr.includes(":")) continue
+    const sd = dir(String(r.sp ?? ""))
+    const td = dir(String(r.tp ?? ""))
+    if (sd === td) continue // already inside its own package: correct by construction
+    const cands = byPkg.get(sd)?.get(expr)
+    if (!cands || cands.length === 0) continue // unproven, not refuted: leave it alone
+    const meta = JSON.stringify({
+      goPackageLocality: true,
+      bindingPolicy: cands.length === 1 ? "rebound-go-bare-callee-same-package" : "refused-go-bare-callee-ambiguous-in-package",
+      reasonCode: cands.length === 1 ? "go-bare-callee-owner-is-the-calling-package" : "go-bare-callee-multiple-candidates-in-package",
+      reboundAt: now,
+    })
+    if (cands.length === 1) {
+      if (cands[0] === String(r.tid)) continue // already the right one
+      setTarget.run(cands[0], meta, r.id, projectId)
+      out.rebound++
+    } else {
+      setTarget.run(null, meta, r.id, projectId)
+      out.unbound++
+    }
+  }
+  return out
+}
+
 export function applyP02BindingGates(
   rawDb: { run(sql: string): { changes?: number } | undefined },
   projectId: string,
@@ -5749,18 +5991,41 @@ const insertFile = rawDb.prepare(`
              const symbolStartIndex = symbol.startIndex ?? symbol.range?.startIndex ?? null
              const symbolEndIndex = symbol.endIndex ?? symbol.range?.endIndex ?? null
  
-             if (symbol.snippet && symbol.snippet.length > 0) {
-               const symbolId = symbolStorageId(symbol)
-               semanticBatch.push({
-                 symbolId,
-                 fileId,
-                 name: symbol.name,
-                 kind: symbolKind,
-                 snippet: symbol.snippet,
-               })
-             }
- 
+             // EVERY SYMBOL GETS AN EMBEDDING (AB-1's other half, found by verify-embedding-coverage).
+             //
+             // This used to be `if (symbol.snippet && symbol.snippet.length > 0)`, so a symbol whose
+             // analyzer did not attach a snippet was silently never queued — not deferred, not
+             // retried, never mentioned. Measured on the gate fixture: 11 of 14 symbols covered and
+             // the three missing ones were exactly the members that carry no body (a property, a
+             // getter, a constant). On the live 420k store the same shape is AB-1: bodyless symbols
+             // were 1,546 of 3,576 and every one of them was absent from the vector layer.
+             //
+             // The snippet is an OPTIMISATION of the text, not a precondition for having a vector. A
+             // symbol always has a name, so it always has something to embed. `buildEmbeddingText`
+             // is TOTAL — it cannot return an empty string — which is what makes coverage 100% by
+             // construction rather than by the data happening to carry bodies.
+             //
+             // THE TEXT IS NOW IDENTITY-SHAPED (validation/ab/EMBEDDING-CURE.md): the body used to
+             // be the whole 4,000-char snippet, and 64% of those characters belonged to JSON/YAML/
+             // Markdown keys whose bodies are other keys. `fileLang` is the stored detection result
+             // for THIS file, so the policy is chosen from the same language value the row will
+             // carry in `brain_file.language`.
              const symbolId = symbolStorageId(symbol)
+             semanticBatch.push({
+               symbolId,
+               fileId,
+               name: symbol.name,
+               kind: symbolKind,
+               snippet: buildEmbeddingText({
+                 name: symbol.name,
+                 qualified_name: (symbol as any).qualifiedName,
+                 symbol_type: symbolKind,
+                 docstring: (symbol as any).docstring,
+                 source_text: symbol.snippet,
+                 language: fileLang,
+               }),
+             })
+
              let ownerSymbolId: string | null = null
              const _ownerName = symbol.ownerName || symbol.scope
              if (_ownerName) {
@@ -7352,7 +7617,18 @@ const insertFile = rawDb.prepare(`
          // pass that withdrew thousands of name-coincidence bindings left no record that
          // it had run, and "the resolver is less precise than it looks" was unobservable
          // from every log and every stored statistic.
-         const gateStats = applyP02BindingGates(rawDb as any, projectId)
+         // GO PACKAGE LOCALITY runs BEFORE the shared binding gates: a bare callee proven to
+      // belong to the calling package is a REBIND (a correction with evidence), and the gates
+      // below would otherwise see the mis-bound row and refuse it, discarding the right answer.
+      try {
+        const goLoc = applyGoPackageLocality(rawDb as any, projectId)
+        if (goLoc.rebound > 0 || goLoc.unbound > 0) {
+          log.info("go package locality", { scanned: goLoc.scanned, rebound: goLoc.rebound, unbound: goLoc.unbound })
+        }
+      } catch (e: any) {
+        log.warn("go package locality skipped", { error: e?.message ?? String(e) })
+      }
+      const gateStats = applyP02BindingGates(rawDb as any, projectId)
          if (gateStats.unbound > 0) {
            log.info("binding gates withdrew name-coincidence bindings", { unbound: gateStats.unbound })
          }

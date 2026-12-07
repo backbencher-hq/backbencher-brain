@@ -649,6 +649,81 @@ console.log("TS-T3 — a born-NULL unresolvedReceiver row still records its caus
   )
 }
 
+// ── GO PACKAGE LOCALITY: a bare callee cannot name another package's declaration ───────────────
+//
+// Go's scoping rule is a language fact: an unqualified identifier resolves in the file block,
+// then the package block, and NEVER in another package. So a bare `calls` row bound to a symbol
+// in a DIFFERENT package directory is provably mis-bound when the leaf IS declared in the calling
+// package. Verified against real source, not only the store: consul's
+// `agent/config/builder.go:431` writes `c = Merge(c, c2)`, `Merge` is declared in
+// `agent/config/merge.go`, and the row was bound to `acl/enterprisemeta_ce.go`, which declares
+// no `Merge` at all.
+console.log("")
+console.log("Go package locality — a bare callee is rebound to its own package, or refused")
+{
+  const { applyGoPackageLocality } = await import("../../src/ast/parallel-indexer")
+  const mk = (file: string, rel: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_file
+         (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+       VALUES (?, ?, ?, ?, 'go', 'seed', 0, 0, 0)`,
+    ).run(file, projectId, rel, rel)
+  const mpk = `${projectId}:go-pkg-a.go`, other = `${projectId}:go-other.go`
+  mk(mpk, "pkg/a.go")
+  mk(other, "otherdir/b.go")
+
+  const sym = (id: string, name: string, file: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+       VALUES (?, ?, ?, ?, ?, 'function', 'file', 1)`,
+    ).run(id, projectId, file, name, name)
+
+  sym(`${projectId}:go-merge-local`, "Merge", mpk)      // declared in the CALLING package
+  sym(`${projectId}:go-merge-wrong`, "Merge", other)    // the mis-bound target
+  sym(`${projectId}:go-dup-a`, "Dup", mpk)              // two same-name locals -> must DECLINE
+  sym(`${projectId}:go-dup-b`, "Dup", mpk)
+  sym(`${projectId}:go-dup-wrong`, "Dup", other)
+  sym(`${projectId}:go-src`, "caller", mpk)
+
+  const edge = (id: string, target: string, expr: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, is_cross_file, metadata)
+       VALUES (?, ?, ?, ?, ?, 'calls', 1.0, 1, ?)`,
+    ).run(id, projectId, `${projectId}:go-src`, target, expr, JSON.stringify({ callExpression: expr }))
+
+  edge(`${projectId}:rel:go-merge`, `${projectId}:go-merge-wrong`, "Merge")
+  edge(`${projectId}:rel:go-dup`, `${projectId}:go-dup-wrong`, "Dup")
+  edge(`${projectId}:rel:go-qualified`, `${projectId}:go-merge-wrong`, "pkg.Merge")
+
+  applyGoPackageLocality(db as any, projectId)
+
+  const merge = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:go-merge`)
+  const dup = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:go-dup`)
+  const qualified = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:go-qualified`)
+
+  check(
+    "a bare callee declared in the calling package is REBOUND to it",
+    merge?.t === `${projectId}:go-merge-local`,
+    `target=${String(merge?.t)} (expected the same-package Merge)`,
+  )
+  check(
+    "a bare callee with MULTIPLE same-package candidates is REFUSED, not guessed",
+    dup?.t === null || dup?.t === undefined,
+    `target=${String(dup?.t)} (picking one of two would be a guess)`,
+  )
+  check(
+    "a QUALIFIED reference is untouched (that is the import-path rule, not this one)",
+    qualified?.t === `${projectId}:go-merge-wrong`,
+    `target=${String(qualified?.t)} (pkg.Merge is not a package-locality question)`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
