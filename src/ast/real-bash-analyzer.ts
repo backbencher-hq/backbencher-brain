@@ -2927,6 +2927,7 @@ private extractAssignment(
           isNamespaceImport: false,
           range: this.nodeToRange(node),
           metadata: {
+            ...this.bashSourceImportExternality(normalized, dynamic),
             isSourceImport: true,
             resolution: dynamic ? "dynamic" : "literal",
           },
@@ -3197,6 +3198,88 @@ private extractAssignment(
    * that installs the trap, the target is the handler's command NAME, and the
    * signal rides along in metadata.
    */
+  /**
+   * ── A `source` TARGET IS A FILE, AND NOTHING WAS SAYING SO ────────────────────────────────────
+   *
+   * The store decides whether an import is external, and it prefers the ANALYZER's declaration when
+   * there is one (`pool-worker.ts`: "the analyzer's OWN classification wins over the bare-specifier
+   * shape rule"). This lane declared NOTHING for a `source`, so every row fell through to that
+   * shape rule — and the shape rule is a js/ts idiom: *a specifier starting with neither `.` nor `/`
+   * is a package* (`pool-worker.ts`, the `!i.module.startsWith(".") && !i.module.startsWith("/")`
+   * arm).
+   *
+   * That idiom is WRONG FOR SHELL IN BOTH DIRECTIONS, and both are measurable on a real corpus
+   * (consul, 284 shell files indexed in an isolated store — `src/ast/bash-source-import-census.ts`):
+   *
+   *   FALSE-EXTERNAL   22 rows. `source helpers.bash` and `source defaults.sh` are RELATIVE names of
+   *                    files sitting beside the script; bash resolves a `source` operand against
+   *                    `$PWD`/the search path, never against a package registry. The heuristic read
+   *                    `helpers.bash` as a bare package specifier, stored `is_external = 1`, and the
+   *                    file-dependency engine then treated a file the project OWNS as a dependency
+   *                    it does not have. The four `${SCRIPT_DIR}/functions.sh` rows are the same
+   *                    error on a variable-expanded relative path.
+   *   FALSE-INTERNAL   `source /etc/profile` starts with `/`, so the heuristic called it INTERNAL —
+   *                    the one case where the "names a project file" reading is provably false.
+   *
+   * So the rule is stated as a FACT ABOUT THE OPERAND rather than about its first character:
+   *
+   *   * ABSOLUTE  (`/etc/profile`, `C:\…`)  -> external. No project tree can contain it as a
+   *     relative member; a `source` of an absolute path reaches outside the checkout unless the
+   *     project IS that root. DECLARED external.
+   *   * RELATIVE, INCLUDING bare (`helpers.bash`, `./x.sh`, `../y.sh`, `${DIR}/z.sh`) -> NOT
+   *     external. A shell `source` names a file, and the "package registry" this spelling would
+   *     imply does not exist for shell. This is a DECLARED `false`, which is the load-bearing half:
+   *     it stops the js/ts shape rule from deciding a shell row at all.
+   *
+   * WHAT THIS DELIBERATELY DOES NOT DO: it does not BIND anything. Whether `helpers.bash` exists in
+   * the tree is a question about the CORPUS that a single-file analyzer cannot answer, so the row
+   * stays `resolved_symbol_id = NULL` and only its EXTERNALITY is declared. Declaring
+   * `isExternal: false` is not a resolution and never raises the resolved count — it only stops the
+   * store from recording a project-owned file as an external dependency.
+   *
+   * A DYNAMIC operand (`${CASE_DIR}/setup.sh`) is a path built at run time. It is still not a
+   * package specifier, so it is also declared `false`; the store's own file-claim machinery, which
+   * has the file list, is the only thing that can decide what it names.
+   */
+  private bashSourceImportExternality(path: string, dynamic: boolean): Record<string, unknown> {
+    // An ABSOLUTE unix path: nothing inside the checkout can be its relative target.
+    if (path.startsWith("/")) {
+      return {
+        isExternal: true,
+        externalReason: "absolute-source-path",
+        externalSpecifier: path,
+        externalProof:
+          "the operand of `source` is an absolute filesystem path, so it names a file outside the project's own relative space; a shell `source` is a file reference and never a package specifier",
+      }
+    }
+    // A Windows-drive path (`C:\x` / `C:/x`), char scan rather than a regex (the lane's no-regex
+    // policy). Same absolute reasoning.
+    if (
+      path.length >= 3 &&
+      ((path.charCodeAt(0) >= 65 && path.charCodeAt(0) <= 90) || (path.charCodeAt(0) >= 97 && path.charCodeAt(0) <= 122)) &&
+      path.charCodeAt(1) === 58 /* : */ &&
+      (path.charCodeAt(2) === 92 /* \ */ || path.charCodeAt(2) === 47 /* / */)
+    ) {
+      return {
+        isExternal: true,
+        externalReason: "absolute-source-path",
+        externalSpecifier: path,
+        externalProof:
+          "the operand of `source` is an absolute Windows-drive path, so it names a file outside the project's own relative space",
+      }
+    }
+    // Everything else — bare, ./-relative, ../-relative, or variable-expanded — names a FILE a shell
+    // will look for, not a package. DECLARED internal so the js/ts bare-specifier idiom cannot call
+    // a project-owned script an external dependency.
+    return {
+      isExternal: false,
+      externalReason: "shell-source-is-file-reference",
+      externalProof:
+        "a shell `source` operand names a FILE resolved against the search path, never a package specifier; a specifier with neither `.` nor `/` is a relative filename in shell, so the js/ts bare-specifier rule does not apply",
+      ...(dynamic ? { sourcePathDynamic: true } : {}),
+    }
+  }
+
   /**
    * ── THE STORE'S EXTERNAL PREDICATE IS A DIFFERENT KEY FROM THE GATE'S, AND THIS LANE ONLY SET ONE ──
    *
