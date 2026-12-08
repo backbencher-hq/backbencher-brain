@@ -224,7 +224,12 @@ const main = async () => {
     // The four decidable routes, in the same order the landing instrument uses.
     let exp: { route: string; file: string; symbol: string } | null = null
     const nsName = callee && callee.includes(".") ? callee.slice(0, callee.indexOf(".")) : null
-    if (nsName && facts.namespace.has(nsName)) {
+    // TENTH EXPECTATION BUG: A NAMESPACE RECEIVER REACHES A *DIRECT* MEMBER ONLY.
+    // `w.codes.concat(...)` is `w.codes` (a property of the namespace object) followed by
+    // `.concat` — Array.prototype's — and the warnings module declares no `concat`. A single
+    // hop is decidable; two or more is a value's method, not the module's export.
+    const dots = callee ? callee.split(".").length - 1 : 0
+    if (nsName && facts.namespace.has(nsName) && dots === 1) {
       const mod = facts.namespace.get(nsName)!
       const target = resolveModule(facts.rel, mod, fileByRel)
       if (target) exp = { route: "namespace", file: target, symbol: leaf }
@@ -260,7 +265,22 @@ const main = async () => {
     if (!exp && facts.named.has(leaf)) {
       const b = facts.named.get(leaf)!
       const target = resolveModule(facts.rel, b.module, fileByRel)
+      // ELEVENTH EXPECTATION BUG: AN ALIAS THROUGH A BARREL. `import { derived } from
+      // './internal/client/index.js'` where the barrel says `export { user_derived as derived }`
+      // names a symbol the barrel calls `user_derived`. The declared name is the barrel's LEFT
+      // side, not the local name, and a checker that assumes they match scores the pass's
+      // correct terminal resolution as wrong-file.
+      let aliasedThroughBarrel: string | null = null
       if (target) {
+        try {
+          const bar = readFileSync(path.join(projDir, target), "utf8")
+          const m = bar.match(new RegExp(`export\\s*\\{[^}]*\\b([A-Za-z_$][\\w$]*)\\s+as\\s+${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b[^}]*\\}`))
+          if (m) aliasedThroughBarrel = m[1]
+        } catch { /* unreadable barrel */ }
+      }
+      if (aliasedThroughBarrel) {
+        exp = { route: "alias", file: target!, symbol: aliasedThroughBarrel }
+      } else if (target) {
         // A DEFAULT IMPORT'S SYMBOL IS THE DECLARED NAME, NOT THE STRING "default".
         // `export default function fuzzymatch(){}` declares `fuzzymatch`, and the store stores
         // that name; expecting "default" scored every default route as no-symbol (measured:
