@@ -1,5 +1,33 @@
 # JS LANE — VERIFYING THAT "RESOLVED" IS TRUE
 
+> ## ⚠️ SUPERSEDED NUMBERS — READ THIS FIRST
+>
+> **The per-type tables below were produced by an instrument that has since been corrected. Their
+> WRONG counts are INFLATED and must not be cited.**
+>
+> The checker's reach test read the `imports` **relationship** table. That table is UNRESOLVED for a
+> whole class of rows whose import fact actually lives in `brain_import.resolved_symbol_id` — so
+> correct bindings looked unreachable and were counted WRONG. The fix reads both tables and treats
+> the resolver's recorded symbol id as the strongest reach proof.
+>
+> **Measured effect on moment: WRONG 297 → 97.** The inflation ran in the direction that FLATTERED
+> the passes under test, which is the direction that must never be trusted.
+>
+> **The authoritative post-fix figures are in `IMPORT-PROVABLE.md`**, re-taken with the corrected
+> checker against a re-measured baseline:
+>
+> | corpus | resolved | OK | WRONG |
+> | --- | --- | --- | --- |
+> | moment | 22,345 → 5,943 | 6,041 → 5,728 | **97** |
+> | express | 1,069 → 1,004 | 727 → 925 | **62** |
+> | lodash | 2,351 → 2,341 | 695 → 702 | **152** |
+> | react | 79,222 → unavailable | — | — |
+>
+> What still stands from this document: the **method** (necessary conditions C1/C2/C3, strictness
+> over generosity, UNVERIFIABLE never counted as OK), the **falsification discipline** in both
+> directions, the four checker bugs found here, and the **structural finding** that `r1-qualified-name`
+> preferred a qualified-name match over lexical scope. The counts are superseded; the method is not.
+
 Today `resolved` means one thing: `target_symbol_id IS NOT NULL`. Nothing has checked that the target
 is the RIGHT symbol — so every number this campaign has produced counts "confidently bound to the
 wrong thing" as a win. This pass opens the source and checks the binding.

@@ -1,4 +1,54 @@
-# JS LANE — the two measured defects and the instruments that price them
+# JS LANE — the measured defects and the instruments that price them
+
+> ## CURRENT AUTHORITY — read in this order
+>
+> Six numbered units were delivered to the campaign lead. The count tables in the earlier documents
+> were produced by an instrument that has since been corrected (see item 6 below), so **prefer the
+> later documents**:
+>
+> | # | document | what it settles |
+> | ------- | ------------------------------------------------- | --------------------------------------------------- |
+> | 1 | `LITERAL-RECEIVERS.md` | literal receivers (Fix 3) |
+> | 2 | `CORPORA-MEASUREMENT.md` | per-corpus before/after |
+> | 3 | `CENSUS-BY-TYPE.md` | the per-type census |
+> | 4 | `CLASS-A-AND-R1-ORDERING.md` | class A enumerated; **the r1 pass never ran in the pipeline** |
+> | 5 | `UNREBOUND-AND-REACT.md` | the un-rebound population; react unavailable |
+> | 6 | **`IMPORT-PROVABLE.md`** | **authoritative post-fix tables + the fifth checker bug** |
+>
+> `VERIFY-RESOLVED.md` is **superseded on its counts** (its WRONG totals are inflated by a checker
+> bug) and is kept for its method and falsification discipline.
+>
+> ### The authoritative numbers
+>
+> | corpus | resolved | OK | WRONG | wrong% |
+> | ------- | ------------------------- | -------------------------- | ----- | ------ |
+> | moment | 22,345 → **5,943** | 6,041 → 5,728 | **97** | 71.1% → **1.6%** |
+> | express | 1,069 → **1,004** | 727 → 925 | **62** | 30.4% → **6.2%** |
+> | lodash | 2,351 → **2,341** | 695 → 702 | **152** | 7.2% → **6.5%** |
+> | react | 79,222 → **unavailable** | — | — | — |
+>
+> ### The six instrument bugs this lane found and fixed in itself
+>
+> Six times an instrument accused a pass wrongly. Every one was caught by reading the ROWS rather
+> than the totals. The recurring shape, now recorded as a campaign hazard:
+>
+> **a checker keeps reading the ANALYZED edge when the RESOLVED fact lives in a sibling table.**
+>
+> 1. `source_symbol_id` JOIN — that column is NULL for ~87% of JS rows; deflated the population ~25x.
+> 2. prefix-match instead of whole-receiver — counted `[a][0].join()` as a literal; inflated ~4x.
+> 3. `LIKE '%'||char(0)||'%'` — SQLite LIKE stops at NUL so it matched EVERY row; a clean all-zero
+>    partition that looked like a finding.
+> 4. identifier-token name match — a multi-word symbol could never match, so ~1,594 correct bindings
+>    looked wrong. Plus: parsing only one of the two row-id formats (835 rows lost their source file)
+>    and demanding a `contains` name appear on its line when synthesized names are POSITION not text.
+> 5. the reach test reading `brain_relationship.imports` when the resolved fact lives in
+>    `brain_import.resolved_symbol_id` — inflated moment's WRONG from 97 to 297, **in the direction
+>    that flattered the passes under test.**
+> 6. `mode=ro&immutable=1` on a store with a LIVE WAL — SQLite ignores the WAL, so the read shows a
+>    database minus recent transactions, which is indistinguishable from page corruption. **The most
+>    dangerous one: it would have caused a working store to be deleted.** Open normally on a COPY, or
+>    wait for the writer to exit.
+>
 
 Everything here is READ-ONLY against the live store
 (`~/.bb/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db`) and against this
