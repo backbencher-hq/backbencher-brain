@@ -1026,3 +1026,211 @@ disagreed"). The predicate reads the stored column; the analyzer cannot.
 4. **Did not widen the Lua marking rule** — it was measured correct (2,269/2,272); the defect was
    downstream of it.
 5. **The Rust trait-method trap (303 rows) is out of scope** per the lead; it needs receiver typing.
+
+---
+
+# ROUND 7 — THREE LANGUAGES NEVER INDEXED: Clojure, Elixir, Solidity
+
+Store commit: **`7b08069fa`** (clean tree, `dist/` built from it). Every store built
+`--force` **then** `--post`, `BB_EMBEDDING_DISABLED=1`, own `BB_DATA_DIR` under `.tmp-un3/`.
+Counts first; the wrong-rate question is last and only partial, per the order the lead set.
+
+## 1. RAW COUNTS
+
+**Clojure** (`.corpus3/clojure-clojurescript`, 382 files / 299 clojure sources)
+
+| | |
+|---|---:|
+| files (all languages) | 382 |
+| clojure sources — `.clj` 85 · `.cljc` 29 · `.cljs` 177 · `.edn` 8 | **299** |
+| symbols | 10,090 |
+| relationships | 44,730 |
+| resolved | 20,903 |
+| unresolved | 5,002 |
+| external claims | 18,825 |
+| resolved with NULL source | 280 |
+
+Both extensions ARE picked up (`.clj` 85, `.cljs` 177) — the dual-extension question is answered
+**yes**. `.edn` files are correctly classified `clojure` (they are data, not code).
+
+**Elixir** (`.corpus3/elixir-plug`, 84 files / 78 elixir)
+
+| | |
+|---|---:|
+| elixir sources (`.ex` + `.exs`) | 78 |
+| symbols | 1,194 |
+| relationships | 5,561 |
+| resolved | 4,062 (73.0%) |
+| unresolved | 459 |
+| external claims | 1,040 |
+| resolved with NULL source | **1** |
+
+**Solidity** (`.corpus3/solidity-oz`, 899 files / 457 solidity)
+
+| | |
+|---|---:|
+| solidity sources (`.sol`) | 457 |
+| symbols | 16,128 |
+| relationships | 96,427 |
+| resolved | 36,043 (37.4%) |
+| unresolved | **47,096** |
+| external claims | 13,288 |
+| resolved with NULL source | **2,748** |
+
+## 2. RELATIONSHIPS BY TYPE — resolvable vs unresolved vs external
+
+### Clojure
+
+| type | total | resolved | unresolved | external |
+|---|---:|---:|---:|---:|
+| calls | 21,542 | 11,507 | 1,855 | 8,180 |
+| contains | 8,116 | 7,992 | 124 | 0 |
+| references | 6,007 | 158 | 130 | 5,719 |
+| uses | 3,257 | 209 | 2,792 | 256 |
+| exports | 1,601 | 184 | 7 | 1,410 |
+| imports | 1,235 | 38 | 50 | 1,147 |
+| instantiates | 1,091 | 528 | 19 | 544 |
+| implements | 1,015 | 258 | 25 | 732 |
+| overrides | 863 | 28 | 0 | 835 |
+| extends | 2 | 0 | 0 | 2 |
+| renders | 1 | 1 | 0 | 0 |
+
+### Elixir
+
+| type | total | resolved | unresolved | external |
+|---|---:|---:|---:|---:|
+| calls | 2,648 | 1,379 | 390 | 879 |
+| contains | 1,155 | 1,155 | 0 | 0 |
+| uses | 796 | 740 | 31 | 25 |
+| exports | 431 | 431 | 0 | 0 |
+| references | 200 | 124 | 27 | 49 |
+| instantiates | 142 | 99 | 0 | 43 |
+| mixes_in | 70 | 34 | 0 | 36 |
+| imports | 61 | 55 | 0 | 6 |
+| overrides | 36 | 36 | 0 | 0 |
+| implements | 22 | 9 | 11 | 2 |
+
+### Solidity
+
+| type | total | resolved | unresolved | external |
+|---|---:|---:|---:|---:|
+| calls | 43,390 | 8,146 | **24,237** | 11,007 |
+| uses | 33,121 | 10,585 | **21,052** | 1,484 |
+| contains | 12,697 | 12,697 | 0 | 0 |
+| imports | 2,511 | 572 | **1,372** | 567 |
+| references | 2,184 | 1,828 | 134 | 222 |
+| exports | 939 | 721 | 218 | 0 |
+| extends | 595 | 544 | 48 | 3 |
+| overrides | 593 | 571 | 22 | 0 |
+| instantiates | 161 | 143 | 13 | 5 |
+| decorates | 132 | 132 | 0 | 0 |
+| implements | 104 | 104 | 0 | 0 |
+
+## 3. DOES THE ANALYZER EMIT THE TYPES IT SHOULD?
+
+This is the section the lead asked to keep separate from any percentage.
+
+### Clojure — COVERAGE COMPLETE, one claim-space defect
+
+All ten applicable types are emitted. Clojure semantics check out:
+
+- **`extends` is 2, and that is CORRECT.** `deftype`/`defrecord` implement protocols and
+  interfaces; they do not extend classes. The corpus has 39 files with `deftype`/`defrecord` and
+  they land in **`implements` (1,015)** and **`overrides` (863)** — the right buckets.
+- **`imports` fires on 229 of the 222 files carrying `:require`** — full coverage.
+- Proto-`is`-assignment, `defmulti`/`defmethod` (26 files), and `defprotocol` (29 files) all map.
+
+**DEFECT — the `language-platform-namespace` claim is refutable at scale.** 18,635 rows carry it.
+Measured against the namespaces this repo declares with `(ns …)`:
+
+| | |
+|---|---:|
+| claim rows | 18,635 |
+| **project declares that namespace → REFUTABLE** | **10,332 (55.4%)** |
+| genuinely outside the project | 8,303 |
+| project namespaces discovered | 310 |
+
+Top refuted: `cljs.core` 1,712 · `clojure.string` 1,075 · `cljs.analyzer` 967 · `cljs.pprint` 497 ·
+`cljs.util` 495 · `cljs.test-util` 410 · `cljs.js` 358 · `cljs.test` 316.
+
+**Witness, verified against source:** `cljs.reader` is declared at
+`src/main/cljs/cljs/reader.cljs`, `cljs.closure` at `src/main/clojure/cljs/closure.clj`,
+`cljs.nodejs` at `src/main/cljs/cljs/nodejs.cljs`, `clojure.string` at
+`src/main/cljs/clojure/string.cljs` — and every one of them is claimed external.
+
+**Caveat I must state rather than smooth over:** this repository IS the ClojureScript
+implementation, so `cljs.core` and `clojure.string` are names it *vendors* and users normally
+consume from a published jar. So "refutable" here means "the claim is false about THIS corpus",
+not necessarily "the rule is wrong in general". The honest conclusion is narrower and still
+actionable: **a claim whose stated evidence is "the project does not declare this namespace" must
+check the project's own `(ns …)` forms, and it does not.**
+
+### Elixir — COVERAGE COMPLETE, no defect found
+
+Ten types emitted; `mixes_in` correctly captures Elixir's `use` macro (ExUnit.Case 31,
+Plug.Builder 19, Plug.Router 9, Plug.ErrorHandler 4), and `imports` targets are the module names
+(`Plug.Conn` 27, `Plug.Test` 22). 459 unresolved of 5,561 (8.3%) is the lowest of the three.
+**Sample verified correct**, including the risky cross-file shape:
+
+> `lib/plug/logger.ex:38` calls `Conn.register_before_send(conn, …)`. `logger.ex:22` has
+> `alias Plug.Conn`, and `conn.ex:1892` defines `register_before_send`. **Binding correct.**
+
+### Solidity — COVERAGE PRESENT BUT THREE STRUCTURAL GAPS
+
+Types are emitted, but the numbers say the emission is not doing resolution work:
+
+**GAP 1 — `imports` never resolves a symbol, by construction.** All 1,065 Solidity `imports`
+rows are unresolved, and the store has **zero `brain_import` rows for Solidity** (JS 1,105,
+TS 272, json 46, yaml 32 — every other language populates the import lane). The analyzer emits a
+**path** as the target with `pathTarget: true`, plus a file claim; 900 carry `importProjectFile`
+and 165 `sourcePathClaim`. So this is a **design choice, not a crash** — but it means
+`imports` resolution and everything downstream of it (import-based evidence tiers, cross-file
+reachability) cannot work for Solidity. Stated as a coverage fact, not a wrong-rate.
+
+**GAP 2 — Solidity's `uses` is 53.7% unresolved (10,807 of 20,131).** Split:
+
+| | |
+|---|---:|
+| name IS declared somewhere in the project | 910 |
+| name absent from the project entirely | 9,897 |
+
+The witness is a real miss: `GovernorVotesSuperQuorumFraction.sol:61` reads
+`superQuorumNumerator`, which the SAME FILE declares at line 53 and which is a stored `method`
+symbol — yet the row is unresolved. (I checked the strict same-file contradiction and it is 0,
+so this is not a same-file lookup bug; it is the cross-contract/inherited-member case: the
+remaining names are inherited members from base contracts, which needs the inheritance graph.)
+
+**GAP 3 — the Solidity analyzer writes ZERO external claims.** Across 40,684 Solidity-sourced rows:
+`isExternal = 0`, `external = 0`; the only 92 `claimed-key-promoted` rows are 2c promoting a key
+someone else wrote. Solidity's own vocabulary (`block.timestamp`, `msg.sender`, `abi.encode`,
+`.length`, `.push`, `.slot`, `type(X).max`) is therefore never claimed — it can only ever read as
+unresolved. **This is the single largest reason Solidity's unresolved count is 47,096.**
+
+**GAP 4 (receipt hazard) — 2,748 resolved rows have no source symbol, and 17,058 unresolved rows
+(`calls`) have none either.** Any Solidity analysis that joins on `source_symbol_id` measures a
+minority. This is the Hazard-5 shape again, on a bigger corpus.
+
+## 4. CORRECTNESS SAMPLE (NOT a wrong-rate)
+
+Per the lead's ordering I am not publishing a percentage. Verified by hand against source:
+
+| language | sampled | OK | WRONG | notes |
+|---|---:|---:|---:|---|
+| Elixir | 8 | **8** | 0 | incl. the cross-file `Conn.register_before_send` case |
+| Clojure | — | — | — | not sampled: the claim defect above dominates the picture |
+| Solidity | 3 | 1 | 2 | `uses` rows unresolved despite a same-file declaration (GAP 2) |
+
+An Elixir wrong-rate is defensible (1,040 claim rows, 1 NULL-source row, sample clean). A Clojure
+or Solidity wrong-rate is **not** worth publishing until GAP 1 and GAP 3 are addressed, because
+in both cases the unresolved population is dominated by a missing claim space rather than by a
+resolution error — which is exactly the instrument-measuring-itself failure the lead warned about.
+
+## 5. WHAT I DID NOT DO
+
+1. **Did not publish a wrong-rate for Clojure or Solidity** — the unresolved bulk is a coverage
+   fact, not a correctness fact.
+2. **Did not "fix" the Clojure namespace claim.** Its refutability depends on a whole-corpus
+   `(ns …)` scan, and 10,332 of 18,635 being refutable on the ClojureScript repo specifically may
+   be corpus-specific vendoring. Specified, not fixed.
+3. **Did not touch** any resolver or indexer file.
+4. **Deleted scratch stores** after collecting these numbers (one store per corpus retained).
