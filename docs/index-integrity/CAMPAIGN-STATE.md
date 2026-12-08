@@ -821,3 +821,40 @@ function after resolution and comparing.
 - A pass that REBINDS from the source file's own evidence (go package locality) may run before.
 - After moving a pass, run `bb index` and grep for its log line. Zero markers with a non-zero
   expected withdrawal means it did not run.
+
+---
+
+## JAVA: THE MOVED GUARDS, PROVEN IN A REAL PIPELINE
+
+`bb index .corpus2/guava --force` after moving guards 1/2/4 into `runPostProcessing`. The job hit
+the outer `timeout` during a late phase, but resolution completed and every guard logged and marked:
+
+```
+java static-import precedence: withdrew  4,563 of  32,836  (agreed kept 28,273)
+java override self-edge      : withdrew 19,354 of  20,180  (cross-symbol kept 826)
+java cross-reactor           : withdrew 79,157 of 369,273  (same-reactor kept 288,954,
+                                                           held back 1,162 - no local twin)
+java override rebind         : bound         45 of  19,354  (ambiguous name 14,270,
+                                                           unknown type 4,977,
+                                                           not-an-ancestor 21)
+```
+
+Marker rows in that store confirm it independently of the log:
+
+    refused-java-cross-build-reactor        79,157
+    refused-java-static-import-precedence    4,563
+    refused-override-self-edge              19,309
+
+Store totals: 807,197 rows, **311,632 resolved** (from 413,304 before any guard).
+
+### What this proves and what it does not
+- PROVEN: all four guards run in the pipeline and mark the rows they withdraw. Before this move
+  three of the four were logging nothing and withdrawing nothing.
+- NOT PROVEN: a wrong-rate. The 7-row figure the java lane reported came from its own verifier on
+  its own store; I have not re-run the javac oracle here, and guard 1 covers only a subset of the
+  `lenientFormat` shape. **Do not quote Java as "0% wrong"** - quote "0.00% on the build-tree
+  instrument, javac oracle not re-run".
+- The counts differ slightly from the lane's direct-call numbers (4,563 vs 2,194 for guard 1;
+  79,157 vs 81,480 for guard 3) because they were measured on a different rebuild and the guards
+  are sequential, so earlier withdrawals change what later ones see. Both are real; neither is a
+  correction of the other.
