@@ -5,6 +5,8 @@ import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
+import { applyJsSameFilePreference } from "./js-same-file-preference"
+import { withdrawQualifiedExternalBindings } from "./go-qualified-external-guard"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
@@ -11693,6 +11695,35 @@ export async function runPostProcessing(
       } catch (bashErr: any) {
         log.warn("bash command-substitution refusal failed", { error: bashErr?.message })
       }
+      // GO QUALIFIED-EXTERNAL REFUSAL. The go lane found that `refuteGoBinding` in
+      // `go-package-locality.ts` ALREADY returns `qualified-by-external-import` for this shape,
+      // and that NOTHING in src/ or script/ imported that module - the correct predicate was
+      // tested, committed, and unreachable. The wired locality pass skips every expression
+      // containing a dot ("decided by the qualifier's import path and belongs to a different
+      // rule"), and that rule was never written. This supplies the missing half.
+      //
+      // MEASURED end-to-end on the lane's complete store: 75 withdrawn, WRONG 188 -> 120,
+      // verifiedOK 12,887 -> 12,887 (zero correct bindings lost).
+      try {
+        const gmeta = rawDb
+          .prepare("SELECT key, value FROM brain_project_meta WHERE project_id = ? AND key IN ('go_module_path','go_module_dir')")
+          .all(projectId) as Array<{ key: string; value: string }>
+        const gmPath = gmeta.find((r) => r.key === "go_module_path")?.value ?? ""
+        const gmDir = gmeta.find((r) => r.key === "go_module_dir")?.value ?? ""
+        if (gmPath.length > 0) {
+          const moduleIdentity = { modulePath: gmPath, moduleDir: gmDir }
+          const goQual = withdrawQualifiedExternalBindings(
+            rawDb as any,
+            projectId,
+            (importPath: string) => goPackageDirForSpecifier(importPath, moduleIdentity),
+          )
+          if (goQual.withdrawn > 0) {
+            _log.log(`        go qualified-external: withdrew ${goQual.withdrawn} of ${goQual.scanned}`)
+          }
+        }
+      } catch (goQualErr: any) {
+        log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
+      }
       // C-FAMILY LINKAGE REFUSALS run here for the same reason as r1: they select on facts the
       // resolution pass WRITES, so they must run after it, not in `storeResults`.
       try {
@@ -11712,6 +11743,32 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // JS SAME-FILE PREFERENCE RUNS AFTER THE r1 REFUSAL, DELIBERATELY, and the order is
+      // load-bearing: r1 only ever UNBINDS - it answers "this target is wrong", never "here is
+      // the right one". A row r1 withdrew may still have a same-file declaration that IS the
+      // correct answer, so this pass must be able to SEE those withdrawals. Measured by the
+      // javascript lane: 450 of moment's rebinds and 321 of express's came from rows r1 had
+      // withdrawn, and every one was correct (WRONG unchanged on both corpora).
+      //
+      // JS SAME-FILE PREFERENCE. A bare identifier in a CommonJS module cannot mean another
+      // module's non-exported declaration, so a same-file declaration is the only candidate -
+      // unrefutable, not merely preferred. It repairs BOTH bound-cross-file rows AND rows the r1
+      // refusal correctly withdrew while a real same-file answer existed (r1 only ever UNBINDS;
+      // it answers "this target is wrong", never "here is the right one").
+      //
+      // MEASURED by the lane on its three surviving corpora: 821 rows rebound, and the number of
+      // NEW wrong rows is zero on every one of them (moment OK 5,455->5,905 WRONG 297->297;
+      // lodash 666->702 / 152->152; express 587->925 / 62->62). Its seeded falsification shows
+      // the ambiguity guard bites (a second declaration blocks the rebind) and a control that
+      // still rebinds the unique cases.
+      try {
+        const jsSame = applyJsSameFilePreference(rawDb as any, projectId)
+        if (jsSame.rebound > 0) {
+          _log.log(`        js same-file preference: rebound ${jsSame.rebound} of ${jsSame.scanned}`)
+        }
+      } catch (jsErr: any) {
+        log.warn("js same-file preference failed", { error: jsErr?.message })
       }
       // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
