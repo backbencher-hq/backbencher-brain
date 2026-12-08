@@ -754,3 +754,30 @@ Making these four parse would need either a Flow grammar (not present in the was
 pre-strip pass for `opaque` and exact-object types. Neither is in scope for a resolution campaign,
 and the honest disposition is to state the limit so no future session reads the react table as
 complete.
+
+### CORRECTION TO THE CORRECTION: the Flow gap also produces WRONG bindings
+
+The lane measured the four Flow-only files as "590 rows, 0 resolved" and recommended recording Flow
+as a coverage limit that leaves rows unresolved. That is half the picture.
+
+Matching more broadly (`target_external LIKE` on the module name rather than last-segment equality)
+gives **803 rows, of which 141 ARE resolved**. Classified:
+
+    99  LEGITIMATE re-export forks
+        (ReactFizzConfigMarkup.js imports from ReactFizzConfigDOM and re-exports;
+         ReactFizzConfigDOMLegacy.js does the same; ReactNoopServer/ReactNoopFlightClient fork it)
+    42  GENUINELY WRONG
+        bound to `flow-typed/environments/serviceworkers.js` and other files that never declare
+        the imported name — the classic fallback-tail match when the real target is absent
+
+So the Flow gap is not a pure "unresolved" cost. **When the true target file is missing from the
+store, the resolver falls back to a project-wide name match and attaches the import to an unrelated
+declaration.** 42 wrong bindings out of 803 rows, produced by absence rather than by a bad rule.
+
+This is the same family as Hazard 7 and the nine silent projections, from the other end: a target
+that is missing from the store does not just stay unresolved, it gets *mis-bound* to whatever else
+carries the name. Worth remembering when a corpus is `partial` — the wrong-binding rate can rise
+because files are absent, not because a rule is wrong.
+
+Also: my earlier "156 files import the four" was wrong. Deduplicated it is **90** (16 + 52 + 23 +
+14, with overlaps); I summed per-module counts without deduplicating and the lane caught it.
