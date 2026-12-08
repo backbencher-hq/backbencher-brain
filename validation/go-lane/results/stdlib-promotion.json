@@ -1,0 +1,34 @@
+{
+  "corpus": "consul Go subset, 219 files, go.mod present",
+  "before": {
+    "files": 219,
+    "symbols": 5355,
+    "relationships": 23730,
+    "promoted": 0,
+    "target_basis": {
+      "external": 103,
+      "symbol": 15800,
+      "unresolved": 7827
+    },
+    "bound_referential": 11030,
+    "promoted_by_type": {}
+  },
+  "after": {
+    "files": 219,
+    "symbols": 5355,
+    "relationships": 23730,
+    "promoted": 1850,
+    "target_basis": {
+      "external": 1953,
+      "symbol": 15798,
+      "unresolved": 5979
+    },
+    "bound_referential": 11028,
+    "promoted_by_type": {
+      "calls": 772,
+      "instantiates": 45,
+      "references": 836,
+      "uses": 197
+    }
+  }
+}
