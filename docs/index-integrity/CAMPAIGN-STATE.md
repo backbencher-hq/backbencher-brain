@@ -626,3 +626,44 @@ A "multi-declaration implies refute" rule fires on 39,385 rows to catch 302 — 
 
 This class is CLOSED. Do not re-open it with receiver typing, which is separately ruled out: `uses`
 has a 26% reachable ceiling and 68.9% of its unresolved rows name a leaf with multiple declarations.
+
+---
+
+## THE NINTH SILENT PROJECTION: AN ALIASED EXPORT LOSES ITS DECLARED NAME
+
+Found by the go lane while measuring the local-export-alias route it had just been approved to
+write. The route is correct and falsified six ways, and it decides **zero** rows:
+
+    `export { var_builder as var }` in builders.js
+    -> exports edge published as `var`, target_symbol_id NULL, metadata.localName NULL
+    -> `var_builder` appears on NO exports edge in the store
+
+`collectExportStatement` at `src/ast/real-javascript-analyzer.ts:4386` records the local name ONLY
+when the alias is the literal `default`:
+
+    metadata: isAsDefault ? { viaAliasDefault: true, localName: spec.childForFieldName("name")?.text } : undefined
+
+The three svelte files with genuine local aliases carry 26 aliases between them and contribute zero
+resolvable rows today. The route is one line of analyzer work away from being live.
+
+### The refusal that made this findable
+The route *appeared* to fire on 37 rows. Every one resolved through `metadata.localName` written by a
+DEFAULT DECLARATION (`export default function fuzzymatch`) — a different fact wearing the same name.
+The lane checked what they were instead of reporting the 37, and reported the true population as 0.
+**That is the fifth time tonight the honest number was smaller than the available one.**
+
+### Same family as the other eight
+| # | projection | effect |
+|---|---|---|
+| 1 | `source_symbol_id` JOIN | NULL for 87% of rows; population deflated |
+| 2 | `brain_import.imported_as` | NULL on 100% of rows; pass could not attach |
+| 3 | `imports` source forms | symbol-level form unparsed; namespace bindings vanished |
+| 4 | `exports` edges keyed by symbol | `source_symbol_id` NULL on every one; surface empty |
+| 5 | star re-exports | no `metadata.module`; specifier leads `target_external` |
+| 6 | named re-export clauses | `reexportsByFile` empty for every barrel |
+| 7 | python colon gate | excluded every python import row before the planner |
+| 8 | TS `path.normalize` | did not clamp at root; resolved outside the project |
+| 9 | aliased export specifier | declared name dropped unless the alias is `default` |
+
+Every one yields a SMALLER set and reports a clean zero. The test for a new candidate is:
+**does a smaller-than-expected map turn into a passing result?**
