@@ -15,7 +15,7 @@ reproducible at HEAD **today**; anything already fixed carries its commit.
 States: `OPEN` · `FIXED` · `WITHDRAWN` (was never a defect) · `MERGED` (folded into another id) ·
 `DEFERRED` (real, deliberately not this wave).
 
-**Last verified:** 2026-12-08, HEAD `ac6401617`. **Open: 0 · Fixed this wave: 48 · Deferred: 0 · Withdrawn: 7 · Merged: 2 · Partial: 2.**
+**Last verified:** 2026-12-08, HEAD `a5cd6c931`. **Open: 0 · Fixed this wave: 48 · Deferred: 0 · Withdrawn: 7 · Merged: 2 · Partial: 2.**
 
 ---
 
