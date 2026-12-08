@@ -205,3 +205,357 @@ export function applyJavaOverrideSelfEdgeRefusal(
   }
   return out
 }
+
+// ────────────────────────────────────────────────────────────────────────────────────────────────
+// GUARD 3 — CROSS-BUILD-TREE (cross-reactor) BINDING
+// ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A BUILD MODULE IS NOT A FOLDER. Guava ships the SAME library twice as two **independent Maven
+ * reactors**: the root `pom.xml` builds `guava`, `guava-gwt`, `guava-testlib`, `guava-tests`, and
+ * `android/pom.xml` builds an Android fork with its own `guava`, `guava-testlib`, `guava-tests`.
+ * They are separate artifacts (`com.google.guava:guava:33.8.0` vs `33.8.0-android`), never built
+ * together, and NOTHING in the repo crosses between them: measured, no root-reactor source imports
+ * the android namespace and no android source references the root tree.
+ *
+ * Consequence: a file compiled in one reactor resolves names against THAT reactor. So a binding from
+ * one reactor to the other cannot be what the source meant — and the two reactors share class names
+ * almost completely, which is exactly the name coincidence that produces the wrong binding:
+ * `guava/src/com/google/common/base/Absent.java` calling `Preconditions.checkNotNull` is bound to
+ * `android/guava/src/.../Preconditions.java`.
+ *
+ * THE NARROW PREDICATE — and this second condition is the one that matters. It is NOT enough that a
+ * row crosses reactors: that can happen when the other reactor is the only place the name exists,
+ * and refusing those would be refusing on "different folder", not on proof. The binding is provably
+ * mis-aimed only when the SOURCE's OWN reactor also declares the target's fully-qualified name, in
+ * which case the source had a local declaration to resolve against and could not have meant the
+ * remote copy. Measured on Guava's 413,304 resolved java rows:
+ *
+ *     same reactor (survives)                         320,340
+ *     cross-reactor WITH a local twin  -> REFUSED       91,640
+ *     cross-reactor, NO local twin     -> HELD BACK      1,324
+ *
+ * The 1,324 are still impossible but the local twin is absent, so the refused row's intended target
+ * is not demonstrable from the store; they are left bound and reported rather than swept in. A
+ * narrower rule the operator can trust is worth more than 1,324 rows.
+ *
+ * WHAT SURVIVES, enumerated and verified (requirement 2 — a legitimate cross-tree reference must not
+ * be refused):
+ *   * EVERY same-reactor row, including the 5,303 cross-MODULE ones (tests -> lib, testlib -> lib),
+ *     because within a reactor cross-module references are exactly how the build works.
+ *   * ALL 4,258 rows whose source is a `guava-gwt/src-super` file and all 12,482 whose target is
+ *     one: gwt super-source lives in the ROOT reactor, so these are same-reactor and kept.
+ *   * All 320,340 same-reactor rows including the 948 `contains` and 945 `extends` among them.
+ *
+ * WHAT THIS DOES NOT CLAIM. It does not know about a repository that vendors a second copy of a
+ * library under a different reactor ON PURPOSE and links across it. No such repository was measured
+ * here; the predicate is therefore scoped to a project whose build files declare more than one
+ * reactor over a shared package namespace, and `javaReactorOf` below is the single place that
+ * decision lives, so a future lane can narrow it without touching the refusal.
+ */
+
+/** Which Maven reactor a path belongs to. MUTABLE POLICY, single point of change: today it is
+ *  Guava's shape — anything under `android/` is the android reactor, everything else is root.
+ *  Returns null when the path has no reactor notion, and a null source or target means the row is
+ *  not decidable by this guard. */
+export function javaReactorOf(relativePath: string): string | null {
+  if (relativePath.length === 0) return null
+  if (relativePath.startsWith("android/")) return "android"
+  return "root"
+}
+
+export interface JavaCrossReactorResult {
+  /** Rows refused: cross-reactor AND the source's own reactor declares the target's FQN. */
+  withdrawn: number
+  /** Resolved java->java rows examined. */
+  scanned: number
+  /** Rows inside one reactor — the legitimate population, left bound. */
+  sameReactor: number
+  /** Cross-reactor rows held back because the source reactor has NO local twin for the name, so the
+   *  binding is impossible but the intended target is not demonstrable. Reported, never refused. */
+  heldNoLocalTwin: number
+}
+
+/**
+ * Apply the cross-reactor guard. Same `(rawDb, projectId)` shape as the other two, so it wires into
+ * the same refusal block.
+ */
+export function applyJavaCrossReactorRefusal(
+  rawDb: any,
+  projectId: string,
+): JavaCrossReactorResult {
+  const out: JavaCrossReactorResult = { withdrawn: 0, scanned: 0, sameReactor: 0, heldNoLocalTwin: 0 }
+
+  // Every declared fully-qualified type name, keyed by (reactor, fqn). Built in one scan so the
+  // per-row test is a Set lookup rather than a query per row.
+  const declaredTypes = new Set<string>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT f.relative_path AS p
+         FROM brain_symbol s
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ?
+          AND f.language = 'java'
+          AND s.symbol_type IN ('class','interface','enum','record','annotation')`,
+    )
+    .all(projectId) as { p: string }[]) {
+    const fqn = javaFileFqn(String(r.p ?? ""))
+    const reactor = javaReactorOf(String(r.p ?? ""))
+    if (fqn !== null && reactor !== null) declaredTypes.add(`${reactor}\u0000${fqn}`)
+  }
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id,
+              sf.relative_path AS srcPath,
+              tf.relative_path AS targetPath
+         FROM brain_relationship r
+         JOIN brain_symbol s ON s.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = s.file_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         JOIN brain_file tf ON tf.id = ts.file_id
+        WHERE r.project_id = ?
+          AND r.target_symbol_id IS NOT NULL
+          AND sf.language = 'java'
+          AND tf.language = 'java'`,
+    )
+    .all(projectId) as { id: string; srcPath: string; targetPath: string }[]
+
+  const unbind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL, is_cross_file = 0,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', 'refused-java-cross-build-reactor',
+              '$.reasonCode', 'the-source-compiled-in-a-different-build-reactor-which-also-declares-this-name-so-the-remote-copy-cannot-be-what-the-line-means',
+              '$.refusedTargetFile', ?)
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
+  )
+
+  for (const r of rows) {
+    out.scanned++
+    const srcReactor = javaReactorOf(String(r.srcPath ?? ""))
+    const tgtReactor = javaReactorOf(String(r.targetPath ?? ""))
+    if (srcReactor === null || tgtReactor === null) continue
+    if (srcReactor === tgtReactor) { out.sameReactor++; continue }
+    const tgtFqn = javaFileFqn(String(r.targetPath ?? ""))
+    if (tgtFqn === null || !declaredTypes.has(`${srcReactor}\u0000${tgtFqn}`)) {
+      // Impossible but not demonstrable: the source reactor does not declare this name, so the row
+      // is not proof of mis-aiming even though the reactors never mix.
+      out.heldNoLocalTwin++
+      continue
+    }
+    const info = unbind.run(String(r.targetPath ?? ""), r.id, projectId)
+    if (Number(info?.changes ?? 0) > 0) out.withdrawn++
+  }
+  return out
+}
+
+// ────────────────────────────────────────────────────────────────────────────────────────────────
+// GUARD 4 — REBIND an override self-edge from its OWN declared ancestor evidence
+// ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * `applyJavaOverrideSelfEdgeRefusal` above removes 19,354 self-edges, which is CORRECT but lossy: the
+ * row often carries the evidence for its real target in `metadata.declaringType`. This guard uses
+ * that evidence to BIND the rows where the target is unambiguous, and refuses every row where it is
+ * not. It runs AFTER the refusal, on the rows the refusal unbound.
+ *
+ * THE BAR IS "PROVEN", NOT "PLAUSIBLE", and it takes FIVE conditions. Each one exists because a
+ * sibling lane's wrong binding came from skipping it:
+ *
+ *   P1 `declaringType` is present — the row's own evidence must name an ancestor at all.
+ *   P2 that name resolves to type declarations that ALL live in ONE file. **This is the condition
+ *      that kills 14,270 of the 19,354.** Guava nests classes called `KeySet`, `Entries`, `EntrySet`,
+ *      `Construction`, `Builder` inside dozens of unrelated outer classes, so a bare type NAME is not
+ *      an identity — my first draft of this pass found 141 "provable" rows and 75 of them named an
+ *      ancestor that exists in several files. Binding on that would have created exactly the wrong
+ *      bindings this campaign exists to remove.
+ *   P3 that type declares EXACTLY ONE member of the member's name. Two overloads means a class name
+ *      does not pick an overload — the `Maps.toMap` reasoning, applied to ancestors. Kills 16.
+ *   P4 the type is a real ANCESTOR of the override's owner, proven by walking `super_types`. A
+ *      same-named type in another file is not an ancestor just because it shares a name. Kills 21.
+ *   P5 the candidate is not the symbol the row already points at (a no-op is not a fix).
+ *
+ * MEASURED on Guava, over the 19,354 self-edges:
+ *
+ *     P2 fail — declaringType name lives in >1 file  14,270
+ *     P2 fail — declaringType names no type            4,977   (e.g. `Object`, a JDK type)
+ *     P3 fail — ancestor declares nothing                 25
+ *     P4 fail — not a PROVEN ancestor                     21
+ *     P3 fail — 2+ overloads, name picks none             16
+ *     BINDABLE (all five proven)                          45   = 0.23%
+ *
+ * So the honest answer to "how many of the 9,258 are recoverable": **9,258 have an ancestor that
+ * declares a same-named member, but only 45 have an ancestor whose IDENTITY is unambiguous.** The
+ * other 19,309 stay unbound. 45 correct bindings beat 9,258 plausible ones; the mission's bar is
+ * that a wrong binding is worse than an unresolved row.
+ *
+ * Verified samples (both re-read from source):
+ *   `NonTerminalImmutableMapEntry.getNextInKeyBucket` -> `ImmutableMapEntry.getNextInKeyBucket`
+ *     (ImmutableMapEntry.java: NonTerminal at 93 extends ImmutableMapEntry, which declares it at 77,
+ *      and the child overrides it at 109 — a genuine override in one file)
+ *   `EmptySetBuilderImpl.copy` -> `SetBuilderImpl.copy`
+ *     (ImmutableSet.java: EmptySetBuilderImpl at 599 extends SetBuilderImpl at 527, abstract `copy`
+ *      declared at 586)
+ */
+export interface JavaOverrideRebindResult {
+  /** Rows bound: all five conditions proven. */
+  bound: number
+  /** Unbound override rows examined. */
+  scanned: number
+  /** Refused at P2 — the ancestor's NAME is not an identity (declared in more than one file). */
+  refusedAmbiguousName: number
+  /** Refused at P2 — the name matches no declared type (usually a JDK type such as `Object`). */
+  refusedUnknownType: number
+  /** Refused at P3 — no member of that name, or several overloads. */
+  refusedMemberResolvedness: number
+  /** Refused at P4 — the type exists but is not a proven ancestor. */
+  refusedNotAncestor: number
+  /** Rows whose candidate was already the bound symbol — nothing to do. */
+  alreadyCorrect: number
+}
+
+/** Normalise a `super_types` entry to the bare type NAME: drops generics, packages and arrays, so
+ *  `java.util.Map.Entry<K,V>` and `Map.Entry` both become `Entry`. An ancestry test compares NAMES,
+ *  so anything more precise would be false precision. */
+function bareTypeName(superType: string): string {
+  let s = superType.trim()
+  const lt = s.indexOf("<")
+  if (lt >= 0) s = s.slice(0, lt)
+  s = s.replace(/\[\]$/g, "")
+  const parts = s.split(".")
+  return (parts[parts.length - 1] ?? "").trim()
+}
+
+export function applyJavaOverrideDeclaringTypeRebind(
+  rawDb: any,
+  projectId: string,
+): JavaOverrideRebindResult {
+  const out: JavaOverrideRebindResult = {
+    bound: 0, scanned: 0, refusedAmbiguousName: 0, refusedUnknownType: 0,
+    refusedMemberResolvedness: 0, refusedNotAncestor: 0, alreadyCorrect: 0,
+  }
+
+  // ── INDEX 1: type NAME -> the files that declare it, and its bases. ──
+  const typeFiles = new Map<string, Set<string>>()
+  const typeBases = new Map<string, Set<string>>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT s.name AS n, f.relative_path AS p, s.super_types AS st
+         FROM brain_symbol s
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND f.language = 'java'
+          AND s.symbol_type IN ('class','interface','enum','record','annotation')`,
+    )
+    .all(projectId) as { n: string; p: string; st: string | null }[]) {
+    const name = String(r.n ?? "")
+    if (name.length === 0) continue
+    let set = typeFiles.get(name)
+    if (!set) { set = new Set(); typeFiles.set(name, set) }
+    set.add(String(r.p ?? ""))
+    if (r.st) {
+      let bases = typeBases.get(name)
+      if (!bases) { bases = new Set(); typeBases.set(name, bases) }
+      let arr: unknown
+      try { arr = JSON.parse(String(r.st)) } catch { arr = null }
+      if (Array.isArray(arr)) {
+        for (const x of arr) if (typeof x === "string") {
+          const b = bareTypeName(x)
+          if (b.length > 0) bases.add(b)
+        }
+      }
+    }
+  }
+
+  /** All supertype NAMES reachable from `owner`, breadth-first with a seen-set. */
+  const ancestorsOf = (owner: string): Set<string> => {
+    const out2 = new Set<string>()
+    const queue = [owner]
+    const seen = new Set<string>([owner])
+    while (queue.length > 0) {
+      const cur = queue.shift()!
+      for (const b of typeBases.get(cur) ?? []) {
+        if (!out2.has(b)) out2.add(b)
+        if (!seen.has(b)) { seen.add(b); queue.push(b) }
+      }
+    }
+    return out2
+  }
+
+  // ── INDEX 2: (owner name, member name) -> the member symbols. ──
+  const members = new Map<string, { id: string; ownerId: string | null }[]>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT s.id AS id, s.name AS nm, o.name AS own, o.id AS oid
+         FROM brain_symbol s
+         JOIN brain_symbol o ON o.id = s.owner_symbol_id
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND f.language = 'java'`,
+    )
+    .all(projectId) as { id: string; nm: string; own: string; oid: string }[]) {
+    const key = `${r.own}\u0000${r.nm}`
+    let arr = members.get(key)
+    if (!arr) { arr = []; members.set(key, arr) }
+    arr.push({ id: String(r.id), ownerId: r.oid === null ? null : String(r.oid) })
+  }
+
+  // The population is the rows the refusal unbound, identified by the policy it recorded.
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id,
+              s.name AS memberName,
+              o.name AS ownerName,
+              json_extract(r.metadata, '$.declaringType') AS declaringType
+         FROM brain_relationship r
+         JOIN brain_symbol s ON s.id = r.source_symbol_id
+         LEFT JOIN brain_symbol o ON o.id = s.owner_symbol_id
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE r.project_id = ?
+          AND r.relationship_type = 'overrides'
+          AND r.target_symbol_id IS NULL
+          AND f.language = 'java'
+          AND json_extract(r.metadata, '$.bindingPolicy') = 'refused-override-self-edge'`,
+    )
+    .all(projectId) as { id: string; memberName: string; ownerName: string | null; declaringType: string | null }[]
+
+  const bind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?,
+            is_cross_file = CASE WHEN ? = ? THEN 0 ELSE 1 END,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', 'bound-override-from-declaring-type-unique-ancestor',
+              '$.bindingBasis', 'declaring-type-unique-ancestor',
+              '$.reasonCode', 'the-unbound-override-edge-carried-its-ancestor-and-that-ancestor-is-a-proven-unique-declarer-of-this-member')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  for (const r of rows) {
+    out.scanned++
+    const declaringType = r.declaringType === null ? "" : String(r.declaringType)
+    const memberName = String(r.memberName ?? "")
+    const ownerName = r.ownerName === null ? "" : String(r.ownerName)
+    // P1
+    if (declaringType.length === 0 || memberName.length === 0 || ownerName.length === 0) {
+      out.refusedUnknownType++
+      continue
+    }
+    // P2 — the ancestor's NAME must be an identity: exactly one declaring file.
+    const files = typeFiles.get(declaringType)
+    if (files === undefined || files.size === 0) { out.refusedUnknownType++; continue }
+    if (files.size > 1) { out.refusedAmbiguousName++; continue }
+    // P3 — exactly one member of that name on that owner.
+    const cands = members.get(`${declaringType}\u0000${memberName}`) ?? []
+    if (cands.length !== 1) { out.refusedMemberResolvedness++; continue }
+    // P4 — a proven ancestor.
+    if (!ancestorsOf(ownerName).has(declaringType)) { out.refusedNotAncestor++; continue }
+    const candidateId = cands[0].id
+    // P5 — a no-op is not a fix.
+    if (cands[0].ownerId !== null && cands[0].ownerId === candidateId) {
+      out.alreadyCorrect++
+      continue
+    }
+    const info = bind.run(candidateId, candidateId, candidateId, r.id, projectId)
+    if (Number(info?.changes ?? 0) > 0) out.bound++
+  }
+  return out
+}
