@@ -833,10 +833,15 @@ function retrievalResult(
   const notes: string[] = []
 
   if (retrieval.embeddingTimedOut) {
+    // THERE IS NO LOCAL MODEL TO FALL BACK TO. The built-in 50-dimension word-vector space was
+    // removed, so a timed-out provider means NO semantic answer exists — the routes below are
+    // lexical and the sentence must say that. It used to claim the question "was embedded with the
+    // local word-vector model", which after the removal named a model that cannot run: a user
+    // reading it would believe a semantic comparison had happened when none had.
     notes.push(
-      `Note: the embedding provider did not answer within ${retrieval.embeddingWaitCeilingMs ?? 0} ms, so this question was embedded with the local word-vector model` +
-        (retrieval.embeddingFellBackTo ? ` (${retrieval.embeddingFellBackTo})` : "") +
-        `. Only ${comparable.embedded.toLocaleString()} of ${comparable.symbols.toLocaleString()} indexed symbols exist in that space, so the ranking below is limited to them.`,
+      `Note: the embedding provider did not answer within ${retrieval.embeddingWaitCeilingMs ?? 0} ms, and there is no local fallback model, so this question could not be embedded` +
+        (retrieval.embeddingFellBackTo ? ` (last attempt: ${retrieval.embeddingFellBackTo})` : "") +
+        `. Any matches below come from lexical search, not from similarity.`,
     )
   }
   if (isFallback) {

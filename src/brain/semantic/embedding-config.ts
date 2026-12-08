@@ -19,16 +19,23 @@
 // returns only `hasKey: boolean` and a `keySource` label. `redactSecrets()` is
 // the single redaction helper used on anything derived from a provider response.
 //
-// FALLBACK CHAIN (the documented order). Every layer is opt-in except the last:
-//   0. BB_EMBEDDING_DISABLED      -> local word vectors only, zero HTTP calls
+// FALLBACK CHAIN (the documented order). Every layer is opt-in:
+//   0. BB_EMBEDDING_DISABLED      -> NO vectors at all, zero HTTP calls. Retrieval
+//                                    answers from keyword search over the local index.
 //   1. primary provider           -> env/config per resolveEmbeddingConfig
 //   2. BB_EMBEDDING_FALLBACK_*    -> a second provider, used only when the
 //                                    primary fails AND a fallback is configured
-//   3. local word vectors         -> always available, offline, 50-dim
-// Layers 1 and 2 live in openai-embed.ts; layer 3 is local-embed.ts. Layer 3 is
-// invoked by SemanticEngine.embed/embedMany (engine.ts), which is the only place
-// that knows whether it is indexing or querying — so a caller that gets vectors
-// back from the client has already been through every configured remote layer.
+//
+// THERE IS NO LOCAL LAYER. The built-in 50-dimension word-vector space was removed:
+// it was invoked whenever a provider timed out, so a semantic answer could be produced
+// from vectors that were not the configured model's — the same query returning a
+// differently-shaped result depending on whether the network was up. It covered 0.17%
+// of symbols (367 of 214,235) while presenting itself as semantic search.
+//
+// What survives in local-embed.ts is ONLY the tokenizer (`tokenizeForEmbedding`),
+// because content-search.ts must split `getUserById` the same way the index stored it.
+// A missing provider is now a NAMED absence: no vectors are written, `bb health`
+// reports the pending state, and retrieval says it answered from keyword search.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Loopback hosts: an embedding server on the same machine legitimately has no key. */

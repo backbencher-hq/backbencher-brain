@@ -1,8 +1,8 @@
 // src/setup/setup-wizard.ts — M30.S1 + M30.S2 + M30.S3.
 //
 // First-run embedding setup. The user demand: bb is installed, the user runs
-// `bb index`, and nothing tells them embeddings exist or that semantic search
-// silently degrades to local word vectors without a key. This module provides:
+// `bb index`, and nothing tells them embeddings exist or what semantic search
+// does without a key. This module provides:
 //
 //   - hasEmbeddingConfig(): config detection across all precedence tiers
 //   - validateKey(): pre-save live /embeddings probe, actionable error mapping
@@ -14,8 +14,10 @@
 // ~/.bb/config.json and always with mode 0600.
 //
 // Honesty contract: the skip path states exactly what the user gets without a
-// key (local word vectors, declared weaker) and that adding a model later
-// requires `bb index --force` to re-embed. No "it just works" claims.
+// key — NO semantic vectors, retrieval answers from keyword search over the local
+// index — and that adding a model later requires `bb index` to embed. The built-in
+// local word-vector space was removed; nothing silently substitutes for a model.
+// No "it just works" claims.
 //
 // ── Why this module was untyped, and what fixed it ──────────────────────────
 // `// @ts-nocheck` hid 32 errors in 371 lines, which is a density that means a

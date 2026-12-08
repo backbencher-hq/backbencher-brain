@@ -1625,18 +1625,41 @@ export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthC
   if (hasTable === null) {
     return { ...base, status: "warn", value: 0, total: 0, percentage: 0, description: "the import table does not exist in this schema; import resolution cannot be measured." }
   }
+  // ── ONLY THE IMPORTS THAT COULD RESOLVE ARE COUNTED (R13) ─────────────────
+  //
+  // This measured EVERY row in brain_import, so a package import (`react`, `next/link`)
+  // counted as a FAILURE to resolve. It cannot resolve, ever: node_modules is never
+  // indexed, so no symbol named by a bare specifier exists in brain_file. Measured on a
+  // 53-file Next.js portfolio: 204 of 204 imports "unresolved" = a red 0% error on a
+  // run where every internal import had been resolved correctly. The same reading is
+  // produced for every JavaScript/TypeScript project, i.e. for most users on first run,
+  // and it says the index is broken when it is not.
+  //
+  // The split is `is_external`: 1 means the analyzer DECLARED the specifier external
+  // (a package), so it is excluded from the denominator. `COALESCE(is_external, 0) = 0`
+  // keeps NULLs counted as internal — NULL means "no declaration was made", and quietly
+  // excusing every undeclared row is how the denominator would become unmeasurable.
+  // Package imports are still REPORTED, as their own count, because "183 packages named
+  // of 204 rows" is a real and useful fact.
   let total = 0
   let resolved = 0
+  let packageImports = 0
+  let allImports = 0
   try {
     const row = rawDb
       .prepare(
-        `SELECT COUNT(*) AS total,
-                SUM(CASE WHEN resolved_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS resolved
+        `SELECT
+                SUM(CASE WHEN COALESCE(is_external, 0) = 0 THEN 1 ELSE 0 END) AS total,
+                SUM(CASE WHEN COALESCE(is_external, 0) = 0 AND resolved_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS resolved,
+                SUM(CASE WHEN COALESCE(is_external, 0) = 1 THEN 1 ELSE 0 END) AS pkg,
+                COUNT(*) AS all_rows
            FROM brain_import WHERE project_id = ?`,
       )
       .get(projectId) as any
     total = Number(row?.total ?? 0)
     resolved = Number(row?.resolved ?? 0)
+    packageImports = Number(row?.pkg ?? 0)
+    allImports = Number(row?.all_rows ?? 0)
   } catch {}
   // ── R7: the SECOND import measurement, which this check used to omit ───────
   //
@@ -1671,7 +1694,13 @@ export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthC
     edgeMeasured = true
   } catch {}
   if (total === 0) {
-    return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: "no import rows stored, so there is no import resolution to measure." }
+    // No INTERNAL imports is not a failure, and not a 100% either: it means this project
+    // imports only from packages, so cross-file resolution has nothing to bind.
+    const why =
+      packageImports > 0
+        ? `${packageImports} import(s) are all package imports (bare specifiers such as a framework or npm module), which cannot resolve to an indexed symbol because dependency folders are never indexed. There are no INTERNAL imports to measure, so this figure does not apply to this project.`
+        : "no import rows stored, so there is no import resolution to measure."
+    return { ...base, status: "ok", value: 0, total: 0, percentage: 100, description: why }
   }
   const pct = Math.round((resolved / total) * 100)
   const status: HealthStatus = pct < 20 ? "error" : pct < 50 ? "warn" : "ok"
@@ -1688,8 +1717,11 @@ export function checkImportResolution(rawDb: any, projectId: ProjectID): HealthC
     percentage: pct,
     description:
       (status === "ok"
-        ? `${resolved} of ${total} imports in brain_import resolve to a stored symbol (${pct}%).`
-        : `${total - resolved} of ${total} imports in brain_import do NOT resolve to a stored symbol (${pct}% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies.`) +
+        ? `${resolved} of ${total} INTERNAL imports in brain_import resolve to a stored symbol (${pct}%).`
+        : `${total - resolved} of ${total} INTERNAL imports in brain_import do NOT resolve to a stored symbol (${pct}% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies.`) +
+      (packageImports > 0
+        ? ` ${packageImports} of ${allImports} import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol.`
+        : "") +
       graphClause,
   }
 }

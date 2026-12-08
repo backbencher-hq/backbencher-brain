@@ -416,10 +416,11 @@ export async function semanticVectorSearch(
   }
   let dimension = queryVector.length
   // A vector of the right SHAPE but no magnitude is a different failure from an
-  // empty one: the local word-vector model returns a 50-element zero vector when
-  // every token in the query is out of vocabulary, and cosine against it is 0 for
-  // every row, so NOTHING was compared. Reported as such, with the cause in the
-  // query rather than in the index.
+  // empty one: a provider can return a zero vector for a query whose terms it cannot
+  // represent (the removed local model did so on every out-of-vocabulary token, and a
+  // remote model can still return zeros), and cosine against it is 0 for every row, so
+  // NOTHING was compared. The guard is kept for the provider case. Reported as such,
+  // with the cause in the query rather than in the index.
   if (queryVector.every((component) => component === 0)) {
     return await keywordFallback(projectId, query, options, maxResults, "degenerate-query-vector", {
       comparison: await measureCounts(raw, projectId, queryModel, dimension),

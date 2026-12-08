@@ -834,6 +834,32 @@ const cliSkipPatterns: RegExp[] = [
   /yarn\.lock$/, /bun\.lockb$/,
 ]
 
+/**
+ * Is this path a NON-CODE ASSET — something the indexer would never extract symbols or relationships
+ * from, whatever its extension allows?
+ *
+ * MEASURED REASON (`.corpus2/requests`, HEAD `72cb62492`): an 864 KB `ext/requests-logo.svg` times
+ * out the XML parse worker. It is never stored, so the run's honesty check sees
+ * `missingAfterRecovery = 1` and records the project `partial` at 73/74 files — on a store with all
+ * 37 `.py` files indexed, 863 r1 markers and a complete Python graph. A reader sees `partial` and
+ * concludes the code index is incomplete; the missing file is a logo.
+ *
+ * An asset contributes no graph facts, so its absence cannot make the graph partial. The error is
+ * still surfaced in `indexing_errors` and the log — it is not hidden, only not escalated into a
+ * status claim about code.
+ */
+const NON_CODE_ASSET_EXTENSIONS = new Set([
+  ".svg", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".bmp", ".tif", ".tiff",
+  ".woff", ".woff2", ".ttf", ".otf", ".eot",
+  ".pdf", ".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar",
+  ".mp4", ".webm", ".mov", ".avi", ".mp3", ".wav", ".ogg",
+])
+
+export function isNonCodeAssetPath(filePath: string): boolean {
+  const m = filePath.toLowerCase().match(/\.[a-z0-9]+$/)
+  return m !== null && NON_CODE_ASSET_EXTENSIONS.has(m[0])
+}
+
 export function shouldSkipCli(filePath: string): boolean {
   return cliSkipPatterns.some((p) => p.test(filePath))
 }
@@ -10921,7 +10947,18 @@ export async function indexProjectParallel(
             (r: any) => r.path,
           ),
         )
-        missingAfterRecovery = files.filter((f) => !storedPaths.has(f) && !shouldSkipCli(f)).length
+        // NON-CODE ASSETS ARE NOT INDEX INCOMPLETENESS. MEASURED on `.corpus2/requests`: a single
+        // 864 KB `ext/requests-logo.svg` times out the XML worker, is never stored, and the run then
+        // records `missingAfterRecovery = 1` — so a store where all 37 `.py` files indexed, r1 scoping
+        // ran with 863 markers and the Python graph is complete reports `partial` (73/74). The one
+        // missing file is a logo. Its absence cannot make the CODE graph partial, because nothing
+        // would have been extracted from it anyway.
+        //
+        // It is still reported: the file stays in discovery's error channel and in the log. It is
+        // simply not escalated into a status claim about the code index.
+        missingAfterRecovery = files.filter(
+          (f) => !storedPaths.has(f) && !shouldSkipCli(f) && !isNonCodeAssetPath(f),
+        ).length
       } catch {
         // Best-effort: this check must never break a run that would otherwise finish.
       }
@@ -11383,6 +11420,32 @@ export async function indexProjectParallel(
       // (`purgeDeletedFiles`) deletes rows. A count taken from this run's parse tally
       // therefore describes a store that no longer exists. Count the store.
       const storeTotals = await countStoreTotals(projectId)
+      // ── NON-CODE ASSETS MUST NOT DEGRADE THE INDEX STATUS ──────────────────────────────────
+      //
+      // MEASURED on `.corpus2/requests` at HEAD: ONE 864 KB `ext/requests-logo.svg` times out the
+      // XML parser, and the whole project is then recorded `partial` (73 of 74 files) — on a store
+      // where all 37 `.py` files indexed, r1 scoping ran with 863 markers, and the Python graph is
+      // complete. A reader who sees `partial` concludes the CODE index is incomplete; the missing
+      // file is a logo.
+      //
+      // This is the "a surface that answers for more than it knows" defect the SC-25 note below
+      // describes, in the opposite direction: the status was made MORE honest for failed phases and
+      // then started reporting asset timeouts as code incompleteness.
+      //
+      // THE RULE: an error counts against the status only if the file is a SOURCE file. A file whose
+      // detected language is one this indexer would never extract symbols from (an image, an SVG,
+      // a font) contributes no graph facts either way, so its absence cannot make the graph partial.
+      // The error is STILL reported in `indexing_errors` — it is not hidden, only not escalated.
+      const isNonCodeAssetError = (filePath: string): boolean => isNonCodeAssetPath(filePath)
+      const codeErrors =
+        (stats.structuredErrors ?? []).filter((e: any) => !isNonCodeAssetError(String(e?.file ?? "")))
+      const assetOnlyErrors = (stats.structuredErrors ?? []).length - codeErrors.length
+      if (assetOnlyErrors > 0) {
+        log.info("non-code asset errors excluded from status", {
+          assetOnlyErrors,
+          codeErrors: codeErrors.length,
+        })
+      }
       await BrainDatabase.updateIndexStatus(projectId, {
         filesIndexed: Math.max(stats.totalFiles, coveredFiles),
         filesParsed: coveredFiles,
@@ -11393,6 +11456,10 @@ export async function indexProjectParallel(
       // A batch that rolled back and WAS recovered does not make the index partial —
       // it is reported separately as storeFailures.
       status:
+        // `stats.errorFiles` counts EVERY parse failure, including non-code assets (an SVG logo
+        // that times out is the measured case). An asset the indexer would never extract symbols
+        // from cannot make the GRAPH partial, so it is excluded from the status decision while
+        // remaining visible in `indexing_errors`. See the note above `codeErrors`.
         // This repersist runs AFTER the post-processing loop, so it executes after
         // the `status: "partial"` write the derived-failure branch made — and it used
         // to overwrite it, because it considered only PARSE errors. Measured on
@@ -11405,7 +11472,7 @@ export async function indexProjectParallel(
         // for a partial index is the exact failure a consumer cannot detect, so the
         // derived-phase outcome is part of the status claim rather than a fact only
         // the log knows.
-        stats.errorFiles > 0 ||
+        stats.errorFiles - assetOnlyErrors > 0 ||
         (stats.summary?.missingAfterRecovery ?? 0) > 0 ||
         (phases.postProcessingPhases?.some((p) => p.outcome === "failed") ?? false)
           ? "partial"
