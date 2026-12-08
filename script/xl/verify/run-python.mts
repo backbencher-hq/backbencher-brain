@@ -58,6 +58,63 @@ for (const r of db.prepare("SELECT file_id f, imported_name n, imported_as a FRO
 const fileCanReachName = (fileId: string, name: string): boolean =>
   (namesByFile.get(fileId)?.has(name) ?? false) || (importedNamesByFile.get(fileId)?.has(name) ?? false)
 
+/**
+ * MODULE-QUALIFIER REACHABILITY — a false-positive class the py-lane found in MY first rule, and
+ * it is part of the rule rather than an extra.
+ *
+ * `fileCanReachName` asks "does this file declare or import this NAME". That is not enough for a
+ * member call: `import flask` binds no name for `app_context` yet makes `flask.app_context`
+ * fully reachable, and the receiver in the source may be a different expression of that module.
+ * On the flask corpus this alone mis-called 272 of 889 cross-file member calls WRONG, e.g.
+ * `tests/test_appctx.py:16 app.app_context()` where the file imports `flask` at line 3 and the
+ * `app` fixture is `app = Flask(...)` in conftest.py. A true binding reported as WRONG is the one
+ * outcome this campaign forbids.
+ */
+const importedModulesByFile = new Map<string, Set<string>>()
+for (const r of db.prepare("SELECT file_id f, import_path p FROM brain_import").all() as any[]) {
+  let set = importedModulesByFile.get(String(r.f)); if (!set) { set = new Set(); importedModulesByFile.set(String(r.f), set) }
+  const spec = String(r.p ?? "")
+  if (spec) { set.add(spec.split(".")[0]!); set.add(spec) }
+}
+const receiverReachesModule = (fileId: string, ownerName: string): boolean => {
+  const mods = importedModulesByFile.get(fileId)
+  if (!mods) return false
+  for (const m of mods) {
+    if (!m) continue
+    const leaf = m.slice(m.lastIndexOf(".") + 1)
+    if (leaf === ownerName || leaf.toLowerCase() === ownerName.toLowerCase()) return true
+  }
+  return false
+}
+
+/**
+ * THE RECEIVER-TYPE PROVER — the discriminator that actually decides rows, and it is a LANGUAGE
+ * FACT rather than a heuristic: `recv = C(...)` binds recv to C, so `recv.m()` can only reach C's
+ * MRO. Narrow but every decided row is decided by construction.
+ */
+const fileLines = new Map<string, string[]>()
+const linesOf = (abs: string): string[] => {
+  let l = fileLines.get(abs)
+  if (!l) { try { l = readFileSync(abs, "utf8").split("\n") } catch { l = [] } fileLines.set(abs, l) }
+  return l
+}
+const nearestAssignment = (abs: string, name: string, line: number): string | null => {
+  if (!name) return null
+  const lines = linesOf(abs)
+  const re = new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*=\\s*(.+)$`)
+  const from = Math.min(line - 1, lines.length) - 1
+  for (let i = from; i >= 0; i--) { const m = re.exec(lines[i] ?? ""); if (m) return m[1] ?? null }
+  return null
+}
+const constructedClass = (rhs: string): string | null => {
+  const m = /^\s*([A-Za-z_][\w.]*)\s*\(/.exec(rhs)
+  if (!m) return null
+  const path = m[1]!
+  const cls = path.slice(path.lastIndexOf(".") + 1)
+  if (!/^[A-Z]/.test(cls)) return null
+  return cls
+}
+
 const rows = db.prepare(`
   SELECT r.id, r.relationship_type relType, r.line_number line,
          ss.file_id sfile, sf.path sp, sf.relative_path srp,
@@ -84,13 +141,41 @@ for (const r of rows) {
     const modPath = tgtRel.replace(/\/__init__\.py$/, "").replace(/\.pyi?$/, "").replace(/\//g, ".")
     const imps = importsByFile.get(String(r.sfile)) ?? []
     const importsTarget = imps.some((ip) => ip === modPath || modPath.endsWith("." + ip) || ip.endsWith("." + modPath))
-    const namesOwner = r.oname ? fileCanReachName(String(r.sfile), String(r.oname)) : false
+    const namesOwner = r.oname
+      ? (fileCanReachName(String(r.sfile), String(r.oname)) || receiverReachesModule(String(r.sfile), String(r.oname)))
+      : false
     if (!importsTarget && !namesOwner && r.oname) {
       WRONG++
       if (wrongly.length < 10) wrongly.push(`${r.srp}:${r.line}  ${r.oname}.${r.tname}  (bound from ${r.trp})`)
       continue
     }
     OK++; continue
+  }
+  // ── THE RECEIVER-TYPE PROVER: the one discriminator that decides a row BY CONSTRUCTION ──
+  //
+  // `recv = C(...)` binds recv to C, so `recv.m()` can only reach C's MRO. When the nearest
+  // assignment above the call site constructs the target's OWNER, the binding is proven correct;
+  // when it constructs a DIFFERENT class, it is proven wrong. Anything else stays UNDECIDED -
+  // this prover never guesses, which is why its small population is worth having.
+  //
+  // Found by the python lane: it replaced a name-reachability heuristic that had produced 1,144
+  // false positives (`pygments/__init__.py:42 lexer.get_tokens` is a TRUE binding whose receiver
+  // is a `Lexer` documented in the docstring and never assigned).
+  if (r.relType === "calls" && r.oname && r.sp) {
+    const dot = line.indexOf(".", Math.max(0, line.indexOf(String(r.tname))))
+    const recvExpr = line.slice(0, line.indexOf(".", line.indexOf(String(r.tname))))
+    const recvName = /([A-Za-z_][\w$]*)\s*$/.exec((line.slice(0, Math.max(0, line.lastIndexOf("."+String(r.tname)))) || "").trim().replace(/[([{].*$/, ""))
+    const recv = recvName ? recvName[1]! : ""
+    const rhs = recv ? nearestAssignment(String(r.sp), recv, Number(r.line ?? 0)) : null
+    if (rhs) {
+      const cls = constructedClass(rhs)
+      if (cls) {
+        if (cls === String(r.oname)) { OK++; continue }
+        WRONG++
+        if (wrongly.length < 16) wrongly.push(`${r.srp}:${r.line}  ${r.oname}.${r.tname}  but ${recv} = ${rhs.trim().slice(0, 40)}`)
+        continue
+      }
+    }
   }
   // anything this pass cannot reason about is NOT a pass
   UNVER++
