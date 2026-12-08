@@ -881,3 +881,148 @@ I specified for the lead in round 4, now verified by an independent checker at 5
    of 19,502 R rows cannot be statically decided, and an R verifier reporting a high OK rate would
    be lying.
 3. **I did not fix anything.** All four defects are resolver-side and lead-owned.
+
+---
+
+# ROUND 6 — FIXES: what was implemented, what was refused and why
+
+Every number is A/B on the same corpus with the same binary apart from the stated change, each
+store built `--force` then `--post`, isolated `BB_DATA_DIR`, LEFT JOINs throughout.
+
+## FIX 1 (IMPLEMENTED) — Lua: the external claim was on a key no gate reads
+
+**Commit `f4e0d8edd`** in `src/ast/real-lua-analyzer.ts`.
+
+### The defect, measured
+
+The analyzer proved **2,368 rows** external on the kong corpus and the store bound **every one of
+them** to a project symbol. The cause is a key-space split, not a bad marking rule:
+
+| key | written by | read by |
+|---|---|---|
+| `metadata.external` | this analyzer (always) | the arbiter's incoming gate |
+| `metadata.isExternal` | this analyzer (round 1) | statement 2c — **but only for `target_symbol_id IS NULL`** |
+| `metadata.isStdlib` / `metadata.isExternalTarget` | — | the external-claim refusal in `applyP02BindingGates` |
+
+The fleet's name resolvers (`i13-ranked`, `r2-bare-name`) bind these rows **before** 2c runs. 2c
+skips a bound row; the refusal reads only the two keys this analyzer never wrote. So a PROVEN
+external claim on a bound row was invisible to every gate and shipped as a confident binding.
+**Exactly 0 of the 2,368 carried either key the refusal reads.**
+
+The witness the lead cited, verified against source: `kong/admin_gui/init.lua:28` binds
+`pairs(configs)` to `spec/helpers/http_mock/asserts.lua`, whose line 3 is `local pairs = pairs` —
+a file-local alias, never exported, so no other module can resolve to it.
+
+### The fix, and its A/B
+
+One line: also publish `md.isExternalTarget = true`. No new rule anywhere; the existing refusal
+gains sight of a claim the analyzer had already earned. The marking rule (`declaredAt` shadowing
+guard) is **untouched**.
+
+| arm | `isExternal=1` rows | **still bound (contradiction)** | total bound |
+|---|---:|---:|---:|
+| reverted (`isExternal` only) | 7,397 | **3,316** | 114,509 |
+| **fixed** | 7,397 | **0** | 111,193 |
+
+**Delta by type (bound rows):** `calls` −2,700 · `references` −587 · `uses` −29 · every other type 0.
+
+**Independent instrument agrees.** The round-5 verifier on the same two stores:
+**WRONG 4,218 → 3,035** (3.68% → 2.73%). The alias-shaped rows it reported (`local assert = assert`
+targets) are gone; the surviving WRONG population is the spec-only-target class plus **one** alias
+row in `spec/fixtures/mock_cp.lua:110`, which my analysis-side guard misses because a table key
+`type = typ` at line 147 is counted as a declaration. That is under-claiming, the safe direction.
+
+**Falsification (both directions).**
+- Revert the one line → re-index → contradictions return to **3,316** and bound returns to
+  **114,509**. RED, exactly the pre-fix population. Re-apply → 0. Reproduced on three separate builds.
+- **No legitimate row is withdrawn:** every row the fix unbinds carries `isExternal = 1` by
+  construction (3,316 of them). The 142 test→production rows and all same-file rows are untouched.
+- Lua fixtures: **16/0**, unchanged.
+
+**Guard correctness re-measured.** The `declaredAt` shadowing guard holds on **2,269 of 2,272**
+marked rows. The 3 apparent misses are receiver calls — `table.insert(...)` at
+`kong/runloop/wasm.lua:696` — which a local `insert` at line 55 correctly does **not** shadow. The
+guard is right; my audit script's bare-name test was the thing that was wrong.
+
+## FIX 2 (REFUSED — predicate supplied) — Scala: `instantiates` to a value
+
+**Predicate for `parallel-indexer.ts`** (belongs beside the other P0-2 statements):
+
+```sql
+UPDATE brain_relationship
+SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
+    metadata = json_set(COALESCE(metadata,'{}'),
+      '$.bindingPolicy', 'refused-instantiation-of-value',
+      '$.bindingRefusal', 'an instantiation constructs a type; this target is a value')
+WHERE relationship_type = 'instantiates'
+  AND target_symbol_id IS NOT NULL
+  AND EXISTS (SELECT 1 FROM brain_symbol ts
+              WHERE ts.id = brain_relationship.target_symbol_id
+                AND ts.symbol_type NOT IN ('class','interface','type','module','struct','enum','trait','object'));
+```
+
+Simulated on a copy of the scalatra store: withdraws **exactly 20** and leaves every valid kind
+(class 156, module 25, interface 16, type 11). The witnesses are real —
+`Swagger.scala:346 val File = Value("file")`, `:370 val Date = DataType(...)`; production
+`CookieSupport.scala:80` writes `new Date(ms)` (a `java.util.Date`) and was bound to that `Date`
+value.
+
+**Why I did not implement it in my analyzer.** I built the marker, re-indexed, and measured: the
+current binary had **already** reduced the class from 20 to 2 on a fresh index, and the marker moved
+**zero** bindings — because the predicate needs the TARGET's symbol kind, which the analyzer cannot
+see (resolution is the store's job). Shipping an analyzer flag that changes no binding would be a
+no-op dressed as a fix. I reverted it (`git diff` on `real-scala-analyzer.ts` is empty) and supplied
+the predicate instead. The 2 survivors are genuinely wrong —
+`UrlCodingUtils.scala:88` binds `HexUpperCaseChars(...)` to
+`private val HexUpperCaseChars = (0 until 16) map {...}`.
+
+**Rust is deliberately excluded from this rule.** `Match(&'a FlagInfo)` IS constructed, via
+`Match::new(..)` — a Rust enum VARIANT is constructible, and applying this predicate there would
+create **40 false positives**. Verified against source before writing the rule.
+
+## FIX 3 (REFUSED — predicate supplied) — R: production → test declarations
+
+**Predicate** (same class I specified in round 4, now confirmed by an independent verifier):
+
+```sql
+UPDATE brain_relationship
+SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
+    metadata = json_set(COALESCE(metadata,'{}'),
+      '$.bindingPolicy', 'refused-production-to-test-declaration',
+      '$.bindingRefusal', 'a production file cannot reference a symbol declared only in a test file')
+WHERE target_symbol_id IS NOT NULL
+  AND relationship_type IN ('calls','uses','references','instantiates','imports','exports','extends','implements','overrides')
+  AND EXISTS (SELECT 1 FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id
+              WHERE ss.id = brain_relationship.source_symbol_id AND COALESCE(sf.is_test_file,0) = 0)
+  AND EXISTS (SELECT 1 FROM brain_symbol ts JOIN brain_file tf ON tf.id = ts.file_id
+              WHERE ts.id = brain_relationship.target_symbol_id AND COALESCE(tf.is_test_file,0) = 1);
+```
+
+Simulated on a copy of the ggplot2 store: withdraws **exactly 572**; the 142 test→production rows
+stay bound. Composition: `calls` 438, `uses` 131, `implements` 3; targets are `variable` 562,
+`function` 9, all test-only.
+
+**Why I did not implement it in the R analyzer.** Same reason as Scala: `is_test_file` lives on
+`brain_file` rows the analyzer never sees, so the analyzer would have to re-derive the shared test
+classifier — the exact duplication `test-classification.ts`'s header warns about ("two detectors
+disagreed"). The predicate reads the stored column; the analyzer cannot.
+
+## RECEIPT SUMMARY
+
+| corpus | table rows | resolved | WRONG (pre-fix) | after fix |
+|---|---:|---:|---:|---:|
+| Lua (kong) | 144,435 | 114,509 | 4,218 (3.68%) | **3,035 (2.73%)** |
+| R (ggplot2) | 24,959 | 19,502 | 572 (2.93%) | awaiting resolver predicate |
+| Scala (scalatra) | 19,834 | 14,051 | 120 (0.85%) | awaiting resolver predicate |
+| Rust (ripgrep) | 30,348 | 22,345 | 303 (1.36%) | out of scope per lead |
+
+## WHAT I DELIBERATELY DID NOT DO
+
+1. **Did not ship a no-op.** The Scala analyzer flag moved zero bindings; I measured it, reverted it,
+   and handed over the predicate instead.
+2. **Did not apply the "must be a type" rule to Rust** — 40 enum-variant constructions would have
+   been false positives.
+3. **Did not touch `parallel-indexer.ts` / `import-resolution.ts`** — lead-owned; predicates above.
+4. **Did not widen the Lua marking rule** — it was measured correct (2,269/2,272); the defect was
+   downstream of it.
+5. **The Rust trait-method trap (303 rows) is out of scope** per the lead; it needs receiver typing.
