@@ -37,11 +37,15 @@ resolved_total = c.execute("SELECT COUNT(*) FROM brain_relationship WHERE target
 files = {}          # relative_path -> language
 for r in c.execute("SELECT id, relative_path, language FROM brain_file"):
     files[r["relative_path"]] = r["language"]
+BY_SYMBOL_FILE = {}  # symbol id -> declaring relative path, for import-reach proofs
 sym = {}            # symbol id -> (name, file_id, line_start, symbol_type, line_end)
 for r in c.execute("SELECT id, name, file_id, line_start, line_end, symbol_type FROM brain_symbol"):
     sym[r["id"]] = (r["name"], r["file_id"], r["line_start"], r["symbol_type"], r["line_end"])
 file_path = {fid: p for p, fid in
              ((r["relative_path"], r["id"]) for r in c.execute("SELECT id, relative_path FROM brain_file"))}
+for _sid, _s in sym.items():
+    _p = file_path.get(_s[1])
+    if _p: BY_SYMBOL_FILE[_sid] = _p
 
 # TWO ROW-ID FORMATS EXIST and a verifier must parse both or it silently loses rows:
 #   file-level  <proj>:rel:file:<path>:<target>:<type>:<line>     (no source symbol)
@@ -113,13 +117,26 @@ def _reachable_declarations(src_rel, name):
     """Files declaring `name` that `src_rel` can actually reach."""
     return {f for f in decl_of.get(name, ()) if reaches(src_rel, f)[0]}
 
+# THE IMPORT FACT LIVES IN TWO TABLES AND THEY DISAGREE. `brain_relationship` with
+# relationship_type='imports' is the ANALYZED edge; `brain_import` is the RESOLVER's table and it
+# carries `resolved_symbol_id`, the exact symbol an import landed on. For moment's
+# `src/lib/units/month.js` the relationship row for `mod` is UNRESOLVED while brain_import records
+# `src/lib/utils/mod.js:mod:1` — so a checker reading only the relationship table called the correct
+# binding wrong. Read BOTH, and read brain_import's resolved target as a direct reach proof.
 imports_of = collections.defaultdict(set)   # rel_path -> set of specifier strings it imports
+resolved_import_targets = collections.defaultdict(set)  # rel_path -> set of target FILES proven
 for r in c.execute("""SELECT id, metadata FROM brain_relationship WHERE relationship_type='imports'"""):
     md = json.loads(r["metadata"] or "{}")
     mod = md.get("module")
     src = row_source_file(r["id"], files)
     if mod and src:
         imports_of[src].add(mod)
+for r in c.execute("""SELECT f.relative_path p, i.resolved_symbol_id rs
+                        FROM brain_import i JOIN brain_file f ON f.id = i.file_id
+                       WHERE i.resolved_symbol_id IS NOT NULL"""):
+    s2 = BY_SYMBOL_FILE.get(r["rs"])
+    if s2:
+        resolved_import_targets[r["p"]].add(s2)
 
 def _direct_targets(rel):
     """The project files this file imports directly, by path arithmetic."""
@@ -144,6 +161,10 @@ def reaches(own_rel, target_rel, max_hops=3):
     """
     if own_rel == target_rel:
         return True, "same-file"
+    # A RESOLVED IMPORT IS THE STRONGEST PROOF THERE IS: the import resolver recorded that this
+    # file's import landed in that file. It outranks path arithmetic and must be checked first.
+    if target_rel in resolved_import_targets.get(own_rel, ()):
+        return True, "resolved import (brain_import.resolved_symbol_id)"
     frontier = {own_rel}
     seen = {own_rel}
     for hop in range(max_hops):
