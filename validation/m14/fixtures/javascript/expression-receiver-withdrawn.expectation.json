@@ -1,0 +1,57 @@
+{
+  "fixtureId": "javascript/expression-receiver-withdrawn",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JS-LANE FIX 4 — the EXPRESSION-receiver wrong-binding defect, found on moment (external corpus, 776 js files, isolated store), NOT on this repository's fixtures. THE DEFECT: `JS_WITHDRAWAL_RECEIVER_TYPES` listed `ternary_expression` but NOT its siblings, so a member call on a `binary_expression` (or an assignment / function expression) matched no receiver-typing arm, passed the withdrawal gate, and fell to the NAME MODEL — which binds BY NAME. MEASURED BEFORE on moment's store: 35 binary_expression receivers, 6 of them BOUND and every one to a symbol in the TEST SUITE — `(this._months.isFormat || MONTHS_IN_FORMAT).test(format)` bound to a `variable` named `test` in `src/test/qunit.js`, and `(string || '').match(...)` bound to a `method` named `match` in `src/test/moment/locale_load_sanity.js`. The written code is a RegExp's `.test` and a String's `.match`; neither can be a project declaration. MEASURED AFTER: 0 bound, 10 withdrawn. THE CONTROL THIS FIXTURE PROVIDES: it DECLARES `test` and `match`, so before the fix those expression receivers bind to these very declarations — the wrong binding is reproducible in one file. AUTHORED AFTER THE RUN: each expected value was printed by the analyzer on this file.",
+  "expectSymbols": [
+    { "name": "binaryReceiver", "kind": "function" },
+    { "name": "fallbackString", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "binaryReceiver",
+      "target": "test",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "`(obj.isFormat || MONTHS_IN_FORMAT).test(format)` — a `||` yields one of its operands, and this analyzer does not compute an expression's result type. The honest disposition is the one it already applies to `ternary_expression`: keep the spelling, withdraw the binding. Pre-fix this bound to the `test` declared above."
+    },
+    {
+      "type": "calls",
+      "from": "binaryAndReceiver",
+      "target": "test",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`(a && b).test(\"x\")` — the `&&` sibling of the same rule."
+    },
+    {
+      "type": "calls",
+      "from": "fallbackString",
+      "target": "match",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`(string || \"\").match(/x/)` — the exact moment shape. Pre-fix this bound to the `match` declared above."
+    },
+    {
+      "type": "calls",
+      "from": "functionReceiver",
+      "target": "call",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`function () { return 1; }.call(null)` — an inline function expression used as a receiver; its type is not one the analyzer computes."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "binaryReceiver",
+      "target": "test",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 4 — a member call on an expression receiver must NEVER be left to the name model. If this row stops being withdrawn it binds to the local `test` declared above, which is the exact wrong binding measured on moment."
+    },
+    {
+      "type": "calls",
+      "from": "fallbackString",
+      "target": "match",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 4 — the `match` control: same rule, second measured row."
+    }
+  ]
+}

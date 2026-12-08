@@ -982,6 +982,24 @@ const JS_WITHDRAWAL_RECEIVER_TYPES = new Set([
   "true",            // true       -> Boolean
   "false",           // false      -> Boolean
   "null",
+  // EXPRESSIONS WHOSE RESULT TYPE THE ANALYZER DOES NOT COMPUTE — the same family as
+  // `ternary_expression` above, which was already here while these were not.
+  //
+  // js-lane, 2026-12-07, found on moment (776 js files, isolated store). `ternary_expression` was
+  // listed and its SIBLINGS were not, so a member call on any of them matched no typing arm, passed
+  // this gate, and fell to the NAME MODEL — which binds by name. Measured on moment's store: 35
+  // `binary_expression` receivers, and **6 of them were BOUND**, every one to a symbol in the test
+  // suite (`test` -> a `variable` in src/test/qunit.js, `match` -> a `method` in
+  // src/test/moment/locale_load_sanity.js). The written code is
+  // `(this._months.isFormat || MONTHS_IN_FORMAT).test(format)` — a RegExp's `test` — and
+  // `(string || '').match(...)` — a String's `match`. Neither can be a project declaration.
+  //
+  // The rule is unchanged and it is the one already stated for `ternary_expression`: this analyzer
+  // does not compute the result type of an expression, so the honest disposition is to keep the
+  // spelling and withdraw the binding, exactly as it does for every other receiver it cannot type.
+  "binary_expression",     // `a || b`, `a + b`
+  "assignment_expression", // `(x = y)`
+  "function_expression",   // an inline `function(){}` used as a receiver
 ])
 
 /**
