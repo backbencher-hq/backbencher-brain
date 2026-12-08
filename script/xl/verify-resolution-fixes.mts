@@ -1035,6 +1035,53 @@ console.log("Python dotted module import — `from pkg.mod import Name` resolves
 }
 
 console.log("")
+console.log("Go stdlib import — a module path is not a symbol, so 'unresolved' is the wrong label")
+{
+  const { applyP02BindingGates } = await import("../../src/ast/parallel-indexer")
+  const fileG = `${projectId}:goimp-a.go`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'goimp-a.go', 'goimp-a.go', 'go', 'seed', 0, 0, 0)`,
+  ).run(fileG, projectId)
+
+  const imp = (id: string, tgt: string, meta: Record<string, unknown>) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, NULL, NULL, ?, 'imports', 1.0, ?)`,
+    ).run(id, projectId, tgt, JSON.stringify(meta))
+
+  // A stdlib import: isImport AND isStdlib both hold.
+  imp(`${projectId}:rel:goimp-stdlib`, "testing", {
+    relationshipType: "go_import_spec", isImport: true, isGoImportDep: true, isStdlib: true,
+  })
+  // A THIRD-PARTY import: not stdlib, so it must NOT be declared a Go stdlib dependency.
+  imp(`${projectId}:rel:goimp-third`, "github.com/pkg/errors", {
+    relationshipType: "go_import_spec", isImport: true, isGoImportDep: true, isStdlib: false,
+  })
+
+  applyP02BindingGates(db as any, projectId)
+
+  const stdlib = one(`SELECT json_extract(metadata,'$.isExternalTarget') AS e, json_extract(metadata,'$.externalReason') AS r
+    FROM brain_relationship WHERE project_id = ? AND id = ?`, `${projectId}:rel:goimp-stdlib`)
+  const third = one(`SELECT json_extract(metadata,'$.isExternalTarget') AS e
+    FROM brain_relationship WHERE project_id = ? AND id = ?`, `${projectId}:rel:goimp-third`)
+
+  check(
+    "a Go stdlib import row is DECLARED external, not left looking unresolved",
+    Number(stdlib?.e) === 1 && stdlib?.r === "stdlib-module-path-import",
+    `ext=${String(stdlib?.e)} reason=${String(stdlib?.r)}`,
+  )
+  check(
+    "a THIRD-PARTY import is not swept up (isStdlib is the claim, not isImport)",
+    Number(third?.e) !== 1,
+    `ext=${String(third?.e)} for github.com/pkg/errors`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)

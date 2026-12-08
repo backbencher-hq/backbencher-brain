@@ -4801,6 +4801,35 @@ export function applyP02BindingGates(
     //     4 -> 2c : promoted 73, stranded 0
     // `bb index --post` does not heal it, because the bounded gate only runs when touchedFileIds
     // is non-empty and a post-only pass has none. Running last, 2c sees every unbound row.
+    // 2b-ter. A STDLIB IMPORT ROW NAMES A MODULE PATH, NOT A SYMBOL - and that is final.
+    //
+    // Go's analyzer marks an import of a standard-library package with three keys it already
+    // holds: `isImport`, `isGoImportDep` and `isStdlib`, plus
+    // `reasonCode: target_is_a_module_path_not_a_symbol`. The store reads none of them, so every
+    // such row read `unresolved` - the census counted a DECLARED DEPENDENCY as a resolution
+    // failure.
+    //
+    // MEASURED on the go lane's consul store (receipt: 40,840 table rows): 391 `imports` rows
+    // unresolved carrying `isStdlib`, and the top targets are exactly what a module path looks
+    // like - `testing` 70, `time` 61, `fmt` 59, `strings` 43, `context` 31, `io` 23. None is a
+    // symbol and none can ever be one, so "unresolved" is the wrong label rather than a miss.
+    //
+    // THE PREDICATE IS DELIBERATELY NARROW: `imports` only (a module path is the SUBJECT of an
+    // import and cannot be the subject of a call), and `isImport = 1` AND `isStdlib = 1` must
+    // BOTH hold. A third-party path is NOT promoted here: `isStdlib` is the claim that Go's own
+    // standard library declares it, and `github.com/pkg/errors` does not satisfy it.
+    `UPDATE brain_relationship
+     SET metadata = json_set(COALESCE(metadata, '{}'),
+           '$.isExternalTarget', 1,
+           '$.externalReason', 'stdlib-module-path-import',
+           '$.externalProof', 'the analyzer recorded this as an import of a Go standard-library package (isImport AND isStdlib); a module path is not a symbol and no project declaration can be its target',
+           '$.bindingPolicy', 'declared-external-import')
+     WHERE project_id = '${projectId}'
+       AND relationship_type = 'imports'
+       AND target_symbol_id IS NULL
+       AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
+       AND json_extract(metadata, '$.isImport') = 1
+       AND json_extract(metadata, '$.isStdlib') = 1`,
     // 2c-bis. A TERMINAL LOCAL BINDING IS THE CORRECT ANSWER, AND IT MUST SAY SO.
     //
     // `metadata.localBinding: true` means the analyzer PROVED the name is bound in a local
