@@ -344,3 +344,73 @@ VARIABLE in a different module.
 TWO writes. A pass that emits one without the other produces a row that says it failed and is
 then treated as resolved. When adding a refusal, add the reason AND the marker, and check that
 the consumer selects on the marker you actually wrote.
+
+---
+
+## THE VERIFICATION PASS: WHAT "RESOLVED" ACTUALLY MEANS
+
+Every number this campaign produced until now treated `target_symbol_id IS NOT NULL` as
+"resolved". **Nothing verified the target was the right symbol.** The campaign's own rule — a
+wrong resolution is worse than an unresolved one — was therefore unenforced by any instrument.
+
+A verification pass now exists (`script/xl/verify/`). It reads the source file at each resolved
+row's line and asks whether that line can only mean the bound target. Four verdicts, and the
+distinction between the last two is the point:
+
+```
+OK            the source line can only mean the bound target
+WRONG         the source line refers to something else
+UNVERIFIABLE  the line cannot decide it (NEVER counted as OK)
+NO_SOURCE     no readable source at that line (index drift, not a verdict)
+```
+
+### The instrument must itself be falsified, and mine failed first
+The first version checked "does the target's name appear on the source line". It passed 28,317 of
+28,317 and was worthless: a same-named binding to the WRONG FILE has the name on the line by
+definition, so the check could not fail. Name presence is not evidence. That is the third
+vacuous-arm failure in this campaign and the most expensive, because a green verification pass
+would have been trusted by everyone downstream.
+
+The python lane then found a false-positive class in the corrected rule: `import flask` binds no
+name for `app_context` yet makes `flask.app_context` reachable, so module-qualifier reachability
+is part of the rule, not an extra. My 1,735 WRONG fell to its honest 1,204.
+
+### What it found — one resolver defect, in every language
+Strategy 1 (`r1-qualified-name`) JOINs `target_external = _res_qname.qualified_name`, and
+`_res_qname` is PROJECT-WIDE. For any symbol whose qualified name is just its own name — every
+python module-level function, every JS/TS method whose owner is not published in the qualified
+name — that matches a **bare leaf with no file scoping at all**.
+
+Measured on every store on disk, counting r1 rows with no dot in the target spelling and
+`is_cross_file=1`, then asking whether the source file has ANY import reaching the target's file:
+
+| store | r1 bare+cross | no reaching import |
+|---|---:|---:|
+| python | 11,392 | 3,352 |
+| javascript | 10,879 | 6,217 |
+| typescript | 4,042 | 3,238 |
+| C (redis) | 249 | — |
+
+Fixed in `9e5b96e3a`. Withdrawals, and **zero** of them had a same-file candidate the resolver
+should have preferred — so withdrawal, not rebinding, was right. There was nothing correct to
+point them at.
+
+### Per-language results so far
+| lane | corpus | resolved | verified OK | WRONG |
+|---|---|---:|---:|---:|
+| markdown + data | chartjs, socket.io, consul | 21,902 | 21,898 | **4** |
+| bash | consul + nomad | 4,304 | 3,309 | **11** |
+| python | pygments+rich | 28,317 | 7,130 | **1,204** |
+
+The markdown WRONG rows are one mechanism: a heading appearing twice (`### X` at 110, `#### X` at
+285) where GitHub numerals the second `#x-1`; the row's own `line_number` says 285 while the
+resolver picked the first heading at 110 — **the row contradicts itself**.
+
+The bash WRONG rows are POSIX binaries bound to shell variables of the same name:
+`hostname=$(hostname)` → the variable, `$(id -u)` → a variable named `id` in an unrelated script.
+
+### What this pass is and is not
+It does NOT resolve anything and does NOT shrink the unresolved count. It reclassifies
+confidently-wrong rows out of "resolved", which will RAISE the unresolved count. That is the
+correct direction under this campaign's own rule, and any report that shows unresolved going down
+after a verification pass should be suspected of converting UNVERIFIABLE into OK.

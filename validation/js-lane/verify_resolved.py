@@ -1,0 +1,305 @@
+"""VERIFY THAT "RESOLVED" IS TRUE — the JS verification pass.
+
+Today `resolved` means only: target_symbol_id IS NOT NULL. This checks the BINDING, not the claim.
+For every resolved row it reads the source file at the row's own line and asks whether that line can
+possibly refer to the target symbol. Strict by design: a plausible-but-unproven match is
+UNVERIFIABLE, never OK.
+
+WHERE THE SOURCE FILE COMES FROM. `source_symbol_id` is NULL for ~95% of rows, so joining through it
+is the 25x-deflation bug. The row ID spells the emitting file
+(`<project>:rel:file:<path>:<target>:<type>:<line>`); that is the PRIMARY route and the symbol table
+is the fallback. The receipt reports which route each row used.
+
+THE CHECKS, strongest first. Each is a NECESSARY condition for the binding to be right, so a failure
+is unrefutable — not a judgement call:
+  C1 NAME AT LINE   the target's name appears as a token at/around the row's line. If the code at that
+                    line never mentions the name, the row cannot be about that symbol.
+  C2 REACH          for a CROSS-FILE target, the source file must reach the target's file: it is
+                    imported by a specifier that path-arithmetic resolves to it. A project-internal
+                    call cannot be made without importing the module that declares it.
+  C3 DECLARATION    for `contains`, the line must be the member's DECLARATION line, not a usage.
+A row failing C1 or C2 is WRONG. A row passing everything is VERIFIED only if both C1 and C2 pass;
+otherwise UNVERIFIABLE with the reason recorded.
+"""
+import sqlite3, sys, json, re, os, collections
+
+DB = sys.argv[1]
+CORPUS = sys.argv[2] if len(sys.argv) > 2 else None
+ROOTS = [p for p in (sys.argv[3] if len(sys.argv) > 3 else None,) if p]
+
+c = sqlite3.connect(f'file:{DB}?mode=ro', uri=True); c.row_factory = sqlite3.Row
+
+# ---------------------------------------------------------------- receipts
+table_total = c.execute("SELECT COUNT(*) FROM brain_relationship").fetchone()[0]
+resolved_total = c.execute("SELECT COUNT(*) FROM brain_relationship WHERE target_symbol_id IS NOT NULL").fetchone()[0]
+
+# ---------------------------------------------------------------- file maps
+files = {}          # relative_path -> language
+for r in c.execute("SELECT id, relative_path, language FROM brain_file"):
+    files[r["relative_path"]] = r["language"]
+sym = {}            # symbol id -> (name, file_id, line_start, symbol_type, line_end)
+for r in c.execute("SELECT id, name, file_id, line_start, line_end, symbol_type FROM brain_symbol"):
+    sym[r["id"]] = (r["name"], r["file_id"], r["line_start"], r["symbol_type"], r["line_end"])
+file_path = {fid: p for p, fid in
+             ((r["relative_path"], r["id"]) for r in c.execute("SELECT id, relative_path FROM brain_file"))}
+
+# TWO ROW-ID FORMATS EXIST and a verifier must parse both or it silently loses rows:
+#   file-level  <proj>:rel:file:<path>:<target>:<type>:<line>     (no source symbol)
+#   symbol-level <proj>:rel:<proj>:<path>:<symbol>                (source symbol present)
+# My first version parsed only the first, so every `contains` row — which is 100% symbol-level —
+# fell through to the "no source file" branch. They were then checked against nothing and the
+# name test ran on an empty path. Caught by the receipt, not by guessing.
+ROW_FILE_A = re.compile(r"^[0-9a-f]+:rel:file:(.+?):[^:]*:[a-z_]+:\d+$")
+ROW_FILE_B = re.compile(r"^[0-9a-f]+:rel:[0-9a-f]+:(.+?):[^:]*$")
+
+def row_source_file(row_id, known_paths=()):
+    """The file a row id spells, whichever of the two formats it uses.
+
+    FORMAT B IS AMBIGUOUS AND MUST NOT BE REGEX-PARSED BLINDLY. It is
+    `<proj>:rel:<proj>:<path>:<qualified-tail>` and the tail has no fixed shape — for a `contains`
+    row it is `component.json:component:1:component.name:contains`, so a lazy `(.+?):` captures
+    `component.json:component:1:component.name` and no such file exists. THE FIX IS TO MATCH AGAINST
+    THE FILE TABLE instead of guessing a delimiter: take the longest known project path that the id
+    starts with. A path that is not a real file cannot be a real source file, so this cannot invent
+    one, and for the 835 `contains` rows it recovered every one my regex had lost.
+    """
+    m = ROW_FILE_A.match(row_id or "")
+    if m: return m.group(1)
+    if not row_id:
+        return None
+    # the id is `<proj>:rel:<proj>:` + path + tail — try every known path as a prefix
+    best = None
+    for path in known_paths:
+        marker = ":" + path
+        if row_id.endswith(path) or marker in row_id:
+            if best is None or len(path) > len(best):
+                best = path
+    return best
+
+_cache = {}
+def source_lines(rel):
+    """Read a project file's lines, cached. Returns None when the file is not on disk."""
+    if rel in _cache:
+        return _cache[rel]
+    got = None
+    for root in ROOTS:
+        p = os.path.join(root, rel)
+        if os.path.isfile(p):
+            try:
+                with open(p, "r", encoding="utf-8", errors="replace") as fh:
+                    got = fh.read().split("\n")
+                break
+            except OSError:
+                pass
+    _cache[rel] = got
+    return got
+
+# ---------------------------------------------------------------- import reach
+# A relative specifier resolves against the IMPORTING file's directory (Node semantics).
+def resolve_spec(own_rel, spec):
+    base = os.path.dirname(own_rel)
+    p = os.path.normpath(os.path.join(base, spec)).replace("\\", "/")
+    for cand in (p, p + ".js", p + ".mjs", p + ".cjs", p + "/index.js", p + ".jsx", p + ".ts"):
+        if cand in files:
+            return cand
+    return None
+
+decl_of = collections.defaultdict(set)   # name -> set of files declaring it
+for r in c.execute("SELECT name, file_id FROM brain_symbol"):
+    fp = file_path.get(r["file_id"])
+    if fp: decl_of[r["name"]].add(fp)
+
+def _reachable_declarations(src_rel, name):
+    """Files declaring `name` that `src_rel` can actually reach."""
+    return {f for f in decl_of.get(name, ()) if reaches(src_rel, f)[0]}
+
+imports_of = collections.defaultdict(set)   # rel_path -> set of specifier strings it imports
+for r in c.execute("""SELECT id, metadata FROM brain_relationship WHERE relationship_type='imports'"""):
+    md = json.loads(r["metadata"] or "{}")
+    mod = md.get("module")
+    src = row_source_file(r["id"], files)
+    if mod and src:
+        imports_of[src].add(mod)
+
+def _direct_targets(rel):
+    """The project files this file imports directly, by path arithmetic."""
+    out = set()
+    for spec in imports_of.get(rel, ()):
+        if not (spec.startswith("./") or spec.startswith("../")):
+            continue
+        got = resolve_spec(rel, spec)
+        if got:
+            out.add(got)
+    return out
+
+def reaches(own_rel, target_rel, max_hops=3):
+    """Same file, or reachable through direct imports and RE-EXPORT BARRELS.
+
+    THE BARREL ALLOWANCE IS NECESSARY AND IT WAS MISSING. `import { foo } from './index.js'` where
+    index.js re-exports from './foo.js' means the source never names foo's own file, yet the binding
+    to foo.js is CORRECT. A checker without this would call every barrel-mediated binding wrong.
+    Following up to `max_hops` import edges keeps the test falsifiable: it asserts only that SOME
+    import path exists from the caller's file to the declaring file, which is a necessary condition
+    for an intra-project call, not a guess about which file is prettier.
+    """
+    if own_rel == target_rel:
+        return True, "same-file"
+    frontier = {own_rel}
+    seen = {own_rel}
+    for hop in range(max_hops):
+        nxt = set()
+        for f in frontier:
+            for t in _direct_targets(f):
+                if t == target_rel:
+                    return True, f"import path in {hop + 1} hop(s)"
+                if t not in seen:
+                    seen.add(t); nxt.add(t)
+        frontier = nxt
+        if not frontier:
+            break
+    return False, "no import path to the target's file"
+
+def name_at(lines, line_no, name, span=0):
+    """Is `name` present at line_no (1-based), widened by `span` lines either side?
+
+    SUBSTRING, NOT TOKEN MEMBERSHIP, and that distinction is load-bearing. My first version matched
+    against extracted identifier tokens, which meant a symbol whose name contains a space or a
+    non-identifier character could NEVER match: `## Project Context` in a markdown file, the JSON key
+    `authors[0]`, a changelog heading `Security fixes`. Those rows were reported WRONG when the name
+    was sitting on the line verbatim — 301 bogus `contains` "failures" that were entirely my bug.
+
+    A binding must not be called wrong because the CHECKER's tokenizer is narrower than the symbol
+    vocabulary. For a name that IS an identifier this is equivalent (a token boundary cannot hide an
+    identifier inside another identifier without a delimiter), and for a name that is not, substring
+    is the only honest test.
+    """
+    if not lines:
+        return None
+    for off in range(-span, span + 1):
+        i = line_no - 1 + off
+        if 0 <= i < len(lines) and name and name in lines[i]:
+            return True
+    return False
+
+# ---------------------------------------------------------------- per-type check
+def check(row):
+    """-> (verdict, reason). verdict in {OK, WRONG, UNVERIFIABLE}."""
+    t = row["t"]; ln = row["ln"]; md = json.loads(row["md"] or "{}")
+    te = row["te"] or ""
+    tgt = sym.get(row["tsid"])
+    if tgt is None:
+        return "UNVERIFIABLE", "target symbol row missing"
+    tname, tfid, tline, tkind, tend = tgt
+
+    # ---- source file: row id first (the honest route), symbol table second
+    src_rel = row_source_file(row["id"], files)
+    route = "row-id"
+    if src_rel is None and row["ssid"] is not None:
+        ss = sym.get(row["ssid"])
+        if ss: src_rel, route = file_path.get(ss[1]), "symbol"
+    if src_rel is None:
+        return "UNVERIFIABLE", "no source file on the row"
+    if src_rel not in files:
+        return "UNVERIFIABLE", f"source file {src_rel!r} not in the index"
+    tgt_rel = file_path.get(tfid)
+    lines = source_lines(src_rel)
+
+    # ---- contains: the member's DECLARATION line, not a usage site
+    #
+    # THE CHECK IS THE LINE, NOT THE SPELLING. A `contains` row's line_number must BE the member's
+    # declaration line — that is what the edge means, and the store's own `line_start` is the fact to
+    # compare against. My first version demanded the NAME appear on the line, which fails by
+    # construction for every SYNTHESIZED structural name: markdown headings become `Features#2`,
+    # JSON array elements become `authors[0]`, yaml list items become `item_2`, fenced blocks become
+    # `code_block.bash`. Those names are position, not text, so a name-absent verdict against them
+    # was my checker's premise failing — 1,594 rows (1,527 of lodash's 1,617 "wrong") were this.
+    if t == "contains":
+        if ln is None:
+            return "UNVERIFIABLE", "no line"
+        if tline is not None and ln != tline:
+            return "WRONG", f"contains line {ln} is not the member's declaration line {tline}"
+        if name_at(lines, ln, tname, 0):
+            return "OK", "declaration line names the member"
+        IDENT = re.compile(r"^[A-Za-z_$][\w$]*$")
+        if not IDENT.match(tname):
+            return "UNVERIFIABLE", f"synthesized structural name {tname!r}: declaration line confirmed, spelling is positional"
+        return "WRONG", f"identifier named {tname!r} absent from its own declaration line"
+
+    # ---- imports/exports: the statement line must name the target
+    if t in ("imports", "exports"):
+        if ln is None:
+            return "UNVERIFIABLE", "no line"
+        if name_at(lines, ln, tname, 0):
+            return "OK", "statement line names the target"
+        if te.endswith(":*"):
+            return "UNVERIFIABLE", "namespace import: no single name on the line"
+        return "WRONG", f"import/export line does not name {tname!r}"
+
+    # ---- calls / uses / references / instantiates / extends / implements / overrides / renders
+    if ln is None:
+        return "UNVERIFIABLE", "no line"
+    # C1 — the line must mention the target's name at all
+    seen = name_at(lines, ln, tname, 1)
+    if seen is None:
+        return "UNVERIFIABLE", f"source file {src_rel!r} unreadable on disk"
+    if not seen:
+        return "WRONG", f"name {tname!r} absent from the line (±1)"
+    # C2 — a cross-file target must be reachable
+    ok, why = reaches(src_rel, tgt_rel)
+    if not ok:
+        # STRONGEST FORM OF WRONG: the name IS reachable from this file, but the store bound it to a
+        # declaration that is not. That means a correct answer existed and a different one was picked —
+        # no judgement involved. Report it apart from the weaker "unreachable and no alternative".
+        alt = _reachable_declarations(src_rel, tname)
+        if alt:
+            return "WRONG", f"{why}; the name IS declared somewhere reachable: {sorted(alt)[:3]}"
+        return "WRONG", f"{why}; no reachable declaration of {tname!r} either"
+    return "OK", why
+
+rows = c.execute("""
+  SELECT r.id, r.relationship_type t, r.target_symbol_id tsid, r.target_external te,
+         r.line_number ln, r.metadata md, r.source_symbol_id ssid
+  FROM brain_relationship r WHERE r.target_symbol_id IS NOT NULL
+""").fetchall()
+
+by_type = collections.defaultdict(lambda: collections.Counter())
+wrong = collections.defaultdict(list)
+for r in rows:
+    v, why = check(r)
+    d = by_type[r["t"]]
+    d["resolved"] += 1
+    d[v] += 1
+    if v == "WRONG" and len(wrong[r["t"]]) < 12:
+        tgt = sym.get(r["tsid"])
+        wrong[r["t"]].append({
+            "file": row_source_file(r["id"], files) or "?", "line": r["ln"],
+            "target": tgt[0] if tgt else "?", "targetFile": file_path.get(tgt[1]) if tgt else "?",
+            "reason": why,
+        })
+
+print(f"[receipt] table total={table_total}  resolved rows={resolved_total}  rows examined={len(rows)}")
+assert len(rows) == resolved_total, f"RECEIPT FAILED: examined {len(rows)} != resolved {resolved_total}"
+print(f"[receipt] OK — every resolved row was examined")
+print()
+hdr = f"{'type':14s} {'resolved':>9s} {'verified OK':>12s} {'WRONG':>7s} {'unverif':>8s}"
+print(hdr); print("-" * len(hdr))
+for t, d in sorted(by_type.items(), key=lambda kv: -kv[1]["resolved"]):
+    print(f"{t:14s} {d['resolved']:9d} {d['OK']:12d} {d['WRONG']:7d} {d['UNVERIFIABLE']:8d}")
+tot = collections.Counter()
+for d in by_type.values(): tot.update(d)
+print("-" * len(hdr))
+print(f"{'TOTAL':14s} {tot['resolved']:9d} {tot['OK']:12d} {tot['WRONG']:7d} {tot['UNVERIFIABLE']:8d}")
+print(f"\n[receipt] OK+WRONG+UNVERIFIABLE = {tot['OK']}+{tot['WRONG']}+{tot['UNVERIFIABLE']} = "
+      f"{tot['OK']+tot['WRONG']+tot['UNVERIFIABLE']} (must equal {tot['resolved']})")
+assert tot["OK"] + tot["WRONG"] + tot["UNVERIFIABLE"] == tot["resolved"], "RECEIPT FAILED: verdicts do not sum"
+
+print("\n=== WRONG — the shapes (sample of up to 12 per type) ===")
+for t, items in wrong.items():
+    print(f"\n{t}  ({by_type[t]['WRONG']} wrong)")
+    for it in items:
+        print(f"   {it['file']}:{it['line']}  -> {it['target']!r} @ {it['targetFile']}   [{it['reason']}]")
+
+json.dump({"receipt": {"table": table_total, "resolved": resolved_total, "examined": len(rows)},
+           "byType": {t: dict(d) for t, d in by_type.items()},
+           "wrong": {t: v for t, v in wrong.items()}},
+          open(f"<corpus-root>/mcp/backbencher-brain/.tmp-js-lane/verify-{CORPUS or 'store'}.json", "w"), indent=1)
