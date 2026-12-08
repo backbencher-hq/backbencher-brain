@@ -1,0 +1,136 @@
+{
+  "store": ".tmp-go-lane/data-cur219/projects/69efef1240f5f463dff3db416b4a972aadcc6c3f/brain.db",
+  "corpus": ".tmp-go-lane/corpus-small",
+  "usesResolvedTotal": 3534,
+  "usesUnresolvedTotal": 571,
+  "examined": 3534,
+  "reconciliation": {
+    "sumOfBuckets": 3534,
+    "matchesResolvedTotal": true,
+    "unreadable": 0,
+    "noSourcePath": 0
+  },
+  "buckets": {
+    "bare-resolvable-by-package-rule": 1322,
+    "member-access: leaf IS a member somewhere (could be correct)": 2111,
+    "only-callee-mention (calls pass owns it)": 58,
+    "qualified-by-import": 35,
+    "member-access: leaf declared ONLY at package level (almost certainly wrong)": 8
+  },
+  "samples": {
+    "member-access: leaf IS a member somewhere (could be correct)": [
+      {
+        "src": "acl/acl.go:48",
+        "leaf": "WildcardName",
+        "boundKind": "property",
+        "declaredKinds": [
+          "constant",
+          "property"
+        ],
+        "line": "if c == nil || c.WildcardName == \"\" {"
+      },
+      {
+        "src": "acl/acl.go:58",
+        "leaf": "EnterpriseConfig",
+        "boundKind": "property",
+        "declaredKinds": [
+          "property",
+          "struct"
+        ],
+        "line": "c.EnterpriseConfig.Close()"
+      },
+      {
+        "src": "acl/acl_test.go:3104",
+        "leaf": "policyStack",
+        "boundKind": "property",
+        "declaredKinds": [
+          "property"
+        ],
+        "line": "for _, policy := range tcase.policyStack {"
+      },
+      {
+        "src": "acl/acl_test.go:3110",
+        "leaf": "checks",
+        "boundKind": "property",
+        "declaredKinds": [
+          "property"
+        ],
+        "line": "for _, check := range tcase.checks {"
+      },
+      {
+        "src": "acl/acl_test.go:3111",
+        "leaf": "name",
+        "boundKind": "property",
+        "declaredKinds": [
+          "property"
+        ],
+        "line": "checkName := check.name"
+      },
+      {
+        "src": "acl/acl_test.go:3112",
+        "leaf": "prefix",
+        "boundKind": "property",
+        "declaredKinds": [
+          "property"
+        ],
+        "line": "if check.prefix != \"\" {"
+      }
+    ],
+    "member-access: leaf declared ONLY at package level (almost certainly wrong)": [
+      {
+        "src": "api/operator_raft_test.go:32",
+        "leaf": "Autopilot",
+        "boundKind": "constant",
+        "declaredKinds": [
+          "constant"
+        ],
+        "line": "if conf.Autopilot == nil {"
+      },
+      {
+        "src": "api/operator_raft_test.go:69",
+        "leaf": "Autopilot",
+        "boundKind": "constant",
+        "declaredKinds": [
+          "constant"
+        ],
+        "line": "if conf.Autopilot == nil {"
+      },
+      {
+        "src": "api/operator_raft_test.go:106",
+        "leaf": "Autopilot",
+        "boundKind": "constant",
+        "declaredKinds": [
+          "constant"
+        ],
+        "line": "if conf.Autopilot == nil {"
+      },
+      {
+        "src": "connect/resolver_test.go:35",
+        "leaf": "fields",
+        "boundKind": "struct",
+        "declaredKinds": [
+          "struct"
+        ],
+        "line": "Addr:    tt.fields.Addr,"
+      },
+      {
+        "src": "connect/resolver_test.go:241",
+        "leaf": "fields",
+        "boundKind": "struct",
+        "declaredKinds": [
+          "struct"
+        ],
+        "line": "Namespace:  tt.fields.Namespace,"
+      },
+      {
+        "src": "connect/service_test.go:145",
+        "leaf": "RPC",
+        "boundKind": "constant",
+        "declaredKinds": [
+          "constant"
+        ],
+        "line": "testrpc.WaitForTestAgent(t, a.RPC, \"dc1\")"
+      }
+    ]
+  }
+}
