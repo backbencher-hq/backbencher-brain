@@ -1104,3 +1104,38 @@ The lane also **retracted its own 55.4% estimate** to the defensible exact-name 
 difference is namespaces where the project uses the ROOT but does not declare the exact name, which is
 a weaker claim. Retracting an inflated number in the direction that shrinks your own finding is the
 third time this session a lane has done that, and it is why the remaining numbers are trustworthy.
+
+---
+
+## ROUND 82: THE SHARED-DEFECT CLAIM WAS OVERSTATED — IT IS CLOJURE-SPECIFIC IN PRACTICE
+
+I claimed the `strict-absent` fix would collect ~10,000 further rows from rust (6,296 census), r
+(2,718) and scala (1,402). **Measured on fresh corpora rebuilt with current HEAD, that is false.**
+
+    language  strict-absent rows   refused-external-claim rows   restored by the guard
+    clojure   18,635               8,603  (was 13,114 pre-restore)       4,535
+    rust       7,702                   0                                0
+    r          2,718                   0                                0
+
+Rust and R DO carry the `languageNamespacePolicy: strict-absent` marker — 7,702 and 2,718 rows — but
+**none of those rows is refused by `refused-external-claim`**, because that refusal selects on
+`isExternalTarget = 1` and the rust/r analyzers publish the policy marker without setting that flag.
+Their strict-absent rows are decided by entirely different refusals:
+
+    rust, strict-absent rows naming a project declaration  3,119
+      resolved                                             1,448
+      refused-r1-bare-leaf-unscoped                        1,664
+      other refusals                                          13
+
+So the fix's true population is **Clojure only**: 4,535 rows. The census figure of 6,296 rust /
+2,718 r / 1,402 scala counted strict-absent ROWS, not strict-absent rows REFUSED AS EXTERNAL — and I
+extrapolated across that distinction without checking whether the same refusal path applied.
+
+### The rule
+**A shared mechanism is not a shared population.** Before claiming a fix generalises across languages,
+verify the same REFUSAL PATH fires on each lane — not just that the same marker is present. This is
+the fourth time this session a claim survived a marker count and failed on the code path.
+
+The rust/r rows are not lost, but they need their own rule: a strict-absent row bound to a name the
+project declares should fall through to the name model regardless of which refusal caught it. That is
+a second, separate fix and it must be measured on its own before anyone claims it.
