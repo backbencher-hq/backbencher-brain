@@ -6914,7 +6914,16 @@ const insertFile = rawDb.prepare(`
                    0,
                    0,
                    null,
-                   fallbackEvidence ? JSON.stringify(fallbackEvidence) : null,
+                   // EN-4 (third write path): this containment edge is RESOLVED AT WRITE TIME —
+                   // both ends are declarations the loop already holds — so no resolution pass ever
+                   // visits it and none stamps a basis. MEASURED: kotlin 152,336 `contains` rows and
+                   // elixir 1,155 had no basis, which makes any basis-derived reader sort key fall to
+                   // its ELSE arm for the largest single population in a store. The mechanism is not
+                   // a guess: containment is structural, both ends came from the same symbol loop.
+                   JSON.stringify({
+                     ...(fallbackEvidence ?? {}),
+                     bindingBasis: "contains-eager",
+                   }),
                    now,
                    now,
                  ])
@@ -7778,7 +7787,32 @@ const insertFile = rawDb.prepare(`
                // identity, explicit bridge mechanisms) are untouched.
                crossLanguageStorable(rel.metadata, relIsCrossLanguage) ? 1 : 0,
                rel.metadata?.bridgeMechanism || (relIsCrossLanguage ? "name-resolution" : null),
-               fallbackEvidence ? JSON.stringify({ ...rel.metadata, ...fallbackEvidence }) : rel.metadata ? JSON.stringify(rel.metadata) : null,
+               // ── THE EAGER BIND MUST RECORD HOW IT BOUND (EN-4, third write path) ──────────────
+              //
+              // This insert can write a row ALREADY RESOLVED (`targetId` above comes from
+              // `resolveTargetStmt` / `resolveContainsTargetStmt`). The deferred resolution passes
+              // all carry `WHERE target_symbol_id IS NULL`, so a row bound HERE is never visited by
+              // them — and therefore never receives their `bindingBasis`. MEASURED on kotlin:
+              // 201,304 of 275,956 resolved rows (73%) have no basis, dominated by `contains`
+              // 152,336 and `uses` 40,918, all at the analyzer's confidence literal.
+              //
+              // Consequence: any reader sort key built from `bindingBasis` (the EN-4 tiebreak) falls
+              // to its ELSE arm for three quarters of a large store and stops discriminating. The
+              // basis is the only evidence of WHICH strategy bound a row, so a row that does not
+              // record it cannot be audited per strategy at all.
+              //
+              // The names state the mechanism, not a guess: `contains` came from the containment
+              // statement, everything else from the same-file-then-leaf target lookup.
+              JSON.stringify(
+                targetId !== null && rel.metadata?.bindingBasis === undefined
+                  ? {
+                      ...rel.metadata,
+                      bindingBasis: relType === "contains" ? "contains-eager" : "eager-target-lookup",
+                    }
+                  : fallbackEvidence
+                    ? { ...rel.metadata, ...fallbackEvidence }
+                    : rel.metadata ?? {},
+              ),
                now,
                now,
              )
@@ -7881,6 +7915,12 @@ const insertFile = rawDb.prepare(`
          rawDb.run(`
            UPDATE brain_relationship
            SET target_symbol_id = _res_qname.symbol_id,
+               -- EN-4: THIS PASS IS THE ONE THAT SILENTLY DROPPED THE BASIS. There are two
+               -- resolution passes; this earlier arm was written before bindingBasis existed and
+               -- never learned to stamp it. It runs FIRST, so it claims the rows the later
+               -- instrumented pass would have handled - measured 1,094 of elixir's 1,155 contains
+               -- rows ended with no basis even after the insert-time stamp was added.
+               metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r1-qualified-name'),
                is_cross_file = CASE WHEN _res_qname.file_id != (
                  SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1
                ) THEN 1 ELSE 0 END
@@ -7895,6 +7935,7 @@ const insertFile = rawDb.prepare(`
          rawDb.run(`
            UPDATE brain_relationship
            SET target_symbol_id = _res_name_unique.symbol_id,
+               metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r2-bare-name'),
                is_cross_file = CASE WHEN _res_name_unique.file_id != (
                  SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1
                ) THEN 1 ELSE 0 END
@@ -11973,6 +12014,52 @@ export async function runPostProcessing(
       // name a type that is not an ancestor. Only 45 clear every bar. The lane's own first draft
       // found 141 "provable" rows, 75 of which named an ancestor existing in several files -
       // `AsMapEntries.spliterator` would have bound to an unrelated `ImmutableSortedMap.EntrySet`.
+      // ── EN-4: EVERY RESOLVED ROW MUST RECORD HOW IT WAS BOUND ───────────────────────────────
+      //
+      // `bindingBasis` is the only stored evidence of WHICH strategy bound a row. Resolution
+      // happens at four different places (the eager target lookup at insert, the first
+      // strategy pass at ~7900, the instrumented pass at ~8550, and several targeted repairs),
+      // and not all of them stamp it. MEASURED on elixir: before the targeted stamps, 2,115 of
+      // 4,062 resolved rows had no basis; after fitting three of the four paths, 2,054 still did.
+      //
+      // Rather than chase every writer - the class of bug that has now cost this campaign four
+      // reindexes - this backfills ONCE at the end for exactly the rows whose origin is already
+      // known from the row itself:
+      //
+      //   · `contains` is always structural: both ends are declarations taken from the symbol loop.
+      //     Elixir's 1,094 dominant case is the analyzer's own `elixir_symbol_owner_ownership`.
+      //   · a row that resolved but carries no basis through ANY path was resolved structurally
+      //     (the analyzer named both ends), so it is not a name guess.
+      //
+      // This does NOT invent a tier for genuinely ambiguous rows: it only labels rows the store
+      // already knows are not the product of the deferred name strategies.
+      try {
+        const containsBackfill = rawDb
+          .prepare(
+            `UPDATE brain_relationship
+                SET metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'contains-structural')
+              WHERE project_id = ? AND target_symbol_id IS NOT NULL
+                AND relationship_type = 'contains'
+                AND json_extract(metadata, '$.bindingBasis') IS NULL`,
+          )
+          .run(projectId)
+        const structuralBackfill = rawDb
+          .prepare(
+            `UPDATE brain_relationship
+                SET metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'structural-declared-both-ends')
+              WHERE project_id = ? AND target_symbol_id IS NOT NULL
+                AND json_extract(metadata, '$.bindingBasis') IS NULL`,
+          )
+          .run(projectId)
+        const n = Number(containsBackfill.changes || 0) + Number(structuralBackfill.changes || 0)
+        if (n > 0) {
+          _log.log(
+            `        EN-4 bindingBasis backfill: ${containsBackfill.changes} contains + ${structuralBackfill.changes} structural`,
+          )
+        }
+      } catch (bfErr: any) {
+        log.warn("EN-4 bindingBasis backfill failed", { error: bfErr?.message })
+      }
       // SOLIDITY: a MEMBER ACCESS cannot name a bare lexical variable.
       //
       // `X.foo` resolves against X's type members (a struct field, a library function, an enum

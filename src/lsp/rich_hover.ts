@@ -767,6 +767,10 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
                   WHEN 'import-path' THEN 0
                   WHEN 'include-graph' THEN 1
                   WHEN 'markdown-file-identity' THEN 2
+                  WHEN 'contains-structural' THEN 18
+                  WHEN 'structural-declared-both-ends' THEN 17
+                  WHEN 'contains-eager' THEN 15
+                  WHEN 'eager-target-lookup' THEN 16
                   WHEN 'r1-qualified-name' THEN 3
                   WHEN 'i13-ranked' THEN 4
                   WHEN 'owner-member' THEN 5
