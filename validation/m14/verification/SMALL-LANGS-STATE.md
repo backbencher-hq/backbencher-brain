@@ -480,3 +480,215 @@ the resolver). Reported with the reproduction above.
 4. The 31 refuted-but-still-unresolved R claims (`structure` 11, `matrix` 11, `transform` 5,
    `stop` 4) are names declared **only in yaml/xml files**; refusing them is correct but the edge
    stays unbound because no R declaration answers it. Honest residual, named.
+
+---
+
+# ROUND 4 — SPECIFICATION: the production→test false-binding class
+
+For the lead. This is a **specification, not a fix**: the defect lives in the resolver, which is
+lead-owned. Everything below is measured on the four real corpora built in round 3
+(`--force` then `--post`, isolated `BB_DATA_DIR`).
+
+## 1. THE PREDICATE
+
+Use the **STORED `brain_file.is_test_file` column**. Do not re-derive it from paths.
+
+```sql
+-- a production file cannot reference a symbol whose declaration lives in a test file
+sf.is_test_file = 0   -- source (caller) is production
+AND tf.is_test_file = 1   -- target (callee) declaration is in a test file
+```
+
+**Why the stored column and not a path test.** `src/ast/test-classification.ts` is the ONE
+definition (`isTestFileCandidate`): a non-code file is never a test file; a code file is a test
+file on a `test|tests|__tests__|spec|specs|e2e` **directory segment**, a `.test.`/`.spec.` infix, a
+`test_|spec_` prefix, a `_test.`/`_spec.` infix (Go/Rust), or a `Tests?` stem suffix. Its own header
+records that two detectors previously disagreed. The indexer already stores the result, so the
+resolver should read the column rather than re-implement the rule.
+
+**Confirmed not corpus-specific.** The flag is populated correctly on all four:
+
+| language | flagged | files | sample flagged paths |
+|---|---|---|---|
+| R | 147 | 360 | `tests/testthat/helper-density.R` |
+| Lua | 699 | 1,309 | `spec/helpers.lua`, `spec/01-unit/…_spec.lua` |
+| Scala | 107 | 239 | `core/src/test/scala/…Spec.scala` |
+| Rust | 17 | 104 | `tests/tests.rs`, `tests/util.rs` |
+
+My round-3 query used a hand-rolled `relative_path LIKE 'tests/%'`. **That was a strict subset**
+and would have missed Lua's `spec/` (699 files) and Scala's `src/test/scala` entirely. The corrected
+numbers below are larger than the ones I reported in round 3.
+
+## 2. THE POPULATION, PER CORPUS
+
+Of production→test referential bindings (`calls`/`uses`/`references`/`instantiates`), split by
+whether a **production declaration of the same name** exists:
+
+| corpus | prod→test bound | only test declares it | unique prod decl (**rebindable**) | multiple prod decls (ambiguous) |
+|---|---|---|---|---|
+| ggplot2 (R) | 569 | 533 | 19 | 17 |
+| lua-kong (Lua) | 2,548 | 438 | 145 | 1,965 |
+| scalatra (Scala) | 122 | 111 | 1 | 10 |
+| ripgrep (Rust) | 27 | 26 | 1 | 0 |
+
+### By relationship type (the brief asked for types, not one total)
+
+| corpus | type | prod→test | only-test-decl | rebindable | ambiguous |
+|---|---|---:|---:|---:|---:|
+| R | calls | 438 | 434 | 0 | 4 |
+| R | uses | 131 | 99 | 19 | 13 |
+| R | implements | 3 | 3 | 0 | 0 |
+| Lua | references | 1,129 | 229 | 58 | 842 |
+| Lua | uses | 915 | 103 | 29 | 783 |
+| Lua | calls | 504 | 106 | 58 | 340 |
+| Lua | imports | 7 | 3 | 1 | 3 |
+| Scala | uses | 78 | 69 | 1 | 8 |
+| Scala | calls | 42 | 40 | 0 | 2 |
+| Scala | references | 2 | 2 | 0 | 0 |
+| Rust | calls | 21 | 21 | 0 | 0 |
+| Rust | references | 4 | 3 | 0 | 1 |
+| Rust | uses | 2 | 2 | 0 | 0 |
+| Rust | imports | 1 | 0 | 1 | 0 |
+
+## 3. DOES THE DIRECTION MATTER? — YES, STRICTLY
+
+The rule is **production→test only**. Test→production is CORRECT and must never be withdrawn: a test
+file legitimately calls production code. Measured in the reverse direction:
+R 137 · Lua 1,834 · Scala 2,031 · Rust 147 rows — all legitimate.
+
+**Falsification by reversing the predicate** (withdraw test→production instead of production→test),
+on the ggplot2 store: the wrong direction withdraws **137** rows while the right direction withdraws
+**572**. The asymmetry is the proof the direction is load-bearing.
+
+Semantic corroboration that production→test is impossible in each language:
+
+- **R** — `tests/` is executed by testthat separately; no `R/` file sources a test file (grep: 0).
+- **Lua** — only `spec/` files `require("spec.…")`; no production `kong/` file does (grep: 0).
+- **Rust** — `tests/` is a separate test target (`[[test]] path = "tests/tests.rs"`), not in the lib.
+- **Scala** — sbt separates `src/test/scala` from `src/main/scala`.
+
+## 4. IS IT LANGUAGE-INDEPENDENT? — YES
+
+Present in **all four** languages, including Rust (27) and Scala (122). This is a resolver defect,
+not an R-specific one. **Fix it in the resolver.**
+
+## 5. SIMULATED FIX — before/after (applied to store COPIES)
+
+Predicate as §1, applied to all referential types including `imports`/`exports`/`extends`/
+`implements`/`overrides`:
+
+| corpus | withdrawn | referential bound before → after | unresolved before → after |
+|---|---:|---|---|
+| R | **572** | 2,559 → 1,990 | 2,466 → 3,035 |
+| Lua | **2,555** | 48,061 → 45,513 | 10,612 → 13,160 |
+| Scala | **122** | 8,459 → 8,337 | 4,479 → 4,601 |
+| Rust | **28** | 16,162 → 16,135 | 3,244 → 3,271 |
+
+**Safety verified on the copies:** after the fix, test→production stays bound (R 142, Lua 1,839),
+same-file test→test is untouched (R 25, Lua 6,225), and production→test is **0**.
+
+**Honest cost:** this *increases* unresolved counts. It removes false bindings — it does not find
+true ones. That is the correct trade (a wrong binding is worse than no binding), but it is a
+regression in the unresolved metric and should be reported as such, not hidden.
+
+**Recovery available** — of the withdrawn rows, these name a **unique** production declaration and
+could be provably re-bound rather than merely unbound:
+
+| corpus | recoverable | not recoverable |
+|---|---:|---:|
+| R | **15** | 557 |
+| Lua | **145** | 2,410 |
+| Scala | **1** | 121 |
+| Rust | **0** | 28 |
+
+## 6. INTERACTION WITH MY R BASE-NAMESPACE LIST (relevant to me)
+
+Withdrawing the false test bindings **unblocks 392 rows on ggplot2 whose names are in my base list**
+(`c`, `all`, `nrow`, `match`, `range`, `rev`, `ncol`, `mean`, `file.path`). The other 180 withdrawn
+rows name 71 non-base names. So the resolver fix and my `strict-absent` under-claiming are the same
+defect seen from two sides: `strict-absent` refuses my claim because *something* declares the name —
+and here that something is a test-local that production code can never reach. **I am not changing my
+analyzer**; fixing the resolver makes those 392 rows claimable for free.
+
+## 7. APPLICABLE-TYPE CENSUS (unresolved by type, all four corpora)
+
+**ggplot2 (R)** — referential total 7,640
+
+| type | total | unresolved | bound | external |
+|---|---:|---:|---:|---:|
+| calls | 6,255 | **2,018** | 2,047 | 2,190 |
+| uses | 1,060 | **439** | 491 | 130 |
+| implements | 115 | **46** | 69 | 0 |
+| imports | 346 | 9 | 17 | 320 |
+| references | 325 | 9 | 21 | 295 |
+| contains | 16,182 | 1 | 16,181 | 0 |
+| exports | 667 | 0 | 667 | 0 |
+| extends | 9 | 0 | 9 | 0 |
+
+**lua-kong (Lua)** — referential total 59,989
+
+| type | total | unresolved | bound | external |
+|---|---:|---:|---:|---:|
+| contains | 48,890 | **8,527** | 40,363 | 0 |
+| references | 15,763 | **5,470** | 10,257 | 36 |
+| calls | 21,033 | **2,942** | 17,891 | 200 |
+| uses | 23,148 | **2,174** | 19,894 | 1,080 |
+| imports | 3,252 | **763** | 2,331 | 158 |
+| exports | 1,467 | **271** | 1,196 | 0 |
+| instantiates | 45 | 26 | 19 | 0 |
+| implements | 13 | 11 | 0 | 2 |
+| decorates | 24 | 8 | 7 | 9 |
+| extends | 70 | 8 | 62 | 0 |
+| mixes_in | 23 | 5 | 0 | 18 |
+| part_of | 3 | 2 | 1 | 0 |
+| overrides | 48 | 0 | 48 | 0 |
+
+**scalatra (Scala)** — referential total 13,581
+
+| type | total | unresolved | bound | external |
+|---|---:|---:|---:|---:|
+| calls | 5,871 | **1,813** | 4,058 | 0 |
+| references | 5,081 | **1,456** | 3,115 | 510 |
+| instantiates | 1,555 | **914** | 637 | 4 |
+| imports | 810 | **297** | 374 | 139 |
+| uses | 1,074 | **296** | 649 | 129 |
+| extends | 383 | **56** | 311 | 16 |
+| mixes_in | 134 | 30 | 104 | 0 |
+| decorates | 46 | 21 | 25 | 0 |
+| contains | 4,039 | 100 | 3,939 | 0 |
+| exports | 567 | 1 | 566 | 0 |
+| implements | 26 | 1 | 25 | 0 |
+| overrides | 248 | 0 | 248 | 0 |
+
+**ripgrep (Rust)** — referential total 22,704
+
+| type | total | unresolved | bound | external |
+|---|---:|---:|---:|---:|
+| calls | 15,137 | **2,731** | 10,462 | 1,944 |
+| references | 3,097 | **344** | 2,103 | 650 |
+| imports | 788 | **191** | 475 | 122 |
+| uses | 3,795 | **169** | 2,922 | 704 |
+| implements | 149 | **25** | 71 | 53 |
+| decorates | 1,122 | 14 | 433 | 675 |
+| mixes_in | 628 | 10 | 259 | 359 |
+| extends | 8 | 3 | 2 | 3 |
+| contains | 4,553 | 5 | 4,548 | 0 |
+| exports | 222 | 1 | 221 | 0 |
+| instantiates | 675 | 0 | 675 | 0 |
+| overrides | 174 | 0 | 174 | 0 |
+
+## 8. A SECOND ANOMALY FOUND WHILE CENSUSING — `contains` with a NULL SOURCE
+
+`contains` should essentially always bind. On Lua it does not: **8,517 of 8,527 unresolved
+`contains` rows have `source_symbol_id IS NULL`** — the edge names a child with no parent at all.
+
+| corpus | contains total | null source | null target |
+|---|---:|---:|---:|
+| R | 16,182 | **2,613** | 1 |
+| Lua | 48,890 | **13,214** | 8,527 |
+| Scala | 4,039 | 0 | 100 |
+| Rust | 4,553 | 22 | 5 |
+
+R and Lua share the shape (R 2,613 / Lua 13,214); Scala and Rust do not. Reported, not diagnosed —
+I have not established whether these are table/field containment rows that legitimately have no
+symbol parent, and I am not going to guess.
