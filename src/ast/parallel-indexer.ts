@@ -4364,12 +4364,27 @@ export function applyR1ScopingRefusal(
     arr.push(String(r.p ?? ""))
     importsByFile.set(String(r.f), arr)
   }
+  // THE SOURCE SIDE MUST NOT COME FROM `source_symbol_id`, and this pass measured that the hard
+  // way. That column is NULL on the large majority of these rows (33,078 of 39,416 on the react
+  // store), so an INNER JOIN through it silently verified 6,338 rows while reporting a population
+  // - the exact instrument bug this campaign has now hit four times, committed here by the lead
+  // in the fix for it.
+  //
+  // The source file is recoverable from the ROW ID instead: a row can be
+  // `<project>:rel:file:<relativePath>:<name>:<relType>:<line>` (source is a FILE, so no symbol
+  // row exists), or `<project>:rel:<sourceSymbolId>:<targetName>:<relType>:<line>`. Both forms
+  // are handled, and `is_cross_file = 1` guarantees the target file differs from the source.
   const rows = rawDb
     .prepare(
-      `SELECT r.id AS id, ss.file_id AS sfid, sf.relative_path AS srp, tf.relative_path AS trp
+      `SELECT r.id AS id, r.source_symbol_id AS srcSym, ss.file_id AS sfid, sf.relative_path AS srp,
+              tf.relative_path AS trp,
+              CASE WHEN r.id LIKE '%:rel:file:%'
+                   THEN substr(r.id, length(r.project_id) + 11,
+                               instr(substr(r.id, length(r.project_id) + 11), ':') - 1)
+                   ELSE sf.relative_path END AS rowSrcPath
          FROM brain_relationship r
-         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-         JOIN brain_file sf ON sf.id = ss.file_id
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_file sf ON sf.id = ss.file_id
          JOIN brain_symbol ts ON ts.id = r.target_symbol_id
          JOIN brain_file tf ON tf.id = ts.file_id
         WHERE r.project_id = ?
@@ -4378,6 +4393,12 @@ export function applyR1ScopingRefusal(
           AND r.is_cross_file = 1`,
     )
     .all(projectId) as any[]
+  const fileByRel = new Map<string, string>()
+  for (const f of rawDb
+    .prepare(`SELECT id, relative_path AS p FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    fileByRel.set(String(f.p), String(f.id))
+  }
   const unbind = rawDb.prepare(
     `UPDATE brain_relationship
         SET target_symbol_id = NULL, is_cross_file = 0,
@@ -4390,9 +4411,12 @@ export function applyR1ScopingRefusal(
     out.scanned++
     const tgt = moduleKey(String(r.trp ?? ""))
     const tgtTail = tgt.slice(tgt.lastIndexOf("/") + 1)
-    const srcDir = dirOf(String(r.srp ?? ""))
+    const srcPath = String(r.rowSrcPath ?? r.srp ?? "")
+    const srcFileId = r.srcSym ? String(r.sfid ?? "") : (fileByRel.get(srcPath) ?? "")
+    if (!srcFileId) { continue }
+    const srcDir = dirOf(srcPath)
     let reachable = false
-    for (const spec of importsByFile.get(String(r.sfid)) ?? []) {
+    for (const spec of importsByFile.get(srcFileId) ?? []) {
       let base: string | null = null
       if (spec.startsWith(".") || spec.startsWith("/")) {
         // resolve against the importer's own directory
