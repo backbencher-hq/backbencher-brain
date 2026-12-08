@@ -3,6 +3,7 @@
 
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
+import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 const require = createRequire(import.meta.url)
 
 import { cpus } from "os"
@@ -4421,14 +4422,21 @@ export function applyR1ScopingRefusal(
       if (spec.startsWith(".") || spec.startsWith("/")) {
         // resolve against the importer's own directory
         const parts = (srcDir ? srcDir.split("/") : []).concat(spec.split("/"))
+        // CLAMP AT THE ROOT, do not reject. A specifier that climbs past the project root still
+        // resolves - `api/browser/x.ts` importing `../../../base/common/lifecycle.js` climbs three
+        // levels from a two-segment directory and is perfectly legal, because the extra climb
+        // simply lands on the root. The first version treated that as "under-reachable" and
+        // produced false "no import evidence" verdicts: it called
+        // `api/browser/mainThreadChatOutputRenderer.ts`'s binding of `IDisposable` to
+        // `base/common/lifecycle.ts` unscoped, when line 7 of that very file is
+        // `import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';`.
         const acc: string[] = []
-        let under = false
         for (const seg of parts) {
           if (seg === "" || seg === ".") continue
-          if (seg === "..") { if (acc.length === 0) { under = true; break } acc.pop(); continue }
+          if (seg === "..") { acc.pop(); continue }
           acc.push(seg)
         }
-        if (!under) base = acc.join("/")
+        base = acc.join("/")
       } else {
         // a python-style module path: dots are slashes
         base = spec.replace(/\./g, "/")
@@ -8002,6 +8010,32 @@ const insertFile = rawDb.prepare(`
         const contain = applyContainmentRepair(rawDb as any, projectId)
         if (contain.repaired > 0) {
           log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
+        }
+        // JAVA GUARDS. Both are refusals that leave the row's evidence intact, and the ORDER
+        // between them is load-bearing: the static-import guard runs FIRST so the 826
+        // cross-symbol override rows keep their chance at a later overload-aware pass, rather
+        // than being consumed by the self-edge refusal.
+        //
+        // MEASURED by the java lane on the guava store: 5,530 rows withdraw because the row's own
+        // `metadata.importedFrom` names a container that is not the bound target's owner
+        // (`Verify.java:125` carries `base.Strings.lenientFormat` while bound to `Platform`), and
+        // 19,354 `overrides` rows bind a member to ITSELF, which no override can be. Together
+        // 24,884 rows that every previous report counted as correct, with 0 false positives.
+        const javaImport = applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
+        if (javaImport.withdrawn > 0) {
+          log.info("java static-import precedence", {
+            scanned: javaImport.scanned,
+            withdrawn: javaImport.withdrawn,
+            agreed: javaImport.agreed,
+          })
+        }
+        const javaOverride = applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
+        if (javaOverride.withdrawn > 0) {
+          log.info("java override self-edge refusal", {
+            scanned: javaOverride.scanned,
+            withdrawn: javaOverride.withdrawn,
+            crossSymbol: javaOverride.crossSymbol,
+          })
         }
         const goLoc = applyGoPackageLocality(rawDb as any, projectId)
         if (goLoc.rebound > 0 || goLoc.unbound > 0) {
