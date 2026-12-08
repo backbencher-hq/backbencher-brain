@@ -2988,9 +2988,77 @@ export class RealCSharpAnalyzer implements ASTEngine.LanguageAnalyzer {
         // no symbol to source an edge from — that is the deliberate refusal `decorates-attribute`
         // pins as a control, not a leak. Non-parameter unnamed hosts: 0.
         decoratesUnnamedDeclarations: decoratesDeclarationsUnnamed.length,
+        // DECLARED TYPE NAMES — WHICH TYPES THIS FILE DECLARES, INCLUDING `partial` FRAGMENTS.
+        //
+        // WHY A FILE NEEDS TO PUBLISH THIS. A `private` member of a type is reachable only from
+        // inside that type, so a cross-file row bound to one can be refused — but ONLY if the
+        // reader can tell whether the source file declares that owner type. The symbol table
+        // cannot answer it: a `partial` type carries ONE symbol, kept by whichever fragment the
+        // analyzer reached, so `JsonReader.Async.cs` (which opens with
+        // `public abstract partial class JsonReader`) stores NO `JsonReader` symbol of its own —
+        // the symbol lives in `JsonReader.cs`. A reader trusting the symbol table alone therefore
+        // calls `JsonReader.Async.cs:138`'s call to `JsonReader`'s own private method a violation.
+        // Measured on Newtonsoft: 14 such rows across the two `*.Async.cs` fragments.
+        //
+        // The names are taken from the declaration nodes themselves rather than from `symbols`,
+        // which is what makes the partial fragments appear. Sorted and de-duplicated so the
+        // metadata is stable between identical parses.
+        declaredTypeNames: this.collectDeclaredTypeNames(rootNode),
         analysisVersion: "4.1.0-pure-ast-m12",
       },
     }
+  }
+
+  /**
+   * The names of the TYPES this file declares, `partial` fragments included.
+   *
+   * Reads the DECLARATION NODES rather than the pushed `symbols` array, and that is the whole
+   * point: a partial type produces one symbol in the store but several fragments across files,
+   * so a fragment that does not own the symbol would otherwise publish nothing. A `private`
+   * member of that type IS reachable from every fragment, so the file must be able to say so.
+   *
+   * THE `name` FIELD CANNOT BE TRUSTED ALONE. A `partial` type whose declaration runs into a
+   * preprocessor directive mis-parses: `public abstract partial class JsonReader #if
+   * HAVE_ASYNC_DISPOSABLE : IAsyncDisposable` produces `modifier, modifier, modifier, class,
+   * ERROR, identifier` and `childForFieldName("name")` returns the identifier AFTER the ERROR —
+   * here `HAVE_ASYNC_DISPOSABLE`, the macro, not the type. Publishing that would make the
+   * guard miss exactly the file it exists for. So when an ERROR child is present the name is
+   * read from the source token IMMEDIATELY AFTER the `class`/`struct`/… keyword, which the
+   * grammar always keeps, and the field value is kept only as a fallback.
+   */
+  private collectDeclaredTypeNames(rootNode: Node): string[] {
+    const names = new Set<string>()
+    const stack: Node[] = [rootNode]
+    while (stack.length > 0) {
+      const n = stack.pop()!
+      if (CSHARP_TYPE_DECLARATIONS.has(n.type)) {
+        const text = this.declaredTypeNameOf(n)
+        if (text) names.add(text)
+      }
+      for (let i = n.namedChildCount - 1; i >= 0; i--) {
+        const c = n.namedChild(i)
+        if (c) stack.push(c)
+      }
+    }
+    return [...names].sort()
+  }
+
+  /** The type name a declaration node introduces, tolerant of a mis-parsed `partial` header. */
+  private declaredTypeNameOf(n: Node): string | null {
+    const hasError = (n.children ?? []).some((c) => c?.type === "ERROR")
+    if (hasError) {
+      const kw = (n.children ?? []).find((c) =>
+        c != null && (c.type === "class" || c.type === "struct" || c.type === "interface" ||
+          c.type === "enum" || c.type === "record"))
+      if (kw) {
+        // Walk the raw text from the keyword to the first identifier-like run.
+        const after = n.text.slice(kw.startIndex - n.startIndex + kw.text.length)
+        const m = /^\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(after)
+        if (m) return m[1]!
+      }
+    }
+    const id = n.childForFieldName("name")
+    return id?.text?.trim() || null
   }
 
   /**

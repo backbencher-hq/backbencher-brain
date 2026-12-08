@@ -11,13 +11,15 @@
  * they differ. If a seed does not move the verifier, the verifier is blind to that class.
  */
 import Database from "better-sqlite3"
-import { copyFileSync, mkdtempSync, readFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs"
 import * as path from "node:path"
 
 const src = process.argv[2]
 if (!src) { console.error("usage: falsify-c.mts <brain.db>"); process.exit(2) }
-const dir = mkdtempSync(path.join(tmpdir(), "falsify-"))
+// THE COPY LIVES IN THE WORKSPACE: /tmp is wiped between tool calls here, so a copy written
+// there can vanish mid-run and make a passing assertion meaningless.
+const dir = path.join(process.cwd(), ".tmp-c-family", "falsify")
+mkdirSync(dir, { recursive: true })
 const copy = path.join(dir, "brain.db")
 copyFileSync(src, copy)
 console.log(`seeded store: ${copy}`)
@@ -91,7 +93,10 @@ const run = (p: string) => {
   const out = execSync(`npx tsx script/xl/verify/run-c.mts ${p} c`, { encoding: "utf8", cwd: process.cwd(), maxBuffer: 64 * 1024 * 1024 })
   const wrongLines = new Set(out.split("\n").filter((l) => l.includes("] ") && (l.includes("R1-") || l.includes("R2-") || l.includes("R3-"))).map((l) => l.trim()))
   const m = /WRONG = (\d+) of (\d+)/.exec(out)
-  return { wrong: Number(m?.[1] ?? -1), total: Number(m?.[2] ?? -1), lines: wrongLines, out }
+  const rh = /R1\(static cross-TU\)=(\d+)\s+R2\(macro outside closure\)=(\d+)\s+R3\(name absent\)=(\d+)/.exec(out)
+  return { wrong: Number(m?.[1] ?? -1), total: Number(m?.[2] ?? -1),
+           r1: Number(rh?.[1] ?? -1), r2: Number(rh?.[2] ?? -1), r3: Number(rh?.[3] ?? -1),
+           lines: wrongLines, out }
 }
 const base = run(src)
 console.log(`\nbaseline: WRONG=${base.wrong} of ${base.total}`)
@@ -105,8 +110,8 @@ console.log(`\nverdict deltas: +${added.length} new WRONG lines, -${removed.leng
 // ── the three assertions ────────────────────────────────────────────────────────────────────
 const say = (ok: boolean, msg: string) => console.log(`  ${ok ? "PASS" : "FAIL"}  ${msg}`)
 say(seeded.wrong > base.wrong, `the checker GOES RED on seeded wrong rows (${base.wrong} -> ${seeded.wrong})`)
-say(added.some((l) => l.includes("R1-static-cross-TU")), "SEED 1 is caught by the R1 rule")
-say(added.some((l) => l.includes("R3-name-absent")), "SEED 2 is caught by the R3 rule")
+say(seeded.r1 > base.r1, `SEED 1 raised the R1 census (${base.r1} -> ${seeded.r1})`)
+say(seeded.r3 > base.r3, `SEED 2 raised the R3 census (${base.r3} -> ${seeded.r3})`)
 // SEED 3 control: it must NOT appear among the added WRONG lines
 if (seed3) {
   const controlHit = added.some((l) => l.includes(`${seed3.srp}:${seed3.ln}`))
