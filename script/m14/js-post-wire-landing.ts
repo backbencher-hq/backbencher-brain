@@ -111,6 +111,26 @@ const buildFacts = (rel: string, src: string): Facts => {
 
 const relOf = (root: string, p: string) => path.relative(root, p).replace(/\\/g, "/")
 
+// ── A CLause MAY NAME A BARREL, AND THE PASS IS SUPPOSED TO LAND ON THE DECLARER. ──────────
+//
+// MEASURED: `internal/client/dev/validation.js` does `import * as e from '../errors.js'` and
+// reads `e.invalid_snippet_arguments`. `internal/client/errors.js` is GENERATED and contains
+// only `export * from '../shared/errors.js'`. The pass resolved the row to
+// `internal/shared/errors.js` — the file that actually declares the name — which is CORRECT,
+// while this instrument's expectation named the barrel and scored it wrong-file.
+//
+// So the expectation accepts ANY file on the re-export chain, not only the first hop. The pass
+// is right to prefer the terminal declarer: a target pointing at a file that merely re-exports
+// is a weaker answer for every consumer of the graph.
+const isBarrel = (rel: string, factsByRel: Map<string, Facts>): boolean => {
+  try {
+    const src = readFileSync(path.join(projDir, rel), "utf8")
+    return /^\s*export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']/m.test(src)
+  } catch {
+    return false
+  }
+}
+
 const main = async () => {
   const { getProjectId } = await import(path.join(repoRoot, "src/cli/index.ts"))
   const { indexProjectParallel } = await import(path.join(repoRoot, "src/ast/parallel-indexer.ts"))
@@ -145,7 +165,7 @@ const main = async () => {
   const rows = raw.prepare(
     `SELECT r.relationship_type AS t, r.target_external AS tgt, r.metadata AS md,
             sf.relative_path AS sfile, ts.name AS tname, tf.relative_path AS tfile,
-            ss.parameters AS sparams, r.target_symbol_id AS tid
+            ss.parameters AS sparams, r.target_symbol_id AS tid, r.line_number AS lineno
        FROM brain_relationship r
        LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
        LEFT JOIN brain_file sf ON sf.id = ss.file_id
@@ -171,6 +191,11 @@ const main = async () => {
     if (facts.declared.has(leaf)) { ownFile++; continue }
     let callee: string | null = null
     try { callee = String(JSON.parse(String(r.md ?? "{}"))?.calleeExpression ?? "") || null } catch { callee = null }
+    // THE SOURCE LINE, for the rows that record no receiver. Without it a member access like
+    // `sources.get(key)` is indistinguishable from a bare reference to an imported `get`, and
+    // crediting the import for it is a false expectations.
+    let srcLine = ""
+    try { srcLine = readFileSync(path.join(projDir, facts.rel), "utf8").split("\n")[Number(r.lineno) - 1] ?? "" } catch { srcLine = "" }
     let params: string[] = []
     try {
       const parsed = JSON.parse(String(r.sparams ?? "[]"))
@@ -186,6 +211,29 @@ const main = async () => {
       const target = resolveModule(facts.rel, mod, fileByRel)
       if (target) exp = { route: "namespace", file: target, symbol: leaf }
     }
+    // A MEMBER ACCESS IS NOT THE IMPORTED BINDING. `sources.get(key)` where `sources` is a
+    // LOCAL variable (a Map) is Map.prototype.get — a runtime builtin — even though the same
+    // file also does `import { get } from '../internal/client/runtime.js'`. The bare leaf is
+    // identical, so a rule that matches on the leaf alone credits the import for a call it has
+    // nothing to do with. Measured: this single confusion scored ~200 rows of `reactivity/map.js`
+    // as detached when the row is not import-decidable at all.
+    //
+    // The discriminator is the RECORDED receiver: when `calleeExpression` is `x.leaf` and `x` is
+    // not a namespace import, the reference is a member of `x`, so the import statement decides
+    // nothing and the row is undecidable here (NOT a failure).
+    // A MEMBER ACCESS IS NOT THE IMPORTED BINDING, whether or not a receiver was recorded.
+    // `sources.get(key)` on a LOCAL Map is Map.prototype.get; the file may still import a
+    // `get` for other lines. Where `calleeExpression` is absent the SOURCE LINE answers, and it
+    // is the stronger evidence of the two because it is what a reader sees.
+    const memberOfLocal = !!callee && callee.includes(".") &&
+      !(nsName && facts.namespace.has(nsName))
+    const asMemberOnLine = new RegExp(`[A-Za-z_$][\\w$]*\\s*\\.\\s*${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
+    const bareOnLine = new RegExp(`(?<![.\\w$])${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
+    if ((memberOfLocal && callee!.slice(callee!.indexOf(".") + 1) === leaf) || (asMemberOnLine && !bareOnLine)) {
+      undecidable++
+      continue
+    }
+
     if (!exp && facts.named.has(leaf)) {
       const b = facts.named.get(leaf)!
       const target = resolveModule(facts.rel, b.module, fileByRel)
@@ -207,9 +255,25 @@ const main = async () => {
     }
     if (!exp) { undecidable++; continue }
 
+    // THE ACCEPTED FILE SET: the clause's module, plus — when that module is a barrel — every
+    // file its re-export chain reaches that DECLARES the symbol. Both hops are correct answers.
+    const accepted = new Set<string>([exp.file])
+    if (isBarrel(exp.file, factsByRel)) {
+      const seen = new Set<string>([exp.file])
+      const walk = (rel: string) => {
+        let src = ""
+        try { src = readFileSync(path.join(projDir, rel), "utf8") } catch { return }
+        for (const m of src.matchAll(/export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']([^"']+)["']/g)) {
+          const next = resolveModule(rel, m[1], fileByRel)
+          if (next && !seen.has(next)) { seen.add(next); accepted.add(next); walk(next) }
+        }
+      }
+      walk(exp.file)
+    }
+    const matchesDeclarer = (file: unknown) => accepted.has(String(file ?? ""))
     const verdict: keyof C =
       !r.tname ? "detached"
-        : (String(r.tfile) === exp.file && String(r.tname) === exp.symbol) ? "landed"
+        : (matchesDeclarer(r.tfile) && String(r.tname) === exp.symbol) ? "landed"
           : (String(r.tname) === exp.symbol ? "wrong-file" : "no-symbol")
     const c = counts[exp.route] ?? (counts[exp.route] = { landed: 0, "wrong-file": 0, detached: 0, "no-symbol": 0 })
     c[verdict]++
