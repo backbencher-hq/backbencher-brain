@@ -896,3 +896,136 @@ about the analyzer, and must not be quoted as the reachable population.
 project" are different claims, and only the second licenses a conclusion about the analyzer. My first
 version asserted the second from evidence about the first. Caught by checking the claim against the
 data it was derived from, before the lead acted on it.
+
+## TS-T8 — IS "RESOLVED" ACTUALLY TRUE? (TypeScript, 5,895-file corpus, 387,317 resolved rows)
+
+Every number this campaign produced treats `target_symbol_id IS NOT NULL` as "resolved"; none checked
+that the target is the RIGHT symbol. This is the verification pass for TypeScript.
+
+### The checker, and how it was falsified FIRST (rule #1)
+
+The naive check — "is the target's name on the source line" — **passes 4,940 of 4,943 (99.94%)**, which
+is why it is worthless: a wrong-FILE binding necessarily has the name on the line. That number is
+recorded here as the negative control, run by `namecheck.mts` against the vue store.
+
+The real checker asks a **reachability** question instead: TypeScript modules are closed, so a
+cross-file reference is legal only if the source file imports the target's module (directly, or through
+a barrel it imports), or the name is ambient/global. When none hold, the binding is provably wrong.
+
+**Falsification, 4 arms, all passing** (`falsify.mts`, on BOTH corpora, through the same `verifyRow()`
+the census uses):
+
+| arm | seed | expect | got |
+|---|---|---|---|
+| A1 | wrong file, name absent from line | WRONG | **WRONG** |
+| A2 | wrong file, **name IS on the line** | WRONG | **WRONG** |
+| A3 | same-file binding (control) | UNVERIFIABLE | **UNVERIFIABLE** |
+| A4 | registered `global.x` helper (control) | OK | **OK** |
+
+A2 is the decisive arm: a name-presence checker **cannot** fail it. Passing it is what proves this
+checker is not that checker.
+
+### Two false-positive classes found and removed BEFORE reporting
+
+1. **Registered globals.** `test/vitest.setup.ts` writes `global.waitForUpdate = waitForUpdate`; a
+   caller then names it legally with no import. This alone produced 11 WRONG rows on vue that are all
+   TRUE bindings. The checker now reads every `global.X =` / `globalThis.X =` from the corpus.
+2. **Ambient namespaces.** `types/umd.d.ts` declares `export as namespace Vue`, so `Vue.ComponentOptions`
+   is nameable with no import. Two umd-test rows were false positives. Note this required scanning
+   `.d.ts` files **on disk** because the indexer excludes them by design
+   (`analysis-exclusions.ts:44`) — so the ambient set must come from the tree, not the store.
+
+After both removals: vue 10 -> **8** WRONG; every remaining row was checked by hand against source.
+
+### THE TABLE — TypeScript, vscode-complete
+
+```
+receipt: table rows=1,215,428  resolved (all langs)=691,151  TS resolved=387,317
+```
+
+| type | resolved | OK | WRONG | UNVERIFIABLE | NO_SOURCE | wrong% |
+|---|---:|---:|---:|---:|---:|---:|
+| contains | 112,569 | 1,998 | 0 | 110,571 | 0 | 0.00% |
+| references | 112,405 | 60,645 | **1,303** | 50,457 | 0 | 1.16% |
+| calls | 107,811 | 55,903 | **696** | 51,212 | 0 | 0.65% |
+| uses | 27,457 | 431 | **139** | 26,887 | 0 | 0.51% |
+| instantiates | 15,758 | 11,741 | **144** | 3,873 | 0 | 0.91% |
+| overrides | 4,925 | 1,369 | 0 | 3,556 | 0 | 0.00% |
+| extends | 4,102 | 2,752 | **5** | 1,345 | 0 | 0.12% |
+| implements | 2,025 | 1,467 | **9** | 549 | 0 | 0.44% |
+| decorates | 216 | 176 | 0 | 40 | 0 | 0.00% |
+| mixes_in | 47 | 47 | 0 | 0 | 0 | 0.00% |
+| renders | 2 | 2 | 0 | 0 | 0 | 0.00% |
+| **TOTAL** | **387,317** | **136,531** | **2,296** | **248,490** | **0** | **0.59%** |
+
+**WRONG by binding strategy** — the defect is NOT confined to one lane's strategy:
+
+```
+references    i13-ranked 624 · ? 289 · r2-bare-name 70 · r1-qualified-name 320
+calls         owner-member 657 · i13-ranked 31 · r2-bare-name 5 · r1-qualified-name 3
+instantiates  r1-qualified-name 71 · i13-ranked 58 · r2-bare-name 15
+uses          i13-ranked 138 · ? 1
+implements    r2-bare-name 6 · i13-ranked 3
+extends       i13-ranked 3 · r2-bare-name 2
+```
+
+**Second, independent prover.** A row whose recorded spelling is qualified (`TreeSitter.Tree`) but
+whose bound target lives under a DIFFERENT owner contradicts itself. Comparing the two rules:
+
+```
+R1 (reachability) WRONG only : 1,985
+BOTH rules agree WRONG       :   311
+R2 (qualifier) WRONG only    :   158
+```
+
+311 rows are called wrong by two independent derivations. The 158 R2-only rows are **not** promoted to
+WRONG in the table — e.g. `vscode.TextDocument` bound to a same-file `ExtHostTestingResource.TextDocument`
+is a genuine mis-binding only decidable with scope analysis.
+
+### WRONG shapes (verified against source by hand)
+
+- **`references` — `Range` bound to semver's `Range`.** `api/browser/mainThreadEditor.ts` imports
+  `{ IRange, Range } from '../../../editor/common/core/range.js'` (line 10) and never imports semver;
+  ~40 rows bound `Range` to `base/common/semver/semver.js:52`. Strategy `r1-qualified-name`.
+- **`references` — `TreeSitter.Tree` bound to `ViewType.Tree`.** `treeSitterTree.ts:21,132,186,303,320,328,406`
+  write `TreeSitter.Tree`; the row bound the `ViewType.Tree` ENUM MEMBER in `api/browser/viewsExtensionPoint.ts:84`.
+  The qualifier in the row's own spelling refutes the binding.
+- **`references` — `DOM.IFocusTracker` bound to `mainThreadEditor.ts`'s `IFocusTracker`.** `actionbar.ts:88`
+  writes `private focusTracker: DOM.IFocusTracker`; the file never imports the api layer.
+- **`calls` — `Set.add` bound to a class the file cannot reach.** `env.ts:78` declares
+  `_Set = class Set implements SimpleSet { add(...) }`; `compileScript.ts` and `to-have-warned.ts` call
+  `Set.add` on the BUILTIN `Set`. Strategy `owner-member` — 657 of the 696 `calls` WRONG rows.
+- **`implements` — `vscode.Webview` bound to the `ViewType.Webview` enum member.**
+
+### The lead's r1 figure, re-measured three independent ways — and it DISAGREES
+
+| derivation | rows |
+|---|---|
+| A: `bindingBasis='r1-qualified-name'` + bare spelling + cross-file (TS) | **3,007** |
+| B: `target_external = target.qualified_name = target.name` (the JOIN's unscoped case) | **3,009** |
+| C: of A, no import reaches the target's file (verifier machinery) | **2,862** |
+| lead's figure | 4,042 / 3,238 |
+
+A and B agree to within 2 rows, so the population is not in dispute — the **difference is scope**: the
+lead measured across "every store on disk" at one instant, and the 4,042 figure is larger than this
+corpus's 3,007 because it sums stores this lane does not hold. I could not reproduce 4,042 from any
+single store I have, and I am recording that rather than adopting a number I did not derive.
+**The defect itself is confirmed independently**: `Range -> semver.js`, `TreeSitter.Tree -> ViewType.Tree`
+and `DOM.IFocusTracker -> mainThreadEditor.ts` are all `r1-qualified-name` rows and all genuinely wrong.
+
+## TS-T9 — THE `uses` CEILING (the lead's priority parameter)
+
+Does an unresolved `uses` row name a leaf that exists as a project member AT ALL? A row whose leaf
+declares nothing anywhere is unanswerable; one naming a UNIQUE member is reachable *if* a receiver can
+be typed.
+
+| corpus | unresolved `uses` (TS) | no declaration | **exactly one** | multiple |
+|---|---:|---:|---:|---:|
+| vue | 672 | 198 (29.5%) | **118 (17.6%)** | 356 (53.0%) |
+| vscode-complete | 96,922 | 4,921 (5.1%) | **25,207 (26.0%)** | 66,794 (68.9%) |
+
+**The answer: `uses` has a reachable ceiling of about a quarter (26.0%), not most of it.** Two-thirds of
+unresolved `uses` name a leaf with MULTIPLE project declarations, where a name binding is the retracted
+guess no matter how good the receiver typing is. So `uses` is not "mostly noise" (the lead's worry) and
+not "mostly fixable" either — it is ~26% receiver-proof-bound, and the 68.9% multi-declaration share is
+a hard ceiling that no inference work can move.
