@@ -241,9 +241,29 @@ def check(row):
             return "WRONG", f"contains line {ln} is not the member's declaration line {tline}"
         if name_at(lines, ln, tname, 0):
             return "OK", "declaration line names the member"
+        # THE SPELLING TEST ONLY MEANS ANYTHING FOR A LANGUAGE THAT NAMES SYMBOLS TEXTUALLY.
+        #
+        # LOGIC ERROR THAT COST 90 FALSE FAILURES. I tested `name in line` and, when it failed,
+        # declared WRONG — justified by "an identifier must appear on its declaration line". That
+        # reasoning is sound for JS identifiers and WRONG for structural symbols, whose name is a
+        # POSITION rather than text: a YAML sequence element is `item_0` (the line is `- cron: ...`),
+        # a CSS rule is `.sourceRow`, a markdown heading is `Features#2`. Those names can never
+        # appear on their line, so the test was GUARANTEED to fail — it was not measuring the store,
+        # it was measuring my assumption that every symbol is a JS identifier.
+        #
+        # The guard: only call a `contains` row WRONG when the file's LANGUAGE names symbols
+        # textually AND the name has identifier shape. Anything else gets the declaration-line
+        # verdict only, which is the real content of a `contains` edge.
         IDENT = re.compile(r"^[A-Za-z_$][\w$]*$")
-        if not IDENT.match(tname):
-            return "UNVERIFIABLE", f"synthesized structural name {tname!r}: declaration line confirmed, spelling is positional"
+        TEXTUAL = {"javascript", "typescript", "tsx", "jsx", "python", "go", "rust", "java",
+                   "kotlin", "scala", "c", "cpp", "csharp", "fsharp", "ruby", "php", "swift",
+                   "dart", "lua", "julia", "perl", "elixir", "erlang", "haskell", "clojure",
+                   "zig", "nim", "clean", "solidity", "groovy", "objc", "matlab", "r", "shell",
+                   "bash", "powershell"}
+        src_lang = (files.get(src_rel) or "").lower()
+        if src_lang not in TEXTUAL or not IDENT.match(tname):
+            return "UNVERIFIABLE", (f"structural/positional name {tname!r} in {src_lang or 'unknown'} "
+                                    f"language: declaration line confirmed, spelling is not textual")
         return "WRONG", f"identifier named {tname!r} absent from its own declaration line"
 
     # ---- imports/exports: the statement line must name the target
