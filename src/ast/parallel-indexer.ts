@@ -4583,7 +4583,31 @@ export function applyP02BindingGates(
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
        AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'
-       `,
+       -- A NESTED-TYPE IMPORT OF PROJECT CODE IS NOT AN EXTERNAL DEPENDENCY.
+       --
+       -- 'import com.foo.LocalCache.Strength;' names a MEMBER TYPE of a type this project declares.
+       -- The specifier is dotted and non-relative, so the shape rules above call it external - but
+       -- LocalCache is project code, so its nested Strength is project code too. Java batches an
+       -- inner type's import with the ordinary package import, and nothing above asks whether the
+       -- OUTER type exists in this project.
+       --
+       -- Measured by the java lane on Guava: 410 refutable external claims; the flagship is
+       -- CacheBuilder.java:33 importing LocalCache.Strength (a project enum) while Strength was
+       -- claimed external at 7 lines. A declared-external row is read by bb_graph/bb_impact as a
+       -- package dependency, so a false one silently adds edges the project does not have.
+       --
+       -- The guard asks whether the project declares a symbol named by an INTERIOR segment of the
+       -- specifier (neither first nor last) - which is what an inner-type import names.
+       -- NOTE: the alias below is 'pfx', not 'outer'. OUTER is a reserved SQL word, and using it
+       -- made the ENTIRE statement fail to prepare - the failure read as 'near WHERE', which is
+       -- why it looked like a structural problem rather than a naming one.
+       AND NOT EXISTS (
+         SELECT 1 FROM brain_symbol pfx
+         WHERE pfx.project_id = '${projectId}'
+           AND length(pfx.name) > 0
+           AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier')
+               LIKE '%.' || pfx.name || '.%'
+       )`,
     // 3. An import of a bare module name must not cross a language boundary
     //    (L-2: a Go import of "os" cannot be satisfied by a YAML key). Same-
     //    language bare imports keep their pre-existing behavior — this gate is
@@ -4721,7 +4745,19 @@ export function applyP02BindingGates(
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
        AND NOT EXISTS (
          SELECT 1 FROM brain_symbol bs
-         WHERE bs.project_id = '${projectId}' AND bs.name = brain_relationship.target_external)`,
+         WHERE bs.project_id = '${projectId}' AND bs.name = brain_relationship.target_external)
+       -- THE SAME NESTED-TYPE GUARD AS STATEMENT 2b. Without it here, an analyzer that publishes
+       -- metadata.isExternal true (rather than an importedBinding) bypasses 2b entirely and
+       -- this statement promotes the claim - which is exactly what the java fixture did. The two
+       -- statements claim on DIFFERENT keys and each needs its own copy of the guard; a guard
+       -- added to one of N sites is this campaign's most repeated defect.
+       AND NOT EXISTS (
+         SELECT 1 FROM brain_symbol pfx2
+         WHERE pfx2.project_id = '${projectId}'
+           AND length(pfx2.name) > 0
+           AND json_extract(COALESCE(brain_relationship.metadata, '{}'), '$.importedBinding.specifier')
+               LIKE '%.' || pfx2.name || '.%'
+       )`,
   ]
   // ── L6: A NAME-ONLY BINDING IS NOT CONFIDENCE 1.0, IN ANY LANGUAGE ────────
   //

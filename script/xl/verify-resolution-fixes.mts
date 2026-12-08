@@ -724,6 +724,69 @@ console.log("Go package locality — a bare callee is rebound to its own package
   )
 }
 
+// ── JAVA NESTED-TYPE IMPORT: a project enum's member is not an external dependency ─────────────
+//
+// `import com.foo.LocalCache.Strength;` names a MEMBER TYPE of a type the project declares. The
+// specifier is dotted and non-relative, so statement 2b's shape rules call it external — but
+// LocalCache is project code, so its nested Strength is project code too. Java batches an inner
+// type's import with the ordinary package import, and nothing asked whether the OUTER type exists.
+//
+// Found by the java lane on Guava (410 refutable external claims; CacheBuilder.java:33 imports
+// LocalCache.Strength, a project enum, while Strength was claimed external at 7 lines). A
+// declared-external row is read by bb_graph/bb_impact as a package dependency, so a false one
+// silently adds edges the project does not have.
+
+console.log("")
+console.log("Java nested-type import — the outer type being project code blocks the external claim")
+{
+  const { applyP02BindingGates } = await import("../../src/ast/parallel-indexer")
+  const fileJ = `${projectId}:nest-a.java`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'nest-a.java', 'nest-a.java', 'java', 'seed', 0, 0, 0)`,
+  ).run(fileJ, projectId)
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_symbol
+       (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+     VALUES (?, ?, ?, 'LocalCache', 'LocalCache', 'class', 'file', 1)`,
+  ).run(`${projectId}:nest-outer`, projectId, fileJ)
+
+  const mkRel = (id: string, target: string, spec: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, NULL, NULL, ?, 'uses', 0.5, ?)`,
+    ).run(
+      id, projectId, target,
+      JSON.stringify({ importedBinding: { specifier: spec, imported: target }, isExternal: true }),
+    )
+
+  mkRel(`${projectId}:rel:nest-project`, "Strength", "com.foo.LocalCache.Strength")
+  mkRel(`${projectId}:rel:nest-genuine`, "Preconditions", "com.google.common.base.Preconditions")
+
+  applyP02BindingGates(db as any, projectId)
+
+  const projectNested = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS ext FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:nest-project`)
+  const genuine = one(
+    `SELECT json_extract(metadata,'$.isExternalTarget') AS ext FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:nest-genuine`)
+
+  check(
+    "an inner type of a PROJECT-declared class is NOT claimed external",
+    projectNested?.ext !== 1,
+    `isExternalTarget=${String(projectNested?.ext)} (claiming project code external adds phantom deps)`,
+  )
+  check(
+    "a genuinely external import is STILL claimed (the guard is not a blanket refusal)",
+    genuine?.ext === 1,
+    `isExternalTarget=${String(genuine?.ext)} for com.google.common.base.Preconditions`,
+  )
+}
+
 console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
