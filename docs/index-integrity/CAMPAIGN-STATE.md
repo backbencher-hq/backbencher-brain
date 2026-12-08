@@ -447,3 +447,36 @@ found. A consistent story from one instrument would have shipped.
 When a lane's measurement disagrees with the lead's, **do not reconcile it by assuming one is
 sloppy**. Re-derive. Here the lead was wrong and the lane was right, and the disagreement was the
 single most valuable signal of the session.
+
+---
+
+## WHAT HAS NO CORPUS (stated as absence, not as a pass)
+
+**C++ has no corpus and therefore no verification table.** All 8 `.cpp` files in `.corpus2/redis`
+live under `deps/`, which the indexer skips by pattern; the store holds 0 cpp files and 0 cpp
+rows. The c-family lane correctly refused to produce a table from 8 vendored files. C++ is
+UNMEASURED, and every C/C++/C# aggregate that includes it is really a C + C# aggregate.
+
+**Kotlin, Swift, Dart, Elixir, Clojure, Solidity** (six of the owner's top-16) have **no corpus,
+no lane, and no store**. They are queued, not done, and must not be counted in any "top-15
+complete" claim.
+
+## THE SETTLED VERIFICATION POSITION
+
+Twelve lanes now have a verification table and every one of them found wrong bindings. The
+campaign can no longer claim that "resolved" means correct, and the consolidated table is in
+`docs/index-integrity/measurements/RESOLVED-TRUTH-CONSOLIDATED.md`.
+
+Three of the findings are invariants with real fix upside, and all were confirmed against source:
+
+| lane | shape | confirmed |
+|---|---|---|
+| lua | other modules' calls bound to a file-local alias | `json_rpc_v2.lua:1` is literally `local assert = assert` |
+| scala | `instantiates` bound to a value | `Swagger.scala:346` is `val File = Value("file")` |
+| c / c# | `static`/`private` target bound across a linkage boundary | `server.h:3459` declares `mstime` publicly; the bound copy is `static` in another TU |
+
+The Lua one is the sharpest: the analyzer-side guard works, the resolver does not, and 499 of the
+affected rows carry `bindingBasis: i13-ranked` — a strategy with 7,328 cross-file rows on that
+store, 7,178 of them with no import reaching the target. `i13-ranked` is a tiered pick
+(same-file, then same-language, then anywhere) whose last two tiers have no scoping, exactly like
+the r1 defect fixed this session.
