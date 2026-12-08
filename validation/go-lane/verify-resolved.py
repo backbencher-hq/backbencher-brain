@@ -318,10 +318,19 @@ def main():
                     if fb in ("(", "["):
                         return 0
                     return 2
-                # uses / references: prefer a non-callee occurrence
+                # uses / references: prefer a non-callee occurrence.
+                #
+                # A QUALIFIED OCCURRENCE OUTRANKS A BARE ONE, and getting this backwards
+                # produced a FALSE NEGATIVE I only found when the guard withdrew 5 rows the
+                # audit had called correct. `func (l *Listener) getListener() net.Listener {`
+                # contains a BARE `Listener` (the RECEIVER TYPE) and a QUALIFIED `net.Listener`.
+                # Scoring bare first made the audit judge the receiver type, find it in-package,
+                # and return OK — never examining the external selector the row is actually
+                # about. A qualified occurrence carries STRONGER evidence than a bare one (the
+                # qualifier decides the package), so it is preferred, not deprioritised.
                 if fb in ("(", "["):
                     return 2
-                return 0 if o["kind"] == "bare" else 1
+                return 0 if o["kind"] == "dot-access" else 1
             chosen = min(occs, key=score)
             dense_callee_only = all(o["followedBy"] in ("(", "[") for o in occs)
             if rt in ("uses", "references") and dense_callee_only:

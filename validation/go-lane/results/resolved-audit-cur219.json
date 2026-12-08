@@ -185,15 +185,15 @@
     },
     "references": {
       "resolved": 3590,
-      "verifiedOK": 3446,
-      "wrong": 108,
-      "unverifiable": 36,
+      "verifiedOK": 3431,
+      "wrong": 117,
+      "unverifiable": 42,
       "reasons": {
-        "embedded-field-declared-on-line": 3,
+        "embedded-field-declared-on-line": 7,
         "line-imprecise-name-elsewhere-in-declaration": 6,
-        "qualified-by-external-import-but-bound-in-project": 59,
-        "member-access-needs-receiver-typing": 27,
-        "qualified-wrong-package": 44,
+        "qualified-by-external-import-but-bound-in-project": 62,
+        "member-access-needs-receiver-typing": 29,
+        "qualified-wrong-package": 50,
         "bare-name-cross-package": 2,
         "member-access-bound-to-package-level-symbol": 3
       },
@@ -290,16 +290,16 @@
     },
     "uses": {
       "resolved": 3534,
-      "verifiedOK": 1328,
-      "wrong": 53,
-      "unverifiable": 2153,
+      "verifiedOK": 1210,
+      "wrong": 49,
+      "unverifiable": 2275,
       "reasons": {
-        "member-access-needs-receiver-typing": 2095,
+        "member-access-needs-receiver-typing": 2217,
         "member-access-bound-to-package-level-symbol": 24,
         "only-callee-mentions-on-line": 58,
-        "bare-name-cross-package": 8,
         "qualified-by-external-import-but-bound-in-project": 18,
-        "qualified-wrong-package": 3
+        "qualified-wrong-package": 3,
+        "bare-name-cross-package": 4
       },
       "wrongSamples": [
         {
@@ -358,17 +358,6 @@
           "why": "a member access (`x.Resource`) bound to a type declared at package level; a member access denotes a member of the receiver's type"
         },
         {
-          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAgentService_JSON_OmitTaggedAdddresses:2010:name:uses:2031",
-          "type": "uses",
-          "src": "api/agent_test.go:2031",
-          "boundTo": "name",
-          "boundIn": "acl/acl_test.go",
-          "targetKind": "property",
-          "line": "name := tc.name",
-          "expr": "tc.name",
-          "why": "bare identifier bound to another package; Go has no such scope"
-        },
-        {
           "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:toHTTP:999:Host:uses:1027",
           "type": "uses",
           "src": "api/api.go:1027",
@@ -387,6 +376,17 @@
           "boundIn": "api/agent.go",
           "targetKind": "struct",
           "line": "if services[0].ServicePort != proxy.Port {",
+          "expr": "services[0].ServicePort",
+          "why": "a member access (`x.ServicePort`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/catalog_test.go:TestAPI_CatalogConnectNative:653:ServicePort:uses:706",
+          "type": "uses",
+          "src": "api/catalog_test.go:706",
+          "boundTo": "ServicePort",
+          "boundIn": "api/agent.go",
+          "targetKind": "struct",
+          "line": "if services[0].ServicePort != service.Port {",
           "expr": "services[0].ServicePort",
           "why": "a member access (`x.ServicePort`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
         }
