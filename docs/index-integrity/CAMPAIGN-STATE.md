@@ -567,3 +567,62 @@ react     UNAVAILABLE - three attempts lost to disk/lock; the fourth is running 
 The 71.1% figure with which this campaign opened was inflated by a checker defect in the same
 direction as the pass it was judging. The defect it identified was real; its size was overstated by
 three times.
+
+---
+
+## LANGUAGE LANE SCOREBOARD (dated, with the instrument that produced each number)
+
+| language | wrong rate | status |
+|---|---:|---|
+| markdown / data | 0.02% | verified, fix landed |
+| python | 0.04% | re-measured on current code |
+| **typescript** | **0.21%** | corrected from 0.59% — see the retraction below |
+| c | 0.06% | 290 -> 6 after the linkage guard |
+| bash | 0.00% | 11 -> 0, refusal wired |
+| c# | 0.75% | 683 -> 67 after the private-owner guard |
+| go | ~0.4% | 188 -> 63 after two guards |
+| rust | 1.36% | no fix attempted; receiver typing ruled out on arithmetic |
+| scala / lua / r | 0.85% / 2.7% / 2.93% | refusals wired, not re-measured |
+| java | 9.00% (STALE) | 116,000+ rows moved; table predates every fix |
+| javascript | **1.6%** | 71.1% -> 1.6%, moment, corrected checker |
+| c++ | UNMEASURED | no corpus: all 8 .cpp files under deps/, skipped |
+| kotlin, swift, ruby, elixir, dart, clojure, solidity | UNMEASURED | analyzers exist, no corpus, no lane, never verified |
+
+## THE TYPESCRIPT RETRACTION: A TABLE CAN BE WRONG IN THE FLATTERING DIRECTION
+
+The lane reported 2,296 wrong (0.59%) and then retracted to **802 (0.21%)** after finding three bugs
+in its own instrument:
+
+1. **`run-verify.mts` imported a STALE SCRATCH COPY of the library** (`.tmp-ts-lane/tsverify-lib.mts`,
+   untracked), snapshotted before the ambient guards, barrel walk and inheritance rule were committed.
+   So fixes were reported as applied while the runner executed code without them. 2,296 -> 1,599.
+2. **The verifier did not clamp at the root.** `path.posix.normalize` preserves leading `..`, so an
+   over-climbing specifier resolved to a path outside the project and the row was called WRONG.
+   1,112 of the 1,599 were in ONE SUBTREE for this reason. **The shipped module clamped correctly;
+   the verifier and the module disagreed, and the module was right.**
+3. **The corpus staging flattened a directory level.** `rsync src/vs/{base,platform,editor,workbench/api}`
+   turned `workbench/api` into `api/`, one level shallower than its imports were written against.
+   386 of 5,895 files carried real contents but false relative paths.
+
+### The rules
+- **A verifier and the module it verifies must be compared, not assumed to agree.** Every disagreement
+  found tonight was resolved in the module's favour at least once.
+- **A scratch copy of a library is not the library.** If the runner imports a snapshot, every fix
+  committed after that snapshot is invisible to the measurement.
+- **A staged corpus can be wrong in a way file counts do not reveal.** Relative paths are the thing
+  under test; flattening one level invalidates the import graph for a whole subtree.
+
+## OWNER-MEMBER: REFUSED BY MEASUREMENT, NOT UNMEASURED
+
+The `Set.add` -> `env.ts` class was 18 wrong rows, not 657 (the 657 was stale-library output). And the
+proposed uniqueness rule is unsound on its own terms:
+
+    leaf declared MULTIPLE times   39,385 rows   302 wrong
+    leaf declared EXACTLY ONCE     22,481 rows     1 wrong
+
+A "multi-declaration implies refute" rule fires on 39,385 rows to catch 302 — **0.77% precision,
+~39,083 correct bindings withdrawn.** The motivating case does not isolate either: `add` is declared
+81 times project-wide, so uniqueness says nothing about it.
+
+This class is CLOSED. Do not re-open it with receiver typing, which is separately ruled out: `uses`
+has a 26% reachable ceiling and 68.9% of its unresolved rows name a leaf with multiple declarations.
