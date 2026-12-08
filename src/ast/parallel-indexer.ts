@@ -4,6 +4,7 @@
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
+import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
@@ -8269,6 +8270,31 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // Create indexes on temp tables
     rawDb.run(`CREATE INDEX IF NOT EXISTS _res_name_idx ON _res_name(name)`)
     rawDb.run(`CREATE INDEX IF NOT EXISTS _res_name_uniq_idx ON _res_name(name, cnt)`)
+    // ── IMPORT-TARGET RESOLUTION RUNS FIRST, BEFORE ANY NAME PASS ────────────────────────────
+    //
+    // It used to run after every name strategy, and that made 730 of its rows invisible: a name
+    // pass always produces an ANSWER (it picks by ranking), so by the time the import resolver
+    // ran, the import rows it exists to decide were already bound - by coincidence - and it is
+    // written to fill only `target_symbol_id IS NULL`.
+    //
+    // MEASURED on a fresh index of the python corpus: the resolver saw 794 rows in the pipeline
+    // but 1,524 when called directly on the very same store, and `imports bound` stayed at 3,459
+    // instead of 4,140. The 681 rows it resolves were not missing evidence; they were already
+    // claimed by a weaker one.
+    //
+    // An import specifier is STRONGER evidence than a name match: it names the file AND the
+    // binding. So it must decide before any ranking rule sees the row. The cross-language
+    // normalization still runs after all of this, which is the constraint that made the original
+    // placement - and this keeps it.
+    {
+      const imp = resolveImportTargets(rawDb as any, projectId)
+      if (imp.resolved > 0) {
+        log.debug("import-target resolution (M60 JD2)", {
+          scanned: imp.scanned, resolved: imp.resolved, remaining: imp.byReason,
+        })
+      }
+    }
+
 
     // ── CONTAINS LINE-HINT PASS (#612 follow-up; measured by the M14 systems e2e).
     //
@@ -8864,19 +8890,10 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // `path:item` FORM is what failed, not the targets.
     //
     // The decision logic lives in src/ast/import-resolution.ts and is unit
-    // tested there (30 assertions, including every shape it must refuse), so
-    // this is a call, not a fourth copy. It runs BEFORE the cross-language
-    // normalization below on purpose: an edge resolved after that pass would
-    // store cross_file=1 with cross_lang=0 and no bridge, which is the exact
-    // silent-invisibility bug that pass exists to prevent.
-    {
-      const imp = resolveImportTargets(rawDb as any, projectId)
-      if (imp.resolved > 0) {
-        log.debug("import-target resolution (M60 JD2)", {
-          scanned: imp.scanned, resolved: imp.resolved, remaining: imp.byReason,
-        })
-      }
-    }
+    // tested there (30 assertions, including every shape it must refuse), so this is a call,
+    // not a fourth copy. IT NOW RUNS ABOVE, BEFORE THE NAME PASSES - see the block that moved
+    // it. The cross-language normalization still runs after this point, which is the constraint
+    // the original placement was written to satisfy and which the new placement keeps.
 
     // ── The authoritative name-resolution pass (review I13) ──
     //
@@ -11744,6 +11761,47 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // JAVA CROSS-REACTOR AND OVERRIDE-REBIND. Guard 3 refuses a Java row that binds across
+      // two MAVEN REACTORS (guava ships `android/pom.xml` building its own guava as
+      // 33.8.0-android, so the root and android trees are alternative builds of the same
+      // classes). Guard 4 then deliberately re-binds a small set of `overrides` rows that guard 2
+      // unbound but whose evidence names a PROVEN ancestor.
+      //
+      // ORDER IS LOAD-BEARING AND THE LANE SPECIFIED IT: guard 4 must run after guard 2 (it only
+      // sees rows guard 2 unbound) and is placed here so nothing else consumes them first.
+      //
+      // MEASURED on the guava store: guard 3 withdraws 91,640 (root->android 87,203, android->root
+      // 4,437) while keeping 320,340 same-reactor rows and HOLDING BACK 1,324 where no local twin
+      // exists - impossible, but not demonstrable, so not refused. 5,303 cross-module rows within
+      // one reactor survive, as do all gwt sources and targets. Guard 4 binds 45 rows.
+      //
+      // THE 45 IS THE HONEST NUMBER, not the 9,258 first suggested. Of the 19,354 self-edges:
+      // 14,270 name a declaringType that exists in SEVERAL files (Guava nests KeySet/Entries/
+      // Builder inside dozens of outer classes, so a bare type name is not an identity), 4,977
+      // name no type at all, 41 have an ancestor declaring nothing or several overloads, and 21
+      // name a type that is not an ancestor. Only 45 clear every bar. The lane's own first draft
+      // found 141 "provable" rows, 75 of which named an ancestor existing in several files -
+      // `AsMapEntries.spliterator` would have bound to an unrelated `ImmutableSortedMap.EntrySet`.
+      try {
+        const jx = applyJavaCrossReactorRefusal(rawDb as any, projectId)
+        if (jx.withdrawn > 0) {
+          _log.log(
+            `        java cross-reactor: withdrew ${jx.withdrawn} of ${jx.scanned} (same-reactor kept ${jx.sameReactor}, held back ${jx.heldNoLocalTwin})`,
+          )
+        }
+      } catch (jxErr: any) {
+        log.warn("java cross-reactor refusal failed", { error: jxErr?.message })
+      }
+      try {
+        const jr = applyJavaOverrideDeclaringTypeRebind(rawDb as any, projectId)
+        if (jr.bound > 0) {
+          _log.log(
+            `        java override rebind: bound ${jr.bound} (ambiguous name ${jr.refusedAmbiguousName}, unknown type ${jr.refusedUnknownType}, not-an-ancestor ${jr.refusedNotAncestor})`,
+          )
+        }
+      } catch (jrErr: any) {
+        log.warn("java override rebind failed", { error: jrErr?.message })
       }
       // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
       // production edge cannot name a test declaration (all lanes, direction-checked).
