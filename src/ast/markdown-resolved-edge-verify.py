@@ -205,6 +205,12 @@ def names_target(line: str, name: str, kind: str) -> tuple[bool, str]:
         return (name in s), "yaml-fallback"
 
     if kind == "json":
+        # A JSON-derived CALL names a script (`npm run type-check`), and the line is the
+        # script that invokes it rather than a key that declares it. Accepting the name
+        # anywhere on the line is the honest rule for that construct, and it is recorded
+        # under its own rule name so it is distinguishable from a key match.
+        if name and ('"' + name + '"') not in s and name in s:
+            return True, "json-command-token"
         # A key may be nested INSIDE the line rather than opening it:
         #   "github": { "silent": true },
         #   "redirects": [{ "source": "/", "destination": "/ui/" }],
@@ -217,27 +223,72 @@ def names_target(line: str, name: str, kind: str) -> tuple[bool, str]:
         return (name in s), "json-fallback"
 
     if kind == "toml":
+        # TOML names are DOTTED PATHS built from the table header plus the key:
+        # under `[api]`, the key written `enabled = true` publishes `api.enabled`. So the
+        # line names only the LEAF and the comparison is on the last dot-segment. Comparing
+        # the whole path to the line reported 193 correct rows as wrong — every one of them
+        # a nested TOML key.
+        leaf = name.rsplit(".", 1)[-1]
         m = re.match(r"^\[\[?([^\]]+)\]\]?$", s)
         if m:
-            return (m.group(1).strip() == name), "toml-table"
+            return (m.group(1).strip() == name or m.group(1).strip().rsplit(".", 1)[-1] == leaf), "toml-table"
         m = re.match(r"^([A-Za-z0-9_.\-]+)\s*=", s)
         if m:
-            return (m.group(1).strip() == name), "toml-key"
-        return (name in s), "toml-fallback"
+            key = m.group(1).strip()
+            return (key == name or key.rsplit(".", 1)[-1] == leaf), "toml-key"
+        return (leaf in s), "toml-fallback"
 
     if kind == "xml":
+        # ── AN XML LINE CAN DECLARE TWO DIFFERENT THINGS ────────────────────────────────
+        #
+        #   <string name="flutter.last_selected_role">user</string>
+        #
+        # declares the ELEMENT `string` and, inside it, an ATTRIBUTE `name`. A `contains`
+        # row claiming `name` is a property of that element is right: the line does declare
+        # it. The first version of this rule matched the element and returned, so the
+        # attribute branch below was unreachable — dead code that made 20 correct rows read
+        # as WRONG. The attribute forms are therefore tested FIRST, and the element test is
+        # last, because a line can satisfy both and the narrower claim (`name` is an
+        # attribute here, not a child element) is the one a row is making.
+        #
+        # A namespace prefix is part of the written spelling but not part of the name the
+        # store publishes, so `android:name` is reported as `name`.
+        for am in re.finditer(r"([A-Za-z_][\w.:-]*)\s*=\s*[\"']", s):
+            written = am.group(1)
+            if written == name or written.rsplit(":", 1)[-1] == name:
+                return True, "xml-attribute"
         m = re.match(r"^<([A-Za-z_][\w.:-]*)", s)
         if m:
-            return (m.group(1) == name), "xml-element"
-        m = re.match(r'^([A-Za-z_][\w.:-]*)\s*=', s)
-        if m:
-            return (m.group(1) == name), "xml-attribute"
+            written = m.group(1)
+            return (written == name or written.rsplit(":", 1)[-1] == name), "xml-element"
         return (name in s), "xml-fallback"
 
     if kind == "sql":
         return (name in s), "sql-name-in-line"
 
     return (name in s), "fallback-name-in-line"
+
+
+def heading_lines_in_file(root: str, rel: str, name: str, cache: dict) -> list[int]:
+    """1-based lines in this file that declare a markdown heading whose TEXT is `name`.
+
+    Used only for the ordinal check: an anchor `#x-1` names the SECOND heading titled `x`, so
+    the ordinal is verifiable only against the ordered list of such declarations. Kept in its
+    own cache namespace so it can never be confused with the raw line arrays the main loop
+    stores under the file path.
+    """
+    key = ("headings", root, rel, name)
+    if key in cache:
+        return cache[key]
+    lines = read_lines(resolve_path(root, rel))
+    out: list[int] = []
+    if lines:
+        for i, ln in enumerate(lines):
+            m = re.match(r"^(#{1,6})\s+(.*?)\s*#*\s*$", ln.strip())
+            if m and m.group(2).strip() == name:
+                out.append(i + 1)
+    cache[key] = out
+    return out
 
 
 def read_lines(path: str) -> list[str] | None:
@@ -294,6 +345,7 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
         SELECT r.id, r.relationship_type AS rtype, r.line_number AS ln, r.metadata AS meta,
                COALESCE(r.confidence, 0) AS conf,
                ss.id AS src_id, ss.name AS src_name, ss.line_start AS src_line,
+               ss.file_id AS src_file_id,
                sf.relative_path AS src_path, COALESCE(sf.language, '') AS src_lang,
                ts.id AS tgt_id, ts.name AS tgt_name, ts.symbol_type AS tgt_type,
                ts.line_start AS tgt_line
@@ -322,6 +374,7 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
     rule_census: dict[str, Counter] = defaultdict(Counter)
     wrong_rows: list[dict] = []
     file_target_rows: list[dict] = []
+    namespace_rows: list[dict] = []
     unverifiable_rows: list[dict] = []
     line_cache: dict[str, list[str] | None] = {}
 
@@ -455,9 +508,44 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
         # fence/heading line, so a name comparison cannot tell them apart once the ordinal
         # is stripped. Three seeded mutants escaped for exactly that reason. The line
         # identity distinguishes them without reading the ordinal at all.
-        if ok and not at_site_line and r["tgt_line"] is not None and r["tgt_line"] != r["ln"]:
-            ok = False
-            rule = "site-line-mismatch"
+        # A `calls` row is a USE by definition: `"validate": "npm run lint"` names the script
+        # `lint` that is DECLARED on its own line elsewhere in the same file. The name check
+        # above is the right check; the line identity is not an invariant for a call site.
+        # Measured: 3 json calls in website/package.json, all correct bindings.
+        line_identity_applies = rtype != "calls"
+        if ok and line_identity_applies and not at_site_line and r["tgt_line"] is not None and r["tgt_line"] != r["ln"]:
+            # ── WHEN THE LINE IS A DECLARATION, THE TARGET MUST BE DECLARED ON IT ──────
+            #
+            # `contains` is a containment edge: the OWNER's line contains the MEMBER, and the
+            # row's line_number is the member's declaration. Measured 100% (18514/18514 json,
+            # 6298/6298 yaml, 581/581 markdown, 7177/7177 sql, 161/161 toml, 87/87 xml), so a
+            # `contains` row whose target is not declared on its own line is wrong, FULL STOP —
+            # including when the file declares that name more than once, which is exactly the
+            # `code_block.javascript` / `code_block.javascript#2` case: the ordinal names which
+            # one, and a mutant that swaps them is a wrong binding.
+            #
+            # An earlier version excused duplicate names here and let 1 of 25 chartjs seeds and
+            # 5 of 25 socket.io seeds through. The exemption was wrong: a duplicate name is the
+            # case the line resolves, not the case the line cannot decide.
+            #
+            # A SITE row (a reference or a call) is different — its line names a use, and the
+            # declaration lives elsewhere by definition — and it is excluded above.
+            if rtype == "contains":
+                ok = False
+                rule = "site-line-mismatch"
+            else:
+                # For a non-containment declaration-shaped row, the name having ONE
+                # declaration makes the line identity meaningful. Where the file declares the
+                # same name many times (35 `party_kind` keys in one fixture) each row correctly
+                # points at a different one, so the line is compared only when it is unique.
+                dupes = fetch(
+                    con,
+                    "SELECT COUNT(*) AS n FROM brain_symbol WHERE file_id = ? AND name = ? AND symbol_type = ?",
+                    (r["src_file_id"], r["tgt_name"], r["tgt_type"]),
+                )[0]["n"]
+                if dupes <= 1:
+                    ok = False
+                    rule = "site-line-mismatch"
 
         # A `references` row also carries the anchor the link wrote. When present, the
         # slug must derive from the target's heading text — a bound row whose anchor does
@@ -472,8 +560,40 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
             if isinstance(anchor, str) and anchor:
                 expected = anchor_slug(r["tgt_name"] or "")
                 if expected != anchor:
-                    ok = False
-                    anchor_note = f"anchor {anchor!r} != slug({r['tgt_name']!r})={expected!r}"
+                    # ── AN ORDINAL SUFFIX IS LEGITIMATE, NOT A MISMATCH ────────────────
+                    #
+                    # GitHub disambiguates repeated headings with an ordinal: the first is
+                    # `#name`, the SECOND is `#name-1`. Comparing the raw anchor to the slug
+                    # therefore flags every -1 link as wrong — which is what this check did,
+                    # and what it reported on the four rows AFTER the resolver had already
+                    # been fixed to bind them correctly. The ordinal says WHICH occurrence,
+                    # so it must be checked as an occurrence, not as a spelling.
+                    m_ord = re.match(r"^(.*)-(\d+)$", anchor)
+                    if m_ord and m_ord.group(1) == expected:
+                        ordinal = int(m_ord.group(2))
+                        same_name = sorted(
+                            h for h in heading_lines_in_file(root, r["src_path"], r["tgt_name"], line_cache)
+                        )
+                        # THE BOUND SYMBOL is what must equal the ordinal's occurrence — NOT
+                        # the row's line_number. The first version of this check compared the
+                        # ordinal to `line_number`, which the analyzer records from its own
+                        # anchor map and is therefore always right; that made the check blind
+                        # and it silently stopped reporting the very 4 rows it was written to
+                        # catch. The binding is `tgt_line`.
+                        want = same_name[ordinal] if ordinal < len(same_name) else None
+                        if want is not None and want == r["tgt_line"]:
+                            anchor_note = f"anchor ordinal -{ordinal} names occurrence #{ordinal + 1} at line {want} (bound correctly)"
+                        else:
+                            ok = False
+                            anchor_note = (
+                                f"anchor {anchor!r} names occurrence -{ordinal}"
+                                + (f" at line {want}" if want is not None else " (no such occurrence)")
+                                + f" but the BOUND declaration is at {r['tgt_line']}"
+                                + f" (occurrences: {same_name if same_name else '??'})"
+                            )
+                    else:
+                        ok = False
+                        anchor_note = f"anchor {anchor!r} != slug({r['tgt_name']!r})={expected!r}"
             link_line = meta.get("linkLine")
             if isinstance(link_line, int) and (link_line < 1 or link_line > len(lines)):
                 ok = False
@@ -498,6 +618,29 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
         # because "confidently wrong" and "right about the file, wrong about the relation"
         # call for different repairs: the first is a resolver bug, the second is an
         # ontology decision. Measured: 1 row on chartjs.
+        # ── A NAMESPACE IS DECLARED ONCE AND USED EVERYWHERE ────────────────────────────
+        #
+        # `xmlns:android="..."` on the `<manifest>` element declares the namespace `android`;
+        # every later `android:name=` on any element USES it. Those `uses` rows are CORRECTLY
+        # BOUND — the target is the one declaration at line 1, and there is exactly one thing
+        # it could name. What they are not is verifiable by their own line, because the line
+        # is the USE site and the declaration is 40 lines above it. Reporting them as WRONG
+        # would be the same false positive this file already made once for file targets, so
+        # they get their own class rather than an accusation.
+        if r["tgt_type"] == "namespace":
+            per_type[rtype]["NAMESPACE_USE"] += 1
+            namespace_rows.append(
+                {
+                    "type": rtype,
+                    "file": r["src_path"],
+                    "line": r["ln"],
+                    "target": r["tgt_name"],
+                    "declared_at": r["tgt_line"],
+                    "note": "namespace target: declared once (line_start) and used at this site; the binding is unambiguous but the line is a use, not a declaration",
+                }
+            )
+            continue
+
         if r["tgt_type"] == "module" and kind == "md":
             per_type[rtype]["FILE_TARGET"] += 1
             file_target_rows.append(
@@ -555,6 +698,7 @@ def verify(db: str, root: str, only_type: str | None = None) -> dict:
         "rule_census": {k: dict(v) for k, v in rule_census.items()},
         "wrong": wrong_rows,
         "file_target": file_target_rows,
+        "namespace_use": namespace_rows,
         "unverifiable": unverifiable_rows,
     }
 
@@ -672,16 +816,16 @@ def main() -> int:
     print(f"  unresolved                         : {r['unresolved']}")
     print(f"  (all rows with NULL source symbol  : {r['null_source_symbol_all']})")
     print()
-    hdr = f"{'type':14} {'resolved':>9} {'verified OK':>12} {'WRONG':>7} {'file-target':>12} {'unverifiable':>13}"
+    hdr = f"{'type':14} {'resolved':>9} {'verified OK':>12} {'WRONG':>7} {'file-tgt':>9} {'ns-use':>7} {'unverif':>9}"
     print(hdr)
     print("-" * len(hdr))
     tot = Counter()
     for t, c in sorted(res["per_type"].items()):
-        print(f"{t:14} {c.get('total',0):>9} {c.get('OK',0):>12} {c.get('WRONG',0):>7} {c.get('FILE_TARGET',0):>12} {c.get('UNVERIFIABLE',0):>13}")
+        print(f"{t:14} {c.get('total',0):>9} {c.get('OK',0):>12} {c.get('WRONG',0):>7} {c.get('FILE_TARGET',0):>9} {c.get('NAMESPACE_USE',0):>7} {c.get('UNVERIFIABLE',0):>9}")
         for k, v in c.items():
             tot[k] += v
     print("-" * len(hdr))
-    print(f"{'TOTAL':14} {tot.get('total',0):>9} {tot.get('OK',0):>12} {tot.get('WRONG',0):>7} {tot.get('FILE_TARGET',0):>12} {tot.get('UNVERIFIABLE',0):>13}")
+    print(f"{'TOTAL':14} {tot.get('total',0):>9} {tot.get('OK',0):>12} {tot.get('WRONG',0):>7} {tot.get('FILE_TARGET',0):>9} {tot.get('NAMESPACE_USE',0):>7} {tot.get('UNVERIFIABLE',0):>9}")
     print()
     if res.get("rule_census"):
         print("DECIDING RULE per type (how each verdict was reached):")

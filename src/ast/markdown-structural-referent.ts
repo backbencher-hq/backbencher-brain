@@ -140,6 +140,10 @@ export interface MarkdownResolutionOutcome {
   /** Rows that were ALREADY bound when the arm ran (never re-decided, never counted as a
    *  markdown binding even when they are one). Zero on a clean full index. */
   alreadyBound: number
+  /** Rows RE-POINTED by the occurrence arm because the row's own line contradicted its
+   *  binding. Never counted as a new binding — the row was already bound, and this arm only
+   *  makes that binding agree with the line. */
+  correctedByOccurrence: number
 }
 
 /**
@@ -160,6 +164,7 @@ export function resolveMarkdownStructuralReferents(
     boundByHeading: 0,
     refusedByReason: {},
     alreadyBound: 0,
+    correctedByOccurrence: 0,
   }
 
   // ── the row population ────────────────────────────────────────────────────────────────
@@ -196,6 +201,70 @@ export function resolveMarkdownStructuralReferents(
     db.run(`DROP TABLE IF EXISTS temp._md_ref`)
     return out
   }
+
+  // ── THE OCCURRENCE ARM: A ROW THAT CONTRADICTS ITS OWN LINE ──────────────────────────
+  //
+  // THE DEFECT. `r2-bare-name-same-file` binds a name to the FIRST symbol in the file that
+  // carries it, because a name is all it has. But a markdown document may declare the same
+  // heading twice, and GitHub disambiguates the two anchors with an ORDINAL: the first is
+  // `#connection-to-a-namespace`, the second `#connection-to-a-namespace-1`. The analyzer
+  // resolves the fragment against its own anchor map and records the CORRECT heading's line
+  // on the row — measured, 264 of 264 references rows on three corpora carry the line of the
+  // occurrence their anchor names. The name resolver then throws that line away and binds
+  // the first same-named symbol, so the row ends up asserting two different things:
+  //
+  //     line_number  285   (the heading the link names, recorded by the analyzer)
+  //     target        110  (a DIFFERENT heading with the same text, bound by name)
+  //
+  // THE RULE, and why it is not a guess. A row is corrected only when ALL of these hold:
+  //
+  //   1. its relationship is `references` — a same-document heading link;
+  //   2. its `line_number` is not the bound symbol's declaration line;
+  //   3. the row's own file declares a `type` symbol AT EXACTLY `line_number`;
+  //   4. that symbol's NAME is the row's `target_external`, the same name the binding used.
+  //
+  // (3) and (4) together mean the row's line points at a declaration of the thing the row
+  // says it points at. There is no choice being made and no name being guessed: the two
+  // candidate symbols are the SAME NAME, so this cannot change which referent the row is
+  // about — only WHICH DECLARATION of it. A row where the at-line symbol has a different
+  // name is left alone, because that would be a different binding decision, not a correction.
+  //
+  // It runs BEFORE the already-bound skip: the rows it repairs are precisely rows another
+  // pass already bound, so an arm after the skip would never see one.
+  //
+  // MEASURED: 4 rows on socket.io (all in docs/socket.io-protocol/v5-current.md), 0 on
+  // chartjs, 0 on consul. The 4 are exactly the rows the verification pass found WRONG.
+  db.run(`DROP TABLE IF EXISTS temp._md_occ`)
+  db.run(`CREATE TEMP TABLE _md_occ (rel_id TEXT PRIMARY KEY, correct_symbol_id TEXT NOT NULL)`)
+  db.run(
+    `INSERT OR REPLACE INTO _md_occ (rel_id, correct_symbol_id)
+     SELECT r.id, h.id
+       FROM brain_relationship r
+       JOIN _md_ref x ON x.rel_id = r.id
+       JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+       JOIN brain_symbol h ON h.file_id = x.source_file_id
+                           AND h.line_start = r.line_number
+                           AND h.name = r.target_external
+       WHERE x.rel_type = 'references'
+         AND r.line_number IS NOT NULL
+         AND ts.line_start <> r.line_number
+         AND NOT EXISTS (
+               SELECT 1 FROM brain_symbol q
+                WHERE q.file_id = x.source_file_id AND q.line_start = r.line_number
+                  AND q.name = r.target_external AND q.id <> h.id)`,
+  )
+  const occ = db.run(
+    `UPDATE brain_relationship
+        SET target_symbol_id = (SELECT o.correct_symbol_id FROM _md_occ o WHERE o.rel_id = brain_relationship.id),
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingBasis', 'markdown-same-document-heading',
+              '$.bindingPolicy', 'bound-occurrence-corrected',
+              '$.bindingEvidence', 'the row''s own line_number names a declaration of this exact name, and the symbol the name resolver had bound is a DIFFERENT declaration of it; the anchor ordinal the analyzer resolved is the disambiguator, so the line is preferred to the first name match',
+              '$.correctedFrom', (SELECT ts2.line_start FROM brain_symbol ts2 WHERE ts2.id = brain_relationship.target_symbol_id))
+      WHERE brain_relationship.id IN (SELECT o.rel_id FROM _md_occ o)`,
+  )
+  out.correctedByOccurrence = Number(occ?.changes ?? 0)
+  db.run(`DROP TABLE IF EXISTS temp._md_occ`)
 
   // Rows that already point somewhere are NOT re-decided. The arm is additive: another
   // pass's binding is another pass's evidence, and a resolver that overwrites it is a

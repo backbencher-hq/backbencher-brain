@@ -168,22 +168,49 @@ export function runGate(db: string = STORE): GateResult {
     })
   }
 
-  // ── assertion 2: every arm-H binding is the edge's own file's ONLY same-named heading ──
+  // ── assertion 2: an arm-H binding is a same-file heading, and it is the RIGHT one ────────
+  //
+  // THE ORIGINAL FORM REQUIRED A UNIQUE NAME, AND THAT WAS WRONG. It demanded
+  // `count(same name, same file) = 1`, on the reasoning that two candidates make the binding a
+  // choice. The occurrence arm proves the opposite: when a document declares the same heading
+  // TWICE, GitHub disambiguates the anchors with an ordinal (`#name`, `#name-1`), the analyzer
+  // records the correct heading's line on the row, and the line is a disambiguator rather than
+  // an ambiguity. The gate went RED on the four rows that arm had just FIXED — a gate that
+  // fails a correction because the correction is new is measuring its own age.
+  //
+  // The property that actually has to hold is positional, and it is the one the arm binds on:
+  // the target must be a `type` symbol IN THE EDGE'S OWN FILE whose declaration line is the
+  // row's own `line_number`. That is strictly stronger than the old name-uniqueness test —
+  // it rejects a same-named heading at the wrong line, which name-uniqueness never examined —
+  // and it accepts every correct occurrence binding.
+  //
+  // Rows that predate the arm (bound by `r2-bare-name-same-file` before this resolver ran)
+  // carry no occurrence evidence, so for them the older uniqueness requirement still applies;
+  // the two are separated by `bindingPolicy` rather than conflated.
   const badH = sqlRows(
-    `SELECT r.id, r.target_external, COALESCE(f.relative_path,''), ts.symbol_type, ts.file_id = s.file_id,
-            (SELECT count(*) FROM brain_symbol t2
-              WHERE t2.file_id = s.file_id AND t2.name = r.target_external AND t2.symbol_type = 'type')
+    `SELECT r.id, r.target_external, COALESCE(f.relative_path,''), ts.symbol_type,
+            (ts.file_id = s.file_id),
+            (ts.line_start = r.line_number)
        FROM brain_relationship r
        JOIN brain_symbol s  ON s.id = r.source_symbol_id
        JOIN brain_file   f  ON f.id = s.file_id
        JOIN brain_symbol ts ON ts.id = r.target_symbol_id
       WHERE f.language = 'markdown'
         AND json_extract(r.metadata, '$.bindingBasis') = 'markdown-same-document-heading'
-        AND NOT (ts.symbol_type = 'type' AND ts.file_id = s.file_id)
-         OR  (f.language = 'markdown'
-              AND json_extract(r.metadata, '$.bindingBasis') = 'markdown-same-document-heading'
-              AND (SELECT count(*) FROM brain_symbol t2
-                    WHERE t2.file_id = s.file_id AND t2.name = r.target_external AND t2.symbol_type = 'type') <> 1)`,
+        AND NOT (
+              ts.symbol_type = 'type'
+          AND ts.file_id = s.file_id
+          AND (
+                -- the occurrence arm's evidence: the bound declaration IS the row's own line
+                ts.line_start = r.line_number
+                -- or an older binding with no occurrence evidence, where a unique name is the
+                -- whole of the safety argument
+             OR (COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') <> 'bound-occurrence-corrected'
+                 AND (SELECT count(*) FROM brain_symbol t2
+                       WHERE t2.file_id = s.file_id AND t2.name = r.target_external
+                         AND t2.symbol_type = 'type') = 1)
+              )
+        )`,
     db,
   )
   for (const [id, target, srcPath, kind, sameFile] of badH) {
