@@ -206,3 +206,58 @@ declarations, posed to claims that are not about them. The correct Go-side fix i
 proof: dual-publish only where the edge is package-qualified to a stdlib import in the same file
 (`fmt.Errorf` cannot be the project's bare `Errorf`), which refuses the bare-read collisions by
 construction.
+
+---
+
+## ORDERING AND INSTRUMENT HAZARDS — learned the hard way, 2026-12-07
+
+Four separate defects this session had the same shape: **a fact that is true but unread, or a
+measurement that is a sample wearing a population's clothes.** They are recorded together because
+each one cost a cycle and none is specific to the lane that found it.
+
+### 1. Never rebuild `dist/` while a `bb index` run is in flight
+
+`npx tsup` rewrites the hashed chunk filenames (`chunk-XXXX.js`, `framework-intelligence-XXXX.js`).
+Workers forked by a RUNNING index import those names at load time, so a rebuild mid-run makes them
+import modules that no longer exist:
+
+```
+ENGINE_EMPTY: Cannot find module '.../dist/framework-intelligence-DA5OI7XL.js'
+```
+
+Measured by the javascript lane on webpack: **10,473 files failed**, 10,808 across the store. The
+store is then partly built from failed loads and its relationship counts are not trustworthy. The
+indexer is correct to report this and to require `--post`; the fault is procedural. **Rule: check for
+a live index before `tsup`** (`ps -eo args | grep "bin/bb index"`). The lead broke this at least four
+times as well.
+
+### 2. A JOIN through `source_symbol_id` is not a census of the table
+
+`brain_relationship.source_symbol_id` is **NULL for 87% of a JavaScript store** (moment: 103,424 rows,
+90,001 NULL). An instrument that JOINs through it measures the minority that DID bind a source symbol
+while reporting the result as the population:
+
+```
+calls rows carrying calleeExpression, WITH the join:   5,148
+calls rows carrying calleeExpression, NO join:        81,231   <- the real population
+```
+
+This inverted a correct finding into a wrong one by ~25x and was only caught by an independent
+ground-truth count (`builtin-prototype-member` claims = 3,460 whole-store, matching the original
+number exactly). **Rule: every population number carries a receipt — rows the query touched vs the
+table's own total.** A sample is never a population, and a JOIN can silently make one look like one.
+
+### 3. A guard added to one of N sites is not a guard
+
+The nested-type external claim (`import com.foo.LocalCache.Strength` where `LocalCache` is project
+code) had to be blocked in BOTH statement 2b (`metadata.importedBinding`) and statement 2c
+(`metadata.isExternal`). Guarding only 2b left the fixture failing, because an analyzer publishing
+`isExternal: true` bypasses 2b entirely. Disabling either guard alone turns the test red. This is the
+campaign's most repeated defect shape and it now has a fixture.
+
+### 4. `OUTER` is a reserved SQL word, and the error reads like a structural bug
+
+Aliasing a correlated subquery `outer` makes the whole statement fail to prepare with
+`near "WHERE": syntax error`, which looks like broken clause structure rather than a naming problem.
+Two falsification attempts were spent hunting a structural cause before the alias was renamed to
+`pfx`. If a big SQL statement fails near a clause boundary it did NOT write, suspect an identifier.
