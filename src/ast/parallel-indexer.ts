@@ -7,6 +7,7 @@ import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard 
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
+import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
@@ -11821,6 +11822,29 @@ export async function runPostProcessing(
       // name a type that is not an ancestor. Only 45 clear every bar. The lane's own first draft
       // found 141 "provable" rows, 75 of which named an ancestor existing in several files -
       // `AsMapEntries.spliterator` would have bound to an unrelated `ImmutableSortedMap.EntrySet`.
+      // SOLIDITY: a MEMBER ACCESS cannot name a bare lexical variable.
+      //
+      // `X.foo` resolves against X's type members (a struct field, a library function, an enum
+      // member) and NEVER by lexical scope, which is what binds a bare `foo` to a local. When the
+      // resolver set `isMemberReference: true` rows against `symbol_type='variable'` it crossed two
+      // disjoint name spaces, and the same-file preference made it worse by picking the nearest
+      // wrong target.
+      //
+      // MEASURED on openzeppelin-contracts: 211 such rows; 53 rebind to the unique struct field of
+      // that name in the file, 158 withdraw (no field candidate exists). Verified at source against
+      // five files. The control is the SYMBOL KIND: the same population bound to `property` (849),
+      // `enum_member` (221), `method` (169) and `type` (47) is correct and untouched - a name-based
+      // test would have destroyed 1,286 correct bindings instead of 211.
+      try {
+        const solGuard = applySolidityMemberVsVariableRefusal(rawDb as any, projectId)
+        if (solGuard.applicable && (solGuard.withdrawn > 0 || solGuard.rebound > 0)) {
+          _log.log(
+            `        solidity member-vs-variable: refused ${solGuard.withdrawn} of ${solGuard.scanned}, rebound ${solGuard.rebound}`,
+          )
+        }
+      } catch (solErr: any) {
+        log.warn("solidity member-vs-variable refusal failed", { error: solErr?.message })
+      }
       // JAVA GUARDS 1 AND 2, MOVED HERE FROM `storeResults` WHERE THEY WERE INERT.
       //
       // They select on `target_symbol_id`, which `storeResults` runs before resolution populates,
