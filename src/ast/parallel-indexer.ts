@@ -6,9 +6,10 @@ import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenyli
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
+import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
-import { withdrawQualifiedExternalBindings } from "./go-qualified-external-guard"
+import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
@@ -11738,6 +11739,18 @@ export async function runPostProcessing(
           if (goQual.withdrawn > 0) {
             _log.log(`        go qualified-external: withdrew ${goQual.withdrawn} of ${goQual.scanned}`)
           }
+          // The other half of the same defect: an IN-MODULE qualifier naming the WRONG package.
+          // Same rule, different branch. Measured together with the guard above by the lanego
+          // lane on its complete store: 132 withdrawn total (75 external + 57 wrong-package),
+          // WRONG 188 -> 63, verifiedOK 12,887 -> 12,887, zero correct bindings lost.
+          const goPkg = withdrawQualifiedWrongPackageBindings(
+            rawDb as any,
+            projectId,
+            (importPath: string) => goPackageDirForSpecifier(importPath, moduleIdentity),
+          )
+          if (goPkg.withdrawn > 0) {
+            _log.log(`        go wrong-package qualifier: withdrew ${goPkg.withdrawn} of ${goPkg.scanned}`)
+          }
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
@@ -11820,6 +11833,24 @@ export async function runPostProcessing(
         }
       } catch (mlrErr: any) {
         log.warn("multi-lang type refusals failed", { error: mlrErr?.message })
+      }
+      // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
+      // legal only if the source file can REACH the target's module - by importing it, by
+      // importing a barrel that re-exports it, by a namespace alias that resolves to it, or
+      // because the name is ambient. When none hold, the file cannot name that declaration.
+      //
+      // This is the lane's measurement that i13-ranked, not r1, is the larger source of wrong TS
+      // bindings (r1 320 references, i13 624). MEASURED by running it on the 1,215,428-row
+      // vscode-complete store: 376 withdrawn of 32,508 scanned. It fails closed - if the corpus
+      // root cannot be derived from `brain_file` it withdraws NOTHING - so it is safe to call
+      // unconditionally and costs one query on projects with no TypeScript.
+      try {
+        const tsI13 = applyI13ScopingRefusal(rawDb as any, projectId)
+        if (tsI13.withdrawn > 0) {
+          _log.log(`        typescript i13 scoping: withdrew ${tsI13.withdrawn} of ${tsI13.scanned}`)
+        }
+      } catch (tsErr: any) {
+        log.warn("typescript i13 scoping refusal failed", { error: tsErr?.message })
       }
       // JS SAME-FILE PREFERENCE RUNS AFTER THE r1 REFUSAL, DELIBERATELY, and the order is
       // load-bearing: r1 only ever UNBINDS - it answers "this target is wrong", never "here is
