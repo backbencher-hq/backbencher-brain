@@ -163,6 +163,36 @@ const PROBE_SUFFIXES = [
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx"]
 
 /** Join a specifier onto an importer's directory and normalise `.` / `..`. */
+/**
+ * Translate a PYTHON relative specifier into the path form `resolveSpecifierPath` understands.
+ *
+ * Python counts leading dots, then the REST is a dotted module path:
+ *   `.color`        -> `./color`      (1 dot = this package, 0 parent steps)
+ *   `..config`      -> `../config`    (2 dots = 1 parent step)
+ *   `...a.b`        -> `../../a/b`    (3 dots = 2 parent steps)
+ *
+ * The N-1 rule is python's, and it is why `.color` is a SIBLING of the importer, not a child.
+ *
+ * UNDERFLOW IS NOT THIS FUNCTION'S JOB AND MUST NOT BE MADE ONE. It returns a specifier, not a
+ * file; `resolveSpecifierPath` already refuses a climb above the project root and that refusal is
+ * preserved untouched - its comment records the false edge it was written to prevent. Verified on
+ * all four python corpora: 0 rows climb out.
+ *
+ * WHY THIS EXISTS. Python spells a relative import `.color`, and `resolveSpecifierPath` only takes
+ * the relative branch for `./` and `../`, so every python relative import fell through to the
+ * project-wide tail match and could bind an unrelated file with the same stem. Probed against the
+ * live function before writing: resolveSpecifierPath("rich/ansi.py", ".color") === null while
+ * ("./color") === "rich/color".
+ */
+export function pythonSpecifierToPath(spec: string): string | null {
+  if (!spec.startsWith(".")) return null
+  const n = spec.length - spec.replace(/^\.+/, "").length
+  const rest = spec.slice(n)
+  const up = "../".repeat(Math.max(0, n - 1))
+  const tail = rest.replace(/\./g, "/")
+  return up.length > 0 ? up + tail : "./" + tail
+}
+
 export function resolveSpecifierPath(
   importerRelPath: string,
   specifier: string,
@@ -349,6 +379,13 @@ export function candidatePaths(base: string): string[] {
     if (ext) out.push(base + ext)
   }
   for (const idx of INDEX_BASENAMES) out.push(`${base}/${idx}`)
+  // PYTHON PACKAGES. A python package IS a directory with `__init__.py`; every other index
+  // basename above is a javascript file. `from . import errors` from `rich/console.py` names
+  // `rich/errors/__init__.py`, and `rich/errors.py` for the module case - measured on the
+  // pygments+rich store, 14 of the 424 recoverable relative edges land on a package
+  // `__init__.py` and the other 410 on a plain `.py` (already covered by PROBE_SUFFIXES).
+  // Probed before writing: candidatePaths("rich") returned no `__init__.py` candidate.
+  out.push(`${base}/__init__.py`)
   return out
 }
 
@@ -417,9 +454,32 @@ export function planImportResolutions(
 
   for (const row of rows) {
     if (seen.has(row.id)) continue
-    const split = splitImportTarget(row.target_external ?? "")
-    if (!split) continue
-    const { path, item } = split
+    // ── PYTHON'S ROW SHAPE IS DIFFERENT, AND IT SILENTLY BYPASSED THIS WHOLE PLANNER ──────
+    //
+    // A javascript import row carries `<specifier>:<item>` in `target_external`, so
+    // `splitImportTarget` yields a path and the row proceeds. A PYTHON row carries the ITEM
+    // ALONE in `target_external` (`Group`) and the specifier in `metadata.module`
+    // (`.console`). `splitImportTarget("Group")` finds no path part and returns null, so every
+    // python row hit `continue` here and was never planned at all.
+    //
+    // That is why patching the relative-specifier logic below changed NOTHING: measured on the
+    // pygments+rich store, imports bound stayed at 3,459 of 4,983 before and after, and the
+    // planner's own outcome was `specifier-not-internal 530` - it never saw a specifier.
+    const pyModuleForSplit = (row.metadata as { module?: unknown } | null)?.module
+    const isPythonRow = typeof pyModuleForSplit === "string" && pyModuleForSplit.length > 0
+    let path: string
+    let item: string
+    if (isPythonRow && !String(row.target_external ?? "").includes(":")) {
+      // python: item is the whole target, specifier is the module metadata
+      path = String(pyModuleForSplit)
+      item = String(row.target_external ?? "")
+      if (!item) continue
+    } else {
+      const split = splitImportTarget(row.target_external ?? "")
+      if (!split) continue
+      path = split.path
+      item = split.item
+    }
     const declaredKind = row.metadata?.declaredKind
     // A namespace/star import has no single target symbol. Declining is the
     // honest answer; resolving it would invent a node.
@@ -441,7 +501,24 @@ export function planImportResolutions(
     // brain_import-derived `pathTargets` map is keyed by the specifier STRING, so
     // one `./utils.js` spelled by three importers yields a 3-element set and the
     // row is refused, even though each importer's meaning is unambiguous.
-    const importerRelative = importerRelativeFileIds(index, row.source_external, path)
+    // PYTHON SPELLS ITS SPECIFIER IN `metadata.module`, NOT IN `source_external`.
+    //
+    // Measured on the pygments+rich store: ALL 4,983 python `imports` rows have
+    // `source_external IS NULL` (4,723 carry `metadata.module`). `importerRelativeFileIds` reads
+    // `source_external`, so for python it had no importer at all and fell through to the
+    // project-wide tail match - which can bind an unrelated file with the same stem.
+    // `loadImportInputs` already selects `ss.file_id AS sourceFileId`; 0 of 719 unresolved python
+    // import edges lack it.
+    const pyModuleRaw = (row.metadata as { module?: unknown } | null)?.module
+    const pySpec = typeof pyModuleRaw === "string" && pyModuleRaw.startsWith(".")
+      ? pythonSpecifierToPath(pyModuleRaw)
+      : null
+    const pyImporterRel = pySpec !== null
+      ? index.filePath.get(((row as { sourceFileId?: string | null }).sourceFileId) ?? "") ?? null
+      : null
+    const importerRelative = pySpec !== null
+      ? importerRelativeFileIds(index, pyImporterRel, pySpec)
+      : importerRelativeFileIds(index, row.source_external, path)
     let via: ImportResolution["via"] = "unique-file+unique-symbol"
     let fileIds: Set<string> | undefined
     if (importerRelative && importerRelative.size > 1) continue
@@ -695,6 +772,15 @@ function loadImportInputs(
     const imports = db.prepare(
       `SELECT file_id AS fileId, import_path AS importPath FROM brain_import WHERE project_id = ?`,
     ).all(projectId) as ImportResolutionInputs["imports"]
+    // THE COLON TEST USED TO EXCLUDE EVERY PYTHON IMPORT ROW.
+    //
+    // A javascript row spells `<specifier>:<item>`. A PYTHON row carries the ITEM ALONE
+    // (`Group`) and puts the specifier in `metadata.module` (`.console`). Requiring a colon in
+    // `target_external` therefore dropped every python row before the planner saw it - which is
+    // why fixing the relative-specifier logic changed NOTHING: imports bound stayed 3,459 of
+    // 4,983 before and after, and the planner reported `specifier-not-internal 530` without ever
+    // having seen a specifier. Python is now admitted on the metadata that carries its specifier;
+    // the colon branch is untouched for the lanes it was written for.
     const rows = db.prepare(
       `SELECT r.id AS id, r.target_external AS target_external, r.source_external AS source_external,
               r.metadata AS metadata, r.target_symbol_id AS currentTarget,
@@ -702,7 +788,9 @@ function loadImportInputs(
          FROM brain_relationship r
          LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
         WHERE r.project_id = ? AND r.relationship_type = 'imports'
-          AND r.target_external IS NOT NULL AND instr(r.target_external, ':') > 0
+          AND r.target_external IS NOT NULL
+          AND (instr(r.target_external, ':') > 0
+               OR json_extract(r.metadata, '$.module') IS NOT NULL)
           ${opts.unresolvedOnly ? "AND r.target_symbol_id IS NULL" : ""}`,
     ).all(projectId) as ImportTargetRow[]
     for (const r of rows) {
