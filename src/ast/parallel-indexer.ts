@@ -8036,32 +8036,9 @@ const insertFile = rawDb.prepare(`
         if (contain.repaired > 0) {
           log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
         }
-        // JAVA GUARDS. Both are refusals that leave the row's evidence intact, and the ORDER
-        // between them is load-bearing: the static-import guard runs FIRST so the 826
-        // cross-symbol override rows keep their chance at a later overload-aware pass, rather
-        // than being consumed by the self-edge refusal.
-        //
-        // MEASURED by the java lane on the guava store: 5,530 rows withdraw because the row's own
-        // `metadata.importedFrom` names a container that is not the bound target's owner
-        // (`Verify.java:125` carries `base.Strings.lenientFormat` while bound to `Platform`), and
-        // 19,354 `overrides` rows bind a member to ITSELF, which no override can be. Together
-        // 24,884 rows that every previous report counted as correct, with 0 false positives.
-        const javaImport = applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
-        if (javaImport.withdrawn > 0) {
-          log.info("java static-import precedence", {
-            scanned: javaImport.scanned,
-            withdrawn: javaImport.withdrawn,
-            agreed: javaImport.agreed,
-          })
-        }
-        const javaOverride = applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
-        if (javaOverride.withdrawn > 0) {
-          log.info("java override self-edge refusal", {
-            scanned: javaOverride.scanned,
-            withdrawn: javaOverride.withdrawn,
-            crossSymbol: javaOverride.crossSymbol,
-          })
-        }
+        // GO PACKAGE LOCALITY stays HERE and is correct here: it REBINDS by the source file's own
+        // import table rather than selecting on an existing target, so an unbound row is exactly
+        // its input. It is the one pass in this block that belongs before resolution.
         const goLoc = applyGoPackageLocality(rawDb as any, projectId)
         if (goLoc.rebound > 0 || goLoc.unbound > 0) {
           log.info("go package locality", { scanned: goLoc.scanned, rebound: goLoc.rebound, unbound: goLoc.unbound })
@@ -8070,25 +8047,20 @@ const insertFile = rawDb.prepare(`
         log.warn("go package locality skipped", { error: e?.message ?? String(e) })
       }
       const gateStats = applyP02BindingGates(rawDb as any, projectId)
-         if (gateStats.unbound > 0) {
-           log.info("binding gates withdrew name-coincidence bindings", { unbound: gateStats.unbound })
-         }
+      if (gateStats.unbound > 0) {
+        log.info("binding gates withdrew name-coincidence bindings", { unbound: gateStats.unbound })
+      }
 
-         // Cross-language EVIDENCE (ledger C2/C3/I1-I5).
-         //
-         // This site used to carry the name-collision stamp: an UPGRADE-ONLY
-         // UPDATE that set is_cross_language = 1 whenever the two endpoint files
-         // had different language labels, and wrote the mechanism string
-         // `name-resolution` — i.e. it labelled its own guess. Replaying that
-         // predicate on this repository's index flags 52,023 edges, dominated by
-         // Node stdlib calls matched by NAME to unrelated `.cjs` script symbols
-         // (`join` 12,581, `add` 3,867, `writeFileSync` 1,489) and TS `main`
-         // bound to a Python `ROOT`. It also could not be cleared once written,
-         // because it was upgrade-only.
-         //
-         // The replacement marks a row ONLY where a stored record names the
-         // mechanism (import-path, ffi, subprocess, http-contract,
-         // generated-code) and CLEARS anything else. It is idempotent and it is
+        // JAVA GUARDS 1 AND 2 ARE NOT HERE. They inspect `target_symbol_id`, which is still NULL
+        // at this point - `storeResults` runs BEFORE `resolveRelationships` populates it - so they
+        // scanned an unbound table and withdrew ZERO on every run while their unit tests passed.
+        // Guard 1 had `importedFrom` with nothing to compare against; guard 2 saw no self-edges at
+        // all. Measured on the java lane's clean 807,197-row rebuild: only guard 3 (already in
+        // runPostProcessing) fired. They now live there, after resolution.
+        //
+        // This is the third instance of the same defect in this file (see Hazard 6). Do not move
+        // them back: any pass selecting on `target_symbol_id` must run AFTER resolution.
+    // generated-code) and CLEARS anything else. It is idempotent and it is
          // the only writer of the two columns. The stamp was deleted rather than
          // kept as a fallback: a fallback is how the collision population would
          // grow back.
@@ -11849,6 +11821,38 @@ export async function runPostProcessing(
       // name a type that is not an ancestor. Only 45 clear every bar. The lane's own first draft
       // found 141 "provable" rows, 75 of which named an ancestor existing in several files -
       // `AsMapEntries.spliterator` would have bound to an unrelated `ImmutableSortedMap.EntrySet`.
+      // JAVA GUARDS 1 AND 2, MOVED HERE FROM `storeResults` WHERE THEY WERE INERT.
+      //
+      // They select on `target_symbol_id`, which `storeResults` runs before resolution populates,
+      // so they scanned an unbound table and withdrew ZERO on every pipeline run while their own
+      // unit tests and direct calls passed. Measured on the java lane's clean rebuild: only guard 3
+      // fired. Calling the same functions after resolution withholds 2,194 + 19,354.
+      //
+      // ORDER WITHIN JAVA IS LOAD-BEARING: guard 1 first, so the 826 cross-symbol override rows
+      // keep their chance at guard 4's overload-aware rebind rather than being consumed by guard 2.
+      // Guard 2 then removes the self-edges, guard 3 refuses cross-reactor rows, and guard 4 rebinds
+      // the 45 whose evidence names a proven ancestor. Only guard 4's population depends on guard 2
+      // having run.
+      try {
+        const javaImport = applyJavaStaticImportPrecedenceGuard(rawDb as any, projectId)
+        if (javaImport.withdrawn > 0) {
+          _log.log(
+            `        java static-import precedence: withdrew ${javaImport.withdrawn} of ${javaImport.scanned} (agreed ${javaImport.agreed})`,
+          )
+        }
+      } catch (jErr: any) {
+        log.warn("java static-import precedence failed", { error: jErr?.message })
+      }
+      try {
+        const javaOverride = applyJavaOverrideSelfEdgeRefusal(rawDb as any, projectId)
+        if (javaOverride.withdrawn > 0) {
+          _log.log(
+            `        java override self-edge: withdrew ${javaOverride.withdrawn} of ${javaOverride.scanned} (cross-symbol ${javaOverride.crossSymbol})`,
+          )
+        }
+      } catch (jErr: any) {
+        log.warn("java override self-edge failed", { error: jErr?.message })
+      }
       try {
         const jx = applyJavaCrossReactorRefusal(rawDb as any, projectId)
         if (jx.withdrawn > 0) {

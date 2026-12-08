@@ -781,3 +781,43 @@ because files are absent, not because a rule is wrong.
 
 Also: my earlier "156 files import the four" was wrong. Deduplicated it is **90** (16 + 52 + 23 +
 14, with overlaps); I summed per-module counts without deduplicating and the lane caught it.
+
+---
+
+## HAZARD 6, FOURTH INSTANCE: JAVA GUARDS 1, 2 AND 4 RAN IN THE WRONG PHASE
+
+The java lane found this while rebuilding. Guards 1, 2 and 4 were called from `storeResults`, which
+runs **before** `resolveRelationships` populates `target_symbol_id`. They select on that column, so:
+
+- guard 1 inspected `metadata.importedFrom` with no bound target to compare it against
+- guard 2 saw no self-edges at all, because no row had a target yet
+- guard 4 had nothing to rebind
+
+**They withdrew ZERO on every pipeline run.** Only guard 3, already in `runPostProcessing`, fired.
+
+Proven on a copy of the same store, calling the identical functions after resolution:
+
+    BEFORE resolved           310,522
+    guard1 withdrawn            2,194 of  16,213
+    guard2 withdrawn           19,354 of  20,180
+    guard4 bound                   45 of  19,354
+    AFTER  resolved           289,019
+
+This is the fourth instance of one defect in one file this session:
+
+| # | pass | phase defect |
+|---|---|---|
+| 1 | r1 scoping | wired into `storeResults`, before the rows it selects on existed |
+| 2 | import resolver | ran after the name passes had already claimed its rows |
+| 3 | `refuteGoBinding` | module imported by nothing at all |
+| 4 | java guards 1/2/4 | wired into `storeResults`, same as #1 |
+
+**It is always the same shape: a pass whose population is determined by an earlier pass, placed
+before it.** And it always reports clean. The only detector that has ever worked is calling the same
+function after resolution and comparing.
+
+### The rule, now enforced by comment at the site
+- A pass that selects on `target_symbol_id` MUST run in `runPostProcessing`, after resolution.
+- A pass that REBINDS from the source file's own evidence (go package locality) may run before.
+- After moving a pass, run `bb index` and grep for its log line. Zero markers with a non-zero
+  expected withdrawal means it did not run.
