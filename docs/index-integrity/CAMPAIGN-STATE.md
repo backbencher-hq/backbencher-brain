@@ -992,3 +992,38 @@ believed I had a final number.
 RULE, and it is the third time: **a store sampled while `ps` shows the indexer alive is not a
 measurement.** Check the process is gone AND `brain_index_status.status` is `complete` before
 reading any count.
+
+---
+
+## ROUND 78: THE "NUL BYTE DEFECT" IS NOT A DEFECT — CHECKED BEFORE REPORTING IT
+
+A lane reported, as its last act, that relationship target names contain a NUL byte
+(`\0` + a parameter name) and set out to find the parser write site. The counts are real:
+
+    solidity   96,427 rows   15,980 carry a NUL   0 resolved
+    clojure    44,730         1,329               0 resolved
+    kotlin    494,388         6,098               0 resolved
+    dart       30,435         5,919               0 resolved
+
+**29,326 rows across four languages, and none of them ever resolves.** That looks like a severe
+defect. It is not, and the record needs to say why so nobody "fixes" it later.
+
+### What it actually is
+`BINDING_SEP = "\u0000"` (`src/ast/types.ts:321`). It is the fleet's deliberate spelling for a
+FUNCTION-SCOPE BINDING CLAIM: a local variable or parameter has no published declaration, so the
+analyzer publishes `<declaring callable>\0<binding name>` plus `metadata.localBinding: true`. The
+separator exists precisely so the spelling can NEVER match a declaration — the claim is verified by
+the gate in its own column and is never folded into `resolved`.
+
+Verified, not assumed:
+- **every one** of the 15,980 solidity NUL rows carries `localBinding: 1` (no exceptions)
+- **zero** of them have `target_symbol_id IS NOT NULL`, so they do not inflate any resolved count
+
+### The rule this reinforces
+A row that does not resolve is not automatically a defect row. Before treating an unresolvable
+population as waste, read what the row IS. Here the "unresolvable" property is the feature: making
+these match would be the bug, because a local variable has no project declaration to point at.
+This is the inverse of the nine silent projections — a set that looks BROKEN but is complete.
+
+Kotlin's store was left at 494,388 rows / 275,956 resolved and killed after 84 minutes of 95% CPU
+with no writes; `quick_check` on a copy returned `ok`, so the store is sound but `partial`.
