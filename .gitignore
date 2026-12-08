@@ -180,3 +180,8 @@ benchmarks/.work/
 # reproduced by one command; the .log forms (dump rows stripped) are committed.
 validation/m14/measurements/js-final/gate-arm-*.txt
 validation/m14/measurements/js-final/probe-*.txt
+.mdsandbox/
+
+# Measure/compare scratch: exported trees, frozen corpora, comparison stores.
+# Never tracked — one is a 4.5 GB SQLite index. .secrets/ carries its own ignore.
+.cmp/

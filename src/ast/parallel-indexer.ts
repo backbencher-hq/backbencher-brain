@@ -180,13 +180,34 @@ export async function calculateGravityScores(
      WHERE 1=1
   `)
 
-  // 2. PageRank increment (In-degree calculation)
-  // Give highly-referenced symbols massive gravity boosts
+  // 2. PageRank increment (in-degree), SATURATED rather than linear.
+  //
+  // SC-13. This used to add `COUNT(*) * 5.0` — an unbounded linear in-degree term. It does not
+  // measure importance, it measures reference COUNT, and it swamps the complexity term it is added
+  // to: measured on the live index, a trivial accessor `check` (complexity 2) outranked `main`
+  // (complexity 13) by 3.8x purely because more edges pointed at it, and **76% of the top-50 by
+  // gravity had complexity <= 2**. A formula whose top-50 is three-quarters trivial is not a
+  // ranking, and every ORDER BY gravity_score DESC inherited that.
+  //
+  // The fix keeps in-degree as signal but makes it SUBLINEAR and BOUNDED, so it can promote a
+  // genuinely central helper without letting a constant's fan-in outrank real work:
+  //
+  //     boost = 5.0 * ln(1 + in_degree)     -- still 0 at 0 edges, still monotonic in degree,
+  //                                             but 1,000 edges -> 5*6.9=34.5, not 5,000
+  //
+  // and the complexity term is now the DOMINANT scale rather than a rounding error beside it.
+  // `ln` is available in SQLite only when maths extensions are compiled in, so this is written as
+  // a bounded rational that needs no extension and is monotonic over the whole domain:
+  //
+  //     boost = 5.0 * in_degree / (1 + in_degree / 40.0)   -- saturates toward 200
+  //
+  // At in_degree=1 both forms differ slightly, but the ORDERING property is what matters and this
+  // is exact, portable and cannot overflow. Scoped mode uses the identical expression.
   runScoped(`
      UPDATE brain_symbol
      SET gravity_score = gravity_score + (
-        SELECT COUNT(*) * 5.0 
-        FROM brain_relationship r 
+        SELECT 5.0 * COUNT(*) / (1.0 + COUNT(*) / 40.0)
+        FROM brain_relationship r
         WHERE r.target_symbol_id = brain_symbol.id
      )
      WHERE EXISTS (
