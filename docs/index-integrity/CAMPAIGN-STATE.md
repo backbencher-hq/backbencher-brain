@@ -520,3 +520,50 @@ path part — both javascript row-shape assumptions. A python import row has the
 `target_external` and the SPECIFIER in `metadata.module`. Neither gate is wrong for the lanes it
 was written for; both silently excluded a whole language. When a lane reports that its language
 resolves nothing, check the LOADER before the resolver.
+
+---
+
+## HAZARD 7: THE CHECKER READS THE ANALYZED EDGE WHEN THE RESOLVED FACT LIVES IN A SIBLING TABLE
+
+Six independent false accusations in one session, every one produced by an instrument rather than
+by the code it was judging. Named by lane-javascript after the sixth:
+
+> **The checkers keep reading the ANALYZED edge when the RESOLVED fact lives in a sibling table.**
+
+| # | the checker said | the truth |
+|---|---|---|
+| 1 | python: 28,317 of 28,317 OK | vacuous — a wrong FILE satisfies "name is on the line" |
+| 2 | markdown ordinal check passed 4 -> 0 | compared against `line_number`, which the analyzer always writes correctly |
+| 3 | javascript same-file module was buggy (720 rows) | the classifier ignored the module's two exclusions (269 `exports`, 1 `contains`) |
+| 4 | go: "0 rows name a leaf with no project declaration" | vacuous — a RESOLVED row's target IS a declaration of that name |
+| 5 | javascript: 6 new wrong rows after a rebind | reach test read `brain_relationship.imports`, which is UNRESOLVED for that population; the fact is in `brain_import.resolved_symbol_id` |
+| 6 | javascript: react store corrupt ("invalid page number") | opened with `immutable=1`, which IGNORES a live WAL — reading a database minus its committed tail. `quick_check: ok` |
+
+Two of these were vacuous rather than wrong (1, 4): a check that cannot fail is not evidence.
+One was actively dangerous (6): it nearly caused a working store to be deleted.
+
+### The rules this produced
+- **A check that cannot fail is not evidence.** Before trusting a verdict count, ask what input
+  would produce the opposite verdict. If nothing would, the check measures nothing.
+- **Never open a live store with `immutable=1`.** A WAL means the main file is missing its
+  committed tail. Copy the store, or wait for the run to exit.
+- **An after-number measured with a different instrument than the before-number is not a
+  before/after.** Re-take the baseline with the corrected checker.
+- **Treat an error in the direction that flatters the thing under test as a warning sign**, and
+  re-derive it. Lane-javascript retracted moment's WRONG count from 297 to 97 for exactly this
+  reason, after correcting its own checker.
+
+## CORRECTED JAVASCRIPT POST-FIX TABLE (baseline re-taken with the corrected checker)
+
+```
+corpus    resolved          OK              WRONG
+moment    22,345 -> 5,943   6,041 -> 5,728    ->  97   (71.1% -> 1.6%)
+express    1,069 -> 1,004     727 ->   925    ->  62
+lodash     2,351 -> 2,341     695 ->   702    -> 152
+react     UNAVAILABLE - three attempts lost to disk/lock; the fourth is running serialised on its
+          own BB_DATA_DIR. Not zero, not unchanged.
+```
+
+The 71.1% figure with which this campaign opened was inflated by a checker defect in the same
+direction as the pass it was judging. The defect it identified was real; its size was overstated by
+three times.
