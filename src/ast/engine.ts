@@ -1928,6 +1928,42 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
 
     // Detect Syntax Errors
     const treeErrors: ParseError[] = []
+    // `hasError` IS A NECESSARY CONDITION, NOT A SUFFICIENT ONE (kotlin, 2026-12-06).
+    //
+    // tree-sitter marks a subtree with `hasError` when the parse needed recovery, and the
+    // walk below reads that flag indirectly: it reports the ERROR / MISSING nodes it finds.
+    // tree-sitter-kotlin@0.3.8 (the version bundled, and the latest published) sets
+    // `hasError` on a subtree whose parse is COMPLETE. Measured on the exact shape — every
+    // construct on ONE line, `class P { fun x() {} }`:
+    //
+    //   hasError=true · ERROR nodes 0 · MISSING nodes 0 · zero-length hasError leaves 0 ·
+    //   root.text === source (nothing was dropped)
+    //
+    // `class P {\n  fun x() {}\n}` — the same program with a newline — reports false. So the
+    // flag is a function of LAYOUT, not of correctness: collapsing blank lines in 75 real
+    // Windows-compatible Kotlin fixtures made 18 of them "broken" while 0 of the 18 carried
+    // any recovery node. A minified, formatted or generated .kt file is reported as having a
+    // syntax error it does not have, and `brain_file.has_syntax_errors` stores that claim.
+    //
+    // THE DISCRIMINATOR IS A REAL RECOVERY NODE, AND THERE ARE TWO SHAPES OF ONE. A genuinely
+    // broken file yields either an ERROR/MISSING node (the walk finds it: `class P { fun x() {`,
+    // `@@@`, truncated input) or — for the hidden-MISSING class this function has always
+    // documented — a ZERO-LENGTH named leaf that inherits the flag without being a node the
+    // walk can name (`when (x) { 1 -> }` yields `simple_identifier` text ""). `hasError` with
+    // NEITHER is the grammar's own inconsistency, and reporting it accuses the user's file.
+    //
+    // Verified on all 75 kotlin fixtures: the 6 that genuinely carry ERROR nodes are still
+    // reported, and the 18 layout-only false flags are not.
+    const hasRecoveryNode = (node: any): boolean => {
+      if (node.type === "ERROR" || node.isMissing) return true
+      // A zero-length leaf that still carries `hasError` is a recovery artefact (the
+      // hidden-MISSING class). A real token always spans at least one character.
+      if (node.childCount === 0 && node.hasError && node.startIndex === node.endIndex) return true
+      for (let i = 0; i < node.childCount; i++) {
+        if (hasRecoveryNode(node.child(i))) return true
+      }
+      return false
+    }
     if (tree.rootNode.hasError) {
       const traverse = (node: any) => {
         if (node.type === "ERROR" || node.isMissing) {
@@ -1953,7 +1989,13 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
       // in the web-tree-sitter binding, so the walk above can surface nothing
       // even though rootNode.hasError is true. Emit a generic warning so the
       // file is still reported as having a syntax error (never silently clean).
-      if (treeErrors.length === 0) {
+      //
+      // THE FALLBACK IS NOW GATED ON A REAL RECOVERY NODE (2026-12-06). It used to fire on
+      // `hasError` alone, which is what turned a complete parse into an accusation — see the
+      // long note above `hasRecoveryNode`. The hidden-MISSING case this block exists for DOES
+      // leave a zero-length hasError leaf, so gating on that keeps the behaviour it was
+      // written to provide while refusing the layout-only false flag the grammar also raises.
+      if (treeErrors.length === 0 && hasRecoveryNode(tree.rootNode)) {
         treeErrors.push({
           message: `Syntax error present in file (hidden MISSING node)`,
           range: {
