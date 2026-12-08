@@ -765,13 +765,20 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
        ORDER BY r.confidence DESC,
                 CASE COALESCE(json_extract(r.metadata, '$.bindingBasis'), '')
                   WHEN 'import-path' THEN 0
-                  WHEN 'include-graph' THEN 0
-                  WHEN 'r1-qualified-name' THEN 1
-                  WHEN 'i13-ranked' THEN 2
-                  WHEN 'r2-bare-name' THEN 3
-                  WHEN 'r3-suffix-global' THEN 4
-                  WHEN 'ambiguous-name-only' THEN 5
-                  ELSE 6
+                  WHEN 'include-graph' THEN 1
+                  WHEN 'markdown-file-identity' THEN 2
+                  WHEN 'r1-qualified-name' THEN 3
+                  WHEN 'i13-ranked' THEN 4
+                  WHEN 'owner-member' THEN 5
+                  WHEN 'solidity-member-field-rebind' THEN 6
+                  WHEN 'strict-absent-restored-r2' THEN 7
+                  WHEN 'r2-bare-name-same-file' THEN 8
+                  WHEN 'js-same-file-declaration' THEN 9
+                  WHEN 'r2-bare-name' THEN 10
+                  WHEN 'r3-suffix-own' THEN 11
+                  WHEN 'r3-suffix-global' THEN 12
+                  WHEN 'ambiguous-name-only' THEN 13
+                  ELSE 14
                 END,
                 r.id`,
     )
