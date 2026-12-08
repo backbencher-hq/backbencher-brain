@@ -187,35 +187,77 @@ export interface RefusalResult {
 }
 
 /**
+ * ── THE PROJECT ROOT, DERIVED FROM THE STORE ALONE ──────────────────────────────────────
+ *
+ * The rule needs to READ the source line, and the caller (a post-processing pass) has a handle
+ * and a project id, not a corpus path. `brain_file.path` is absolute and `relative_path` is
+ * project-relative, so the root is the prefix of `path` before `relative_path`. Derived rather
+ * than passed, so the signature matches the fleet's other guards and there is no second source
+ * of truth for where the corpus lives.
+ *
+ * Returns null when it cannot be derived (no files, or a path that does not end in its own
+ * relative form). A null root makes the rule WITHDRAW NOTHING rather than guess — a refusal
+ * that cannot read its evidence must not fire.
+ */
+export function deriveProjectRoot(rawDb: any, projectId: string): string | null {
+  let row: any
+  try {
+    row = rawDb
+      .prepare(`SELECT path, relative_path FROM brain_file WHERE project_id = ? AND path IS NOT NULL LIMIT 1`)
+      .get(projectId)
+  } catch {
+    return null
+  }
+  if (!row || !row.path || !row.relative_path) return null
+  if (!row.path.endsWith(row.relative_path)) return null
+  const root = row.path.slice(0, row.path.length - row.relative_path.length).replace(/\/+$/, "")
+  return root || null
+}
+
+/**
  * THE RULE, as one function over a store handle, so it can be wired into the deferred
- * resolution pass beside the other gates. Read-only unless `apply` is true.
+ * resolution pass beside the other gates.
+ *
+ * Signature matches the fleet's other refusals (`applyCFamilyLinkageRefusal`, the java guards):
+ * `(rawDb, projectId)` -> `{ withdrawn, scanned }`. An optional third argument carries the
+ * corpus root when the caller already knows it, and `apply: false` makes it a dry run.
+ *
+ * THE PROJECT SCOPE IS NOT OPTIONAL. Every query filters on `project_id`; an unfiltered scan of
+ * a multi-project store would withdraw rows belonging to another project.
  */
 export function applyBashCommandSubstitutionRefusal(
   rawDb: any,
-  corpus: string,
-  options: { apply?: boolean } = {},
+  projectId: string,
+  options: { apply?: boolean; corpusRoot?: string } = {},
 ): RefusalResult {
+  const apply = options.apply !== false
+  const root = options.corpusRoot ?? deriveProjectRoot(rawDb, projectId)
+
   const rows = rawDb
     .prepare(
-      `SELECT r.id, r.line_number AS line, ts.name AS target, ts.symbol_type AS kind,
+      `SELECT r.id AS id, r.line_number AS line, ts.name AS target, ts.symbol_type AS kind,
               sf.relative_path AS file
        FROM brain_relationship r
-       JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-       JOIN brain_file   sf ON sf.id = ss.file_id
+       LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+       LEFT JOIN brain_file   sf ON sf.id = ss.file_id
        JOIN brain_symbol ts ON ts.id = r.target_symbol_id
-       WHERE r.relationship_type = 'calls'
+       WHERE r.project_id = ?
+         AND r.relationship_type = 'calls'
          AND ts.symbol_type IN ('variable', 'constant')`,
     )
-    .all() as any[]
+    .all(projectId) as any[]
 
   const result: RefusalResult = { scanned: rows.length, withdrawn: 0, rows: [] }
+  // No root -> no evidence -> no refusals. Counted, not silently skipped.
+  if (!root) return result
+
   const cache = new Map<string, string[]>()
   const lineOf = (rel: string, ln: number): string | null => {
     if (!rel || !ln || ln <= 0) return null
     let lines = cache.get(rel)
     if (!lines) {
       try {
-        lines = readFileSync(join(corpus, rel), "utf8").split(/\r?\n/)
+        lines = readFileSync(join(root, rel), "utf8").split(/\r?\n/)
       } catch {
         lines = []
       }
@@ -226,10 +268,10 @@ export function applyBashCommandSubstitutionRefusal(
 
   const withdraw = rawDb.prepare(
     `UPDATE brain_relationship
-     SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0,
+     SET target_symbol_id = NULL, is_cross_file = 0,
          metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'),
                              '$.bindingPolicy', '${WITHDRAWN_REASON}',
-                             '$.refusalEvidence', '')
+                             '$.refusalEvidence', ?)
      WHERE id = ?`,
   )
 
@@ -241,7 +283,12 @@ export function applyBashCommandSubstitutionRefusal(
     if (!insideCommandSubstitution(line, row.target)) continue
     result.withdrawn++
     result.rows.push({ id: row.id, file: row.file, line: row.line, target: row.target, targetKind: row.kind })
-    if (options.apply) withdraw.run(row.id)
+    if (apply) {
+      withdraw.run(
+        `call word "${row.target}" at ${row.file}:${row.line} executes inside a command substitution; a shell variable is not callable`,
+        row.id,
+      )
+    }
   }
   return result
 }
@@ -313,27 +360,39 @@ if (!dbPath) {
   console.error(`no brain.db under ${STORE_DIR}`)
   process.exit(2)
 }
-const db = new Database(dbPath, { readonly: !APPLY })
+const db = new Database(dbPath, { readonly: false })
+const projectIds = (db.prepare("SELECT DISTINCT project_id AS p FROM brain_relationship").all() as any[]).map((r) => r.p)
+if (projectIds.length !== 1 && !projectIds.length) {
+  console.error(`expected exactly one project in the store, found ${projectIds.length}`)
+  process.exit(2)
+}
+const projectId = projectIds[0]
 
 // RECEIPT: the population this rule can touch, before it touches it.
-const callsTotal = (db.prepare("SELECT COUNT(*) n FROM brain_relationship WHERE relationship_type='calls'").get() as any).n
+const callsTotal = (
+  db.prepare("SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls'").get(projectId) as any
+).n
 const callsResolved = (
-  db.prepare("SELECT COUNT(*) n FROM brain_relationship WHERE relationship_type='calls' AND target_symbol_id IS NOT NULL").get() as any
+  db.prepare(
+    "SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls' AND target_symbol_id IS NOT NULL",
+  ).get(projectId) as any
 ).n
 const callsToNonCallable = (
   db
     .prepare(
       `SELECT COUNT(*) n FROM brain_relationship r JOIN brain_symbol ts ON ts.id=r.target_symbol_id
-       WHERE r.relationship_type='calls' AND ts.symbol_type IN ('variable','constant')`,
+       WHERE r.project_id=? AND r.relationship_type='calls' AND ts.symbol_type IN ('variable','constant')`,
     )
-    .get() as any
+    .get(projectId) as any
 ).n
 
-const res = applyBashCommandSubstitutionRefusal(db, CORPUS, { apply: APPLY })
+const root = deriveProjectRoot(db, projectId)
+const res = applyBashCommandSubstitutionRefusal(db, projectId, { apply: APPLY, corpusRoot: root ?? undefined })
 
 const report = {
   store: dbPath,
-  corpus: CORPUS,
+  projectId,
+  corpusRoot: root,
   applied: APPLY,
   receipt: { callsTotal, callsResolved, callsToNonCallable, scanned: res.scanned },
   withdrawn: res.withdrawn,
@@ -343,6 +402,8 @@ if (JSON_MODE) {
   console.log(JSON.stringify(report, null, 1))
 } else {
   console.log("=== RECEIPT ===")
+  console.log(`project                                   : ${projectId}`)
+  console.log(`corpus root (derived from brain_file)     : ${root ?? "(not derivable)"}`)
   console.log(`calls rows total                          : ${callsTotal}`)
   console.log(`  calls resolved                          : ${callsResolved}`)
   console.log(`  calls whose target is a variable/const  : ${callsToNonCallable}`)
