@@ -910,3 +910,26 @@ not fail the run — it silently degrades it.**
 
 RULE: `bb index` runs are SERIAL PER STORE, and a `timeout` kill must be verified with `ps` because
 it kills the wrapper and not the node child.
+
+### CORRECTION TO THE KOTLIN PARAGRAPH ABOVE
+
+The 0.3% figure was **my own concurrency**, not a language defect. After one clean serial run with no
+concurrent indexers and the lock swept:
+
+    uses        215,205 rows   160,165 resolved   74.4%
+    contains    154,928        153,693            99.2%
+    references   33,203         20,459            61.6%
+    instantiates  4,943          3,085            62.4%
+    imports      10,563          5,755            54.5%
+    calls        62,230         26,137            42.0%
+
+**Kotlin resolves at a normal rate and there is no Kotlin defect.** Publishing the 0.3% figure would
+have sent a lane chasing a language bug that does not exist — and I had already written it into the
+measurement table before re-running.
+
+This is Hazard 7 applied to the PIPELINE rather than to a checker: a `SQLITE_BUSY`-degraded phase
+writes a smaller set, marks itself failed internally, and the run still reports success with
+`partial` status that nobody reads.
+
+`calls` at 42.0% is the one rate worth a lane's attention — 49,201 of its unbound targets DO name a
+project symbol, so the gap is resolution rather than analyzer coverage.
