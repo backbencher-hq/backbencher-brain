@@ -1,0 +1,67 @@
+{
+  "bindingResolution": {
+    "verdict": "WIRE IT \u2014 claim re-measured and holds, posture intact, both directions falsified",
+    "corpus": ".corpus/svelte/packages/svelte/src \u2014 exactly 368 admitted files, matches the documented population",
+    "claimReMeasured": {
+      "note": "the module header's 2,581 was already superseded by 3,187 (decidability) / 3,093 (landing) in its own record; current instrument reads 2,600 decidable, 2,519 in the store",
+      "decidability_importDecidableNotOwnFile": 2600,
+      "landing_ALL_decidable": 2519,
+      "landing_ALL_landed": 2131,
+      "landing_percent": 84.6,
+      "landing_wrong_file": 8,
+      "landing_detached": 380,
+      "documented_wired_result": {
+        "ALL": 3093,
+        "landed": 3093,
+        "percent": 100.0,
+        "wrong": 0,
+        "detached": 0
+      },
+      "documented_unwired_arm": {
+        "landed": 2796,
+        "of": 3093,
+        "percent": 90.4,
+        "wrong_file": 283,
+        "alias_detached": 4,
+        "namespace_on_namesake": 3
+      }
+    },
+    "postureVerified": {
+      "method": "direct call to planBindingResolutions, not the comment",
+      "refusals_hold": [
+        "dotted target",
+        "module:item target",
+        "non-binding label",
+        "no sourceFileId",
+        "own-file declaration never overridden"
+      ],
+      "directions_hold": [
+        "ATTACH (was NULL)",
+        "CORRECT (decoy -> right declarer)",
+        "AGREE (already right)"
+      ],
+      "falsified": "removing the import evidence turns ATTACH/CORRECT to [] \u2014 so the pass is gated on evidence, not guessing"
+    },
+    "signature": "resolveImportBoundTargets(db: MinimalDb, projectId: string, opts: { onlySourceFileIds?: string[] } = {}): BindingResolutionOutcome",
+    "needsPlumbing": true
+  },
+  "isHeaderPath": {
+    "verdict": "DEAD BUT DUPLICATED WORSE \u2014 the live C linkage guard uses an incomplete header list",
+    "deadImplementation": "isHeaderPath in src/ast/macro-include-binding.ts, 9 header extensions: h hpp hh hxx inc def inl ipp tcc",
+    "liveImplementation": "src/ast/c-family-linkage-refusal.ts:147 \u2014 ![\"h\",\"hpp\",\"hxx\",\"inl\",\"ipp\"].includes(tgtLang)",
+    "missingFromLive": [
+      "hh",
+      "inc",
+      "def",
+      "tcc"
+    ],
+    "consequence": "over-withdrawal: P1 refuses a static binding whose target IS a header, withdrawing a legal binding",
+    "measuredFrequency": "1 file across .corpus + .corpus2 (redis commands.def)",
+    "note": "tgtLang is genuinely the extension (langOf returns path.slice(i+1).toLowerCase())"
+  },
+  "runtimeGlobalNames": {
+    "verdict": "DEAD BUT NOT A WORSE DUPLICATE \u2014 correctly separate from the three live lists",
+    "detail": "js-runtime-globals.ts is the cited Node/Jest/Vitest/Mocha/QUnit authority. The live lists are DIFFERENT questions: pool-worker JS_GLOBALS is a noise filter; premerge JS_HOST_GLOBAL_RECEIVERS is the HTML/Window platform set the canonical module explicitly says it does not carry; engine.ts JS_BUILTIN_TYPES is builtin types. No re-implementation to report.",
+    "alsoDead": "isRuntimeGlobal (same module, wrappers nothing calls; runtimeGlobalCitation/Reason are the live pair)"
+  }
+}
