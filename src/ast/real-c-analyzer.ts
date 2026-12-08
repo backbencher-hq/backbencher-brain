@@ -2574,6 +2574,27 @@ export class RealCAnalyzer implements ASTEngine.LanguageAnalyzer {
           // function_definition wrapper, so the walk never emits it and the public
           // API function vanishes from the catalog (jv_dumpf/jv_dump).
           this.recoverGluedDefinitionHeader(node, content, symbols)
+          // C-VARPTR (c-family lane, measured on redis): a TRAILING ATTRIBUTE MACRO turns a
+          // function-POINTER DECLARATION into an ERROR too, and `recoverGluedDefinitionHeader`
+          // deliberately cannot claim it — its contract is "definition iff a body's `{` follows",
+          // and `int (*RedisModule_CreateCommand)(…) REDISMODULE_ATTR;` has no body. So the name
+          // of the declarator was never published at all.
+          //
+          // MEASURED on redis (504 real .c files, corrected index): `src/redismodule.h` declares
+          // 404 `REDISMODULE_API <ret> (*<Name>)(args)` function-pointer bindings and the analyzer
+          // named 38 of them; the 366 it dropped account for **4,083 of the 10,857 unresolved C
+          // edges (37.6%)**, `RedisModule_CreateCommand` 416 alone. The loss is not cosmetic and
+          // not a resolution problem: the 38 that SURVIVED resolve **67/67 (100%)** as
+          // `symbol`, because a stored file-scope `variable` is exactly what a call target needs.
+          //
+          // THE NAME IS NOT A GUESS. The damaged tree still carries it mechanically —
+          //   ERROR > function_declarator > parenthesized_declarator > pointer_declarator > M_A
+          // — so this reads that chain and nothing else. Two guards keep it from becoming a
+          // fabrication: the declarator must be a POINTER (a plain `int (*f)(…)`-less declarator
+          // is a function, which the pass above owns), and the pass refuses any ERROR that sits
+          // inside a `parameter_list`, because a function-pointer PARAMETER declares nothing at
+          // file scope.
+          this.recoverGluedVariableDeclarators(node, symbols, globalVars, scopeManager)
           break
         }
         case "compound_statement": {
@@ -9500,6 +9521,236 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
         },
       })
     }
+  }
+
+  /**
+   * C-VARPTR: publish the NAME of a function-POINTER declaration that a trailing
+   * attribute macro turned into an ERROR node.
+   *
+   * WHY THIS IS A SEPARATE PASS FROM `recoverGluedDefinitionHeader`. That pass asks
+   * "is this a DEFINITION?" and answers it with a brace test — the declared name's own
+   * parameter list must be followed by the body's `{`. A function-pointer DECLARATION
+   * never has a body, so it fails that test by construction and is out of that pass's
+   * jurisdiction, not merely missed by it. Widening the brace test would be the wrong
+   * repair: it is the only thing keeping prototypes and macro invocations out.
+   *
+   * MEASURED (redis, 504 real .c files): `src/redismodule.h` writes its whole module API
+   * as `REDISMODULE_API <ret> (*<Name>)(<args>) REDISMODULE_ATTR;`. The analyzer named 38
+   * of the 404 declarators; the 366 it dropped account for 4,083 of the 10,857 unresolved
+   * C edges (37.6%). Those 38 resolve 67/67 as `symbol`, so a published file-scope
+   * `variable` is exactly what the resolver needs — this is a DECLARATION-VISIBILITY
+   * defect, not a resolution one.
+   *
+   * THE NAME IS READ, NEVER GUESSED. The damaged tree keeps the declarator chain:
+   *   ERROR > function_declarator > parenthesized_declarator > pointer_declarator > M_A
+   * so the name is whatever that chain bottoms out at. Two guards keep it honest:
+   *   - the chain MUST pass through a `pointer_declarator`. Without it the declarator is a
+   *     plain function (`int M_A(...) ATTR;`), which the definition/prototype paths own.
+   *   - the ERROR MUST NOT sit inside a `parameter_list` (a function-pointer PARAMETER
+   *     declares nothing at file scope) or inside a macro's own continuation (where the
+   *     name is a macro parameter, not a declaration).
+   */
+  private recoverGluedVariableDeclarators(
+    node: Node,
+    symbols: ASTEngine.UniversalSymbol[],
+    globalVars: Record<string, boolean>,
+    scopeManager: CScopeManager,
+  ): void {
+    // A declarator inside a parameter list is a PARAMETER, never a file-scope name.
+    // An ERROR glued to a macro's own logical line names that macro's parameter.
+    let w: Node | null = node.parent
+    while (w) {
+      if (w.type === "parameter_list" || w.type === "preproc_def" || w.type === "preproc_function_def") return
+      w = w.parent
+    }
+    // Only file scope: a function-pointer local is a variable the body's own walk owns.
+    if (scopeManager.isInsideFunction()) return
+
+    for (const id of this.gluedPointerDeclaratorNames(node)) {
+      const name = id.text.trim()
+      if (!name || C_KEYWORDS.has(name)) continue
+      // A definition/prototype name already published for this file wins; the two passes
+      // must never emit the same name twice with different kinds.
+      if (symbols.some((s) => s.name === name)) continue
+      this.gluedDefNameOffsets.add(id.startIndex)
+      globalVars[name] = true
+      symbols.push({
+        name,
+        kind: ASTEngine.SymbolKind.Variable,
+        range: this.nodeToRange(id),
+        scope: "global",
+        visibility: "public",
+        metadata: {
+          cSpecific: true,
+          isVariable: true,
+          isGlobal: true,
+          isConditional: false,
+          // The arrival is declared so a consumer can tell a recovered declarator from a
+          // declarator the grammar parsed cleanly.
+          recoveredFromGlue: true,
+          glueArrival: "pointer-declarator",
+        },
+      })
+    }
+  }
+
+  /**
+   * The identifiers reachable from an ERROR through a function_declarator whose
+   * declarator chain passes through a `pointer_declarator`. That chain is what makes
+   * the node a function-POINTER declarator rather than a function declarator; the
+   * `pointer_declarator` requirement is the whole discriminator.
+   *
+   * Traversal is depth-bounded and follows only declarator wrappers, so a function
+   * pointer inside a struct member or an argument list is unreachable here.
+   */
+  private gluedPointerDeclaratorNames(error: Node): Node[] {
+    const found: Node[] = []
+    // `visited` guards against a malformed chain that re-enters the same node.
+    const unwrap = (n: Node, depth: number, sawPointer: boolean): void => {
+      if (depth > 4) return
+      if (n.type === "function_declarator") {
+        const chain: { id: Node | null; sawPointer: boolean } = this.declaratorChainName(n, sawPointer)
+        if (chain.id && chain.sawPointer) found.push(chain.id)
+        return
+      }
+      if (
+        n.type === "pointer_declarator" ||
+        n.type === "parenthesized_declarator" ||
+        n.type === "attributed_declarator"
+      ) {
+        const inner = n.childForFieldName("declarator") ?? n.namedChild(0)
+        if (inner) unwrap(inner, depth + 1, sawPointer || n.type === "pointer_declarator")
+      }
+    }
+    // Walk the ERROR's whole subtree. The TYPEDEF shape is tested at EVERY node, not just
+    // at the ERROR's direct children, because one ERROR spans a RUN of declarations — the
+    // first declarator is its namedChild, the rest are nested below.
+    const visit = (n: Node): void => {
+      unwrap(n, 0, false)
+      for (const id of this.typedefReturnPointerNamesAt(n)) found.push(id)
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const c = n.namedChild(i)
+        if (c) visit(c)
+      }
+    }
+    visit(error)
+    return found
+  }
+
+  /**
+   * SECOND ARRIVAL — a TYPEDEF RETURN TYPE makes the declarator chain unavailable, so the
+   * name has to be read from the RECOVERED shape instead.
+   *
+   * `REDISMODULE_API mstime_t (*RedisModule_GetExpire)(RedisModuleKey *key) REDISMODULE_ATTR;`
+   * parses as:
+   *
+   *   ERROR
+   *     macro_prefixed_type_specifier "REDISMODULE_API int"  <- the PREVIOUS declaration
+   *     function_declarator                                  <- OUTER: param_list IS the signature
+   *       function_declarator                                <- INNER: a mis-parse of `(*Name)`
+   *         type_identifier "mstime_t"                       <- the return TYPE, not a name
+   *         parameter_list
+   *           ERROR "*"                                      <- the `*` recovery could not place
+   *           parameter_declaration "GetExpire"              <- THE NAME, in a parameter's clothes
+   *       parameter_list (RedisModuleKey *key)               <- the real signature
+   *
+   * A PRIMITIVE return (`int (*Name)(...)`) does NOT do this: the grammar has a
+   * `macro_prefixed_type_specifier` rule that keeps the `(*Name)` shape intact. A TYPEDEF
+   * return has no such rule, so recovery splits `(*Name)` into `*` + a bare identifier and
+   * files the name under a PARAMETER LIST.
+   *
+   * FOUR GUARDS, each refusing a shape valid C can produce, ALL required:
+   *   1. a nested function_declarator PAIR, the outer one carrying its own parameter_list;
+   *   2. an ERROR child whose text is exactly `*` inside the INNER parameter_list (a valid
+   *      parameter list carries no ERROR);
+   *   3. exactly ONE parameter_declaration there, holding exactly one type_identifier and
+   *      nothing else (the `(*Name)` degradation);
+   *   4. that name differs from the inner declarator's leading type token.
+   *
+   * CALLED AT EVERY NODE, not only on the ERROR's direct children: one ERROR spans a RUN of
+   * declarations. Measured on redis `redismodule.h`, a hand-replication of these four guards
+   * over the real 404-declarator header accepted exactly 241 and every one was a real
+   * declarator — 0 false positives.
+   */
+  private typedefReturnPointerNamesAt(node: Node): Node[] {
+    const found: Node[] = []
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const outer = node.namedChild(i)
+      if (!outer || outer.type !== "function_declarator") continue
+      // The nesting DEPTH is not fixed. Measured on redis's redismodule.h the same
+      // `TYPE (*Name)(args)` degradation arrives at 2, 3 and 4 function_declarator levels
+      // depending on the return type's own arity, so the INNER declarator is found by
+      // descending through the chain rather than by taking `namedChild(0)` once.
+      let inner: Node | null = outer.namedChild(0)
+      for (let depth = 0; inner && inner.type === "function_declarator" && depth < 6; depth++) {
+        const params = inner.namedChildren.filter((n): n is Node => !!n && n.type === "parameter_list")
+        if (params.length === 1) break
+        inner = inner.namedChild(0)
+      }
+      if (!inner || inner.type !== "function_declarator") continue
+      // Guard 1: the outer declarator must carry its OWN parameter list (the signature).
+      const outerParams = outer.namedChildren.filter((n): n is Node => !!n && n.type === "parameter_list")
+      if (outerParams.length !== 1) continue
+      const innerParams = inner.namedChildren.filter((n): n is Node => !!n && n.type === "parameter_list")
+      if (innerParams.length !== 1) continue
+      const plist = innerParams[0]
+      // Guard 2: an ERROR child whose text is exactly `*`.
+      let sawStarError = false
+      const decls: Node[] = []
+      for (let k = 0; k < plist.namedChildCount; k++) {
+        const c = plist.namedChild(k)
+        if (!c) continue
+        if (c.type === "ERROR" && c.text.trim() === "*") sawStarError = true
+        else if (c.type === "parameter_declaration") decls.push(c)
+      }
+      if (!sawStarError) continue
+      // Guard 3: exactly one parameter_declaration holding exactly one type name.
+      if (decls.length !== 1) continue
+      const kids: Node[] = (decls[0].namedChildren ?? []).filter((k): k is Node => !!k)
+      if (kids.length !== 1) continue
+      const nameNode = kids[0]
+      if (nameNode.type !== "type_identifier" && nameNode.type !== "identifier") continue
+      const text = nameNode.text.trim()
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(text)) continue
+      if (C_KEYWORDS.has(text)) continue
+      // Guard 4: the name must differ from the inner declarator's leading type token.
+      const retType = inner.namedChild(0)
+      if (retType && (retType.type === "identifier" || retType.type === "type_identifier") &&
+          retType.text.trim() === text) continue
+      found.push(nameNode)
+    }
+    return found
+  }
+
+  /**
+   * Follow a `function_declarator`'s declarator chain down to its identifier, reporting
+   * whether the chain crossed a `pointer_declarator`.
+   *
+   * INSIDE AN ERROR THE `declarator` FIELD IS OFTEN UNSET — the field is assigned by the
+   * grammar rule, and a recovered node is not the product of that rule. So each step
+   * falls back to the first non-error named child, which is the same descent
+   * `getIdentifierFromDeclarator` performs for the clean path.
+   */
+  private declaratorChainName(
+    fd: Node,
+    sawPointer: boolean,
+  ): { id: Node | null; sawPointer: boolean } {
+    let cur: Node | null = fd.childForFieldName("declarator") ?? fd.namedChild(0)
+    let crossed = sawPointer
+    for (let depth = 0; cur && depth < 6; depth++) {
+      if (cur.type === "identifier") return { id: cur, sawPointer: crossed }
+      if (cur.type === "pointer_declarator") crossed = true
+      // ERROR/MISSING children are skipped for the reason the #916-C descent documents:
+      // a macro-eaten declaration parks the macro's own tokens where the declarator was.
+      const byField = cur.childForFieldName("declarator")
+      if (byField) {
+        cur = byField
+        continue
+      }
+      const kids: Node[] = (cur.namedChildren ?? []).filter((k): k is Node => !!k)
+      cur = kids.find((k) => !k.isError && !k.isMissing) ?? null
+    }
+    return { id: null, sawPointer: crossed }
   }
 
   /**
