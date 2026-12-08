@@ -1527,6 +1527,10 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
               relationshipType: relType,
               ...(qualified ? { qualifiedType: qualified } : {}),
               ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
+              // The same proof in the key the STORE reads. `qualified` is the written
+              // `pkg.Type` text and `stdlibModule` is that package's stdlib path, so the
+              // helper re-checks both and refuses anything that is not a direct member.
+              ...(qualified ? this.goStdlibExternalClaim(qualified, stdlibModule, stdlibQualifiers) : {}),
               // A TYPE PARAMETER IS DECLARED HERE, not in an unreachable file. The default
               // explanation for a declared-type row is `declared_type_leaf_whose_declaring_file_is_out_of_scope`,
               // which is TRUE for a name that lives in another package and FALSE for `Pair`'s
@@ -3045,7 +3049,7 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
     this.analyzeGoSpecificPatterns(rootNode, relationships, symbols)
 
     // 5. Analyze selector expression Uses (field access)
-    this.analyzeGoSelectorUses(rootNode, relationships, symbols)
+    this.analyzeGoSelectorUses(rootNode, relationships, symbols, stdlibQualifiers, this.goOwnPackageName(rootNode))
 
     // 5.5. Bare-identifier value reads (GO1). The analyzer previously
     // emitted NO bare-identifier edges at all (`return G` produced zero
@@ -4086,6 +4090,100 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   /**
+   * THE STDLIB CLAIM IN THE KEY THE STORE ACTUALLY READS.
+   *
+   * WHY THIS EXISTS. `goStdlibCallClaim`/`goStdlibTypeClaim` return the stdlib module path only
+   * when the reference is a DIRECT member of a stdlib package THIS FILE imports — that is the
+   * proof. They publish it as `metadata.isStdlib`, which is one of the arbiter's EXTERNAL_KEYS,
+   * so the incoming GATE can verify the claim. But the STORE cannot see it: `target_basis` is a
+   * generated column whose external branch tests exactly `$.isExternalTarget`, so every isStdlib
+   * row reads `unresolved` and the claim is invisible to every read surface.
+   *
+   * WHY PROMOTING IT HERE IS SAFE WHEN PROMOTING `isStdlib` WHOLESALE WAS NOT. The lead measured
+   * that a project may legitimately declare its own `T`, `Errorf`, `Context`, so a bare leaf-name
+   * claim can be refuted by the corpus. This helper is called ONLY where the qualified proof
+   * already holds, and it re-checks that proof itself rather than trusting the caller: the
+   * expression must be exactly `pkg.Leaf` (one dot — a deep chain is not a direct package member)
+   * and `pkg` must be a stdlib import of the file whose path matches the claimed module. Under
+   * that evidence `pkg.Leaf` CANNOT denote the project's declaration of `Leaf`, because Go
+   * resolves the qualifier to the imported package — the corpus declaring a `Leaf` does not
+   * falsify it. So there is no need for the refutability guard the wholesale promotion needed:
+   * the qualifying import IS the guard.
+   *
+   * MEASURED on the 1,731-file consul draw before writing this: of 23,181 isStdlib rows, 19,111
+   * (82.4%) are qualified exactly this way and 7 are bare; the collision names the lead worried
+   * about are 100% qualified (`testing.T` 4,545/4,545, `fmt.Errorf` 1,657/1,657,
+   * `context.Context` 747/747). Not one of the refutable bare reads exists on the referential
+   * surface this helper is applied to.
+   *
+   * PROVENANCE STAYS VISIBLE: the row keeps `isStdlib` (the analyzer's own key, unchanged) and
+   * gains `externalReason: "stdlib-qualified-import"` plus `externalProof`, so a reviewer can
+   * tell a promoted claim from one the analyzer published on `isExternalTarget` directly. It
+   * never touches a row that already has a target — the store only reads this key where the
+   * target names nothing.
+   */
+  private goStdlibExternalClaim(
+    expression: string,
+    stdlibModule: string | null,
+    qualifiers: Map<string, string>,
+  ): Record<string, unknown> {
+    if (stdlibModule === null || stdlibModule.length === 0) return {}
+    const expr = expression.trim()
+    // Exactly `pkg.Leaf`. A deep chain (`pkg.Sub.Field`) is NOT a direct package member, so the
+    // proof does not hold there — the same boundary the claim functions apply.
+    if (expr.indexOf(".") <= 0) return {}
+    const parts = expr.split(".")
+    if (parts.length !== 2) return {}
+    const [qualifier] = parts
+    // Re-derive the proof from the file's own import bindings rather than trusting the caller:
+    // the qualifier must still map to exactly the module claimed.
+    if (qualifiers.get(qualifier) !== stdlibModule) return {}
+    return {
+      isExternalTarget: true,
+      externalReason: "stdlib-qualified-import",
+      externalProof:
+        "the reference is written pkg.Leaf and pkg is a standard-library import of this file; " +
+        "Go resolves that qualifier to the imported package, so the declaration cannot be this " +
+        "project's same-named symbol",
+    }
+  }
+
+  /**
+   * THE SELECTOR-READ CLAIM — `time.Second`, `http.StatusOK`: a PACKAGE MEMBER READ.
+   *
+   * WHY IT IS A SEPARATE ENTRY POINT. `goStdlibCallClaim` takes a call expression and a leaf;
+   * a selector READ passes the same shape, but the caller also wants the promoted
+   * `isExternalTarget` in the same breath, and both facts rest on ONE proof. Wrapping the call
+   * claim keeps a single implementation of the proof — a second copy would be a second rule, and
+   * this campaign's repeated defect is a guard added to one of N sites.
+   *
+   * WHAT MAKES IT SAFE. The reused claim already refuses a BARE name, a DEEP chain
+   * (`pkg.Sub.Field` — `http.DefaultClient.Transport` is a field of a value, not a package
+   * member), a non-imported qualifier (so every receiver field read is untouched), a
+   * non-stdlib import (third-party stays `isStdlib`-less), a qualifier shadowed by an in-file
+   * declaration, and a leaf this file itself declares. Only when all seven hold does the read
+   * name something outside the project.
+   */
+  private goGoSelectorStdlibClaim(
+    selectorText: string,
+    symbols: ASTEngine.UniversalSymbol[],
+    qualifiers: Map<string, string>,
+    ownPackageName: string,
+  ): Record<string, unknown> {
+    const expr = selectorText.trim()
+    if (expr.indexOf(".") <= 0) return {}
+    const parts = expr.split(".")
+    if (parts.length !== 2) return {}
+    const module = this.goStdlibCallClaim(expr, parts[1], symbols, qualifiers, ownPackageName)
+    if (module === null) return {}
+    return {
+      isStdlib: true,
+      stdlibPath: module,
+      ...this.goStdlibExternalClaim(expr, module, qualifiers),
+    }
+  }
+
+  /**
    * THE SAME PROOF FOR A QUALIFIED TYPE SPELLING — the shared shape behind the `references` and
    * `instantiates` claims: `context.Context`, `http.Server`, `time.Duration`.
    *
@@ -4185,6 +4283,9 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
               // import written in this file plus the closed top-level stdlib set (`stdlibPath` is
               // the evidence, kept beside the claim for a reviewer; it is not a claim key).
               ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
+              // Promoted in the key the store reads — see goStdlibExternalClaim. The call
+              // TEXT is the proof source: `fmt.Errorf` with `fmt` an import of this file.
+              ...this.goStdlibExternalClaim(call, stdlibModule, stdlibQualifiers),
             },
           })
           // Go constructors: NewFoo() — PascalCase top-level function.
@@ -4320,6 +4421,7 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
                 callExpression: generic.text,
                 isPackageQualified: qualified,
                 ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
+                ...this.goStdlibExternalClaim(generic.text, stdlibModule, stdlibQualifiers),
               },
             })
           }
@@ -4405,6 +4507,7 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
                 callExpression: fn.text,
                 isPackageQualified: qualified,
                 ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
+                ...this.goStdlibExternalClaim(fn.text, stdlibModule, stdlibQualifiers),
               },
             })
           }
@@ -4587,6 +4690,9 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
                 isConstructor: true,
                 ...(qualifiedRaw !== undefined ? { qualifiedType: qualifiedRaw } : {}),
                 ...(stdlibModule !== null ? { isStdlib: true, stdlibPath: stdlibModule } : {}),
+                ...(qualifiedRaw !== undefined
+                  ? this.goStdlibExternalClaim(qualifiedRaw, stdlibModule, stdlibQualifiers)
+                  : {}),
               },
             })
           }
@@ -5536,6 +5642,8 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
     rootNode: Node,
     relationships: ASTEngine.UniversalRelationship[],
     symbols: ASTEngine.UniversalSymbol[],
+    stdlibQualifiers: Map<string, string> = new Map(),
+    ownPackageName = "",
   ) {
     const stack = [rootNode]
     const seen = new Set<string>()
@@ -5601,6 +5709,24 @@ export class RealGoAnalyzer implements ASTEngine.LanguageAnalyzer {
                 relationshipType: "go_selector_use",
                 selectorExpression: key,
                 selectorText: node.text,
+                // A PACKAGE MEMBER READ IS THE SAME PROOF AS A PACKAGE MEMBER CALL.
+                //
+                // `time.Second` / `http.StatusOK` name a declaration in the imported package and
+                // are not a receiver field read, so the claim applies to them for exactly the
+                // reason it applies to `fmt.Errorf`: Go resolves the qualifier to the import.
+                // This pass published no claim at all before, so a stdlib constant read was
+                // indistinguishable from a struct field read.
+                //
+                // MEASURED on the 219-file consul draw: 418 unresolved `go_selector_use` rows, of
+                // which 223 have a qualifier that IS an import of their own file and 195 are
+                // receiver/field reads (`tc.RulesJSON`) the package rule must not touch.
+                //
+                // `goStdlibCallClaim` is reused rather than reimplemented: it already requires a
+                // one-dot expression, the qualifier to be an import of THIS file, the import to
+                // be a stdlib path, no same-named local declaration shadowing the qualifier, and
+                // no in-file declaration of the leaf. Every one of those guards is what makes the
+                // claim refutable rather than asserted.
+                ...this.goGoSelectorStdlibClaim(node.text, symbols, stdlibQualifiers, ownPackageName),
               },
             })
           }

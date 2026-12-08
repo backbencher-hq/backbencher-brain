@@ -59,7 +59,34 @@ Top unresolved reasons, per type:
 | exports | 63 | 26 | 0 | 0 | 37 | 58.7% |
 | contains | 12 | 12 | 0 | 0 | 0 | 0.0% |
 
-## THE STRUCTURAL ANSWER — why `calls` is 65–83% and everything else is fine
+## The census — react (3,913 js/jsx files, 299,488 JS rows)
+
+The only corpus here that contains the heritage and render types, because it uses modern syntax.
+
+```
+[receipt] table total=329752  language-attributed=322673  unattributable=7079  javascript rows=299488
+[receipt] OK — every bucket sums to its type's total; attribution covers the table
+```
+
+| type | total | resolved | external | binding | unresolved | unres% |
+| --- | --- | --- | --- | --- | --- | --- |
+| calls | 137,163 | 23,485 | 29,146 | 16,250 | **68,282** | **49.8%** |
+| uses | 122,077 | 14,553 | 7,053 | 57,232 | **43,239** | **35.4%** |
+| renders | 15,411 | 3,231 | 0 | 11,659 | **521** | **3.4%** |
+| imports | 8,019 | 6,321 | 387 | 0 | **1,311** | **16.3%** |
+| exports | 7,054 | 6,229 | 0 | 0 | **825** | **11.7%** |
+| contains | 5,751 | 5,491 | 0 | 0 | 260 | 4.5% |
+| overrides | 1,720 | 1,720 | 0 | 0 | **0** | **0.0%** |
+| extends | 1,612 | 1,549 | 6 | 1 | 56 | 3.5% |
+| instantiates | 573 | 296 | 0 | 96 | 181 | 31.6% |
+| references | 108 | 22 | 31 | 4 | 51 | 47.2% |
+
+**`renders`, `extends`, `implements` and `overrides` exist on react and are in good shape** —
+`overrides` is 1,720/1,720 resolved (100%), `extends` 3.5% unresolved, `renders` 3.4%. These are the
+types the extended mission puts in scope, and on the one corpus that exercises them they are not the
+problem. `implements` produces no rows at all on JavaScript corpora.
+
+## THE STRUCTURAL ANSWER — why `calls` is 50–83% and everything else is fine
 
 `calls` is a two-population mixture, and the aggregate averages them into a meaningless number:
 
@@ -68,6 +95,7 @@ Top unresolved reasons, per type:
 | moment | 24,128 → **0.9%** unresolved | 57,103 → **92.3%** unresolved |
 | lodash | 5,891 → **20.3%** unresolved | 23,865 → **98.4%** unresolved |
 | express | 4,366 → **41.5%** unresolved | 6,886 → **98.3%** unresolved |
+| react | 71,529 → **11.5%** unresolved | 67,146 → **90.9%** unresolved |
 
 **A bare call is essentially solved. A member call is essentially unsolved.** The lane's remaining
 work is not "calls" — it is *member-call receiver typing*, and nothing else. This is the number the
