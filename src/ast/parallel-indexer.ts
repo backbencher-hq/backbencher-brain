@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
+import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { withdrawQualifiedExternalBindings } from "./go-qualified-external-guard"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
@@ -11743,6 +11744,24 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
+      // production edge cannot name a test declaration (all lanes, direction-checked).
+      //
+      // MEASURED by running the module against the lanes' own stores: R 572 withdrawn
+      // (resolved 19,502 -> 18,930), scala 20 instantiation-of-value + 122 production-to-test
+      // (resolved 14,051 -> 13,909). The R and scala instantiation figures reproduce the lane's
+      // independent simulations exactly. Confirmed at source: `Swagger.scala:346` is
+      // `val File = Value("file")`, so the 20 withdrawn rows assert a VALUE is constructible.
+      try {
+        const mlr = applyMultiLangTypeRefusals(rawDb as any, projectId)
+        if (mlr.withdrawn > 0) {
+          _log.log(
+            `        multi-lang type refusals: withdrew ${mlr.withdrawn} (instantiation-of-value ${mlr.instantiationOfValue}, production-to-test ${mlr.productionToTest})`,
+          )
+        }
+      } catch (mlrErr: any) {
+        log.warn("multi-lang type refusals failed", { error: mlrErr?.message })
       }
       // JS SAME-FILE PREFERENCE RUNS AFTER THE r1 REFUSAL, DELIBERATELY, and the order is
       // load-bearing: r1 only ever UNBINDS - it answers "this target is wrong", never "here is
