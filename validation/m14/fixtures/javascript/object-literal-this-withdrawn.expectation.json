@@ -1,0 +1,45 @@
+{
+  "fixtureId": "javascript/object-literal-this-withdrawn",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JS-LANE FIX 5 \u2014 a row that says 'receiver not typable' must also WITHDRAW, or the name model binds it anyway. Found on external corpora (whole store, before the fix): moment 724, react 164, lodash 69, express 3 BOUND calls carried `bindReason: receiver-not-typable` and were resolved by bare name. THE MECHANISM: the receiver-typing chain has three outcomes. Two paired their reason with the marker the store's withdrawal query selects on (`javascriptUnresolvedReceiver`); the third wrote the reason and returned without it, so resolveMemberTargetsByOwner never selected the row and the name model bound it. THE DOMINANT SHAPE is `this` inside an OBJECT LITERAL method \u2014 a class body binds `this`, an object literal's does not, so `enclosingThisClass` correctly returns nothing and the receiver is genuinely untyped. Measured example, moment's locale/es-do.js: `this.hours()` inside `calendar.sameDay` bound to the `hours` VARIABLE in src/lib/duration/get.js \u2014 a makeGetter's field in a different module answering a call on a locale object's dynamic `this`. THIS FILE declares `hours` and `push`, so before the fix those object-literal `this` calls bind to these very declarations. THE FIX IS NOT RECEIVER TYPING, which stays refused: it is refusing to let a row that admits it is untyped be resolved by bare name. AUTHORED AFTER THE RUN.",
+  "expectSymbols": [
+    {
+      "name": "locale"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "object-literal-this-withdrawn",
+      "target": "hours",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-not-typable",
+      "note": "`this.hours()` in an object-literal method. The reason and the withdrawal marker must travel TOGETHER: the reason is what a reader dispositions, the marker is what the store selects on. Pre-fix this row carried the reason and bound to the `hours` declared above."
+    },
+    {
+      "type": "calls",
+      "from": "object-literal-this-withdrawn",
+      "target": "push",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-not-typable",
+      "note": "Second control: the same object literal's `this.push(x)`."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "object-literal-this-withdrawn",
+      "target": "hours",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 5 \u2014 an untyped `this` must never fall through to the name model. If this row stops being withdrawn it binds to the local `hours` declared above, which is the exact wrong binding measured on moment."
+    },
+    {
+      "type": "calls",
+      "from": "object-literal-this-withdrawn",
+      "target": "push",
+      "meta.javascriptUnresolvedReceiver": false,
+      "note": "FIX 5 \u2014 same rule, second measured row."
+    }
+  ]
+}

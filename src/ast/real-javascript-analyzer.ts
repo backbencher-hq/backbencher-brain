@@ -3702,9 +3702,29 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       ...(hostName ? { hostGlobal: hostName } : {}),
                     }
                   }
-                  return recv
-                    ? { owner: recv.type, ownerEvidence: recv.evidence, bindReason: "owner-member" }
-                    : { bindReason: "receiver-not-typable" }
+                  if (recv) return { owner: recv.type, ownerEvidence: recv.evidence, bindReason: "owner-member" }
+                  // A REASON THAT SAYS "NOT TYPABLE" MUST ALSO WITHDRAW, or the reason is a lie.
+                  //
+                  // The two branches above already pair their reason with the marker that makes the
+                  // store withdraw the name binding. This one did not: it wrote
+                  // `receiver-not-typable` and returned, leaving `javascriptUnresolvedReceiver`
+                  // absent — and `resolveMemberTargetsByOwner` selects rows for withdrawal BY THAT
+                  // KEY ALONE (`member-owner-resolution.ts`, the unknown-receiver CTE matches
+                  // `"javascriptUnresolvedReceiver":true`). So the row declared "I could not type
+                  // this receiver" and was then bound by the NAME MODEL anyway.
+                  //
+                  // MEASURED on external corpora, whole store, before this: 724 rows on moment, 164
+                  // on react, 69 on lodash, 3 on express were BOUND while carrying this very reason.
+                  // The shapes are the ones no arm types: `this` in an OBJECT LITERAL method (a class
+                  // body binds `this`, an object literal's does not — `enclosingThisClass` correctly
+                  // returns nothing) and a `new` whose constructor did not resolve. Example, moment:
+                  // `this.hours()` inside `calendar.sameDay` bound to the `hours` VARIABLE in
+                  // src/lib/duration/get.js — a makeGetter's field, in a different module, answering
+                  // a call on a locale object's dynamic `this`.
+                  //
+                  // This is not receiver TYPING (which stays refused): it is refusing to let a row
+                  // that admits it is untyped be resolved by bare name.
+                  return { javascriptUnresolvedReceiver: true, bindReason: "receiver-not-typable" }
                 })() : {}),
               },
             })
