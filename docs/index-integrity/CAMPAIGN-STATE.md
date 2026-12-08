@@ -858,3 +858,55 @@ Store totals: 807,197 rows, **311,632 resolved** (from 413,304 before any guard)
   79,157 vs 81,480 for guard 3) because they were measured on a different rebuild and the guards
   are sequential, so earlier withdrawals change what later ones see. Both are real; neither is a
   correction of the other.
+
+---
+
+## ROUND 76: THE UNMEASURED SEVEN GET CORPORA, AND TWO SERIOUS FINDINGS
+
+`.corpus2` had been deleted by disk cleanup. Re-cloned guava, redis, newtonsoft, flask, requests.
+New corpora cloned to `.corpus3` for the seven top-15 languages that had never been indexed once:
+kotlin-exposed (985 .kt), swift-alamofire (102 .swift), ruby-sinatra (147 .rb), elixir-plug (42 .ex),
+dart-http (354 .dart), clojure-clojurescript (266 .clj/.cljs), solidity-oz (457 .sol).
+
+### FIRST-EVER MEASUREMENTS (python and small-langs lanes)
+
+| language | resolved | verdict |
+|---|---|---|
+| Elixir | 4,062 / 5,561 (73%) | **no defect found.** `mixes_in` correctly captures `use`; cross-file sample verified clean |
+| Clojure | 20,903 / 44,730 | coverage complete — but **10,332 of 18,635 platform-namespace claims (55.4%) are refuted** by `(ns …)` forms the repo declares itself |
+| Solidity | 36,043 / 96,427 | **three structural gaps, not resolution errors** (below) |
+| Ruby | 9,281 / 17,877 | indexed, not yet verified |
+| Dart | 14,472 / 30,435 | indexed, `partial`, not verified |
+
+### SOLIDITY: the unresolved bulk is a MISSING CLAIM SPACE, not a resolution failure
+1. `imports` never resolves a symbol — 0 of 1,065 bound, and **zero `brain_import` rows** exist for
+   Solidity. It emits file claims only (`importProjectFile` 900, `sourcePathClaim` 165).
+2. The analyzer writes **ZERO external claims** across 40,684 rows (`isExternal=0`). So
+   `block.timestamp`, `msg.sender`, `abi.encode`, `.length`, `.push` can never read as anything but
+   unresolved. **This alone explains most of the 47,096.**
+3. `uses` 53.7% unresolved, and the remainder are inherited members needing an inheritance graph.
+
+Publishing a wrong-rate here would measure the instrument, so the lane refused to — correct call.
+
+### CLOJURE: a claim whose stated evidence is never checked
+18,635 rows carry `language-platform-namespace` claiming the namespace is external; **10,332 are
+refuted** by `(ns …)` forms in this very repo (`cljs.reader`, `cljs.closure`, `clojure.string` all
+declared locally). The inference never consults the project's own namespace declarations.
+Caveat: this corpus IS the ClojureScript implementation, so it vendors `cljs.core` — the finding is
+about the rule, not about corpus realism.
+
+### KOTLIN: THE 0.3% RESOLUTION RATE WAS MY OWN FAULT
+First index reported 386,609 relationships with only 1,133 resolved (0.3%), zero `calls`/`uses`/
+`references`/`imports` bound and **zero rows carrying any `bindingBasis`**, while Dart on the same
+binary had 7,000+. Root cause in the logs: `SQLITE_BUSY` / `database is locked` on the resolution
+phase — because **I ran up to seven `bb index` jobs concurrently**, and two of them targeted the same
+`.tmp-un3/kotlin` path after a `timeout` killed only the shell wrapper and left the real process
+alive. The lock then blocked resolution, phases were marked failed, and the store completed
+`partial` with an unbound relationship table.
+
+This is Hazard 6 again from a new angle: the pipeline reported success, wrote 386k rows, and the
+numbers looked like a catastrophic language defect. **A `database is locked` inside one phase does
+not fail the run — it silently degrades it.**
+
+RULE: `bb index` runs are SERIAL PER STORE, and a `timeout` kill must be verified with `ps` because
+it kills the wrapper and not the node child.
