@@ -8001,14 +8001,11 @@ const insertFile = rawDb.prepare(`
       try {
         // CONTAINMENT FIRST: `contains` states both ends as declarations, so it needs no
         // resolution argument and must not be left to the name pass. See applyContainmentRepair.
-        // r1 SCOPING RUNS FIRST: a bare leaf matched against the project-wide qualified-name
-        // table with no file scoping is the widest wrong-binding source measured (python 11,392
-        // rows, javascript 10,879, typescript 4,042). Withdrawing them before the other passes
-        // means no later rule has to reason about a target that was never evidenced.
-        const r1Scope = applyR1ScopingRefusal(rawDb as any, projectId)
-        if (r1Scope.withdrawn > 0) {
-          log.info("r1 scoping refusal", { scanned: r1Scope.scanned, withdrawn: r1Scope.withdrawn })
-        }
+        // r1 SCOPING IS NOT HERE. It selects on `bindingBasis = r1-qualified-name`, which strategy
+        // 1 writes inside `resolveRelationships` - and that runs AFTER this function. Calling it
+        // here scanned a population that did not exist yet and withdrew 0 on every run for weeks
+        // while its own unit tests passed (see commit 4b4288db5). It now lives in
+        // `runPostProcessing`, immediately after cross-file resolution. Do not move it back.
         const contain = applyContainmentRepair(rawDb as any, projectId)
         if (contain.repaired > 0) {
           log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
