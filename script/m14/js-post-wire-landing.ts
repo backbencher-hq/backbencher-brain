@@ -159,6 +159,9 @@ const main = async () => {
   // THE PASS WRITES TO THE STORE. Any A/B that reuses a store an arm has already run against is
   // measuring stacked effects, so a pristine store must be buildable and copied per arm.
   const NO_WIRE = process.argv.includes("--no-wire")
+  // A/B ARM for the local-alias route: removing the classification restores the behaviour
+  // before the route existed, so the delta is attributable to it alone.
+  if (process.argv.includes("--no-local-alias")) index.localAliasesByFile = undefined
 
   // ── STEP 3: THE WIRE. The one call that has never happened in a real run.
   const outcome = NO_WIRE

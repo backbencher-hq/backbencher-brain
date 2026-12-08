@@ -111,6 +111,18 @@ export interface BindingIndex {
    * modelled.
    */
   memberSymbols?: Set<string>
+  /**
+   * PUBLISHED name -> DECLARED LOCAL name, per file, for a LOCAL export alias.
+   *
+   * `export { var_builder as var }` puts `var` on the file's surface while the declaration is
+   * `var_builder`. A consumer importing `var` is decidable — to `var_builder` — but the surface
+   * lists a name the file does not declare, so a lookup by the PUBLISHED name misses and the row
+   * stays unresolved. The map is the missing half of that fact.
+   *
+   * Optional, like `memberSymbols`: absent means "this caller did not classify aliases" and the
+   * historical behaviour is kept rather than silently changed.
+   */
+  localAliasesByFile?: Map<string, Map<string, string>>
   reexportsByFile: Map<string, Map<string, BindingReexport[]>>
   /**
    * fileId -> the modules a BARE `export * from './m'` redistributes from. A redistribution
@@ -137,6 +149,7 @@ export interface BindingResolution {
     | "import-binding"
     | "import-namespace"
     | "import-alias"
+    | "import-local-alias"
     | "own-file-declaration"
     | "shadowed-local-binding"
     /** Reached through a re-export clause (`export { x } from './m'`), one or more hops. */
@@ -462,6 +475,17 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
               seen.add(row.id)
               continue
             }
+            // [TRAP 10] the same local-alias fact, reached through a namespace member
+            // (`b.var(...)` where builders.js publishes `var` and declares `var_builder`).
+            const nsDeclared = declaredLocalName(index, files[0], leaf)
+            if (!hits && nsDeclared && exportSurfaceAllows(index, files[0], leaf)) {
+              const aliasedNs = index.symbolsByFile.get(files[0])?.get(nsDeclared)
+              if (aliasedNs && aliasedNs.length === 1) {
+                out.push({ id: row.id, symbolId: aliasedNs[0], fileId: files[0], via: "import-local-alias" })
+                seen.add(row.id)
+                continue
+              }
+            }
             // A namespace member the barrel itself does not declare: follow its clause. The
             // surface gate is asked of the BARREL (it is the module the import names), which
             // is what makes importing the name legal at all.
@@ -513,6 +537,22 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
       seen.add(row.id)
       continue
     }
+    // ── [TRAP 10] THE LOCAL EXPORT ALIAS ───────────────────────────────────────────────────
+    // The module publishes the name under a different spelling than it declares: the surface
+    // lists it (the import is legal), the declaration lookup misses (there is no symbol called
+    // `wanted`), and without this the row stays detached. The alias map names the declaration.
+    // The surface gate is asked of the PUBLISHED name — that is what a consumer may import —
+    // and the symbol must then exist under the DECLARED spelling, so the two facts cannot be
+    // satisfied by different names.
+    const declared = declaredLocalName(index, targetFile, wanted)
+    if (!hits && declared && exportSurfaceAllows(index, targetFile, wanted)) {
+      const aliased = index.symbolsByFile.get(targetFile)?.get(declared)
+      if (aliased && aliased.length === 1) {
+        out.push({ id: row.id, symbolId: aliased[0], fileId: targetFile, via: "import-local-alias" })
+        seen.add(row.id)
+        continue
+      }
+    }
     // THE BARREL CASE: the module the import names does not declare the name, because it
     // publishes it through a re-export clause. The surface gate is still asked of the BARREL
     // (the import is only legal if the barrel exports the name), and the chain answers which
@@ -548,6 +588,21 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
 function exportSurfaceAllows(index: BindingIndex, fileId: string, name: string): boolean {
   const surface = index.exportsByFile.get(fileId)
   return !!surface && surface.has(name)
+}
+
+/**
+ * The LOCAL name a module declares for a name it PUBLISHES under another spelling.
+ *
+ * `export { var_builder as var }` means the file publishes `var` and declares `var_builder`. A
+ * consumer importing `var` asks for a name that is legal to import and absent from the file's
+ * declarations, so every lookup by the imported spelling misses. This returns the declared
+ * spelling, or null when the published name is also the declared one (the ordinary case).
+ */
+function declaredLocalName(index: BindingIndex, fileId: string, publishedName: string): string | null {
+  const byPub = index.localAliasesByFile?.get(fileId)
+  if (!byPub) return null
+  const declared = byPub.get(publishedName)
+  return declared && declared !== publishedName ? declared : null
 }
 
 export interface MinimalDb {

@@ -109,6 +109,8 @@ export interface BindingIndexBuildStats {
   starEdges: number
   /** NAMED re-export clauses filed into `reexportsByFile` (trap 9: absent in the first build). */
   reexportClauses?: number
+  /** LOCAL export aliases (`export { X as Y }`) filed into `localAliasesByFile` (trap 10). */
+  localExportAliases?: number
   /** Edges whose specifier is not relative, i.e. a package the pass must never place. */
   externalSpecifiers: number
 }
@@ -349,9 +351,12 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // by the edge's own `source_external` spelling, which is a project-relative path for a
   // file-level export.
   const exportsByFile = new Map<string, Set<string>>()
+  // [TRAP 10] published name -> declared LOCAL name, per file (`export { X as Y }`).
+  const localAliasesByFile = new Map<string, Map<string, string>>()
   for (const r of rawDb
     .prepare(
-      `SELECT r.source_symbol_id AS sid, r.source_external AS src, r.target_external AS tgt
+      `SELECT r.source_symbol_id AS sid, r.source_external AS src, r.target_external AS tgt,
+              json_extract(r.metadata, '$.localName') AS local_name
          FROM brain_relationship r
         WHERE r.project_id = ? AND r.relationship_type = 'exports'`,
     )
@@ -364,6 +369,19 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     if (!fid) continue
     const set = exportsByFile.get(fid) ?? (exportsByFile.set(fid, new Set()), exportsByFile.get(fid)!)
     set.add(name)
+    // [TRAP 10] A LOCAL EXPORT ALIAS PUBLISHES A NAME THE FILE DOES NOT DECLARE.
+    // `export { var_builder as var }` puts `var` on the surface while the declaration is
+    // `var_builder`, so a consumer importing `var` is decidable to `var_builder` — and without
+    // this map the surface gate passes, the symbol lookup misses, and the row stays detached.
+    // The declared name is recorded on the edge as `metadata.localName`; when it is absent the
+    // published name IS the declared one and no alias entry is written.
+    const localName = r.local_name === null || r.local_name === undefined ? "" : String(r.local_name).trim()
+    if (localName.length > 0 && localName !== name) {
+      let byPub = localAliasesByFile.get(fid)
+      if (!byPub) localAliasesByFile.set(fid, (byPub = new Map()))
+      byPub.set(name, localName)
+      stats.localExportAliases = (stats.localExportAliases ?? 0) + 1
+    }
   }
 
   const index: BindingIndex = {
@@ -372,6 +390,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     symbolsByFile,
     symbolFile,
     memberSymbols,
+    localAliasesByFile,
     importsByFile,
     exportsByFile,
     reexportsByFile,
