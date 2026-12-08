@@ -968,3 +968,27 @@ what the `Verdict` discipline requires and what I skipped when the count looked 
 
 Solidity's real gaps remain the ones the small-langs lane measured structurally: no symbol-level
 `imports` resolution, and zero external claims across 40,684 rows.
+
+### KOTLIN FINAL (clean serial run, two passes of resolution)
+
+    exports       4,262 rows    3,995 resolved   93.7%
+    instantiates  4,943         3,585            72.5%
+    references   33,203        22,655            68.2%
+    imports      10,563         7,141            67.6%
+    calls        62,230        31,630            50.8%
+    uses        215,205        48,560            22.6%
+    contains    154,928       153,520            99.1%
+
+Store: 494,388 relationships, 275,956 resolved. Marked `partial` for **two HTML doc files** that
+stalled the worker (`docs/api/*/navigation.html`, reason `stall-too-short`) — not a Kotlin source
+problem.
+
+**Note the variance across my own three runs of the SAME corpus on the SAME binary:**
+0.3% → 74.4%/42.0% (first serial run, resolution still mid-flight when sampled) → this table.
+`uses` reads 74.4% in the earlier sample and 22.6% here. The difference is that the earlier number
+was taken while resolution was STILL RUNNING — I sampled a store mid-phase twice and both times
+believed I had a final number.
+
+RULE, and it is the third time: **a store sampled while `ps` shows the indexer alive is not a
+measurement.** Check the process is gone AND `brain_index_status.status` is `complete` before
+reading any count.
