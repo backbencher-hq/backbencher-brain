@@ -13,24 +13,32 @@ Store provenance, because an undated store is not evidence:
 
 | type | resolved | verified OK | WRONG | unverifiable |
 |---|---:|---:|---:|---:|
-| references | 3,590 | 3,446 | 108 | 36 |
-| uses | 3,534 | 1,328 | 53 | 2,153 |
+| references | 3,590 | 3,431 | 117 | 42 |
+| uses | 3,534 | 1,210 | 49 | 2,275 |
 | contains | 3,350 | 3,350 | 0 | 0 |
 | instantiates | 2,083 | 2,052 | 22 | 9 |
 | calls | 1,660 | 1,486 | 0 | 174 |
 | exports | 1,388 | 1,358 | 0 | 30 |
 | mixes_in / implements / extends / overrides | 32 | 0 | 0 | 32 |
-| **total** | **15,637** | **13,020** | **183** | **2,434** |
+| **total** | **15,637** | **12,887** | **188** | **2,562** |
+
+These supersede an earlier draft of this table that said 183 / 13,020 / 2,434. The difference is
+a **false negative in this instrument that the guard exposed**: on
+`func (l *Listener) getListener() net.Listener {` the audit scored the BARE receiver-type
+`Listener` above the QUALIFIED `net.Listener`, judged the in-package receiver, and returned OK —
+never examining the external selector the row is about. A qualified occurrence carries stronger
+evidence than a bare one (the qualifier decides the package), so it is now preferred. Five rows
+moved from OK to WRONG. The number I should have reported was 188.
 
 ### What moved, and why
 
 | type | WRONG before | WRONG now | delta |
 |---|---:|---:|---:|
-| uses | 84 | 53 | −31 |
-| references | 150 | 108 | −42 |
+| uses | 84 | 49 | −35 |
+| references | 150 | 117 | −33 |
 | instantiates | 41 | 22 | −19 |
 | calls / contains / exports | 0 | 0 | 0 |
-| **total** | **275** | **183** | **−92** |
+| **total** | **275** | **188** | **−87** |
 
 Resolved total fell 15,798 → 15,637, a drop of exactly **161** — the rows the locality decline
 now correctly withdraws instead of leaving a cross-package binding standing. The lead's finding
@@ -38,7 +46,7 @@ that this was snapshot-only is confirmed: on current code those rows are no long
 so they cannot be counted as either correct or wrong. They moved out of the population, which is
 the right repair.
 
-WRONG share of resolved fell from 1.74% to 1.17%.
+WRONG share of resolved fell from 1.74% to 1.20%.
 
 ## Shape A survives the r1 fix — 65 rows, and the store query cannot see them
 
@@ -142,6 +150,37 @@ a hard zero, not a vacuous one, because the bucket is now shown able to fill (se
 (`c`, `LastIndex`, `params`) to a non-member kind moved **296 rows** from "HAS a member
 declaration" into "NO project MEMBER" (8 → 304). The census responds to the store in the direction
 its own rule predicts, so its 8 is a measurement and not an artifact of the bucketing.
+
+## The guard, and why the rule was dead code
+
+`src/ast/go-qualified-external-guard.ts`, committed as `ba45350ca`, not yet wired into the indexer.
+
+The decisive finding is not that Shape A exists — it is **why a correct fix did not remove it**.
+`refuteGoBinding` in `src/ast/go-package-locality.ts` already returns
+`qualified-by-external-import` for this exact shape, and unit-tests confirm it does. But:
+
+- **no file in `src/` or `script/` imports `go-package-locality.ts`.** The module is dead code.
+  `parallel-indexer.ts` mentions it in a comment — "the pure decision logic lives in
+  `go-package-locality.ts` so a gate can call it" — but nothing calls it.
+- the wired `applyGoPackageLocality` **skips every expression containing a dot**, on the stated
+  belief that "`pkg.X` is decided by the qualifier's import path and belongs to a different
+  rule". That rule was never written.
+
+So a tested, committed predicate was unreachable. The guard supplies only the missing half — the
+row query, the per-file import map, and the verdict application — and calls `refuteGoBinding` so
+the two call sites cannot drift. Undecidable imports are counted `noProof` and left alone; `null`
+is never treated as a refutation.
+
+End-to-end on a copy of the real store:
+
+```
+scanned 10,860   withdrawn 75   otherPackage 57   noProof 6,027   noExpression 4,701
+resolved 15,637 -> 15,562     WRONG 188 -> 120     verifiedOK 12,887 -> 12,887
+verifiedOK lost: 0
+```
+
+**Zero correct bindings lost, 68 wrong removed.** `otherPackage: 57` is counted but not withdrawn
+— an in-module qualifier naming the wrong package is a different shape.
 
 ## What this changes about the fix queue
 
