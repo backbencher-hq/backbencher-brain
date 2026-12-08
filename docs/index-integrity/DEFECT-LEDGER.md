@@ -1029,3 +1029,32 @@ unresolved `uses` name a leaf with MULTIPLE project declarations, where a name b
 guess no matter how good the receiver typing is. So `uses` is not "mostly noise" (the lead's worry) and
 not "mostly fixable" either — it is ~26% receiver-proof-bound, and the 68.9% multi-declaration share is
 a hard ceiling that no inference work can move.
+
+## TS-T10 — A GUARD GAP IN MY OWN SHIPPED MODULE (21 correct bindings withdrawn)
+
+`applyI13ScopingRefusal` shipped in `30721e975` **without the two guards TS-T8 had already named**.
+I described the false-positive classes in the ledger and then failed to implement them in the module:
+the verifier had both, the shipped rule had neither. Re-checking every proposed withdrawal against the
+independent verifier caught it.
+
+| version | proposed | verifier-confirmed WRONG | **affirmed bindings removed** |
+|---|---:|---:|---:|
+| `30721e975` (as wired) | 376 | 355 | **21** |
+| `86cce9c03` (fixed) | 338 | **338** | **0** |
+
+The 21 were three shapes, all nameable with no import:
+- **`marked.Token` -> `snippetParser.ts`'s `Token`** (12 rows). `marked` is the project's OWN module
+  (`import * as marked from '../common/marked/marked.js'`), so the qualifier denotes a local module
+  and `marked.Token` is that module's type — not a project symbol at all.
+- **`globalThis.Range` -> a project `Range`** (ambient).
+- **`process` -> `env.ts`'s property** (ambient global).
+
+The fix adds registered-globals (`global.X =` / `globalThis.X =`) and ambient namespaces
+(`export as namespace V`, `declare global { }`, `declare const/var/...`), scanned from the **corpus
+tree as well as the store** — mandatory, because the indexer excludes `.d.ts` by design
+(`analysis-exclusions.ts:44`) and that is where ambient declarations live.
+
+**THE METHOD LESSON, which is worth more than the fix:** a candidate rule must be validated against a
+checker that does NOT share its assumptions. The verifier disagreed with the module on 21 rows, and
+that disagreement was the entire finding. Had I validated the module against its own re-derived
+specifier resolver it would have agreed with itself and shipped the defect.
