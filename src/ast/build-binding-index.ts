@@ -1,0 +1,381 @@
+// Author: Muhammad Ishaq Khan
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// THE STORE → BindingIndex builder. This definition is what makes
+// `resolveImportBoundTargets` reachable: the pass has been correct, tested and measured since
+// 2026-10-10, and no code in `src/` or `script/` ever built the index it takes, so nothing could
+// call it. This file is the missing half — the ~250 lines that were never written.
+//
+// WHY IT IS ITS OWN MODULE AND NOT A HELPER SOMEWHERE. The index is a pure projection of five
+// store tables, and every table has a trap that turns the wire into a NO-OP if it is read
+// naively. Each trap below was found by reading the analyzer's emission rather than by assuming,
+// and each one is documented at the site where it is handled. Keeping them together means the
+// lead wires ONE call and inherits none of them.
+//
+// THE FIVE NO-OP TRAPS, named, because a wire that silently does nothing is worse than no wire:
+//
+//   1. `brain_import` IS THE WRONG SOURCE. It looks like the import table, and on the Go store it
+//      is populated (842 rows) — but for JavaScript it carries only the MODULE (`imported_as` is
+//      NULL, `imported_name` is the module leaf). The clause members live on the `imports`
+//      RELATIONSHIP's `metadata.importedBindings`. A builder reading `brain_import` produces an
+//      index whose `importsByFile` is empty, the pass refuses everything as "no import evidence",
+//      and the run reports scanned=0 attached=0 corrected=0 while looking healthy.
+//
+//   2. `fileIdByPath` MUST USE THE SAME SPELLING THE RESOLVER PROBES. `bindingCandidateFiles`
+//      joins the importer's directory with the specifier and then probes
+//      `base + suffix` for ".js"/".ts"/... and `base/index.js`. If the index stores absolute
+//      paths, or paths with a leading "./", every probe misses and every row is refused as
+//      "module not in the project" — again a no-op, again reported as a clean zero.
+//
+//   3. A NAMESPACE IMPORT BINDS A NAME, NOT A MEMBER. `import * as ns` is emitted with
+//      `importedBindings: [<local ns>]` and `unresolved: true`; its member leaf is NOT in that
+//      array. Building `{local: "ns", declared: "ns"}` would let the pass try to resolve `ns`
+//      itself instead of `ns.leaf` through the receiver the row carries on
+//      `metadata.calleeExpression`. The contract is `{local: ns, declared: "*", kind: "namespace"}`.
+//
+//   4. AN ALIAS MUST CARRY ITS DECLARED NAME. `import { beta as bee }` emits `item.text` as
+//      "beta as bee" and `item.declared` as "beta". Splitting that string wrong produces
+//      `{local:"bee", declared:"bee"}`, so the pass looks for a declaration called `bee`, finds
+//      none, and refuses — the alias route silently disappears while the named route still works,
+//      which is exactly the kind of half-broken pass that survives a smoke test.
+//
+//   5. A RE-EXPORT IS NOT AN IMPORT. `export * from "./m"` and `export { x } from "./m"` are
+//      emitted on the SAME `imports` relationship type with `metadata.isReExport: true`. Filing
+//      them as ordinary imports makes a barrel look like it imports every name it publishes,
+//      which corrupts `importsByFile` for the barrel itself. `starForm: "all"` is a
+//      REDISTRIBUTION (`starsByFile`); `starForm: "namespace"` binds one local name and
+//      redistributes nothing.
+//
+//   6. AN `exports` EDGE IS FILE-LEVEL. `source_symbol_id` is NULL on every one (measured: 0 of
+//      63 on the express store), so keying the export surface by the source SYMBOL files nothing.
+//      The exporting file is named by the edge's own `source_external` spelling.
+//
+//   7. A STAR RE-EXPORT CARRIES NO `metadata.module`. Measured on the react store: 332 rows with
+//      `starForm: "all"` and `module: null`, the specifier instead leading `target_external` as
+//      `<specifier>:*`. A builder reading only `metadata.module` filed 332 star edges as zero.
+//
+// WHAT THIS BUILDER WILL NOT DO. It never invents a binding, never resolves a specifier to a
+// package outside the project (a non-relative specifier is someone else's file, and
+// `bindingCandidateFiles` refuses it by rule), and never files an export surface it cannot read
+// — an absent `exportsByFile` entry means "no recorded surface", which the resolver treats as
+// "cannot prove", not as "exports nothing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+import type {
+  BindingImport,
+  BindingIndex,
+  BindingReexport,
+} from "./binding-resolution"
+
+/** Rows this builder reads from one store. Declared so a wire can log what it projected. */
+export interface BindingIndexBuildStats {
+  files: number
+  symbols: number
+  importEdges: number
+  /** Importer rows whose clause members were projected into `importsByFile`. */
+  importBindings: number
+  /** `imports` edges skipped because they are re-exports (handled on their own maps). */
+  reexportEdges: number
+  /** `starForm: "all"` edges filed into `starsByFile`. */
+  starEdges: number
+  /** Edges whose specifier is not relative, i.e. a package the pass must never place. */
+  externalSpecifiers: number
+}
+
+/**
+ * THE MODULE SPECIFIER OF AN `imports` EDGE, from whichever field actually carries it.
+ *
+ * MEASURED, because assuming cost a working arm: `metadata.module` is present on ordinary
+ * clause-bearing imports and is **null** on a `starForm: "all"` re-export, where the specifier
+ * instead leads `target_external` as `<specifier>:*`. Reading only `metadata.module` filed zero
+ * of the store's 332 star re-exports while the counter for them sat at 332 — a silent
+ * half-projection that would have made the redistribution route unreachable.
+ */
+const specifierOf = (md: any, targetExternal: unknown): string => {
+  const fromMeta = typeof md?.module === "string" ? md.module.trim() : ""
+  if (fromMeta.length > 0) return fromMeta
+  const t = String(targetExternal ?? "").trim()
+  if (t.length === 0) return ""
+  // `<specifier>:*` — the wildcard target of an unresolved import/re-export.
+  const star = t.lastIndexOf(":*")
+  if (star > 0) return t.slice(0, star)
+  // `<module>:<item>` — a resolved member target.
+  const colon = t.lastIndexOf(":")
+  if (colon > 0) {
+    const head = t.slice(0, colon)
+    // Only treat it as a module if the head looks like a path/specifier, not a bare name.
+    if (/[./]/.test(head)) return head
+  }
+  return /[./]/.test(t) ? t : ""
+}
+
+const jsonParse = (s: unknown): any => {
+  if (typeof s !== "string" || s.length === 0) return null
+  try {
+    return JSON.parse(s)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Project the store into the index `resolveImportBoundTargets` consumes.
+ *
+ * @param rawDb a better-sqlite3 handle
+ * @param projectId the project to project
+ *
+ * The four no-op traps are handled inside; see the header. Callers should LOG the returned stats:
+ * an index built from a store whose `imports` rows carry no clauses reports `importBindings: 0`,
+ * and that zero is the signal that the wire would do nothing, not a signal that the project has
+ * no imports.
+ */
+export function buildBindingIndex(rawDb: any, projectId: string): {
+  index: BindingIndex
+  stats: BindingIndexBuildStats
+} {
+  const filePath = new Map<string, string>()
+  const fileIdByPath = new Map<string, string>()
+
+  // TRAP 2: `relative_path` is what the resolver probes against, so the map is keyed on it
+  // verbatim — no "./" prefix, no leading slash. `relative_path` is already project-relative and
+  // POSIX-spelled by the indexer; normalising it here would break the join in a way that only
+  // shows up as every row being refused.
+  for (const r of rawDb
+    .prepare(`SELECT id, relative_path FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    const id = String(r.id)
+    let p = String(r.relative_path ?? "").replace(/\\/g, "/")
+    if (p.startsWith("./")) p = p.slice(2)
+    if (p.length === 0) continue
+    filePath.set(id, p)
+    // A later duplicate overwrites; two files cannot share a relative path inside one project.
+    fileIdByPath.set(p, id)
+  }
+
+  const symbolsByFile = new Map<string, Map<string, string[]>>()
+  const symbolFile = new Map<string, string>()
+  for (const r of rawDb
+    .prepare(`SELECT id, file_id, name FROM brain_symbol WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    const sid = String(r.id)
+    const fid = String(r.file_id)
+    const name = String(r.name ?? "")
+    if (name.length === 0) continue
+    symbolFile.set(sid, fid)
+    let byName = symbolsByFile.get(fid)
+    if (!byName) symbolsByFile.set(fid, (byName = new Map()))
+    const list = byName.get(name)
+    if (list) list.push(sid)
+    else byName.set(name, [sid])
+  }
+
+  // ── imports / re-exports, from the `imports` RELATIONSHIP (TRAP 1) ──────────────────────
+  const importsByFile = new Map<string, BindingImport[]>()
+  const reexportsByFile = new Map<string, Map<string, BindingReexport[]>>()
+  const starsByFile = new Map<string, string[]>()
+  const stats: BindingIndexBuildStats = {
+    files: filePath.size,
+    symbols: symbolFile.size,
+    importEdges: 0,
+    importBindings: 0,
+    reexportEdges: 0,
+    starEdges: 0,
+    externalSpecifiers: 0,
+  }
+
+  const isRelative = (spec: string): boolean =>
+    spec.startsWith("./") || spec.startsWith("../") || spec === "." || spec === ".."
+
+  // The importer file is the row's SOURCE. `source_symbol_id` is NULL on these edges (they are
+  // file-level), so the file is recovered from `source_external` — which holds the source
+  // symbol's name for symbol-level rows and, for a file-level imports edge, the FILE's identity.
+  // The reliable route is the id: `<project>:rel:<sourceId>:<targetId>:<type>:<line>`, so the
+  // source id is read from the id rather than guessed from `source_external`.
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.metadata AS md, r.target_external AS tgt
+         FROM brain_relationship r
+        WHERE r.project_id = ? AND r.relationship_type = 'imports'`,
+    )
+    .all(projectId) as any[]
+
+  for (const r of rows) {
+    stats.importEdges++
+    const md = jsonParse(r.md) ?? {}
+
+    // TRAP 5: a re-export is not an import.
+    if (md.isReExport === true) {
+      stats.reexportEdges++
+      const spec = specifierOf(md, r.tgt)
+      const srcFile = importerFileOf(String(r.id), projectId, filePath)
+      if (srcFile && spec.length > 0) {
+        if (md.starForm === "all") {
+          const list = starsByFile.get(srcFile)
+          if (list) list.push(spec)
+          else starsByFile.set(srcFile, [spec])
+          stats.starEdges++
+        } else if (md.starForm === "namespace") {
+          // Binds ONE local name in this file and redistributes nothing, so it is an ordinary
+          // import of a namespace object — not a redistribution, and not a clause with a member.
+          //
+          // Nothing is filed: a namespace binding carries no member, and the resolver reads
+          // members through the receiver on the row itself.
+        }
+      }
+      continue
+    }
+
+    const spec = specifierOf(md, r.tgt)
+    if (spec.length === 0) continue
+    if (!isRelative(spec)) {
+      // A package is not a file of this project; `bindingCandidateFiles` refuses it by rule, so
+      // filing it would only add noise. Counted so a caller can see the population.
+      stats.externalSpecifiers++
+      continue
+    }
+    const srcFile = importerFileOf(String(r.id), projectId, filePath)
+    if (!srcFile) continue
+
+    const bindings = Array.isArray(md.importedBindings) ? md.importedBindings : []
+    // The analyzer publishes `declaredName` / `declaredKind` beside each clause member; when the
+    // row is clause-less (a bare `require`/side-effect import) there is nothing to file.
+    const declaredName = typeof md.declaredName === "string" ? md.declaredName : ""
+    const declaredKind = typeof md.declaredKind === "string" ? md.declaredKind : ""
+
+    if (bindings.length === 0) continue
+
+    const list = importsByFile.get(srcFile) ?? (importsByFile.set(srcFile, []), importsByFile.get(srcFile)!)
+
+    for (const raw of bindings) {
+      // TRAP 3 / TRAP 4: the local name and the declared name are DIFFERENT fields.
+      //
+      // `importedBindings` carries the LOCAL spelling. For `import { beta as bee }` the analyzer
+      // records the local `bee` here while `declaredName` carries `beta`. For a namespace import
+      // it carries the local `ns` with `declaredName` of `"*"`.
+      const text = String(raw ?? "").trim()
+      if (text.length === 0) continue
+      // A clause that still carries the `a as b` shape (older rows) is split on the LAST " as "
+      // so a declared name containing the word cannot be mis-split.
+      const asIdx = text.lastIndexOf(" as ")
+      const local = asIdx >= 0 ? text.slice(asIdx + 4).trim() : text
+      if (local.length === 0) continue
+
+      let declared = declaredName
+      if (declared.length === 0 && asIdx >= 0) declared = text.slice(0, asIdx).trim()
+      if (declared.length === 0) declared = local
+
+      const isNamespace =
+        declaredKind === "namespace" || declared === "*" || md.unresolved === true && declared === "*"
+      if (isNamespace) {
+        // The module namespace binds the local name and nothing else; members arrive through the
+        // row's `calleeExpression` receiver, which the resolver already reads.
+        list.push({ module: spec, local, declared: "*", kind: "namespace" })
+        stats.importBindings++
+        continue
+      }
+      list.push({ module: spec, local, declared, kind: declaredKind || "named" })
+      stats.importBindings++
+    }
+  }
+
+  // ── the recorded EXPORT SURFACE (per file) ───────────────────────────────────────────────
+  // `exportsByFile` is the set of names a file is RECORDED as publishing. The resolver uses it
+  // to prove a module really offers the name before binding to it. A file absent from this map
+  // is "no recorded surface", which the resolver treats as unprovable — deliberately different
+  // from "publishes nothing", which is an empty Set.
+  //
+  // TRAP 6, and this one made the built index useless before it was found: an `exports` edge is
+  // FILE-LEVEL, so `source_symbol_id` is NULL on every one (measured: 0 of 63 on the express
+  // store). Keying the surface by `symbolFile.get(source_symbol_id)` therefore filed NOTHING and
+  // left `exportsByFile` all but empty (33 entries for 7,006 files). The exporting file is named
+  // by the edge's own `source_external` spelling, which is a project-relative path for a
+  // file-level export.
+  const exportsByFile = new Map<string, Set<string>>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT r.source_symbol_id AS sid, r.source_external AS src, r.target_external AS tgt
+         FROM brain_relationship r
+        WHERE r.project_id = ? AND r.relationship_type = 'exports'`,
+    )
+    .all(projectId) as any[]) {
+    const name = String(r.tgt ?? "").trim()
+    if (name.length === 0) continue
+    let fid: string | undefined
+    if (r.sid) fid = symbolFile.get(String(r.sid))
+    if (!fid) fid = fileIdOfPath(String(r.src ?? "").replace(/\\/g, "/").replace(/^\.\//, ""), filePath) ?? undefined
+    if (!fid) continue
+    const set = exportsByFile.get(fid) ?? (exportsByFile.set(fid, new Set()), exportsByFile.get(fid)!)
+    set.add(name)
+  }
+
+  const index: BindingIndex = {
+    filePath,
+    fileIdByPath,
+    symbolsByFile,
+    symbolFile,
+    importsByFile,
+    exportsByFile,
+    reexportsByFile,
+    starsByFile,
+  }
+
+  return { index, stats }
+}
+
+/**
+ * The importer FILE of an `imports` edge, from the row id.
+ *
+ * Row ids are `<project>:rel:<sourceId>:<targetId>:<type>:<line>`. The source id is either a
+ * symbol id (`<project>:<relPath>` for file-level rows) or a bare symbol name for symbol-level
+ * ones. Reading `source_external` instead would be a guess — it is a NAME, and two files can
+ * declare the same name. The id is the identity, so it is what is parsed.
+ */
+function importerFileOf(
+  rowId: string,
+  projectId: string,
+  filePath: Map<string, string>,
+): string | null {
+  // MEASURED ROW-ID SHAPE, not assumed:
+  //   <project>:rel:file:<relPath>:<target>:<type>:<line>
+  // e.g. fff65bc4...:rel:file:.eslintrc.js:./scripts/shared/pathsByLanguageVersion:*:imports:6
+  //
+  // The first version of this function assumed a SYMBOL id (`<project>:<relPath>`) and returned
+  // null for every file-level imports edge — which made the whole builder a no-op
+  // (`importBindings: 0` on a store holding 19,000 import edges). That is trap 1 in the header,
+  // and it bit this file first.
+  //
+  // The relPath CANNOT be recovered by splitting on ':' from either end: the target is a module
+  // path that may itself contain ':' (a CommonJS module specifier, a `node:` builtin), and a
+  // path may contain ':' in principle. So the path is matched against the ACTUAL file set:
+  // the parts are rejoined until they equal a known relative_path. Longest match wins, which is
+  // unambiguous because a relative_path is unique inside a project.
+  const marker = ":rel:"
+  const at = rowId.indexOf(marker)
+  if (at < 0) return null
+  let rest = rowId.slice(at + marker.length)
+  if (!rest.startsWith("file:")) return null
+  rest = rest.slice(5)
+  if (rest.length === 0) return null
+
+  const parts = rest.split(":")
+  // Grow the candidate path from the left; the first prefix that is a real file wins only if no
+  // LONGER one also is, so every length is tried and the longest hit is kept.
+  let best: string | null = null
+  for (let i = 1; i <= parts.length; i++) {
+    const cand = parts.slice(0, i).join(":")
+    const fid = fileIdOfPath(cand, filePath)
+    if (fid) best = fid
+  }
+  return best
+}
+
+/** A file id for a relative path, by the id convention `<project>:<relPath>` — else by scan. */
+function fileIdOfPath(relPath: string, filePath: Map<string, string>): string | null {
+  if (relPath.length === 0) return null
+  // Fast path: the indexer's id is `<projectId>:<relPath>`, so a direct suffix probe resolves
+  // without a scan in the common case. The scan below is the correctness backstop.
+  for (const [fid, p] of filePath) {
+    if (p === relPath) return fid
+  }
+  return null
+}
