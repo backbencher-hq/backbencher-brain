@@ -4,6 +4,7 @@
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
+import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
@@ -11677,6 +11678,24 @@ export async function runPostProcessing(
       // This is Hazard 5's sibling. That bug made the pass scan 16% of its population; this one
       // made it scan a population that did not exist. Both hand back a confident clean zero that
       // reads as success.
+      // BASH COMMAND-SUBSTITUTION REFUSAL. `$(cmd)` and backticks invoke a COMMAND, never a
+      // variable, so a row binding a reference inside a substitution to a shell VARIABLE symbol
+      // cannot be correct. Measured by the bash lane: consul 8 -> 0 wrong calls, nomad 6 -> 0,
+      // with 1,490 function-bound calls untouched.
+      //
+      // It derives the project root from `brain_file` (absolute `path` vs relative
+      // `relative_path`) because a post-processing caller has a handle and a project id, not a
+      // corpus path - and when the root cannot be derived it withdraws NOTHING rather than
+      // guessing. That fail-closed default is the right one and is why this is safe to wire
+      // unconditionally; it costs one query on non-bash projects.
+      try {
+        const bashSub = applyBashCommandSubstitutionRefusal(rawDb as any, projectId)
+        if (bashSub.withdrawn > 0) {
+          _log.log(`        bash command-substitution: withdrew ${bashSub.withdrawn} of ${bashSub.scanned}`)
+        }
+      } catch (bashErr: any) {
+        log.warn("bash command-substitution refusal failed", { error: bashErr?.message })
+      }
       // C-FAMILY LINKAGE REFUSALS run here for the same reason as r1: they select on facts the
       // resolution pass WRITES, so they must run after it, not in `storeResults`.
       try {

@@ -342,75 +342,98 @@ function selfTest(): number {
 }
 
 // ── CLI ───────────────────────────────────────────────────────────────────────────────
-const ARGS = process.argv.slice(2)
-if (ARGS.includes("--self-test")) {
+//
+// RUN ONLY WHEN THIS FILE IS THE ENTRY POINT. Without this guard the module has unguarded
+// top-level `process.argv` reads and an unconditional `process.exit(2)` when fewer than two
+// positional args are present - so IMPORTING it from `parallel-indexer.ts` would print a usage
+// error and KILL THE INDEXER at import time, on every run, for every language. Caught before
+// wiring: the first attempt to call the exported function printed
+// "usage: bash-command-substitution-refusal.ts <store-dir> <corpus-dir>" and exited.
+//
+// `require.main === module` is the CommonJS idiom and holds for the compiled CJS bundle; the
+// `import.meta` fallback is not used because this file is bundled, not run as ESM directly.
+const IS_ENTRY_POINT = (() => {
+  try {
+    return typeof require !== "undefined" && typeof module !== "undefined" && require.main === module
+  } catch {
+    return false
+  }
+})()
+const ARGS = IS_ENTRY_POINT ? process.argv.slice(2) : []
+if (IS_ENTRY_POINT && ARGS.includes("--self-test")) {
   process.exit(selfTest() === 0 ? 0 : 1)
 }
 const JSON_MODE = ARGS.includes("--json")
 const APPLY = ARGS.includes("--apply")
 const positional = ARGS.filter((a) => !a.startsWith("--"))
-if (positional.length < 2) {
+if (IS_ENTRY_POINT && positional.length < 2) {
   console.error("usage: bash-command-substitution-refusal.ts <store-dir> <corpus-dir> [--json] [--apply] [--self-test]")
   process.exit(2)
 }
 const [STORE_DIR, CORPUS] = positional
 
-const dbPath = execSync(`find ${JSON.stringify(STORE_DIR)} -name brain.db -type f | head -1`, { encoding: "utf8" }).trim()
-if (!dbPath) {
+// The whole CLI body below must be inside the entry-point guard, not merely its argument check:
+// `execSync('find ...')` and `process.exit(2)` at module scope would run on IMPORT.
+const dbPath = IS_ENTRY_POINT
+  ? execSync(`find ${JSON.stringify(STORE_DIR)} -name brain.db -type f | head -1`, { encoding: "utf8" }).trim()
+  : ""
+if (IS_ENTRY_POINT && !dbPath) {
   console.error(`no brain.db under ${STORE_DIR}`)
   process.exit(2)
 }
-const db = new Database(dbPath, { readonly: false })
-const projectIds = (db.prepare("SELECT DISTINCT project_id AS p FROM brain_relationship").all() as any[]).map((r) => r.p)
-if (projectIds.length !== 1 && !projectIds.length) {
-  console.error(`expected exactly one project in the store, found ${projectIds.length}`)
-  process.exit(2)
-}
-const projectId = projectIds[0]
+if (IS_ENTRY_POINT) {
+  const db = new Database(dbPath, { readonly: false })
+  const projectIds = (db.prepare("SELECT DISTINCT project_id AS p FROM brain_relationship").all() as any[]).map((r) => r.p)
+  if (projectIds.length !== 1 && !projectIds.length) {
+    console.error(`expected exactly one project in the store, found ${projectIds.length}`)
+    process.exit(2)
+  }
+  const projectId = projectIds[0]
 
-// RECEIPT: the population this rule can touch, before it touches it.
-const callsTotal = (
-  db.prepare("SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls'").get(projectId) as any
-).n
-const callsResolved = (
-  db.prepare(
-    "SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls' AND target_symbol_id IS NOT NULL",
-  ).get(projectId) as any
-).n
-const callsToNonCallable = (
-  db
-    .prepare(
-      `SELECT COUNT(*) n FROM brain_relationship r JOIN brain_symbol ts ON ts.id=r.target_symbol_id
-       WHERE r.project_id=? AND r.relationship_type='calls' AND ts.symbol_type IN ('variable','constant')`,
-    )
-    .get(projectId) as any
-).n
+  // RECEIPT: the population this rule can touch, before it touches it.
+  const callsTotal = (
+    db.prepare("SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls'").get(projectId) as any
+  ).n
+  const callsResolved = (
+    db.prepare(
+      "SELECT COUNT(*) n FROM brain_relationship WHERE project_id=? AND relationship_type='calls' AND target_symbol_id IS NOT NULL",
+    ).get(projectId) as any
+  ).n
+  const callsToNonCallable = (
+    db
+      .prepare(
+        `SELECT COUNT(*) n FROM brain_relationship r JOIN brain_symbol ts ON ts.id=r.target_symbol_id
+         WHERE r.project_id=? AND r.relationship_type='calls' AND ts.symbol_type IN ('variable','constant')`,
+      )
+      .get(projectId) as any
+  ).n
 
-const root = deriveProjectRoot(db, projectId)
-const res = applyBashCommandSubstitutionRefusal(db, projectId, { apply: APPLY, corpusRoot: root ?? undefined })
+  const root = deriveProjectRoot(db, projectId)
+  const res = applyBashCommandSubstitutionRefusal(db, projectId, { apply: APPLY, corpusRoot: root ?? undefined })
 
-const report = {
-  store: dbPath,
-  projectId,
-  corpusRoot: root,
-  applied: APPLY,
-  receipt: { callsTotal, callsResolved, callsToNonCallable, scanned: res.scanned },
-  withdrawn: res.withdrawn,
-  rows: res.rows,
-}
-if (JSON_MODE) {
-  console.log(JSON.stringify(report, null, 1))
-} else {
-  console.log("=== RECEIPT ===")
-  console.log(`project                                   : ${projectId}`)
-  console.log(`corpus root (derived from brain_file)     : ${root ?? "(not derivable)"}`)
-  console.log(`calls rows total                          : ${callsTotal}`)
-  console.log(`  calls resolved                          : ${callsResolved}`)
-  console.log(`  calls whose target is a variable/const  : ${callsToNonCallable}`)
-  console.log(`  rows this rule scanned                  : ${res.scanned}`)
-  console.log()
-  console.log(`WITHDRAWN (call in a command substitution) : ${res.withdrawn}`)
-  console.log()
-  for (const r of res.rows) console.log(`  ${r.file}:${r.line} -> ${r.target} (${r.targetKind})`)
-  if (!APPLY) console.log("\n(read-only: pass --apply to withdraw)")
+  const report = {
+    store: dbPath,
+    projectId,
+    corpusRoot: root,
+    applied: APPLY,
+    receipt: { callsTotal, callsResolved, callsToNonCallable, scanned: res.scanned },
+    withdrawn: res.withdrawn,
+    rows: res.rows,
+  }
+  if (JSON_MODE) {
+    console.log(JSON.stringify(report, null, 1))
+  } else {
+    console.log("=== RECEIPT ===")
+    console.log(`project                                   : ${projectId}`)
+    console.log(`corpus root (derived from brain_file)     : ${root ?? "(not derivable)"}`)
+    console.log(`calls rows total                          : ${callsTotal}`)
+    console.log(`  calls resolved                          : ${callsResolved}`)
+    console.log(`  calls whose target is a variable/const  : ${callsToNonCallable}`)
+    console.log(`  rows this rule scanned                  : ${res.scanned}`)
+    console.log()
+    console.log(`WITHDRAWN (call in a command substitution) : ${res.withdrawn}`)
+    console.log()
+    for (const r of res.rows) console.log(`  ${r.file}:${r.line} -> ${r.target} (${r.targetKind})`)
+    if (!APPLY) console.log("\n(read-only: pass --apply to withdraw)")
+  }
 }
