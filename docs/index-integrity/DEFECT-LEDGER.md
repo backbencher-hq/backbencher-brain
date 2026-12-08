@@ -1058,3 +1058,66 @@ tree as well as the store** — mandatory, because the indexer excludes `.d.ts` 
 checker that does NOT share its assumptions. The verifier disagreed with the module on 21 rows, and
 that disagreement was the entire finding. Had I validated the module against its own re-derived
 specifier resolver it would have agreed with itself and shipped the defect.
+
+## TS-T11 — CORRECTION: THE TS-T8/TS-T9 TABLE OVERSTATED WRONG BY 65%, AND TWO BUGS WERE MINE
+
+**The corrected number is 802 WRONG of 387,317 resolved TS rows (0.21%), not 2,296 (0.59%).** Three
+separate defects in my own instrument, found by chasing a disagreement rather than accepting a result.
+
+### Bug 1 — the runner imported a STALE COPY of the library
+`run-verify.mts` imported `.tmp-ts-lane/tsverify-lib.mts`, a snapshot taken **before** the ambient
+guards, the transitive-barrel walk and the inheritance rule were added to
+`script/xl/verify/lib-verify-typescript.mts`. So the 2,296 table was produced by code that lacked
+every fix, while I was reporting those fixes as applied. Correcting the import alone moved the total
+2,296 -> 1,599.
+
+**Lesson:** a copy of a library is not the library. The runner must import the committed module by its
+real path; a scratch copy silently freezes the instrument at whatever state it was copied in.
+
+### Bug 2 — the verifier's specifier resolver did not clamp at the project root
+`specifierTargets` used `path.posix.normalize(join(dirname(from), spec))`, and `normalize` **preserves
+leading `..`**. A specifier that over-climbs becomes `../platform/...`, which cannot exist, so it
+resolved to nothing and the verifier called those rows WRONG. **1,112 of the 1,599 were in one subtree
+for exactly this reason.** The shipped refusal module already popped on an empty stack and resolved
+correctly; the verifier and the module disagreed, and the module was right. Fixed to clamp at root,
+which is also what makes the two unable to disagree on paths again.
+
+### Bug 3 — my corpus staging flattened a directory level
+`.corpus2/vscode-complete` was built with `rsync src/vs/{base,platform,editor,workbench/api} -> ...`,
+so **`workbench/api` became `api/`**, one level shallower than the tree its imports were written
+against. 386 of 5,895 files live in that subtree; 4,725 of its imports write `../../../` against a
+path that is only two deep. The over-climb is what made Bug 2 visible, and it means **that subtree's
+import graph in this store is not a faithful picture of vscode** — the file contents are real, the
+relative paths are not.
+
+### THE CORRECTED TABLE (same store, same commit, both bugs fixed)
+
+| type | resolved | OK | WRONG | UNVER | wrong% |
+|---|---:|---:|---:|---:|---:|
+| contains | 112,569 | 1,998 | 0 | 110,571 | 0.00% |
+| references | 112,405 | 61,446 | **502** | 50,457 | 0.45% |
+| calls | 107,811 | 56,545 | **54** | 51,212 | 0.05% |
+| uses | 27,457 | 431 | **139** | 26,887 | 0.51% |
+| instantiates | 15,758 | 11,785 | **100** | 3,873 | 0.63% |
+| overrides | 4,925 | 1,369 | 0 | 3,556 | 0.00% |
+| extends | 4,102 | 2,754 | **3** | 1,345 | 0.07% |
+| implements | 2,025 | 1,472 | **4** | 549 | 0.20% |
+| decorates / mixes_in / renders | 265 | 225 | 0 | 40 | 0.00% |
+| **TOTAL** | **387,317** | **138,025** | **802** | **248,490** | **0.21%** |
+
+**WRONG by strategy, corrected:** `references` i13-ranked **362** · `?` 76 · r2-bare-name 57 ·
+r1-qualified-name **7**; `calls` i13-ranked 30 · owner-member **18** · r1 3 · r2 3.
+
+### WHAT THIS DOES TO THE owner-member UNIT
+**`owner-member` is 18 wrong rows on this corpus, not 657** — the 657 was stale-library output. And
+the lead's proposed uniqueness test is unsound on the real population regardless:
+
+| split | rows | of which WRONG |
+|---|---:|---:|
+| leaf declared MULTIPLE times | 39,385 | 302 |
+| leaf declared EXACTLY ONCE | 22,481 | 1 |
+
+A "multi-declaration => refute" rule would fire on **39,385 rows to catch 302** — precision 0.77%, i.e.
+it would withdraw ~39,083 CORRECT bindings. The motivating `Set.add` case does not isolate either:
+`add` is declared **81 times** project-wide, so its uniqueness says nothing. **The unit is refused by
+measurement, not by preference.**
