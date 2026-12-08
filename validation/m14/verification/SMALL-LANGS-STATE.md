@@ -1234,3 +1234,165 @@ resolution error — which is exactly the instrument-measuring-itself failure th
    be corpus-specific vendoring. Specified, not fixed.
 3. **Did not touch** any resolver or indexer file.
 4. **Deleted scratch stores** after collecting these numbers (one store per corpus retained).
+
+---
+
+# ROUND 8 — store provenance audit, a self-correction, and a REFUSED Solidity fix
+
+## 1. STORE PROVENANCE — which tables came from a `complete` store
+
+Answer to the lead's direct question. Checked with both gates (`ps` shows no indexer AND
+`brain_index_status.status`), then **re-read every count and compared it to what I published**:
+
+| store | status | reported in round 7? |
+|---|---|---|
+| clojure | **complete** | yes |
+| elixir | **complete** | yes |
+| solidity | **complete** | yes |
+| ruby | complete | **no** — never reported |
+| dart | `partial` | **no** — never reported |
+| swift | `partial` | **no** — never reported |
+| kotlin | `partial` | **no** — never reported |
+
+**No table in my round-7 report came from a partial store.** Re-reading the three stores now,
+quiescent, reproduces every published number exactly: clojure 44,730/20,903/5,002 · elixir
+5,561/4,062/459 · solidity 96,427/36,043/47,096 (the last has since moved — see §2).
+
+## 2. SELF-CORRECTION — my round-7 Solidity "unresolved" number was wrong
+
+Round 7 reported **47,096 unresolved** for Solidity and said the external-claim gap explained
+"most of" it. **Both parts were wrong, and I found it while building the fix.** The number
+conflated three different things:
+
+| bucket | count |
+|---|---:|
+| resolved | 35,885 |
+| external claim | 13,288 |
+| **`BINDING_SEP` localBinding rows** (by design — see the lead's `BINDING_SEP` finding) | **15,980** |
+| **genuine unresolved** | **31,274** |
+
+The 15,980 are function-scope binding claims, not failures. Of the 31,274 genuine:
+`<no source symbol>` 20,085 · javascript 6,776 · **solidity 3,793** · typescript 465 · other 155.
+
+So Solidity's own unresolved count is **3,793, not 47,096** — an order of magnitude smaller. And
+of the JS rows, the bulk are chai/ethers test matchers (`equal` 2,690, `withArgs` 1,133,
+`connect` 1,073) in `.js` test files the corpus happens to contain, not Solidity at all.
+
+The 158-row drift between my round-7 `resolved` (36,043) and the current store (35,885) is the
+lead's own commit `306089037` (member-vs-variable refusal), not store drift.
+
+**Lesson applied:** "unresolved" is not one bucket. A row with `target_symbol_id IS NULL` can be
+external-claimed, a local-binding claim, or a genuine miss, and reporting the sum measures the
+instrument.
+
+## 3. THE SOLIDITY ENGINE-MEMBER FIX — BUILT, MEASURED, AND REFUSED
+
+The lead asked for an emission change at `:2757`: publish engine-member reads with an external
+claim instead of `break`. **I built it, measured it, and reverted it.** Three findings, in order.
+
+### 3a. The population is 248 rows, not a corpus-wide rescue
+
+Published per the lead's instruction to measure first. On openzeppelin-contracts, comment-stripped
+source census: **328** `msg|block|tx.member` occurrences and **184** `type(…).member` occurrences.
+The built patch published **248** rows, all `isExternalTarget=1`, **0 bound** — exactly the safe
+shape. A/B against a clean baseline built from the same HEAD with only this change reverted:
+
+| type | base bound | fix bound | Δ |
+|---|---:|---:|---:|
+| calls · contains · decorates · exports · extends · implements · imports · instantiates · overrides · references | — | — | **0 each** |
+| uses | 10,427 | 10,426 | −1 |
+
+The −1 is accounted for: `ERC2771Forwarder.sol:138` is `if (msg.value != request.value)`, the
+analyzer emits `value` three times on that line, and the pipeline's dedupe keeps one per
+`(source,type,target,line)`. Publishing `msg.value` re-identified which row survives; **no fact
+was lost** — `request.value` remains bound at 139.
+
+### 3b. My first version produced 66 FALSE BINDINGS, caught before commit
+
+Publishing the **qualified** spelling (`msg.sender`) was the first attempt, reasoning from the
+`abi.`/`type.` precedent. It failed: the store's resolvers split on `.` and match the TAIL, so
+`msg.sender` bound to **`IERC4337.sender`** — a project property in an unrelated interface — 66
+times. The bare name plus `isExternalTarget` is the correct shape because gate 2 refuses a
+**bound** row whose claim it can see, before the name model votes. This is the second time this
+campaign that a qualified spelling looked safe and was not.
+
+### 3c. The FIXTURES forbid this emission by design — so I reverted
+
+`npx tsx script/m14/run-fixtures.ts solidity` went **38/0 → 36/2**:
+
+```
+FAIL solidity/all-kinds-sol
+  forbidden relationship present: uses[onlyOracle->sender]
+  "SOL-7. `msg.sender` — the measured residue of the naive member-read pass, now silent."
+FAIL solidity/call-shapes-sol9
+  forbidden relationship present: uses[everyShape->max]
+  "SOL-7's second half: `type(X).max` names a member of the META TYPE, not of the project."
+```
+
+These are **negative expectations with written rationale** — the lane deliberately decided that
+`msg.sender` must emit nothing. My change is not a bug fix against a spec; it contradicts one.
+Reverted; fixtures back to **38/0**. **Round-7's "three structural gaps" for Solidity therefore
+stand unchanged**, minus the corrected §2 magnitude.
+
+If the lead wants this emission after all, the decision is: (a) flip two fixture expectations
+with the SOL-7 rationale rewritten, or (b) leave it suppressed. I recommend **(b) leave it** — 248
+rows is not worth contradicting a documented contract, and the lead's own reasoning already
+noted the predicate is correct.
+
+## 4. THE CLOJURE DEFECT IS SHARED — REPORTED, NOT FIXED
+
+The lead asked whether "a claim whose evidence is 'the project does not declare this', that never
+consults local declarations" exists in other lanes. **Yes — and I found the mechanism.**
+
+`strict-absent` is implemented in **`script/m14/incoming-rule.ts:2145`**:
+```ts
+if (claim !== null && claim.kind === "namespace" && !(claim.strictAbsent === true && decls > 0)) {
+```
+That is: with `decls > 0` the claim falls through and the name-model answer wins. Correct.
+
+**Gate 2 (`parallel-indexer.ts` ~4812) does not implement it.** Its predicate refuses on the
+key alone:
+```sql
+OR json_extract(metadata, '$.isExternalTarget') = 1
+```
+No `decls` test, no policy test. So a `strict-absent` claim is honoured by the arbiter and
+**not** honoured by gate 2 — the two readers of the same key disagree.
+
+Measured on the clojure store:
+
+| | |
+|---|---:|
+| rows refused by gate 2 as namespace claims | 13,114 |
+| **of those, the target name IS a project declaration** (should have fallen through) | **4,535** |
+| clojure `isExternalTarget` contradiction with a declared name | 4,535 of 18,635 |
+
+Witness, verified against source: `cljs.reader` is a stored `module` symbol at
+`src/main/cljs/cljs/reader.cljs`, yet 98 rows naming it carry `refused-external-claim` with
+`languageNamespacePolicy: strict-absent`.
+
+**This is a shared-inference bug, not a Clojure bug**, reported to the lead rather than fixed
+per-language. My round-7 figure was **55.4% (10,332 of 18,635)**; the defensible exact-name
+figure is **4,535** — the difference is that 5,797 rows claim a namespace whose *root* the project
+uses but whose *exact name* it does not declare, which is a weaker claim and I withdraw the larger
+number.
+
+**Scope check across my other stores** — none is affected yet, because none has been through the
+arbiter (`refused-external-claim` = 0 in all three):
+
+| store | `strict-absent` rows | refused by gate 2 |
+|---|---:|---:|
+| rust | 6,296 | 0 |
+| scala | 1,402 | 0 |
+| r | 2,718 | 0 |
+| clojure | 18,635 | 13,114 (**4,535 refutable**) |
+
+## 5. RECEIPTS
+
+| store | status | rows | note |
+|---|---|---:|---|
+| clojure | complete | 44,730 | reported round 7, re-verified identical |
+| elixir | complete | 5,561 | reported round 7, re-verified identical |
+| solidity | complete | 96,427 | buckets corrected in §2 |
+| solidity-fix (reverted) | complete | 96,671 | the REFUSED patch, measured then discarded |
+
+All stores kept to one per corpus; scratch stores deleted after measurement.
