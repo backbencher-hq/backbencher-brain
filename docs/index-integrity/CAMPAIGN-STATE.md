@@ -1027,3 +1027,80 @@ This is the inverse of the nine silent projections — a set that looks BROKEN b
 
 Kotlin's store was left at 494,388 rows / 275,956 resolved and killed after 84 minutes of 95% CPU
 with no writes; `quick_check` on a copy returned `ok`, so the store is sound but `partial`.
+
+---
+
+## ROUND 79: THREE CLAIMS VERIFIED, ONE REFUSAL UPHELD, ONE ESTIMATE RETRACTED
+
+The small-langs lane delivered in a non-English report; restated here in English with my independent
+verification of each claim.
+
+### 1. STORE PROVENANCE — verified, no table came from a partial store
+Checked every store's `brain_index_status.status` myself:
+
+    clojure  complete    <- reported
+    elixir   complete    <- reported
+    solidity complete    <- reported
+    ruby     complete    <- NOT reported
+    dart     partial     <- NOT reported
+    swift    partial     <- NOT reported
+    kotlin   partial     <- NOT reported
+
+The three tables the lane published all came from `complete` stores. **No published small-langs number
+needs retracting for provenance.** (The kotlin store is `partial` and was never reported by this lane;
+it is mine, from round 77.)
+
+### 2. THE SOLIDITY "47,096 UNRESOLVED" WAS WRONG — corrected by the lane itself
+The lane re-derived the bucket and found it had merged three populations:
+
+    resolved                          35,885
+    external claim                    13,288
+    BINDING_SEP localBinding (design) 15,980
+    genuinely unresolved              31,274
+
+And of that 31,274: 20,085 have no source symbol, 6,776 are JS chai/ethers matchers, leaving
+**solidity itself only 3,793** — not 47,096. So the earlier claim that the external-claim gap
+"explains most of" the unresolved bulk was also wrong. The lane retracted both, unprompted.
+
+### 3. THE ENGINE-MEMBER FIX WAS BUILT, MEASURED, AND REFUSED — correctly
+The lane implemented the emission change I asked for: 248 rows published, all with external claims,
+0 bound, every other type's count unchanged. Then it ran the fixtures and reverted:
+
+    FAIL all-kinds-sol      forbidden: uses[onlyOracle->sender]
+    FAIL call-shapes-sol9   forbidden: uses[everyShape->max]
+    solidity 38/0  ->  36/2
+
+I read the fixture rationale myself. `all-kinds-sol.expectation.json` carries an explicit SOL-7
+forbid row with the reasoning written down:
+
+> "SOL-7. `msg.sender` — the measured residue of the naive member-read pass, now silent. Present as an
+> `expectRelationships` row above with the same shape so the difference is visible: the row above
+> documents what the rule DOES emit for a real member (`oracle`), this row forbids what it must not."
+
+**So the emission is suppressed BY CONTRACT, deliberately, with a named rationale.** The patch did not
+fix a spec violation; it contradicted an existing one. Reverting was the correct call and I endorse it.
+Publishing these rows would require rewriting two fixture expectations — a contract change, not a fix,
+and not worth 248 rows.
+
+The lane also caught, before committing, that a qualified spelling (`msg.sender`) produces **66 wrong
+bindings**, because the union resolver splits on `.` and matches the tail — binding `msg.sender` to
+`IERC4337.sender`. Bare name + `isExternalTarget` was the correct shape.
+
+### 4. THE CLOJURE DEFECT IS SHARED, AND I VERIFIED THE COUNT
+Mechanism: `strict-absent` at `script/m14/incoming-rule.ts:2145` carries a `decls > 0` fall-through —
+a namespace claim may not displace a name-model answer when the project DOES declare the name. Gate 2
+does not implement that test.
+
+Measured on the clojure store myself:
+
+    refused-external-claim rows                13,145   (lane said 13,114)
+    ... naming a symbol the project declares    4,552   (lane said 4,535)
+
+Same order, same conclusion: the two readers of one key disagree. **This is a shared inference defect,
+not a Clojure defect**, and the lane reported rather than patched it — correct, because the same key
+governs `strict-absent` rows in other lanes (rust 6,296, r 2,718, scala 1,402 per the lane's census).
+
+The lane also **retracted its own 55.4% estimate** to the defensible exact-name figure of 4,535; the
+difference is namespaces where the project uses the ROOT but does not declare the exact name, which is
+a weaker claim. Retracting an inflated number in the direction that shrinks your own finding is the
+third time this session a lane has done that, and it is why the remaining numbers are trustworthy.
