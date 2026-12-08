@@ -261,3 +261,86 @@ Aliasing a correlated subquery `outer` makes the whole statement fail to prepare
 `near "WHERE": syntax error`, which looks like broken clause structure rather than a naming problem.
 Two falsification attempts were spent hunting a structural cause before the alias was renamed to
 `pfx`. If a big SQL statement fails near a clause boundary it did NOT write, suspect an identifier.
+
+---
+
+## THE CENSUS: `calls` IS TWO POPULATIONS, AND MOST MEMBER CALLS HAVE NO PROJECT TARGET
+
+Every lane in this campaign reported ONE aggregate unresolved number, and it hid the whole
+structure. Measured across four corpora by the javascript lane and reproduced independently by
+the lead on the typescript store, the split is consistent:
+
+| corpus | bare `fn()` unresolved | member `a.b()` unresolved |
+|---|---|---|
+| moment | 0.9% | 92.3% |
+| lodash | 20.3% | 98.4% |
+| express | 41.5% | 98.3% |
+| react | 11.5% | 90.9% |
+| vue (TS, lead-verified) | 3.6% | 49.3% |
+
+**A bare call is essentially solved; a member call is essentially unsolved.** That is the real
+state of the resolver, and no aggregate number could have shown it.
+
+### But "member calls are unsolved" is NOT the same as "member calls are fixable"
+
+Decomposing the vue store's 5,155 unresolved member calls by whether a project member of that
+leaf name exists at all (receipt: 35,695 table rows, 5,155 read, no JOIN through
+`source_symbol_id` — that column is NULL for 22,359 of 35,695):
+
+```
+leaf names NO project member at all    3,247   external / host / assertion chain - unanswerable
+leaf names a UNIQUE project member     1,273   would need RECEIVER PROOF to bind
+leaf names MANY project members          635   never safe to bind by name
+```
+
+**63% of the "unsolved" member calls can never be answered by this resolver at all**, because no
+declaration exists to point at. They are not a defect and no amount of receiver typing fixes them.
+Only 1,273 rows are reachable, and every one of them requires knowing the receiver's type — which
+is the receiver-typing redesign, not a gate.
+
+The receiver IS sometimes knowable (`Vue.extend` where `extend` is a real member), but the honest
+answer today is already produced: those rows carry `typescriptUnresolvedReceiver: true` and
+`bindingPolicy: withdrawn-unproven-receiver`, which is correct. Refusing to guess is the right
+behaviour; the gap is that the analyzer cannot type the receiver, and inventing a type would be a
+wrong binding.
+
+### WHERE THE WORK ACTUALLY IS, per the censuses
+
+The extended mission asked for ALL applicable relationship types. The censuses (moment/react/
+lodash/express, redis/newtonsoft, ggplot2/lua-kong/scalatra/ripgrep, vue/vscode) say the
+non-`calls` types are largely HEALTHY on modern corpora:
+
+- `overrides` 1,720/1,720 resolved (react) · `renders` 3.4% unresolved · `extends` 3.5%
+- `contains` 0% unresolved on js, 2% on c (after the containment repair)
+- `implements` produces ZERO rows on JavaScript; on C# its 48% "failure" is entirely .NET
+  interfaces outside the replacement catalogue
+- `instantiates` is the one non-`calls` type with a real gap: 58% on Scala, 31.6% on react,
+  96% on go BEFORE the package-locality fix (which bound 1,488)
+
+So the owner's instruction to cover all applicable types was right to state, and the census
+proves the answer: the types are mostly fine, and `calls` (specifically member calls) plus
+`instantiates` are where the remaining work is.
+
+### The purest wrong-binding class found in the whole campaign
+
+The javascript lane's Fix 5: a row whose own metadata said `bindReason: receiver-not-typable`
+was **bound by name anyway**. The receiver-typing chain has three outcomes; two paired their
+reason with the marker the store withdraws on (`javascriptUnresolvedReceiver`), and the third
+wrote the reason and returned WITHOUT the marker. `resolveMemberTargetsByOwner` selects for
+withdrawal by that key alone, so the row recorded its own failure to prove a type and then got
+a target regardless.
+
+```
+moment  724 bound while claiming receiver-not-typable  -> 0
+react   164                                            -> 0
+lodash   69                                            -> 0
+express   3                                            -> 0
+```
+718 of moment's 724 are `this` inside an OBJECT LITERAL method (a class body binds `this`, an
+object literal's does not). Verified against source: `this.hours()` bound to the `hours`
+VARIABLE in a different module.
+
+**The general lesson, which applies to every lane:** a reason and the marker that acts on it are
+TWO writes. A pass that emits one without the other produces a row that says it failed and is
+then treated as resolved. When adding a refusal, add the reason AND the marker, and check that
+the consumer selects on the marker you actually wrote.
