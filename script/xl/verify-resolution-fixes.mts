@@ -788,6 +788,68 @@ console.log("Java nested-type import — the outer type being project code block
 }
 
 console.log("")
+console.log("Containment repair — a contains edge binds to the member its OWN source declares")
+{
+  const { applyContainmentRepair } = await import("../../src/ast/parallel-indexer")
+  const fileC = `${projectId}:contain-a.py`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'contain-a.py', 'contain-a.py', 'python', 'seed', 0, 0, 0)`,
+  ).run(fileC, projectId)
+  const sym = (id: string, name: string, kind: string, owner: string | null) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration, owner_symbol_id)
+       VALUES (?, ?, ?, ?, ?, ?, 'file', 1, ?)`,
+    ).run(id, projectId, fileC, name, name, kind, owner)
+
+  sym(`${projectId}:c-owner`, "Scanner", "class", null)
+  sym(`${projectId}:c-other`, "Other", "class", null)
+  sym(`${projectId}:c-child`, "scan", "method", `${projectId}:c-owner`)
+  sym(`${projectId}:c-sibling`, "scan", "method", `${projectId}:c-other`)  // same name, OTHER owner
+  sym(`${projectId}:c-dup-a`, "dup", "method", `${projectId}:c-owner`)
+  sym(`${projectId}:c-dup-b`, "dup", "method", `${projectId}:c-owner`)
+
+  const rel = (id: string, src: string, name: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, NULL, ?, 'contains', 1.0, '{}')`,
+    ).run(id, projectId, src, name)
+
+  rel(`${projectId}:rel:c-scan`, `${projectId}:c-owner`, "scan")
+  rel(`${projectId}:rel:c-nochild`, `${projectId}:c-owner`, "absentChild")
+  rel(`${projectId}:rel:c-dup`, `${projectId}:c-owner`, "dup")
+
+  applyContainmentRepair(db as any, projectId)
+
+  const scan = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:c-scan`)
+  const absent = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:c-nochild`)
+  const dup = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:c-dup`)
+
+  check(
+    "a contains edge binds to the member its OWN owner declares (not a same-named sibling)",
+    scan?.t === `${projectId}:c-child`,
+    `target=${String(scan?.t)} (a sibling owned by another class is not this row's child)`,
+  )
+  check(
+    "a contains edge naming no child of its owner stays UNBOUND",
+    absent?.t === null || absent?.t === undefined,
+    `target=${String(absent?.t)}`,
+  )
+  check(
+    "an AMBIGUOUS contains (two same-named members of one owner) is DECLINED, not guessed",
+    dup?.t === null || dup?.t === undefined,
+    `target=${String(dup?.t)}`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)

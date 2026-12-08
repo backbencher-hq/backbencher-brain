@@ -4310,6 +4310,71 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
  * The pure decision logic lives in `go-package-locality.ts` so a gate can call it without
  * dragging in the indexer; this function is the store-side application of it.
  */
+/**
+ * CONTAINMENT REPAIR — a `contains` edge names its child, and the child may already be stored.
+ *
+ * `contains` is the one relationship an analyzer states with BOTH ends known: the owner and the
+ * member it declares. It is not a name guess. Yet on the python lane's pygments+rich corpus
+ * **6,872 of 7,862 `contains` edges were unresolved**, and the shape was unambiguous:
+ *
+ *   - every BOUND row targeted a symbol with no owner (module-level), 990 of 990
+ *   - every UNBOUND row targeted a class member
+ *   - 6,869 of the unbound rows name a symbol in the SAME FILE whose `owner_symbol_id` IS the
+ *     row's own source symbol
+ *
+ * So the fact was stored in `brain_symbol` and the edge was left unbound beside it. This is the
+ * campaign's recurring shape once more: a true fact nobody read, not a resolution that failed.
+ *
+ * THE RULE IS PROVABLE, NOT A GUESS, and it is deliberately narrow:
+ *   - `contains` only. Every other type is a REFERENCE and its target needs a resolution argument.
+ *   - the target must be declared in the SAME FILE as the source symbol
+ *   - exactly ONE candidate must carry the name
+ *   - that candidate's `owner_symbol_id` must BE the row's source symbol. Containment is a
+ *     declaration fact: A contains B means A owns B, and the store already records ownership.
+ *     A same-named symbol owned by a DIFFERENT class is not this row's child.
+ * Zero or several candidates -> untouched, because a `contains` row that cannot name its own
+ * child is not repairable by this rule and stays exactly as it was.
+ */
+export function applyContainmentRepair(
+  rawDb: any,
+  projectId: string,
+): { repaired: number; scanned: number } {
+  const out = { repaired: 0, scanned: 0 }
+  const stmt = rawDb.prepare(
+    `SELECT r.id AS id, r.target_external AS name, r.source_symbol_id AS sid
+       FROM brain_relationship r
+       JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+      WHERE r.project_id = ?
+        AND r.relationship_type = 'contains'
+        AND r.target_symbol_id IS NULL
+        AND ss.id IS NOT NULL`,
+  )
+  const rows = stmt.all(projectId) as any[]
+  const findChild = rawDb.prepare(
+    `SELECT ts.id AS id
+       FROM brain_symbol ts
+       JOIN brain_symbol ss ON ss.id = ?
+      WHERE ts.project_id = ? AND ts.file_id = ss.file_id
+        AND ts.name = ? AND ts.owner_symbol_id = ss.id
+      LIMIT 2`,
+  )
+  const setTarget = rawDb.prepare(
+    `UPDATE brain_relationship SET target_symbol_id = ?,
+       metadata = json_set(COALESCE(metadata, '{}'), '$.bindingPolicy', 'contains-owner-declares-member',
+                          '$.bindingBasis', 'owner-declaration')
+     WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+  for (const r of rows) {
+    out.scanned++
+    if (!r.sid) continue
+    const cands = findChild.all(r.sid, projectId, String(r.name ?? "")) as any[]
+    if (cands.length !== 1) continue
+    setTarget.run(cands[0].id, r.id, projectId)
+    out.repaired++
+  }
+  return out
+}
+
 export function applyGoPackageLocality(
   rawDb: any,
   projectId: string,
@@ -7686,6 +7751,12 @@ const insertFile = rawDb.prepare(`
       // belong to the calling package is a REBIND (a correction with evidence), and the gates
       // below would otherwise see the mis-bound row and refuse it, discarding the right answer.
       try {
+        // CONTAINMENT FIRST: `contains` states both ends as declarations, so it needs no
+        // resolution argument and must not be left to the name pass. See applyContainmentRepair.
+        const contain = applyContainmentRepair(rawDb as any, projectId)
+        if (contain.repaired > 0) {
+          log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
+        }
         const goLoc = applyGoPackageLocality(rawDb as any, projectId)
         if (goLoc.rebound > 0 || goLoc.unbound > 0) {
           log.info("go package locality", { scanned: goLoc.scanned, rebound: goLoc.rebound, unbound: goLoc.unbound })
