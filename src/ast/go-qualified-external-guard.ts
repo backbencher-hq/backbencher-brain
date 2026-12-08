@@ -39,6 +39,17 @@
 
 import { refuteGoBinding, type GoFileImport } from "./go-package-locality"
 
+export interface QualifiedPackageWithdrawal {
+  /** Rows the query touched. */
+  scanned: number
+  /** Rows withdrawn because the qualifier named a different in-module package. */
+  withdrawn: number
+  /** Rows where the import path could not be mapped to a directory (no proof either way). */
+  noProof: number
+  /** Rows skipped because no one-dot expression was recorded. */
+  noExpression: number
+}
+
 export interface QualifiedExternalWithdrawal {
   /** Rows the query touched. */
   scanned: number
@@ -180,6 +191,126 @@ export function withdrawQualifiedExternalBindings(
     // here, so the two can be wired and measured independently.
     if (reason === "qualified-for-another-package") {
       out.otherPackage++
+      continue
+    }
+    out.noProof++
+  }
+  return out
+}
+
+/**
+ * Withdraw bindings whose qualifier names a DIFFERENT in-module package than the one the target
+ * sits in — the second half of the same dead-code rule (`qualified-for-another-package`).
+ *
+ * THE DEFECT, verified at source on the 219-file store: `api/watch/funcs_test.go:474` writes
+ * `raw.([]*api.Node)` and the row bound to `Node` in `acl/policy.go:145`, while the real
+ * `api.Node` struct is `api/catalog.go:16`. The qualifier `api` is an import of the calling file
+ * and it names this project's `api` package, so the target must live there; `acl` is a different
+ * package and Go has no rule that could produce the binding. 57 such rows measured.
+ *
+ * WHY IT IS A SEPARATE FUNCTION from the external case. The two are different proofs with
+ * different failure modes: the external arm needs only the import's `isExternal` flag, while this
+ * one needs the import PATH mapped to a project DIRECTORY — and when that mapping is impossible
+ * (a module path this run cannot resolve, a project indexed below the module root) the answer is
+ * NO PROOF. Keeping them apart means the lead can wire one without the other, and the counts stay
+ * attributable to a rule rather than to a bundle.
+ */
+export function withdrawQualifiedWrongPackageBindings(
+  rawDb: any,
+  projectId: string,
+  packageDirOf: (importPath: string) => string | null,
+): QualifiedPackageWithdrawal {
+  const out: QualifiedPackageWithdrawal = {
+    scanned: 0,
+    withdrawn: 0,
+    noProof: 0,
+    noExpression: 0,
+  }
+
+  const importsByFile = new Map<string, GoFileImport[]>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT i.file_id AS fid, i.imported_as AS alias, i.import_path AS path,
+              i.is_external AS ext
+         FROM brain_import i
+         JOIN brain_file f ON f.id = i.file_id
+        WHERE f.project_id = ? AND COALESCE(f.language, '') = 'go'`,
+    )
+    .all(projectId) as any[]) {
+    const path = String(r.path ?? "")
+    if (path.length === 0) continue
+    const qualifier = r.alias ? String(r.alias) : path.slice(path.lastIndexOf("/") + 1)
+    if (qualifier.length === 0) continue
+    const fid = String(r.fid)
+    const list = importsByFile.get(fid) ?? (importsByFile.set(fid, []), importsByFile.get(fid)!)
+    list.push({ path, qualifier, isExternal: Number(r.ext ?? 0) === 1 })
+  }
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, sf.id AS sfid, sf.relative_path AS sp, tf.relative_path AS tp,
+              json_extract(r.metadata, '$.qualifiedType') AS qt,
+              json_extract(r.metadata, '$.callExpression') AS ce,
+              json_extract(r.metadata, '$.selectorText') AS se
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = ss.file_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         JOIN brain_file tf ON tf.id = ts.file_id
+        WHERE r.project_id = ?
+          AND r.relationship_type IN ('calls','references','uses','instantiates')
+          AND r.target_symbol_id IS NOT NULL
+          AND COALESCE(sf.language, '') = 'go'`,
+    )
+    .all(projectId) as any[]
+
+  const withdraw = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', 'withdrawn-go-qualified-wrong-package',
+              '$.bindingBasis', 'package-locality',
+              '$.reasonCode', 'go-qualified-selector-names-another-project-package',
+              '$.withdrawnAt', ?)
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
+  )
+
+  const dir = (p: string): string => {
+    const i = p.lastIndexOf("/")
+    return i < 0 ? "" : p.slice(0, i)
+  }
+
+  const now = Date.now()
+  for (const r of rows) {
+    out.scanned++
+    let expr = ""
+    for (const cand of [r.qt, r.ce, r.se]) {
+      if (typeof cand === "string" && cand.trim().length > 0) {
+        expr = cand.trim()
+        break
+      }
+    }
+    if (expr.length === 0) {
+      out.noExpression++
+      continue
+    }
+    const imports = importsByFile.get(String(r.sfid)) ?? []
+    const reason = refuteGoBinding({
+      expression: expr,
+      sourcePackageDir: dir(String(r.sp ?? "")),
+      boundPackageDir: dir(String(r.tp ?? "")),
+      imports,
+      packageDirOf,
+    })
+    if (reason === "qualified-for-another-package") {
+      withdraw.run(now, r.id, projectId)
+      out.withdrawn++
+      continue
+    }
+    if (reason === null || reason === "qualified-by-external-import") {
+      // `null` is no proof. The external case belongs to the sibling function, so leaving it
+      // here keeps the two withdrawals from double-counting the same row.
+      out.noProof++
       continue
     }
     out.noProof++
