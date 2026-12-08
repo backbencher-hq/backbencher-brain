@@ -144,7 +144,19 @@ export function applyCFamilyLinkageRefusal(rawDb: any, projectId: string): CfsLi
       if (
         Number(r.tStatic) === 1 &&
         tgtPath !== srcPath &&
-        !["h", "hpp", "hxx", "inl", "ipp"].includes(tgtLang) &&
+        // HEADER MEMBERSHIP DECIDES THE RULE, so an incomplete list withdraws CORRECT bindings -
+        // the direction that must never happen. `static inline` in a header is compiled into
+        // every translation unit that includes it, so it has external-style visibility and a
+        // cross-TU reference to it is legal. A `.c` file is NOT a header: a `static` there is
+        // genuinely internal, which is the whole point of the rule.
+        //
+        // The first version listed only h/hpp/hxx/inl/ipp and missed hh/inc/def/tcc. The go lane
+        // found those by auditing every exported-but-unimported symbol in src/ast/ and noticing
+        // that the dead `isHeaderPath` in `macro-include-binding.ts` carries a WIDER set than the
+        // live rule - a correct rule made unreachable, while live code re-implemented it with a
+        // hole. Scoped to true headers only: the canonical set also contains .c/.cpp/.cc, which
+        // are include-able but are NOT headers for linkage purposes and must not be excluded.
+        !["h", "hpp", "hh", "hxx", "inc", "def", "inl", "ipp", "tcc"].includes(tgtLang) &&
         ["calls", "uses", "references", "instantiates"].includes(String(r.rt))
       ) {
         unbind.run(
