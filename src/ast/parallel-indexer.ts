@@ -8,6 +8,7 @@ import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } fr
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
+import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
@@ -8051,6 +8052,40 @@ const insertFile = rawDb.prepare(`
       if (gateStats.unbound > 0) {
         log.info("binding gates withdrew name-coincidence bindings", { unbound: gateStats.unbound })
       }
+      // A `strict-absent` NAMESPACE CLAIM MAY NOT OVERRULE A NAME THE PROJECT DECLARES.
+      //
+      // RUNS IMMEDIATELY AFTER `applyP02BindingGates`, DELIBERATELY, AND BEFORE RESOLUTION.
+      // That refusal is what refuses these rows, and it runs in `storeResults` - before
+      // `resolveRelationships` has a chance to bind anything. Restoring the marker later (in
+      // `runPostProcessing`) would leave the rows unresolved forever, because resolution would
+      // already have passed. MEASURED: wired late, the guard restored 4,535 rows and 0 of them bound.
+      //
+      // The policy is defined twice in the gate and both readers agree: `incoming-rule.ts:2145`
+      // ("with decls > 0 the row keeps its declaration answer and the claim falls through") and
+      // `incoming-gate.ts:2752` ("strict-absent namespace claim displaced a declaration-answered
+      // target (must fall through)"). The STORE WRITER never implemented it, so a claim whose
+      // stated precondition is "the project declares NOTHING with this name" was applied to rows
+      // whose name the project declares. The row contradicted the marker that refused it.
+      //
+      // MEASURED on clojure-clojurescript: 13,114 strict-absent refused rows, 4,535 of which name
+      // a symbol this project declares - verified at source (clojure.string and cljs.analyzer are
+      // `module` symbols whose files exist in the corpus). 8,579 stay refused because the project
+      // genuinely declares nothing (cljs.nodejs/require and friends), which is the claim working.
+      //
+      // The affected population is NOT Clojure-specific: the same marker governs rust, r, scala
+      // and cpp rows, so this is one fix for a shared inference defect.
+      try {
+        const saRestore = applyStrictAbsentContradictionRestore(rawDb as any, projectId)
+        if (saRestore.restored > 0) {
+          log.info("strict-absent contradiction restored", {
+            restored: saRestore.restored,
+            scanned: saRestore.scanned,
+            leftRefused: saRestore.leftRefused,
+          })
+        }
+      } catch (saErr: any) {
+        log.warn("strict-absent contradiction restore failed", { error: saErr?.message })
+      }
 
         // JAVA GUARDS 1 AND 2 ARE NOT HERE. They inspect `target_symbol_id`, which is still NULL
         // at this point - `storeResults` runs BEFORE `resolveRelationships` populates it - so they
@@ -9328,6 +9363,55 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
         unbound: deferredGateStats.unbound,
         pass: "deferred",
       })
+    }
+    // THE DEFERRED ARM REFUSES TOO, so the contradiction restore must run here as well - otherwise
+    // the second `applyP02BindingGates` call re-refuses every row the first arm had restored, which
+    // is exactly what happened when this guard was wired only beside the insert-time gate: the
+    // markers existed in the code, the direct call restored 4,535 rows, and the pipeline produced 0.
+    // One refusal, two call sites, so one guard needs two call sites.
+    try {
+      const saRestoreDeferred = applyStrictAbsentContradictionRestore(rawDb as any, projectId)
+      if (saRestoreDeferred.restored > 0) {
+        log.info("strict-absent contradiction restored (deferred arm)", {
+          restored: saRestoreDeferred.restored,
+          scanned: saRestoreDeferred.scanned,
+          leftRefused: saRestoreDeferred.leftRefused,
+        })
+      }
+    } catch (saErr2: any) {
+      log.warn("strict-absent contradiction restore failed (deferred arm)", { error: saErr2?.message })
+    }
+    // AND REBIND WHAT WAS RESTORED. The restore above clears the refusal marker, but it runs AFTER
+    // every name strategy in this function has already been applied - so a restored row sits
+    // unresolved until the NEXT index. MEASURED: without this, 4,535 rows restored and 0 of them
+    // bound. Binding here uses exactly the strategy-2 rule (exact name, unique project-wide
+    // declaration, MIN(id) for determinism) so it cannot invent a target the resolver would not.
+    //
+    // It is scoped to rows this guard restored, by its own marker, so it can never touch a row the
+    // name pass already decided.
+    try {
+      const rebind = rawDb
+        .prepare(
+          `UPDATE brain_relationship
+              SET target_symbol_id = (
+                    SELECT MIN(s.id) FROM brain_symbol s
+                     WHERE s.project_id = brain_relationship.project_id
+                       AND s.name = brain_relationship.target_external
+                  ),
+                  metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'strict-absent-restored-r2')
+            WHERE project_id = ?
+              AND target_symbol_id IS NULL
+              AND json_extract(metadata, '$.restoredBy') IS NOT NULL
+              AND (SELECT COUNT(*) FROM brain_symbol s
+                    WHERE s.project_id = brain_relationship.project_id
+                      AND s.name = brain_relationship.target_external) = 1`,
+        )
+        .run(projectId)
+      if (Number(rebind.changes || 0) > 0) {
+        log.info("strict-absent restored rows rebound", { rebound: Number(rebind.changes) })
+      }
+    } catch (rbErr: any) {
+      log.warn("strict-absent rebind failed", { error: rbErr?.message })
     }
 
     // Cross-language EVIDENCE (ledger C2/C3/I1-I5) — the deferred arm's call.
