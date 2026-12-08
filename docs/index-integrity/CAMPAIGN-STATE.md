@@ -480,3 +480,43 @@ affected rows carry `bindingBasis: i13-ranked` — a strategy with 7,328 cross-f
 store, 7,178 of them with no import reaching the target. `i13-ranked` is a tiered pick
 (same-file, then same-language, then anywhere) whose last two tiers have no scoping, exactly like
 the r1 defect fixed this session.
+
+---
+
+## HAZARD 6: THE CORRECT PREDICATE CAN EXIST, BE TESTED, AND BE UNREACHABLE
+
+Two independent instances in one session, both found by lanes rather than by the lead:
+
+**`refuteGoBinding`** in `go-package-locality.ts` returned the right verdict
+(`qualified-by-external-import`) for the Shape-A defect, was unit-tested against the real rows, and
+**no file in `src/` or `script/` imported the module**. The wired locality pass skipped every
+dotted expression with the comment "belongs to a different rule", and that rule was never written.
+75 wrong bindings survived a correct fix.
+
+**The python import planner** had three real defects correctly diagnosed and fixed — and applying
+the fixes changed nothing, because `loadImportInputs` required a colon in `target_external` and a
+python row carries the item alone with its specifier in `metadata.module`. Every python row was
+dropped before the planner saw a specifier. Once admitted: **3,459 -> 4,140 imports bound (+681)**.
+
+### The rule
+> A pass is not evidenced by its unit tests, by a direct call to the function, or by a store you
+> built and then stamped. It is evidenced by **a log line and a marker row in a real
+> `bb index` run.**
+
+Three lead-owned instances of this failure class now: Hazard 5 (scanning 16% of the population),
+the r1 ordering defect (scanning a population that did not exist), and this one (never being
+called at all). All three produced a confident clean zero that read as success. The only reliable
+detector was an independent measurement disagreeing.
+
+### What to do instead
+- After wiring any guard, run `bb index` on a real corpus and **grep the log for its line**.
+- Count the rows carrying the guard's own `bindingPolicy` marker in that store. Zero rows with a
+  non-zero expected withdrawal means it did not run.
+- Never cite a number from a function called directly as a number about the product.
+
+## THE TWO GATES THAT HID A LANGUAGE
+`loadImportInputs` required `instr(target_external, ':') > 0` and `splitImportTarget` required a
+path part — both javascript row-shape assumptions. A python import row has the ITEM alone in
+`target_external` and the SPECIFIER in `metadata.module`. Neither gate is wrong for the lanes it
+was written for; both silently excluded a whole language. When a lane reports that its language
+resolves nothing, check the LOADER before the resolver.
