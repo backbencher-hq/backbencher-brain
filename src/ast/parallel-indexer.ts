@@ -11519,11 +11519,43 @@ export function wipeProjectData(rawDb: any): { rowsDeleted: number } {
   // `freelist_count` is not a substitute: measured on the real 3.33 GB project
   // database, it still read 0 pages free immediately after every row was deleted.
   let rowsDeleted = 0
+  // EVERY DELETE IS A REAL WIPE STEP, so a refusal cannot be swallowed.
+  //
+  // These deletes used to sit in a bare `catch {}`. That made a REFUSED delete indistinguishable
+  // from a successful one that happened to remove nothing: both returned { rowsDeleted: 0 }, and
+  // `bb index --force` printed "wiped … index in place" and indexed on top of the previous rows.
+  // Measured on the reference store: the wipe reported success while all 6,506 files and 420,675
+  // symbols survived, so discovery saw every file as unchanged, skipped the parse, and left the
+  // derived tables empty — an index that looked rebuilt and answered from stale rows.
+  //
+  // `better-sqlite3` throws SQLITE_BUSY ("database is locked") on a held write lock. That MUST
+  // surface: a wipe that did not happen is not a wipe. A missing TABLE is the one legitimate
+  // reason to continue (older stores do not carry every table in `tables`), and it is matched
+  // explicitly rather than by catching everything.
+  const failures: Array<{ table: string; error: string }> = []
   for (const t of tables) {
     try {
       const info = rawDb.run(`DELETE FROM ${t}`)
       rowsDeleted += Number(info?.changes ?? 0)
-    } catch {}
+    } catch (e: any) {
+      const msg = String(e?.message ?? e)
+      // "no such table" => the store predates this table; nothing to wipe, keep going.
+      if (/no such table/i.test(msg)) continue
+      failures.push({ table: t, error: msg })
+    }
+  }
+  if (failures.length > 0) {
+    // The DB is left partially wiped and the caller must NOT index on top of it. Restore the FK
+    // policy before throwing, so the connection is not left in the wipe's altered state.
+    if (process.env.BB_FK_ENFORCE === "0") {
+      try { rawDb.run("PRAGMA foreign_keys = OFF") } catch {}
+    } else {
+      try { rawDb.run("PRAGMA foreign_keys = ON") } catch {}
+    }
+    throw new Error(
+      `wipe failed for ${failures.length} table(s) — the index was NOT cleared and must not be ` +
+        `built on: ${failures.map((f) => `${f.table}: ${f.error}`).join("; ")}`,
+    )
   }
   // temp resolution tables (per-connection; safe to clear if present)
   for (const t of ["_res_qname", "_res_name", "_res_name_unique"]) {
