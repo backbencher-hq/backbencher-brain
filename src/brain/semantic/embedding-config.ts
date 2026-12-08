@@ -47,6 +47,9 @@ export interface EmbeddingRuntimeOptions {
   retryBaseMs: number
   /** Ceiling for one backoff wait. */
   retryCapMs: number
+  /** Rolling one-minute TOKEN budget for providers that meter tokens (Jina free: 100,000).
+   *  0 = no pacing, which is every provider that does not meter. */
+  tokensPerMinute: number
   /** Optional second provider, tried only after the primary fails. */
   fallback: { baseURL: string; model: string; apiKey: string } | null
   /**
@@ -138,6 +141,7 @@ export function readRuntimeOptions(env: NodeJS.ProcessEnv = process.env): Embedd
     fallbackRetries: intFromEnv(env.BB_EMBEDDING_FALLBACK_RETRIES, 2, 0, 5),
     retryBaseMs: intFromEnv(env.BB_EMBEDDING_RETRY_BASE_MS, 250, 10, 10_000),
     retryCapMs: intFromEnv(env.BB_EMBEDDING_RETRY_CAP_MS, 4_000, 100, 60_000),
+    tokensPerMinute: intFromEnv(env.BB_EMBEDDING_TOKENS_PER_MINUTE, 0, 0, 100_000_000),
     fallback: fbBase && fbModel ? { baseURL: fbBase.replace(/\/+$/, ""), model: fbModel, apiKey: fbKey } : null,
     assertedDimension: readDimensionAssertion(env),
   }

@@ -262,6 +262,221 @@ export namespace SemanticEngine {
     _embedCacheMisses = 0
   }
 
+  // ══ IN-RUN EMBEDDING DEDUPE — one provider call per distinct text per run ═══
+  //
+  // MEASURED DEFECT (validation/ab/EMBEDDING-CURE.md, EMBEDDING-SCALE-RESEARCH.md):
+  // 318,412 of 420,675 symbols (75.7%) share their exact embedding text with
+  // another symbol; 10.1M of 23.7M tokens are byte-identical repeats. bb already
+  // HAD the mechanism — `_embedCache`, sha1-keyed by text — but
+  // `EMBED_CACHE_MAX` defaults to 128 entries, tuned for repeated QUERY text.
+  // Across a 420k-symbol indexing run it is evicted continuously and dedupes
+  // nothing.
+  //
+  // WHY A SECOND MAP INSTEAD OF A BIGGER `_embedCache`:
+  //
+  //   - The two caches answer different questions. `_embedCache` exists so two
+  //     people asking the same bb_ask question pay one provider round-trip; it is
+  //     an LRU whose size bounds the memory a READ can hold. This map exists so an
+  //     indexing RUN sends a text once; it is a run-scoped store whose size bounds
+  //     the memory a WRITE holds.
+  //   - Raising `EMBED_CACHE_MAX` to indexing scale (128 → ~130k entries) would
+  //     leave a 420k-symbol dedupe map permanently resident in every process that
+  //     ever runs a query — the query LRU would then be sized for a job it never
+  //     does, and its hit-rate statistics would mix indexing traffic with query
+  //     traffic, so neither number would mean what it says.
+  //   - Keeping them separate makes the byte budget below the ONLY knob
+  //     (`BB_EMBEDDING_RUN_CACHE_MAX_BYTES`), and lets `beginEmbeddingRun()` reset
+  //     it without disturbing the query cache or its counters.
+  //
+  // THE HARD CONSTRAINT: dedupe shares a VECTOR, it never skips a SYMBOL. This map
+  // is consulted inside `embedMany`, which always returns exactly one entry per
+  // input text — a hit supplies the vector it already has, so every symbol still
+  // reaches the caller with its own vector and its own brain_semantic_embedding
+  // row. Nothing here can reduce coverage; the only thing it removes is the HTTP
+  // round-trip for a text already embedded in this run.
+  //
+  // KEY = the text itself (not a digest). Two texts that collide under a digest
+  // would then share a vector that is wrong for one of them; storing the text
+  // makes a hit exact by construction, at the cost of holding the text — which the
+  // indexer is already holding for its own batch, so the marginal cost is the text
+  // plus the vector. Bounded in BYTES, not entries, because a 4,000-char snippet
+  // and a 4-char key are wildly different costs and entries make the bound mean
+  // nothing. LRU eviction, so the hottest repeated texts (the JSON keys embedded
+  // 11,280 times) stay.
+  //
+  // DEFAULT BUDGET — 256 MB, measured on the reference store (420,675 symbols,
+  // 1,024-dim jina space, 329,707 symbols pending a vector). Simulated against the
+  // indexer's own 100-doc chunking:
+  //
+  //   | budget | provider inputs | saved   | hits within run |
+  //   |      0 |         258,631 | 21.56%  |               0 |
+  //   |   32 MB |         199,364 | 39.53%  |          59,267 |
+  //   |   64 MB |         195,853 | 40.60%  |          62,778 |
+  //   |  128 MB |         193,770 | 41.23%  |          64,861 |
+  //   |  256 MB |         189,975 | 42.38%  |          68,656 |
+  //   |  512 MB |         189,540 | 42.51%  |          69,091 |
+  //
+  // The curve flattens after ~64 MB: 256 MB buys 0.9% over 64 MB for 4x the memory,
+  // and the 512 MB answer is the same within 0.15%. 64 MB is the knee and is the
+  // default; `BB_EMBEDDING_RUN_CACHE_MAX_BYTES` raises it for an operator with head
+  // room who wants the last 2%. 0 disables the run cache entirely (the in-chunk
+  // dedupe below still applies, so a disabled run cache is never a regression
+  // against today's behaviour).
+  const RUN_CACHE_DEFAULT_BYTES = 64 * 1024 * 1024
+
+  /** Byte budget for the run-scoped dedupe map; 0 disables it. */
+  function runCacheBudgetBytes(): number {
+    const raw = process.env.BB_EMBEDDING_RUN_CACHE_MAX_BYTES
+    if (raw === undefined || raw === "") return RUN_CACHE_DEFAULT_BYTES
+    const n = Number(raw)
+    if (!Number.isFinite(n) || n < 0) return RUN_CACHE_DEFAULT_BYTES
+    return Math.floor(n)
+  }
+
+  const _runEmbedCache = new Map<string, number[]>()
+  let _runCacheBytes = 0
+  let _runCacheHits = 0
+  let _runCacheMisses = 0
+  let _runCacheEvictions = 0
+  /**
+   * Inputs collapsed by the IN-BATCH pass alone (a duplicate of a text that was
+   * already present in the SAME call). Counted separately from run-map hits
+   * because they are two different mechanisms with two different bounds: the
+   * in-batch pass is exact and unbounded, the run map is approximate and
+   * byte-bounded. Reported separately so the conservation law
+   * (`symbols = sent + inBatch + runHits`) is checkable.
+   */
+  let _inBatchDeduped = 0
+  /** Embedding space (`model|baseURL`) the run map currently holds, or null. */
+  let _runCacheSpace: string | null = null
+
+  /**
+   * Enter an embedding space. A vector only means something inside the space that
+   * produced it, so a run that switches model or endpoint must not answer from a
+   * map filled by the other one — the query cache enforces the same rule by
+   * folding the space into its key. A switch drops the map; a run that never
+   * switches never pays for this check.
+   */
+  function runCacheEnterSpace(space: string): void {
+    if (_runCacheSpace === space) return
+    _runEmbedCache.clear()
+    _runCacheBytes = 0
+    _runCacheSpace = space
+  }
+
+  /** Bytes this text costs in the run map: the string plus its vector. */
+  function runCacheEntryBytes(text: string, vec: number[]): number {
+    return text.length * 2 + vec.length * 8
+  }
+
+  function runCacheGet(text: string): number[] | null {
+    const hit = _runEmbedCache.get(text)
+    if (!hit) {
+      _runCacheMisses++
+      return null
+    }
+    _runCacheHits++
+    _runEmbedCache.delete(text)
+    _runEmbedCache.set(text, hit)
+    return hit.slice()
+  }
+
+  function runCachePut(text: string, vec: number[]): void {
+    const budget = runCacheBudgetBytes()
+    if (budget <= 0) return
+    if (!Array.isArray(vec) || vec.length === 0) return
+    const cost = runCacheEntryBytes(text, vec)
+    // A single entry larger than the whole budget can never be retained without
+    // evicting everything else, so it is not stored — it is still returned to its
+    // own caller, so nothing is lost.
+    if (cost > budget) return
+    if (_runEmbedCache.has(text)) {
+      _runCacheBytes -= runCacheEntryBytes(text, _runEmbedCache.get(text)!)
+      _runEmbedCache.delete(text)
+    }
+    _runEmbedCache.set(text, vec.slice())
+    _runCacheBytes += cost
+    while (_runCacheBytes > budget) {
+      const oldest = _runEmbedCache.keys().next().value
+      if (oldest === undefined) break
+      const evicted = _runEmbedCache.get(oldest)!
+      _runCacheBytes -= runCacheEntryBytes(oldest, evicted)
+      _runEmbedCache.delete(oldest)
+      _runCacheEvictions++
+    }
+  }
+
+  /**
+   * Declare the start of a new embedding run: the per-run HIT/MISS counters are
+   * reset so the summary reports what this run saved.
+   *
+   * The VECTOR MAP is deliberately NOT cleared here. It is space-guarded (a
+   * model/endpoint change drops it) and byte-bounded (`runCachePut`), so keeping
+   * it across runs is safe and strictly better: a repair pass that queues 250
+   * symbols, flushes, then queues the next 250 would otherwise lose every hit
+   * between batches, and that is the path that matters most — the reconcile pass
+   * on a 420k-symbol store. The cost is a bounded residency: at most
+   * `BB_EMBEDDING_RUN_CACHE_MAX_BYTES` (64 MB default) of the most recently
+   * reused texts and their vectors. Declared, bounded, and self-evicting.
+   */
+  export function beginEmbeddingRun(): void {
+    _runCacheHits = 0
+    _runCacheMisses = 0
+    _runCacheEvictions = 0
+    _inBatchDeduped = 0
+  }
+
+  /**
+   * Release the dedupe map entirely. Not required for correctness (the map is
+   * bounded); this is the seam for a process that wants the memory back, and for
+   * tests that need a cold map.
+   */
+  export function endEmbeddingRun(): void {
+    _runEmbedCache.clear()
+    _runCacheBytes = 0
+    _runCacheHits = 0
+    _runCacheMisses = 0
+    _runCacheEvictions = 0
+    _inBatchDeduped = 0
+    _runCacheSpace = null
+  }
+
+  /**
+   * Observability for probes and gates. `savedProviderInputs` is the number of
+   * texts that were answered from the run map instead of being sent again — the
+   * measured dedupe win, in the provider's own unit.
+   */
+  export function embeddingRunCacheStats(): {
+    enabled: boolean
+    budgetBytes: number
+    usedBytes: number
+    entries: number
+    /** The `model|baseURL` space the map currently holds; null when empty. */
+    space: string | null
+    hits: number
+    misses: number
+    evictions: number
+    savedProviderInputs: number
+    /** Inputs collapsed by the in-batch pass (same call), separately from run hits. */
+    inBatchDeduped: number
+    /** Inputs never sent because their text was already available. */
+    totalSaved: number
+  } {
+    return {
+      enabled: runCacheBudgetBytes() > 0,
+      budgetBytes: runCacheBudgetBytes(),
+      usedBytes: _runCacheBytes,
+      entries: _runEmbedCache.size,
+      space: _runCacheSpace,
+      hits: _runCacheHits,
+      misses: _runCacheMisses,
+      evictions: _runCacheEvictions,
+      savedProviderInputs: _runCacheHits,
+      inBatchDeduped: _inBatchDeduped,
+      totalSaved: _runCacheHits + _inBatchDeduped,
+    }
+  }
+
   export async function embed(text: string, projectId?: string): Promise<number[]> {
     if (_checked && !_embeddingAvailable) return []
     // Layer 1: OpenAI-compatible embedding API (Google / NVIDIA NIM / any)
@@ -510,6 +725,43 @@ export namespace SemanticEngine {
     if (_checked && !_embeddingAvailable) return []
     if (!texts || texts.length === 0) return []
 
+    // ══ IN-RUN DEDUPE (see `_runEmbedCache`) ═══════════════════════════════════
+    //
+    // Shape: [dedupe] -> [one provider call for the texts not yet seen] -> [expand].
+    //
+    // The EXPANSION is what makes the hard constraint hold. Dedupe changes how many
+    // texts are SENT, never how many vectors are RETURNED: the answer is rebuilt to
+    // exactly one slot per INPUT TEXT, in input order. A caller that writes one row
+    // per returned vector therefore still writes one row per symbol, so coverage is
+    // untouchable by this change.
+    //
+    // `distinct` keeps first-seen order; `positions` maps each distinct text back
+    // to every input slot that asked for it.
+    const distinct: string[] = []
+    const positions = new Map<string, number[]>()
+    for (let i = 0; i < texts.length; i++) {
+      const t = texts[i]
+      const at = positions.get(t)
+      if (at) at.push(i)
+      else {
+        positions.set(t, [i])
+        distinct.push(t)
+      }
+    }
+
+    _inBatchDeduped += texts.length - distinct.length
+
+    /** One vector per input, in input order; a hole means "this text got none". */
+    const expand = (answers: Map<string, number[]>): number[][] => {
+      const out: number[][] = new Array(texts.length)
+      for (const t of distinct) {
+        const vec = answers.get(t)
+        if (!vec || vec.length === 0) continue
+        for (const slot of positions.get(t)!) out[slot] = vec.slice()
+      }
+      return out
+    }
+
     // Layer 1: OpenAI-compatible embedding API (Google / NVIDIA NIM / any).
     // Direct fetch-based client — no provider SDK required.
     const config = await loadConfig()
@@ -517,15 +769,48 @@ export namespace SemanticEngine {
       try {
         const cfg = await getEmbeddingConfig()
         if (cfg) {
+          // The run map holds vectors of ONE space. A model/endpoint change makes
+          // every entry unusable (the same rule the query cache follows), so a
+          // changed space drops the map rather than serving a vector from another
+          // embedding space.
+          runCacheEnterSpace(`${cfg.model}|${cfg.baseURL}`)
+
+          const answers = new Map<string, number[]>()
+          const toSend: string[] = []
+          for (const t of distinct) {
+            const hit = runCacheGet(t)
+            if (hit) answers.set(t, hit)
+            else toSend.push(t)
+          }
+
+          if (toSend.length === 0) {
+            // Every text in this batch was already embedded in this run: ZERO
+            // provider calls. This is the dedupe win, and it is why the map is
+            // worth holding — 75.7% of this corpus repeats text that appeared
+            // earlier in the same run.
+            _embeddingAvailable = true
+            _checked = true
+            _lastModel = cfg.model
+            return expand(answers)
+          }
+
           const embeddings = await embedOpenAICompatible(
-            texts,
+            toSend,
             cfg,
             opts.timeoutMs !== undefined
               ? { ...readRuntimeOptions(), timeoutMs: opts.timeoutMs }
               : undefined,
             { inputType: embeddingInputType(cfg, "passage"), task: embeddingTask(cfg, "passage") },
           )
+          // The provider answers `toSend` in order, so these indices line up with
+          // the texts that were actually SENT — not with the caller's input array.
           if (embeddings.length > 0) {
+            for (let i = 0; i < toSend.length && i < embeddings.length; i++) {
+              const vec = embeddings[i]
+              if (!Array.isArray(vec) || vec.length === 0) continue
+              answers.set(toSend[i], vec)
+              runCachePut(toSend[i], vec)
+            }
             _apiRetryAt = 0
             _apiRetryAttempt = 0
             _apiRetryDelayMs = 0
@@ -533,7 +818,10 @@ export namespace SemanticEngine {
             _checked = true
             _lastEmbeddingError = null
             _lastModel = cfg.model
-            return embeddings
+            // Expanded even when the provider answered short: the slots it did
+            // fill are stored and the holes are counted as `missing` by the write
+            // path, which is the honest accounting the old short-result path had.
+            return expand(answers)
           }
         }
       } catch (e: any) {

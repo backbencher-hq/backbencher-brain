@@ -560,6 +560,10 @@ export async function embedOpenAICompatible(
   }
 }
 
+// Rolling one-minute token window, shared by every call in this process.
+let tokenWindowStart = 0
+let tokenWindowSpent = 0
+
 async function runProvider(
   texts: string[],
   cfg: EmbeddingConfig,
@@ -580,6 +584,39 @@ async function runProvider(
   const out: number[][] = []
   for (let b = 0; b < batches.length; b++) {
     const batch = batches[b]
+    // TOKEN-BUDGET PACING. A provider that meters TOKENS per minute (Jina free: 100,000/min)
+    // rejects a burst of batches even when each individual request is small — measured here:
+    // 64-input batches at ~3,612 tokens each tripped 429 after ~14 requests inside one minute,
+    // and the indexing loop then treated two rate-limited batches in a row as "provider
+    // unavailable" and stopped the whole pass after ~500 symbols. Retrying cannot fix a
+    // sustained rate, only PACE IT.
+    //
+    // So the budget is spent proactively: we know how many tokens this batch costs (measured
+    // from the payload, ~4 chars/token is close enough for a ceiling) and we wait just long
+    // enough that the rolling one-minute window stays under the configured limit. Default 0
+    // means no pacing, so every other provider behaves exactly as before.
+    if (options.tokensPerMinute > 0) {
+      const batchTokens = batch.reduce((n, t) => n + Math.ceil(t.length / 4), 0)
+      const now = Date.now()
+      if (now - tokenWindowStart >= 60_000) {
+        tokenWindowStart = now
+        tokenWindowSpent = 0
+      }
+      if (tokenWindowSpent + batchTokens > options.tokensPerMinute) {
+        const waitMs = Math.max(0, 60_000 - (now - tokenWindowStart)) + 250
+        log.debug("embedding token budget reached; pacing until the window resets", {
+          source,
+          batchTokens,
+          windowSpent: tokenWindowSpent,
+          limit: options.tokensPerMinute,
+          waitMs,
+        })
+        await sleep(waitMs)
+        tokenWindowStart = Date.now()
+        tokenWindowSpent = 0
+      }
+      tokenWindowSpent += batchTokens
+    }
     let attempt = 0
     for (;;) {
       try {

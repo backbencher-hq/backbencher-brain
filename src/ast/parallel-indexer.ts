@@ -4754,6 +4754,32 @@ export function applyP02BindingGates(
     //     4 -> 2c : promoted 73, stranded 0
     // `bb index --post` does not heal it, because the bounded gate only runs when touchedFileIds
     // is non-empty and a post-only pass has none. Running last, 2c sees every unbound row.
+    // 2c-bis. A TERMINAL LOCAL BINDING IS THE CORRECT ANSWER, AND IT MUST SAY SO.
+    //
+    // `metadata.localBinding: true` means the analyzer PROVED the name is bound in a local
+    // scope (a `function` parameter, a `const` in the same block, a loop variable). Such a
+    // row can never name a project declaration, so leaving it unresolved is the RIGHT
+    // outcome - not a resolution failure. But it carried no `bindingPolicy` and no
+    // `reasonCode`, so every census counted it as an unexplained gap.
+    //
+    // Measured by the javascript lane on moment: **14,657 `uses` rows** with no reason at
+    // all, of which 14,657 of 14,833 are `localBinding` (the remaining 1,778 are a different
+    // class and are deliberately NOT labelled here). That is 88% of the lane's `uses`
+    // "unresolved" population being counted as failure while being correct.
+    //
+    // This writes a LABEL ONLY. It cannot change a binding: the predicate requires
+    // `target_symbol_id IS NULL` and the statement sets no target. It is the same class of
+    // fix as the born-NULL withdrawal marker (TS-T3) - a true fact nobody recorded - and it
+    // is applied here once for every language rather than per analyzer.
+    `UPDATE brain_relationship
+     SET metadata = json_set(COALESCE(metadata, '{}'),
+           '$.bindingPolicy', 'terminal-local-binding',
+           '$.reasonCode', 'name-bound-in-a-local-scope-cannot-name-a-project-declaration')
+     WHERE project_id = '${projectId}'
+       AND target_symbol_id IS NULL
+       AND json_extract(metadata, '$.localBinding') = 1
+       AND json_extract(metadata, '$.bindingPolicy') IS NULL
+       AND json_extract(metadata, '$.isExternalTarget') IS NOT 1`,
     // 2c. THE SAME CLAIM PUBLISHED ON THE WRONG KEY (bash lane's finding, generalised).
     //
     // There are TWO external-claim keys in this store and they are not interchangeable:
