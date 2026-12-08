@@ -2540,14 +2540,35 @@ export class RealLuaAnalyzer implements ASTEngine.LanguageAnalyzer {
    * instead of a second copy here — and `isExternal` is also the key BD12's pinned fixture asserts
    * and the arbiter's `EXTERNAL_KEYS` lists first, so the claim is visible to both readers.
    *
+   * WHY IT NOW ALSO WRITES `isExternalTarget` — MEASURED, AND IT WAS A LIVE DEFECT.
+   *
+   * The paragraph above reasoned that `isExternal` was enough because statement 2c verifies it.
+   * That reasoning has a hole, and the corpora found it: **2c only promotes rows whose
+   * `target_symbol_id IS NULL`**, and the fleet's name resolvers (`i13-ranked`, `r2-bare-name`)
+   * bind these rows to a project symbol BEFORE 2c ever runs. So a row could carry a PROVEN
+   * external claim, be bound to the wrong symbol, and no gate would act on it: 2c skips it (it is
+   * bound) and the external-claim refusal skips it (it reads `isStdlib`/`isExternalTarget`, not
+   * `isExternal`). The row shipped as a confident project binding.
+   *
+   * MEASURED on the kong corpus (1,309 real .lua files, indexed `--force` then `--post`):
+   * **2,368 rows carried `isExternal = 1` AND a bound target**, of which 2,358 were cross-file —
+   * `kong/admin_gui/init.lua:28` bound `pairs(...)` to `spec/helpers/http_mock/asserts.lua`, a
+   * file that declares `local pairs = pairs` and never exports it. Exactly 0 of the 2,368 carried
+   * `isStdlib` or `isExternalTarget`, which is why the refusal could not see them.
+   *
+   * `isExternalTarget` is the truthful spelling of what an external mark on a call means — "the
+   * referent of this target is outside the project" — and it is the key the existing refusal gate
+   * already reads, so the claim becomes actionable without adding a second rule anywhere.
+   *
    * WHAT THIS DOES NOT DO: it does not change the rule that decides marking (that is
    * `markStdlibExternal`'s line guard, untouched), it does not mark a single edge that was not
    * already marked, it does not rewrite the target, and it asserts nothing about a name this file
-   * declares. The flag is a second SPELLING of a proof already present on the row.
+   * declares. The flags are SPELLINGS of a proof already present on the row.
    */
   private publishGateExternalKey(md: Record<string, any>): void {
     if (md.external !== true) return
     md.isExternal = true
+    md.isExternalTarget = true
     md.externalReason = md.externalReason ?? "lua-stdlib-marked"
   }
 
