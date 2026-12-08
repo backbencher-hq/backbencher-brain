@@ -933,3 +933,38 @@ writes a smaller set, marks itself failed internally, and the run still reports 
 
 `calls` at 42.0% is the one rate worth a lane's attention — 49,201 of its unbound targets DO name a
 project symbol, so the gap is resolution rather than analyzer coverage.
+
+---
+
+## ROUND 77: A HYPOTHESIS FALSIFIED AT SOURCE (solidity engine-member bindings)
+
+I formed a hypothesis from a count and then checked it against source, and **it was wrong three
+times in a row**. Recording the negative result because the counting was seductive:
+
+**The claim I almost published:** 643 solidity rows are bound to "engine member" names
+(`length`, `push`, `value`, `sender`, `timestamp`…), so they are builtin array/global accesses
+wrongly attached to project declarations.
+
+**What the source actually shows:**
+- `length(deque)` at `DoubleEndedQueue.sol:221` bound to `length` declared at `:268` is a
+  **CORRECT** call to a real library function of that name — not a `.length` property access.
+- `length` at `Strings.t.sol:41` bound to the local `uint256 length` declared at `:29` is
+  **CORRECT** — a local variable used on a later line of the same function.
+- 134 of the 643 are on the SAME LINE as the declaration, which is the signature of a correct
+  local-variable binding, not a coincidence.
+
+**The one genuinely wrong class I did find**, and it is small: a `member_expression` whose receiver
+is a builtin array/bytes value (`selectors.length`) binding to a same-file state variable named
+`length`. Witness `GovernorTimelockAccess.sol:135` → variable declared at `:46`. The count of that
+exact shape is small enough that a refusal is not obviously worth a predicate; **it is unquantified
+and I am not claiming a number for it.**
+
+### The rule this reinforces
+A name being on a curated "engine member" list is NOT evidence that a binding is wrong. The same
+name is routinely a legitimate project function (`length` is a real library API in OpenZeppelin's
+`DoubleEndedQueue` and `CircularBuffer`). **Counting rows by target name and inferring a defect
+measures the name list, not the resolution.** The refutation has to read the source line — which is
+what the `Verdict` discipline requires and what I skipped when the count looked convincing.
+
+Solidity's real gaps remain the ones the small-langs lane measured structurally: no symbol-level
+`imports` resolution, and zero external claims across 40,684 rows.
