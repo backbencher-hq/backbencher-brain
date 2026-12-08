@@ -243,11 +243,16 @@ const main = async () => {
     // `sources.get(key)` on a LOCAL Map is Map.prototype.get; the file may still import a
     // `get` for other lines. Where `calleeExpression` is absent the SOURCE LINE answers, and it
     // is the stronger evidence of the two because it is what a reader sees.
+    // EIGHTH EXPECTATION BUG: a CHAINED member access. `w.codes.concat(...)` targets `concat`,
+    // and the target name is the LAST segment of the expression, not the first. Splitting on the
+    // FIRST dot gave receiver `w` and remainder `codes.concat`, which never equals `concat`, so
+    // the member test silently missed every chain and credited the import.
+    const lastSeg = callee && callee.includes(".") ? callee.slice(callee.lastIndexOf(".") + 1) : null
     const memberOfLocal = !!callee && callee.includes(".") &&
       !(nsName && facts.namespace.has(nsName))
     const asMemberOnLine = new RegExp(`[A-Za-z_$][\\w$]*\\s*\\.\\s*${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
     const bareOnLine = new RegExp(`(?<![.\\w$])${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
-    if (!exp && ((memberOfLocal && callee!.slice(callee!.indexOf(".") + 1) === leaf) || (asMemberOnLine && !bareOnLine))) {
+    if (!exp && ((memberOfLocal && (lastSeg === leaf || callee!.slice(callee!.indexOf(".") + 1) === leaf)) || (asMemberOnLine && !bareOnLine))) {
       undecidable++
       continue
     }
