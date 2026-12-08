@@ -1139,3 +1139,76 @@ the fourth time this session a claim survived a marker count and failed on the c
 The rust/r rows are not lost, but they need their own rule: a strict-absent row bound to a name the
 project declares should fall through to the name model regardless of which refusal caught it. That is
 a second, separate fix and it must be measured on its own before anyone claims it.
+
+---
+
+## ROUND 88: EN-4 — WHERE THE FIX ACTUALLY GOES, SETTLED BY TRACING THE WRITE PATH
+
+Three different answers were offered for EN-4 (confidence is a per-analyzer literal, 0.9 on ~50-60%
+of edges). I traced the write path end to end rather than accepting any of them.
+
+### The write path, in order
+1. An ANALYZER builds a `UniversalRelationship` with a hardcoded `confidence: 0.9` (235 literal sites
+   across `src/ast/real-*.ts`; 104 of them are exactly `0.9`).
+2. `parallel-indexer.ts:7747` inserts it verbatim: `rel.confidence || 1.0`. **The indexer does not
+   compute, adjust or override it.** The analyzer's literal IS the stored value.
+3. Resolution then runs ~8 UPDATE statements that set `target_symbol_id` and stamp
+   `metadata.bindingBasis`. **Not one of them touches `confidence`.**
+
+So the stored confidence describes the EDGE KIND (decided by the analyzer), and the stored basis
+describes the BINDING (decided by the indexer). They are two independent facts about one row.
+
+### The decisive measurement
+If confidence were a binding-quality score, a stronger strategy could not score lower than a weaker
+one. On the clojure store:
+
+    r1-qualified-name      (strongest)  0.8 ×45    0.9 ×136   1.0 ×35
+    r2-bare-name-same-file (weaker)     0.8 ×557   0.9 ×10,209  1.0 ×35
+
+`r1-qualified-name` — an exact qualified-name match — appears at 0.8, and `r2-bare-name-same-file`
+appears at 1.0. The column is NOT measuring binding quality; it is measuring what kind of edge the
+analyzer thought it was emitting. Both are correct facts, and the docs' framing ("uninformative") is
+itself imprecise: it is informative about a DIFFERENT axis than the one readers sort on.
+
+### Verdict on the three proposals
+- **"62 occurrences across analyzers"** — the site count is real but the number is wrong (235 literal
+  sites, 104 at 0.9), and replacing them would DESTROY authored meaning. `real-python-analyzer.ts:4066`
+  is `confidence: 0.95` with a written rationale: an annotation "is a claim by the author about a
+  type, and a claim is not a declaration." That distinction is real and belongs in the analyzer.
+  **Not the fix.**
+- **"6-line fix in the database"** — `confidence` is a plain stored `REAL NOT NULL` column
+  (`schema-ddl.ts:149`), not a view or generated column, so no schema-level fix exists. A backfill
+  could rewrite old rows but every new index would re-write the literals. **Not the fix.**
+- **The indexer** — this is where BOTH facts converge: one place sees `bindingBasis` and
+  `confidence` on the same row, and it is the only place that can give readers a sort key that
+  combines an edge-role prior with a binding-strength.
+
+### THE ACTUAL DEFECT, precisely stated
+Readers sort by `confidence` alone. `confidence` is an EDGE-ROLE literal. Binding strength lives in
+`bindingBasis`. **The sort asks one column a question it was never built to answer** — and the
+`6b773a006` tiebreak patched that at two readers instead of fixing the column that readers sort on.
+
+That is why the reader-side patch keeps going inert: each time this campaign adds a basis
+(`owner-member`, `solidity-member-field-rebind`, `strict-absent-restored-r2`, `js-same-file-declaration`,
+`markdown-file-identity`, `r2-bare-name-same-file`), the CASE falls to `ELSE` and the tiebreak silently
+stops discriminating — measured at 93.8% (clojure), 91.1% (solidity), 69.4% (requests) of 0.9 rows.
+
+### THE FIX, and it is genuinely in the indexer
+Add ONE derived column alongside resolution — a binding-confidence that combines the analyzer's
+edge-role prior with the basis tier — and let readers sort on it:
+
+    binding_confidence = GREATEST(basis_floor, min(confidence, basis_ceiling))
+
+computed in the same UPDATE statements that already stamp `bindingBasis` (8 sites, all in
+`parallel-indexer.ts`). Readers then sort `ORDER BY r.binding_confidence DESC, r.confidence DESC,
+r.id` and stop depending on a CASE that must be kept in sync with every new strategy forever.
+
+### BUT THE LARGER, SEPARATE DEFECT — and it must be fixed too
+**The indexer does not stamp `bindingBasis` on every resolved row.** Kotlin has 201,304 resolved rows
+with NO basis at all (73%): `contains` 152,336, `uses` 40,918, `references` 6,417, `imports` 1,616,
+`calls` 17. Those paths — containment repair, package locality, receiver-type, owner-declaration —
+resolve rows without recording how. A sort key built from basis cannot rank what is not written, so
+the indexer fix must cover these paths first or it inherits the same blind spot one level down.
+
+This is the same defect family as the nine silent projections: a population that resolves and reports
+a clean zero for the evidence behind it.
