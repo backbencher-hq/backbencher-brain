@@ -229,7 +229,7 @@ const main = async () => {
       !(nsName && facts.namespace.has(nsName))
     const asMemberOnLine = new RegExp(`[A-Za-z_$][\\w$]*\\s*\\.\\s*${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
     const bareOnLine = new RegExp(`(?<![.\\w$])${leaf.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(srcLine)
-    if ((memberOfLocal && callee!.slice(callee!.indexOf(".") + 1) === leaf) || (asMemberOnLine && !bareOnLine)) {
+    if (!exp && ((memberOfLocal && callee!.slice(callee!.indexOf(".") + 1) === leaf) || (asMemberOnLine && !bareOnLine))) {
       undecidable++
       continue
     }
