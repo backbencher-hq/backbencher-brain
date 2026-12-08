@@ -12,47 +12,67 @@
 // and each one is documented at the site where it is handled. Keeping them together means the
 // lead wires ONE call and inherits none of them.
 //
-// THE FIVE NO-OP TRAPS, named, because a wire that silently does nothing is worse than no wire:
+// ═════════════════════════════════════════════════════════════════════════════════════════════
+// THE NO-OP CHECKLIST — READ THIS FIRST, IN THIS ORDER.
 //
-//   1. `brain_import` IS THE WRONG SOURCE. It looks like the import table, and on the Go store it
-//      is populated (842 rows) — but for JavaScript it carries only the MODULE (`imported_as` is
-//      NULL, `imported_name` is the module leaf). The clause members live on the `imports`
-//      RELATIONSHIP's `metadata.importedBindings`. A builder reading `brain_import` produces an
-//      index whose `importsByFile` is empty, the pass refuses everything as "no import evidence",
-//      and the run reports scanned=0 attached=0 corrected=0 while looking healthy.
+// Every item below makes a CORRECT pass read as a healthy no-op: the index comes out smaller
+// than it should, the resolver refuses for want of evidence, and the run reports all-zeros that
+// are indistinguishable from a clean project. They are listed in the order they bite, and each
+// is cited as `TRAP n` at the line that handles it, so the list and the code cannot drift.
 //
-//   2. `fileIdByPath` MUST USE THE SAME SPELLING THE RESOLVER PROBES. `bindingCandidateFiles`
-//      joins the importer's directory with the specifier and then probes
-//      `base + suffix` for ".js"/".ts"/... and `base/index.js`. If the index stores absolute
-//      paths, or paths with a leading "./", every probe misses and every row is refused as
-//      "module not in the project" — again a no-op, again reported as a clean zero.
+// Two of these (1 and 6) were hit by THIS FILE before it worked. Both produced a plausible
+// number rather than an error, which is the whole hazard.
 //
-//   3. A NAMESPACE IMPORT BINDS A NAME, NOT A MEMBER. `import * as ns` is emitted with
-//      `importedBindings: [<local ns>]` and `unresolved: true`; its member leaf is NOT in that
-//      array. Building `{local: "ns", declared: "ns"}` would let the pass try to resolve `ns`
-//      itself instead of `ns.leaf` through the receiver the row carries on
-//      `metadata.calleeExpression`. The contract is `{local: ns, declared: "*", kind: "namespace"}`.
+//   [ ] 1. `brain_import` IS NOT THE IMPORT SOURCE for clause members.
+//          It looks like the import table and IS populated for Go. For JavaScript it carries
+//          only the module: `imported_as` is NULL on 100% of rows (measured 0/478, 0/1621,
+//          0/169 across three stores), `imported_name` holds the module leaf. The clause
+//          members live on the `imports` RELATIONSHIP's `metadata.importedBindings`.
+//          A builder reading `brain_import` gets `importsByFile` EMPTY and every row is
+//          refused as "no import evidence". -> SPECIFIER + CLAUSE READ FROM `imports` EDGES.
 //
-//   4. AN ALIAS MUST CARRY ITS DECLARED NAME. `import { beta as bee }` emits `item.text` as
-//      "beta as bee" and `item.declared` as "beta". Splitting that string wrong produces
-//      `{local:"bee", declared:"bee"}`, so the pass looks for a declaration called `bee`, finds
-//      none, and refuses — the alias route silently disappears while the named route still works,
-//      which is exactly the kind of half-broken pass that survives a smoke test.
+//   [ ] 2. `fileIdByPath` MUST SPELL PATHS THE WAY THE RESOLVER PROBES.
+//          `bindingCandidateFiles` joins the importer dir with the specifier and probes
+//          `base + ".js"/".ts"/...` and `base + "/index.js"`. Absolute paths, a leading "./",
+//          or backslashes make every probe miss and every row is refused as "module not in the
+//          project". -> KEYED ON `relative_path`, POSIX, no "./".
 //
-//   5. A RE-EXPORT IS NOT AN IMPORT. `export * from "./m"` and `export { x } from "./m"` are
-//      emitted on the SAME `imports` relationship type with `metadata.isReExport: true`. Filing
-//      them as ordinary imports makes a barrel look like it imports every name it publishes,
-//      which corrupts `importsByFile` for the barrel itself. `starForm: "all"` is a
-//      REDISTRIBUTION (`starsByFile`); `starForm: "namespace"` binds one local name and
-//      redistributes nothing.
+//   [ ] 3. A NAMESPACE IMPORT BINDS A *NAME*, NOT A MEMBER.
+//          `import * as ns` emits `importedBindings: [<local ns>]` and `unresolved: true`; the
+//          member leaf is NOT in that array and arrives on the row's `metadata.calleeExpression`.
+//          Filing `{local:"ns", declared:"ns"}` makes the pass resolve `ns` itself and never
+//          `ns.leaf`. -> `{local: ns, declared: "*", kind: "namespace"}`.
 //
-//   6. AN `exports` EDGE IS FILE-LEVEL. `source_symbol_id` is NULL on every one (measured: 0 of
-//      63 on the express store), so keying the export surface by the source SYMBOL files nothing.
-//      The exporting file is named by the edge's own `source_external` spelling.
+//   [ ] 4. AN ALIAS MUST CARRY ITS *DECLARED* NAME.
+//          `import { beta as bee }` emits text "beta as bee" and `declared` "beta". Splitting
+//          it wrong yields `{local:"bee", declared:"bee"}`, the pass looks for a declaration
+//          called `bee`, finds none, and refuses — so the ALIAS ROUTE VANISHES while the named
+//          route still works. That is a half-broken pass that survives any smoke test.
+//          -> SPLIT ON THE LAST " as ", PREFER `declaredName`.
 //
-//   7. A STAR RE-EXPORT CARRIES NO `metadata.module`. Measured on the react store: 332 rows with
-//      `starForm: "all"` and `module: null`, the specifier instead leading `target_external` as
-//      `<specifier>:*`. A builder reading only `metadata.module` filed 332 star edges as zero.
+//   [ ] 5. A RE-EXPORT IS NOT AN IMPORT.
+//          `export * from "./m"` and `export { x } from "./m"` ride the SAME `imports`
+//          relationship type with `metadata.isReExport: true`. Filed as imports, a barrel
+//          appears to import every name it publishes. `starForm: "all"` is a REDISTRIBUTION
+//          (`starsByFile`); `starForm: "namespace"` binds one local name and redistributes
+//          nothing. -> SPLIT ON `isReExport` BEFORE FILING.
+//
+//   [ ] 6. AN `exports` EDGE IS FILE-LEVEL, SO ITS SOURCE ID IS NULL.
+//          `source_symbol_id` is NULL on EVERY exports row (measured 0 of 63). Keying the
+//          surface by the source SYMBOL files nothing at all — this builder first produced
+//          33 surface entries for 7,006 files. -> KEYED BY `source_external` PATH.
+//
+//   [ ] 7. A STAR RE-EXPORT CARRIES NO `metadata.module`.
+//          Measured on the react store: all 332 `starForm: "all"` rows have `module: null`, and
+//          the specifier instead leads `target_external` as `<specifier>:*`. Reading only
+//          `metadata.module` filed 332 star edges as zero — the redistribution route silently
+//          unreachable. -> `specifierOf()` FALLS BACK TO `target_external`.
+//
+// HOW TO USE THIS LIST: if the wire reports `importBindings: 0`, walk 1 -> 7 in order. Each has
+// a counted signal in the returned `stats` (`importEdges`, `importBindings`, `reexportEdges`,
+// `starEdges`, and `exportsByFile` size), so which trap fired is usually visible from the stats
+// line alone and never needs a debugger.
+// ═════════════════════════════════════════════════════════════════════════════════════════════
 //
 // WHAT THIS BUILDER WILL NOT DO. It never invents a binding, never resolves a specifier to a
 // package outside the project (a non-relative specifier is someone else's file, and
@@ -85,7 +105,7 @@ export interface BindingIndexBuildStats {
 /**
  * THE MODULE SPECIFIER OF AN `imports` EDGE, from whichever field actually carries it.
  *
- * MEASURED, because assuming cost a working arm: `metadata.module` is present on ordinary
+ * [TRAP 7] MEASURED, because assuming cost a working arm: `metadata.module` is present on ordinary
  * clause-bearing imports and is **null** on a `starForm: "all"` re-export, where the specifier
  * instead leads `target_external` as `<specifier>:*`. Reading only `metadata.module` filed zero
  * of the store's 332 star re-exports while the counter for them sat at 332 — a silent
@@ -136,7 +156,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   const filePath = new Map<string, string>()
   const fileIdByPath = new Map<string, string>()
 
-  // TRAP 2: `relative_path` is what the resolver probes against, so the map is keyed on it
+  // [TRAP 2] `relative_path` is what the resolver probes against, so the map is keyed on it
   // verbatim — no "./" prefix, no leading slash. `relative_path` is already project-relative and
   // POSIX-spelled by the indexer; normalising it here would break the join in a way that only
   // shows up as every row being refused.
@@ -169,7 +189,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     else byName.set(name, [sid])
   }
 
-  // ── imports / re-exports, from the `imports` RELATIONSHIP (TRAP 1) ──────────────────────
+  // ── imports / re-exports, from the `imports` RELATIONSHIP  [TRAP 1] ──────────────────────
   const importsByFile = new Map<string, BindingImport[]>()
   const reexportsByFile = new Map<string, Map<string, BindingReexport[]>>()
   const starsByFile = new Map<string, string[]>()
@@ -203,7 +223,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     stats.importEdges++
     const md = jsonParse(r.md) ?? {}
 
-    // TRAP 5: a re-export is not an import.
+    // [TRAP 5]: a re-export is not an import.
     if (md.isReExport === true) {
       stats.reexportEdges++
       const spec = specifierOf(md, r.tgt)
@@ -247,7 +267,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     const list = importsByFile.get(srcFile) ?? (importsByFile.set(srcFile, []), importsByFile.get(srcFile)!)
 
     for (const raw of bindings) {
-      // TRAP 3 / TRAP 4: the local name and the declared name are DIFFERENT fields.
+      // [TRAP 3] [TRAP 4]: the local name and the declared name are DIFFERENT fields.
       //
       // `importedBindings` carries the LOCAL spelling. For `import { beta as bee }` the analyzer
       // records the local `bee` here while `declaredName` carries `beta`. For a namespace import
@@ -284,7 +304,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // is "no recorded surface", which the resolver treats as unprovable — deliberately different
   // from "publishes nothing", which is an empty Set.
   //
-  // TRAP 6, and this one made the built index useless before it was found: an `exports` edge is
+  // [TRAP 6], and this one made the built index useless before it was found: an `exports` edge is
   // FILE-LEVEL, so `source_symbol_id` is NULL on every one (measured: 0 of 63 on the express
   // store). Keying the surface by `symbolFile.get(source_symbol_id)` therefore filed NOTHING and
   // left `exportsByFile` all but empty (33 entries for 7,006 files). The exporting file is named

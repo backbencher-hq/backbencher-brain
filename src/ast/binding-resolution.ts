@@ -522,6 +522,25 @@ export interface BindingResolutionOutcome {
   detached: number
   agreed: number
   byReason: Record<string, number>
+  /**
+   * WHICH INDEX DECIDED THIS RUN: `"prebuilt"` when the caller supplied one, `"internal"`
+   * when this pass built its own.
+   *
+   * DECLARED IN THE RESULT, NOT ONLY IN THE LOG, because the two builds are not equivalent and
+   * the difference is invisible in every other field. The internal build projects import clauses
+   * from `brain_import.imported_as`, which is NULL on 100% of rows in every JavaScript store
+   * measured (0 of 478, 0 of 1,621, 0 of 169), so its `importsByFile` is EMPTY and the attach
+   * and correct routes cannot fire — the run reports agree/detach only and looks like a clean
+   * project rather than a broken wire.
+   */
+  indexSource: "prebuilt" | "internal"
+  /**
+   * How many import bindings the deciding index actually held. ZERO IS THE NO-OP SIGNAL: a run
+   * with `importsByFile 0` cannot attach anything, so `attached: 0` is a fact about the WIRE and
+   * not about the project. Reported so a caller never has to infer it from a plausible-looking
+   * all-zero counters line.
+   */
+  importBindings: number
 }
 
 /**
@@ -554,10 +573,31 @@ export interface BindingResolutionOutcome {
 export function resolveImportBoundTargets(
   db: MinimalDb,
   projectId: string,
-  opts: { onlySourceFileIds?: string[] } = {},
+  opts: {
+    onlySourceFileIds?: string[]
+    /**
+     * AN INDEX THE CALLER ALREADY BUILT, from `buildBindingIndex`.
+     *
+     * WHY THIS EXISTS, and why it is the parameter rather than an internal fallback: this pass
+     * used to build its own index from `brain_import.imported_as`, and that column is NULL on
+     * every row in the JavaScript stores measured — so the pass was not merely unreachable, it
+     * could not have worked had it been called. Accepting the index makes the dependency
+     * EXPLICIT and gives one construction instead of two that can drift (the "same name,
+     * different question" failure that has cost this fleet repeatedly).
+     *
+     * SUPPLYING IT IS THE SUPPORTED WIRE. Omitting it keeps the historical internal build for
+     * callers that have no store projection, but that build is DECLARED (`indexSource:
+     * "internal"`) so a caller can see which one decided.
+     */
+    index?: BindingIndex
+  } = {},
 ): BindingResolutionOutcome {
   const byReason: Record<string, number> = {}
-  const out: BindingResolutionOutcome = { scanned: 0, attached: 0, corrected: 0, detached: 0, agreed: 0, byReason }
+  const out: BindingResolutionOutcome = {
+    scanned: 0, attached: 0, corrected: 0, detached: 0, agreed: 0, byReason,
+    indexSource: opts.index ? "prebuilt" : "internal",
+    importBindings: opts.index ? opts.index.importsByFile.size : 0,
+  }
   const bump = (k: string) => { byReason[k] = (byReason[k] ?? 0) + 1 }
   try {
     const files = db.prepare(
@@ -627,16 +667,33 @@ export function resolveImportBoundTargets(
       ? allRows.filter((r: any) => r.sourceFileId && inScope.has(String(r.sourceFileId)))
       : allRows
 
-    const index: BindingIndex = {
+    // THE DECIDING INDEX. A caller-supplied one is used AS IS — this pass does not merge or
+    // patch it, because a partial overlay would give two constructions that can drift, which is
+    // the failure this parameter exists to remove. When none is supplied the historical internal
+    // build runs below and `indexSource` says so.
+    const index: BindingIndex = opts.index ?? {
       filePath: new Map(), fileIdByPath: new Map(), symbolsByFile: new Map(),
       symbolFile: new Map(), importsByFile: new Map(), exportsByFile: new Map(),
       reexportsByFile: new Map(), starsByFile: new Map(),
     }
-    for (const f of files) {
+    const usingPrebuilt = opts.index !== undefined
+    if (usingPrebuilt) {
+      // The internal arms below populate `index` from the store queries; with a prebuilt index
+      // they must not run, or they would OVERWRITE the caller's maps with the brain_import
+      // projection this parameter exists to replace. `importBindings` is already reported from
+      // the prebuilt map, so nothing here needs to re-count it.
+      out.importBindings = index.importsByFile.size
+    }
+    // EVERY POPULATION ARM BELOW IS GATED ON `!usingPrebuilt`. Ungated, these loops CLEAR-by-
+    // overwrite nothing but ADD to the caller's maps from the very brain_import projection the
+    // prebuilt index replaces, so a prebuilt run would silently regain the dead `importsByFile`
+    // and the two constructions WOULD drift — the exact failure this parameter removes. The gate
+    // is one condition per arm rather than one big `if` so each arm stays independently readable.
+    if (!usingPrebuilt) for (const f of files) {
       index.filePath.set(String(f.fileId), String(f.relativePath))
       index.fileIdByPath.set(String(f.relativePath), String(f.fileId))
     }
-    for (const s of symbols) {
+    if (!usingPrebuilt) for (const s of symbols) {
       const fileId = String(s.fileId)
       index.symbolFile.set(String(s.symbolId), fileId)
       let byName = index.symbolsByFile.get(fileId)
@@ -653,7 +710,7 @@ export function resolveImportBoundTargets(
     // clause with no `exportedAs` publishes the same name it consumes (`export { pop } from
     // './context.js'`), which is the common case in the corpus.
     const declaredFor = new Map<string, string>()
-    for (const e of importEdges) {
+    if (!usingPrebuilt) for (const e of importEdges) {
       const t = String(e.tgt)
       const colon = t.lastIndexOf(":")
       if (colon <= 0) continue
@@ -706,7 +763,11 @@ export function resolveImportBoundTargets(
       }
       if (declared && declared !== "*") declaredFor.set(`${module}\u0000${local}`, declared)
     }
-    for (const i of importRows) {
+    // TRAP: this arm is the DEAD ONE. It gates on `brain_import.imported_as`, which is NULL on
+    // 100% of rows in every JavaScript store measured, so it contributes nothing — which is why
+    // the prebuilt parameter exists. It stays gated off in prebuilt mode rather than deleted, so
+    // the historical internal path is still readable and a caller with no projection still runs.
+    if (!usingPrebuilt) for (const i of importRows) {
       const fileId = String(i.fileId)
       const module = String(i.importPath ?? "")
       // ONLY a record that carries a LOCAL BINDING is usable here. A lane that stores its
@@ -727,7 +788,7 @@ export function resolveImportBoundTargets(
     // Path spelling first (exact), then the target symbol's file as a fallback for a lane
     // that names no file. A path spelling also places a RE-EXPORT correctly: the module
     // that re-exports a name is the module whose surface contains it.
-    for (const e of exportEdges) {
+    if (!usingPrebuilt) for (const e of exportEdges) {
       const spelled = e.src ? index.fileIdByPath.get(String(e.src)) : undefined
       const fileId = spelled ?? (e.sym ? index.symbolFile.get(String(e.sym)) : undefined)
       if (!fileId) continue
@@ -740,6 +801,22 @@ export function resolveImportBoundTargets(
 
     out.scanned = rows.length
     if (rows.length === 0) return out
+
+    // ── THE NO-OP GATE ──────────────────────────────────────────────────────────────────────
+    //
+    // An index with NO import bindings cannot attach or correct anything: `planBindingResolutions`
+    // refuses every row for want of import evidence, and the run returns all-zeros that read
+    // exactly like a project with nothing to fix. That is how this pass spent months looking
+    // healthy while being unable to work.
+    //
+    // So the condition is RECORDED, by reason, rather than inferred later from a plausible zero.
+    // It is not an error: a project genuinely without imports is a legal answer, and the internal
+    // build legitimately yields zero here. What must never happen is `attached: 0` being read as
+    // evidence when the index could not have attached anything.
+    out.importBindings = index.importsByFile.size
+    if (out.importBindings === 0) {
+      byReason["no-op-empty-import-index"] = rows.length
+    }
 
     const planned = planBindingResolutions(rows.map((r: any) => ({
       id: String(r.id),
