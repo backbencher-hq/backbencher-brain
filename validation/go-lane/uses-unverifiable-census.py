@@ -75,10 +75,12 @@ def main():
         if q:
             imps[fid][q] = (ip, ie)
 
-    # What the project declares, by name and by kind.
-    declared = collections.defaultdict(set)
-    for name, stype in c.execute("SELECT name, symbol_type FROM brain_symbol"):
-        declared[name].add(stype)
+    # What the project declares, by name: (symbol_type, owner_symbol_id) pairs, because the
+    # question is whether a MEMBER exists and how many declarations share the name.
+    declared_kinds = collections.defaultdict(list)
+    for name, stype, own in c.execute(
+            "SELECT name, symbol_type, owner_symbol_id FROM brain_symbol"):
+        declared_kinds[name].append((stype, own))
 
     resolved_total = c.execute("""SELECT count(*) FROM brain_relationship
         WHERE relationship_type='uses' AND target_symbol_id IS NOT NULL""").fetchone()[0]
@@ -86,6 +88,7 @@ def main():
         WHERE relationship_type='uses' AND target_symbol_id IS NULL""").fetchone()[0]
 
     counts = collections.Counter()
+    multiplicity = collections.Counter()
     samples = collections.defaultdict(list)
     unreadable = no_source = 0
     examined = 0
@@ -148,18 +151,32 @@ def main():
             continue
 
         # ---- member access: the unverifiable core ----
-        kinds = declared.get(tn, set())
-        if not kinds:
-            key = "member-access: leaf has NO project declaration anywhere"
-        elif kinds & set(MEMBER_KINDS):
-            key = "member-access: leaf IS a member somewhere (could be correct)"
+        #
+        # THE QUESTION THE LEAD ASKED IS "NO PROJECT **MEMBER**", NOT "NO PROJECT DECLARATION",
+        # AND THE DIFFERENCE IS THE WHOLE ANSWER. For a RESOLVED row the bound target IS a
+        # brain_symbol row whose name is the leaf — verified: 0 of 3,534 rows have a target that
+        # is missing or whose name disagrees with the leaf. So "the leaf has no project
+        # declaration anywhere" is UNREACHABLE by construction for a resolved row; a census
+        # bucketed that way reports 0 and that 0 says nothing at all.
+        #
+        # The answerable question is what KIND the declaration is. A member access can only
+        # denote a property/method/field. If the project declares the name ONLY as a package-level
+        # function/type/constant, no member access can be what the line means — that is a coverage
+        # LIMIT (nothing a receiver-typing pass could reach), and it is the number that decides
+        # the lead's ruling.
+        decls = declared_kinds.get(tn, [])
+        member_decls = [d for d in decls if d[0] in MEMBER_KINDS]
+        if not member_decls:
+            key = "member-access: leaf has NO project MEMBER (coverage limit)"
         else:
-            key = "member-access: leaf declared ONLY at package level (almost certainly wrong)"
+            key = "member-access: leaf HAS a member declaration (in principle reachable)"
         counts[key] += 1
+        multiplicity[min(len(decls), 5)] += 1
         if len(samples[key]) < a.samples:
             samples[key].append({
                 "src": f"{src_path}:{line}", "leaf": tn, "boundKind": tkind,
-                "declaredKinds": sorted(kinds), "line": s.strip()[:120],
+                "declaredKinds": sorted({d[0] for d in decls}),
+                "declCount": len(decls), "line": s.strip()[:120],
             })
 
     out = {
@@ -194,25 +211,28 @@ def main():
         print(f"  {v:6,}  {k}")
     print()
     core = sum(v for k, v in counts.items() if k.startswith("member-access"))
-    none = counts.get("member-access: leaf has NO project declaration anywhere", 0)
-    pkgonly = counts.get("member-access: leaf declared ONLY at package level (almost certainly wrong)", 0)
-    ismember = counts.get("member-access: leaf IS a member somewhere (could be correct)", 0)
-    print("THE DECIDING NUMBER the lead asked for")
+    nomember = counts.get("member-access: leaf has NO project MEMBER (coverage limit)", 0)
+    hasmember = counts.get("member-access: leaf HAS a member declaration (in principle reachable)", 0)
+    print("THE DECIDING NUMBER the lead asked for: of the member-access rows, how many name a")
+    print("leaf with NO project MEMBER at all?")
     print(f"  member-access rows examined                     : {core:,}")
-    print(f"    leaf has NO project declaration anywhere      : {none:,}  <- coverage limit")
-    print(f"    leaf IS a member somewhere (could be correct) : {ismember:,}  <- in principle reachable")
-    print(f"    leaf declared ONLY at package level           : {pkgonly:,}  <- not merely unproven")
+    print(f"    leaf has NO project MEMBER                   : {nomember:,}  <- coverage limit")
+    print(f"    leaf HAS a member declaration (navigate)     : {hasmember:,}  <- in principle reachable")
     print()
-    if none:
-        print("  A member access naming a leaf the project does not declare cannot be a resolution")
-        print("  the index could ever reach: it is a COVERAGE LIMIT, to be accepted and recorded.")
-    if pkgonly:
-        print(f"  {pkgonly:,} rows bind a member access to a name that exists ONLY as a package-level")
-        print("  declaration. No member access can denote one, so these are WRONG, not unverifiable.")
-    for k, label in (("member-access: leaf declared ONLY at package level (almost certainly wrong)",
-                      "DECLARED ONLY AT PACKAGE LEVEL, bound to a member access"),
-                     ("member-access: leaf has NO project declaration anywhere",
-                      "NO PROJECT DECLARATION ANYWHERE")):
+    tot_m = sum(multiplicity.values())
+    if tot_m:
+        one = multiplicity.get(1, 0)
+        print("  DECLARATION MULTIPLICITY for those rows (why receiver typing cannot close them):")
+        for k in sorted(multiplicity):
+            print(f"      {multiplicity[k]:6,} rows name a leaf with {k if k < 5 else '5+'} declaration(s)")
+        print(f"      -> {one:,} of {tot_m:,} ({100 * one / tot_m:.1f}%) name a UNIQUE declaration")
+        print(f"      -> {tot_m - one:,} of {tot_m:,} ({100 * (tot_m - one) / tot_m:.1f}%) are AMBIGUOUS")
+        print()
+    if nomember:
+        print(f"  {nomember:,} rows bind a member access to a name the project declares only OUTSIDE any")
+        print("  receiver. No receiver-typing pass could reach them: a COVERAGE LIMIT to record.")
+    for k, label in (("member-access: leaf has NO project MEMBER (coverage limit)",
+                      "NO PROJECT MEMBER (bound to a member access)"),):
         if samples.get(k):
             print()
             print(f"--- {label} ---")

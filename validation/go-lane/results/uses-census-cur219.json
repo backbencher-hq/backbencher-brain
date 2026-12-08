@@ -12,13 +12,13 @@
   },
   "buckets": {
     "bare-resolvable-by-package-rule": 1322,
-    "member-access: leaf IS a member somewhere (could be correct)": 2111,
+    "member-access: leaf HAS a member declaration (in principle reachable)": 2111,
     "only-callee-mention (calls pass owns it)": 58,
     "qualified-by-import": 35,
-    "member-access: leaf declared ONLY at package level (almost certainly wrong)": 8
+    "member-access: leaf has NO project MEMBER (coverage limit)": 8
   },
   "samples": {
-    "member-access: leaf IS a member somewhere (could be correct)": [
+    "member-access: leaf HAS a member declaration (in principle reachable)": [
       {
         "src": "acl/acl.go:48",
         "leaf": "WildcardName",
@@ -27,6 +27,7 @@
           "constant",
           "property"
         ],
+        "declCount": 2,
         "line": "if c == nil || c.WildcardName == \"\" {"
       },
       {
@@ -37,6 +38,7 @@
           "property",
           "struct"
         ],
+        "declCount": 2,
         "line": "c.EnterpriseConfig.Close()"
       },
       {
@@ -46,6 +48,7 @@
         "declaredKinds": [
           "property"
         ],
+        "declCount": 1,
         "line": "for _, policy := range tcase.policyStack {"
       },
       {
@@ -55,6 +58,7 @@
         "declaredKinds": [
           "property"
         ],
+        "declCount": 2,
         "line": "for _, check := range tcase.checks {"
       },
       {
@@ -64,6 +68,7 @@
         "declaredKinds": [
           "property"
         ],
+        "declCount": 8,
         "line": "checkName := check.name"
       },
       {
@@ -73,10 +78,11 @@
         "declaredKinds": [
           "property"
         ],
+        "declCount": 3,
         "line": "if check.prefix != \"\" {"
       }
     ],
-    "member-access: leaf declared ONLY at package level (almost certainly wrong)": [
+    "member-access: leaf has NO project MEMBER (coverage limit)": [
       {
         "src": "api/operator_raft_test.go:32",
         "leaf": "Autopilot",
@@ -84,6 +90,7 @@
         "declaredKinds": [
           "constant"
         ],
+        "declCount": 1,
         "line": "if conf.Autopilot == nil {"
       },
       {
@@ -93,6 +100,7 @@
         "declaredKinds": [
           "constant"
         ],
+        "declCount": 1,
         "line": "if conf.Autopilot == nil {"
       },
       {
@@ -102,6 +110,7 @@
         "declaredKinds": [
           "constant"
         ],
+        "declCount": 1,
         "line": "if conf.Autopilot == nil {"
       },
       {
@@ -111,6 +120,7 @@
         "declaredKinds": [
           "struct"
         ],
+        "declCount": 2,
         "line": "Addr:    tt.fields.Addr,"
       },
       {
@@ -120,6 +130,7 @@
         "declaredKinds": [
           "struct"
         ],
+        "declCount": 2,
         "line": "Namespace:  tt.fields.Namespace,"
       },
       {
@@ -129,6 +140,7 @@
         "declaredKinds": [
           "constant"
         ],
+        "declCount": 1,
         "line": "testrpc.WaitForTestAgent(t, a.RPC, \"dc1\")"
       }
     ]

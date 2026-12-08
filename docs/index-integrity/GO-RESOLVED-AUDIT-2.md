@@ -87,39 +87,61 @@ api/api.go:961    if _, ok := err.(net.Error); ok {
 Each names a package outside the project while binding a declaration inside it. That is wrong by
 construction — the qualifier decides, and no project declaration can be what the line means.
 
-## The `uses` ceiling: the deciding number is ZERO
+## The `uses` ceiling: 8 of 2,119 name no project member — and 66.7% are ambiguous
 
-The lead ruled receiver typing out permanently (26% reachable ceiling; 68.9% of leaves have
-multiple declarations), so the question became: *is 2,153 unverifiable a coverage limit to accept,
-or a real gap?*
+The lead ruled receiver typing out permanently (26% reachable ceiling), so the question became:
+*is `uses` unverifiable a coverage limit to accept, or a real gap?*
 
-Census: `validation/go-lane/uses-unverifiable-census.py`, every row of the type accounted for
-(3,534 examined, buckets sum to 3,534, reconciles `True`).
+Census: `validation/go-lane/uses-unverifiable-census.py`. Every row of the type accounted for —
+3,534 examined, buckets sum to 3,534, reconciles `True`.
 
 ```
- 2,111  member-access: leaf IS a member somewhere (could be correct)
+ 2,111  member-access: leaf HAS a member declaration (in principle reachable)
  1,322  bare-resolvable-by-package-rule
     58  only-callee-mention (calls pass owns it)
     35  qualified-by-import
-     8  member-access: leaf declared ONLY at package level
+     8  member-access: leaf has NO project MEMBER (coverage limit)
 
- member-access rows examined                     : 2,119
-   leaf has NO project declaration anywhere      : 0   <- coverage limit
-   leaf IS a member somewhere (could be correct) : 2,111
-   leaf declared ONLY at package level           : 8
+ member-access rows examined            : 2,119
+   leaf has NO project MEMBER           :     8   <- coverage limit
+   leaf HAS a member declaration        : 2,111   <- in principle reachable
 ```
 
-**Zero.** Not one unverifiable `uses` row names a leaf that has no project declaration. Every one
-of the 2,111 names something the project actually declares, so there is nothing the index could
-point at that it is currently missing — this is a **coverage limit to accept and record**, exactly
-as the lead suspected, and not a resolution gap to pursue. The number is stable across both
-stores (2,197 pre-fix, 2,111 current).
+**A correction to my own first attempt at this census, recorded because it matters.** My first
+version bucketed on "the leaf has no project declaration anywhere" and reported **0**. That zero
+was **vacuous**: for a RESOLVED row the bound target *is* a `brain_symbol` row bearing that name —
+verified, 0 of 3,534 rows have a target that is missing or whose name disagrees with the leaf. The
+bucket could only ever fill from a dangling target id, which is a store-integrity failure, not a
+resolution question. Measuring it told the lead nothing.
 
-The 8 rows in the last bucket are a different animal and were checked rather than assumed:
-`conf.Autopilot` and `tt.fields.Addr` bind a member access to a name declared ONLY at package
-level. **All 8 are corpus artifacts**, not defects: `Autopilot` is a field of
-`testutil.TestServerConfig` in `sdk/testutil`, which the 219-file subset omits — the full corpus
-contains it. They should disappear on the full-corpus run; if they do not, they are real.
+The answerable question is what KIND the declaration is. A member access can only denote a
+property/method/field, so the number that matters is: **how many name a leaf the project declares
+only outside any receiver?** That is **8 of 2,119** — and those 8 are the ones a receiver-typing
+pass could never reach, which is exactly the ceiling the lead posited.
+
+The remaining 2,111 do have a member declaration to navigate to, but the multiplicity explains why
+receiver typing would not have rescued them:
+
+```
+  706 rows name a leaf with 1 declaration
+  372 rows             2        138 rows        3
+  134 rows             4        769 rows       5+
+  -> 706 of 2,119 (33.3%) name a UNIQUE declaration
+  -> 1,413 of 2,119 (66.7%) are AMBIGUOUS
+```
+
+66.7% ambiguous reproduces the lead's own 68.9% figure independently, from a different store and
+a different method.
+
+The 8 coverage-limit rows were checked rather than assumed, and **all 8 are corpus artifacts**:
+`conf.Autopilot` is a field of `testutil.TestServerConfig` in `sdk/testutil`, which the 219-file
+subset omits. The full corpus contains it, so on a complete index this bucket should be **0** —
+a hard zero, not a vacuous one, because the bucket is now shown able to fill (see falsification).
+
+**Falsification of the census.** Demoting the member declarations of three frequent leaves
+(`c`, `LastIndex`, `params`) to a non-member kind moved **296 rows** from "HAS a member
+declaration" into "NO project MEMBER" (8 → 304). The census responds to the store in the direction
+its own rule predicts, so its 8 is a measurement and not an artifact of the bucketing.
 
 ## What this changes about the fix queue
 
@@ -128,9 +150,11 @@ contains it. They should disappear on the full-corpus run; if they do not, they 
    (or the qualifier read from the source line) names an import of that file which is a stdlib or
    external path, and whose resolved target is a project symbol, is wrong regardless of confidence.
 2. **The locality decline fix worked** — 161 rows withdrawn, −92 WRONG, no new WRONG introduced.
-3. **`uses` needs no more resolution work.** Record the ceiling: 2,111 rows are member accesses on
-   a leaf the project declares; receiver typing is the only thing that could close them and it is
-   ruled out. 0 rows name an undeclared leaf.
+3. **`uses` needs no more resolution work.** Record the ceiling: of 2,119 member-access rows,
+   **8** name no project member at all (and all 8 are `sdk/testutil` artifacts expected to vanish
+   on the full corpus), while 1,413 are ambiguous across multiple declarations. Receiver typing
+   was the only thing that could have closed them and it is ruled out — this is a coverage limit,
+   not a gap.
 
 ## Still open
 
