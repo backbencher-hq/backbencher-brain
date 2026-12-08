@@ -11658,6 +11658,32 @@ export async function runPostProcessing(
     let _t = Date.now()
     try {
       const relStats = await withHeartbeat("cross-file resolution", () => resolveRelationships(projectId))
+      // ── r1 SCOPING MUST RUN HERE, AFTER THE NAME PASS, NOT IN `storeResults` ──────────────
+      //
+      // It shipped wired into `storeResults` (line ~8006) and was therefore a NO-OP in the
+      // product while being correct as a function. `storeResults` runs FIRST and creates no row
+      // carrying `bindingBasis: r1-qualified-name`; strategy 1 writes every one of them later,
+      // inside `resolveRelationships`. So the refusal scanned a table whose population did not
+      // exist yet, withdrew 0, and the bindings it was meant to refuse were written immediately
+      // afterwards and never revisited.
+      //
+      // MEASURED by the javascript lane, which called the function directly and compared it to
+      // two real `bb index --force` runs: direct call on the lodash store scanned 21,039 and
+      // withdrew 16,475 (resolved 22,345 -> 5,870), while both pipeline runs left resolved at
+      // 22,345 with zero rows carrying the pass's own marker. Across all four of its stores, NOT
+      // ONE row carried `refused-r1-bare-leaf-unscoped`: it had never run.
+      //
+      // This is Hazard 5's sibling. That bug made the pass scan 16% of its population; this one
+      // made it scan a population that did not exist. Both hand back a confident clean zero that
+      // reads as success.
+      try {
+        const r1After = applyR1ScopingRefusal(rawDb as any, projectId)
+        if (r1After.withdrawn > 0) {
+          _log.log(`        r1 scoping: withdrew ${r1After.withdrawn} of ${r1After.scanned} unscoped bare-leaf bindings`)
+        }
+      } catch (r1Err: any) {
+        log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
       // The same structural-referent arm the bounded path runs. Runs AFTER the name pass so it only
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
       // lane declares).
