@@ -629,7 +629,24 @@ has a 26% reachable ceiling and 68.9% of its unresolved rows name a leaf with mu
 
 ---
 
-## THE NINTH SILENT PROJECTION: AN ALIASED EXPORT LOSES ITS DECLARED NAME
+## THE NINTH SILENT PROJECTION: AN ALIASED EXPORT LOSES ITS DECLARED NAME — **CLOSED**
+
+> **STATUS: FIXED in `fb0f50ccb` by lane-javascript.** One condition widened in
+> `collectExportStatement`: `localName` is now recorded on ANY aliased export specifier, not only
+> `as default`. `name` still publishes the alias, `isDefault` is untouched, `viaAliasDefault`
+> remains exactly default-only, and an UNALIASED `export { x }` still writes no metadata (or every
+> plain export would look aliased to a consumer reading presence-of-`localName`).
+>
+> **Falsified both directions on the full 49-language fixture suite:** with the fix javascript is
+> 110 pass / 0 fail; with it stashed, 109 / 1 — the one failure is the new fixture
+> `export-alias-local-name`. `export-claim-default-alias` and `export-alias` pass in BOTH states, so
+> the pinned alias forms are byte-identical.
+>
+> **CORPUS DELTA IS STRUCTURALLY ZERO ON THREE OF FOUR CORPORA, measured not assumed:** moment,
+> express and lodash contain **0** non-default export aliases; react contains **70**. The fix
+> therefore cannot move the other three, and react's store was `partial` this session so its delta
+> is not yet priced. Do not expect a corpus-wide jump from this change — it is a correctness fix for
+> a shape those corpora do not contain.
 
 Found by the go lane while measuring the local-export-alias route it had just been approved to
 write. The route is correct and falsified six ways, and it decides **zero** rows:
@@ -663,7 +680,7 @@ The lane checked what they were instead of reporting the 37, and reported the tr
 | 6 | named re-export clauses | `reexportsByFile` empty for every barrel |
 | 7 | python colon gate | excluded every python import row before the planner |
 | 8 | TS `path.normalize` | did not clamp at root; resolved outside the project |
-| 9 | aliased export specifier | declared name dropped unless the alias is `default` |
+| 9 | aliased export specifier | declared name dropped unless the alias is `default` | **FIXED `fb0f50ccb`** |
 
 Every one yields a SMALLER set and reports a clean zero. The test for a new candidate is:
 **does a smaller-than-expected map turn into a passing result?**
