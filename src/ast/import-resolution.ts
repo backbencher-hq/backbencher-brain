@@ -87,6 +87,21 @@ export interface ImportResolutionIndex {
   /** file id -> relative_path */
   filePath: Map<string, string>
   /**
+   * file id -> the language the file was stored as.
+   *
+   * Exists because ONE import rule is language-dependent and must be scoped, not global:
+   * Python has no export list. A module's members ARE its surface (`from pygments.token
+   * import Name` works when `token.py` defines `Name` at module or class level), so
+   * requiring an `exports` row refuses nearly every real python import - measured on the
+   * python lane's store: 4,234 unresolved `imports`, 2,228 of them naming a symbol that
+   * IS declared in the module file the specifier names.
+   *
+   * Widening the export gate globally would let a javascript import join a name a module
+   * never exported, which is the wrong-binding class this gate exists to prevent. The
+   * relaxation is therefore keyed on the target file's language.
+   */
+  languageByFile: Map<string, string>
+  /**
    * relative_path -> file id, the inverse of `filePath`.
    *
    * Exists for the importer-relative half of the planner: a row whose
@@ -137,6 +152,9 @@ export interface ImportResolution {
 
 const PROBE_SUFFIXES = [
   "", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".json",
+  // PYTHON. `pygments.token` must probe `pygments/token.py`; without these the dotted rewrite
+  // above produces a base that exists only with a `.py` suffix and still finds nothing.
+  ".py", ".pyi",
 ]
 // `"index.js", "index.mjs", ".cjs", …` — the third entry was a copy-paste slip
 // that dropped the `index` prefix, so `./bar` probed for `src/bar/.cjs`, a
@@ -190,6 +208,26 @@ export function resolveSpecifierPath(
   if (specifier.includes("/") && !specifier.startsWith("@")) {
     return specifier.replace(/^\.\//, "")
   }
+  // ── A DOTTED BARE SPECIFIER IS A MODULE PATH IN LANGUAGES THAT SPELL THEM THAT WAY ──
+  //
+  // Python writes `from pygments.token import Name`, and the analyzer records the target as
+  // `pygments.token:Name`. The branches above only accept a specifier containing `/`, so a
+  // DOTTED internal module returned null here and every one of those rows was classified
+  // `specifier-not-internal` — refused as though `pygments.token` were a PyPI package.
+  //
+  // Measured on the python lane's pygments+rich store (receipt: 33,230 table rows): 4,234
+  // unresolved `imports`, of which 2,847 were binned `specifier-not-internal` and 2,229 of
+  // 2,358 had a real symbol-file match. `pygments.token:Name` is the top row at 252, and
+  // `pygments/token.py` DOES declare `Name` (as a `variable`) — the fact was in the store
+  // and the resolver never looked at the right key.
+  //
+  // The rewrite is textual and must not invent a path: dots become slashes, and the caller
+  // still requires a real file to exist at the resulting base (candidatePaths probes), so an
+  // external `requests.adapters` simply finds nothing and stays unresolved. `@` is excluded
+  // because `@scope/pkg` is an npm scope, not a python module.
+  if (!specifier.startsWith("@") && /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(specifier)) {
+    return specifier.replace(/\./g, "/")
+  }
   return null
 }
 
@@ -199,7 +237,7 @@ export function resolveSpecifierPath(
  * (fileId, name, symbolId).
  */
 export function buildImportResolutionIndex(
-  files: Array<{ fileId: string; relativePath: string }>,
+  files: Array<{ fileId: string; relativePath: string; language?: string }>,
   symbols: Array<{ fileId: string; name: string; symbolId: string }>,
   imports: Array<{ fileId: string; importPath: string }>,
   /**
@@ -239,6 +277,8 @@ export function buildImportResolutionIndex(
   // The inverse map, published on the index so the planner can resolve a
   // specifier against the importing file's own directory (see its note).
   const fileIdByPath = new Map(byRel)
+  const languageByFile = new Map<string, string>()
+  for (const f of files) languageByFile.set(f.fileId, String(f.language ?? ""))
 
   for (const imp of imports) {
     const importer = filePath.get(imp.fileId)
@@ -269,7 +309,7 @@ export function buildImportResolutionIndex(
     if (e.isDefault && e.symbolId) defaultExportByFile.set(e.fileId, e.symbolId)
   }
 
-  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile }
+  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile, languageByFile }
 }
 
 /**
@@ -466,7 +506,20 @@ export function planImportResolutions(
     // See exportsByFile's note for the wrongly-resolved `render` this prevents.
     // It tests the DECLARED name, which is the one that can be in the surface.
     const exported = index.exportsByFile.get(fileId)
-    if (!exported || !exported.has(wanted)) continue
+    // ── PYTHON HAS NO EXPORT LIST, AND REQUIRING ONE REFUSED ITS REAL IMPORTS ──────
+    //
+    // `from pygments.token import Name` names `Name`, which `pygments/token.py`
+    // declares. No `exports` row is emitted for python, so the gate above refused it:
+    // measured on the python lane's store, 4,234 unresolved `imports` of which 2,228
+    // name a symbol DECLARED in the module file their specifier resolves to.
+    //
+    // The relaxation is keyed on the TARGET file's language and requires the name to be
+    // declared in that file - the same evidence the `exports` row would have carried. It
+    // is not a licence to bind by name project-wide: `byName` is that file's own symbol
+    // table, so a name the module never declares still refuses.
+    const pyModuleSurface =
+      String(index.languageByFile.get(fileId) ?? "") === "python" && byName.has(wanted)
+    if (!pyModuleSurface && (!exported || !exported.has(wanted))) continue
     const direct = byName.get(wanted)
     if (direct && direct.length === 1) {
       out.push({ id: row.id, symbolId: direct[0], fileId, via })

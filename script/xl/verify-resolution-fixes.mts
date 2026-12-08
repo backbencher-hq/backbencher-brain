@@ -972,6 +972,69 @@ console.log("Go bare composite literal — an unbound instantiates binds inside 
 }
 
 console.log("")
+console.log("Python dotted module import — `from pkg.mod import Name` resolves to pkg/mod.py")
+{
+  const { resolveImportTargets } = await import("../../src/ast/import-resolution")
+  const mk = (id: string, rel: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_file
+         (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+       VALUES (?, ?, ?, ?, 'python', 'seed', 0, 0, 0)`,
+    ).run(id, projectId, rel, rel)
+  const mod = `${projectId}:pymod-token.py`, client = `${projectId}:pymod-client.py`
+  mk(mod, "pkg/token.py")
+  mk(client, "pkg/client.py")
+
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_symbol
+       (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+     VALUES (?, ?, ?, 'Name', 'Name', 'variable', 'file', 1)`,
+  ).run(`${projectId}:pymod-name`, projectId, mod)
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_symbol
+       (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+     VALUES (?, ?, ?, 'consumer', 'consumer', 'function', 'file', 1)`,
+  ).run(`${projectId}:pymod-src`, projectId, client)
+
+  const imp = (id: string, tgt: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, NULL, ?, 'imports', 1.0, '{}')`,
+    ).run(id, projectId, `${projectId}:pymod-src`, tgt)
+
+  imp(`${projectId}:rel:py-ok`, "pkg.token:Name")
+  imp(`${projectId}:rel:py-absent`, "pkg.token:Absent")
+
+  // THE PATH INDEX IS BUILT FROM brain_import, not from the relationship rows: without this
+  // seed the specifier resolves to no file and the planner never reaches the export oracle.
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_import
+       (id, project_id, file_id, imported_name, imported_as, import_path, import_type, is_external)
+     VALUES (?, ?, ?, 'token', NULL, 'pkg.token', 'module', 0)`,
+  ).run(`${projectId}:imp-py-token`, projectId, client)
+
+  resolveImportTargets(db as any, projectId)
+
+  const ok = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:py-ok`)
+  const absent = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:py-absent`)
+
+  check(
+    "a dotted python module specifier binds to the item its module declares",
+    ok?.t === `${projectId}:pymod-name`,
+    `target=${String(ok?.t)} (pkg/token.py declares Name)`,
+  )
+  check(
+    "an item the module does NOT declare stays unresolved (no name-only binding)",
+    absent?.t === null || absent?.t === undefined,
+    `target=${String(absent?.t)}`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)
