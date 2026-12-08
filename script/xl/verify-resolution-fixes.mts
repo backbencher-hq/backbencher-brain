@@ -1082,6 +1082,58 @@ console.log("Go stdlib import — a module path is not a symbol, so 'unresolved'
 }
 
 console.log("")
+console.log("r1 scoping — a bare leaf may not bind across files with no import reaching the target")
+{
+  const { applyR1ScopingRefusal } = await import("../../src/ast/parallel-indexer")
+  const fA = `${projectId}:r1a.js`, fB = `${projectId}:r1b.js`
+  for (const [id, rel] of [[fA, "r1a.js"], [fB, "r1b.js"]] as const) {
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_file
+         (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+       VALUES (?, ?, ?, ?, 'javascript', 'seed', 0, 0, 0)`,
+    ).run(id, projectId, rel, rel)
+  }
+  const sym = (id: string, name: string, file: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+       VALUES (?, ?, ?, ?, ?, 'function', 'file', 1)`,
+    ).run(id, projectId, file, name, name)
+  sym(`${projectId}:r1-src`, "caller", fA)
+  sym(`${projectId}:r1-tgt`, "handle", fB)   // bare qualified_name: the defect bait
+
+  const rel = (id: string, tgt: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, is_cross_file, metadata)
+       VALUES (?, ?, ?, ?, ?, 'calls', 1.0, 1, ?)`,
+    ).run(id, projectId, `${projectId}:r1-src`, `${projectId}:r1-tgt`, tgt,
+          JSON.stringify({ bindingBasis: "r1-qualified-name" }))
+
+  rel(`${projectId}:rel:r1-unscoped`, "handle")
+  rel(`${projectId}:rel:r1-dotted`, "mod.handle")   // genuinely qualified -> untouched
+
+  applyR1ScopingRefusal(db as any, projectId)
+
+  const unscoped = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:r1-unscoped`)
+  const dotted = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:r1-dotted`)
+
+  check(
+    "a BARE leaf bound cross-file with no import reaching the target is WITHDRAWN",
+    unscoped?.t === null || unscoped?.t === undefined,
+    `target=${String(unscoped?.t)} (no import of r1a.js reaches r1b.js)`,
+  )
+  check(
+    "a genuinely QUALIFIED spelling is left alone (this rule is about bare leaves)",
+    dotted?.t === `${projectId}:r1-tgt`,
+    `target=${String(dotted?.t)}`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)

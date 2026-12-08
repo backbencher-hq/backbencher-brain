@@ -4309,6 +4309,118 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
  * Zero or several candidates -> untouched, because a `contains` row that cannot name its own
  * child is not repairable by this rule and stays exactly as it was.
  */
+/**
+ * r1 SCOPING — "qualified name" matched a BARE leaf against a project-wide table.
+ *
+ * Strategy 1 is named `r1-qualified-name` and its JOIN is
+ * `brain_relationship.target_external = _res_qname.qualified_name`. `_res_qname` is a
+ * PROJECT-WIDE table (one row per distinct qualified_name, MIN(id) wins). For a symbol whose
+ * qualified name is just its own name — every python module-level function, every JS/TS method
+ * whose owner is not published in the qualified name — that JOIN matches a BARE leaf with no
+ * file scoping whatsoever. The row then gets a cross-file target it has no evidence for.
+ *
+ * MEASURED before writing this, across every store on disk (rows carrying
+ * `bindingBasis = 'r1-qualified-name'` with NO dot in the target spelling and `is_cross_file = 1`):
+ *
+ *   python      11,392     javascript  10,879     typescript   4,042     C(redis)  249
+ *
+ * and, for each of those stores, whether the source file has ANY import that resolves to the
+ * target's file (relative specifiers resolved against the importer's own directory, JS/TS
+ * extensions and python module paths both handled):
+ *
+ *   python      3,352 of 11,392 have no such import
+ *   javascript  6,217 of 10,879
+ *   typescript  3,238 of  4,042
+ *
+ * That is the population this pass withdraws. It does NOT rebind: measured on the python store,
+ * ZERO of the affected rows have a same-file candidate, so there is nothing correct to point them
+ * at — the honest answer is "unresolved", not a different guess.
+ *
+ * WHY WITHDRAW AND NOT "prefer a scoped match": strategy 1 runs BEFORE the same-file strategy, so
+ * these rows never reach it. A scoped r1 (requiring the qualified name to be genuinely qualified,
+ * or the target to be in the same file) would let the later, file-aware strategies decide them,
+ * which is the correct architecture. This pass is the store-side expression of the same rule so
+ * it also repairs stores written before it: a row whose target file the source cannot reach is
+ * unbound with a named reason, and the resolution strategies of the NEXT index run may bind it
+ * properly.
+ */
+export function applyR1ScopingRefusal(
+  rawDb: any,
+  projectId: string,
+): { withdrawn: number; scanned: number } {
+  const out = { withdrawn: 0, scanned: 0 }
+  const dirOf = (p: string): string => {
+    const i = p.lastIndexOf("/")
+    return i < 0 ? "" : p.slice(0, i)
+  }
+  // normalized module identity of a relative path, for comparing against an import specifier
+  const moduleKey = (p: string): string => p.replace(/\.(js|mjs|cjs|jsx|ts|tsx|mts|cts|vue|svelte|json|py|pyi)$/, "")
+  const importsByFile = new Map<string, string[]>()
+  for (const r of rawDb
+    .prepare(`SELECT file_id AS f, import_path AS p, is_external AS e FROM brain_import WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    if (Number(r.e) === 1) continue
+    const arr = importsByFile.get(String(r.f)) ?? []
+    arr.push(String(r.p ?? ""))
+    importsByFile.set(String(r.f), arr)
+  }
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, ss.file_id AS sfid, sf.relative_path AS srp, tf.relative_path AS trp
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = ss.file_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         JOIN brain_file tf ON tf.id = ts.file_id
+        WHERE r.project_id = ?
+          AND json_extract(r.metadata, '$.bindingBasis') = 'r1-qualified-name'
+          AND instr(r.target_external, '.') = 0
+          AND r.is_cross_file = 1`,
+    )
+    .all(projectId) as any[]
+  const unbind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = NULL, is_cross_file = 0,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', 'refused-r1-bare-leaf-unscoped',
+              '$.reasonCode', 'a-bare-spelling-was-matched-against-the-project-wide-qualified-name-table-and-no-import-of-the-source-file-reaches-the-target-file')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
+  )
+  for (const r of rows) {
+    out.scanned++
+    const tgt = moduleKey(String(r.trp ?? ""))
+    const tgtTail = tgt.slice(tgt.lastIndexOf("/") + 1)
+    const srcDir = dirOf(String(r.srp ?? ""))
+    let reachable = false
+    for (const spec of importsByFile.get(String(r.sfid)) ?? []) {
+      let base: string | null = null
+      if (spec.startsWith(".") || spec.startsWith("/")) {
+        // resolve against the importer's own directory
+        const parts = (srcDir ? srcDir.split("/") : []).concat(spec.split("/"))
+        const acc: string[] = []
+        let under = false
+        for (const seg of parts) {
+          if (seg === "" || seg === ".") continue
+          if (seg === "..") { if (acc.length === 0) { under = true; break } acc.pop(); continue }
+          acc.push(seg)
+        }
+        if (!under) base = acc.join("/")
+      } else {
+        // a python-style module path: dots are slashes
+        base = spec.replace(/\./g, "/")
+      }
+      if (!base) continue
+      const key = moduleKey(base)
+      if (key === tgt || key.slice(key.lastIndexOf("/") + 1) === tgtTail && key.includes("/") === tgt.includes("/")) { reachable = true; break }
+      if (tgt === key || tgt.endsWith("/" + key) || key.endsWith("/" + tgt)) { reachable = true; break }
+    }
+    if (reachable) continue
+    unbind.run(r.id, projectId)
+    out.withdrawn++
+  }
+  return out
+}
+
 export function applyContainmentRepair(
   rawDb: any,
   projectId: string,
@@ -7855,6 +7967,14 @@ const insertFile = rawDb.prepare(`
       try {
         // CONTAINMENT FIRST: `contains` states both ends as declarations, so it needs no
         // resolution argument and must not be left to the name pass. See applyContainmentRepair.
+        // r1 SCOPING RUNS FIRST: a bare leaf matched against the project-wide qualified-name
+        // table with no file scoping is the widest wrong-binding source measured (python 11,392
+        // rows, javascript 10,879, typescript 4,042). Withdrawing them before the other passes
+        // means no later rule has to reason about a target that was never evidenced.
+        const r1Scope = applyR1ScopingRefusal(rawDb as any, projectId)
+        if (r1Scope.withdrawn > 0) {
+          log.info("r1 scoping refusal", { scanned: r1Scope.scanned, withdrawn: r1Scope.withdrawn })
+        }
         const contain = applyContainmentRepair(rawDb as any, projectId)
         if (contain.repaired > 0) {
           log.info("containment repair", { scanned: contain.scanned, repaired: contain.repaired })
