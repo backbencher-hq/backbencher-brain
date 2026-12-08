@@ -850,6 +850,63 @@ console.log("Containment repair — a contains edge binds to the member its OWN 
 }
 
 console.log("")
+console.log("Terminal local binding — correct rows must SAY they are correct, not sit unexplained")
+{
+  const { applyP02BindingGates } = await import("../../src/ast/parallel-indexer")
+  // A `uses` row with metadata.localBinding proved the name is bound in a local scope. It can
+  // never name a project declaration, so unresolved is the RIGHT answer. But it carried no
+  // policy, so every census counted it as an unexplained gap: 14,657 of moment's 14,833
+  // unreasoned `uses` rows were this class (javascript lane, 2026-12-07).
+  const fileT = `${projectId}:localbind-a.js`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'localbind-a.js', 'localbind-a.js', 'javascript', 'seed', 0, 0, 0)`,
+  ).run(fileT, projectId)
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_symbol
+       (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+     VALUES (?, ?, ?, 'fnA', 'fnA', 'function', 'file', 1)`,
+  ).run(`${projectId}:lb-src`, projectId, fileT)
+
+  const mk = (id: string, meta: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, NULL, ?, 'uses', 1.0, ?)`,
+    ).run(id, projectId, `${projectId}:lb-src`, "someLocal", meta)
+
+  mk(`${projectId}:rel:lb-terminal`, JSON.stringify({ localBinding: true, localBindingScope: "1:9" }))
+  mk(`${projectId}:rel:lb-other`, JSON.stringify({ bareRead: true }))
+
+  applyP02BindingGates(db as any, projectId)
+
+  const terminal = one(
+    `SELECT json_extract(metadata,'$.bindingPolicy') AS p, target_symbol_id AS t
+       FROM brain_relationship WHERE project_id = ? AND id = ?`, `${projectId}:rel:lb-terminal`)
+  const other = one(
+    `SELECT json_extract(metadata,'$.bindingPolicy') AS p
+       FROM brain_relationship WHERE project_id = ? AND id = ?`, `${projectId}:rel:lb-other`)
+
+  check(
+    "a terminal localBinding row is LABELLED as terminal",
+    terminal?.p === "terminal-local-binding",
+    `bindingPolicy=${String(terminal?.p)}`,
+  )
+  check(
+    "and labelling it does NOT bind it (the label records, it does not resolve)",
+    terminal?.t === null || terminal?.t === undefined,
+    `target=${String(terminal?.t)}`,
+  )
+  check(
+    "a row WITHOUT localBinding is not swept up by the label",
+    other?.p === null || other?.p === undefined || other?.p !== "terminal-local-binding",
+    `bindingPolicy=${String(other?.p)} (only localBinding rows may carry this)`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)
