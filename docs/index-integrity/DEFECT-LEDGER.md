@@ -826,3 +826,59 @@ Cloning was authorised to settle this on a corpus where the qualified type is de
 3. **`microsoft/TypeScript` HEAD cannot supply it either, for two independent reasons.** The repo's compiler is now **Go** (`tsc/internal/checker/checker.go`), so the TypeScript code that would carry qualified types no longer exists there. And the `.d.ts` files that DO declare namespaces (`lib.es*.d.ts`, 248 of them) are **excluded from indexing by design** — `analysis-exclusions.ts:44` lists `%.d.ts`, `%.d.mts`, `%.d.cts` in `EXCLUDED_FILE_LIKES`, and the vue store confirms it: **0 `.d.ts` files indexed**. This also means **DefinitelyTyped would index to nearly nothing**, since its content is `.d.ts` by definition.
 
 **Verdict: TS-T2 stays refused, now with the corrected reason.** The earlier refusal said "the qualifier is external, so it cannot be resolved". The measured truth is narrower and different: a same-file-namespace qualifier IS provable and IS currently missed, but **the population of real code that needs it is 0 across 4 corpora**, while the `external-import` qualifier population (`puppeteer.Page`) is the one that actually occurs and genuinely cannot be resolved. Fixing `typeLeafName` for `nested_type_identifier` would therefore be a correctness improvement with zero measured effect, and carries a real hazard: it would also start emitting owners for `puppeteer.Page`-style receivers, whose leaf types are absent from the project — trading a NULL for a *name-based* owner that the resolver might then bind wrongly. That is why it is refused rather than fixed.
+
+## TS-T6 — THE APPLICABLE-TYPE CENSUS (TypeScript, 5,895-file complete corpus)
+
+Corpus: `vscode-complete` = `src/vs/{base,platform,editor,workbench/api}` from `microsoft/vscode`
+(5,895 files, 287,662 symbols, **1,215,428 relationships**, 84,012 imports, 691,151 resolved).
+Generated at 22:0x on the settled store after `--force` + `--post`. Scope per type is decided by the
+**file path embedded in the relationship id**, not by a join through `source_symbol_id` (which is NULL
+on the majority of rows — 22,359 of 35,695 in the vue store — so a join silently drops most of the
+population and would have made this table wrong).
+
+| type | TS total | resolved | external | unresolved | unres% |
+|---|---:|---:|---:|---:|---:|
+| calls | 629,727 | 253,824 | 54,018 | 321,885 | 51.1% |
+| uses | 126,535 | 29,613 | 6 | 96,916 | 76.6% |
+| references | 157,190 | 119,418 | 24,818 | 12,954 | 8.2% |
+| instantiates | 43,328 | 42,571 | 7 | 750 | 1.7% |
+| imports | 83,999 | 75,501 | 4,350 | 4,148 | 4.9% |
+| exports | 22,395 | 22,369 | 2 | 24 | 0.1% |
+| extends | 4,388 | 4,102 | 195 | 91 | 2.1% |
+| implements | 2,127 | 2,025 | 20 | 82 | 3.9% |
+| overrides | 4,925 | 4,925 | 0 | **0** | **0.0%** |
+| decorates | 304 | 216 | 0 | 88 | 28.9% |
+| renders | 5 | 2 | 0 | 3 | 60.0% |
+
+**Top unresolved reason per type** (full splits in the census script output): `calls` — 271,705
+`withdrawn-unproven-receiver` (84%), 25,410 `withdrawn-owner-without-provable-member`, 10,218
+`terminal-local-binding`; `uses` — 76,089 `withdrawn-unproven-receiver` (79%), 11,947
+`refused-field-access`, 4,850 `terminal-local-binding`; `references` — 7,763 no-marker-unrecorded
+(TS-T3/TS-T4 territory), 4,603 terminal; every other type is ≥ 88% "no-marker/unrecorded", i.e. the
+unrecorded-reason classes this lane already reported, not a new failure mode.
+
+**Two apparent defects that MEASUREMENT DISSOLVED — reported here so nobody re-opens them:**
+- **`decorates` 88 unresolved (28.9%)** — all 88 are `extHostNamedCustomer` (81) / `extHostCustomer` (7).
+  They are declared in `src/vs/services/extensions/common/extHostCustomers.ts`, which **is not in the
+  staged subset** — a sampling artifact of my own corpus construction, not an analyzer gap. Proven by
+  fixture: a complete two-file fixture (`import { namedCustomer } from './dec.js'` + `@namedCustomer(1)`)
+  emits `decorates -> namedCustomer` with `evidenceClass: structural`. No defect.
+- **`renders` 3 unresolved of 5** — the type has 5 rows in 5,895 files; not a population.
+
+## TS-T7 — `instantiates` IS NOT THE FLEET-WIDE GAP ON TYPESCRIPT (it is 1.7%)
+
+The lead's note that `instantiates` is a real gap fleet-wide (58% Scala, 31.6% react) does **not**
+reproduce on TypeScript. On the complete corpus `instantiates` is **750 unresolved of 43,328 = 1.7%**,
+the third-best type in the table. Decomposition of those 750 (declarability of the instantiated name
+against the corpus symbol table):
+- **607 (81%)** — the class is **absent from the corpus entirely** (`MenuItem`, `DOMRect`,
+  `EditorPosition`, `PassThrough`, `X509Certificate`, `OffscreenCanvas` — verified: 0 declarations in
+  the staged tree). These are constructors of out-of-tree modules; no resolution can reach them.
+- **124 (17%)** — multiple declarations of the name; binding by name would be the retracted guess.
+- **26 (3.5%)** — declared exactly once, i.e. the only genuinely repairable population, and inside that
+  set the shapes are `Menu`/`Transform`/`ZipFile` repeated — worth one file's investigation, not a
+  redesign.
+
+So the honest answer to the lead's question: **on TypeScript the `instantiates` failures are
+predominantly ABSENT declarations, not unproven constructors of known classes.** The fleet headline
+does not transfer to this lane, and the reachable population is 26 rows.
