@@ -1,0 +1,397 @@
+{
+  "store": ".tmp-go-lane/data-after/projects/69efef1240f5f463dff3db416b4a972aadcc6c3f/brain.db",
+  "corpus": ".tmp-go-lane/corpus-small",
+  "goModule": "github.com/hashicorp/consul",
+  "receipt": {
+    "brain_relationship_total": 23730,
+    "resolved_target_symbol_id_not_null": 15798,
+    "examined": 15798,
+    "source_symbol_id_null_by_type": {
+      "uses": 3,
+      "references": 4,
+      "contains": 87
+    }
+  },
+  "perType": {
+    "calls": {
+      "resolved": 1660,
+      "verifiedOK": 1486,
+      "wrong": 0,
+      "unverifiable": 174,
+      "reasons": {
+        "member-access-needs-receiver-typing": 174
+      },
+      "wrongSamples": []
+    },
+    "contains": {
+      "resolved": 3350,
+      "verifiedOK": 3350,
+      "wrong": 0,
+      "unverifiable": 0,
+      "reasons": {},
+      "wrongSamples": []
+    },
+    "exports": {
+      "resolved": 1388,
+      "verifiedOK": 1358,
+      "wrong": 0,
+      "unverifiable": 30,
+      "reasons": {
+        "export-line-off-by-block": 30
+      },
+      "wrongSamples": []
+    },
+    "extends": {
+      "resolved": 1,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 1,
+      "reasons": {
+        "semantics-not-covered-by-this-pass": 1
+      },
+      "wrongSamples": []
+    },
+    "implements": {
+      "resolved": 9,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 9,
+      "reasons": {
+        "semantics-not-covered-by-this-pass": 9
+      },
+      "wrongSamples": []
+    },
+    "instantiates": {
+      "resolved": 2102,
+      "verifiedOK": 2052,
+      "wrong": 41,
+      "unverifiable": 9,
+      "reasons": {
+        "qualified-wrong-package": 6,
+        "bare-name-cross-package": 18,
+        "member-access-needs-receiver-typing": 9,
+        "qualified-by-external-import-but-bound-in-project": 16,
+        "member-access-bound-to-package-level-symbol": 1
+      },
+      "wrongSamples": [
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAPI_AgentMetrics:47:Timer:instantiates:55",
+          "type": "instantiates",
+          "src": "api/agent_test.go:55",
+          "boundTo": "Timer",
+          "boundIn": "lib/ttlcache/eviction.go",
+          "targetKind": "struct",
+          "line": "timer := &retry.Timer{Timeout: 10 * time.Second, Wait: 500 * time.Millisecond}",
+          "expr": "retry.Timer",
+          "why": "retry.Timer names package sdk/testutil/retry, target is in lib/ttlcache"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAPI_AgentHost:75:Timer:instantiates:81",
+          "type": "instantiates",
+          "src": "api/agent_test.go:81",
+          "boundTo": "Timer",
+          "boundIn": "lib/ttlcache/eviction.go",
+          "targetKind": "struct",
+          "line": "timer := &retry.Timer{}",
+          "expr": "retry.Timer",
+          "why": "retry.Timer names package sdk/testutil/retry, target is in lib/ttlcache"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAPI_NewClient_TokenFileCLIFirstPriority:374:Config:instantiates:378",
+          "type": "instantiates",
+          "src": "api/agent_test.go:378",
+          "boundTo": "Config",
+          "boundIn": "acl/acl.go",
+          "targetKind": "struct",
+          "line": "config := Config{",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAPI_NewClient_TokenCLISecondPriority:390:Config:instantiates:394",
+          "type": "instantiates",
+          "src": "api/agent_test.go:394",
+          "boundTo": "Config",
+          "boundIn": "acl/acl.go",
+          "targetKind": "struct",
+          "line": "config := Config{",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:SetupTLSConfig:556:Config:instantiates:557",
+          "type": "instantiates",
+          "src": "api/api.go:557",
+          "boundTo": "Config",
+          "boundIn": "api/api.go",
+          "targetKind": "struct",
+          "line": "tlsClientConfig := &tls.Config{",
+          "expr": "tls.Config",
+          "why": "qualifier tls is an EXTERNAL import (crypto/tls); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:SetupTLSConfig:556:Config:instantiates:595",
+          "type": "instantiates",
+          "src": "api/api.go:595",
+          "boundTo": "Config",
+          "boundIn": "api/api.go",
+          "targetKind": "struct",
+          "line": "rootConfig := &rootcerts.Config{",
+          "expr": "rootcerts.Config",
+          "why": "a member access (`x.Config`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:NewHttpClient:803:Client:instantiates:804",
+          "type": "instantiates",
+          "src": "api/api.go:804",
+          "boundTo": "Client",
+          "boundIn": "api/api.go",
+          "targetKind": "struct",
+          "line": "client := &http.Client{",
+          "expr": "http.Client",
+          "why": "qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api_test.go:TestAPI_DefaultConfig_env:461:Config:instantiates:494",
+          "type": "instantiates",
+          "src": "api/api_test.go:494",
+          "boundTo": "Config",
+          "boundIn": "acl/acl.go",
+          "targetKind": "struct",
+          "line": "for i, config := range []*Config{",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        }
+      ]
+    },
+    "mixes_in": {
+      "resolved": 21,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 21,
+      "reasons": {
+        "semantics-not-covered-by-this-pass": 21
+      },
+      "wrongSamples": []
+    },
+    "overrides": {
+      "resolved": 1,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 1,
+      "reasons": {
+        "semantics-not-covered-by-this-pass": 1
+      },
+      "wrongSamples": []
+    },
+    "references": {
+      "resolved": 3634,
+      "verifiedOK": 3447,
+      "wrong": 150,
+      "unverifiable": 37,
+      "reasons": {
+        "embedded-field-declared-on-line": 3,
+        "line-imprecise-name-elsewhere-in-declaration": 6,
+        "bare-name-cross-package": 43,
+        "qualified-by-external-import-but-bound-in-project": 59,
+        "member-access-needs-receiver-typing": 28,
+        "qualified-wrong-package": 45,
+        "member-access-bound-to-package-level-symbol": 3
+      },
+      "wrongSamples": [
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/acl_test.go:prepTokenPolicies:244:ACL:references:244",
+          "type": "references",
+          "src": "api/acl_test.go:244",
+          "boundTo": "ACL",
+          "boundIn": "acl/policy.go",
+          "targetKind": "property",
+          "line": "func prepTokenPolicies(t *testing.T, acl *ACL) (policies []*ACLPolicy) {",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/acl_test.go:prepTokenPoliciesInPartition:248:ACL:references:248",
+          "type": "references",
+          "src": "api/acl_test.go:248",
+          "boundTo": "ACL",
+          "boundIn": "acl/policy.go",
+          "targetKind": "property",
+          "line": "func prepTokenPoliciesInPartition(t *testing.T, acl *ACL, partition string) (policies []*ACLPolicy) {",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:Headers:642:Header:references:650",
+          "type": "references",
+          "src": "api/api.go:650",
+          "boundTo": "Header",
+          "boundIn": "api/agent.go",
+          "targetKind": "property",
+          "line": "ret := make(http.Header)",
+          "expr": "http.Header",
+          "why": "qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:NewClient:675:Header:references:798",
+          "type": "references",
+          "src": "api/api.go:798",
+          "boundTo": "Header",
+          "boundIn": "api/agent.go",
+          "targetKind": "property",
+          "line": "return &Client{config: *config, headers: make(http.Header)}, nil",
+          "expr": "http.Header",
+          "why": "qualifier http is an EXTERNAL import (net/http); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:IsRetryableError:956:Error:references:961",
+          "type": "references",
+          "src": "api/api.go:961",
+          "boundTo": "Error",
+          "boundIn": "api/api.go",
+          "targetKind": "method",
+          "line": "if _, ok := err.(net.Error); ok {",
+          "expr": "net.Error",
+          "why": "qualifier net is an EXTERNAL import (net); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:QueryOptions:112:Context:references:209",
+          "type": "references",
+          "src": "api/api.go:209",
+          "boundTo": "Context",
+          "boundIn": "api/api.go",
+          "targetKind": "method",
+          "line": "ctx context.Context",
+          "expr": "context.Context",
+          "why": "qualifier context is an EXTERNAL import (context); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:Context:226:Context:references:226",
+          "type": "references",
+          "src": "api/api.go:226",
+          "boundTo": "Context",
+          "boundIn": "api/api.go",
+          "targetKind": "method",
+          "line": "func (o *QueryOptions) Context() context.Context {",
+          "expr": "context.Context",
+          "why": "qualifier context is an EXTERNAL import (context); no project declaration can be what this line names"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/api.go:WithContext:233:Context:references:233",
+          "type": "references",
+          "src": "api/api.go:233",
+          "boundTo": "Context",
+          "boundIn": "api/api.go",
+          "targetKind": "method",
+          "line": "func (o *QueryOptions) WithContext(ctx context.Context) *QueryOptions {",
+          "expr": "context.Context",
+          "why": "qualifier context is an EXTERNAL import (context); no project declaration can be what this line names"
+        }
+      ]
+    },
+    "uses": {
+      "resolved": 3632,
+      "verifiedOK": 1328,
+      "wrong": 84,
+      "unverifiable": 2220,
+      "reasons": {
+        "member-access-needs-receiver-typing": 2159,
+        "member-access-bound-to-package-level-symbol": 46,
+        "only-callee-mentions-on-line": 61,
+        "bare-name-cross-package": 17,
+        "qualified-by-external-import-but-bound-in-project": 18,
+        "qualified-wrong-package": 3
+      },
+      "wrongSamples": [
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:acl/policy.go:parse:313:PolicyRules:uses:319",
+          "type": "uses",
+          "src": "acl/policy.go:319",
+          "boundTo": "PolicyRules",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "if err := p.PolicyRules.Validate(conf); err != nil {",
+          "expr": "p.PolicyRules",
+          "why": "a member access (`x.PolicyRules`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:acl/policy_authorizer.go:newPolicyAuthorizer:346:PolicyRules:uses:349",
+          "type": "uses",
+          "src": "acl/policy_authorizer.go:349",
+          "boundTo": "PolicyRules",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "return newPolicyAuthorizerFromRules(&policy.PolicyRules, ent)",
+          "expr": "policy.PolicyRules",
+          "why": "a member access (`x.PolicyRules`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:acl/policy_merger.go:Merge:383:PolicyRules:uses:384",
+          "type": "uses",
+          "src": "acl/policy_merger.go:384",
+          "boundTo": "PolicyRules",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "m.policyRulesMergeContext.merge(&policy.PolicyRules)",
+          "expr": "policy.PolicyRules",
+          "why": "a member access (`x.PolicyRules`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:acl/policy_merger.go:Policy:389:PolicyRules:uses:391",
+          "type": "uses",
+          "src": "acl/policy_merger.go:391",
+          "boundTo": "PolicyRules",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "m.policyRulesMergeContext.fill(&merged.PolicyRules)",
+          "expr": "merged.PolicyRules",
+          "why": "a member access (`x.PolicyRules`) bound to a struct declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:acl/testing.go:RequirePermissionDeniedError:14:Resource:uses:20",
+          "type": "uses",
+          "src": "acl/testing.go:20",
+          "boundTo": "Resource",
+          "boundIn": "acl/authorizer.go",
+          "targetKind": "type",
+          "line": "require.Equal(t, v.Resource, resource)",
+          "expr": "v.Resource",
+          "why": "a member access (`x.Resource`) bound to a type declared at package level; a member access denotes a member of the receiver's type"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/acl_test.go:TestAPI_ACLToken_CreateReadDelete:333:Name:uses:352",
+          "type": "uses",
+          "src": "api/acl_test.go:352",
+          "boundTo": "Name",
+          "boundIn": "acl/errors_ce.go",
+          "targetKind": "property",
+          "line": "Name: policies[2].Name,",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/acl_test.go:TestAPI_ACLToken_CreateUpdate:386:Name:uses:402",
+          "type": "uses",
+          "src": "api/acl_test.go:402",
+          "boundTo": "Name",
+          "boundIn": "acl/errors_ce.go",
+          "targetKind": "property",
+          "line": "Name: policies[2].Name,",
+          "expr": null,
+          "why": "bare identifier bound to another package; Go has no such scope"
+        },
+        {
+          "row": "69efef1240f5f463dff3db416b4a972aadcc6c3f:rel:69efef1240f5f463dff3db416b4a972aadcc6c3f:api/agent_test.go:TestAPI_AgentReload_MultiPort:142:Default:uses:185",
+          "type": "uses",
+          "src": "api/agent_test.go:185",
+          "boundTo": "Default",
+          "boundIn": "acl/authorizer.go",
+          "targetKind": "constant",
+          "line": "require.True(t, service.Ports[0].Default)",
+          "expr": null,
+          "why": "a member access (`x.Default`) bound to a constant declared at package level; a member access denotes a member of the receiver's type"
+        }
+      ]
+    }
+  }
+}

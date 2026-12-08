@@ -414,3 +414,36 @@ It does NOT resolve anything and does NOT shrink the unresolved count. It reclas
 confidently-wrong rows out of "resolved", which will RAISE the unresolved count. That is the
 correct direction under this campaign's own rule, and any report that shows unresolved going down
 after a verification pass should be suspected of converting UNVERIFIABLE into OK.
+
+---
+
+## HAZARD 5: `source_symbol_id` IS NULL FOR MOST OF THE ROWS YOU NEED IT FOR
+
+The r1 scoping fix (`9e5b96e3a`) joined `brain_relationship.source_symbol_id` to reach the source
+file. On the react store that column is NULL for **33,078 of the 39,416** rows the pass exists to
+examine. The pass therefore scanned 6,338 rows, withdrew 0, and reported `withdrawn: 0` — and the
+defect looked closed. It was not.
+
+This is the SAME instrument bug this campaign had already documented twice, committed by the lead
+in the fix written to address it. The general statement, which should now be treated as a rule
+rather than a warning:
+
+> **A pass whose purpose is to examine unresolved or mis-resolved rows CANNOT join through
+> `source_symbol_id`.** Those rows are exactly the population where it is NULL. Read the source
+> from the ROW ID instead, which carries it in two shapes:
+> - `<project>:rel:file:<relativePath>:<name>:<relType>:<line>` — source is a FILE
+> - `<project>:rel:<sourceSymbolId>:<targetName>:<relType>:<line>` — source is a symbol
+
+Fixed in `5b134e6b8`: 39,416 scanned, 29,180 withdrawn, 10,236 kept. The kept rows all have an
+import reaching the target's file, which is the evidence the filter discriminates rather than
+refuses wholesale.
+
+**How this was caught:** lane-javascript reported that `r1-qualified-name` accounted for 15,622 of
+15,622 wrong calls on moment — a two-orders-of-magnitude disagreement with my own pass's
+"withdrawn: 0" on the same strategy. Two instruments disagreeing is the only reason this was
+found. A consistent story from one instrument would have shipped.
+
+### The lesson for the remaining lanes
+When a lane's measurement disagrees with the lead's, **do not reconcile it by assuming one is
+sloppy**. Re-derive. Here the lead was wrong and the lane was right, and the disagreement was the
+single most valuable signal of the session.
