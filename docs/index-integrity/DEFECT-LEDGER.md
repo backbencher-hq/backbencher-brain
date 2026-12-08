@@ -865,20 +865,34 @@ unrecorded-reason classes this lane already reported, not a new failure mode.
   emits `decorates -> namedCustomer` with `evidenceClass: structural`. No defect.
 - **`renders` 3 unresolved of 5** — the type has 5 rows in 5,895 files; not a population.
 
-## TS-T7 — `instantiates` IS NOT THE FLEET-WIDE GAP ON TYPESCRIPT (it is 1.7%)
+## TS-T7 — `instantiates` ON TYPESCRIPT: 1.7%, AND MY FIRST DECOMPOSITION OF IT WAS WRONG
 
-The lead's note that `instantiates` is a real gap fleet-wide (58% Scala, 31.6% react) does **not**
-reproduce on TypeScript. On the complete corpus `instantiates` is **750 unresolved of 43,328 = 1.7%**,
-the third-best type in the table. Decomposition of those 750 (declarability of the instantiated name
-against the corpus symbol table):
-- **607 (81%)** — the class is **absent from the corpus entirely** (`MenuItem`, `DOMRect`,
-  `EditorPosition`, `PassThrough`, `X509Certificate`, `OffscreenCanvas` — verified: 0 declarations in
-  the staged tree). These are constructors of out-of-tree modules; no resolution can reach them.
-- **124 (17%)** — multiple declarations of the name; binding by name would be the retracted guess.
-- **26 (3.5%)** — declared exactly once, i.e. the only genuinely repairable population, and inside that
-  set the shapes are `Menu`/`Transform`/`ZipFile` repeated — worth one file's investigation, not a
-  redesign.
+**The headline survives.** `instantiates` is **750 unresolved of 43,328 = 1.7%** on the complete corpus
+(the census definition excludes the 7 rows carrying `isExternalTarget`; the raw NULL count is 757). It
+is the third-best type in the table, so the fleet note that `instantiates` is a real gap (58% Scala,
+31.6% react) **does not reproduce on TypeScript**.
 
-So the honest answer to the lead's question: **on TypeScript the `instantiates` failures are
-predominantly ABSENT declarations, not unproven constructors of known classes.** The fleet headline
-does not transfer to this lane, and the reachable population is 26 rows.
+**The decomposition I first wrote here was wrong, and I am recording the correction rather than the
+conclusion.** I claimed the 607 names absent from the staged subset were "constructors of out-of-tree
+modules; no resolution can reach them." That was inference, not measurement, and checking it showed the
+opposite for the majority. Classifying those 607 names by **the store's own `imports` rows** (a relative
+specifier means the type is project code, a bare one means a package):
+
+| origin of the instantiated name | rows | meaning |
+|---|---:|---|
+| imported by a **relative** specifier | **319** | **PROJECT type my staged subset excluded** — a sampling artifact of my own corpus, not a defect |
+| imported only by a **bare** specifier | 178 | genuinely external (`electron` 72, `stream` 24, `@microsoft` 24, `crypto` 21, `events` 13) |
+| no `imports` row for the name | 110 | undetermined |
+| declared exactly once inside the subset | 26 | the only population the subset can honestly call repairable |
+| declared multiple times inside the subset | 124 | name binding would be the retracted guess |
+
+So the correct statement is narrower than what I first committed: **`instantiates` is 1.7% unresolved on
+TypeScript, and that residual cannot be apportioned from this corpus at all** — 319 of its 607
+"absent" names are project types the subset did not include, and 110 more have no import evidence either
+way. The 26-row "repairable" figure I published is a lower bound that says more about my corpus than
+about the analyzer, and must not be quoted as the reachable population.
+
+**The lesson is the one this campaign keeps re-learning:** "absent from the corpus" and "absent from the
+project" are different claims, and only the second licenses a conclusion about the analyzer. My first
+version asserted the second from evidence about the first. Caught by checking the claim against the
+data it was derived from, before the lead acted on it.
