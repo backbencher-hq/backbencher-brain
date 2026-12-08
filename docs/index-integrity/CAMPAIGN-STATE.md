@@ -667,3 +667,31 @@ The lane checked what they were instead of reporting the 37, and reported the tr
 
 Every one yields a SMALLER set and reports a clean zero. The test for a new candidate is:
 **does a smaller-than-expected map turn into a passing result?**
+
+---
+
+## JAVA, MEASURED SEQUENTIALLY ON THE REAL STORE (the stale 9.00% is dead)
+
+Run on a copy of the 807,197-row guava store, all four guards in the wired order:
+
+```
+before                                   resolved 435,933
+g1 static-import precedence   withdrawn   5,530   (agreed kept 31,349)
+g2 override self-edge         withdrawn  19,354   (cross-symbol kept 826)
+g3 cross-reactor              withdrawn  88,822   (same-reactor kept 298,275,
+                                                   held back 1,323 - no local twin)
+g4 override declaring rebind      bound     +45
+after                                    resolved 322,272
+```
+
+**Net: 113,661 rows removed from `resolved`, 45 rebound.** The published Java figure of 37,205
+wrong out of 413,304 (9.00%) was measured against a store built before any of these guards existed.
+It cannot be corrected by arithmetic - the wrong count has to be re-measured on a store where the
+guards have run - but the population those 37,205 sat in is now 22% smaller and the specific rows
+carrying the defect classes are gone.
+
+Note g3 withdraws 88,822 here rather than the 91,640 measured standalone: g1 and g2 run first and
+remove some rows it would otherwise have seen. The guards are sequential and not double-counted.
+
+**Java remains the fleet's largest unmeasured block.** The table stays marked STALE until the lane
+rebuilds and re-verifies.
