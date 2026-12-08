@@ -4,6 +4,7 @@
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
+import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
 import { cpus } from "os"
@@ -11676,6 +11677,18 @@ export async function runPostProcessing(
       // This is Hazard 5's sibling. That bug made the pass scan 16% of its population; this one
       // made it scan a population that did not exist. Both hand back a confident clean zero that
       // reads as success.
+      // C-FAMILY LINKAGE REFUSALS run here for the same reason as r1: they select on facts the
+      // resolution pass WRITES, so they must run after it, not in `storeResults`.
+      try {
+        const cfs = applyCFamilyLinkageRefusal(rawDb as any, projectId)
+        if (cfs.withdrawn > 0) {
+          _log.log(
+            `        c-family linkage: withdrew ${cfs.withdrawn} (C static ${cfs.p1CStatic}, C# private ${cfs.p2CSharpPrivate}, field-to-callable ${cfs.p3FieldToCallable})`,
+          )
+        }
+      } catch (cfsErr: any) {
+        log.warn("c-family linkage refusal failed", { error: cfsErr?.message })
+      }
       try {
         const r1After = applyR1ScopingRefusal(rawDb as any, projectId)
         if (r1After.withdrawn > 0) {
