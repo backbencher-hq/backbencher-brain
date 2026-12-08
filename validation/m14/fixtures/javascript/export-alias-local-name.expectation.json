@@ -1,0 +1,23 @@
+{
+  "fixtureId": "javascript/export-alias-local-name",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PINS localName on ANY aliased export specifier, not only `as default`. Pre-fix, `export { var_builder as var }` published `var` and dropped `var_builder` entirely, so nothing tied the published edge to its declaration. The forbid rows pin the two things the widening must NOT do: publish the local name as if it were exported, and attach metadata to an UNALIASED export.",
+  "expectSymbols": [
+    { "name": "var_builder" },
+    { "name": "plain" }
+  ],
+  "expectExports": [
+    { "name": "var" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "exports",
+      "target": "var",
+      "meta.localName": "var_builder"
+    }
+  ],
+  "forbidRelationships": [
+    { "type": "exports", "target": "var_builder" }
+  ]
+}

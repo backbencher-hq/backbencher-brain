@@ -4383,7 +4383,28 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 name: isAsDefault ? "default" : exportName,
                 isDefault: isAsDefault,
                 range: this.nodeToRange(spec),
-                metadata: isAsDefault ? { viaAliasDefault: true, localName: spec.childForFieldName("name")?.text } : undefined,
+                // LOCAL NAME ON EVERY ALIAS, NOT ONLY ON `as default`.
+                //
+                // The row's published `name` must be the ALIAS (`export { a as b }` exports b — J6
+                // above), so the local binding `a` is not a public name and could not be published
+                // in `name`. But dropping it entirely loses the only evidence that ties the edge the
+                // module really publishes to the declaration that produces it: for
+                // `export { var_builder as var }` the store held `var` and no `var_builder` at all,
+                // so a consumer asking "which declaration exports this edge" had nothing to match.
+                //
+                // `viaAliasDefault` REMAINS EXACTLY AS NARROW AS IT WAS. It is a different fact —
+                // "the alias is the literal `default` keyword, so this is a DEFAULT export" — and
+                // code branches on it. Widening the metadata must not widen that flag.
+                //
+                // An UNALIASED `export { x }` STILL WRITES NO METADATA. It has no alias; recording
+                // `localName: x` there would make every plain export look aliased to any consumer
+                // that treats the presence of `localName` as "this is an alias".
+                metadata: aliasNode && spec.childForFieldName("name")?.text
+                  ? {
+                      ...(isAsDefault ? { viaAliasDefault: true } : {}),
+                      localName: spec.childForFieldName("name")!.text,
+                    }
+                  : undefined,
               })
             }
           }
