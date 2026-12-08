@@ -4079,6 +4079,7 @@ export function buildStoreableSpans(
   return out
 }
 
+
 /** The JS-family languages whose scope names are noise, shared by the factory below and by every
  *  caller that needs the same judgement. A pure constant — hoisting it cannot change behaviour. */
 const JS_FAMILY = new Set(["javascript", "typescript", "tsx", "vue", "svelte"])
@@ -4284,33 +4285,6 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
 }
 
 /**
- * GO PACKAGE LOCALITY — a bare callee cannot name a declaration in another package.
- *
- * Go's scoping rule is a LANGUAGE fact, not an inference: an unqualified identifier
- * resolves in the file block, then the package block, and NEVER in another package. So a
- * `calls`/`uses`/`references` row whose source expression is BARE, whose bound target
- * lives in a DIFFERENT package directory, and whose leaf IS declared in the calling
- * package, is provably mis-bound — not merely uncertain.
- *
- * Measured on the go lane's 472-file consul draw: 9,284 such rows. Verified against real
- * source rather than only against the store:
- *   `agent/config/builder.go:431` writes `c = Merge(c, c2)`; `Merge` is declared in
- *   `agent/config/merge.go`; the row was bound to `acl/enterprisemeta_ce.go`, a file that
- *   declares NO `Merge` at all.
- *   `internal/resource/resourcetest/acls.go:79` writes `res = Resource(...)`; `Resource`
- *   is declared in that same package's `builder.go`.
- *
- * The repair is a REBIND, not a refusal, and only when it is provable:
- *   - exactly ONE same-named candidate in the calling package -> rebind to it
- *   - MULTIPLE candidates -> DECLINE and unbind with a named reason (7,705 rows measured;
- *     choosing among same-package overloads is not a fact this pass has)
- *   - the leaf is not declared in the calling package at all -> leave untouched. The
- *     binding is then unproven, not refuted, and this pass does not touch unproven rows.
- *
- * The pure decision logic lives in `go-package-locality.ts` so a gate can call it without
- * dragging in the indexer; this function is the store-side application of it.
- */
-/**
  * CONTAINMENT REPAIR — a `contains` edge names its child, and the child may already be stored.
  *
  * `contains` is the one relationship an analyzer states with BOTH ends known: the owner and the
@@ -4375,11 +4349,38 @@ export function applyContainmentRepair(
   return out
 }
 
+/**
+ * GO PACKAGE LOCALITY — a bare callee cannot name a declaration in another package.
+ *
+ * Go's scoping rule is a LANGUAGE fact, not an inference: an unqualified identifier
+ * resolves in the file block, then the package block, and NEVER in another package. So a
+ * `calls`/`uses`/`references` row whose source expression is BARE, whose bound target
+ * lives in a DIFFERENT package directory, and whose leaf IS declared in the calling
+ * package, is provably mis-bound — not merely uncertain.
+ *
+ * Measured on the go lane's 472-file consul draw: 9,284 such rows. Verified against real
+ * source rather than only against the store:
+ *   `agent/config/builder.go:431` writes `c = Merge(c, c2)`; `Merge` is declared in
+ *   `agent/config/merge.go`; the row was bound to `acl/enterprisemeta_ce.go`, a file that
+ *   declares NO `Merge` at all.
+ *   `internal/resource/resourcetest/acls.go:79` writes `res = Resource(...)`; `Resource`
+ *   is declared in that same package's `builder.go`.
+ *
+ * The repair is a REBIND, not a refusal, and only when it is provable:
+ *   - exactly ONE same-named candidate in the calling package -> rebind to it
+ *   - MULTIPLE candidates -> DECLINE and unbind with a named reason (7,705 rows measured;
+ *     choosing among same-package overloads is not a fact this pass has)
+ *   - the leaf is not declared in the calling package at all -> leave untouched. The
+ *     binding is then unproven, not refuted, and this pass does not touch unproven rows.
+ *
+ * The pure decision logic lives in `go-package-locality.ts` so a gate can call it without
+ * dragging in the indexer; this function is the store-side application of it.
+ */
 export function applyGoPackageLocality(
   rawDb: any,
   projectId: string,
-): { rebound: number; unbound: number; scanned: number } {
-  const out = { rebound: 0, unbound: 0, scanned: 0 }
+): { rebound: number; unbound: number; scanned: number; instantiatesBound: number } {
+  const out = { rebound: 0, unbound: 0, scanned: 0, instantiatesBound: 0 }
   // dir of a project-relative path, "" at the root
   const dir = (p: string): string => {
     const i = p.lastIndexOf("/")
@@ -4446,6 +4447,52 @@ export function applyGoPackageLocality(
       setTarget.run(null, meta, r.id, projectId)
       out.unbound++
     }
+  }
+  // THE SAME PACKAGE-LOCALITY RULE, APPLIED TO UNBOUND `instantiates` ROWS.
+  //
+  // A Go composite literal `Foo{...}` with a BARE type name obeys the same scoping rule as a
+  // bare callee: it resolves in the file block, then the package block, and never in another
+  // package. The `calls` arm above only repairs rows that ARE bound (wrongly); this arm BINDS
+  // rows that were never bound at all, and on this corpus that is the larger win.
+  //
+  // Measured on the go lane's consul store: 3,997 unbound `instantiates` rows, of which 2,200
+  // carry a BARE qualifiedType. Among those, 1,465 name a type declared exactly ONCE in the
+  // calling package, 659 name one declared several times, and 76 name nothing local.
+  //
+  // Only the unambiguous first case is bound. The rule is otherwise identical to the callee
+  // arm: same package, exactly one candidate. A dotted spelling is left alone because the
+  // qualifier's import path - not this function - decides it.
+  const instRows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS tgt, sf.relative_path AS sp,
+              json_extract(r.metadata, '$.qualifiedType') AS qt
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND r.relationship_type = 'instantiates'
+          AND r.target_symbol_id IS NULL
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
+          AND sf.language = 'go'`,
+    )
+    .all(projectId) as any[]
+  const bindInst = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?, is_cross_file = 0,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', 'bound-go-bare-composite-literal-same-package',
+              '$.bindingBasis', 'package-locality',
+              '$.reasonCode', 'a-bare-type-name-resolves-in-its-own-package')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+  for (const r of instRows) {
+    const name = String(r.qt ?? r.tgt ?? "")
+    if (name.length === 0 || name.includes(".") || name.includes("/")) continue
+    const pkgDir = dir(String(r.sp ?? ""))
+    const instCands: string[] = (byPkg.get(pkgDir)?.get(name) ?? []) as string[]
+    if (instCands.length !== 1) continue
+    bindInst.run(instCands[0] as string, r.id, projectId)
+    out.instantiatesBound++
   }
   return out
 }

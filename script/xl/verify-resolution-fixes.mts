@@ -907,6 +907,71 @@ console.log("Terminal local binding — correct rows must SAY they are correct, 
 }
 
 console.log("")
+console.log("Go bare composite literal — an unbound instantiates binds inside its own package")
+{
+  const { applyGoPackageLocality } = await import("../../src/ast/parallel-indexer")
+  const mkGo = (id: string, rel: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_file
+         (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+       VALUES (?, ?, ?, ?, 'go', 'seed', 0, 0, 0)`,
+    ).run(id, projectId, rel, rel)
+  const pkgA = `${projectId}:gi-a.go`, pkgB = `${projectId}:gi-b.go`
+  mkGo(pkgA, "pkgA/type.go")
+  mkGo(pkgB, "pkgB/type.go")
+
+  const symGo = (id: string, name: string, file: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration)
+       VALUES (?, ?, ?, ?, ?, 'struct', 'file', 1)`,
+    ).run(id, projectId, file, name, name)
+
+  symGo(`${projectId}:gi-src`, "user", pkgA)          // the caller lives in pkgA
+  symGo(`${projectId}:gi-target`, "Widget", pkgA)     // declared ONCE in pkgA -> safe bind
+  symGo(`${projectId}:gi-other`, "Widget", pkgB)      // same name in ANOTHER package -> must not win
+  symGo(`${projectId}:gi-dup-a`, "Dup", pkgA)
+  symGo(`${projectId}:gi-dup-b`, "Dup", pkgA)         // two in one package -> decline
+
+  const inst = (id: string, name: string, qt: string) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_relationship
+         (id, project_id, source_symbol_id, target_symbol_id, target_external,
+          relationship_type, confidence, metadata)
+       VALUES (?, ?, ?, NULL, ?, 'instantiates', 1.0, ?)`,
+    ).run(id, projectId, `${projectId}:gi-src`, name, JSON.stringify({ qualifiedType: qt }))
+
+  inst(`${projectId}:rel:gi-widget`, "Widget", "Widget")
+  inst(`${projectId}:rel:gi-dup`, "Dup", "Dup")
+  inst(`${projectId}:rel:gi-qualified`, "Widget", "pkgB.Widget")
+
+  applyGoPackageLocality(db as any, projectId)
+
+  const widget = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:gi-widget`)
+  const dup = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:gi-dup`)
+  const qualified = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:rel:gi-qualified`)
+
+  check(
+    "a bare composite literal binds to its OWN package's type",
+    widget?.t === `${projectId}:gi-target`,
+    `target=${String(widget?.t)} (the same name in pkgB must not win)`,
+  )
+  check(
+    "a bare composite literal with TWO candidates in its package is DECLINED",
+    dup?.t === null || dup?.t === undefined,
+    `target=${String(dup?.t)}`,
+  )
+  check(
+    "a QUALIFIED composite type is left to the import-path rule, not this one",
+    qualified?.t === null || qualified?.t === undefined,
+    `target=${String(qualified?.t)}`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)
