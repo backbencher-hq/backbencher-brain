@@ -53,6 +53,7 @@
  * Without `--apply` it is READ-ONLY and reports what it would withdraw.
  */
 import Database from "better-sqlite3"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
 export const WITHDRAWN_REASON = "i13-no-reaching-import"
@@ -160,6 +161,58 @@ export function applyI13ScopingRefusal(
   const fileByRel = new Map<string, string>()
   for (const r of rawDb.prepare(`SELECT id, relative_path p FROM brain_file WHERE project_id = ?`).all(projectId) as any[]) fileByRel.set(String(r.p), String(r.id))
 
+  // ── AMBIENT AND GLOBAL NAMES ────────────────────────────────────────────────────────
+  //
+  // TWO FALSE-POSITIVE CLASSES, and both cost real bindings when absent. This module shipped
+  // WITHOUT either guard and withdrew 21 CORRECT bindings on the 5,895-file corpus -- caught by
+  // re-checking every proposed withdrawal against the independent verifier, which has both.
+  //
+  //   1. REGISTERED GLOBALS. A test setup file writes `global.waitForUpdate = fn`; every caller
+  //      then names it with no import, so "nothing reaches this file" is true and IRRELEVANT.
+  //   2. AMBIENT NAMESPACES. `export as namespace Vue` / `declare global { ... }` publish a name
+  //      project-wide with no import. `globalThis.Range` and `process` are the same idea.
+  //
+  // The ambient set MUST be read from the corpus TREE, not the store: the indexer excludes
+  // `.d.ts` by design (`analysis-exclusions.ts:44`), and that is exactly where ambient
+  // declarations live. A store-only scan silently misses every one.
+  const globals = new Set<string>()
+  const ambient = new Set<string>()
+  const readSrc = (abs: string): string | null => { try { return readFileSync(abs, "utf8") } catch { return null } }
+  const GLOBAL_ASSIGN = /(?:^|[^.\w])(?:global|globalThis|window)\s*(?:\.|\[)\s*['"]?([A-Za-z_$][\w$]*)['"]?\]?\s*=/g
+  const collect = (re: RegExp, src: string, out: Set<string>, group = 1) => {
+    re.lastIndex = 0
+    let m: RegExpExecArray | null
+    while ((m = re.exec(src))) { if (m[group]) out.add(m[group]!) }
+  }
+  const scanAmbient = (src: string) => {
+    collect(/export\s+as\s+namespace\s+([A-Za-z_$][\w$]*)/g, src, ambient)
+    const G = /declare\s+global\s*\{([\s\S]{0,4000}?)\n\}/g
+    G.lastIndex = 0
+    let gm: RegExpExecArray | null
+    while ((gm = G.exec(src))) collect(/(?:const|let|var|function|class|interface|namespace)\s+([A-Za-z_$][\w$]*)/g, gm[1] ?? "", ambient)
+    collect(/declare\s+(?:const|var|function|class|namespace)\s+([A-Za-z_$][\w$]*)/g, src, ambient)
+    collect(GLOBAL_ASSIGN, src, globals)
+  }
+  // indexed source files
+  for (const r of rawDb.prepare(`SELECT path p FROM brain_file WHERE project_id = ? AND path IS NOT NULL`).all(projectId) as any[]) {
+    const src = readSrc(String(r.p)); if (src) scanAmbient(src)
+  }
+  // plus declaration files the indexer excludes
+  {
+    const walk = (dir: string, depth: number) => {
+      if (depth > 8) return
+      let ents: any[]
+      try { ents = readdirSync(dir, { withFileTypes: true }) } catch { return }
+      for (const e of ents) {
+        if (e.name === "node_modules" || e.name === ".git") continue
+        const full = join(dir, e.name)
+        if (e.isDirectory()) walk(full, depth + 1)
+        else if (/\.d\.(ts|mts|cts)$/.test(e.name)) { const t = readSrc(full); if (t) scanAmbient(t) }
+      }
+    }
+    walk(root, 0)
+  }
+
   const namesOf = new Map<string, Set<string>>()
   const namesFor = (fileId: string): Set<string> => {
     let s = namesOf.get(fileId)
@@ -230,6 +283,17 @@ export function applyI13ScopingRefusal(
     if (!srel || !trel) continue
     if (srel === trel) continue
     const names = namesFor(String(r.sfile))
+    // ── GUARDS: a name that needs no import can never be refuted by "no import reaches" ──
+    const sp0 = String(r.spelling ?? "")
+    const q0 = sp0.includes(".") ? sp0.slice(0, sp0.lastIndexOf(".")) : ""
+    const q0Leaf = q0 ? q0.slice(q0.lastIndexOf(".") + 1) : ""
+    if (r.target && globals.has(String(r.target))) continue
+    if (r.owner && globals.has(String(r.owner))) continue
+    if (q0Leaf && globals.has(q0Leaf)) continue
+    if (r.target && ambient.has(String(r.target))) continue
+    if (r.owner && ambient.has(String(r.owner))) continue
+    if (q0 && ambient.has(q0)) continue
+    if (q0Leaf && ambient.has(q0Leaf)) continue
     let hit: RefusalRow | null = null
 
     // ── ARM 1: no reaching import ────────────────────────────────────────────────────
