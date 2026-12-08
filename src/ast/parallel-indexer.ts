@@ -15,6 +15,7 @@ import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBinding
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
+import * as os from "os"
 import { cpus } from "os"
 import * as path from "path"
 import { fork, type ChildProcess } from "child_process"
@@ -243,6 +244,47 @@ export async function calculateGravityScores(
 // CONFIGURATION
 // ============================================================================
 
+/**
+ * How many `bb index` processes (this one included) are running on this host.
+ *
+ * Used ONLY to divide the default worker count, so concurrent corpora do not oversubscribe the CPU
+ * and get each other's workers killed by the per-file watchdog. Returns 1 when the platform offers
+ * no process listing, which reproduces the pre-existing behaviour exactly.
+ *
+ * Deliberately best-effort: a wrong answer costs some parallelism, never correctness. A failure to
+ * enumerate is never an error.
+ */
+function activeIndexerCount(): number {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { execFileSync } = require("child_process")
+    // `comm` AND `args`: matching the arguments alone counts the WRAPPER processes too. Measured
+    // here, one real run produced three matches - two `bwrap` sandbox shells and the `bash -c`
+    // launcher - each of which merely CONTAINS the string, so the divisor would have been 3x too
+    // large and each indexer given a third of the workers it should have. Only a process whose
+    // executable IS node and whose argument list is an actual `bb index` invocation counts.
+    const out: string = execFileSync("ps", ["-eo", "comm=,args="], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 2000,
+    })
+    let n = 0
+    for (const line of out.split("\n")) {
+      const trimmed = line.trim()
+      if (!trimmed) continue
+      const sp = trimmed.indexOf(" ")
+      const comm = sp === -1 ? trimmed : trimmed.slice(0, sp)
+      const args = sp === -1 ? "" : trimmed.slice(sp + 1)
+      if (comm !== "node" && comm !== "bun") continue
+      // An invocation, not a mention: `node <path>/bb index <corpus>`.
+      if (/\bnode\s+\S*bb\s+index\s+\S/.test(args) || /\bbun\s+\S*bb\s+index\s+\S/.test(args)) n++
+    }
+    return Math.max(1, n)
+  } catch {
+    return 1
+  }
+}
+
 export const ParallelIndexerConfig = {
   // Concurrency tuning (leave some cores for the OS/DB).
   // BB_INDEX_CONCURRENCY (documented in docs/indexing/environment-variables.md) overrides the plateau;
@@ -251,7 +293,20 @@ export const ParallelIndexerConfig = {
   concurrency: (() => {
     const raw = Number(process.env.BB_INDEX_CONCURRENCY || 0)
     if (Number.isFinite(raw) && raw >= 1) return Math.max(1, Math.min(Math.floor(raw), 64))
-    return Math.max(2, Math.min(cpus().length - 1, 12))
+    const plateau = Math.max(2, Math.min(cpus().length - 1, 12))
+    // ── DIVIDE BY THE INDEXERS ALREADY RUNNING ON THIS HOST ──────────────────────────────────────
+    //
+    // The default used to be min(cpus-1, 12) regardless of what else was running. MEASURED on this
+    // 8-core box: two concurrent `bb index` runs forked 7+7=14 workers onto 8 cores, load average
+    // reached 19.5, and the per-file watchdog killed workers whose only fault was sharing the
+    // machine. Each kill loses a FILE - u-kotlin and u-swift both ended
+    // `missingAfterRecovery: 1` and were recorded `partial` for a file that never parsed.
+    //
+    // This is not operator error to be managed by hand: the campaign runs several corpora at once
+    // by design, and the store lock is PER PROJECT, so it deliberately permits exactly this. Making
+    // the default divide is the honest fix; an explicit BB_INDEX_CONCURRENCY or CLI --concurrency
+    // still wins outright for a deliberate single run.
+    return Math.max(2, Math.floor(plateau / activeIndexerCount()))
   })(),
 
   // Hard timeout per file in ms - worker gets KILLED if exceeded.
@@ -2214,18 +2269,41 @@ export async function processWithWorkerPool(
           lastStallEndedAt,
           timeoutMs,
           deferrals: batch.deferrals ?? 0,
+          // HOST OVERSUBSCRIPTION. The fraction test above only excuses a worker when the PARENT
+          // was blocked; it cannot excuse one starved by another process, because a responsive
+          // parent produces no stall evidence at all. MEASURED on this 8-core box with two
+          // `bb index` runs in flight: each forks min(cpus-1,12)=7 workers, so 14 competed for 8
+          // cores at load 19.5; react-clean lost 18 workers, u-kotlin 15, u-swift 12, and each kill
+          // costs a file (u-kotlin and u-swift both ended missingAfterRecovery:1, recorded partial).
+          // The store lock does not prevent it - it is PER PROJECT, so two corpora never contend.
+          loadAverage1m: (() => {
+            try {
+              return os.loadavg()[0]
+            } catch {
+              return null
+            }
+          })(),
+          cpuCount: cpus().length,
         })
         if (decision.action === "defer") {
           batch.deferrals = (batch.deferrals ?? 0) + 1
           watchdogDeferrals++
           clearTimeout(batch.timeout)
           batch.timeout = setTimeout(() => handleWorkerTimeout(worker, batchId), timeoutMs)
-          log.warn("watchdog deferred — the parent's event loop was blocked, the worker was not", {
-            batchId,
-            currentFile: batch.currentFile,
-            stallMs: lastStallMs,
-            deferrals: batch.deferrals,
-          })
+          log.warn(
+            decision.reason === "host-oversubscribed"
+              ? "watchdog deferred — the host is oversubscribed by other indexers, the worker was not slow"
+              : "watchdog deferred — the parent's event loop was blocked, the worker was not",
+            {
+              batchId,
+              currentFile: batch.currentFile,
+              stallMs: lastStallMs,
+              deferrals: batch.deferrals,
+              ...(decision.reason === "host-oversubscribed"
+                ? { loadAverage1m: os.loadavg()[0], cpuCount: cpus().length }
+                : {}),
+            },
+          )
           return
         }
 

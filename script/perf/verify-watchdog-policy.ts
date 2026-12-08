@@ -99,5 +99,43 @@ check(
   )
 }
 
+// ---- HOST OVERSUBSCRIPTION (added after two concurrent index runs killed workers) -----------
+//
+// The rule must be REFUTABLE IN BOTH DIRECTIONS: it has to defer under genuine overload, and it
+// must NOT defer when the host is quiet - otherwise it becomes a blanket excuse that never kills
+// a hung worker, which is the failure mode the deferral cap exists to prevent.
+check(
+  "a worker on an oversubscribed host is excused, not killed",
+  decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 19.5, cpuCount: 8 })).action === "defer",
+  JSON.stringify(decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 19.5, cpuCount: 8 }))),
+)
+check(
+  "a quiet host does NOT excuse a slow worker",
+  decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 1.0, cpuCount: 8 })).action === "kill",
+)
+check(
+  "load exactly at the defer threshold (cpus x 1.5) defers; just below it does not",
+  decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 12, cpuCount: 8 })).action === "defer" &&
+    decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 11.9, cpuCount: 8 })).action === "kill",
+)
+check(
+  "a missing load average preserves the old behaviour exactly",
+  decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0 })).action === "kill" &&
+    decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: null })).action === "kill",
+)
+check(
+  "the deferral cap still kills a worker on a loaded host",
+  decideWatchdog(
+    clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 19.5, cpuCount: 8, deferrals: WATCHDOG_MAX_DEFERRALS }),
+  ).action === "kill",
+)
+check(
+  "the loaded-host deferral names the host, not the parent",
+  (() => {
+    const d = decideWatchdog(clock({ lastStallMs: 0, lastStallEndedAt: 0, loadAverage1m: 19.5, cpuCount: 8 }))
+    return d.action === "defer" && d.reason === "host-oversubscribed"
+  })(),
+)
+
 console.log(failures === 0 ? "\nWATCHDOG POLICY: ALL PASS" : `\nWATCHDOG POLICY: ${failures} FAILURES`)
 process.exit(failures > 0 ? 1 : 0)

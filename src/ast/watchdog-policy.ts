@@ -48,6 +48,27 @@ export const WATCHDOG_MAX_DEFERRALS = 3
  */
 export const WATCHDOG_STALL_FRACTION = 0.5
 
+/**
+ * HOST OVERSUBSCRIPTION — the second reason an expired timer is not evidence about a worker.
+ *
+ * The fraction rule above excuses a worker when the PARENT was blocked. It cannot excuse a worker
+ * that was starved by OTHER PROCESSES: the parent is perfectly responsive, so `lastStallMs` is ~0,
+ * and the worker is killed for being slow while every core is running someone else's work.
+ *
+ * MEASURED on this 8-core box with two `bb index` runs in flight: each defaults to
+ * `min(cpus-1, 12) = 7` worker processes, so 14 workers competed for 8 cores and load average
+ * reached 19.5. The casualties are visible in the run logs — react-clean 18 kills, u-kotlin 15,
+ * u-swift 12 — and each kill costs a FILE, because a killed worker's batch is not retried:
+ * u-kotlin and u-swift both ended `missingAfterRecovery: 1` and were recorded `partial`.
+ *
+ * The store lock does not prevent this: it is PER PROJECT (`<projectId>/.index.lock`), so two
+ * different corpora take two different locks and proceed concurrently by design.
+ *
+ * An expired timer under load is therefore NOT evidence that this worker is hung. The same cap
+ * applies (`WATCHDOG_MAX_DEFERRALS`) so a genuinely hung worker still dies.
+ */
+export const WATCHDOG_LOADED_HOST_FACTOR = 1.5
+
 export interface WatchdogClock {
   /** Epoch ms at which the watchdog fired. */
   now: number
@@ -59,11 +80,20 @@ export interface WatchdogClock {
   timeoutMs: number
   /** Deferrals already granted to THIS batch. */
   deferrals: number
+  /**
+   * 1-minute load average, or `null` where the platform has none.
+   *
+   * Optional so every existing caller keeps compiling and the pure unit tests stay pure; a missing
+   * value means "assume no load information", which preserves the pre-existing behaviour exactly.
+   */
+  loadAverage1m?: number | null
+  /** Logical CPU count, used together with `loadAverage1m` to detect oversubscription. */
+  cpuCount?: number
 }
 
 export type WatchdogDecision =
   | { action: "kill"; reason: "deferral-cap" | "stall-too-short" | "no-recent-stall" }
-  | { action: "defer"; reason: "parent-event-loop-blocked" }
+  | { action: "defer"; reason: "parent-event-loop-blocked" | "host-oversubscribed" }
 
 /**
  * Decide what an expired watchdog means. Pure: no clock, no timers, no state.
@@ -71,6 +101,18 @@ export type WatchdogDecision =
 export function decideWatchdog(clock: WatchdogClock): WatchdogDecision {
   if (clock.deferrals >= WATCHDOG_MAX_DEFERRALS) {
     return { action: "kill", reason: "deferral-cap" }
+  }
+
+  // A LOADED HOST EXCUSES THE WORKER THE SAME WAY A BLOCKED PARENT DOES, and it must be tested
+  // BEFORE `stall-too-short` because that arm's evidence (`lastStallMs`) is precisely what a
+  // starved-by-others worker does NOT produce.
+  if (
+    typeof clock.loadAverage1m === "number" &&
+    clock.loadAverage1m > 0 &&
+    (clock.cpuCount ?? 0) > 0 &&
+    clock.loadAverage1m >= (clock.cpuCount as number) * WATCHDOG_LOADED_HOST_FACTOR
+  ) {
+    return { action: "defer", reason: "host-oversubscribed" }
   }
 
   const requiredMs = Math.max(WATCHDOG_MIN_STALL_MS, clock.timeoutMs * WATCHDOG_STALL_FRACTION)
