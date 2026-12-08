@@ -67,8 +67,17 @@
 //          the specifier instead leads `target_external` as `<specifier>:*`. Reading only
 //          `metadata.module` filed 332 star edges as zero — the redistribution route silently
 //          unreachable. -> `specifierOf()` FALLS BACK TO `target_external`.
-//
-// HOW TO USE THIS LIST: if the wire reports `importBindings: 0`, walk 1 -> 7 in order. Each has
+//   [ ] 8. AN `imports` EDGE HAS TWO SOURCE FORMS, AND THE SECOND IS THE COMMON ONE.
+//          `source_external` is NULL on 828 of 2,646 imports edges (measured), and those are
+//          exactly the SYMBOL-LEVEL edges: the row id is `<project>:rel:<symbolId>:<target>:...`
+//          rather than `...:rel:file:<relPath>:...`. A parser that only knows the `file:` form
+//          returns null for all of them, so every NAMESPACE import (`import * as w from
+//          '../warnings.js'`) is silently dropped — the binding never reaches `importsByFile`,
+//          the namespace route never fires, and 488 namespace rows measured as detached for a
+//          reason entirely inside this projection. -> BOTH FORMS RESOLVED; the symbol form goes
+//          through `symbolFile` because a symbol id is the only identity the row carries.
+
+// HOW TO USE THIS LIST: if the wire reports `importBindings: 0`, walk 1 -> 8 in order. Each has
 // a counted signal in the returned `stats` (`importEdges`, `importBindings`, `reexportEdges`,
 // `starEdges`, and `exportsByFile` size), so which trap fired is usually visible from the stats
 // line alone and never needs a debugger.
@@ -227,7 +236,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     if (md.isReExport === true) {
       stats.reexportEdges++
       const spec = specifierOf(md, r.tgt)
-      const srcFile = importerFileOf(String(r.id), projectId, filePath)
+      const srcFile = importerFileOf(String(r.id), projectId, filePath, symbolFile)
       if (srcFile && spec.length > 0) {
         if (md.starForm === "all") {
           const list = starsByFile.get(srcFile)
@@ -253,7 +262,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
       stats.externalSpecifiers++
       continue
     }
-    const srcFile = importerFileOf(String(r.id), projectId, filePath)
+    const srcFile = importerFileOf(String(r.id), projectId, filePath, symbolFile)
     if (!srcFile) continue
 
     const bindings = Array.isArray(md.importedBindings) ? md.importedBindings : []
@@ -354,37 +363,53 @@ function importerFileOf(
   rowId: string,
   projectId: string,
   filePath: Map<string, string>,
+  symbolFile: Map<string, string>,
 ): string | null {
-  // MEASURED ROW-ID SHAPE, not assumed:
-  //   <project>:rel:file:<relPath>:<target>:<type>:<line>
-  // e.g. fff65bc4...:rel:file:.eslintrc.js:./scripts/shared/pathsByLanguageVersion:*:imports:6
+  // [TRAP 8] AN `imports` EDGE HAS TWO SOURCE FORMS, AND THE SECOND ONE IS THE COMMON ONE.
   //
-  // The first version of this function assumed a SYMBOL id (`<project>:<relPath>`) and returned
-  // null for every file-level imports edge — which made the whole builder a no-op
-  // (`importBindings: 0` on a store holding 19,000 import edges). That is trap 1 in the header,
-  // and it bit this file first.
+  // MEASURED: of 2,646 imports edges on the svelte store, 828 carry a NULL `source_external`,
+  // and those are exactly the SYMBOL-LEVEL edges — the row id is
+  //   <project>:rel:<symbolId>:<target>:imports:<line>
+  // where `<symbolId>` is `<project>:<relPath>:<name>:<line>`, NOT the `file:` form
+  //   <project>:rel:file:<relPath>:<target>:imports:<line>
+  // A parser that only knows the `file:` form returns null for every symbol-level edge, so
+  // every namespace import (`import * as w from '../warnings.js'`) is silently DROPPED: the
+  // binding never reaches `importsByFile`, the namespace route never fires, and 488 namespace
+  // rows measured as detached for a reason that was entirely in this projection.
   //
-  // The relPath CANNOT be recovered by splitting on ':' from either end: the target is a module
-  // path that may itself contain ':' (a CommonJS module specifier, a `node:` builtin), and a
-  // path may contain ':' in principle. So the path is matched against the ACTUAL file set:
-  // the parts are rejoined until they equal a known relative_path. Longest match wins, which is
-  // unambiguous because a relative_path is unique inside a project.
+  // Both forms are therefore resolved, and the symbol form goes through `symbolFile` because a
+  // symbol id is the only identity the row carries.
   const marker = ":rel:"
   const at = rowId.indexOf(marker)
   if (at < 0) return null
   let rest = rowId.slice(at + marker.length)
-  if (!rest.startsWith("file:")) return null
-  rest = rest.slice(5)
   if (rest.length === 0) return null
 
+  // FORM A: `<project>:rel:file:<relPath>:...`
+  if (rest.startsWith("file:")) {
+    rest = rest.slice(5)
+    const parts = rest.split(":")
+    let best: string | null = null
+    for (let i = 1; i <= parts.length; i++) {
+      const fid = fileIdOfPath(parts.slice(0, i).join(":"), filePath)
+      if (fid) best = fid
+    }
+    return best
+  }
+
+  // FORM B: `<project>:rel:<symbolId>:<target>:imports:<line>`. The symbol id is the HEAD; its
+  // own colons make a right-split necessary, so every prefix of the remainder is tried as a
+  // symbol id and the LONGEST hit wins (a symbol id is unique inside a project).
   const parts = rest.split(":")
-  // Grow the candidate path from the left; the first prefix that is a real file wins only if no
-  // LONGER one also is, so every length is tried and the longest hit is kept.
   let best: string | null = null
   for (let i = 1; i <= parts.length; i++) {
     const cand = parts.slice(0, i).join(":")
-    const fid = fileIdOfPath(cand, filePath)
+    const fid = symbolFile.get(cand)
     if (fid) best = fid
+    // A prefix that is itself a file path also places the edge (a FILE-level row whose source
+    // was written without the `file:` marker).
+    const byPath = fileIdOfPath(cand, filePath)
+    if (byPath) best = byPath
   }
   return best
 }
@@ -392,8 +417,6 @@ function importerFileOf(
 /** A file id for a relative path, by the id convention `<project>:<relPath>` — else by scan. */
 function fileIdOfPath(relPath: string, filePath: Map<string, string>): string | null {
   if (relPath.length === 0) return null
-  // Fast path: the indexer's id is `<projectId>:<relPath>`, so a direct suffix probe resolves
-  // without a scan in the common case. The scan below is the correctness backstop.
   for (const [fid, p] of filePath) {
     if (p === relPath) return fid
   }
