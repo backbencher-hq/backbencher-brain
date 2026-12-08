@@ -55,7 +55,8 @@ const builtAt = new Date().toISOString()
 
 // ── the corpus is COPIED, never indexed in place: indexing writes .bb data, and a read-only
 // measurement must not modify the tree it measures.
-const workdir = mkdtempSync(path.join(os.tmpdir(), "bb-js-postwire-"))
+const KEEP = arg("store")
+const workdir = KEEP ? path.join(os.tmpdir(), KEEP) : mkdtempSync(path.join(os.tmpdir(), "bb-js-postwire-"))
 const projDir = path.join(workdir, "proj")
 const copyTree = (src: string, dst: string) => {
   mkdirSync(dst, { recursive: true })
@@ -66,7 +67,7 @@ const copyTree = (src: string, dst: string) => {
     else if (ent.isFile()) writeFileSync(d, readFileSync(s))
   }
 }
-copyTree(CR, projDir)
+if (!SKIP_INDEX) copyTree(CR, projDir)
 const dataDir = path.join(workdir, "data")
 mkdirSync(dataDir, { recursive: true })
 process.env.BB_DATA_DIR = dataDir
@@ -188,7 +189,21 @@ const main = async () => {
     if (!exp && facts.named.has(leaf)) {
       const b = facts.named.get(leaf)!
       const target = resolveModule(facts.rel, b.module, fileByRel)
-      if (target) exp = { route: b.declared === "default" ? "default" : (b.declared !== leaf ? "alias" : "named"), file: target, symbol: b.declared }
+      if (target) {
+        // A DEFAULT IMPORT'S SYMBOL IS THE DECLARED NAME, NOT THE STRING "default".
+        // `export default function fuzzymatch(){}` declares `fuzzymatch`, and the store stores
+        // that name; expecting "default" scored every default route as no-symbol (measured:
+        // default 25 decidable, 0 landed, 23 no-symbol). The declared name is recovered from the
+        // target module's own source here, because the clause alone does not carry it.
+        let symbol = b.declared
+        if (b.declared === "default") {
+          const tf = factsByRel.get(target)
+          const tsrc = (() => { try { return readFileSync(path.join(projDir, target), "utf8") } catch { return "" } })()
+          const m = tsrc.match(/export\s+default\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)/)
+          symbol = m ? m[1] : "default"
+        }
+        exp = { route: b.declared === "default" ? "default" : (b.declared !== leaf ? "alias" : "named"), file: target, symbol }
+      }
     }
     if (!exp) { undecidable++; continue }
 
@@ -236,6 +251,8 @@ const main = async () => {
     for (const e of wrongExamples) console.log("  " + e)
   }
   console.log("")
+  console.log(`store kept at: ${dataDir}`)
+  console.log(`  (re-derive with --skip-index after copying this tree in place)`)
 }
 
 const PROBE = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".json"]
