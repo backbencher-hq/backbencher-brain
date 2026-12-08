@@ -1,0 +1,795 @@
+{
+  "summary": {
+    "filesScanned": 5068,
+    "targetFilesWithExports": 117,
+    "exportedBindings": 558,
+    "unimported": 85,
+    "unimportedAndUnused": 5,
+    "unimportedButSelfUsed": 80
+  },
+  "unimportedAndUnused": [
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "resolveImportBoundTargets",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 0,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-qualified-external-guard.ts",
+      "name": "withdrawQualifiedWrongPackageBindings",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 0,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/js-runtime-globals.ts",
+      "name": "runtimeGlobalNames",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 0,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/macro-include-binding.ts",
+      "name": "isHeaderPath",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 0,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "stderrTailLines",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 0,
+      "publicApi": false
+    }
+  ],
+  "unimportedButSelfUsed": [
+    {
+      "file": "src/ast/bash-command-substitution-refusal.ts",
+      "name": "insideCommandSubstitution",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 13,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/bash-command-substitution-refusal.ts",
+      "name": "deriveProjectRoot",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/bash-command-substitution-refusal.ts",
+      "name": "RefusalResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "bindingCandidateFiles",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 4,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "resolveThroughReexports",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 5,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "resolveThroughStarSources",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "BindingImport",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "BindingReexport",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "BindingResolution",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "ChainHit",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 4,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "MinimalDb",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/binding-resolution.ts",
+      "name": "BindingResolutionOutcome",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/c-family-linkage-refusal.ts",
+      "name": "CfsLinkageResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/file-claim.ts",
+      "name": "FileClaimInput",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/framework-detectors.ts",
+      "name": "FrameworkDetector",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-package-locality.ts",
+      "name": "goReferenceShape",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-package-locality.ts",
+      "name": "normalizeGoDir",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-package-locality.ts",
+      "name": "GoReferenceShape",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-qualified-external-guard.ts",
+      "name": "QualifiedPackageWithdrawal",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-qualified-external-guard.ts",
+      "name": "QualifiedExternalWithdrawal",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "receiverStripType",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "receiverDeclaredTypes",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "receiverFieldTypes",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "importPkgKind",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "GoReceiverEvidence",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/go-receiver-types.ts",
+      "name": "GoReceiverContext",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/index-lock.ts",
+      "name": "indexLockPath",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/index-lock.ts",
+      "name": "LockHolderInfo",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 5,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/js-runtime-globals.ts",
+      "name": "isRuntimeGlobal",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/js-same-file-preference.ts",
+      "name": "jsRowSourceFile",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/js-same-file-preference.ts",
+      "name": "JsSameFilePreferenceResult",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/julia-binding-collapse.ts",
+      "name": "JuliaBindingCollapseResult",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/macro-include-binding.ts",
+      "name": "includePathCandidates",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/macro-include-binding.ts",
+      "name": "MacroIncludeBindingOutcome",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent-gate.ts",
+      "name": "runGate",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent-gate.ts",
+      "name": "falsify",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent-gate.ts",
+      "name": "GateFailure",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent-gate.ts",
+      "name": "GateResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent-gate.ts",
+      "name": "MutantOutcome",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent.ts",
+      "name": "MarkdownResolutionOutcome",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-structural-referent.ts",
+      "name": "MarkdownRefusalReason",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "readMarkdownReferential",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "readSymbols",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "judge",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "census",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "measure",
+      "kind": "function",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "Row",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "Judged",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "Census",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/markdown-terminal-referent-probe.ts",
+      "name": "Arm",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/multi-lang-type-refusals.ts",
+      "name": "MultiLangTypeRefusalResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/override-retarget.ts",
+      "name": "OverrideRetargetResult",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/php-project-overrides.ts",
+      "name": "PhpOverrideResolutionResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/php-signature-variance.ts",
+      "name": "PhpTypeRelation",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 11,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/php-type-resolution.ts",
+      "name": "PhpTypeResolutionResult",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolForkOk",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolForkFailure",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 15,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolResolverDeps",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "StderrExplanation",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "WorkerOutputCapture",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "WorkerOutputCaptureOptions",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolWorkerSelfTestReport",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolSyncProbeOk",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolSyncProbeOptions",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolProbeOptions",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolProbeOk",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolFinding",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 4,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolStartupReport",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolDoctorOptions",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "WorkerStartupFailureInput",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "WorkerStartupFailure",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolForkSource",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "StderrCause",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolSyncProbeResult",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 3,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolProbeResult",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 4,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/pool-diagnostics.ts",
+      "name": "PoolDoctorStatus",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/premerge-js-analyzer.ts",
+      "name": "RealJavaScriptAnalyzerPreMerge",
+      "kind": "class",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 2,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/store-diagnostics.ts",
+      "name": "DiagnosableStatements",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/store-diagnostics.ts",
+      "name": "StoreDiagnosticsDeps",
+      "kind": "interface",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    },
+    {
+      "file": "src/ast/watchdog-policy.ts",
+      "name": "WatchdogDecision",
+      "kind": "type",
+      "importedBy": [],
+      "reexportedBy": [],
+      "selfUses": 1,
+      "publicApi": false
+    }
+  ],
+  "wholeModulesImportedByNothing": [
+    "binding-resolution"
+  ],
+  "standaloneCLIsCorrectlyNotImported": [
+    "bash-external-key-census",
+    "bash-resolution-verify",
+    "bash-source-import-census",
+    "premerge-js-analyzer",
+    "small-langs-claim-census",
+    "markdown-structural-referent-gate"
+  ],
+  "falsePositivesCaught": {
+    "php-internal-symbols": "imported by real-php-analyzer.ts; the first pass regex missed the multi-line import form",
+    "ten language analyzer classes": "registered via dynamic await import() in engine.ts",
+    "maybeAutoRefresh/ArchitecturalHealthMonitor": "imported from src/mcp/tools; imports must be parsed from RAW source, not string-stripped text"
+  }
+}
