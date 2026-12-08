@@ -1670,6 +1670,50 @@ After upgrading, re-index:  $ bb index --changed
       await cmdUpgrade(opts)
     })
 
+  /**
+   * SC-11 — prune dead columns that a LEGACY store still carries.
+   *
+   * Deliberately a separate command from `bb index`: the columns are removed from the DDL, but
+   * `ensureSchema` runs CREATE TABLE IF NOT EXISTS, so a store built before the removal keeps them
+   * forever. `ALTER TABLE ... DROP COLUMN` is destructive and was previously declined for three
+   * real reasons (SQLite version, blocking index/trigger/view, and never running implicitly). Those
+   * are now answered explicitly here, which is why this is opt-in and dry by default.
+   */
+  program
+    .command("prune")
+    .description("remove dead columns that a legacy index still carries (dry by default)")
+    .option("--apply", "actually drop the columns (without this, nothing is modified)")
+    .action(async (opts: any) => {
+      const { BrainDatabase } = await import("../brain/database")
+      const { pruneDeadColumns } = await import("../brain/schema-prune")
+      const pid = getProjectId(process.cwd())
+      const raw = await BrainDatabase.getRawInstance(pid)
+      const r = pruneDeadColumns(raw, { apply: !!opts.apply })
+      console.log(`bb prune — SQLite ${r.sqliteVersion}${r.supported ? "" : " (predates DROP COLUMN)"}`)
+      if (r.findings.length === 0) {
+        console.log("  nothing to prune: the store carries no dead column")
+      }
+      for (const f of r.findings) {
+        if (!f.present) {
+          console.log(`  ✓ ${f.table}.${f.column} — already absent`)
+          continue
+        }
+        if (f.refusal) {
+          console.log(`  ✗ ${f.table}.${f.column} — refused: ${f.refusal}`)
+          continue
+        }
+        const state = f.removed ? "pruned" : "would prune"
+        console.log(`  ${f.removed ? "✓" : "·"} ${f.table}.${f.column} — ${state} (${f.nonNullRows} non-NULL row(s))`)
+      }
+      if (!opts.apply) {
+        const prunable = r.findings.filter((f) => f.present && !f.refusal).length
+        if (prunable > 0) console.log(`\n  nothing was modified. Re-run with --apply to prune ${prunable} column(s).`)
+      } else {
+        console.log(`\n  pruned ${r.applied} column(s).`)
+      }
+      if (r.findings.some((f) => f.refusal)) process.exitCode = 1
+    })
+
   program
     .command("stats")
     .description("query index counts anytime: files/symbols/relationships/embeddings (default: cwd)")
