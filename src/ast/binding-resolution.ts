@@ -97,6 +97,20 @@ export interface BindingIndex {
   /** fileId -> the names its recorded export surface contains, or undefined when none. */
   exportsByFile: Map<string, Set<string>>
   /** fileId -> exported name -> the re-export clauses that provide it. */
+  /**
+   * SYMBOL IDS THAT ARE CLASS/OBJECT MEMBERS (a property, method or field with an owner), as
+   * opposed to declarations that live in LEXICAL scope.
+   *
+   * WHY THE INDEX HAS TO CARRY THIS. A bare name reference cannot denote a member: in JavaScript
+   * a method is reached through a receiver (`this.get(...)`, `obj.get(...)`), never by a bare
+   * identifier, and a class member is not in lexical scope at all — it lives on the prototype. So
+   * "the file declares a member called `get`" is NOT evidence that a bare `get(s)` refers to it.
+   *
+   * Optional, and ABSENT means "this caller did not classify members": a hand-built fixture that
+   * omits it keeps the historical behaviour rather than silently changing an answer it never
+   * modelled.
+   */
+  memberSymbols?: Set<string>
   reexportsByFile: Map<string, Map<string, BindingReexport[]>>
   /**
    * fileId -> the modules a BARE `export * from './m'` redistributes from. A redistribution
@@ -366,8 +380,35 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
       continue
     }
 
-    // GATE 1 — the row's own file declares it. That IS the answer.
-    if (ownFileHits) continue
+    // ── GATE 1 — the row's own file declares it. That IS the answer ... UNLESS the only
+    // declaration it has is a MEMBER and the reference is BARE.
+    //
+    // THE LANGUAGE FACT, not a tie-break: a bare reference resolves in LEXICAL scope — block,
+    // then module. A class/object member is not in lexical scope; it is reached only through a
+    // receiver (`this.get(...)`, `obj.get(...)`). So when the file's only declaration of the leaf
+    // is a member, GATE 1 is consulting a namespace where the name CANNOT exist, and the row's
+    // import evidence must be allowed to answer.
+    //
+    // MEASURED on the svelte store: 1,060 rows have a member as their only own-file declaration;
+    // 78 of those also IMPORT the leaf, and those 78 were provably refused despite a decidable
+    // answer (reactivity/map.js:112 calls an imported `get(s)` while declaring a `get` METHOD at
+    // line 131).
+    //
+    // THE EXCLUSION IS NARROW ON PURPOSE. It applies only when EVERY own-file hit is a member AND
+    // the reference is bare. `obj.get(...)` keeps the member as a legitimate own-file answer, so
+    // the member routes are untouched.
+    if (ownFileHits) {
+      const isMemberIndex = index.memberSymbols
+      const allHitsAreMembers =
+        !!isMemberIndex && ownFileHits.every((id) => isMemberIndex.has(String(id)))
+      // A reference is BARE when nothing records it as a member access. `calleeExpression`
+      // carries the receiver when the analyzer saw one; when it is absent the row's target is a
+      // bare name, which is this planner's own precondition for being here at all.
+      const referenceIsBare =
+        !row.calleeExpression || !String(row.calleeExpression).includes(".")
+      if (!(allHitsAreMembers && referenceIsBare)) continue
+      // Fall through: the member cannot answer a bare name, so the import evidence below decides.
+    }
 
     // GATE 2 — shadowing: a parameter of the row's own source symbol binds the name, so
     // the name is NOT the import. And here the pass does more than decline to correct:

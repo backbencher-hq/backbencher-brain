@@ -125,7 +125,16 @@ const relOf = (root: string, p: string) => path.relative(root, p).replace(/\\/g,
 const isBarrel = (rel: string, factsByRel: Map<string, Facts>): boolean => {
   try {
     const src = readFileSync(path.join(projDir, rel), "utf8")
-    return /^\s*export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']/m.test(src)
+    // A BARREL PUBLISHES NAMES IT DOES NOT DECLARE, and it does so in either form:
+    //   export * from './m'            (redistribution)
+    //   export { a, b } from './m'     (named clauses, including multi-line blocks)
+    // Recognizing only the star form meant a named-clause barrel was never walked, so the
+    // pass's CORRECT terminal resolution scored as wrong-file. Measured: user_effect through
+    // internal/client/index.js reaches reactivity/effects.js, which is the file that declares it.
+    return (
+      /^[ \t]*export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']/m.test(src) ||
+      /export\s*\{[^}]*\}\s*from\s*["']/.test(src)
+    )
   } catch {
     return false
   }
@@ -143,9 +152,18 @@ const main = async () => {
 
   const raw: any = await BrainDatabase.getRawInstance(pid)
   const { index, stats } = buildBindingIndex(raw, pid)
+  // A/B ARM: --legacy-gate1 removes the member classification, restoring the historical GATE 1
+  // (where a member counted as an own-file declaration for a bare reference). Both arms are
+  // measured in one run so the delta is attributable to the fix and nothing else.
+  if (process.argv.includes("--legacy-gate1")) index.memberSymbols = undefined
+  // THE PASS WRITES TO THE STORE. Any A/B that reuses a store an arm has already run against is
+  // measuring stacked effects, so a pristine store must be buildable and copied per arm.
+  const NO_WIRE = process.argv.includes("--no-wire")
 
   // ── STEP 3: THE WIRE. The one call that has never happened in a real run.
-  const outcome = resolveImportBoundTargets(raw, pid, { index })
+  const outcome = NO_WIRE
+    ? { scanned: 0, attached: 0, corrected: 0, detached: 0, agreed: 0, byReason: {}, indexSource: "prebuilt" as const, importBindings: index.importsByFile.size }
+    : resolveImportBoundTargets(raw, pid, { index })
 
   // ── STEP 4: re-read the rows and compare against SOURCE-derived expectations.
   const factsByRel = new Map<string, Facts>()
@@ -263,9 +281,19 @@ const main = async () => {
       const walk = (rel: string) => {
         let src = ""
         try { src = readFileSync(path.join(projDir, rel), "utf8") } catch { return }
-        for (const m of src.matchAll(/export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']([^"']+)["']/g)) {
-          const next = resolveModule(rel, m[1], fileByRel)
-          if (next && !seen.has(next)) { seen.add(next); accepted.add(next); walk(next) }
+        // SEVENTH EXPECTATION BUG: the pass resolves a barrel to the TERMINAL DECLARER, and the
+        // chain it follows includes NAMED re-export blocks (`export { a, b } from './m'`), not
+        // only `export *`. Walking only the star form left every named-clause barrel unresolved,
+        // so the pass's correct terminal answer scored as wrong-file. Measured: `user_effect`
+        // through internal/client/index.js resolved to reactivity/effects.js — correct — and was
+        // counted against the pass. Both forms are walked.
+        const star = /export\s+\*(?:\s+as\s+[\w$]+)?\s+from\s+["']([^"']+)["']/g
+        const named = /export\s*\{[^}]*\}\s*from\s*["']([^"']+)["']/g
+        for (const rx of [star, named]) {
+          for (const m of src.matchAll(rx)) {
+            const next = resolveModule(rel, m[1], fileByRel)
+            if (next && !seen.has(next)) { seen.add(next); accepted.add(next); walk(next) }
+          }
         }
       }
       walk(exp.file)

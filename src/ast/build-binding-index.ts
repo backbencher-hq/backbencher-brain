@@ -107,6 +107,8 @@ export interface BindingIndexBuildStats {
   reexportEdges: number
   /** `starForm: "all"` edges filed into `starsByFile`. */
   starEdges: number
+  /** NAMED re-export clauses filed into `reexportsByFile` (trap 9: absent in the first build). */
+  reexportClauses?: number
   /** Edges whose specifier is not relative, i.e. a package the pass must never place. */
   externalSpecifiers: number
 }
@@ -183,14 +185,19 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
 
   const symbolsByFile = new Map<string, Map<string, string[]>>()
   const symbolFile = new Map<string, string>()
+  // [TRAP 9] A MEMBER IS NOT IN LEXICAL SCOPE. Populated here because `planBindingResolutions`
+  // cannot tell from `symbolsByFile` alone whether a declaration is a lexical binding or a class
+  // member, and GATE 1 must not refuse a bare reference on the strength of a member.
+  const memberSymbols = new Set<string>()
   for (const r of rawDb
-    .prepare(`SELECT id, file_id, name FROM brain_symbol WHERE project_id = ?`)
+    .prepare(`SELECT id, file_id, name, owner_symbol_id FROM brain_symbol WHERE project_id = ?`)
     .all(projectId) as any[]) {
     const sid = String(r.id)
     const fid = String(r.file_id)
     const name = String(r.name ?? "")
     if (name.length === 0) continue
     symbolFile.set(sid, fid)
+    if (r.owner_symbol_id) memberSymbols.add(sid)
     let byName = symbolsByFile.get(fid)
     if (!byName) symbolsByFile.set(fid, (byName = new Map()))
     const list = byName.get(name)
@@ -249,6 +256,28 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
           //
           // Nothing is filed: a namespace binding carries no member, and the resolver reads
           // members through the receiver on the row itself.
+        } else {
+          // ── [TRAP 9] A NAMED RE-EXPORT CLAUSE: `export { a as b } from './m'`, and every
+          // member of a multi-line `export { ... } from './m'` block. This branch did not exist
+          // in the first version — only `starForm` was handled — so `reexportsByFile` stayed
+          // EMPTY for every barrel in the corpus and the `import-reexport` route could never
+          // fire. MEASURED: 196 re-export edges on `internal/client/index.js` alone produced
+          // zero entries, and `user_effect` (exported at line 131 of a multi-line block) was
+          // detached despite the barrel's surface listing it.
+          //
+          // `exportedAs` is the name THIS file publishes; `declaredName` is the name it asks the
+          // next module for. Both are recorded, because the chain is followed by what a consumer
+          // asks for and remembers what to ask the next hop.
+          const publishedAs = String(md.exportedAs ?? md.declaredName ?? "")
+          if (publishedAs.length > 0 && publishedAs !== "*") {
+            const declared = String(md.declaredName ?? publishedAs)
+            let byName = reexportsByFile.get(srcFile)
+            if (!byName) reexportsByFile.set(srcFile, (byName = new Map()))
+            const arr = byName.get(publishedAs) ?? []
+            arr.push({ module: spec, declared: declared && declared !== "*" ? declared : publishedAs })
+            byName.set(publishedAs, arr)
+            stats.reexportClauses = (stats.reexportClauses ?? 0) + 1
+          }
         }
       }
       continue
@@ -342,6 +371,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     fileIdByPath,
     symbolsByFile,
     symbolFile,
+    memberSymbols,
     importsByFile,
     exportsByFile,
     reexportsByFile,
