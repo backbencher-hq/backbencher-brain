@@ -712,3 +712,45 @@ remove some rows it would otherwise have seen. The guards are sequential and not
 
 **Java remains the fleet's largest unmeasured block.** The table stays marked STALE until the lane
 rebuilds and re-verifies.
+
+---
+
+## FLOW-ONLY SYNTAX: A NAMED, BOUNDED COVERAGE LIMIT (react corpus)
+
+The react store is `partial` with 7,004 of 7,008 files, and **the 4 unwritten files are not an
+accident of my `dist` rebuild**. They are React's own source, they fail every grammar, and they are
+heavily imported:
+
+| file | size | imported by |
+|---|---:|---:|
+| `packages/react-client/src/ReactFlightClient.js` | 192 KB | 59 files |
+| `packages/react-server/src/ReactFizzServer.js` | 234 KB | 23 files |
+| `packages/react-server/src/ReactFlightServer.js` | 242 KB | 58 files |
+| `packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js` | 244 KB | 16 files |
+
+### The engine already handles Flow, and correctly refuses these
+`maybeFlowFallback` (engine.ts:3065) re-parses a failing `.js` file under the TypeScript and then
+TSX grammar when it carries `@flow` — and GATE 4 requires the fallback tree to parse **CLEAN**.
+All four files carry `@flow` and fail **all three grammars**, so the gate does its job: an ordinary
+broken file keeps its error-recovery tree rather than being traded for a different failure.
+
+### The blockers are Flow-only type syntax
+```
+export opaque type Request = {        <- `opaque` is Flow-only; TS has no such keyword
+  ...
+  ...                                  <- Flow EXACT object type `{...}`; TS parses `...` only in
+};                                          function params and object literals, not in a type body
+```
+`opaque` accounts for three of the four; the exact-object `{...}` accounts for the fourth.
+
+### Why this is recorded as a LIMIT and not a defect
+Any react relationship figure is measured over a project with 156 cross-file holes concentrated in
+its most-imported server files. That mostly affects `renders` / `extends` / `overrides` — exactly
+the types react is the only corpus for. **Do not publish a react wrong-rate.** The store is marked
+`partial` honestly, and `--post` cannot repair it (verified: re-running phases leaves it at
+7,004/7,008 with all phases reporting success).
+
+Making these four parse would need either a Flow grammar (not present in the wasm set) or a
+pre-strip pass for `opaque` and exact-object types. Neither is in scope for a resolution campaign,
+and the honest disposition is to state the limit so no future session reads the react table as
+complete.
