@@ -692,3 +692,192 @@ analyzer**; fixing the resolver makes those 392 rows claimable for free.
 R and Lua share the shape (R 2,613 / Lua 13,214); Scala and Rust do not. Reported, not diagnosed —
 I have not established whether these are table/field containment rows that legitimately have no
 symbol parent, and I am not going to guess.
+
+---
+
+# ROUND 5 — IS "RESOLVED" ACTUALLY TRUE? (four verifiers, each falsified)
+
+The campaign has treated `target_symbol_id IS NOT NULL` as "resolved". This round asks, for R, Lua,
+Scala and Rust: **is the target the RIGHT symbol?** Four verifiers, one per language, each built on
+a language FACT rather than name presence, each falsified in both directions before reporting.
+
+Verifiers: `script/xl/verify/run-r.mts`, `run-lua.mts`, `run-scala.mts`, `run-rust.mts`
+(the lead's `lib-verify.mts` four-outcome contract; these four keep its receipt discipline).
+
+## THE RECEIPTS (rule 1 — a join through `source_symbol_id` measures a minority)
+
+| corpus | table rows | resolved | **resolved with NULL source** | attributable |
+|---|---:|---:|---:|---:|
+| R (ggplot2) | 24,959 | 19,502 | **3,346** (17.2%) | 16,156 |
+| Lua (kong) | 113,779 | 92,069 | **25,943** (28.2%) | 66,126 |
+| Scala (scalatra) | 19,834 | 14,051 | **1,274** (9.1%) | 12,777 |
+| Rust (ripgrep) | 30,348 | 22,345 | **623** (2.8%) | 21,722 |
+
+The Lua store is the warning the rule was written for: **28% of its resolved rows cannot be
+attributed to a source symbol at all**, so any query joining `brain_symbol ss ON ss.id =
+r.source_symbol_id` silently measures 72% of the language while reporting it as the population.
+Every number below uses LEFT JOINs and counts the unattributable rows as NO_SOURCE.
+
+## THE FOUR TABLES
+
+### R — ggplot2
+
+| type | resolved | OK | WRONG | UNVERIFIABLE | NO_SOURCE |
+|---|---:|---:|---:|---:|---:|
+| contains | 16,181 | 2 | 0 | 13,567 | 2,612 |
+| calls | 2,047 | 348 | **438** | 1,231 | 30 |
+| exports | 667 | 0 | 0 | 0 | 667 |
+| uses | 491 | 0 | **131** | 357 | 3 |
+| implements | 69 | 1 | **3** | 65 | 0 |
+| references | 21 | 0 | 0 | 4 | 17 |
+| imports | 17 | 0 | 0 | 0 | 17 |
+| extends | 9 | 0 | 0 | 9 | 0 |
+| **TOTAL** | **19,502** | **351** | **572** | **15,233** | |
+
+### Lua — kong
+
+| type | resolved | OK | WRONG | UNVERIFIABLE | NO_SOURCE |
+|---|---:|---:|---:|---:|---:|
+| contains | 40,363 | 18,315 | 0 | 17,351 | 4,697 |
+| uses | 19,894 | 65 | **915** | 12,733 | 6,181 |
+| calls | 17,891 | 4,995 | **1,254** | 4,135 | 7,507 |
+| references | 10,257 | 8 | **1,130** | 4,838 | 4,281 |
+| imports | 2,331 | 0 | **7** | 101 | 2,223 |
+| exports | 1,196 | 55 | 0 | 108 | 1,033 |
+| extends | 62 | 0 | 0 | 55 | 7 |
+| overrides | 48 | 29 | 0 | 8 | 11 |
+| instantiates | 19 | 7 | 0 | 9 | 3 |
+| decorates | 7 | 7 | 0 | 0 | 0 |
+| part_of | 1 | 0 | 0 | 1 | 0 |
+| **TOTAL** | **92,069** | **23,481** | **3,306** | **39,339** | |
+
+### Scala — scalatra
+
+| type | resolved | OK | WRONG | UNVERIFIABLE | NO_SOURCE |
+|---|---:|---:|---:|---:|---:|
+| calls | 4,058 | 1,166 | **22** | 2,837 | 33 |
+| contains | 3,939 | 2,514 | **1** | 1,424 | 0 |
+| references | 3,115 | 108 | **2** | 2,706 | 299 |
+| uses | 649 | 265 | **75** | 306 | 3 |
+| instantiates | 637 | 269 | **20** | 346 | 2 |
+| exports | 566 | 2 | 0 | 1 | 563 |
+| imports | 374 | 0 | 0 | 0 | 374 |
+| extends | 311 | 72 | 0 | 239 | 0 |
+| overrides | 248 | 210 | 0 | 38 | 0 |
+| mixes_in | 104 | 10 | 0 | 94 | 0 |
+| implements | 25 | 0 | 0 | 25 | 0 |
+| decorates | 25 | 0 | 0 | 25 | 0 |
+| **TOTAL** | **14,051** | **4,616** | **120** | **8,041** | |
+
+### Rust — ripgrep
+
+| type | resolved | OK | WRONG | UNVERIFIABLE | NO_SOURCE |
+|---|---:|---:|---:|---:|---:|
+| calls | 10,462 | 5,902 | **295** | 4,264 | 1 |
+| contains | 4,548 | 4,529 | 0 | 0 | 19 |
+| uses | 2,922 | 2,690 | **3** | 229 | 0 |
+| references | 2,103 | 1,008 | **4** | 1,087 | 4 |
+| instantiates | 675 | 650 | 0 | 25 | 0 |
+| imports | 475 | 55 | **1** | 46 | 373 |
+| decorates | 433 | 13 | 0 | 420 | 0 |
+| mixes_in | 259 | 33 | 0 | 226 | 0 |
+| exports | 221 | 0 | 0 | 0 | 221 |
+| overrides | 174 | 174 | 0 | 0 | 0 |
+| implements | 71 | 21 | 0 | 45 | 5 |
+| extends | 2 | 0 | 0 | 2 | 0 |
+| **TOTAL** | **22,345** | **15,075** | **303** | **6,344** | |
+
+## SUMMARY — is "resolved" true?
+
+| language | resolved | OK | WRONG | **wrong rate** | UNVERIFIABLE |
+|---|---:|---:|---:|---:|---:|
+| R | 19,502 | 351 | **572** | **2.93%** | 15,233 |
+| Lua | 92,069 | 23,481 | **3,306** | **3.59%** | 39,339 |
+| Scala | 14,051 | 4,616 | **120** | **0.85%** | 8,041 |
+| Rust | 22,345 | 15,075 | **303** | **1.36%** | 6,344 |
+| **total** | **147,967** | **43,523** | **4,301** | **2.91%** | **68,957** |
+
+**4,301 of 147,967 "resolved" rows are provably bound to the wrong symbol.** Two thirds of all
+resolved rows (68,957) are UNVERIFIABLE and are deliberately **not** counted as passes.
+
+## RULE 2 — FALSIFICATION (each checker goes RED on exactly the seeded rows)
+
+Every checker was run twice on a store copy: once with a seeded KNOWN-WRONG row and once with a
+seeded KNOWN-GOOD row, and the WRONG count had to move by exactly +1 and +0.
+
+| checker | baseline | +known-wrong seed | +known-good seed |
+|---|---:|---|---|
+| R | 572 | **574** (exactly +2 seeds) ✅ | **572** (unchanged) ✅ |
+| Lua | 3,306 | **3,307** ✅ | unchanged ✅ |
+| Scala | 120 | **121** ✅ | unchanged ✅ |
+| Rust | 303 | **304** ✅ | unchanged ✅ |
+
+A seed only counts when it lands on a line that actually carries the name — my first Lua seed did
+not (line 20 of `kong/init.lua` has no `assert`), the checker correctly declined to judge it, and I
+moved the seed to line 648 which does. An unreadable line is NO_SOURCE/UNVERIFIABLE, never WRONG.
+
+## RULE 3 — ONE FALSE-POSITIVE CLASS REMOVED FROM MY OWN CHECKER
+
+The Scala checker first reported **143** WRONG. Twenty-three were false positives: the target
+`test/src/main/scala/org/scalatra/test/ClientResponse.scala` is PRODUCTION code in a module that
+happens to be NAMED `test`. The stored `is_test_file` flag is right by the shared classifier (a
+`test` directory segment is a marker), but the JVM classpath fact is what decides reachability and
+`test/src/main` IS on the main classpath. Requiring `.../src/test/...` or `.../src/est/...`-style
+test-classpath positions dropped 143 → **120**. Twenty-three true bindings were saved from being
+reported as wrong.
+
+## THE WRONG POPULATIONS — shapes, with what the line actually meant
+
+### R (572) — all one shape: production code bound to a test-only declaration
+
+```
+R/bin.R:3          bound 'c'     -> tests/testthat/test-facet-grid-.R
+R/bin.R:147        bound 'range' -> tests/testthat/test-geom-smooth.R
+R/annotation-raster.R:49  'raster' -> tests/testthat/test-annotation-raster.R
+```
+Nothing in `R/` sources `tests/`; testthat runs the test tree separately. This is the same class
+I specified for the lead in round 4, now verified by an independent checker at 572 rows.
+
+### Lua (3,306) — two shapes
+
+1. **spec-only target (2,555).**
+   `kong/global.lua:31 'ctx' -> spec/fixtures/custom_plugins/…/handler.lua` — no production module
+   `require`s anything under `spec/`.
+2. **file-local alias (751).** This is the shadowing question the lead asked, answered **in the
+   store**: the analyzer's marking guard still refuses correct marks, but the RESOLVER still binds
+   other files to those aliases.
+   `kong/api/api_helpers.lua:441 'assert' -> kong/clustering/rpc/json_rpc_v2.lua`, whose line 1 is
+   `local assert = assert` — a file-scoped alias that is **never exported**, so no other module can
+   resolve to it. Verified against source: `spec/helpers/http_mock/asserts.lua:3` is
+   `local pairs = pairs` and the module never returns those names.
+
+### Scala (120) — two shapes
+
+1. **test-classpath target (100).** `core/src/main/scala/org/scalatra/CorsSupport.scala:142
+   'filter' -> core/src/test/scala/…/AkkaSupportAfterFilterForFiltersSpec.scala`.
+2. **`instantiates` bound to a CONSTANT (20).** `File` in `Swagger.scala:346` is
+   `val File = Value("file")` — a **value**, not a type. `File(...)` constructs nothing; the store
+   recorded an instantiation. Same disease as the python bare-leaf class.
+
+### Rust (303) — two shapes
+
+1. **cross-file method whose owner type the file cannot name (295).** These are the trait-method
+   traps the lead predicted, and they are decidable in Rust because a method call requires the
+   receiver's type to be in scope by name:
+   `crates/core/flags/config.rs:26 'Captures.is_empty' -> crates/matcher/src/lib.rs` — that line is
+   `if config_path.is_empty() {`, a `Path`, in a file that never names `Captures`.
+   `tests/util.rs:386 'Captures.is_empty'`, `crates/core/flags/doc/help.rs:115`, and ~290 more.
+2. **tests/-target (8).** `crates/core/flags/doc/help.rs:186 'repeat' -> tests/util.rs` — ripgrep
+   declares `[[test]] path = "tests/tests.rs"` as a separate target; the library cannot see it.
+
+## WHAT I REFUSED / DID NOT CLAIM
+
+1. **Enum variants are constructible in Rust** — I checked before writing the rule: `Match(&'a
+   FlagInfo)` is constructed via `Match::new(..)`, so the 40 `instantiates` rows targeting
+   `enum_member` are NOT flagged, unlike Scala's `val File`. A rule copied across languages would
+   have produced 40 false positives.
+2. **UNVERIFIABLE is never a pass.** 68,957 rows (47% of resolved) could not be decided and are
+   reported as such. R is the extreme case: `x$method()` dispatches on a runtime class, so 15,233
+   of 19,502 R rows cannot be statically decided, and an R verifier reporting a high OK rate would
+   be lying.
+3. **I did not fix anything.** All four defects are resolver-side and lead-owned.
