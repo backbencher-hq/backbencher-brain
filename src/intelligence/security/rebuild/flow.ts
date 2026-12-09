@@ -46,7 +46,7 @@
 //   execution; one deterministic source per sink; no language name in this file.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { LanguageSecuritySpec, SanitizerRule, Severity, SinkRule } from "./spec-types"
+import type { LanguageSecuritySpec, SanitizerArgumentTestContext, SanitizerRule, Severity, SinkRule } from "./spec-types"
 import type {
   MaskedSource,
   MatchSymbolResult,
@@ -603,6 +603,54 @@ function tryReach(
 
 // ── sanitizers ───────────────────────────────────────────────────────────────
 
+/** An identifier is a simple local only: no dots, no brackets, no call. */
+function simpleIdentifier(text: string): string | null {
+  const trimmed = text.trim()
+  if (trimmed.length === 0 || trimmed.length > 128) return null
+  const first = trimmed.charCodeAt(0)
+  if (!isIdentifierStart(first)) return null
+  for (let i = 1; i < trimmed.length; i++) {
+    if (!isIdentifierPart(trimmed.charCodeAt(i))) return null
+  }
+  return trimmed
+}
+
+/**
+ * The structural context a sanitizer's `argumentTest` is given (SEC-006).
+ *
+ * `resolveIdentifier` answers exactly one question — "is this argument variable
+ * bound to an array literal?" — from the assignments the engine already
+ * extracted for this symbol. It is deliberately NOT a data-flow resolver: one
+ * hop, simple names only, and it returns the MASKED text so a decision can
+ * never depend on a string literal's contents.
+ */
+function sanitizerStructure(
+  sink: SecuritySinkMatch,
+  assignments: AssignmentNode[],
+): SanitizerArgumentTestContext {
+  const argumentsList = (sink.arguments ?? []).map((argument) => ({
+    index: argument.index,
+    text: argument.text,
+    masked: argument.masked,
+  }))
+  return {
+    arguments: argumentsList,
+    resolveIdentifier: (name: string) => {
+      const wanted = simpleIdentifier(name)
+      if (!wanted) return null
+      let found: AssignmentNode | null = null
+      for (const assignment of assignments) {
+        if (assignment.variable !== wanted) continue
+        // The LAST assignment before the call wins; assignments are sorted by
+        // expressionStart, so keep overwriting until we pass the sink.
+        if (assignment.expressionStart > sink.callStart) break
+        found = assignment
+      }
+      return found ? found.maskedExpression : null
+    },
+  }
+}
+
 function sanitizerTexts(
   match: MatchSymbolResult,
   sink: SecuritySinkMatch,
@@ -624,15 +672,34 @@ function sanitizerTexts(
  * First sanitizer in spec order that applies to this vulnerability family and
  * matches one of the inspected texts, or `null`. Patterns run on ORIGINAL text,
  * so parameterized-SQL placeholders are visible.
+ *
+ * A sanitizer that declares an `argumentTest` is decided STRUCTURALLY from the
+ * sink call's own balanced argument list instead of from text: a fact like
+ * "the second argument is a bound-values array" is a property of the call, not
+ * of a line, and a text pattern for it is defeated by a newline (SEC-006).
  */
 export function findSanitizer(
   spec: LanguageSecuritySpec,
   vulnerability: SecuritySinkMatch["vulnerability"],
   texts: string[],
+  structure?: SanitizerArgumentTestContext,
 ): SanitizerRule | null {
   for (const sanitizer of spec?.sanitizers ?? []) {
-    if (!sanitizer || !(sanitizer.pattern instanceof RegExp)) continue
+    if (!sanitizer) continue
     if (sanitizer.vulnerability !== "*" && sanitizer.vulnerability !== vulnerability) continue
+
+    if (typeof sanitizer.argumentTest === "function") {
+      if (!structure) continue
+      try {
+        if (sanitizer.argumentTest(structure)) return sanitizer
+      } catch {
+        // A structural predicate that throws is a bug in the rule, never a
+        // reason to drop the lead: fall through to the text patterns.
+      }
+      continue
+    }
+
+    if (!(sanitizer.pattern instanceof RegExp)) continue
     let regex: RegExp
     try {
       regex = new RegExp(sanitizer.pattern.source, sanitizer.pattern.flags.replace(/g/g, ""))
@@ -707,7 +774,12 @@ export function evaluateSinkFlow(
     for (const source of orderedSources) {
       const reach = tryReach(source, candidate, assignments, sink, maxDepth)
       if (!reach) continue
-      const sanitizer = findSanitizer(spec, sink.vulnerability, sanitizerTexts(match, sink, candidate, reach.assignments))
+      const sanitizer = findSanitizer(
+        spec,
+        sink.vulnerability,
+        sanitizerTexts(match, sink, candidate, reach.assignments),
+        sanitizerStructure(sink, assignments),
+      )
       if (sanitizer) {
         return rejection("sanitized", candidate, true, {
           source,

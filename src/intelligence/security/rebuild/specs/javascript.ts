@@ -10,6 +10,57 @@
 // `$1` and named placeholders inside SQL strings are visible.
 import type { LanguageSecuritySpec } from "../spec-types"
 
+/**
+ * Is this masked expression a BOUND-VALUES array? (SEC-006)
+ *
+ * True for an array literal (`[a, b]`) and for a conditional whose BOTH branches
+ * are array literals — `langParam ? [businessId, langParam] : [businessId]` is
+ * one values array with two shapes, and node-postgres treats it identically.
+ *
+ * Both branches must qualify. A conditional whose else-branch is a runtime value
+ * (`cond ? [a] : compute()`) is NOT proven bound and still yields a lead, so this
+ * can only ever REMOVE a false positive, never hide a real interpolation.
+ *
+ * Recursion is bounded so a pathological nesting cannot cost more than a scan of
+ * the expression.
+ */
+function isBoundValuesArray(masked: string, depth: number): boolean {
+  if (depth > 4) return false
+  const trimmed = masked.trim()
+  if (trimmed.length === 0) return false
+  if (trimmed.startsWith("[") && trimmed.endsWith("]")) return true
+  // A top-level conditional: split at the matching `?` and its `:`.
+  const question = topLevelIndex(trimmed, "?")
+  if (question < 0) return false
+  const colon = topLevelIndex(trimmed, ":", question + 1)
+  if (colon < 0) return false
+  const consequent = trimmed.slice(question + 1, colon)
+  const alternate = trimmed.slice(colon + 1)
+  return isBoundValuesArray(consequent, depth + 1) && isBoundValuesArray(alternate, depth + 1)
+}
+
+/**
+ * Index of the first `target` at bracket depth 0, at or after `from`; -1 if none.
+ * Skips string/template/comment text is unnecessary here: the matcher has
+ * already MASKED those regions, so a `?`/`:` inside a literal is not present in
+ * `masked`. Brackets are tracked so `cond ? foo(a, b) : bar()` and an array
+ * literal's own brackets cannot confuse the split.
+ */
+function topLevelIndex(masked: string, target: string, from = 0): number {
+  let depth = 0
+  for (let i = from; i < masked.length; i++) {
+    const char = masked[i]
+    if (char === "(" || char === "[" || char === "{") depth += 1
+    else if (char === ")" || char === "]" || char === "}") depth = Math.max(0, depth - 1)
+    else if (depth === 0 && char === target) {
+      // A `?.` optional chain is not a conditional.
+      if (char === "?" && masked[i + 1] === ".") continue
+      return i
+    }
+  }
+  return -1
+}
+
 export const spec: LanguageSecuritySpec = {
   language: "javascript",
   aliases: ["jsx", "mjs", "cjs"],
@@ -148,8 +199,36 @@ export const spec: LanguageSecuritySpec = {
     {
       id: "javascript.sanitizer.sql-parameter-array",
       vulnerability: "sql_injection",
-      pattern: /\b(?:query|execute)\s*\([^;)\n]*,\s*\[/,
-      rationale: "query call with a parameter array — values are bound, not interpolated",
+      // STRUCTURAL (SEC-006): a `query(sql, params)` call with a SECOND
+      // argument that is a bound-values array is parameterized SQL, whether the
+      // array is written inline (`[a, b]`) or on its own lines
+      // (`const values = [ … ]; pool.query(query, values)`).
+      //
+      // The previous TEXT pattern was `\b(?:query|execute)\s*\([^;)\n]*,\s*\[`,
+      // whose `[^;)\n]*` cannot cross a newline: measured on SampleApp, a
+      // multi-line `values` array defeated it and 7 of 7 product-code leads were
+      // this false positive (4.8% overall precision). Widening the pattern to
+      // span lines would be a new false-positive source, so the decision is
+      // taken from the sink's own balanced argument list instead.
+      //
+      // This is an ALLOWLIST of shape, not a heuristic: it requires BOTH
+      // (a) at least two arguments, and (b) the second argument resolving to an
+      // array literal. A call whose second argument is a runtime value (a
+      // function result, a request field) still yields a lead.
+      pattern: /\b(?:query|execute)\s*\(/,
+      rationale: "query call with a bound-values array — values are bound, not interpolated",
+      argumentTest: ({ arguments: args, resolveIdentifier }) => {
+        if (args.length < 2) return null
+        const bound = args[1]
+        if (!bound) return null
+        if (isBoundValuesArray(bound.masked, 0)) return "javascript.sanitizer.sql-parameter-array"
+        // One hop through a simple local: `pool.query(query, values)` where
+        // `const values = [ … ]` (or a conditional of two arrays) was assigned
+        // earlier in the same symbol.
+        const resolved = resolveIdentifier(bound.masked.trim())
+        if (resolved && isBoundValuesArray(resolved, 0)) return "javascript.sanitizer.sql-parameter-array"
+        return null
+      },
     },
     {
       id: "javascript.sanitizer.sql-question-placeholder",

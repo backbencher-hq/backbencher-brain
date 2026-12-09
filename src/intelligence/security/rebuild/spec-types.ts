@@ -102,7 +102,40 @@ export interface SanitizerRule {
   pattern: RegExp
   /** Evidence text explaining why the flow is excluded. */
   rationale: string
+  /**
+   * STRUCTURAL predicate, evaluated instead of `pattern` when present.
+   *
+   * The text patterns cannot see a fact that is a property of the SINK CALL's
+   * argument list rather than of a line of source: `pool.query(query, params)`
+   * binds its values whether the array literal is written inline or assigned on
+   * a previous line, and `\s*,\s*\[` (the old rule) is defeated by a newline.
+   * A pattern that tries to span lines cannot be written without becoming a
+   * false-positive source, so this hook receives the balanced argument list the
+   * matcher already produced and decides from structure.
+   *
+   * Only sinks whose `arguments` are populated (a real call) can satisfy it.
+   */
+  argumentTest?: SanitizerArgumentTest
 }
+
+/** What a structural sanitizer is given: the sink's own balanced argument list. */
+export interface SanitizerArgumentTestContext {
+  /**
+   * The call's top-level arguments, in order. `masked` has comments and string
+   * CONTENTS blanked, so a decision must not depend on a literal's text.
+   */
+  arguments: ReadonlyArray<{ index: number; text: string; masked: string }>
+  /**
+   * Resolve a simple identifier to the source text of its last assignment in the
+   * symbol (`values` -> `[a, b, c]`), or `null` when it is not a simple local.
+   * Bounded to one hop: this exists to answer "is the bound-value argument an
+   * array literal?", not to re-implement data flow.
+   */
+  resolveIdentifier: (name: string) => string | null
+}
+
+/** Returns the rule id when the structure proves the flow is safe, else null. */
+export type SanitizerArgumentTest = (context: SanitizerArgumentTestContext) => string | null
 
 /** One language's complete security spec. */
 export interface LanguageSecuritySpec {
