@@ -1,0 +1,458 @@
+[
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 234,
+  "symbol": "hardCleanupBusinessData",
+  "confidence": 0.6,
+  "loc": 195
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/business_routes.js",
+  "line": 2166,
+  "symbol": "buildCurrencyPreview",
+  "confidence": 0.7,
+  "loc": 16
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 85,
+  "symbol": "_checkFinancialGates",
+  "confidence": 0.6,
+  "loc": 103
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/content/inventory_routes.js",
+  "line": 622,
+  "symbol": "handleBulkImport",
+  "confidence": 0.7,
+  "loc": 163
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 103,
+  "symbol": "_clampLimit",
+  "confidence": 0.6,
+  "loc": 4
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 115,
+  "symbol": "_deriveAccountHold",
+  "confidence": 0.6,
+  "loc": 41
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3007_postgres_proof.js",
+  "line": 488,
+  "symbol": "diagnoseCommittedProbe",
+  "confidence": 0.6,
+  "loc": 27
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 78,
+  "symbol": "getBusinessService",
+  "confidence": 0.6,
+  "loc": 8
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/admin_routes.js",
+  "line": 47,
+  "symbol": "notifyBusinessOwner",
+  "confidence": 0.6,
+  "loc": 96
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 164,
+  "symbol": "_deriveBusinessHold",
+  "confidence": 0.6,
+  "loc": 14
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/business_routes.js",
+  "line": 2152,
+  "symbol": "getActiveCurrencyDraft",
+  "confidence": 0.7,
+  "loc": 8
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 878,
+  "symbol": "expectSqlState",
+  "confidence": 0.6,
+  "loc": 8
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 1209,
+  "symbol": "logSyncOperationWithData",
+  "confidence": 0.6,
+  "loc": 57
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/stripe_routes.js",
+  "line": 4118,
+  "symbol": "disputeUrgency",
+  "confidence": 0.7,
+  "loc": 10
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 1099,
+  "symbol": "handleContentSync",
+  "confidence": 0.6,
+  "loc": 104
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1076,
+  "symbol": "checkGalleryAllowance",
+  "confidence": 0.6,
+  "loc": 33
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_2994_postgres_proof.js",
+  "line": 627,
+  "symbol": "mutantStore",
+  "confidence": 0.7,
+  "loc": 16
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/admin/step-up-provider.tsx",
+  "line": 82,
+  "symbol": "withStepUp",
+  "confidence": 0.6,
+  "loc": 2
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 210,
+  "symbol": "setStatusFilter",
+  "confidence": 0.7,
+  "loc": 7
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 743,
+  "symbol": "review",
+  "confidence": 0.6,
+  "loc": 1
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_heading_probe.mjs",
+  "line": 65,
+  "symbol": "scrollThrough",
+  "confidence": 0.7,
+  "loc": 8
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1153,
+  "symbol": "validateContentFields",
+  "confidence": 0.6,
+  "loc": 168
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 109,
+  "symbol": "_countWalletObligations",
+  "confidence": 0.6,
+  "loc": 16
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3031_story_capture.mjs",
+  "line": 130,
+  "symbol": "storyRegionOf",
+  "confidence": 0.6,
+  "loc": 48
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/public/js/viewability-beacon.js",
+  "line": 214,
+  "symbol": "initViewabilityTracking",
+  "confidence": 0.6,
+  "loc": 22
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 751,
+  "symbol": "holdsSeat",
+  "confidence": 0.6,
+  "loc": 10
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/support_routes.js",
+  "line": 54,
+  "symbol": "notifyUser",
+  "confidence": 0.7,
+  "loc": 90
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3007_postgres_proof.js",
+  "line": 458,
+  "symbol": "runCommittedProbe",
+  "confidence": 0.6,
+  "loc": 19
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1112,
+  "symbol": "galleryLimitBody",
+  "confidence": 0.6,
+  "loc": 16
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/device_capability_service.dart",
+  "line": 80,
+  "symbol": "localizedReason",
+  "confidence": 0.6,
+  "loc": 13
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 799,
+  "symbol": "sameSet",
+  "confidence": 0.6,
+  "loc": 4
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 135,
+  "symbol": "_countPendingPayments",
+  "confidence": 0.6,
+  "loc": 15
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/utils/responsive_utils.dart",
+  "line": 105,
+  "symbol": "spacing",
+  "confidence": 0.6,
+  "loc": 6
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 301,
+  "symbol": "clearCreatedDispute",
+  "confidence": 0.7,
+  "loc": 9
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/mcp-server/index.js",
+  "line": 4721,
+  "symbol": "traceNode",
+  "confidence": 0.7,
+  "loc": 151
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3003_postgres_proof.js",
+  "line": 876,
+  "symbol": "mutantGrantStore",
+  "confidence": 0.7,
+  "loc": 19
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 1289,
+  "symbol": "mutantEnforcement",
+  "confidence": 0.6,
+  "loc": 19
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m89_nms_real_user_matrix.js",
+  "line": 569,
+  "symbol": "runSegmentMatrix",
+  "confidence": 0.7,
+  "loc": 19
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17_verify.js",
+  "line": 6,
+  "symbol": "txt",
+  "confidence": 0.6,
+  "loc": 0
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 855,
+  "symbol": "safe",
+  "confidence": 0.6,
+  "loc": 7
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 203,
+  "symbol": "clearSelectedDispute",
+  "confidence": 0.7,
+  "loc": 4
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 217,
+  "symbol": "_tryDelete",
+  "confidence": 0.6,
+  "loc": 15
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 82,
+  "symbol": "_resolveWalletScope",
+  "confidence": 0.6,
+  "loc": 17
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 162,
+  "symbol": "_countCustomerObligations",
+  "confidence": 0.6,
+  "loc": 20
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 736,
+  "symbol": "handleBusinessSync",
+  "confidence": 0.6,
+  "loc": 346
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m96_theme_contrast_sweep.mjs",
+  "line": 737,
+  "symbol": "rgb",
+  "confidence": 0.6,
+  "loc": 0
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m96_theme_contrast_sweep.mjs",
+  "line": 501,
+  "symbol": "setHidden",
+  "confidence": 0.6,
+  "loc": 4
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 763,
+  "symbol": "parityFor",
+  "confidence": 0.6,
+  "loc": 34
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/stripe_routes.js",
+  "line": 450,
+  "symbol": "parseWebhookBodyForLogging",
+  "confidence": 0.7,
+  "loc": 31
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 93,
+  "symbol": "_resolveStatusFilter",
+  "confidence": 0.6,
+  "loc": 8
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/public/js/viewability-beacon.js",
+  "line": 40,
+  "symbol": "AdViewabilityTracker",
+  "confidence": 0.6,
+  "loc": 160
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/middleware.ts",
+  "line": 10,
+  "symbol": "middleware",
+  "confidence": 0.7,
+  "loc": 2
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/mcp-server/index.js",
+  "line": 2004,
+  "symbol": "filterDownstream",
+  "confidence": 0.7,
+  "loc": 10
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3003_postgres_proof.js",
+  "line": 919,
+  "symbol": "mutantConversationService",
+  "confidence": 0.7,
+  "loc": 14
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 1217,
+  "symbol": "normalizeBody",
+  "confidence": 0.6,
+  "loc": 10
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 1058,
+  "symbol": "comparedColumn",
+  "confidence": 0.6,
+  "loc": 16
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 1078,
+  "symbol": "addAction",
+  "confidence": 0.6,
+  "loc": 10
+ }
+]

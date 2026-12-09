@@ -1,0 +1,800 @@
+[
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 234,
+  "symbol": "hardCleanupBusinessData",
+  "confidence": 0.6,
+  "loc": 195,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/business_deletion_service.js",
+   "line": 678,
+   "text": "await hardCleanupBusinessData(client, businessId, ownerUid);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/business_routes.js",
+  "line": 2166,
+  "symbol": "buildCurrencyPreview",
+  "confidence": 0.7,
+  "loc": 16,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/business_routes.js",
+   "line": 2235,
+   "text": "const proposed = await buildCurrencyPreview(businessId, normalizedTarget, exchange_rate);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 85,
+  "symbol": "_checkFinancialGates",
+  "confidence": 0.6,
+  "loc": 103,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/business_deletion_service.js",
+   "line": 642,
+   "text": "const gate = await _checkFinancialGates(client, businessId, stripeAccountId);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/content/inventory_routes.js",
+  "line": 622,
+  "symbol": "handleBulkImport",
+  "confidence": 0.7,
+  "loc": 163,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/content/inventory_routes.js",
+   "line": 615,
+   "text": "await handleBulkImport(req, res, pool, admin);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 103,
+  "symbol": "_clampLimit",
+  "confidence": 0.6,
+  "loc": 4,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 193,
+   "text": "const lim = _clampLimit(limit);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 115,
+  "symbol": "_deriveAccountHold",
+  "confidence": 0.6,
+  "loc": 41,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 228,
+   "text": "const hold = await _deriveAccountHold(row);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3007_postgres_proof.js",
+  "line": 488,
+  "symbol": "diagnoseCommittedProbe",
+  "confidence": 0.6,
+  "loc": 27,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3007_postgres_proof.js",
+   "line": 519,
+   "text": "if (!green.ok) greenDetail += `\\n${await diagnoseCommittedProbe()}`;"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 78,
+  "symbol": "getBusinessService",
+  "confidence": 0.6,
+  "loc": 8,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 506,
+   "text": "const svc = getBusinessService();"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/admin_routes.js",
+  "line": 47,
+  "symbol": "notifyBusinessOwner",
+  "confidence": 0.6,
+  "loc": 96,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/admin_routes.js",
+   "line": 622,
+   "text": "await notifyBusinessOwner({"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 164,
+  "symbol": "_deriveBusinessHold",
+  "confidence": 0.6,
+  "loc": 14,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 303,
+   "text": "..._deriveBusinessHold(row),"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/business_routes.js",
+  "line": 2152,
+  "symbol": "getActiveCurrencyDraft",
+  "confidence": 0.7,
+  "loc": 8,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/business_routes.js",
+   "line": 2294,
+   "text": "const draft = await getActiveCurrencyDraft(businessId);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 878,
+  "symbol": "expectSqlState",
+  "confidence": 0.6,
+  "loc": 8,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 888,
+   "text": "await expectSqlState('chk_account_blocks_target: both targets set is refused',"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 1209,
+  "symbol": "logSyncOperationWithData",
+  "confidence": 0.6,
+  "loc": 57,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/sync_routes.js",
+   "line": 108,
+   "text": "await logSyncOperationWithData("
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/stripe_routes.js",
+  "line": 4118,
+  "symbol": "disputeUrgency",
+  "confidence": 0.7,
+  "loc": 10,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/stripe_routes.js",
+   "line": 4168,
+   "text": "urgency: disputeUrgency(row.status, row.evidence_due_by, nowMs),"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 1099,
+  "symbol": "handleContentSync",
+  "confidence": 0.6,
+  "loc": 104,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/sync_routes.js",
+   "line": 123,
+   "text": "const result = await handleContentSync("
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1076,
+  "symbol": "checkGalleryAllowance",
+  "confidence": 0.6,
+  "loc": 33,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/wms_routes.js",
+   "line": 381,
+   "text": "const allowance = await checkGalleryAllowance(businessId, updates.gallery_images);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_2994_postgres_proof.js",
+  "line": 627,
+  "symbol": "mutantStore",
+  "confidence": 0.7,
+  "loc": 16,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_2997_postgres_proof.js",
+   "line": 1273,
+   "text": "const mutantStore = new WithoutSkipLocked(pool);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/admin/step-up-provider.tsx",
+  "line": 82,
+  "symbol": "withStepUp",
+  "confidence": 0.6,
+  "loc": 2,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "website/src/components/admin/step-up-provider.tsx",
+   "line": 75,
+   "text": "withStepUp: <T>(action: () => Promise<T>) => Promise<T>"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 210,
+  "symbol": "setStatusFilter",
+  "confidence": 0.7,
+  "loc": 7,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "website/src/app/admin/(console)/support/page.tsx",
+   "line": 104,
+   "text": "const [statusFilter, setStatusFilter] = useState<StatusFilter>('open')"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 743,
+  "symbol": "review",
+  "confidence": 0.6,
+  "loc": 1,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/sync_myBusinesses_i18n.py",
+   "line": 12,
+   "text": "Issue: Multi Business Registration UI review (Pass 2) \u2014 i18n + a11y."
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_heading_probe.mjs",
+  "line": 65,
+  "symbol": "scrollThrough",
+  "confidence": 0.7,
+  "loc": 8,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m17b_3095_render_order.mjs",
+   "line": 244,
+   "text": "const scrollThrough = async () =>"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1153,
+  "symbol": "validateContentFields",
+  "confidence": 0.6,
+  "loc": 168,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/wms_routes.js",
+   "line": 1447,
+   "text": "const validation = validateContentFields(updates);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 109,
+  "symbol": "_countWalletObligations",
+  "confidence": 0.6,
+  "loc": 16,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 210,
+   "text": "_countWalletObligations(walletIds, \"pending_withdrawals\", OPEN_WITHDRAWAL_STATUSES),"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3031_story_capture.mjs",
+  "line": 130,
+  "symbol": "storyRegionOf",
+  "confidence": 0.6,
+  "loc": 48,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m17b_3031_story_capture.mjs",
+   "line": 182,
+   "text": "const storyRegion = await storyRegionOf(story)"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/public/js/viewability-beacon.js",
+  "line": 214,
+  "symbol": "initViewabilityTracking",
+  "confidence": 0.6,
+  "loc": 22,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/public/js/viewability-beacon.js",
+   "line": 245,
+   "text": "init: initViewabilityTracking,"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 751,
+  "symbol": "holdsSeat",
+  "confidence": 0.6,
+  "loc": 10,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 769,
+   "text": "if (!holdsSeat(party, conversation.id)) continue;"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/support_routes.js",
+  "line": 54,
+  "symbol": "notifyUser",
+  "confidence": 0.7,
+  "loc": 90,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/support_routes.js",
+   "line": 401,
+   "text": "await notifyUser({"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3007_postgres_proof.js",
+  "line": 458,
+  "symbol": "runCommittedProbe",
+  "confidence": 0.6,
+  "loc": 19,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3007_postgres_proof.js",
+   "line": 517,
+   "text": "const green = await runCommittedProbe();"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/wms_routes.js",
+  "line": 1112,
+  "symbol": "galleryLimitBody",
+  "confidence": 0.6,
+  "loc": 16,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/wms_routes.js",
+   "line": 383,
+   "text": "return res.status(402).json(galleryLimitBody(businessId, updates.gallery_images, allowance));"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/device_capability_service.dart",
+  "line": 80,
+  "symbol": "localizedReason",
+  "confidence": 0.6,
+  "loc": 13,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "lib/features/wallet/withdraw/cubit/withdraw_cubit.dart",
+   "line": 318,
+   "text": "localizedReason: 'Verify your identity to withdraw funds',"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 799,
+  "symbol": "sameSet",
+  "confidence": 0.6,
+  "loc": 4,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 1240,
+   "text": "const sameSet = Boolean(snapshotUsing) === Boolean(liveUsing) &&"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 135,
+  "symbol": "_countPendingPayments",
+  "confidence": 0.6,
+  "loc": 15,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 212,
+   "text": "_countPendingPayments(walletIds),"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/utils/responsive_utils.dart",
+  "line": 105,
+  "symbol": "spacing",
+  "confidence": 0.6,
+  "loc": 6,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "website/__tests__/components/shared/theme-ssr-styles.test.tsx",
+   "line": 96,
+   "text": "expect(dark['--container-max-width']).toBe(theme.spacing.containerMaxWidth)"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 301,
+  "symbol": "clearCreatedDispute",
+  "confidence": 0.7,
+  "loc": 9,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 241,
+   "text": "clearCreatedDispute: true,"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/mcp-server/index.js",
+  "line": 4721,
+  "symbol": "traceNode",
+  "confidence": 0.7,
+  "loc": 151,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/brain/mcp-server/index.js",
+   "line": 4772,
+   "text": "traceNode(b, depth + 1, \"downstream\", node.qualified);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3003_postgres_proof.js",
+  "line": 876,
+  "symbol": "mutantGrantStore",
+  "confidence": 0.7,
+  "loc": 19,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3003_postgres_proof.js",
+   "line": 901,
+   "text": "const mutantRole = await mutantGrantStore({dropLiveness: true})"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 1289,
+  "symbol": "mutantEnforcement",
+  "confidence": 0.6,
+  "loc": 19,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 1316,
+   "text": "const MutantLadder = mutantEnforcement();"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m89_nms_real_user_matrix.js",
+  "line": 569,
+  "symbol": "runSegmentMatrix",
+  "confidence": 0.7,
+  "loc": 19,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m89_nms_real_user_matrix.js",
+   "line": 590,
+   "text": "const passA = await runSegmentMatrix('PASS A \u2014 derived_country exactly as real registration wrote it');"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17_verify.js",
+  "line": 6,
+  "symbol": "txt",
+  "confidence": 0.6,
+  "loc": 0,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/brain/sentinel_v1_backup.py",
+   "line": 179,
+   "text": "txt = (PROJECT / '_dev' / 'CURRENT_CONTEXT.md').read_text('utf-8')"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 855,
+  "symbol": "safe",
+  "confidence": 0.6,
+  "loc": 7,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/brain/qualify_calls.py",
+   "line": 455,
+   "text": "pass  # Column already exists \u2014 safe to ignore"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 203,
+  "symbol": "clearSelectedDispute",
+  "confidence": 0.7,
+  "loc": 4,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "lib/features/wallet/dispute/cubit/dispute_state.dart",
+   "line": 112,
+   "text": "bool clearSelectedDispute = false,"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/business_deletion_service.js",
+  "line": 217,
+  "symbol": "_tryDelete",
+  "confidence": 0.6,
+  "loc": 15,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/business_deletion_service.js",
+   "line": 237,
+   "text": "await _tryDelete(client, \"content_translations\","
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 82,
+  "symbol": "_resolveWalletScope",
+  "confidence": 0.6,
+  "loc": 17,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 201,
+   "text": "const { walletIds, ownedBusinessIds } = await _resolveWalletScope(firebaseUid);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/wallet_obligations_service.js",
+  "line": 162,
+  "symbol": "_countCustomerObligations",
+  "confidence": 0.6,
+  "loc": 20,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 213,
+   "text": "_countCustomerObligations(firebaseUid, ownedBusinessIds, \"wallet_disputes\", OPEN_DISPUTE_STATUSES),"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/sync_routes.js",
+  "line": 736,
+  "symbol": "handleBusinessSync",
+  "confidence": 0.6,
+  "loc": 346,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/sync_routes.js",
+   "line": 89,
+   "text": "const result = await handleBusinessSync("
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m96_theme_contrast_sweep.mjs",
+  "line": 737,
+  "symbol": "rgb",
+  "confidence": 0.6,
+  "loc": 0,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "website/__tests__/lib/theme/token-contrast.test.ts",
+   "line": 35,
+   "text": "let rgb: [number, number, number]"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m96_theme_contrast_sweep.mjs",
+  "line": 501,
+  "symbol": "setHidden",
+  "confidence": 0.6,
+  "loc": 4,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m96_theme_contrast_sweep.mjs",
+   "line": 675,
+   "text": "await setHidden(true)"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 763,
+  "symbol": "parityFor",
+  "confidence": 0.6,
+  "loc": 34,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 807,
+   "text": "await parityFor(`${label} (no blocks)`, party);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/stripe_routes.js",
+  "line": 450,
+  "symbol": "parseWebhookBodyForLogging",
+  "confidence": 0.7,
+  "loc": 31,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/routes/stripe_routes.js",
+   "line": 653,
+   "text": "const parsed = parseWebhookBodyForLogging(req.rawBody || req.body);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/admin_deletion_ops_service.js",
+  "line": 93,
+  "symbol": "_resolveStatusFilter",
+  "confidence": 0.6,
+  "loc": 8,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 192,
+   "text": "const statuses = _resolveStatusFilter(status, ACCOUNT_LIST_STATUSES);"
+  }
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/public/js/viewability-beacon.js",
+  "line": 40,
+  "symbol": "AdViewabilityTracker",
+  "confidence": 0.6,
+  "loc": 160,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "functions/public/js/viewability-beacon.js",
+   "line": 232,
+   "text": "element._sampleappTracker = new AdViewabilityTracker("
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/middleware.ts",
+  "line": 10,
+  "symbol": "middleware",
+  "confidence": 0.7,
+  "loc": 2,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/brain/js_usage_tracker.py",
+   "line": 57,
+   "text": "- router.post('/path', middleware, handlerFunc)"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/mcp-server/index.js",
+  "line": 2004,
+  "symbol": "filterDownstream",
+  "confidence": 0.7,
+  "loc": 10,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "tools/brain/mcp-server/index.js",
+   "line": 2082,
+   "text": "var downstream = filterDownstream(qCalls);"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3003_postgres_proof.js",
+  "line": 919,
+  "symbol": "mutantConversationService",
+  "confidence": 0.7,
+  "loc": 14,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3003_postgres_proof.js",
+   "line": 935,
+   "text": "const MutantService = mutantConversationService();"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 1217,
+  "symbol": "normalizeBody",
+  "confidence": 0.6,
+  "loc": 10,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 1253,
+   "text": "`using=${normalizeBody(snapshotUsing, snapshotPolicy.table)}|` +"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3026_live_policy_audit.mjs",
+  "line": 1058,
+  "symbol": "comparedColumn",
+  "confidence": 0.6,
+  "loc": 16,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 1077,
+   "text": "const col = comparedColumn(row.tablename)"
+  }
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3005_postgres_proof.js",
+  "line": 1078,
+  "symbol": "addAction",
+  "confidence": 0.6,
+  "loc": 10,
+  "verdict": "REFERENCED",
+  "site": {
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 1093,
+   "text": "await addAction({action: 'warning', reason: 'first warning'});"
+  }
+ }
+]

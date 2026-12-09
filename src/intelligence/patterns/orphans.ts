@@ -82,7 +82,8 @@ const USAGE_TYPES = ["calls", "instantiates", "extends", "implements", "uses", "
  * `target_external`. U+0000 is the project's binding separator (see
  * `ast/types.ts` `BINDING_SEP` and the long rationale in `real-dart-analyzer.ts`:
  * a local read spells as `<callable>\u0000<name>`), so a compound reference is a
- * documented row shape, not a malformed value. See `referenceSegments`.
+ * documented row shape, not a malformed value. Only the BINDING (last) segment is
+ * a reference site; the first is the enclosing scope. See `referenceSegments`.
  */
 const BINDING_SEPARATOR = "\u0000"
 
@@ -226,47 +227,70 @@ function leafName(value: string): string {
 }
 
 /**
- * THE COMPOUND-REFERENCE SEPARATOR, and why the name channel has to split on it.
+ * THE COMPOUND-REFERENCE SEPARATOR, and which END of the chain is a used name.
  *
  * A `target_external` is not always a single name. Several analyzers store a
  * BINDING CHAIN, joined with U+0000: the Dart analyzer's local-read spelling is
- * `<callable>\u0000<binding>` (documented at length in `real-dart-analyzer.ts`,
- * where the callable is the enclosing function and the binding is the name read
- * inside it), and closure captures and JS destructuring produce the same shape.
- * Measured on the reference SampleApp index: **56,068 distinct `target_external`
- * values (and 122,620 rows) contain the separator** — 48.9% of the 114,637
- * distinct values the usage channel reads.
+ * `<callable>\u0000<binding>` (documented at length in `real-dart-analyzer.ts`),
+ * and closure captures, JS destructuring and module-dependency rows produce the
+ * same shape. Measured on the reference SampleApp index: **56,068 distinct values
+ * (122,620 rows)** contain the separator. Every one of them is exactly TWO
+ * segments — the histogram has a single bucket, `{2: 72236}` over the clean rows.
  *
  * `leafName` splits on ":" and "." only, so for a compound value it returns the
- * ENTIRE string: `finalizeBusinessDeletion\u0000_checkFinancialGates` yields
- * `finalizeBusinessDeletion\u0000_checkFinancialGates`, which matches no declaration
- * name. Those rows therefore contributed NOTHING to `usedNames`, and a symbol that
- * is really referenced only through a compound row was reported as an orphan.
+ * ENTIRE string, which matches no declaration name. Those rows contributed
+ * NOTHING to `usedNames`, so a symbol referenced only through a compound row was
+ * reported as an orphan.
  *
- * The measured cost of that, on the reference index: of the 553 unambiguous-named
- * candidates the engine publishes, **167 are cleared once the compound is split**
- * — and 166 of those 167 were verified by word-boundary search to be real
- * identifiers on an executable line of another file (the 167th is the C++
- * operator spelling `operator []`, which no plain name search finds either way).
+ * ## WHICH END IS A REFERENCE — measured, not reasoned
  *
- * WHY SPLITTING IS SOUND HERE, stated as the refusal it is. `usedNames` is already
- * gated by the same `CLEAN_SQL` predicate and by the ambiguity rule, and this
- * function only ENLARGES the set of names that rule considers — it never clears a
- * symbol on a compound row's behalf without that name existing as a declaration
- * that is unique in the reporting scope. A segment of a binding chain IS the name
- * the chain is about; the enclosing callable is the OTHER end of the same row.
+ * The predecessor's fix added BOTH segments. That over-clears, and the mechanism
+ * is not a coefficient, it is self-suppression. Measured on the reference index
+ * (`validation/tools/bb_patterns/work/probe-segment-semantics.mts`,
+ * `probe-selfsuppress.mts`, `probe-localbinding.mts`):
  *
- * Returns the segments, each reduced by `leafName`, with empties dropped. A
- * non-compound value returns itself as a single segment, so the caller replaces
- * `leafName(ext)` with `referenceSegments(ext)` rather than special-casing.
+ *   · The FIRST segment is the row's OWN SOURCE SYMBOL in 68,929 of 72,236 rows
+ *     (95.4%) — it is the ENCLOSING SCOPE, not a consumer. It is a name the
+ *     analyzer wrote to say "the read happened inside this callable". Adding it to
+ *     `usedNames` therefore records that a symbol was used *by itself*: 120 of the
+ *     120 candidates the both-segments rule clears beyond the binding end are
+ *     cleared by a row whose first segment IS their own name
+ *     (`PlatformPage\u0000t`, `_clampLimit<NUL>...`, `localize\u0000context`).
+ *     Of those 120, **82 are genuinely dead** on a word-boundary source search
+ *     (`validation/tools/bb_patterns/work/disputed-verified.json`).
+ *   · The LAST segment is the BINDING that was read. It is the name a call site
+ *     actually spelt, so it IS evidence that something used a name — and when
+ *     that name is a declaration's, the declaration was read. All 57 candidates
+ *     the binding end clears are genuinely referenced at a call site
+ *     (`cleared-by-last-verified.json`, 57/57).
+ *   · 100% of these rows carry `metadata.localBinding = 1` — the analyzer's own
+ *     stored PROOF that the row names a local binding, which
+ *     `parallel-indexer.ts` states "can never name a project declaration". So the
+ *     enclosing scope end is a scope by the store's own definition too.
+ *
+ * Therefore only the BINDING END is returned. The enclosing-callable end is scope
+ * information and is never a reference site; including it made the tool report
+ * 120 fewer orphans, 82 of them real dead code.
+ *
+ * The name a segment yields is still gated by the same CLEAN_SQL predicate and by
+ * the ambiguity rule at the match site, so a binding name that several
+ * declarations share clears nothing. A non-compound value returns itself as a
+ * single segment, so the caller replaces `leafName(ext)` with
+ * `referenceSegments(ext)` rather than special-casing.
+ *
+ * Returns the segments that are REFERENCE SITES — currently exactly the binding
+ * end of a compound chain, or the whole value when it is not compound, each
+ * reduced by `leafName`, with empties dropped.
  */
 function referenceSegments(value: string): string[] {
-  const out: string[] = []
-  for (const part of value.split(BINDING_SEPARATOR)) {
-    const leaf = leafName(part)
-    if (leaf.length > 0) out.push(leaf)
-  }
-  return out
+  const parts = value.split(BINDING_SEPARATOR)
+  // The binding end is the only segment that records a name somebody READ. The
+  // first segment is the enclosing callable — the row's own scope, and in 95.4%
+  // of rows literally the row's own source symbol. Adding it self-suppresses the
+  // candidate that emitted the row (see the block comment above).
+  const binding = parts[parts.length - 1]
+  const leaf = leafName(binding)
+  return leaf.length > 0 ? [leaf] : []
 }
 
 /**
@@ -863,10 +887,13 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL ` +
         `GROUP BY r.target_external`,
     ).all(BIND) as Array<{ ext: string }>
-    // Every name a clean row is ABOUT — all segments of a compound binding chain,
-    // not just the whole string. Before this, a `target_external` of
-    // `<callable>\u0000<name>` reduced to itself and matched no declaration, so the
-    // name channel silently cleared nothing for 56,068 distinct values.
+    // Every name a clean row RECORDS AS READ — the binding end of a compound
+    // chain, not the whole string and not the enclosing scope. Before this, a
+    // `target_external` of `<callable>\u0000<name>` reduced to itself and matched no
+    // declaration, so the name channel silently cleared nothing for 56,068
+    // distinct values. Adding the ENCLOSING CALLABLE was tried and rejected: it is
+    // the row's own source symbol in 95.4% of rows, so it suppresses the candidate
+    // that emitted the row (82 real dead symbols hidden). See `referenceSegments`.
     for (const row of externalRows) for (const name of referenceSegments(row.ext)) usedNames.add(name)
   }, undefined)
 
