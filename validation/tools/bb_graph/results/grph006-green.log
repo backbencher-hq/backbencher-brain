@@ -1,0 +1,52 @@
+# GRPH-006 — the evidence_class column is DERIVED, and the tier is DERIVED from it
+# Author: Muhammad Ishaq Khan
+# Command: BB_DATA_DIR=<ws>/validation/tools/_grph3-data BB_NO_AUTO_REFRESH=1 \
+#            bun run validation/tools/bb_graph/audit/work-grph006-green.ts
+
+## THE COLUMN IS NOT A WRITABLE FACT — schema-ddl.ts:147
+    evidence_class TEXT GENERATED ALWAYS AS (json_extract(metadata, '$.evidenceClass')) VIRTUAL
+## so "29% of edges have an EMPTY class" means exactly: metadata lacks the
+## $.evidenceClass KEY on those rows. It does NOT mean the row has no evidence.
+
+## WHERE THE EMPTY-CLASS ROWS LIVE (reference index, project 1d3d5710)
+contains 231173 · calls 43 · uses 25 · imports 1   = 231,242
+  -> 99.97% are `contains`; all 231,173 are confidence >= 0.7 (STRUCTURAL_FLOOR)
+  -> 231,146 of the 231,173 DO carry a source symbol (only 27 are sourceless)
+  -> the 231,146 empty-class contains rows DO carry enrichment metadata
+     ({"layerFlow":"core→core","criticality":"low","frequency":"one_of_1",...})
+     -- they simply do not carry $.evidenceClass
+
+## GREEN: empty the class on EVERY row, answer through the real door
+empty-class rows in fixture: 4 | kinds: [{"t":"calls","n":1},{"t":"contains","n":2},{"t":"exports","n":1}]
+edges answered: 6
+edges with NO tier: 0
+sample tiers:
+  {"kind":"calls","tier":"structural","claim":null}
+  {"kind":"contains","tier":"structural","claim":null}
+  {"kind":"exports","tier":"structural","claim":null}
+GRPH-006: GREEN — empty stored class still yields a DERIVED tier on every edge
+exit 0
+
+## Why `claim: null` is the proof
+`storedTierClaim` is published beside the derived tier and names WHICH step
+decided the tier. It is null exactly when the row's own kind/confidence/mechanism
+decided rather than a stored vocabulary member — i.e. the shared ladder
+`classifyTier` ran and derived. A door that carried the tier from the column
+would have had nothing to carry and would emit a null tier; none did.
+
+## WHICH LANGUAGE the empty-class rows come from (source file language)
+SELECT f.language, COUNT(*) FROM brain_relationship r
+  JOIN brain_symbol a ON a.id=r.source_symbol_id AND a.project_id=r.project_id
+  JOIN brain_file   f ON f.id=a.file_id        AND f.project_id=a.project_id
+ WHERE r.relationship_type='contains'
+   AND (r.evidence_class IS NULL OR r.evidence_class='')
+ GROUP BY 1 ORDER BY 2 DESC;
+
+json|226184 · markdown|2229 · python|1790 · typescript|884 · toml|32 ·
+graphql|9 · terraform|3 · scss|3 · nim|3 · c|3
+
+=> 97.8% of the empty-class population is JSON structural containment: the
+manifest/package reader emits parent->member rows off the parsed document and
+never stamps $.evidenceClass. `contains` is parser-deterministic BY CONSTRUCT, so
+the shared ladder answers `structural` by its kind rule — which is exactly the
+right tier, derived rather than copied.
