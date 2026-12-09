@@ -131,3 +131,32 @@ than merely terse: `health:` is now the first content line, in all three states;
 the freshness sample prints a rate with a Wilson interval instead of a point
 estimate; `SYNTAX_ERRORS` and `INDEXING_ERRORS` name their causes and are bounded;
 and the exit code follows the same predicate the answer does.
+
+---
+
+## 8 · Gate sweep (final)
+
+| gate | result |
+|---|---|
+| `script/verify-health.ts` | exit 0 — `HEALTH VERIFICATION: PASS` |
+| `script/m13/verify-health-mutability.ts` | exit 0 — `H1: VERIFIED (12/12, 2 negatives)` |
+| `script/m13/verify-health-verbose.ts` | exit 0 — `H2: VERIFIED (14/14, 2 negatives)` |
+| `script/m13/verify-health-integrity.ts` | exit 0 — `H3: VERIFIED (19/19, 2 negatives)` |
+| `script/m13/verify-health-refresh.ts` | exit 0 — `H4: VERIFIED (12/12, 5 negatives)` |
+| `script/m13/verify-health-e2e-corpus.ts` | exit 0 — `H5: VERIFIED (26/26, 1 negative)` |
+| `script/m13/verify-health-docs.ts` | exit 0 — `H6: VERIFIED (27/27, 2 negatives)` |
+| `script/m64/verify-wire.ts` (authorised) | exit 0 — `H64e: VERIFIED (44/44, 7 negatives)` |
+| `script/m64/verify-coverage-and-partial.ts` (authorised) | exit 0 — `H64b: VERIFIED (73/73, 9 negatives)` |
+| `script/m64/verify-health-deep.ts` | exit 1 — `H64: KNOWN-GAP (118/120, 16 negatives)` |
+
+The `verify-health-deep` residuals are **pre-existing and not this lane's**:
+`verbose names which kinds were embedded` and `with every kind embedded, no
+unembedded-kinds line is invented`. Both were measured failing on pristine HEAD
+before any change here (`H64: KNOWN-GAP (65/67)`), so they are an existing
+embedding-kind-reporting defect, not a regression from this work. **File as a
+separate row by whichever lane owns the verbose embedding surface** — the two
+checks are red on a store where every symbol kind HAS been embedded, so the
+`unembedded kinds:` line is being invented rather than observed.
+
+Every one of the 118 passing checks covers `HLTH-001` … `HLTH-010`; none of them
+is one of the two residuals.
