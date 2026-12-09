@@ -1184,7 +1184,9 @@ export function macroHeadingIdentifier(rec: { heading: Node; macroName: string }
       if (isWord) { out += ch; lastUnderscore = false }
       else if (!lastUnderscore && out.length > 0) { out += "_"; lastUnderscore = true }
     }
-    out = out.replace(/_+$/, "")
+    // Trailing underscores are stripped by index, not by regex: `out` was just built by the
+    // loop above, so its tail is known to be underscores only.
+    while (out.length > 0 && out[out.length - 1] === "_") out = out.slice(0, -1)
     if (out.length === 0) return macro || fallback
     if (out[0] >= "0" && out[0] <= "9") out = "_" + out
     return out
@@ -3544,7 +3546,10 @@ const declaredReturnType = (node: Node | null, declarator: Node | null): string 
         const txt = String(callee.text ?? "")
         const parts = txt.split("::").filter((x) => x.length > 0)
         if (parts.length >= 2) {
-          const owner = parts[parts.length - 2].replace(/<.*$/, "").trim()
+          // A template argument list is stripped by INDEX: everything from the first `<`.
+          const rawOwner = parts[parts.length - 2]
+          const lt = rawOwner.indexOf("<")
+          const owner = (lt >= 0 ? rawOwner.slice(0, lt) : rawOwner).trim()
           if (isIdentifierShapeWithDollar(owner)) return owner
         }
       }
