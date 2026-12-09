@@ -1,0 +1,23 @@
+A full index:
+   calls/one                basis=r2-bare-name-same-file     eclass=usage_contextual     tb=symbol   bq=85 pol=null
+   exports/one              basis=r2-bare-name               eclass=structural           tb=symbol   bq=100 pol=null
+   exports/oneCaller        basis=r2-bare-name               eclass=structural           tb=symbol   bq=100 pol=null
+   exports/two              basis=r2-bare-name               eclass=structural           tb=symbol   bq=100 pol=null
+   references/one           basis=r2-bare-name-same-file     eclass=reference_qualified  tb=symbol   bq=85 pol=null
+
+--- B: A -> touch mtime + incremental reindex (IDENTICAL BYTES) ---
+  => 0/5 rows differ
+
+--- C: B -> mode:post (the documented remediation) ---
+  => 0/5 rows differ
+
+--- D: C -> full --force reindex ---
+  => 0/5 rows differ
+
+=== A/B/C/D CONVERGENCE (identical bytes must give identical derived values) ===
+  A: distinct basis values=["r2-bare-name-same-file","r2-bare-name"]  distinct bq=[85,100]  distinct eclass=["usage_contextual","structural","reference_qualified"]
+  B: distinct basis values=["r2-bare-name-same-file","r2-bare-name"]  distinct bq=[85,100]  distinct eclass=["usage_contextual","structural","reference_qualified"]
+  C: distinct basis values=["r2-bare-name-same-file","r2-bare-name"]  distinct bq=[85,100]  distinct eclass=["usage_contextual","structural","reference_qualified"]
+  D: distinct basis values=["r2-bare-name-same-file","r2-bare-name"]  distinct bq=[85,100]  distinct eclass=["usage_contextual","structural","reference_qualified"]
+
+  A==B: true   A==C: true   A==D: true   A==B==C==D: true

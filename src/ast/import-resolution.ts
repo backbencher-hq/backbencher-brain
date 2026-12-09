@@ -1695,7 +1695,10 @@ export function resolveRankedBareNameTargets(
     db.prepare(
       `CREATE TEMP TABLE _rn_pick AS
        SELECT t.rel_id AS rel_id,
-              COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) AS target_symbol_id
+              COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) AS target_symbol_id,
+              CASE WHEN bf.symbol_id IS NOT NULL THEN 'file'
+                   WHEN bl.symbol_id IS NOT NULL THEN 'lang'
+                   ELSE 'any' END AS best_tier
        FROM _rn_src t
        JOIN brain_relationship r ON r.id = t.rel_id
        LEFT JOIN _rn_best_file bf ON bf.name = r.target_external AND bf.file_id = t.src_file
@@ -1705,9 +1708,37 @@ export function resolveRankedBareNameTargets(
          AND COALESCE(bf.symbol_id, bl.symbol_id, ba.symbol_id) IS NOT NULL`,
     ).run(projectId)
     db.run(`CREATE UNIQUE INDEX temp._rn_pick_rel ON _rn_pick(rel_id)`)
+    // ── IDX-014: THE RANKED ARM MUST RECORD WHICH STRATEGY BOUND THE ROW ──────────────
+    //
+    // `resolveNameTargets` above stamps `r2-bare-name-same-file` on its same-file arm, and
+    // `resolveImportTargets` stamps its own arms. THIS arm did not stamp anything — so a row
+    // bound here carried NO `bindingBasis`, and `binding_quality` (a VIRTUAL generated column
+    // over that key) fell to `BINDING_QUALITY_UNKNOWN` = 200, which sorts LAST in
+    // `BINDING_QUALITY_ORDER_BY` — the ORDER BY both `rich_hover.ts` and `navigation.ts` use.
+    //
+    // MEASURED, and it is why this is a defect rather than untidiness: this arm is reached by
+    // the BOUNDED INCREMENTAL pass (`reindexFilesParallel` does not run the full strategy
+    // ladder), so a reindex of a file whose BYTES DID NOT CHANGE — an mtime touch — replaced
+    // rows that a full build had at `r2-bare-name-same-file` (85) with rows at 200. The index
+    // then depended on the SEQUENCE OF OPERATIONS that produced it rather than on the TREE,
+    // which is precisely the property the bb_index lane exists to prove. Reproduced at 4 of 5
+    // rows on a two-file fixture and 6 of 72 on a twelve-file one.
+    //
+    // The name states the mechanism, exactly as the eager insert's comment requires: this arm
+    // picks the best-ranked BARE-NAME candidate (`_rn_best_file` -> `_rn_best_lang` ->
+    // `_rn_best_any`), preferring the row's own file, then its own language, then any.
+    // `structural-declared-both-ends` (160) would be a LIE here — that tier means the analyzer
+    // named both ends and no name guess occurred, which is the opposite of what this arm does.
+    // Keeping the two strategies distinguishable is the whole point of the column.
     const applied = db.run(
       `UPDATE brain_relationship
-       SET target_symbol_id = p.target_symbol_id
+       SET target_symbol_id = p.target_symbol_id,
+           metadata = json_set(
+             COALESCE(brain_relationship.metadata, '{}'),
+             '$.bindingBasis',
+             CASE WHEN p.best_tier = 'file' THEN 'r2-bare-name-same-file'
+                  ELSE 'r2-bare-name' END
+           )
        FROM _rn_pick p
        WHERE brain_relationship.id = p.rel_id`,
     )

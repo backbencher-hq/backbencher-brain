@@ -1,0 +1,279 @@
+// script/verify-bb-index.ts — the bb_index LANE GATE.
+//
+// One command a future maintainer runs to know whether this write tool still does
+// what its descriptor promises. It is not a re-run of every probe for its own sake:
+// each block below is the executable form of a row in docs/TOOLS-LEDGER.md §2.11, and
+// the block names the row it proves.
+//
+//   npx tsx validation/tools/bb_index/verify-bb-index.ts
+//   BB_DATA_DIR=<isolated> npx tsx validation/tools/bb_index/verify-bb-index.ts
+//
+// Writes ONLY under validation/tools/bb_index/fixtures and its own data dirs. It never
+// names this checkout, SampleApp or bettercap: a write-tool gate tested against a
+// shared tree destroys other agents' uncommitted work.
+import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import Database from "better-sqlite3"
+
+const REPO = path.resolve(import.meta.dirname ?? ".", "../../..")
+const LANE = path.join(REPO, "validation/tools/bb_index")
+const FIX = path.join(LANE, "fixtures/gate")
+const DATA = process.env.BB_INDEX_GATE_DATA ?? path.join(LANE, "bbdata-gate")
+
+let checks = 0, failed = 0
+const failures: string[] = []
+function check(row: string, label: string, ok: boolean, detail = ""): void {
+  checks++
+  if (ok) console.log(`  ok   [${row}] ${label}`)
+  else { failed++; failures.push(`[${row}] ${label} — ${detail}`); console.log(`  FAIL [${row}] ${label}${detail ? ` — ${detail}` : ""}`) }
+}
+const env = (): NodeJS.ProcessEnv => ({ ...process.env, BB_DATA_DIR: DATA, BB_NO_AUTO_REFRESH: "1" })
+
+/** A failure in a file OUTSIDE this lane is another agent editing the shared checkout. */
+function foreignCrash(s: string): boolean {
+  if (!/bb_analyze descriptor|TransformError|SyntaxError|ERR_MODULE_NOT_FOUND/.test(s)) return false
+  return !/validation\/tools\/bb_index|src\/mcp\/tools\/bb_index/.test(s)
+}
+function call(args: any): { json: any; raw: string; isError: boolean } {
+  let raw = ""
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    raw = ""
+    try {
+      raw = execFileSync("npx", ["tsx", path.join(REPO, "src/cli/index.ts"), "tool", "bb_index", "--dir", FIX, "--args", JSON.stringify(args)], { cwd: REPO, env: env(), encoding: "utf8", timeout: 300_000, maxBuffer: 1 << 26 })
+    } catch (e: any) { raw = String(e.stdout ?? "") + String(e.stderr ?? ""); }
+    if (!foreignCrash(raw)) break
+    execFileSync("sleep", ["10"])
+  }
+  let json: any = null
+  const L = raw.split("\n")
+  for (let i = 0; i < L.length; i++) if (L[i].trim() === "{") { try { json = JSON.parse(L.slice(i).join("\n")); break } catch {} }
+  return { json, raw, isError: json === null }
+}
+function cli(args: string[]): void {
+  execFileSync("npx", ["tsx", path.join(REPO, "src/cli/index.ts"), ...args], { cwd: REPO, env: env(), encoding: "utf8", timeout: 900_000, maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] })
+}
+function dbPath(): string | null {
+  const root = path.join(DATA, "projects")
+  if (!existsSync(root)) return null
+  const hits = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(root, d.name, "brain.db")).filter((p) => existsSync(p))
+  return hits.length === 0 ? null : hits.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
+}
+function q(sql: string): any[] {
+  const db = new Database(dbPath()!, { readonly: true })
+  try { return db.prepare(sql).all() as any[] } finally { db.close() }
+}
+function dbFileHashes(): Record<string, string> {
+  const dir = path.dirname(dbPath()!)
+  const out: Record<string, string> = {}
+  for (const f of readdirSync(dir).filter((x) => x.startsWith("brain.db")).sort()) out[f] = createHash("sha256").update(readFileSync(path.join(dir, f))).digest("hex")
+  return out
+}
+/**
+ * Content fingerprint: CONTENT columns digested, DECLARED-VOLATILE columns and nested
+ * JSON time keys normalised. Declared per name, never pattern-matched — the split is
+ * the same one `work/state.ts` uses, restated here so the gate has no dependency on a
+ * probe file (a gate that imports its own probe can be made green by editing the probe).
+ */
+const VOLATILE_COLS = new Set([
+  "last_modified", "time_created", "time_updated", "last_full_index", "last_incremental_index",
+  "performance_stats", "last_indexed_at", "indexed_at", "updated_at", "created_at", "computed_at",
+  "generatedAt", "embedding_updated_at", "last_updated",
+  // Embedding VECTORS are provider-computed floats and are not bit-reproducible:
+  // measured 6.1e-5 max absolute difference on a legitimate re-embed (3025/4096 dims),
+  // with every untouched symbol at exactly 0 (IDX-004). Digesting them would make the
+  // convergence assertion fail on arithmetic noise rather than on residue. The
+  // embedding ROW SET and `content_hash` are still digested, so a missing, extra or
+  // genuinely stale vector is caught — which is the property that matters.
+  "embedding_vector", "embedding_blob",
+])
+const BOOKKEEPING = new Set(["brain_index_status", "brain_project_meta", "brain_project_health", "brain_schema_version", "brain_analysis_run", "brain_analysis_finding", "brain_analysis_occurrence"])
+const TIME_KEYS = new Set(["inferredAt", "inputVersions", "generatedAt", "at", "timestamp", "computedAt", "updatedAt"])
+function normalise(v: any): string {
+  if (v === null || v === undefined) return "\0null"
+  const raw = String(v)
+  if (!raw.startsWith("{") && !raw.startsWith("[")) return raw
+  try {
+    const walk = (x: any): any => {
+      if (Array.isArray(x)) return x.map(walk)
+      if (x && typeof x === "object") { const o: any = {}; for (const k of Object.keys(x).sort()) o[k] = TIME_KEYS.has(k) ? "<time>" : walk(x[k]); return o }
+      return x
+    }
+    return JSON.stringify(walk(JSON.parse(raw)))
+  } catch { return raw }
+}
+function contentHash(): string {
+  const db = new Database(dbPath()!, { readonly: true })
+  try {
+    const tables = (db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`).all() as any[]).map((r) => r.name)
+    const parts: string[] = []
+    for (const t of tables) {
+      const cols = (db.prepare(`PRAGMA table_xinfo("${t}")`).all() as any[]).filter((c) => c.hidden !== 1).map((c) => c.name)
+      const content = cols.filter((c) => !VOLATILE_COLS.has(c) && c !== "project_id")
+      const rows = content.length === 0 ? [] : (db.prepare(`SELECT ${content.map((c) => `"${c}"`).join(",")} FROM "${t}"`).all() as any[])
+      const canon = rows.map((r) => content.map((c) => normalise(r[c])).join("\u0001")).sort()
+      if (BOOKKEEPING.has(t)) continue
+      parts.push(`${t}:${rows.length}:${createHash("sha256").update(canon.join("\u0002")).digest("hex")}`)
+    }
+    return createHash("sha256").update(parts.sort().join("\n")).digest("hex")
+  } finally { db.close() }
+}
+function build(): void {
+  if (existsSync(FIX)) rmSync(FIX, { recursive: true })
+  mkdirSync(path.join(FIX, "src"), { recursive: true })
+  writeFileSync(path.join(FIX, "src/one.ts"), "export function one(x: number): number {\n  return x + 1\n}\n\nexport function oneCaller(x: number): number {\n  return one(x) * 2\n}\n")
+  writeFileSync(path.join(FIX, "src/two.ts"), "export function two(x: number): number {\n  return x - 1\n}\n")
+  writeFileSync(path.join(LANE, "fixtures/gate-outside.ts"), "export function outsideSecret(): void {}\n")
+}
+
+const main = () => {
+  if (existsSync(DATA)) rmSync(DATA, { recursive: true })
+  build()
+  console.log(`gate data dir: ${DATA}\ngate fixture:  ${FIX}\n`)
+  cli(["index", FIX, "--no-setup"])
+  check("IDX-002", "the fixture indexes into an isolated store", (q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c as number) > 0)
+
+  // ── IDX-003 · idempotence, including "a no-op writes nothing" ─────────────
+  call({ path: "src", mode: "dir" })
+  const h0 = contentHash(), f0 = dbFileHashes()
+  const dirNoop = call({ path: "src", mode: "dir" })
+  const f1 = dbFileHashes(), h1 = contentHash()
+  check("IDX-003", "an unchanged dir reindex is a DECLARED no-op", dirNoop.json?.outcome === "no-op", `outcome=${dirNoop.json?.outcome}`)
+  check("IDX-003", "the dir no-op reports candidates:0 rather than silence", dirNoop.json?.candidates === 0, `candidates=${dirNoop.json?.candidates}`)
+  check("IDX-003", "the dir no-op leaves CONTENT identical", h0 === h1, `${h0.slice(0, 10)} vs ${h1.slice(0, 10)}`)
+  // Compared on the INTERSECTION of file names: a read-only connection may create or
+  // checkpoint the `-wal`/`-shm` sidecars, which is not the tool writing index state.
+  // What must not move is the CONTENT of `brain.db` itself, and that is what is asserted.
+  const dbChanged = Object.keys(f0).filter((k) => f1[k] !== undefined && f1[k] !== f0[k])
+  check("IDX-003", "the dir no-op writes ZERO bytes to brain.db", f0["brain.db"] !== undefined && f0["brain.db"] === f1["brain.db"], `changed=${JSON.stringify(dbChanged)}`)
+  const fileNoop = call({ path: "src/one.ts", mode: "file" })
+  check("IDX-002", "an unchanged file is counted UNCHANGED, not skipped/declined", fileNoop.json?.unchanged === 1 && fileNoop.json?.skipped === 0 && fileNoop.json?.declined === 0, JSON.stringify({ u: fileNoop.json?.unchanged, s: fileNoop.json?.skipped, d: fileNoop.json?.declined }))
+
+  // ── IDX-003 · change detected, then converges on revert ───────────────────
+  const ONE = readFileSync(path.join(FIX, "src/one.ts"), "utf8")
+  const symBefore = Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c)
+  writeFileSync(path.join(FIX, "src/one.ts"), ONE.replace("export function oneCaller", "export function extra(): void {}\n\nexport function oneCaller"))
+  const changed = call({ path: "src/one.ts", mode: "file" })
+  const symAfter = Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c)
+  check("IDX-003", "an edit is DETECTED (not a no-op)", changed.json?.outcome === "indexed" && changed.json?.indexed === 1, `outcome=${changed.json?.outcome}`)
+  check("IDX-003", "the edit is really stored (symbol count grew)", symAfter === symBefore + 1, `${symBefore} -> ${symAfter}`)
+  writeFileSync(path.join(FIX, "src/one.ts"), ONE)
+  call({ path: "src/one.ts", mode: "file" })
+  check("IDX-003", "reverting the edit CONVERGES content back (no residue)", contentHash() === h0, "content hash did not return to the pre-edit value")
+
+  // ── IDX-005 · atomicity: the store is never left half-written with no status ──
+  const db = dbPath()!
+  const integrity = new Database(db, { readonly: true })
+  let quick = "?"; let orphans = -1; let status: any = null
+  try {
+    quick = (integrity.prepare("PRAGMA quick_check").all() as any[]).map((r) => r.quick_check).join(";")
+    orphans = Number((integrity.prepare(`SELECT COUNT(*) c FROM brain_symbol s LEFT JOIN brain_file f ON f.id = s.file_id WHERE f.id IS NULL`).get() as any).c)
+    status = (integrity.prepare(`SELECT status FROM brain_index_status WHERE project_id != '__schema__' LIMIT 1`).get() as any)?.status ?? null
+  } finally { integrity.close() }
+  check("IDX-005", "the store passes quick_check and has no orphan symbol rows", quick === "ok" && orphans === 0, `quick=${quick} orphans=${orphans}`)
+  check("IDX-005", "a completed run records a status (never a silent absence)", status === "complete", `status=${status}`)
+
+  // ── IDX-001 · containment, including the symlink escape ───────────────────
+  const esc = call({ path: "../gate-outside.ts", mode: "file" })
+  check("IDX-001", "a ../ traversal is REFUSED", esc.isError && /outside the project|no such path/.test(esc.raw), esc.raw.slice(0, 120))
+  const absEsc = call({ path: "/etc/hostname", mode: "file" })
+  check("IDX-001", "an absolute path elsewhere is REFUSED", absEsc.isError && /outside the project|no such path/.test(absEsc.raw), absEsc.raw.slice(0, 120))
+  const link = path.join(FIX, "escape.ts")
+  try { unlinkSync(link) } catch {}
+  symlinkSync(path.join(LANE, "fixtures/gate-outside.ts"), link)
+  const symEsc = call({ path: "escape.ts", mode: "file" })
+  check("IDX-001", "a symlink inside the project pointing OUT is REFUSED", symEsc.isError && /outside the project/.test(symEsc.raw), symEsc.raw.slice(0, 160))
+  try { unlinkSync(link) } catch {}
+
+  // ── IDX-007 · mode vocabulary and refusals ────────────────────────────────
+  const autoFile = call({ path: "src/one.ts" })
+  check("IDX-007", "auto resolves a FILE to file mode", autoFile.json?.mode === "file", `mode=${autoFile.json?.mode}`)
+  const autoDir = call({ path: "src" })
+  check("IDX-007", "auto resolves a DIR to dir mode", autoDir.json?.mode === "dir", `mode=${autoDir.json?.mode}`)
+  const fileOnDir = call({ path: "src", mode: "file" })
+  check("IDX-007", "mode:file on a directory is REFUSED by name", fileOnDir.isError && /requires a file path/.test(fileOnDir.raw), fileOnDir.raw.slice(0, 120))
+  const dirOnFile = call({ path: "src/one.ts", mode: "dir" })
+  check("IDX-007", "mode:dir on a file is REFUSED by name", dirOnFile.isError && /requires a directory path/.test(dirOnFile.raw), dirOnFile.raw.slice(0, 120))
+  const postOnFile = call({ path: "src/one.ts", mode: "post" })
+  check("IDX-007", "mode:post on a file is REFUSED by name", postOnFile.isError && /is a file/.test(postOnFile.raw), postOnFile.raw.slice(0, 120))
+  const badMode = call({ path: "src", mode: "wibble" })
+  check("IDX-007", "an unknown mode is REFUSED naming the vocabulary", badMode.isError && /mode must be one of: auto, file, dir, post/.test(badMode.raw), badMode.raw.slice(0, 140))
+  const noPath = call({})
+  check("IDX-007", "a missing path is REFUSED by the schema boundary", noPath.isError && /missing required option: path/.test(noPath.raw), noPath.raw.slice(0, 140))
+  const emptyPath = call({ path: "" })
+  check("IDX-007", "an empty path is REFUSED by the handler's own guard", emptyPath.isError && /bb_index requires path/.test(emptyPath.raw), emptyPath.raw.slice(0, 140))
+
+  // ── IDX-006 · mode:post re-derives without re-parsing, and repairs ────────
+  const symBeforePost = Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c)
+  const rawDb = new Database(db)
+  rawDb.prepare(`UPDATE brain_relationship SET target_symbol_id = NULL WHERE target_symbol_id IS NOT NULL`).run()
+  rawDb.close()
+  const broken = Number(q(`SELECT COUNT(*) c FROM brain_relationship WHERE target_symbol_id IS NULL AND target_external IS NOT NULL`)[0].c)
+  const post = call({ path: ".", mode: "post" })
+  const repaired = Number(q(`SELECT COUNT(*) c FROM brain_relationship WHERE target_symbol_id IS NULL AND target_external IS NOT NULL`)[0].c)
+  check("IDX-006", "staleness in the DERIVED surface was really induced", broken > 0, `broken=${broken}`)
+  check("IDX-006", "mode:post runs and reports its phases", Array.isArray(post.json?.phases) && post.json.phases.length > 0, JSON.stringify(post.json?.phases?.length))
+  check("IDX-006", "mode:post did NOT re-parse (symbol rows unchanged)", Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c) === symBeforePost, "symbol count moved")
+  check("IDX-006", "mode:post RE-DERIVED the relationships", repaired === 0, `unresolved ${broken} -> ${repaired}`)
+
+  // ── IDX-009 · both modes report the derived-pass outcome ──────────────────
+  const fDerived = call({ path: "src/one.ts", mode: "file" })
+  check("IDX-009", "file mode reports the derived-pass outcome", fDerived.json?.derived?.pass !== undefined, JSON.stringify(fDerived.json?.derived?.pass))
+  for (const f of readdirSync(path.join(FIX, "src"))) { const p = path.join(FIX, "src", f); const t = new Date(Date.now() - 2000); utimesSync(p, t, t) }
+  const dDerived = call({ path: "src", mode: "dir" })
+  check("IDX-009", "dir mode reports the SAME derived-pass outcome (no reporting asymmetry)", dDerived.json?.derived?.pass !== undefined, JSON.stringify(dDerived.json?.derived?.pass))
+
+  // ── IDX-007 · accounting balances ─────────────────────────────────────────
+  for (const f of readdirSync(path.join(FIX, "src"))) { const p = path.join(FIX, "src", f); const t = new Date(Date.now() - 3000); utimesSync(p, t, t) }
+  const acc = call({ path: "src", mode: "dir" })
+  const buckets = (acc.json?.processed ?? 0) + (acc.json?.deleted ?? 0) + (acc.json?.unchanged ?? 0) + (acc.json?.declined ?? 0) + (acc.json?.skipped ?? 0)
+  check("IDX-007", "every candidate lands in a named bucket (no silent disappearance)", buckets === acc.json?.candidates, `candidates=${acc.json?.candidates} buckets=${buckets}`)
+
+  // ── IDX-008 · multi-language ──────────────────────────────────────────────
+  const ML = path.join(LANE, "fixtures/gate-ml")
+  if (existsSync(ML)) rmSync(ML, { recursive: true })
+  mkdirSync(ML, { recursive: true })
+  // The first element is the language name the store must record — NOT the extension.
+  const mlFiles: Array<[string, string, string]> = [
+    ["python", "a.py", "def py_func(x):\n    return x + 1\n"],
+    ["go", "a.go", "package main\n\nfunc GoFunc(x int) int {\n\treturn x + 1\n}\n"],
+    ["rust", "a.rs", "pub fn rust_func(x: i32) -> i32 {\n    x + 1\n}\n"],
+    ["ruby", "a.rb", "def ruby_func(x)\n  x + 1\nend\n"],
+    ["java", "A.java", "public class JavaClass {\n    public int m(int x) { return x + 1; }\n}\n"],
+    ["c", "a.c", "int c_func(int x) {\n    return x + 1;\n}\n"],
+    ["dart", "a.dart", "int dartFunc(int x) {\n  return x + 1;\n}\n"],
+    ["tsx", "a.tsx", "export function TsxComp(): JSX.Element {\n  return <div />\n}\n"],
+  ]
+  for (const [, name, src] of mlFiles) writeFileSync(path.join(ML, name), src)
+  const mlData = path.join(LANE, "bbdata-gate-ml")
+  if (existsSync(mlData)) rmSync(mlData, { recursive: true })
+  execFileSync("npx", ["tsx", path.join(REPO, "src/cli/index.ts"), "index", ML, "--no-setup"], { cwd: REPO, env: { ...process.env, BB_DATA_DIR: mlData, BB_NO_AUTO_REFRESH: "1" }, encoding: "utf8", timeout: 900_000, maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] })
+  const mlDb = (() => { const root = path.join(mlData, "projects"); const hits = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(root, d.name, "brain.db")); return hits[0] })()
+  const mld = new Database(mlDb, { readonly: true })
+  let mlRows: any[] = []
+  try { mlRows = mld.prepare(`SELECT relative_path, language FROM brain_file`).all() as any[] } finally { mld.close() }
+  const mlMap = new Map(mlRows.map((r) => [r.relative_path, r.language]))
+  for (const [lang, name] of mlFiles) check("IDX-008", `${lang}: file stored with its language named`, mlMap.get(name) === lang, `got ${mlMap.get(name)}`)
+  const zzzData = path.join(LANE, "bbdata-gate-zzz")
+  if (existsSync(zzzData)) rmSync(zzzData, { recursive: true })
+  writeFileSync(path.join(LANE, "fixtures/gate-ml/weird.zzz"), "not code\n")
+  execFileSync("npx", ["tsx", path.join(REPO, "src/cli/index.ts"), "index", ML, "--no-setup"], { cwd: REPO, env: { ...process.env, BB_DATA_DIR: zzzData, BB_NO_AUTO_REFRESH: "1" }, encoding: "utf8", timeout: 900_000, maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "pipe"] })
+  const zzzDb = (() => { const root = path.join(zzzData, "projects"); const hits = readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(root, d.name, "brain.db")); return hits[0] })()
+  const zd = new Database(zzzDb, { readonly: true })
+  let zzzStored: any = null
+  try { zzzStored = zd.prepare(`SELECT language FROM brain_file WHERE relative_path = 'weird.zzz'`).get() } finally { zd.close() }
+  check("IDX-008", "an unsupported extension is NOT stored as a source file", zzzStored === undefined, `stored as ${JSON.stringify(zzzStored)}`)
+
+  console.log(`\nchecks: ${checks}, failures: ${failed}`)
+  if (failed > 0) {
+    console.log("\nFAILURES:")
+    for (const f of failures) console.log("  - " + f)
+    console.log("\nBB INDEX: FAIL")
+    process.exitCode = 1
+    return
+  }
+  console.log("BB INDEX: PASS")
+  process.exitCode = 0
+}
+main()

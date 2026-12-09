@@ -1,0 +1,6 @@
+A full index       : total=72 missingBasis=0 bq200=0
+   bases: r2-bare-name=48 r2-bare-name-same-file=24
+B after 1-file touch: total=72 missingBasis=0 bq200=0
+   bases: r2-bare-name=48 r2-bare-name-same-file=24
+
+DELTA: missingBasis 0 -> 0 (+0), bq200 0 -> 0 (+0) of 72 rows

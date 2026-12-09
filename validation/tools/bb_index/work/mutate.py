@@ -48,6 +48,22 @@ MUTANTS = {
         "from": 'answers describe the same work in the same vocabulary.\n                    derived: r.derived ?? { pass: "deferred", phases: [], repairedInEdges: 0, touchedSymbols: 0 },',
         "to":   'answers describe the same work in the same vocabulary.\n                    nothing: undefined,',
     },
+    # M7: revert IDX-014's fix — the ranked bare-name arm stops recording which
+    #     strategy bound the row, which is the exact defect the row describes.
+    "M7-ranked-arm-no-basis": {
+        "file": "src/ast/import-resolution.ts",
+        "shared": True,
+        "from": '''             CASE WHEN p.best_tier = 'file' THEN 'r2-bare-name-same-file'\n                  ELSE 'r2-bare-name' END''',
+        "to":   '''             'r2-bare-name' -- mutant: always the same, but still stamped''',
+    },
+    # M8: the REAL regression — remove the stamp entirely (the pre-fix shape), so the
+    #     convergence assertion must fail because bq returns to 200.
+    "M8-ranked-arm-unstamped": {
+        "file": "src/ast/import-resolution.ts",
+        "shared": True,
+        "from": '''       SET target_symbol_id = p.target_symbol_id,\n           metadata = json_set(\n             COALESCE(brain_relationship.metadata, '{}'),\n             '$.bindingBasis',\n             CASE WHEN p.best_tier = 'file' THEN 'r2-bare-name-same-file'\n                  ELSE 'r2-bare-name' END\n           )''',
+        "to":   '''       SET target_symbol_id = p.target_symbol_id''',
+    },
     # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
     "M4-noop-writes": {
         "file": "src/mcp/tools/bb_index/handler.ts",
