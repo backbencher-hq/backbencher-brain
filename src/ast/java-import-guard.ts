@@ -37,6 +37,11 @@
  *     (line 17) and javap confirms javac resolves `com.google.common.base.Strings.lenientFormat`.
  */
 
+// The override-self-edge marker is SHARED with the portable guard. Both sides select their
+// population by this exact string, so a literal on one side and a constant on the other is a
+// silent disarm waiting to happen: change one and the other finds nothing, with no error.
+import { OVERRIDE_SELF_EDGE_POLICY } from "./override-self-edge-refusal"
+
 /** Package + type name from a java relative path, or null when the path has no package root.
  *  Takes the `com` segment from the path TAIL, so Guava's `guava-gwt/src-super/.../base/super/
  *  .../Platform.java` layout — which has the package repeated around a `super/` segment — maps to
@@ -192,7 +197,7 @@ export function applyJavaOverrideSelfEdgeRefusal(
     `UPDATE brain_relationship
         SET target_symbol_id = NULL, is_cross_file = 0,
             metadata = json_set(COALESCE(metadata, '{}'),
-              '$.bindingPolicy', 'refused-override-self-edge',
+              '$.bindingPolicy', ${OVERRIDE_SELF_EDGE_POLICY},
               '$.reasonCode', 'an-override-edge-must-name-the-overridden-member-in-an-ancestor-and-this-row-named-its-own-declaration',
               '$.refusedOverrideDeclaringType', json_extract(COALESCE(metadata, '{}'), '$.declaringType'))
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
@@ -623,7 +628,7 @@ export function applyJavaOverrideDeclaringTypeRebind(
           AND r.relationship_type = 'overrides'
           AND r.target_symbol_id IS NULL
           AND f.language = 'java'
-          AND json_extract(r.metadata, '$.bindingPolicy') = 'refused-override-self-edge'`,
+          AND json_extract(r.metadata, '$.bindingPolicy') = ${OVERRIDE_SELF_EDGE_POLICY}`,
     )
     .all(projectId) as { id: string; memberName: string; ownerName: string | null; declaringType: string | null }[]
 

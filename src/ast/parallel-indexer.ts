@@ -10,6 +10,7 @@ import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
 import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refusal"
+import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
@@ -12277,6 +12278,38 @@ export async function runPostProcessing(
         }
       } catch (jSuperErr: any) {
         log.warn("java super self-binding refusal failed", { error: jSuperErr?.message })
+      }
+
+      // ── THE OVERRIDE SELF-EDGE, PORTED FROM JAVA TO KOTLIN AND SCALA ────────────────────────
+      //
+      // An `overrides` edge whose source IS its target asserts that a method overrides itself.
+      // That is impossible in every one of these languages, and it needs no language knowledge to
+      // refuse - the rule is `source_symbol_id = target_symbol_id`.
+      //
+      // MEASURED read-only on three complete stores by the java lane, and it replays here unchanged:
+      //   kotlin  2,685 of 2,685 overrides are self-edges  (100% - its ENTIRE overrides column)
+      //   scala     154 of   248                          (62%)
+      //   java        0 of 20,180                         (already fixed by the four java guards)
+      //
+      // Java withdrawing 0 is the IDEMPOTENCE check, and it is the reason this call is safe to make
+      // unconditionally: the java guards already removed those rows, so a second pass finds nothing.
+      //
+      // SCOPE IS `overrides` ONLY, and that was checked rather than assumed: `implements` has ZERO
+      // self-edges in all three stores, and scala's 4 `extends` self-edges are SELF-TYPE ANNOTATIONS
+      // (`trait X { self: Y => }`), a different construct that must be kept. Widening this rule to
+      // those would refuse bindings that are correct.
+      //
+      // The marker constant is shared with `applyJavaOverrideDeclaringTypeRebind`, which selects its
+      // population by the literal string `refused-override-self-edge`. A portable guard inventing its
+      // own marker would have SILENTLY DISARMED that 45-row java rebind - it would find nothing and
+      // report `bound: 0` with no error anywhere. Both sides now import OVERRIDE_SELF_EDGE_POLICY.
+      try {
+        const ose = applyOverrideSelfEdgeRefusal(rawDb as any, projectId, ["kotlin", "scala", "java"])
+        if (ose.withdrawn > 0) {
+          _log.log(`        override self-edge: withdrew ${ose.withdrawn} of ${ose.scanned} (impossible: a method cannot override itself)`)
+        }
+      } catch (oseErr: any) {
+        log.warn("override self-edge refusal failed", { error: oseErr?.message })
       }
       // SOLIDITY: a MEMBER ACCESS cannot name a bare lexical variable.
       //
