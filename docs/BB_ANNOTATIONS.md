@@ -23,7 +23,7 @@ refused as an unknown option. The store's mode label is `annotate`.
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `symbol` | string | Symbol name: simple or qualified. Both forms resolve to the same notes, the same pair the editor hover matches, so a note written as `render` is found by `Widget.render` and the other way round. Omit to read the whole project. `target` and `query` are accepted spellings. |
-| `path` | string | Optional file path, resolved to the index's own spelling first, so `./src/a.ts` finds a note stored as `src/a.ts`. A path WITHOUT a symbol returns that file's own notes only; pass `includeNameLevel` for the broader set. With a symbol present, it selects one file's copy of the symbol. |
+| `path` | string | Optional file path, trimmed and resolved to the index's own spelling first, so `./src/a.ts` finds a note stored as `src/a.ts` and `"  src/a.ts  "` finds it too. A path WITHOUT a symbol returns that file's own notes only; pass `includeNameLevel` for the broader set. With a symbol present, it selects one file's copy of the symbol. |
 | `limit` | number | Maximum rows returned (default 50, min 1, max 200). Out-of-range, fractional or non-number values are refused with the rule named, never clamped. |
 | `includeNameLevel` | boolean | With `path` and no `symbol`, also return name-level notes (notes written with no path), which apply wherever their name appears. With a symbol present the flag has no effect: name-level notes about that symbol are always included. |
 
@@ -41,9 +41,27 @@ refused as an unknown option. The store's mode label is `annotate`.
 - **`storeAbsent`** is true when the project has no annotation store yet: the
   answer is a declared absence and the read created nothing. Absence is never an
   error.
-- Every row carries author class, tool identity, `time_created`/`time_updated`,
-  the symbol, its file and its source position, so provenance travels with the
-  note.
+- **`pathResolved`** says whether the requested `path` resolved to an indexed
+  file. It is `null` when no path was given, and `null` when there is no store to
+  ask — a claim is never invented. When it is `false` the answer also carries a
+  `pathWarning` and its absence note says the path was **UNCHECKED** rather than
+  shown to be empty, because the store is keyed by the index's own relative path:
+  a traversal, an absolute path outside the project, a symlink out of it or a
+  misspelling all filter to zero rows, and "this file has no notes" must never be
+  spelled the same way as "this path is not a file the index knows". Note that
+  `pathResolved: true` does **not** mean notes were found — an indexed file with
+  no notes reports `true` with `count: 0`.
+- Every row carries its `id`, `symbol_name`, `symbol_path`, `author_class`,
+  `tool_identity`, `body` and `time_created`/`time_updated`, so provenance travels
+  with the note. **A note has no source position and this answer does not claim
+  one** — the store records a location (symbol + optional file), not a line, and
+  a line number taken from the note would be a number nobody measured.
+- **`symbolIndexed` is also published PER ROW**, so a listing can distinguish a
+  note whose symbol the index still publishes from an ORPHAN whose symbol was
+  deleted or renamed since the note was written. `orphanedCount` states how many
+  of the returned rows are orphans. The note is preserved either way — an
+  annotation is an opinion, not an index fact — but the listing no longer
+  presents an orphan as a live note.
 
 ## Absence vs empty
 

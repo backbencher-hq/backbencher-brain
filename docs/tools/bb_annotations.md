@@ -55,6 +55,8 @@ Read annotations for a symbol, one file's copy of a symbol (optional `path`), or
 - `includeNameLevel` echoes the accepted flag and `nameLevelIncluded` states the filter actually applied (a symbol request always includes name-level notes about that symbol)
 - `symbolIndexed` says whether the requested spelling named an indexed symbol; a spelling the index does not publish falls back to the literal stored name, so a note written under an arbitrary name is still findable
 - `storeAbsent` is true when the project has no annotation store yet: the answer is a declared absence and the read created nothing
+- `pathResolved` says whether the requested `path` resolved to an indexed file (null when no path was given, and null when there is no store to ask). When it is false the answer carries a `pathWarning` and its absence note reports the path as UNCHECKED rather than shown to be empty, because the store is keyed by the index's own relative path
+- `symbolIndexed` is published PER ROW as well as for the request, so a listing distinguishes a live note from an ORPHAN whose symbol was deleted or renamed; `orphanedCount` states how many returned rows are orphans
 - Declared-absent result when none exist — absence is never an error
 
 ## Examples
@@ -75,7 +77,8 @@ Read annotations for a symbol, one file's copy of a symbol (optional `path`), or
 - Reads only stored annotations, and does not create, migrate or repair the store while reading; absence is declared, not inferred
 - Without `path`, a symbol that lives in several files returns every file's notes together; pass `path` (or read each row's `symbol_path`) to separate them
 - A `symbol` resolves to the simple name AND the qualified name of every symbol it names, the same pair the editor hover matches, so a note written under either form is found from either spelling. This is the editor's predicate, not a prose promise
-- A `path` is resolved to the index's own spelling before filtering, so a reader passing `./src/a.ts` finds the note a writer stored as `src/a.ts`; a path the index does not know is used as given
+- A `path` is trimmed and resolved to the index's own spelling before filtering, so a reader passing `./src/a.ts` finds the note a writer stored as `src/a.ts`, and the same path padded with whitespace finds it too — the write door trims by the same rule, so the two can no longer disagree about one location
+- A path the index does not know is reported with `pathResolved: false` and an UNCHECKED absence rather than a plain one: the store is keyed by the index's own relative path, so a traversal, an absolute path outside the project, a symlink out of it or a misspelling all filter to zero rows and must not be spelled like a file that genuinely holds no notes. A note has no source position, and this read does not claim one
 - A `path` filter WITHOUT a `symbol` returns that file's own notes only and excludes the project's name-level notes by default; pass `includeNameLevel: true` for the broader set. With a `symbol` AND a `path`, name-level notes about THAT symbol are always included
 - The registry declares one nominal action name for the store (`annotate`); the tool takes no `mode` option — every call is a read and a request carrying `mode` is refused as an unknown option
 
