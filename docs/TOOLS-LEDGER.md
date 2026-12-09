@@ -232,7 +232,7 @@ own section with a sweep obligation.
 | 1 | `IDX` `bb_index` | `idx1` (new) | ACTIVE — **first deep lane ever** for the write tool every other tool's freshness depends on | MIG |
 | 2 | `DOC` `bb_doc` | `doc1` (resumed) | ACTIVE — DOC-010 only (limit not monotone); 7 rows VERIFIED incl. 421 citations / 0 failures | ANNT |
 | 3 | `ANLZ` `bb_analyze` | `anlz2` (new) | ACTIVE — 6 open rows; ANLZ-001 keeps the example gate RED | ANNS |
-| 4 | `MIG` `bb_migrate` | `mig1` (new) | ACTIVE — **first deep lane ever**; topological-order property first | ANNT |
+| 4 | `ANNT` `bb_annotate` | `annt1` (new) | **`bb_migrate` CLOSED 9/9** — slot refilled from §1.3 #1. WRITE tool, never deep-reviewed | ANNS |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
 progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
@@ -282,11 +282,11 @@ single row they move, not once at the end** — the ledger is the durable state,
 
 ### 1.3 · The ready queue — what opens when a slot frees
 
-1. `EDIT` `bb_edit` — WRITE tool, safety-critical: preview/validate/rollback/reindex never deep-reviewed
-2. `IDX` `bb_index` — WRITE tool: the entry point every other tool's freshness depends on
-3. `MIG` `bb_migrate` — smallest remaining; smoke-passed only
-4. `ANNT` `bb_annotate` — WRITE tool, smoke-passed only
-5. `ANNS` `bb_annotations` — read-back of annotations; pairs with ANNT
+
+1. `ANNT` `bb_annotate` — WRITE tool, never deep-reviewed: writes notes into the shared index
+2. `ANNS` `bb_annotations` — read-back of annotations; pairs with ANNT, never deep-reviewed
+3. `ASK` `bb_ask` — ASK-013/014 open: 0/8 hit rate, needs the owner's ruling on the corpus fix
+
 
 
 Order may be re-ranked by the Lead as evidence arrives; the *count* of four may not change.
