@@ -1,5 +1,14 @@
 # The hover-coverage gate cannot fail on the defects it exists to catch
 
+<!-- ARCHIVED. A past red-team investigation into a gate of unknown strength,
+     kept for provenance and as a worked example of how a gate's own mutants can
+     fail to exercise it. The three defects it reports were subsequently CLOSED:
+     script/m55/verify-hover-coverage.ts now carries the D1 under-claim,
+     D2 header/list-agreement and D3 tier-provenance checks, and
+     validation/m55/results/HOV-REDTEAM.json records the red-team at 16/16
+     verified with all three plants caught. Read this for the method, not for
+     current state. -->
+
 Written by lane 6, task 3. Gated by `script/m55/verify-hover-coverage-redteam.ts`
 (evidence `validation/m55/results/HOV-REDTEAM.json`).
 

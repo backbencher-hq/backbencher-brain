@@ -1,5 +1,13 @@
 # Hover gap table — verified against the code, per relationship kind
 
+<!-- ARCHIVED. A past code-reading audit of the hover gap table, kept for
+     provenance. Most of its findings were closed by the wave that made the
+     relationship verb table total over the canonical fourteen kinds and added
+     the `contained` section, so `contains`, `uses`, `references` and `imports`
+     no longer render nowhere. One finding is still true and has been folded
+     into docs/KNOWN-ISSUES.md §6: the generated audit's prose still contradicts
+     its own call-site numbers. -->
+
 Written by lane 6, task 4. Supersedes the *interpretation* in
 `docs/HOVER-KNOWLEDGE-AUDIT.md`, which is a GENERATED file and is not edited by
 hand. This document is the hand-checked reading of that file, plus what it

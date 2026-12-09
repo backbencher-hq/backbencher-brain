@@ -195,8 +195,19 @@ verifiedOK lost: 0
    was the only thing that could have closed them and it is ruled out — this is a coverage limit,
    not a gap.
 
-## Still open
+## Scope: what this table covers, and what it deliberately does not
 
-The 1,731-file full-corpus run on current code is in progress. Round-1 numbers for the old
-`/tmp/bb-go-lane` store (47.9% WRONG) are a **pre-fix snapshot and must not be quoted**; the
-`data-full` store is an aborted 180-file partial (resolved = 0) and is not evidence of anything.
+**The table above is the 219-file consul subset, built 2026-12-07 23:50 at `6574bd417`.** Every
+number in it is dated, reproducible from a committed store snapshot path, and reconciled to its
+own denominator.
+
+**The full-corpus (1,731-file) row is ABSENT, on purpose.** A run was started on current code and
+abandoned at 322/1,731: at load 19–24 with a dozen competing indexers on 8 cores it projected 4.7
+hours, and the machine had ~6 GB free. That number would have been superseded by the next guard
+landing, so publishing it would have cost hours to produce something already stale. An explicitly
+absent row is honest; a population table measured three commits ago is not.
+
+Two stores remain quarantined and must not be quoted: `/tmp/bb-go-lane` (pre-fix, 47.9% WRONG) and
+`data-full` (an aborted 180/1,731 partial whose `resolved` count was 0 — a zero from a store that
+resolved nothing is empty by construction, and it was cited once as evidence before being
+withdrawn).

@@ -1,5 +1,12 @@
 # Analyzer launch review
 
+<!-- ARCHIVED. A chronological progress log of the multi-language analyzer
+     launch campaign (TypeScript -> PHP -> the five-lane batch), kept for
+     provenance. It is a record of a past investigation, not current
+     documentation: "TypeScript remains active" and the open-items lists below
+     were accurate when written and are not maintained now. The evidence it
+     links to is still live under validation/m14/. -->
+
 The first launch pass covers TypeScript, JavaScript, C++, C, Python, Java, Kotlin, and Go. Rust, C#, PHP, Ruby, and Swift received a fixture and sampled corpus pass. The evidence record lists each sample and its limits.
 
 The pass uses Backbencher's own symbol search, graph traversal, and file-scoped analysis to locate and prioritize code. Regressions are reproduced against source and the production AST entry point, with compiler checks where available. A stale indexed answer can locate a candidate for inspection. Current source and runtime checks determine the verdict.
@@ -75,7 +82,7 @@ General interprocedural aliasing, aliases obtained through destructuring or
 container reads, conditional/logical alias assignments and mutator calls remain
 open, alongside cross-file hierarchy and namespace-qualified type identity.
 TypeScript remains the active language. See the
-[alias-write evidence](../validation/m14/analyzer-launch-review.md#typescript-alias-writes).
+[alias-write evidence](../../../validation/m14/analyzer-launch-review.md#typescript-alias-writes).
 
 ## Latest TypeScript inheritance follow-up
 
@@ -90,7 +97,7 @@ worker parent edits and restoration. All 121 existing TypeScript fixtures pass.
 Nested/qualified/dynamic parents, generic heritage substitution and cross-file
 inheritance remain outside this repair. Aliases, broader type identity and
 independent corpus adjudication remain active work; TypeScript is not complete.
-See the [inheritance evidence](../validation/m14/analyzer-launch-review.md#typescript-inherited-fields).
+See the [inheritance evidence](../../../validation/m14/analyzer-launch-review.md#typescript-inherited-fields).
 
 ## Latest loop follow-up
 
@@ -109,7 +116,7 @@ Receiver-write verification now covers 36 compiler-checked call sites, 22
 executable dispatch scenarios, eight source mutations and real worker
 edit/restoration. Inferred facts are invalidated at the correct lexical binding;
 explicit annotations remain static evidence. Details and limits are in the
-[receiver-write evidence](../validation/m14/analyzer-launch-review.md#typescript-receiver-writes-current-pass).
+[receiver-write evidence](../../../validation/m14/analyzer-launch-review.md#typescript-receiver-writes-current-pass).
 Same-line calls now retain exact offsets through storage and bb graph: 12
 compiler-derived sites, both graph directions, incremental shifts/restoration,
 five mutations and the graph regression suite verify that repair. The older
@@ -259,7 +266,7 @@ type identity, factory-return, field-owner, or flow-analysis review.
 - Extend full and incremental index comparisons to the same files and configurations for the primary lanes. The current corpus probes run in per-lane analysis context and do not establish full-index parity.
 - Expand compiler-backed and source-mutation checks beyond the targeted C++ and Java controls. Language-specific fixture results and legacy label/target matching are narrower evidence than that review.
 
-[Recorded runs and tool observations](../validation/m14/analyzer-launch-review.md)
+[Recorded runs and tool observations](../../../validation/m14/analyzer-launch-review.md)
 
 ## Deeper verification pass
 
@@ -287,7 +294,7 @@ match by name without checking overload signatures. PHP's simple-name lookup
 still needs namespace and alias controls. Rust, C#, PHP, and Ruby still have
 unresolved discrepancies recorded in the validation run.
 
-[Batch runs and endpoint counts](../validation/m14/analyzer-launch-review.md#rust-c-php-ruby-and-swift-batch)
+[Batch runs and endpoint counts](../../../validation/m14/analyzer-launch-review.md#rust-c-php-ruby-and-swift-batch)
 
 ### Swift and PHP follow-up
 
@@ -301,7 +308,7 @@ Swift calls in unsupported scopes, the remaining relationship labels, and
 PHP's cross-file namespace resolution still require verification. The other
 three lanes retain their previously recorded corpus discrepancies.
 
-[Swift and PHP verification](../validation/m14/analyzer-launch-review.md#swift-and-php-follow-up)
+[Swift and PHP verification](../../../validation/m14/analyzer-launch-review.md#swift-and-php-follow-up)
 
 ### Nested callable attribution
 
@@ -315,7 +322,7 @@ The Rust analyzer now preserves fully qualified dependency paths for nested
 grouped imports. The Rust and C# oracles gained source coverage for reads,
 imports, inheritance, and construction where the AST supplies the identity.
 
-[Corpus runs and remaining discrepancies](../validation/m14/analyzer-launch-review.md#nested-callable-attribution)
+[Corpus runs and remaining discrepancies](../../../validation/m14/analyzer-launch-review.md#nested-callable-attribution)
 
 ### Rust and Ruby endpoint reconciliation
 
@@ -326,7 +333,7 @@ from distinct declarations separate. Ruby's pinned Rake and Rack draws have zero
 missing or unexpected comparable tuples. Ruby's unresolved sources and
 inferred override targets still keep its endpoint gate open.
 
-[Reconciliation tests and corpus evidence](../validation/m14/analyzer-launch-review.md#rust-and-ruby-endpoint-reconciliation)
+[Reconciliation tests and corpus evidence](../../../validation/m14/analyzer-launch-review.md#rust-and-ruby-endpoint-reconciliation)
 
 ## Expanded batch verification
 
@@ -346,7 +353,7 @@ scopes. Ruby has no comparable mismatches but still reports unverified external
 override targets. Cross-file namespace resolution and compiler-backed semantic
 verification remain outside this pass's established guarantees.
 
-[Expanded runs and worker verification](../validation/m14/analyzer-launch-review.md#expanded-batch-verification)
+[Expanded runs and worker verification](../../../validation/m14/analyzer-launch-review.md#expanded-batch-verification)
 
 ## Namespace and override follow-up
 
@@ -381,7 +388,7 @@ Ruby 3.2.3 reflection agrees with five override tuples, including grandparent
 declarations and the dispatch-kind negatives. These are targeted runtime checks;
 they do not certify the remaining corpus relationships.
 
-[Follow-up regressions, mutation controls, and remaining limits](../validation/m14/analyzer-launch-review.md#namespace-and-override-follow-up)
+[Follow-up regressions, mutation controls, and remaining limits](../../../validation/m14/analyzer-launch-review.md#namespace-and-override-follow-up)
 
 ### TypeScript field follow-up
 

@@ -1,5 +1,13 @@
 # The pre-commit hook that reformatted other lanes' work
 
+<!-- ARCHIVED. A dated incident record (2026-11-25): a foreign husky pre-commit
+     hook, installed by another lane's benchmark scratch install sharing this
+     checkout's .git, reformatted staged files with prettier's defaults. Kept
+     for provenance. Resolved at the time: .git/hooks carries no non-sample
+     hook, core.hooksPath is unset, and package.json declares no hook system.
+     Its prevention advice is still worth reading before running any `prepare`
+     in a subdirectory of this checkout. -->
+
 **Author: Muhammad Ishaq Khan.** Recorded 2026-11-25.
 
 ## What happened
