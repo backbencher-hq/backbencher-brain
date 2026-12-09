@@ -1,0 +1,159 @@
+=== 1. every advertised mode answers ===
+  ok: callers: answers without isError
+  ok: callers: answer carries a freshness block
+  ok: callers: answer is non-empty
+  ok: callees: answers without isError
+  ok: callees: answer carries a freshness block
+  ok: callees: answer is non-empty
+  ok: trace: answers without isError
+  ok: trace: answer carries a freshness block
+  ok: trace: answer is non-empty
+  ok: dependencies: answers without isError
+  ok: dependencies: answer carries a freshness block
+  ok: dependencies: answer is non-empty
+  ok: stats: answers without isError
+  ok: stats: answer carries a freshness block
+  ok: stats: answer is non-empty
+  ok: complexity: answers without isError
+  ok: complexity: answer carries a freshness block
+  ok: complexity: answer is non-empty
+  ok: impact: answers without isError
+  ok: impact: answer carries a freshness block
+  ok: impact: answer is non-empty
+  ok: test_mapping: answers without isError
+  ok: test_mapping: answer carries a freshness block
+  ok: test_mapping: answer is non-empty
+  ok: test_gaps: answers without isError
+  ok: test_gaps: answer carries a freshness block
+  ok: test_gaps: answer is non-empty
+  ok: test_impact: answers without isError
+  ok: test_impact: answer carries a freshness block
+  ok: test_impact: answer is non-empty
+  ok: test_quality: answers without isError
+  ok: test_quality: answer carries a freshness block
+  ok: test_quality: answer is non-empty
+
+=== 2. limit: honored where it applies, refused BY NAME where it does not ===
+  ok: callers: limit:1 returns at most 1 edges per direction
+  ok: callers: a larger limit does not return fewer
+  ok: callers: limit:0 is REFUSED (empty page is not an answer)
+  ok: callers: a limit above the ceiling is REFUSED not clamped
+  ok: callers: the answer declares its page bound
+  ok: callees: limit:1 returns at most 1 edges per direction
+  ok: callees: a larger limit does not return fewer
+  ok: callees: limit:0 is REFUSED (empty page is not an answer)
+  ok: callees: a limit above the ceiling is REFUSED not clamped
+  ok: callees: the answer declares its page bound
+  ok: trace: limit:1 returns at most 2 edges per direction
+  ok: trace: a larger limit does not return fewer
+  ok: trace: limit:0 is REFUSED (empty page is not an answer)
+  ok: trace: a limit above the ceiling is REFUSED not clamped
+  ok: trace: the answer declares its page bound
+  ok: dependencies: limit:1 returns at most 1 files
+  ok: dependencies: a larger limit does not return fewer
+  ok: dependencies: limit:0 is REFUSED (empty page is not an answer)
+  ok: dependencies: a limit above the ceiling is REFUSED not clamped
+  ok: dependencies: the answer declares its page bound
+  ok: stats: limit is REFUSED by name (mode takes none)
+  ok: complexity: limit is REFUSED by name (mode takes none)
+  ok: impact: limit is REFUSED by name (mode takes none)
+  ok: test_mapping: limit:1 returns at most 1 entries
+  ok: test_mapping: a larger limit does not return fewer
+  ok: test_mapping: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_mapping: a limit above the ceiling is REFUSED not clamped
+  ok: test_mapping: the answer declares its page bound
+  ok: test_gaps: limit:1 returns at most 1 entries
+  ok: test_gaps: a larger limit does not return fewer
+  ok: test_gaps: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_gaps: a limit above the ceiling is REFUSED not clamped
+  ok: test_gaps: the answer declares its page bound
+  ok: test_impact: limit is REFUSED by name (mode takes none)
+  ok: test_quality: limit:1 returns at most 1 files
+  ok: test_quality: a larger limit does not return fewer
+  ok: test_quality: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_quality: a limit above the ceiling is REFUSED not clamped
+  ok: test_quality: the answer declares its page bound
+
+=== 3. target: required where it applies, ignored nowhere ===
+  ok: callers: a missing target is REFUSED by name
+  ok: callers: a BLANK target is refused, not treated as absent
+  ok: callees: a missing target is REFUSED by name
+  ok: callees: a BLANK target is refused, not treated as absent
+  ok: trace: a missing target is REFUSED by name
+  ok: trace: a BLANK target is refused, not treated as absent
+  ok: dependencies: target is REFUSED by name (mode takes none)
+  ok: stats: target is REFUSED by name (mode takes none)
+  ok: impact: a missing target is REFUSED by name
+  ok: impact: a BLANK target is refused, not treated as absent
+  ok: test_mapping: target is REFUSED by name (mode takes none)
+  ok: test_gaps: target is REFUSED by name (mode takes none)
+  ok: test_impact: a missing target is REFUSED by name
+  ok: test_impact: a BLANK target is refused, not treated as absent
+  ok: test_quality: target is REFUSED by name (mode takes none)
+
+=== 4. filePath: scopes where it applies, refused elsewhere ===
+  ok: callers: filePath is REFUSED by name
+  ok: callees: filePath is REFUSED by name
+  ok: trace: filePath is REFUSED by name
+  ok: dependencies: filePath echoes the scope it used
+  ok: stats: filePath is REFUSED by name
+  ok: complexity: filePath is REFUSED by name
+  ok: impact: filePath is REFUSED by name
+  ok: test_mapping: filePath echoes the scope it used
+  ok: test_gaps: filePath echoes the scope it used
+  ok: test_impact: filePath is REFUSED by name
+  ok: test_quality: filePath echoes the scope it used
+
+=== 5. maxDepth: declared, effects the total, refused where it does not walk ===
+  FAIL: callers: maxDepth is declared on the answer — 3
+  FAIL: callers: the DEFAULT depth is 5 — 3
+  FAIL: callees: maxDepth is declared on the answer — 3
+  FAIL: callees: the DEFAULT depth is 5 — 3
+  FAIL: trace: maxDepth is declared on the answer — 3
+  FAIL: trace: the DEFAULT depth is 5 — 3
+  ok: dependencies: maxDepth is REFUSED by name
+  ok: stats: maxDepth is REFUSED by name
+  ok: complexity: maxDepth is REFUSED by name
+  ok: impact: maxDepth is REFUSED by name
+  ok: test_mapping: maxDepth is REFUSED by name
+  ok: test_gaps: maxDepth is REFUSED by name
+  ok: test_impact: maxDepth is REFUSED by name
+  ok: test_quality: maxDepth is REFUSED by name
+
+=== 6. not-found is DECLARED, not an empty answer ===
+  ok: callers: a missing symbol answers found:false (not an exception)
+  ok: callers: the not-found answer explains itself
+  ok: callees: a missing symbol answers found:false (not an exception)
+  ok: callees: the not-found answer explains itself
+  ok: trace: a missing symbol answers found:false (not an exception)
+  ok: trace: the not-found answer explains itself
+  ok: impact: a missing symbol answers found:false (not an exception)
+  ok: impact: the not-found answer explains itself
+  ok: test_impact: a missing symbol answers found:false (not an exception)
+  ok: test_impact: the not-found answer explains itself
+
+=== 7. irrelevant options are always refused ===
+  ok: callers: an unknown option is REFUSED
+  ok: callees: an unknown option is REFUSED
+  ok: trace: an unknown option is REFUSED
+  ok: dependencies: an unknown option is REFUSED
+  ok: stats: an unknown option is REFUSED
+  ok: complexity: an unknown option is REFUSED
+  ok: impact: an unknown option is REFUSED
+  ok: test_mapping: an unknown option is REFUSED
+  ok: test_gaps: an unknown option is REFUSED
+  ok: test_impact: an unknown option is REFUSED
+  ok: test_quality: an unknown option is REFUSED
+
+=== 8. the mode itself is required and valid ===
+  ok: no mode: refused by name
+  ok: unknown mode: refused by name
+
+MATRIX: 129 passed, 6 failed
+FINDINGS:
+  - callers: maxDepth is declared on the answer — 3
+  - callers: the DEFAULT depth is 5 — 3
+  - callees: maxDepth is declared on the answer — 3
+  - callees: the DEFAULT depth is 5 — 3
+  - trace: maxDepth is declared on the answer — 3
+  - trace: the DEFAULT depth is 5 — 3

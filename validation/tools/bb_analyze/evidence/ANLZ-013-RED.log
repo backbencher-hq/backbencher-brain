@@ -1,0 +1,12 @@
+  FAIL: complexity target="lib" ANSWERS (no SQLITE_ERROR) — too many SQL variables
+  ok: complexity target="test" ANSWERS (no SQLITE_ERROR)
+  ok:   …and reports a measured coupling value
+  ok: complexity target="lib/core" ANSWERS (no SQLITE_ERROR)
+  ok:   …and reports a measured coupling value
+  ok: complexity target="lib/bloc" ANSWERS (no SQLITE_ERROR)
+  ok:   …and reports a measured coupling value
+  ok: batching does not change the count: per-chunk sum matches the engine's total on a page-sized scope
+  ok: a 500-symbol slice still counts in one statement (the cross-check itself is valid)
+  ok: project-wide complexity is unchanged (615372 coupling on this corpus)
+
+ANLZ-013: 1 FAILURE(S)

@@ -33,6 +33,62 @@ type SymRow = {
 const ENGINE = "complexity@intelligence"
 const ENGINE_VERSION = "m10.04"
 
+/**
+ * The most placeholders SQLite accepts in ONE statement.
+ *
+ * Measured on this build: 32,766. It is a hard compile-time limit, not a
+ * heuristic, and exceeding it does not degrade the answer — `better-sqlite3`
+ * THROWS `SQLITE_ERROR: too many SQL variables` and the whole report is lost.
+ */
+const SQL_PLACEHOLDER_CEILING = 32_766
+
+/**
+ * Run an `IN (?)` query over an arbitrarily large id list, in batches.
+ *
+ * ANLZ-013. Scoped `complexity` on a BROAD target threw
+ * `SqliteError: too many SQL variables` instead of answering — measured on
+ * SampleApp: `target:"lib"` (30,000+ symbols, 2x that in the coupling clause)
+ * died while `target:"lib/bloc"` (4,832) and `target:"test"` (9,530) worked. The
+ * comment above the coupling query already DESCRIBED batching ("2x ids
+ * placeholders: a broad target on a real repository produces tens of thousands
+ * of them and SQLite refuses the statement outright, which surfaced as `error:
+ * too many SQL variables` instead of an answer") — but no batching was ever
+ * implemented, so the comment documented a fix that did not exist and the very
+ * failure it names was still live.
+ *
+ * `reduce` is the caller's, so a SUM and an OR-COUNT can both be batched without
+ * two copies of the chunking rule.
+ */
+function batchedIn<T>(
+  ids: string[],
+  perBatch: (chunk: string[]) => T,
+  combine: (acc: T, next: T) => T,
+  identity: T,
+  /**
+   * How many placeholders ONE id costs in the statement. The coupling query
+   * binds each id TWICE (`source_symbol_id IN (…) OR target_symbol_id IN (…)`),
+   * so a chunk of 32,766 ids is 65,532 placeholders — still over the ceiling.
+   * The first version of this helper ignored the multiplier and the batched
+   * query threw the same `too many SQL variables` the batching was added to
+   * prevent, which is why the multiplier is a required part of the call.
+   */
+  placeholdersPerId = 1,
+  /** Extra placeholders the statement binds outside the list (project_id, the
+   *  coupling kind list) — subtracted from the budget so the TOTAL fits. */
+  reservedPlaceholders = 0,
+): T {
+  if (ids.length === 0) return identity
+  const budget = SQL_PLACEHOLDER_CEILING - reservedPlaceholders
+  const perChunk = Math.max(1, Math.floor(budget / placeholdersPerId))
+  let acc = identity
+  for (let i = 0; i < ids.length; i += perChunk) {
+    const chunk = ids.slice(i, i + perChunk)
+    acc = combine(acc, perBatch(chunk))
+  }
+  return acc
+}
+
+
 const metric = (value: number | null): ComplexityMetric => ({ value, available: value !== null })
 
 /** Escape %, _ and backslash so a caller-supplied path is a PATH, never a LIKE
@@ -287,11 +343,19 @@ export async function analyzeComplexity(
     // it — 149.57 on a 0-171 scale, i.e. "excellent" for a scope spanning 83
     // files.
     const fileIds = [...new Set(symbols.map((s) => s.fileId))]
-    const row = raw
-      .prepare("SELECT COALESCE(SUM(line_count),0) AS lc, COUNT(*) AS fc FROM brain_file WHERE id IN (" + fileIds.map(() => "?").join(",") + ")")
-      .get(...fileIds) as { lc: number; fc: number } | undefined
-    loc = row ? Number(row.lc) : null
-    filesInScope = row ? Number(row.fc) : 0
+    const row = batchedIn<{ lc: number; fc: number }>(
+      fileIds,
+      (chunk) =>
+        raw
+          .prepare("SELECT COALESCE(SUM(line_count),0) AS lc, COUNT(*) AS fc FROM brain_file WHERE id IN (" + chunk.map(() => "?").join(",") + ")")
+          .get(...chunk) as { lc: number; fc: number },
+      (acc, next) => ({ lc: acc.lc + next.lc, fc: acc.fc + next.fc }),
+      { lc: 0, fc: 0 },
+      1,
+      0,
+    )
+    loc = row.lc
+    filesInScope = row.fc
   }
 
   // Coupling edges touching the scoped symbols. (Project counted above.)
@@ -301,12 +365,24 @@ export async function analyzeComplexity(
     // of thousands of them and SQLite refuses the statement outright, which
     // surfaced as `error: too many SQL variables` instead of an answer.
     const ids = symbols.map((s) => s.id)
-    const placeholders = ids.map(() => "?").join(",")
-    const row = raw.prepare(
-      "SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND " + couplingClause() + " AND (" +
-        "source_symbol_id IN (" + placeholders + ") OR target_symbol_id IN (" + placeholders + "))",
-    ).get(projectId, ...COUPLING_RELATIONSHIP_TYPES, ...ids, ...ids) as { c: number }
-    couplingEdges = Number(row.c)
+    // ONE placeholder list per side, and the chunk is sized so that the 2x
+    // placeholders the statement needs still fit the ceiling.
+    couplingEdges = batchedIn<number>(
+      ids,
+      (chunk) => {
+        const placeholders = chunk.map(() => "?").join(",")
+        const row = raw.prepare(
+          "SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND " + couplingClause() + " AND (" +
+            "source_symbol_id IN (" + placeholders + ") OR target_symbol_id IN (" + placeholders + "))",
+        ).get(projectId, ...COUPLING_RELATIONSHIP_TYPES, ...chunk, ...chunk) as { c: number }
+        return Number(row.c)
+      },
+      (acc, next) => acc + next,
+      0,
+      // Each id is bound on BOTH sides of the OR.
+      2,
+      1 + COUPLING_RELATIONSHIP_TYPES.length,
+    )
   } else {
     // An empty scope has no coupling by construction, not by measurement.
     // 0/available:true is the one metric in the report claiming a measurement
