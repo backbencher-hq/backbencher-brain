@@ -137,6 +137,63 @@ const STRUCTURAL_KINDS: ReadonlySet<string> = new Set([
 /** The declared 0.7 floor (see header). */
 export const STRUCTURAL_FLOOR = 0.7
 
+/** THE MECHANISM TIER — what a row's own stored `bridge_mechanism` proves, or
+ *  `null` when it proves nothing.
+ *
+ *  WHY THIS EXISTS — the tier derivation above answers "how strong is this row's
+ *  binding", and a `bindingBasis: "name-only"` stamp answers it too: the binding
+ *  gate could not prove an import, so the row is `inferred`. But the two questions
+ *  an agent actually asks about a cross-language row are different:
+ *
+ *    "was this edge ATTACHED by a name match?"   -> binding basis (unchanged)
+ *    "what BRIDGE names it, and does that bridge carry evidence?"
+ *
+ *  A row whose stored `bridge_mechanism` is a member of the writer's admissible
+ *  vocabulary (`CROSS_LANGUAGE_BRIDGE_MECHANISMS` — import-path, include-chain, ffi,
+ *  subprocess, http-contract, generated-code) is an edge the evidence-backed writer
+ *  MARKED because a stored record named the bridge: the source file's own import,
+ *  a spawn whose argument names an in-project script, a generator's `generatedFrom`.
+ *  That is evidence, and it outranks an enrichment pass's `name-only` stamp, which
+ *  is a statement about the SYMBOL binding and not about the bridge.
+ *
+ *  The failure this repairs, measured on a 5,710-file project (SampleApp): one row
+ *  carried `bridge_mechanism: "import-path"` AND `metadata.bindingBasis:
+ *  "name-only"`, because the enrichment phase stamped the basis on a row the
+ *  evidence phase had already marked. The ladder returned `inferred` and the tool
+ *  reported `factCount: 0` beside `projectFlaggedEdges: 4` in the same payload.
+ *
+ *  DELIBERATELY ABSENT FROM THE TABLE: `name-resolution`. It is not in the writer's
+ *  admissible vocabulary — it is the pre-flag name for a project-wide name match,
+ *  i.e. the candidate case, not a bridge — so it keeps returning `null` and the
+ *  ladder below it is unchanged for exactly the rows it was written for.
+ *
+ *  One table, one derivation: every surface that renders a cross-language row's
+ *  tier reads this, never a second opinion. */
+const MECHANISM_TIER: ReadonlyMap<string, LegendTier> = new Map([
+  // The source file's own import/include row names the target file (transitively
+  // for `include-chain`: a stored include row, read through a path the index holds).
+  ["import-path", "import_based"],
+  ["include-chain", "import_based"],
+  // A native boundary (FFI declaration, `.node` addon, `.wasm` module) is a
+  // structural link, the same as a call the analyzer bound.
+  ["ffi", "structural"],
+  // A spawn whose argument names an in-project script/program, and a generator's
+  // output linked to its source by `generatedFrom`.
+  ["subprocess", "structural"],
+  ["generated-code", "structural"],
+  // An analyzer-DECLARED remote contract: a record the analyzer read out of the
+  // source, so it is a structural link rather than an inference.
+  ["http-contract", "structural"],
+])
+
+/** The tier a row's own stored bridge mechanism evidences, or `null` when the
+ *  mechanism proves nothing (no mechanism, an unnamed one, `name-resolution`). */
+export function mechanismTier(bridgeMechanism: string | null | undefined): LegendTier | null {
+  if (typeof bridgeMechanism !== "string") return null
+  const normalized = bridgeMechanism.trim().toLowerCase()
+  return MECHANISM_TIER.get(normalized) ?? null
+}
+
 // `part_of` is a DIRECTIVE (a Dart `part`/`part of` statement) — module-level like imports, not a
 // structural fact about a symbol, so it takes the import-based tier rather than the structural one.
 const IMPORT_KINDS: ReadonlySet<string> = new Set(["import", "imports", "part_of"])
@@ -171,6 +228,25 @@ export function classifyTier(row: {
    *  including on OLD indexes whose metadata predates metadata.bindingBasis. */
   bridgeMechanism?: string | null
 }): EvidenceTier {
+  // A row the evidence-backed writer MARKED because a stored record named its
+  // bridge (import-path / include-chain / ffi / subprocess / http-contract /
+  // generated-code) is stronger than an enrichment pass's `bindingBasis:
+  // "name-only"` stamp, which is a claim about the SYMBOL binding and not about
+  // the BRIDGE. Measured on the reference store: one row carries
+  // `bridge_mechanism: "import-path"` AND `bindingBasis: "name-only"`, because
+  // the enrichment phase stamped the basis on a row the evidence phase had
+  // already marked. Without this step the ladder answers `inferred`, the tool
+  // reads the row as a candidate, and an evidenced fact is hidden behind a
+  // "spelling collision" note — ledger XLNG-001.
+  //
+  // It is placed BEFORE the `bindingBasis` floor on purpose and it does not
+  // weaken that floor: the floor still fires for every row whose mechanism is
+  // `name-resolution` (returned below) or absent — which is the whole population
+  // the P0-2 rule was written for. `mechanismTier` returns null for exactly
+  // those rows, so a name-coincidence candidate can never be promoted by this.
+  const mechanism = mechanismTier(row.bridgeMechanism)
+  if (mechanism !== null) return mechanism
+
   if (row.bindingBasis === "name-only") return "inferred"
   // Retro-honesty (P0-2): a stored name-resolution bridge means the target was
   // attached by a project-wide name match. It is never structural/import_based,
@@ -249,18 +325,68 @@ export function bindingBasisOf(metadata: string | null | undefined): string | nu
  * "name-resolution"` alone discarded all 932 real edges and reported an empty fact
  * list for a symbol with 722 stored rows.
  *
+ * WHERE THE LINE ACTUALLY IS (ledger XLNG-001 / XLNG-007). This function used to
+ * read `metadata.line` only, and `metadata.line` is not the field the writers of
+ * `is_cross_language` write. Measured on the reference store: of 4 flagged rows,
+ * 0 carried `metadata.line`, while ALL 4 carried a line somewhere else — 1 in the
+ * relationship row's own `line_number` column (written by the indexer for every
+ * edge) and 3 at `metadata.bridgeEvidence.line` (written by the derived-bridge
+ * pass). Returning null for those hid four evidenced rows behind the
+ * spelling-collision note. The vocabulary is now read in one place, strongest
+ * first, and every candidate is the SAME kind of fact: a line the writer saw.
+ *
+ *   metadata.line              the historical spelling (still honoured, never removed)
+ *   bridgeEvidence.line        what the derived-bridge writer stores today
+ *   bridgeEvidence.declaredAtLine  the declaration line of the call for a derived edge
+ *   rowLineNumber              the relationship row's OWN line_number column
+ *
+ * The two `bridgeEvidence` fields describe a call the writer resolved through a
+ * stored record, which is evidence; `rowLineNumber` is the universal fallback
+ * because the indexer stamps it on every relationship it writes.
+ *
  * Same parse discipline as bindingBasisOf: untrusted metadata, never throws.
  */
-export function crossLanguageCallSiteLine(metadata: string | null | undefined): number | null {
-  if (!metadata) return null
-  try {
-    const parsed = JSON.parse(metadata) as unknown
-    if (typeof parsed !== "object" || parsed === null) return null
-    const { line } = parsed as { line?: unknown }
-    return typeof line === "number" && Number.isFinite(line) ? line : null
-  } catch {
-    return null
+export function crossLanguageCallSiteLine(
+  metadata: string | null | undefined,
+  /** brain_relationship.line_number — the row's own stored call site. Passed as a
+   *  second argument so every caller keeps a signature it can satisfy, and an
+   *  absent value is honest null rather than 0. */
+  rowLineNumber?: number | null,
+): number | null {
+  return crossLanguageCallSite(metadata, rowLineNumber)?.line ?? null
+}
+
+/** The same read as `crossLanguageCallSiteLine`, plus WHERE the line came from.
+ *  The surfaces publish the source because "the indexer recorded a call site" and
+ *  "a derived-bridge record named the call" are different evidence, and a reader
+ *  that cannot tell them apart cannot audit the fact. One parse, two views. */
+export function crossLanguageCallSite(
+  metadata: string | null | undefined,
+  rowLineNumber?: number | null,
+): { line: number; source: "metadata.line" | "bridgeEvidence.line" | "bridgeEvidence.declaredAtLine" | "line_number" } | null {
+  const finite = (value: unknown): number | null =>
+    typeof value === "number" && Number.isFinite(value) ? value : null
+  if (metadata) {
+    try {
+      const parsed = JSON.parse(metadata) as unknown
+      if (typeof parsed === "object" && parsed !== null) {
+        const { line, bridgeEvidence } = parsed as { line?: unknown; bridgeEvidence?: unknown }
+        const direct = finite(line)
+        if (direct !== null) return { line: direct, source: "metadata.line" }
+        if (typeof bridgeEvidence === "object" && bridgeEvidence !== null) {
+          const be = bridgeEvidence as { line?: unknown; declaredAtLine?: unknown }
+          const evidenceLine = finite(be.line)
+          if (evidenceLine !== null) return { line: evidenceLine, source: "bridgeEvidence.line" }
+          const declared = finite(be.declaredAtLine)
+          if (declared !== null) return { line: declared, source: "bridgeEvidence.declaredAtLine" }
+        }
+      }
+    } catch {
+      // Unreadable metadata is not evidence; fall through to the column.
+    }
   }
+  const column = finite(rowLineNumber)
+  return column === null ? null : { line: column, source: "line_number" }
 }
 
 export function classifyStoredRow(row: StoredTierRow): EvidenceTier {

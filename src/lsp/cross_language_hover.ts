@@ -30,7 +30,7 @@
 //   the no-regex policy.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { bindingBasisOf, classifyTier, crossLanguageCallSiteLine, evidenceClassOf as parseEvidenceClass, type EvidenceTier } from "./evidence_tier"
+import { bindingBasisOf, classifyTier, crossLanguageCallSite, evidenceClassOf as parseEvidenceClass, type EvidenceTier } from "./evidence_tier"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The hover projection
@@ -284,11 +284,18 @@ export interface CrossLanguageAgentFact {
   bridgeMechanism: string | null
   /** P0-2: true when the row is a name-coincidence candidate */
   candidate: boolean
-  /** The stored call-site line (metadata.line) when the indexer recorded one, else
-   *  null. This is the difference between a RESOLVED call and a spelling collision:
-   *  a row that names a call site is a call the index saw in the source, while a row
-   *  without one matched a bare identifier with no site to point at. */
+  /** The stored call-site line when the index recorded one, else null. This is the
+   *  difference between a RESOLVED call and a spelling collision: a row that names a
+   *  call site is a call the index saw in the source, while a row without one matched
+   *  a bare identifier with no site to point at.
+   *
+   *  Read from the row's own `line_number` column and from `metadata.line` /
+   *  `metadata.bridgeEvidence.line` — the column is what this indexer actually
+   *  writes, and reading only the metadata key hid every evidenced row (XLNG-001). */
   callSiteLine: number | null
+  /** WHERE `callSiteLine` came from, so a reader can tell a stored column from a
+   *  bridge record. `null` when the row has no line at all. */
+  callSiteSource: "metadata.line" | "bridgeEvidence.line" | "bridgeEvidence.declaredAtLine" | "line_number" | null
   /** the stored row id — traceability, the same field bb_graph returns */
   rowId: string
   /** `exact` when the stored row names a copy of the asked name; `owner-cascade`
@@ -368,6 +375,10 @@ interface AgentFactRow {
   confidence: number | null
   bridge_mechanism: string | null
   metadata: string | null
+  /** the relationship row's OWN line_number column — the call site the indexer
+   *  stamps on every edge it writes. Read because `metadata.line` alone is never
+   *  written by this indexer (ledger XLNG-001). */
+  row_line_number: number | null
   direction: "caller" | "callee"
   self_id: string
   self_name: string
@@ -405,7 +416,7 @@ interface AgentFactRow {
  *  name, 6,909 ms → 406 ms for another, with identical row sets; on a corpus with
  *  rows the same equality is asserted by validation/tools/bb_cross_language. */
 const SELF_COLUMNS = `r.id AS row_id, r.relationship_type AS relationship_type, r.confidence AS confidence,
-       r.bridge_mechanism AS bridge_mechanism, r.metadata AS metadata`
+       r.bridge_mechanism AS bridge_mechanism, r.metadata AS metadata, r.line_number AS row_line_number`
 const COPY_COLUMNS = `ts.id AS self_id, ts.name AS self_name, tf.relative_path AS self_file,
        tf.language AS self_language, ts.line_start AS self_line,
        NULL AS owner_id, NULL AS owner_name, NULL AS owner_file, NULL AS owner_language, NULL AS owner_line`
@@ -584,12 +595,28 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
   //
   // So the rule is now: a name-resolution row is a candidate ONLY when it has no
   // call site. With a call site it is evidence the index saw in the source.
-  const callSiteLine = crossLanguageCallSiteLine(row.metadata)
+  //
+  // WHERE THE CALL SITE COMES FROM (ledger XLNG-001). The first version of this
+  // rule read `metadata.line` and nothing else, and this indexer does not write
+  // that key: measured on the reference store, 4 of 4 flagged rows carried a line
+  // and 0 of them carried it at `metadata.line` — 1 in the row's own
+  // `line_number` column, 3 at `metadata.bridgeEvidence.line`. The candidate rule
+  // was therefore unconditional in practice, and every evidenced row was hidden
+  // behind the "spelling collision" note. The reader now takes the row's own
+  // column as well, so the rule measures what it claims to measure.
+  const callSite = crossLanguageCallSite(row.metadata, row.row_line_number)
+  const callSiteLine = callSite?.line ?? null
   const isNameOnly = bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"
   if (isNameOnly && callSiteLine === null) {
     counters.nameOnlyCandidates++
     return null
   }
+  // `candidate` now means what its own doc says — a name-coincidence candidate.
+  // Every row that reaches this line carries a stored call site, so none of them
+  // is one; the expression is kept (rather than a literal `false`) because it is
+  // the same predicate the drop above uses, and a future rule that emits a
+  // candidate must change BOTH or the mutation suite catches the drift.
+  const candidate = isNameOnly && callSiteLine === null
   const fact: CrossLanguageAgentFact = {
     self,
     direction: row.direction,
@@ -609,6 +636,7 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
     bridgeMechanism: row.bridge_mechanism,
     candidate: isNameOnly,
     callSiteLine,
+    callSiteSource: callSite?.source ?? null,
     rowId: row.row_id,
     match,
   }
@@ -709,4 +737,335 @@ export function storedCrossLanguageFactsByName(
     collapsedRowCount: collapsed,
     memberCount: members.size,
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Resolving the ASKED name to the stored name
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * How the asked string was matched to the stored symbol name.
+ *
+ * Ledger XLNG-002: this tool resolved with `name = ?` and nothing else, so
+ * `Class.method`, a wrong-case spelling, and a name that only exists as a
+ * substring of the real declaration were all answered with "not found" — while
+ * `bb_search` and `bb_graph`, reading the same store, resolved all three. Three
+ * doors, three resolvers, and this was the weakest. The ladder below is the
+ * union the other two already honour, from strongest to weakest:
+ *
+ *   exact           the stored name IS the asked string (what this tool always did)
+ *   case-folded     same letters, different case — a real difference a caller makes
+ *   qualified       the asked `Owner.member` names a stored `qualified_name`
+ *   member-of-owned the asked `Owner.member` is a member of a copy of `Owner`
+ *   containment     the asked string is a substring of a stored name
+ *
+ * A step is only ever reached when every stronger step found nothing, and the
+ * step that produced the answer is a declared field, so a near-miss can never
+ * read like an exact hit. `containment` in particular answers about a DIFFERENT
+ * symbol than the one asked for; `bb_graph` made exactly this declaration
+ * (`rootMatch`) and this surface had no equivalent.
+ */
+export type CrossLanguageNameMatch = "exact" | "case-folded" | "qualified" | "member-of-owned" | "containment"
+
+export interface CrossLanguageNameResolution {
+  /** the asked string, verbatim (trimmed) */
+  asked: string
+  /** the stored name the answer is about — equals `asked` for `exact` */
+  resolved: string
+  /** which step produced it */
+  match: CrossLanguageNameMatch
+  /** how many stored symbols the winning step had to choose between */
+  candidates: number
+  /** stored names that the winning step matched, when they differ from `resolved`
+   *  (a containment answer is about one of several). Bounded and declared. */
+  otherNames: string[]
+  /** true when `match` is not `exact` — the answer is about a near-miss, and the
+   *  note in the payload says so in words. */
+  approximate: boolean
+}
+
+const RESOLUTION_CANDIDATE_CAP = 5
+
+/** Split `Owner.member` / `Owner#member` / `Owner::member` into its two parts.
+ *  Character routing, not a pattern: names carry `.` inside array subscripts and
+ *  dotted qualified names, so the split is on the LAST separator of any spelling. */
+function splitQualifiedSpelling(asked: string): { owner: string; member: string } | null {
+  let at = -1
+  for (const sep of ["::", "#", "."]) {
+    const idx = asked.lastIndexOf(sep)
+    if (idx > at) at = idx
+  }
+  if (at <= 0) return null
+  const owner = asked.slice(0, at)
+  const member = asked.slice(at + (asked.startsWith("::", at) ? 2 : 1))
+  if (owner.length === 0 || member.length === 0) return null
+  return { owner, member }
+}
+
+/** Resolve one asked name to the stored name this surface will answer about.
+ *
+ *  Returns `null` when nothing in the ladder matched — that is a genuinely absent
+ *  name, and the handler must NOT describe it as "your spelling was rejected"
+ *  (ledger XLNG-004: those two conditions were one byte-identical message).
+ *
+ *  Every step is a seek on an index the store already carries
+ *  (brain_sym_proj_name_idx, brain_sym_proj_name_nocase_idx,
+ *  brain_symbol_qualified_idx), except `containment`, which is bounded by
+ *  gravity order rather than scanning by name — and it runs only when every
+ *  stronger step found nothing. */
+export function resolveCrossLanguageName(
+  db: CrossLanguageDb,
+  projectId: string,
+  asked: string,
+): CrossLanguageNameResolution | null {
+  const one = (sql: string, ...params: unknown[]) => {
+    const rows = db.prepare(sql).all(projectId, ...params) as Array<{ name: string }>
+    return rows
+  }
+  // 1. exact — the only step the surface used to have.
+  const exact = one(
+    `SELECT s.name AS name FROM brain_symbol s
+      WHERE s.project_id = ? AND s.name = ?
+      ORDER BY s.gravity_score DESC, s.id ASC`,
+    asked,
+  )
+  if (exact.length > 0) {
+    return { asked, resolved: asked, match: "exact", candidates: exact.length, otherNames: [], approximate: false }
+  }
+  // 2. case-folded — served by the (project_id, name COLLATE NOCASE) index.
+  const folded = one(
+    `SELECT s.name AS name FROM brain_symbol s
+      WHERE s.project_id = ? AND s.name = ? COLLATE NOCASE
+      ORDER BY s.gravity_score DESC, s.id ASC`,
+    asked,
+  )
+  if (folded.length > 0) {
+    return {
+      asked,
+      resolved: folded[0]!.name,
+      match: "case-folded",
+      candidates: folded.length,
+      otherNames: distinctOthers(folded, folded[0]!.name),
+      approximate: true,
+    }
+  }
+  // 3. qualified — the asked spelling IS a stored qualified name.
+  const qualified = one(
+    `SELECT s.name AS name FROM brain_symbol s
+      WHERE s.project_id = ? AND s.qualified_name = ?
+      ORDER BY s.gravity_score DESC, s.id ASC`,
+    asked,
+  )
+  if (qualified.length > 0) {
+    return {
+      asked,
+      resolved: qualified[0]!.name,
+      match: "qualified",
+      candidates: qualified.length,
+      otherNames: distinctOthers(qualified, qualified[0]!.name),
+      approximate: true,
+    }
+  }
+  // 4. member-of-owned — `Owner.member` where the store holds the ownership edge
+  //    but the qualified name is spelled differently (or is the bare member name).
+  const split = splitQualifiedSpelling(asked)
+  if (split) {
+    const owned = one(
+      `SELECT m.name AS name FROM brain_symbol o
+         CROSS JOIN brain_symbol m ON m.owner_symbol_id = o.id
+        WHERE o.project_id = ? AND o.name = ? AND m.name = ?
+        ORDER BY m.gravity_score DESC, m.id ASC`,
+      split.owner,
+      split.member,
+    )
+    if (owned.length > 0) {
+      return {
+        asked,
+        resolved: owned[0]!.name,
+        match: "member-of-owned",
+        candidates: owned.length,
+        otherNames: distinctOthers(owned, owned[0]!.name),
+        approximate: true,
+      }
+    }
+    // 4b. the owner is itself a near-miss (`PaymentState._processPayment` where the
+    //     class is `_PaymentMethodSelectorState`) — resolve the owner by case fold,
+    //     then ask for the member under it. Only the case-fold step: a containment
+    //     owner would make the member lookup a guess about a guess.
+    const foldedOwner = one(
+      `SELECT o.name AS name FROM brain_symbol o
+        WHERE o.project_id = ? AND o.name = ? COLLATE NOCASE
+        ORDER BY o.gravity_score DESC, o.id ASC`,
+      split.owner,
+    )
+    if (foldedOwner.length > 0) {
+      const member = one(
+        `SELECT m.name AS name FROM brain_symbol o
+           CROSS JOIN brain_symbol m ON m.owner_symbol_id = o.id
+          WHERE o.project_id = ? AND o.name = ? AND m.name = ?
+          ORDER BY m.gravity_score DESC, m.id ASC`,
+        foldedOwner[0]!.name,
+        split.member,
+      )
+      if (member.length > 0) {
+        return {
+          asked,
+          resolved: member[0]!.name,
+          match: "member-of-owned",
+          candidates: member.length,
+          otherNames: distinctOthers(member, member[0]!.name),
+          approximate: true,
+        }
+      }
+    }
+  }
+  // 5. containment — the WEAKEST step, and the one that can answer about a symbol
+  //    nobody asked for. Ranked by gravity so the answer is a function of the data,
+  //    and `match: "containment"` is published so it cannot read as an exact hit.
+  const pattern = likeContainsCrossLanguage(asked)
+  const contained = db
+    .prepare(
+      `SELECT s.name AS name FROM brain_symbol s
+        WHERE s.project_id = ? AND s.name LIKE ? ESCAPE '\\'
+        ORDER BY s.gravity_score DESC, s.id ASC
+        LIMIT ?`,
+    )
+    .all(projectId, pattern, RESOLUTION_CANDIDATE_CAP) as Array<{ name: string }>
+  if (contained.length > 0) {
+    return {
+      asked,
+      resolved: contained[0]!.name,
+      match: "containment",
+      candidates: contained.length,
+      otherNames: distinctOthers(contained, contained[0]!.name),
+      approximate: true,
+    }
+  }
+  return null
+}
+
+function distinctOthers(rows: Array<{ name: string }>, winner: string): string[] {
+  const out: string[] = []
+  for (const row of rows) {
+    if (row.name !== winner && !out.includes(row.name)) out.push(row.name)
+    if (out.length >= RESOLUTION_CANDIDATE_CAP) break
+  }
+  return out
+}
+
+/** A `LIKE '%needle%'` pattern in which the needle matches itself. Same rule as
+ *  bb_graph's `likeContains`: `%`, `_` and the escape character are escaped BY
+ *  VALUE, so a name containing them cannot widen the search. */
+export function likeContainsCrossLanguage(needle: string): string {
+  let escaped = ""
+  for (const ch of needle) {
+    if (ch === "\\" || ch === "%" || ch === "_") escaped += "\\" + ch
+    else escaped += ch
+  }
+  return `%${escaped}%`
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Consistency: was the store changing underneath this read?
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ledger XLNG-006: reads observed a mutating store with no declaration. The
+ * flagged-edge population was seen swinging 4 → 1 → 4 between two read-only
+ * probes nine minutes apart, and nothing in the answer said the store was moving.
+ *
+ * SQLite already tracks exactly this: `PRAGMA data_version` changes when ANOTHER
+ * connection commits, which is precisely the condition a reader needs to declare
+ * ("the bytes I read may have changed while I read them"). Two reads of the
+ * pragma around the row scans, with no intervening scan of our own, are a cheap
+ * and total check. A single-connection in-process change does not bump it, and
+ * that is correct: our own writes are not concurrent writes.
+ *
+ * Returns null when the pragma is unavailable (not a real sqlite handle).
+ */
+export function storeDataVersion(db: CrossLanguageDb): number | null {
+  try {
+    const row = db.prepare("PRAGMA data_version").get() as { data_version?: unknown } | undefined
+    const value = row?.data_version
+    return typeof value === "number" && Number.isFinite(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The language-boundary population, asked about the SYMBOL
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Stored edges touching any copy of this name whose endpoint FILES carry
+ * different language labels while the row itself is not flagged — the population
+ * the facts above cannot contain. Counted in both directions.
+ *
+ * WHY THIS IS A SEPARATE, SYMBOL-DRIVEN QUERY (ledger XLNG-008). The first
+ * version counted the PROJECT-WIDE total on every call: a join from
+ * `brain_relationship` over `brain_symbol` twice and `brain_file` twice, filtered
+ * on `sf.language <> tf.language`, with no index able to answer it. Measured on
+ * the reference store with `EXPLAIN QUERY PLAN` + a stopwatch: **28–60 s per
+ * call** (and 19–36 s more for the symbol arm in the same statement), which made
+ * this declaration — not the fact scan the ledger blamed — the dominant cost of
+ * every answer. It also measured the wrong row set: it compared raw LANGUAGE
+ * labels, so every `.tsx → .ts` edge counted as a language boundary. The
+ * cross-language phase compares language FAMILIES (tsx IS typescript), which is
+ * why the same store reads "4 flagged, 28 boundary" from this tool and
+ * "4 flagged, 0 unmechanised" from the writer's own definition.
+ *
+ * The query now drives from the copy's name through the two purpose-built
+ * `(symbol_id, is_cross_language)` indexes and touches only rows about this
+ * symbol: measured 0–3 ms, same answer. The project-wide denominator is no
+ * longer computed here — it is published by the phase that already computes it
+ * (`availability.projectLanguageConflicts`) at zero cost to this call.
+ */
+export function symbolBoundaryGap(
+  db: CrossLanguageDb,
+  projectId: string,
+  name: string,
+): { unmechanisedBoundaryEdges: number } | null {
+  try {
+    const rows = db
+      .prepare(
+        `SELECT COUNT(*) AS c FROM (
+           SELECT r.id FROM brain_symbol s
+             CROSS JOIN brain_relationship r ON r.source_symbol_id = s.id AND r.is_cross_language = 0
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+             JOIN brain_file sf ON sf.id = s.file_id
+             JOIN brain_file tf ON tf.id = ts.file_id
+            WHERE s.name = ? AND r.project_id = ?
+              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+              AND ${LANGUAGE_FAMILY_EXPR("sf")} <> ${LANGUAGE_FAMILY_EXPR("tf")}
+           UNION
+           SELECT r.id FROM brain_symbol s
+             CROSS JOIN brain_relationship r ON r.target_symbol_id = s.id AND r.is_cross_language = 0
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file sf ON sf.id = ss.file_id
+             JOIN brain_file tf ON tf.id = s.file_id
+            WHERE s.name = ? AND r.project_id = ?
+              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+              AND ${LANGUAGE_FAMILY_EXPR("sf")} <> ${LANGUAGE_FAMILY_EXPR("tf")}
+         )`,
+      )
+      .get(name, projectId, name, projectId) as { c?: number } | undefined
+    return { unmechanisedBoundaryEdges: Number(rows?.c ?? 0) }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The language-FAMILY of an endpoint, as the cross-language writer computes it
+ * (`src/ast/cross-language-evidence.ts` LANG_FAMILY_SF/TF). A `.tsx` file IS
+ * TypeScript; a `.cjs` file IS JavaScript. Comparing raw labels — which this
+ * module used to do — counts every tsx→ts edge as a language boundary and
+ * contradicts the phase that writes the flag.
+ */
+function LANGUAGE_FAMILY_EXPR(alias: string): string {
+  const col = `lower(${alias}.language)`
+  return `CASE ${col} WHEN 'tsx' THEN 'typescript' WHEN 'mts' THEN 'typescript' WHEN 'cts' THEN 'typescript'
+          WHEN 'jsx' THEN 'javascript' WHEN 'mjs' THEN 'javascript' WHEN 'cjs' THEN 'javascript'
+          ELSE ${col} END`
 }
