@@ -42,7 +42,7 @@
       "instrument": null,
       "storeStatus": "partial",
       "state": "NEVER-MEASURED",
-      "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring."
+      "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring. Store measured 2026-12-09: `partial`, 5,805 files indexed. A partial store cannot produce a rate. KNOWN without a rate: its entire overrides column is self-edges (2,685 of 2,685) - impossible rows, rule built, awaiting wiring."
     },
     "swift": {
       "wrongRate": null,
@@ -52,7 +52,7 @@
       "instrument": null,
       "storeStatus": "partial",
       "state": "NEVER-MEASURED",
-      "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked."
+      "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked. Store measured 2026-12-09: `partial`, 488 files indexed. A partial store cannot produce a rate."
     },
     "go": {
       "wrongRate": 0.0363,
@@ -156,5 +156,7 @@
       "state": "QUOTABLE",
       "note": "FIRST measurement for this lane. 300-row deterministic sample of 16,586 checkable resolved rows (every 55th in id order), 0 unverifiable. Store: 44,730 edges, 24,578 resolved, status complete. 8,116 contains rows EXCLUDED and the count printed - both ends are declarations the analyzer already held, so a contains row cannot be wrong in the sense measured.\n\nTHREE INSTRUMENT BUGS WERE FOUND AND FIXED BEFORE THIS NUMBER EXISTED, each of which had produced a false wrong: (a) leaf extraction took the last '/' segment, so the path-qualified spelling 'script/uberjar.MINOR' became a leaf that matched nothing - 5 false wrongs; (b) every row was checked against 'does the target file declare this NAME', which is the wrong question for kind='module' where the reference is to the NAMESPACE whose identity is the file - 73 false wrongs, taking the rate from 1.67% to 24.33% and back; (c) Clojure munges '-' to '_' in filenames, so 'cljs.js-deps' lives in 'js_deps.cljc' and a literal comparison reported every hyphenated namespace as wrong - 6 false wrongs.\n\nPOSITIVE CONTROL, because an instrument repaired three times has to prove it can still fail: 30 wrong bindings were planted AT SAMPLED POSITIONS in a copy of the store; the checker reported exactly 30 and exactly 10.00%. A first attempt at this control planted 20 rows at the head of the table and detected 1, which is not a passing control - the sample is every 55th row, so planting outside the sampled positions tests nothing. The control was rebuilt to plant at sampled offsets."
     }
-  }
+  },
+  "_quotableCount": 6,
+  "_note2026_12_09": "Six top-15 languages now hold a QUOTABLE wrong-rate: javascript, go, cpp, clojure, ruby, elixir. The last four were measured TODAY on stores that were already complete, needing no index work.\n\nTHE RECURRING FINDING, because it is now four lanes deep: the largest source of false WRONGs is the CHECKER's model of the language, not the store. clojure needed 3 repairs (path leaves, module-is-not-a-declaration, hyphen munging), ruby 2 (non-ruby targets, then a control that could not fire), elixir 3 (arity suffixes, camel-to-snake, nested modules). First-run figures were 1.67% -> 24.33% -> 0.33% for clojure and 60.31% -> 12.89% -> 4.64% -> 0.00% for elixir. Every one of those intermediate numbers would have been published as a real defect rate if the EXAMPLES had not been read.\n\nSO THE RULE IS NOW: a per-row checker must be falsified before its number is recorded. Plant known wrong bindings AT SAMPLED POSITIONS and confirm they are all detected. On the ruby lane the first two controls silently tested nothing - one planted outside the sampled rows, one planted in a file the filter excluded - and both reported success."
 }
