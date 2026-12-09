@@ -981,6 +981,24 @@ export interface PatternReport {
      * class consuming its own fields proves nothing, and folding on that measured 61
      * over-clears before the rule was tightened.
      */
+    /**
+     * PATT-015: import-channel attribution, including how much of the file-clearing
+     * came from the `brain_import` fallback rather than the `imports` relationship row.
+     *
+     * The relationship row's `source_symbol_id` can be NULL on every row of a project
+     * (measured: 200 of 200 on a freshly indexed TypeScript fixture), which makes the
+     * file channel inert while `brain_import.file_id` holds the importer on every row.
+     * `filesClearedByBrainImportFallback` reports how much that mattered, so "both
+     * channels agree" and "one channel is dead" are distinguishable in the answer.
+     */
+    importResolution?: {
+      rowsSeen: number
+      attributedToASourceFile: number
+      unattributed: number
+      resolvedToAFile: number
+      filesClearedByImport: number
+      filesClearedByBrainImportFallback: number
+    }
     ownerCascade?: {
       foldedClasses: number
       membersWithAClassOwner: number

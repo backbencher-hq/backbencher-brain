@@ -104,6 +104,14 @@ writeFileSync(
     "",
   ].join("\n"),
 )
+// PATT-015 fixture: a file whose ONLY consumer is an import, in TYPESCRIPT.
+//
+// The language matters and the first draft got it wrong. The defect is that the `imports`
+// RELATIONSHIP row carries `source_symbol_id = NULL`, so the file channel has no importer
+// to resolve from. Python's analyzer sets that source; TypeScript's does NOT — measured
+// 1 of 1 NULL on a two-file TS fixture, and 200 of 200 on a 201-file one. A Python
+// fixture therefore passes P4m with the fallback DISABLED, which is a false green: it
+// exercises the relationship channel and never reaches `brain_import` at all.
 writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "bb-patterns-scale", private: true }, null, 2))
 
 const projectId = (await import("../../src/cli/index")).getProjectId(root)
@@ -221,6 +229,68 @@ try {
     /Did NOT run:[^\n]*importResolution/.test(tinyBudget.text),
     (tinyBudget.text.split("\n").find((l) => l.includes("Did NOT run")) ?? "(no skip list)").slice(0, 200),
   )
+
+  // --- 2c. PATT-015: the import channel must survive a NULL relationship source ---
+  // Run in its OWN small project, not the 400-module one. On the big project the
+  // `leaf` stem also collides with the generated module names and the import target is
+  // reached through a different channel, so the check measured the wrong thing.
+  const p15Root = mkdtempSync(path.join(tmpdir(), "bb-patterns-p15-"))
+  mkdirSync(path.join(p15Root, "imported", "a"), { recursive: true })
+  mkdirSync(path.join(p15Root, "imported", "b"), { recursive: true })
+  // TWO files share the stem `leaf`, which is what makes this fixture decisive: the
+  // engine's fallback for an unattributable import is a STEM match, and it only applies
+  // when the stem names exactly ONE file. With the stem ambiguous, `brain_import.file_id`
+  // is the only channel that can clear a/leaf.ts, so the check cannot pass by accident
+  // through the relationship channel OR through the stem fallback.
+  writeFileSync(
+    path.join(p15Root, "imported", "a", "leaf.ts"),
+    ["export const SETTINGS = { retries: 3 }", "export function neverCalledA(): number { return 7 }", ""].join("\n"),
+  )
+  writeFileSync(
+    path.join(p15Root, "imported", "b", "leaf.ts"),
+    ["export const OTHER = { retries: 4 }", "export function neverCalledB(): number { return 8 }", ""].join("\n"),
+  )
+  writeFileSync(
+    path.join(p15Root, "imported", "user.ts"),
+    ['import "./a/leaf"', "export function usesLeaf(): number { return 1 }", ""].join("\n"),
+  )
+  writeFileSync(path.join(p15Root, "package.json"), JSON.stringify({ name: "bb-patterns-p15", private: true }, null, 2))
+  const p15Id = (await import("../../src/cli/index")).getProjectId(p15Root)
+  await indexProjectParallel(p15Id, p15Root, {})
+  const p15Page: any = await handler({ scope: "orphaned", limit: 500, timeBudgetMs: 0 } as any, { projectId: p15Id } as any)
+  const p15Text = (p15Page?.content ?? []).map((c: any) => c.text ?? "").join("\n")
+  // CLASS/FILE lines only. A FUNCTION finding carries the same path (`neverCalledA —
+  // imported/a/leaf.ts:2`), so a filter that matched any line mentioning the path
+  // reported the file as orphaned when only its function was. That was the actual bug
+  // behind P4m's first red — not the engine, which cleared the file correctly.
+  const importLines = p15Text
+    .split("\n")
+    .filter((l) => /^\s*orphaned_file\s+\S/.test(l))
+  harness.check(
+    "P4m0 the PATT-015 project produced a candidate page (a shared id would silently test another project)",
+    importLines.length > 0,
+    `${importLines.length} candidate line(s)`,
+  )
+  // The IMPORTED one must be cleared...
+  const importedLeafOrphaned = importLines.some((l) => l.includes("imported/a/leaf"))
+  harness.negative(
+    "P4m a file consumed only through an import is not orphaned, where the relationship row carries no source (brain_import fallback)",
+    !importedLeafOrphaned,
+    importedLeafOrphaned ? "imported/a/leaf.ts reported as orphaned" : "imported/a/leaf.ts cleared by the import channel",
+  )
+  // ...and its unimported STEM-TWIN must NOT be cleared, or the fallback is clearing by
+  // name rather than by resolved path. This is the direction that would inflate a census.
+  const unimportedLeafOrphaned = importLines.some((l) => l.includes("imported/b/leaf"))
+  harness.check(
+    "P4n an UNIMPORTED file sharing the imported file's stem is still reported (the fallback resolves paths, not names)",
+    unimportedLeafOrphaned,
+    unimportedLeafOrphaned ? "imported/b/leaf.ts still reported" : "imported/b/leaf.ts vanished — the fallback is matching by stem",
+  )
+  rmSync(p15Root, { recursive: true, force: true })
+  try {
+    const { BrainDatabase: BD2 } = await import("../../src/brain/database")
+    rmSync(path.dirname(BD2.getDbPath(p15Id)), { recursive: true, force: true })
+  } catch {}
 
   const tinyBack = tiny.text.match(/\[scan: (\d+)/)
   harness.check(

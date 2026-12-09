@@ -1104,6 +1104,16 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   let importRowsSeen = 0
   let importRowsResolved = 0
   let importRowsUnattributed = 0
+  // PATT-015: how many files the `brain_import` fallback cleared on its own.
+  //
+  // The `imports` RELATIONSHIP row carries `source_symbol_id`, and on a freshly indexed
+  // TypeScript project every one of those is NULL (200 of 200 on the fixture), so the
+  // walk below attributes NO import to the file that made it and the file-clearing
+  // channel is inert. `brain_import.file_id` is the importer on every row of that table
+  // — on the same fixture, 200 of 200 — and the W14 symbol channel already reads it, but
+  // the FILE channel never did. Measured cost of that gap: 1,400 of 2,400 functions
+  // reported orphaned (58%) on a codebase where every file imports its neighbour.
+  let importFilesClearedByBrainImport = 0
   // W14 — THE HALF OF EACH IMPORT ROW THE FILE CHANNEL THROWS AWAY.
   //
   // A file-level `imports` row is NOT proof that every symbol the imported module
@@ -1346,6 +1356,23 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         if (target === null) continue
         const targetId = fileIdByPath.get(target)
         if (targetId === undefined || targetId === imp.fileId) continue
+        // PATT-015: THIS IS ALSO FILE-CLEARING EVIDENCE.
+        //
+        // `brain_import.file_id` is the file that MADE the import and `targetId` is the
+        // file it names, resolved through the same `resolveAgainst` walk the file channel
+        // uses. Before this line the set below was populated ONLY from the relationship
+        // rows, whose `source_symbol_id` the indexer can leave NULL — on a fresh TS index
+        // it leaves ALL of them NULL — so the file channel cleared nothing at all while
+        // this table held the answer on every row. Adding the target here is exactly the
+        // claim the file rule already makes ("some other file imports this one"), sourced
+        // from the table that actually records it.
+        //
+        // It is ADDITIVE and cannot manufacture a clearance: `targetId` is a real indexed
+        // file and `imp.fileId` is a DIFFERENT real file, both resolved by path.
+        if (!importReferencedFiles.has(targetId)) {
+          importReferencedFiles.add(targetId)
+          importFilesClearedByBrainImport++
+        }
         const back = importersOfFile.get(targetId) ?? new Set<string>()
         back.add(imp.fileId)
         importersOfFile.set(targetId, back)
@@ -1817,6 +1844,12 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         unattributed: importRowsUnattributed,
         resolvedToAFile: importRowsResolved,
         filesClearedByImport: importReferencedFiles.size,
+        // PATT-015: of those, how many were cleared by the `brain_import` fallback
+        // because the `imports` relationship row named no source file. A non-zero value
+        // here means the relationship channel was partly or wholly inert and the answer
+        // would have been wrong without the fallback; `filesClearedByImport` alone cannot
+        // distinguish "both channels agree" from "one channel is dead".
+        filesClearedByBrainImportFallback: importFilesClearedByBrainImport,
       },
       // The owner cascade, declared so a reader can see that a class absent from the
       // census may be absent because a MEMBER was used rather than because the class
