@@ -1,0 +1,421 @@
+{
+  "label": "remeasured",
+  "limit": 3,
+  "startedAt": "2026-12-09T23:22:32.230Z",
+  "measuredAt": "2026-12-09T23:35:34.807Z",
+  "target": "<corpus-root>/SampleApp",
+  "corpusBefore": {
+    "symbols": 263102,
+    "files": 5727,
+    "embeddings": 262817,
+    "codeVectors": 71876
+  },
+  "corpusAfter": {
+    "symbols": 263102,
+    "files": 5727,
+    "embeddings": 262817,
+    "codeVectors": 71876
+  },
+  "rows": [
+    {
+      "q": "where is payment verified",
+      "expect": "lib/services/pms/stripe_service.dart",
+      "also": [
+        "lib/bloc/pms/stripe_payment_cubit.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 15571,
+      "exit": 0,
+      "answerFiles": [
+        "README.md",
+        ".copilot-tools/m14_b4_receipt_evidence.md",
+        ".copilot-tools/m95_issues/m95_3009_evidence.md"
+      ],
+      "got": [
+        "README.md",
+        ".copilot-tools/m14_b4_receipt_evidence.md",
+        ".copilot-tools/m95_issues/m95_3009_evidence.md"
+      ]
+    },
+    {
+      "q": "how is wallet balance recomputed",
+      "expect": "lib/repositories/wallet/wallet_repository_impl.dart",
+      "also": [
+        "lib/ui/screens/wallet/wallet_screen.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "keyword-fallback",
+      "ms": 15304,
+      "exit": 0,
+      "answerFiles": [
+        "functions/test/security/balance_manipulation.test.js",
+        ".copilot-tools/m10_issues/09.md",
+        "database/archive/2026/20260129_pms_c1_1_core_wallet_tables.sql"
+      ],
+      "got": [
+        "functions/test/security/balance_manipulation.test.js",
+        ".copilot-tools/m10_issues/09.md",
+        "database/archive/2026/20260129_pms_c1_1_core_wallet_tables.sql"
+      ]
+    },
+    {
+      "q": "where are review photos uploaded",
+      "expect": "lib/services/upload/upload_service.dart",
+      "also": [
+        "lib/services/upload/firebase_upload_service.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 12540,
+      "exit": 0,
+      "answerFiles": [
+        ".copilot-tools/m14_e1_evidence.md",
+        ".copilot-tools/m17b_issues/32_marketing_dark_mode_evidence.md"
+      ],
+      "got": [
+        ".copilot-tools/m14_e1_evidence.md",
+        ".copilot-tools/m17b_issues/32_marketing_dark_mode_evidence.md"
+      ]
+    },
+    {
+      "q": "how does the auth interceptor work",
+      "expect": "lib/services/api/api_client.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 9686,
+      "exit": 0,
+      "answerFiles": [
+        "_dev/m17b_2933_locality_live.mjs",
+        ".copilot-tools/m95_issues/m95_3026_live_catalog.json"
+      ],
+      "got": [
+        "_dev/m17b_2933_locality_live.mjs",
+        ".copilot-tools/m95_issues/m95_3026_live_catalog.json"
+      ]
+    },
+    {
+      "q": "how is the business discovery map ranked",
+      "expect": "lib/services/discovery/business_deduplicator.dart",
+      "also": [
+        "lib/ui/screens/disc/discovery/discovery_screen.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "keyword-fallback",
+      "ms": 13569,
+      "exit": 0,
+      "answerFiles": [
+        "database/migrations/20260301_create_discovery_tables.sql",
+        "database/migrations/20260811_add_m8_index_scope_correction.sql",
+        "docs/ARCHITECTURE.md"
+      ],
+      "got": [
+        "database/migrations/20260301_create_discovery_tables.sql",
+        "database/migrations/20260811_add_m8_index_scope_correction.sql",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "q": "how is the order number generated",
+      "expect": "lib/services/oms/order_service.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 11648,
+      "exit": 0,
+      "answerFiles": [
+        "_dev/m17b_2873_find_edittext.py",
+        ".copilot-tools/m17b_issues/13_theme_touch_target_sweep.md",
+        "_dev/m14_2916_console_money_e2e.js"
+      ],
+      "got": [
+        "_dev/m17b_2873_find_edittext.py",
+        ".copilot-tools/m17b_issues/13_theme_touch_target_sweep.md",
+        "_dev/m14_2916_console_money_e2e.js"
+      ]
+    },
+    {
+      "q": "where is the firebase token refreshed",
+      "expect": "lib/services/auth/auth_repository.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 11254,
+      "exit": 0,
+      "answerFiles": [
+        ".github/workflows/README.md",
+        "_dev/m21_admin_console_e2e.js",
+        ".github/workflows/strict-quality.yml"
+      ],
+      "got": [
+        ".github/workflows/README.md",
+        "_dev/m21_admin_console_e2e.js",
+        ".github/workflows/strict-quality.yml"
+      ]
+    },
+    {
+      "q": "how are push notifications handled in the foreground",
+      "expect": "lib/services/notification/fcm_notification_service.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 12014,
+      "exit": 0,
+      "answerFiles": [
+        ".github/workflows/admin-console-guard.yml",
+        ".github/workflows/money-guardrail.yml",
+        ".github/workflows/strict-quality.yml"
+      ],
+      "got": [
+        ".github/workflows/admin-console-guard.yml",
+        ".github/workflows/money-guardrail.yml",
+        ".github/workflows/strict-quality.yml"
+      ]
+    },
+    {
+      "q": "where is the subscription billing history loaded",
+      "expect": "lib/features/settings/subscription/widgets/billing_history_list.dart",
+      "also": [
+        "lib/features/settings/subscription/cubit/subscription_management_cubit.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 16682,
+      "exit": 0,
+      "answerFiles": [
+        "_dev/m16_2819_device_evidence.json"
+      ],
+      "got": [
+        "_dev/m16_2819_device_evidence.json"
+      ]
+    },
+    {
+      "q": "how is the search radius configured",
+      "expect": "lib/services/config/environment_config.dart",
+      "also": [
+        "lib/core/utils/geo_math.dart"
+      ],
+      "rank": 3,
+      "top1": false,
+      "top3": true,
+      "method": "keyword-fallback",
+      "ms": 67934,
+      "exit": 0,
+      "answerFiles": [
+        "docs/audit/UMS_DISC_MASTER_REVIEW.md",
+        "lib/repositories/discovery/discovery_repository.dart",
+        "lib/services/config/environment_config.dart"
+      ],
+      "got": [
+        "docs/audit/UMS_DISC_MASTER_REVIEW.md",
+        "lib/repositories/discovery/discovery_repository.dart",
+        "lib/services/config/environment_config.dart"
+      ]
+    },
+    {
+      "q": "where are location queries written",
+      "expect": "lib/services/database/queries/location_queries.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 35768,
+      "exit": 0,
+      "answerFiles": [
+        "CMS_REDESIGN_PLAN.md"
+      ],
+      "got": [
+        "CMS_REDESIGN_PLAN.md"
+      ]
+    },
+    {
+      "q": "how does the translation service work",
+      "expect": "lib/services/content/translation_service_impl.dart",
+      "also": [
+        "lib/services/fms/fms_service.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 39533,
+      "exit": 0,
+      "answerFiles": [
+        "README.md",
+        "FLUTTER_ANALYSIS_REPORT.md"
+      ],
+      "got": [
+        "README.md",
+        "FLUTTER_ANALYSIS_REPORT.md"
+      ]
+    },
+    {
+      "q": "where is the theme defined",
+      "expect": "lib/theme/theme_colors.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 70564,
+      "exit": 0,
+      "answerFiles": [
+        ".copilot-tools/m17b_issues/18_video_embed_primitive_bypass.md",
+        ".copilot-tools/m17b_issues/23_website_field_invisible_on_four_themes.md",
+        ".copilot-tools/m17b_issues/24_website_field_invisible_evidence.md"
+      ],
+      "got": [
+        ".copilot-tools/m17b_issues/18_video_embed_primitive_bypass.md",
+        ".copilot-tools/m17b_issues/23_website_field_invisible_on_four_themes.md",
+        ".copilot-tools/m17b_issues/24_website_field_invisible_evidence.md"
+      ]
+    },
+    {
+      "q": "how is analytics tracked",
+      "expect": "lib/services/analytics/user_analytics_service.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "keyword-fallback",
+      "ms": 65520,
+      "exit": 0,
+      "answerFiles": [
+        "docs/CONTENT_MANAGEMENT_SYSTEM.md",
+        "lib/services/analytics/analytics_mixins.dart"
+      ],
+      "got": [
+        "docs/CONTENT_MANAGEMENT_SYSTEM.md",
+        "lib/services/analytics/analytics_mixins.dart"
+      ]
+    },
+    {
+      "q": "where is the geofence calculated",
+      "expect": "lib/services/location/geofence_calculation_service.dart",
+      "also": [],
+      "rank": 1,
+      "top1": true,
+      "top3": true,
+      "method": "keyword-fallback",
+      "ms": 73237,
+      "exit": 0,
+      "answerFiles": [
+        "lib/services/location/geofence_calculation_service.dart",
+        "functions/services/notification_queue_service.js"
+      ],
+      "got": [
+        "lib/services/location/geofence_calculation_service.dart",
+        "functions/services/notification_queue_service.js"
+      ]
+    },
+    {
+      "q": "how does the icebreaker chat repository work",
+      "expect": "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+      "also": [
+        "lib/repositories/connections/icebreaker/icebreaker_repository_impl.dart"
+      ],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "keyword-fallback",
+      "ms": 68086,
+      "exit": 0,
+      "answerFiles": [
+        "docs/CONNECTION_MANAGEMENT_SYSTEM.md",
+        "docs/audit/REVIEWER_A_FINDINGS.md"
+      ],
+      "got": [
+        "docs/CONNECTION_MANAGEMENT_SYSTEM.md",
+        "docs/audit/REVIEWER_A_FINDINGS.md"
+      ]
+    },
+    {
+      "q": "where is the refund repository implemented",
+      "expect": "lib/repositories/wallet/refund_repository_impl.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 60145,
+      "exit": 0,
+      "answerFiles": [
+        ".copilot-tools/m14_b4_settlement_refund_evidence.md"
+      ],
+      "got": [
+        ".copilot-tools/m14_b4_settlement_refund_evidence.md"
+      ]
+    },
+    {
+      "q": "how is the business registration service structured",
+      "expect": "lib/services/business/business_registration_service.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "keyword-fallback",
+      "ms": 71312,
+      "exit": 0,
+      "answerFiles": [
+        "functions/services/admin_ai_review.js",
+        "lib/services/local_database_service.dart"
+      ],
+      "got": [
+        "functions/services/admin_ai_review.js",
+        "lib/services/local_database_service.dart"
+      ]
+    },
+    {
+      "q": "where is the deep link handler",
+      "expect": "lib/core/deep_link_handler.dart",
+      "also": [],
+      "rank": null,
+      "top1": false,
+      "top3": false,
+      "method": "vector",
+      "ms": 53053,
+      "exit": 0,
+      "answerFiles": [
+        ".copilot-tools/m17b_issues/41_2873_menu_item_actions_evidence.md"
+      ],
+      "got": [
+        ".copilot-tools/m17b_issues/41_2873_menu_item_actions_evidence.md"
+      ]
+    }
+  ],
+  "summary": {
+    "questions": 19,
+    "top1": 1,
+    "top1Pct": 5.3,
+    "top3": 2,
+    "top3Pct": 10.5,
+    "methods": [
+      "vector",
+      "keyword-fallback"
+    ],
+    "top3Questions": [
+      "how is the search radius configured",
+      "where is the geofence calculated"
+    ]
+  }
+}
