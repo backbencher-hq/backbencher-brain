@@ -3,6 +3,12 @@
 Independent re-run of every claim in §2.5 of the ledger, on a freshly created
 data dir, after all lane work landed.
 
+> **Data dir note:** every command below uses
+> `validation/tools/bb_security/bbdata`, which `.gitignore:132`
+> (`validation/tools/**/bbdata/`) already covers. **Never name a scratch dir
+> `bbdata-<suffix>`** — the ignore rule matches the exact directory name
+> `bbdata`, so a suffixed dir leaves ~17 MB of index as untracked noise.
+
 ## Corpus under measurement
 
 `validation/tools/bb_security/work/fixture-real` — 21 **verbatim copies** of the
@@ -36,7 +42,7 @@ count fell because classes were eliminated, not because thresholds moved.
 ## Commands, run last
 
 ```bash
-export BB_DATA_DIR=$PWD/validation/tools/bb_security/work/bbdata-final
+export BB_DATA_DIR=$PWD/validation/tools/bb_security/bbdata
 npx tsx src/cli/index.ts index work/fixture-real --force
 BB_NO_AUTO_REFRESH=1 npx tsx src/cli/index.ts tool bb_security \
   --dir work/fixture-real --args '{"limit":200}'
@@ -66,7 +72,7 @@ are the lesson (a mutant must be planted where the claim lives).
 ## The real MCP stdio door
 
 ```bash
-export BB_DATA_DIR=$PWD/validation/tools/bb_security/work/bbdata-door
+export BB_DATA_DIR=$PWD/validation/tools/bb_security/bbdata
 mkdir -p "$BB_DATA_DIR"
 bun run script/verify-mcp.ts
 ```

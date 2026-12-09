@@ -19,7 +19,7 @@ The fixture's index is NOT committed (no lane tracks a generated `bbdata`). To
 reproduce `42 -> 9` or re-run any probe that reads stored rows:
 
 ```bash
-export BB_DATA_DIR=$PWD/validation/tools/bb_security/work/bbdata-sec006
+export BB_DATA_DIR=$PWD/validation/tools/bb_security/bbdata
 mkdir -p "$BB_DATA_DIR"
 npx tsx src/cli/index.ts index $PWD/validation/tools/bb_security/work/fixture-real --force
 BB_NO_AUTO_REFRESH=1 npx tsx src/cli/index.ts tool bb_security \
