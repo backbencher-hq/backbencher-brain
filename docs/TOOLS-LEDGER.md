@@ -199,7 +199,7 @@ own section with a sweep obligation.
 
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
-| 1 | `VIZ` `bb_visualize` | `viz1` (new) | **`bb_health` CLOSED 11/11** — slot refilled from §1.3 #3 | ANLZ |
+| 1 | `EDIT` `bb_edit` | `edit1` (new) | **`bb_visualize` CLOSED 10/10** — slot refilled from §1.3 #1. FIRST WRITE TOOL to get a deep lane: opens on batch atomicity and rollback | IDX |
 | 2 | `DOC` `bb_doc` | `doc1` (new) | **`bb_impact` CLOSED 16/16** — slot refilled from §1.3; opens on citation integrity | SEC |
 | 3 | `ANLZ` `bb_analyze` | `anlz1` (new) | **`bb_graph` CLOSED 8/8** — slot refilled from §1.3 #4; ANLZ-007 (test impact returns no tests) first | IMP |
 | 4 | `SEC` `bb_security` | `sec1` (new) | ACTIVE — precision audit per rule; the tool whose contract is 'leads, not findings' | DOC |
@@ -243,9 +243,6 @@ single row they move, not once at the end** — the ledger is the durable state,
 4. `ANNT` `bb_annotate` — WRITE tool, smoke-passed only
 5. `ANNS` `bb_annotations` — read-back of annotations; pairs with ANNT
 
-10. `IDX` `bb_index`
-11. `ANNT` `bb_annotate`
-12. `ANNS` `bb_annotations`
 
 Order may be re-ranked by the Lead as evidence arrives; the *count* of four may not change.
 
