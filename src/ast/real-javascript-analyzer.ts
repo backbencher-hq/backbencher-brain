@@ -313,35 +313,78 @@ function jsIdentifierPrefixEnd(text: string): number {  let end = 0
  * A template literal is a String by ECMA-262 §13.2.8 (ToString of its parts), so it is matched with
  * or without substitutions — the receiver's TYPE does not depend on what the substitutions are.
  */
-function jsLiteralReceiverBase(receiver: string): string | null {
-  let s = receiver.trim()
-  // Strip a chain of redundant parentheses that WRAP THE WHOLE RECEIVER: `("x").m()` names the same
-  // member as `"x".m()`. The strip is balanced-aware (see `stripOuterParens`) so `(a).b.c` is not
-  // mistaken for a parenthesised literal.
-  s = stripOuterParens(s)
-  if (s.length === 0) return null
-  const first = s[0]
-  // STRING / TEMPLATE — complete when the closing quote is the final character.
-  if (first === '"' || first === "'") return s.endsWith(first) && s.length > 1 ? "String" : null
-  if (first === "`") return s.endsWith("`") && s.length > 1 ? "String" : null
-  // ARRAY / OBJECT — complete when the matching bracket closes at the end.
-  if (first === "[" || first === "{") {
-    const close = first === "[" ? "]" : "}"
-    return s.endsWith(close) && matchingBracketEnds(s) ? (first === "[" ? "Array" : "Object") : null
+function jsLiteralReceiverBase(node: Node | null | undefined): string | null {
+  // ── THE LITERAL KIND IS A NODE TYPE, NOT A TEXT SHAPE ────────────────────────────────────────
+  //
+  // This function used to test the receiver's SOURCE TEXT with four regular expressions
+  // (`/^[a-z]*$/` for regex flags, two numeric forms, and a quote test). That was a POLICY
+  // VIOLATION: resolution in this family uses no regex, because a regex over source text matches
+  // comments and string literals, misses nesting, and breaks silently on the next grammar version.
+  // It was also unnecessary. tree-sitter already CLASSIFIES these literals, so the question "is
+  // this receiver a number, a string, a regexp?" is answered by reading `node.type`:
+  //
+  //     "a".padStart()   -> object node is `string`
+  //     `a`.padStart()   -> object node is `template_string`
+  //     1.5.toFixed()    -> object node is `number`
+  //     /x/.test()       -> object node is `regex`
+  //     [1].join()       -> object node is `array`
+  //     {}.hasOwnProperty() -> object node is `object`
+  //
+  // A node type cannot be spoofed by a comment or a string that merely LOOKS like a literal, which
+  // is exactly the failure the gate exists to prevent.
+  const n = unwrapReceiver(node)
+  if (!n) return null
+  switch (n.type) {
+    case "string":
+    case "template_string":
+      return "String"
+    case "number":
+      return "Number"
+    case "regex":
+      return "RegExp"
+    case "array":
+      return "Array"
+    case "object":
+      return "Object"
+    case "true":
+    case "false":
+      return "Boolean"
+    default:
+      return null
   }
-  // REGEX — `/x/.test()`. A receiver that STARTS with `/` and has no call/subscript after it.
-  if (first === "/") {
-    // A regex literal is the whole receiver only when the final `/` closes it (flags may follow).
-    const lastSlash = s.lastIndexOf("/")
-    return lastSlash > 0 && /^[a-z]*$/.test(s.slice(lastSlash + 1)) ? "RegExp" : null
+}
+
+/**
+ * The builtin a receiver NODE TYPE denotes. This is the second half of the pair: the emitter writes
+ * `metadata.calleeReceiverNodeType` from the AST, and `markExternalClaims` reads that STRING (it runs
+ * after relationships are built and no longer holds the node). Keeping the mapping in one function
+ * means the classification can never drift between the two places.
+ */
+function jsLiteralReceiverBaseFromType(nodeType: string): string | null {
+  switch (nodeType) {
+    case "string":
+    case "template_string":
+      return "String"
+    case "number":
+      return "Number"
+    case "regex":
+      return "RegExp"
+    case "array":
+      return "Array"
+    case "object":
+      return "Object"
+    case "true":
+    case "false":
+      return "Boolean"
+    default:
+      return null
   }
-  // NUMBER — `1.5.toFixed()`, `(255).toString(16)`. The numeric token must span the whole receiver.
-  if (first >= "0" && first <= "9") return /^[0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?$/.test(s) ? "Number" : null
-  if ((first === "-" || first === "+") && s.length > 1 && s[1] >= "0" && s[1] <= "9") {
-    return /^[+-][0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?$/.test(s) ? "Number" : null
-  }
-  if (s === "true" || s === "false") return "Boolean"
-  return null
+}
+
+/** The receiver's source text, for the claim citation. Presentation only — never a decision. */
+function jsReceiverTextForCitation(node: Node | null | undefined): string {
+  const n = unwrapReceiver(node)
+  return n ? n.text : ""
 }
 
 /** Strip parentheses that wrap the ENTIRE expression, leaving `(a).b` alone. */
@@ -3617,6 +3660,16 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               ...this.lineField(fn.type === "member_expression" ? (fn.childForFieldName("property") ?? fn) : fn),
               metadata: {
                 calleeExpression: fullCallee,
+                // THE RECEIVER'S NODE TYPE, captured from the AST at emission time so the claim pass
+                // can classify a literal receiver WITHOUT testing source text. See
+                // jsLiteralReceiverBaseFromType. Written only for a member callee; a bare callee has
+                // no receiver object.
+                ...(fn.type === "member_expression"
+                  ? (() => {
+                      const obj = unwrapReceiver(fn.childForFieldName("object"))
+                      return obj ? { calleeReceiverNodeType: obj.type } : {}
+                    })()
+                  : {}),
                 ...(boundCallee ? { localBinding: true } : {}),
                 ...(importedCallee ? { importedBinding: importedCallee } : {}),
                 ...(receiverImport ? {
@@ -4698,7 +4751,23 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             const rightName = right.type === "member_expression"
               ? (() => { const prop = right.childForFieldName("property"); return prop ? String(prop.text ?? "") : String(right.text ?? "") })()
               : (right.type === "subscript_expression"
-                  ? (() => { const idx = right.childForFieldName("index"); return idx && idx.type === "string" ? String(idx.text ?? "").replace(/^["'`]|["'`]$/g, "") : "" })()
+                  // THE KEY IS THE STRING NODE'S CONTENT, not its source text with quotes stripped by
+                // a regex. `string_fragment` is the grammar's node for the characters BETWEEN the
+                // quotes, so it is already exactly the key — no quoting convention to assume, and no
+                // regex (this family resolves without them; a text pattern would also mangle an
+                // escaped quote, which this cannot).
+                ? (() => {
+                    const idx = right.childForFieldName("index")
+                    if (!idx) return ""
+                    if (idx.type !== "string" && idx.type !== "template_string") return ""
+                    const frags: string[] = []
+                    for (let k = 0; k < idx.namedChildCount; k++) {
+                      const ch = idx.namedChild(k)
+                      if (ch && (ch.type === "string_fragment" || ch.type === "escape_sequence")) frags.push(String(ch.text ?? ""))
+                    }
+                    // a string with no fragment node is empty (`""`)
+                    return frags.join("")
+                  })()
                   : String(right.text ?? ""))
             const key = `${source}|${rightName}`
             // AN EXPRESSION NAMES NO TYPE: `x instanceof (a?.b || nilType)` and `x instanceof f(y)` put a
@@ -5884,11 +5953,14 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // rows were not merely unresolved: lodash's 36 literal-receiver calls were BOUND to
           // lodash's own functions, i.e. the store recorded FALSE edges.
           if (reason === null) {
-            const litBase = jsLiteralReceiverBase(recvChain)
+            // THE RECEIVER NODE, not its text. `md.calleeReceiverNodeType` is written at emission
+            // time from the AST, so this decision never inspects source text.
+            const litBase = jsLiteralReceiverBaseFromType(String(md.calleeReceiverNodeType ?? ""))
             if (litBase !== null && jsBuiltinHasMember(litBase, target)) {
               reason = "builtin-prototype-member"
               receiver = litBase
-              citation = `${litBase} prototype member — the receiver \`${recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain}\` is a ${litBase} LITERAL, so its \`${target}\` is the builtin prototype's (ECMA-262 §22.1/§23.1), not a project declaration`
+              const shown = recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain
+              citation = `${litBase} prototype member — the receiver \`${shown}\` is a ${litBase} LITERAL, so its \`${target}\` is the builtin prototype's (ECMA-262 §22.1/§23.1), not a project declaration`
             }
           }
         }
