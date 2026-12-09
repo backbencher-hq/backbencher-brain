@@ -1,0 +1,8 @@
+[
+ {"label":"final.default","args":{"mode":"symbol","symbolName":"title"}},
+ {"label":"final.offset100","args":{"mode":"symbol","symbolName":"title","offset":100}},
+ {"label":"final.bigpage","args":{"mode":"symbol","symbolName":"title","limit":2000}},
+ {"label":"final.rare","args":{"mode":"symbol","symbolName":"handleRequest"}},
+ {"label":"final.filemode.bad","args":{"mode":"file","filePath":"src/nope.ts"}},
+ {"label":"final.symbolmode.badscope","args":{"mode":"symbol","symbolName":"x","filePath":"src/nope.ts"}}
+]

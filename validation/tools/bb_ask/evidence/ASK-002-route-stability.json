@@ -1,0 +1,59 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "ms": 15733,
+      "method": "keyword-fallback",
+      "reason": "embedding-timeout",
+      "measured": false,
+      "timedOut": true,
+      "waitCeiling": 2000,
+      "boundsTotal": 7703
+    },
+    {
+      "run": 2,
+      "ms": 9605,
+      "method": "keyword-fallback",
+      "reason": "embedding-timeout",
+      "measured": false,
+      "timedOut": true,
+      "waitCeiling": 2000,
+      "boundsTotal": 7703
+    },
+    {
+      "run": 3,
+      "ms": 3352,
+      "method": "keyword-fallback",
+      "reason": "no-vector-above-threshold",
+      "measured": true,
+      "timedOut": false,
+      "waitCeiling": null,
+      "boundsTotal": 7703
+    },
+    {
+      "run": 4,
+      "ms": 3879,
+      "method": "keyword-fallback",
+      "reason": "no-vector-above-threshold",
+      "measured": true,
+      "timedOut": false,
+      "waitCeiling": null,
+      "boundsTotal": 7703
+    },
+    {
+      "run": 5,
+      "ms": 2999,
+      "method": "keyword-fallback",
+      "reason": "no-vector-above-threshold",
+      "measured": true,
+      "timedOut": false,
+      "waitCeiling": null,
+      "boundsTotal": 7703
+    }
+  ],
+  "distinctRoutes": [
+    "keyword-fallback/embedding-timeout",
+    "keyword-fallback/no-vector-above-threshold"
+  ],
+  "nondeterministic": true
+}

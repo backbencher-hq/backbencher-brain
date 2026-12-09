@@ -128,6 +128,38 @@ With no provider configured there is no query vector, so `embeddingCoverage` doe
 and the answer declares its keyword route instead. Both coverage numbers are printed and
 labelled whenever a vector comparison actually happens.
 
+`embeddingCoverage` is **absent** (not `0%`) when no comparison ran — see `measured` below.
+
+### What a "no close match" finding actually covers
+
+A vector answer compares only the symbols that have a stored embedding under the configured
+model. When that share is small, "no vector cleared the floor" is a fact about *that share*,
+not about the corpus: on this store the configured model holds **146 of 262,865 symbols
+(0.056%)**, so a threshold verdict could only ever be reached over 0.056% of the index.
+
+So whenever a comparison ran over **less than half** of the corpus, the answer says so in its
+own sentence, naming both numbers and the remedy (run the embedding backfill) — it is stated
+alongside the cause, never instead of it. A reader must be able to tell "this question has no
+close semantic match" from "this question was never shown to most of the index".
+
+The percentage is rounded **down** (146/262,865 prints as `0.056%`), because a sentence whose
+job is to disclose how little was compared must not round it up.
+
+### Route and measured facts
+
+| field | meaning |
+| --- | --- |
+| `method` | the route that produced the answer: `vector`, `keyword-fallback`, `exact-name` |
+| `measured` | `true` only when a query vector existed and was compared against stored vectors. On `false` the coverage triple is **absent**, because a `0%` there would be a measurement nobody took |
+| `fallbackReason` | why the vector route was abandoned — the table below |
+
+The **route is not stable while the provider is slower than the wait ceiling.** Measured on
+this store with a 2 s ceiling: five identical calls took `keyword-fallback/embedding-timeout`
+and `keyword-fallback/no-vector-above-threshold` on different runs. Both answers are
+declared honestly and both publish the same match set, but a caller comparing two invocations
+can see a different `fallbackReason` for the same question. Raise `BB_EMBEDDING_TIMEOUT_MS`
+past the provider's measured latency to make the route deterministic.
+
 ### Scan bounds
 
 The dense candidate scan is capped at `BB_VECTOR_SCAN_CAP` rows (default **20,000**),

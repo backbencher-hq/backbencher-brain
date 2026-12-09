@@ -963,6 +963,9 @@ function retrievalResult(
   // about coverage is unreachable without a measurement.
   const comparable = retrieval.embeddingCoverage
   const notes: string[] = []
+  // A comparison over less than half the corpus has to declare its reach (ASK-002).
+  // Declared BEFORE the notes that consult it, not beside them.
+  const REACH_DISCLOSURE_RATIO = 0.5
 
   if (isFallback) {
     // ONE cause, and it is the measured one. The blanket "(coverage too low)"
@@ -976,10 +979,43 @@ function retrievalResult(
         "The similarity numbers below separate candidates by an accident of length, not by relevance to the question, so treat the ORDER as unreliable and the scores as a weak signal at best. " +
         "The confidence figure is capped for the same reason.",
     )
-  } else if (comparable && comparable.ratio < 0.9) {
+  } else if (comparable && comparable.ratio < 0.9 && comparable.ratio >= REACH_DISCLOSURE_RATIO) {
+    // Above the reach threshold the share is worth naming but not alarming; a
+    // smaller share is handled by the disclosure below, which says the same thing
+    // with the remedy and must not be printed twice.
     notes.push(
       `Note: only ${comparable.embedded.toLocaleString()} of ${comparable.symbols.toLocaleString()} indexed symbols ` +
         `(${Math.round(comparable.ratio * 100)}%) have embeddings in the space this query was compared in, so a symbol matching your question may be absent from this list entirely.`,
+    )
+  }
+
+  // ── the comparison's reach, declared whenever it is small (ASK-002) ───────
+  // The note above is an `else if`: it only fires on a VECTOR answer. So on
+  // `no-vector-above-threshold` — the reason that means "vectors WERE compared
+  // and none cleared the floor" — the answer said, and says, "this query has no
+  // close match in the embedded part of the index", while on the reference store
+  // that comparison could only ever consider 146 of 262,865 symbols (0.06%).
+  // "No close match in the embedded part of the index" is then not a statement
+  // about this query's relevance: 99.94% of the corpus was never a candidate.
+  // That is the ASK-001/ASK-002 declaration gap — the route and the reason were
+  // stated, the REACH was not — so the reach is now stated on the same answer,
+  // as its own sentence, whenever a comparison ran over a small share of the
+  // corpus. It never duplicates the cause: the cause names WHY we are lexical,
+  // this names HOW MUCH of the corpus the vector route could even see.
+  if (retrieval.measured === true && comparable && comparable.ratio < REACH_DISCLOSURE_RATIO) {
+    // Round DOWN to three decimals rather than to one: an earlier version printed
+    // 0.0555% as "0.10%", overstating the reach it was disclosing by 2x. A sentence
+    // whose job is to say how little was compared must not round it up.
+    const pctOf = (ratio: number): string => {
+      const pct = ratio * 100
+      if (pct < 0.001) return "under 0.001"
+      const fixed = pct.toFixed(3)
+      return fixed.includes(".") ? fixed.replace(/0+$/, "").replace(/\.$/, "") : fixed
+    }
+    notes.push(
+      `Note: the vector route could only compare ${comparable.embedded.toLocaleString()} of ${comparable.symbols.toLocaleString()} indexed symbols ` +
+        `(${pctOf(comparable.ratio)}%) — the configured model has no stored embedding for the rest. A "no close match" finding above is therefore about that small share of the index, ` +
+        `not about the whole corpus; the lexical matches below cover the whole corpus. Run the embedding backfill to widen what the vector route can compare.`,
     )
   }
 

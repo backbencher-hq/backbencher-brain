@@ -221,6 +221,70 @@ const unchanged = (before: ReturnType<typeof files>, after: ReturnType<typeof fi
   rmSync(path.dirname(BrainDatabase.getDbPath(mixedId)), { recursive: true, force: true })
 }
 
+// ── 3b. A comparison's REACH is disclosed when it is small (ASK-002) ───────
+// "No close match in the embedded part of the index" is only a statement about
+// the query when the embedded part is most of the index. On a store where the
+// configured model holds a tiny share of the corpus, the answer must say what
+// the vector route could actually see — otherwise the degradation is lossy in
+// the way ASK-002 describes: the route is named, the reason is named, and the
+// REACH is not.
+{
+  // Re-point the same fixture at a truncated space: keep TWO of the three stub
+  // embeddings under the query model and move the third to a foreign model, so
+  // comparable coverage is 2/3 and the disclosure threshold is crossed.
+  const reachRoot = mkdtempSync(path.join(tmpdir(), "bb-ask-reach-"))
+  const reachId = getProjectId(reachRoot)
+  mkdirSync(path.join(reachRoot, "src"), { recursive: true })
+  for (let i = 0; i < 6; i++) {
+    writeFileSync(path.join(reachRoot, "src", `s${i}.ts`), `export function handler${i}(input: string): string { return "${i}" + input }\n`)
+  }
+  await indexProjectParallel(reachId, reachRoot, {})
+  await flushBackgroundEmbeddings()
+  const raw = await BrainDatabase.getRawInstance(reachId)
+  const rows = raw.prepare("SELECT entity_id AS entityId FROM brain_semantic_embedding WHERE project_id = ? ORDER BY entity_id").all(reachId) as Array<{ entityId: string }>
+  // Leave only ONE comparable row of six: far below the 50% disclosure threshold.
+  const move = rows.slice(1)
+  const insert = raw.prepare(
+    "INSERT OR REPLACE INTO brain_semantic_embedding (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, embedding_blob, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+  )
+  const now = Date.now()
+  for (const row of move) {
+    raw.prepare("DELETE FROM brain_semantic_embedding WHERE project_id = ? AND entity_id = ?").run(reachId, row.entityId)
+    const v = new Array(8).fill(0.01)
+    insert.run(`foreign:${row.entityId}`, reachId, row.entityId, "symbol", "foreign-model-y", JSON.stringify(v), new Uint8Array(Float32Array.from(v).buffer), 8, "h", "{}", 0.7, now, now, now)
+  }
+  const answer = await quickAnswer(reachId, "handler input", { limit: 2 })
+  const measured = answer.retrieval?.measured === true
+  const coverage = answer.retrieval?.embeddingCoverage
+  if (measured && coverage && coverage.ratio < 0.5) {
+    harness.check(
+      "reach: a small compared share is DISCLOSED with both numbers in the answer",
+      answer.answer.includes("could only compare") && answer.answer.includes("indexed symbols"),
+      answer.answer.slice(0, 200),
+    )
+    // The disclosure must not REPLACE the route's own statement. Two shapes are
+    // correct and they are different: on a FALLBACK the cause sentence must still
+    // be present beside the reach note; on a VECTOR answer there is no cause to
+    // name, and the answer must instead carry a real similarity — the thing the
+    // reach note is qualifying. Asserting "always 2+ notes" was wrong: it demanded
+    // a fallback cause on a vector answer.
+    const isFallbackAnswer = answer.retrieval?.method === "keyword-fallback"
+    harness.check(
+      "reach: the disclosure is stated ALONGSIDE the route's own statement, never instead of it",
+      isFallbackAnswer
+        ? answer.answer.includes("Note:") && answer.answer.split("Note:").length >= 3
+        : /similarity \d/.test(answer.answer),
+      isFallbackAnswer ? `${answer.answer.split("Note:").length - 1} note(s)` : `vector answer, similarity present=${/similarity \d/.test(answer.answer)}`,
+    )
+  } else {
+    // The fixture did not reach the state under test. That is a gate defect, not a
+    // pass: declare it instead of silently skipping the assertion.
+    harness.check(`reach: fixture reached a small compared share (measured=${measured} ratio=${coverage?.ratio ?? "absent"})`, false, "the disclosure was not exercised")
+  }
+  rmSync(reachRoot, { recursive: true, force: true })
+  rmSync(path.dirname(BrainDatabase.getDbPath(reachId)), { recursive: true, force: true })
+}
+
 // ── 4. Read-only: a vector answer and an aggregate answer write nothing ────
 {
   const before = files()
