@@ -109,11 +109,11 @@
       "wrongRate": 0.0014,
       "wrong": 102,
       "resolved": 70744,
-      "corpus": "abseil",
+      "corpus": "nlohmann-scoped",
       "instrument": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "TWO corpora, agreeing: fmt-native 86/26,850 = 0.32%, abseil 102/70,744 = 0.14%, 0.18 points apart. This is the only lane besides Go measured on two corpora. The earlier single-corpus 0.32% was a sample by the two-corpus standard.",
+      "note": "TWO COMPLETE CORPORA: fmt-native 86/26,850 = 0.32%, nlohmann-scoped 102/70,744 = 0.14% \u2014 0.18 points apart, inside the 0.53-point band Go's two corpora set. Each stands with its own denominator; they are NOT averaged.\n\nCORPUS ATTRIBUTION CORRECTED 2026-12-09: this entry first said 'abseil'. That was MY error, not the lane's \u2014 its own commit 9e9027f31 says 'nlohmann/json scoped to include/ + tests/'. No abseil store ever existed: `.corpus5/abseil-cpp` was indexed, never reached complete, was deleted, and has NO rate. Citing 'abseil 0.14%' cites a corpus with no measurement. The receipt is 101,798 table rows / 82,208 resolved all languages / 70,744 cpp-resolved / 12,538 not attributable (stated, not joined away).\n\nTHE FINDING THAT MATTERS MORE THAN THE RATES: R1 (static internal linkage) is 0 on fmt and 67 of the 102 wrong rows on nlohmann. A header-only library hides the internal-linkage class an implementation-heavy one exposes. A lane that measured only fmt would have retired R1 wrongly \u2014 which is the whole argument for a second corpus.\n\nAND A WITHDRAWN CLAIM: the lane had said 'the 1.9 MB single_include/json.hpp defeats the derive'. It withdrew that itself, because the successful scoped store never contained that header \u2014 so it was not a controlled comparison and cannot support the claim. 'The header defeats the derive' and 'the derive hit the temp-store defect at ~2 MB cache' are indistinguishable from the evidence, and the header explanation is now recorded as UNPROVEN.",
       "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
     },
     "csharp": {

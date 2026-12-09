@@ -211,3 +211,54 @@ Candidates to re-run (owners dispatch; not this lane's stores):
 4. **Is it spilling, and where?** `/proc/<pid>/fd`, not `ls /tmp`.
 5. **Is `Mem available` larger than the sort?** If not, `temp_store=MEMORY` will relocate the problem.
 6. **Did it die by module error or by timeout?** Only the first is evidence about the code.
+
+---
+
+## Trap 5 — `ps` LIES ABOUT OTHER LANES, BECAUSE AGENT SHELLS RUN IN A PID NAMESPACE
+
+**Found by the c-family lane, and it invalidates any cross-lane contention check made with `ps`.**
+
+Every agent shell is launched under `bwrap --ro-bind / / --dev /dev --unshare-pid ...`. That gives the
+shell its **own PID namespace**, so `ps` inside it shows only its own descendants. But `/proc/loadavg`
+is **not namespaced** — it reports the host's true load. So the two disagree by design, and the
+disagreement is silent:
+
+```
+c-family lane : ps showed  5 processes          /proc/loadavg read 14.78 on 8 cores
+host shell    : ps shows 351 processes          /proc/loadavg reads 8.59
+```
+
+A lane that concludes "the box is idle, I will start my index" from `ps` is reading its own namespace.
+Four lanes did exactly that tonight while three others were indexing.
+
+### The rule
+> **Decide whether the box is busy from `/proc/loadavg`, never from `ps`.** For YOUR OWN process,
+> `ps -p <pid> -o pcpu,rss` is correct. For "is anyone else using this machine", `ps` cannot answer.
+
+### What it cost
+The TypeScript lane's run was swap-thrashing at 446 MB free while its controller checked `ps` and saw a
+quiet box. The c-family lane started a second `--force` against a store it was already indexing, which
+is the b-tree corruption scenario. Both were `ps` readings that were accurate about their own namespace
+and wrong about the machine.
+
+### Corollary, and it is the one that matters for the ledger
+A measurement of "system load" taken from inside a lane is **not evidence about the fleet**. When a lane
+reports contention — or the absence of it — check whether the observation came from `ps`. If it did,
+discard it and re-read `/proc/loadavg`.
+
+---
+
+## Trap 6 — A `partial` DELETED AS SCRATCH TAKES ITS EVIDENCE WITH IT (recorded, not a defect)
+
+The c-family lane deleted `bb-cpp-abseil` after indexing it, and it never reached `complete`. Its
+consequence: a claim about that corpus would cite a store with **no measurement behind it**. The lane
+caught this itself and corrected the campaign record. Measured state, verified:
+
+- `fmt` 113/113 `complete` · `nlohmann-scoped` 284/284 `complete` — both survive, both have rates
+- `nlohmann-full` — `partial`, three times, cause **not established**
+- `abseil` — indexed, **never complete, deleted, NO rate**
+
+And the scoped store contains **0 files matching `%single_include%`**, which is why the lane's own
+claim that "the 1.9 MB header defeats the derive" was **withdrawn**: the successful store never held
+that header, so it was never a controlled comparison. Recorded as UNPROVEN alongside the alternative —
+that the derive hit the temp-store defect — which the evidence cannot separate.
