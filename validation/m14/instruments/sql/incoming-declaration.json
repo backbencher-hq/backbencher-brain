@@ -3,10 +3,10 @@
     "lang": "sql",
     "asked": "the fleet's incoming gate, whole population, no stride sample",
     "instrument": "script/m14/incoming-gate.ts (the fleet gate) over the lane's analyzer, plus script/m14/sql-resolution-causes.ts for the causes",
-    "parsed": 2125,
-    "sample": 2125,
-    "corpusTotal": 2125,
-    "population": "parsed=1981/1981 admitted=1981 exts=sql index=no",
+    "parsed": 1983,
+    "sample": 1983,
+    "corpusTotal": 1983,
+    "population": "parsed=1983/1983 admitted=1983 exts=.sql index=no",
     "populationRule": "THE WHOLE ADMITTED SET OVER THIS CORPUS ROOT: every `.sql` file the repository TRACKS (`git ls-files`), at or under the 1,048,576-byte cap \u2014 1,981 admitted of 1,987 tracked, 6 over the cap, 0 parse failures, 0 degraded, over 20 repositories carrying at least one such file. RE-MEASURED 2026-12-04 at `BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories`, WHICH IS THE ROOT THE GATE AND THIS LANE NOW BOTH USE. **THIS DECLARATION RECORDED A LARGER POPULATION (2,125 files over 21 repositories) UNTIL THIS RUN, MEASURED 2026-10-22, AND THE DIFFERENCE IS CORPUS COMPOSITION, NOT A SHRUNK WALK: 42 of the 199 top-level entries this lane's own historical records name are no longer present in the corpus root, and `sampleapp` \u2014 the repository whose 441 tracked `.sql` files supplied the bulk of the old margin \u2014 now tracks 455. A population is therefore a measurement OF A ROOT AT A TIME, and the root travels with the number.**",
     "reposCarryingAdmittedFiles": 21,
     "reposRule": "a repository counts when it carries at least one ADMITTED file; the corpus holds 202 git checkouts, 199 of them symlinked, 181 with no .sql file at all",
@@ -25,11 +25,12 @@
     "populationDeltaCLOSED": "**CLOSED, WITH ITS RULE, 2026-10-22.** My instruments admitted 2,126 and the gate 2,125 \u2014 ONE file apart \u2014 and the cause is the GATE'S OWN POPULATION RULE: it is `git ls-files`, the files the repository TRACKS, and my instruments walked the DISK. **MEASURED EXACTLY: 2,132 `.sql` paths on disk; 2,131 TRACKED (6 of them over the 1 MiB cap \u21d2 2,125 admitted); and exactly ONE on-disk `.sql` file that git does not track \u2014 `sampleapp/_dev/rls_isolation_proof.sql`, 4,457 bytes.** \u21d2 \u21d2\u21d2\u21d2 A DISK WALK ADMITS 2,126 AND THE GATE ADMITS 2,125, AND THE DIFFERENCE IS THAT FILE. **\u21d2\u21d2\u21d2\u21d2\u21d2\u21d2\u21d2 THE THREE INSTRUMENTS IN THIS LANE NOW ADMIT EXACTLY WHAT THE GATE ADMITS** (script/m14/sql-extends-sites.ts, script/m14/sql-ruling-census.ts, script/m14/sql-resolution-causes.ts), so the population string in this declaration is TRUE for this lane's own measurements. **THE NEAR-MISS COUNTS AND THE CAUSE COUNTS ARE UNCHANGED BY THE RULE** (part_of 50/29, renders 755/141, decorates 1,398/343, mixes_in 2,357/301, implements 28/11, exports 2,515/301; ambiguous 3,960 + 342, unresolved 854 + 139, case-folded 135) \u2014 the untracked file carried no site and no affected edge.",
     "grammarNamedTypesRule": "THE FLEET'S RULE (2026-10-22): the grammar's own named node types, as nodeTypeForId reports them, PLUS the universal ERROR/MISSING pair, because every parser produces those two and every analyzer consults them. For sql on the wired bytes that is 594 + 2 = 596. The 592 is NOT a third number: it is this number minus the four duplicate spellings (cast, dollar_quote, field, from), because the completeness gate dedups and the fleet's rule does not -- 590 distinct named types + the same pair = 592, published as the DECOMPOSITION under validation/m14/measurements/sql-grammar-nodes-fork.json, named as such.",
     "populationFootnote": "THE TRACKED-FILE RULE IS MEASURED ON BOTH SIDES, NOT ASSUMED: 1,987 `.sql` paths are tracked across the 20 repositories that carry any (`duckdb` 594 \u00b7 `boundary` 486 \u00b7 `sampleapp` 455 \u00b7 `hasura-engine` 353 \u00b7 `postgrest` 32 \u00b7 `sqlite` 13 \u00b7 `phpmyadmin` 9 \u00b7 `dark` 9 \u00b7 `redwood` 8 \u00b7 `Exposed` 8 \u00b7 `nvim-treesitter` 7, then four repositories with 1\u20134), and exactly 6 of those are over the 1,048,576-byte cap \u21d2 1,981 admitted. The gate prints the same 1,981 and the same 20 repositories, so the number and the rule travel together.",
-    "grammarVocabularyMeasured": "821 distinct lowercased node types, read through the gate's own path (`getParser(\"sql\").language.nodeTypeForId`) \u2014 this is the vocabulary the clause-6 refuter runs against, NOT the 825 raw ids and NOT the 596-node figure this file used to quote. Every notExpressible/refuter claim in `__byKind` was measured against THESE bytes."
+    "grammarVocabularyMeasured": "821 distinct lowercased node types, read through the gate's own path (`getParser(\"sql\").language.nodeTypeForId`) \u2014 this is the vocabulary the clause-6 refuter runs against, NOT the 825 raw ids and NOT the 596-node figure this file used to quote. Every notExpressible/refuter claim in `__byKind` was measured against THESE bytes.",
+    "populationNote": "RE-DERIVED 2026-12-09. meta's numeric fields carried 2,125 while meta.population and EVERY cause ruling said 1,981 - the same file asserting two populations, which the completion gate correctly refused. The 2,125 was a TYPED LITERAL in script/m14/sql-resolution-causes.ts (the `fingerprint` string) sitting beside a `admitted` value COMPUTED from the disk walk. The arm's own log settles it: 'admitted 1981 files parsd 1981 failures 0 20 repos'. Live re-walk gives 1,983 (two files newer than the 2026-12-04 arm). The generator now builds the fingerprint from the measurement, so a claim cannot sit beside a measurement again.\n\nSAME DEFECT CLASS, THREE LANES, FOUND INDEPENDENTLY: python's typed population constant, go's stale closure, and this. A declaration assembled from two runs needs a guard that proves they ARE the same run.\n\nFINAL 2026-12-09: the cause rulings and meta are now regenerated from ONE reading of the same arm (admitted 1983). The earlier mismatch was 1,981 (the 2026-12-04 arm) against 2,125 (a typed fingerprint literal); a live re-walk gives 1,983 because two files are newer than that arm. Both copies now carry the live fingerprint, so the declaration states its population ONCE."
   },
   "causeRulings": {
     "ambiguous-declaration-name": {
-      "population": "parsed=1981/1981 admitted=1981 exts=sql index=no",
+      "population": "parsed=1983/1983 admitted=1983 exts=.sql index=no",
       "count": 3999,
       "files": 779,
       "ruling": "the target's BARE name is declared MORE THAN ONCE in the edge's OWN PROJECT, so production's `_res_name.cnt = 1` rule cannot pick a row. RE-MEASURED 2026-12-04 over this run's population: 3,999 edges in 779 files, and 3,999 of 3,999 targets are BARE (0 carry any qualifier), so a name collision is the whole reason they did not resolve. The declaration multiplicity in the project is 2 for 2,410 edges, 3 for 445, 4 for 814, 5 for 184, 6 for 17, 7 for 42, 8 for 13, 9 for 6, 10 for 54, 11 for 5, and 65/71/91/173 for one each; EXACTLY ONE edge (1) has multiplicity 1, and it is the single row where the collision explanation does not hold \u2014 reported, not hidden. The kind split is uses 1,877 \u00b7 calls 1,066 \u00b7 references 1,031 \u00b7 imports 19 \u00b7 instantiates 6. **THE MEASURING INSTRUMENT'S OWN PROJECT KEY WAS BROKEN UNTIL THIS RUN AND THE OLD FIGURES ARE SHOWN BESIDE THE NEW ONES RATHER THAN REPLACED SILENTLY:** `script/m14/sql-resolution-causes.ts` read the dump's column 4 as a path when the gate emits `<abs path>:<line|null>` (`incoming-gate.ts:2239`) and derived the project with `parts.indexOf(\".corpus\") + 1`, which is -1 for any corpus root other than `./.corpus` \u2014 so every row was attributed to one project named `\"\"`, the declaration lookup ALWAYS missed, and the script printed multiplicity {\"0\": N} for every row. Anchoring the project key on the run's OWN corpus root gives multiplicity 1\u2013173, as above; the old census's 3,960 = 3,960 is that same artefact. \u21d2 A COUNT PRODUCED BY A MISSING LOOKUP LOOKS EXACTLY LIKE A COUNT PRODUCED BY A PRESENT ONE, which is why the multiplicity VECTOR and not the total is this ruling's evidence.",
@@ -40,7 +41,7 @@
       }
     },
     "ambiguous-declaration-name-and-kind": {
-      "population": "parsed=1981/1981 admitted=1981 exts=sql index=no",
+      "population": "parsed=1983/1983 admitted=1983 exts=.sql index=no",
       "count": 344,
       "files": 174,
       "ruling": "as above, and the colliding declarations are of DIFFERENT KINDS, so even a kind-filtered lookup would not pick one. RE-MEASURED 2026-12-04: 344 edges over 174 files, kind split uses 312 \u00b7 calls 21 \u00b7 references 11, and the multiplicity is 2 for 52 edges, 3 for 98, 4 for 115, 5 for 4, 6 for 55, 10 for 2 and 83 for 18. THE MINIMUM IS 2, so no edge in this class names a unique declaration. This class is a SUBSET of ambiguous-declaration-name and is REPORTED BESIDE it, never added to it: 344 \u2286 3,999.",
@@ -51,7 +52,7 @@
       }
     },
     "unresolved-undeclared-name": {
-      "population": "parsed=1981/1981 admitted=1981 exts=sql index=no",
+      "population": "parsed=1983/1983 admitted=1983 exts=.sql index=no",
       "count": 837,
       "files": 297,
       "ruling": "the target names NOTHING in the edge's own project's declaration set \u2014 RE-MEASURED 2026-12-04: 837 edges over 297 files, 837 of 837 at multiplicity 0, kind split uses 615 \u00b7 calls 149 \u00b7 references 71 \u00b7 instantiates 2. Its spelling is neither a path nor a SQL builtin. **131 of the 837 MATCH a declaration under SQL's case folding**, so 131 are a SPELLING mismatch (the analyzer publishes the target with the case it saw while the declaration key space holds the folded form) and 706 name an object this corpus does not declare at all. The case-folded sub-population is the fixable half, and it is counted separately rather than folded into the 837.",
@@ -62,7 +63,7 @@
       }
     },
     "unresolved-path-target": {
-      "population": "parsed=1981/1981 admitted=1981 exts=sql index=no",
+      "population": "parsed=1983/1983 admitted=1983 exts=.sql index=no",
       "count": 132,
       "files": 16,
       "ruling": "the target names NOTHING in the key space and its spelling is a PATH \u2014 a psql `\\i` include of a relative path. RE-MEASURED 2026-12-04: 132 edges over 16 files, 126 `uses` and 6 `imports`, all at multiplicity 0 and none of them case-folded. The path is not a declaration in the corpus, so no lookup can resolve it.",

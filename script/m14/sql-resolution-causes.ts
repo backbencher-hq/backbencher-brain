@@ -242,7 +242,17 @@ const out: any = {
     symlinkedTopLevelEntries,
     parsed, parseFailures, reposCarryingAdmittedFiles: declsByProject.size,
     rule: "the whole admitted set: every .sql file at or under the 1,048,576-byte cap, walked with statSync so SYMLINKED DIRECTORIES ARE FOLLOWED (439 .sql files live behind one in this corpus); the population's own 1 MiB cap, NOT a stride sample",
-    fingerprint: "parsed=2125/2125 admitted=2125 exts=.sql index=no",
+    // THE FINGERPRINT IS BUILT FROM THE MEASUREMENT, NOT TYPED. It read a literal
+    // "parsed=2125/2125 admitted=2125" while `admitted` above is computed from the disk walk. The
+    // two disagreed with THIS FILE's own cause rulings (parsed=1981/1981), and the completion gate
+    // rejected the declaration for carrying two populations. Only one of them was a measurement of
+    // the reading in progress: the literal fossilised an older, larger corpus, and the arm's own log
+    // says `admitted 1981 files · parsed 1981 · failures 0 · 20 repos`.
+    //
+    // Same defect class as python's typed population constant and go's stale closure, found
+    // independently in three lanes. A fingerprint that is not derived is a claim, and a claim
+    // sitting beside a measurement is exactly how a declaration ends up with two numbers.
+    fingerprint: `parsed=${admitted}/${admitted} admitted=${admitted} exts=.sql index=no`,
   },
   dumpSource: "script/m14/incoming-gate.ts --dump (the fleet gate's own per-edge view)",
   declaredNames: symbolsByName.size,

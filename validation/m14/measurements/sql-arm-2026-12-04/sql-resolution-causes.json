@@ -2,21 +2,21 @@
   "instrument": "script/m14/sql-resolution-causes.ts",
   "population": {
     "corpusRoot": "<corpus-root>/bb_tests/repositories",
-    "paths": 1987,
-    "distinctFiles": 1987,
-    "admitted": 1981,
+    "paths": 1989,
+    "distinctFiles": 1989,
+    "admitted": 1983,
     "overCap": 6,
     "symlinkedDirsFollowed": 183,
     "symlinkedDirsFollowedInsideRepos": 182,
     "symlinkedTopLevelEntries": 1,
-    "parsed": 1981,
+    "parsed": 1983,
     "parseFailures": 0,
     "reposCarryingAdmittedFiles": 20,
     "rule": "the whole admitted set: every .sql file at or under the 1,048,576-byte cap, walked with statSync so SYMLINKED DIRECTORIES ARE FOLLOWED (439 .sql files live behind one in this corpus); the population's own 1 MiB cap, NOT a stride sample",
-    "fingerprint": "parsed=2125/2125 admitted=2125 exts=.sql index=no"
+    "fingerprint": "parsed=1983/1983 admitted=1983 exts=.sql index=no"
   },
   "dumpSource": "script/m14/incoming-gate.ts --dump (the fleet gate's own per-edge view)",
-  "declaredNames": 9384,
+  "declaredNames": 9397,
   "causes": [
     {
       "cause": "ambiguous-declaration-name",
@@ -35,8 +35,8 @@
         "1": 1,
         "2": 2410,
         "3": 445,
-        "4": 814,
-        "5": 184,
+        "4": 812,
+        "5": 186,
         "6": 17,
         "7": 42,
         "8": 13,
