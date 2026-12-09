@@ -296,6 +296,43 @@ function words(lower: string): string[] {
   return lower.split(" ").filter((w) => w.length > 0)
 }
 
+/**
+ * ASK-010: does this query carry ANY letter or digit?
+ *
+ * A query made only of punctuation or emoji (`!!!`, `...`, `???`, `🔥🔥`)
+ * contributes no content term, so it cannot have a content match. It could still
+ * return rows, because the lexical engines' phrase phase treats the query as a
+ * literal SUBSTRING needle — `!!!` matches inside docstrings and source bodies,
+ * and one measured run returned 2,558 symbols for `...`. The product then
+ * presented those as "Closest matches … for your query", which is a ranked-looking
+ * answer to a question no one asked.
+ *
+ * WHY NOT REUSE `tokenizeForEmbedding(query).length === 0`. Measured:
+ *
+ *     "!!!" -> []      "..." -> []      "ab"  -> ["ab"]
+ *     "a"   -> []      "ok"  -> ["ok"]
+ *
+ * The shared tokenizer also drops a single-letter term, because it requires two
+ * characters. A one-letter NAME is a legitimate query (`a` can be a real symbol),
+ * so keying the absence on the tokenizer would declare "no content" for a query
+ * that does contain content. The honest test is the presence of a letter or digit,
+ * which is what this walks for. Walked character by character rather than with a
+ * pattern: the rule is one comparison wide, and §0.7 asks for no new regex.
+ */
+function hasLetterOrDigit(query: string): boolean {
+  const lower = query.toLowerCase()
+  const upper = query.toUpperCase()
+  for (let i = 0; i < lower.length; i++) {
+    // A cased character differs between the two cases — letters. Unchanged
+    // characters are either digits or non-alphanumerics, and the digit test
+    // covers the first. (`toLowerCase`/`toUpperCase` are Unicode-aware, so this
+    // holds for non-ASCII letters too.)
+    if (lower[i] !== upper[i]) return true
+    if (lower[i] >= "0" && lower[i] <= "9") return true
+  }
+  return false
+}
+
 function has(lower: string, phrase: string): boolean {
   return lower.includes(phrase)
 }
@@ -447,6 +484,38 @@ export async function quickAnswer(
       }),
     }
   }
+  // ── ASK-010: a query with no words has no answer, and must SAY so ─────────
+  // Checked before every route (aggregate, semantic, lexical) because the failure
+  // was not in one route: the punctuation reached the phrase needle as a literal
+  // substring, and the answer framed the rows it hit as "Closest matches for your
+  // query". Declared absence is the only honest answer to a query that names
+  // nothing. `hasLetterOrDigit` (above) is the test, not the embedding tokenizer,
+  // so a legitimate one-letter symbol query still searches.
+  if (!hasLetterOrDigit(query)) {
+    return {
+      answer:
+        `I can't answer this: the query ${JSON.stringify(query)} contains no words — no letters or digits — so there is nothing to match ` +
+        "against any symbol name, docstring or source body. A search for punctuation would only find those characters inside pieces of " +
+        "unrelated text, which is not an answer to a question.",
+      confidence: 0,
+      confidenceKind: "none",
+      sources: [],
+      route: "none",
+      bounds: boundsWith(0, 0, false),
+      provenance: makeProvenance({
+        evidenceClass: "unknown",
+        engine: ENGINE,
+        engineVersion: ENGINE_VERSION,
+        projectId,
+        source: "wordless-query",
+        limitations: ["No retrieval ran: the query carries no content term to retrieve with."],
+        unknowns: [
+          `The query has no letters or digits, so it contributes no term and cannot have a content match. Ask a question in words, or use bb_search for a literal character sequence.`,
+        ],
+      }),
+    }
+  }
+
   const lowerQuery = query.toLowerCase()
   const tokens = words(lowerQuery).filter((w) => !STOPWORDS.has(w))
 
