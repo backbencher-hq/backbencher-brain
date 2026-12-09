@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "gate": "doc-inventory",
+  "purpose": "Known pre-existing dangling doc references and the count that was current when they were recorded. script/verify-doc-inventory.ts FAILS on a dangling reference that is NOT in this list; an entry here is exempt only until it is fixed or removed. Edit this file deliberately, never regenerate it from a run — a gate that rewrites its own exemptions can never fail.",
+  "recordedAt": "2026-12-09T00:10:07.953Z",
+  "recorded": {
+    "markdownFiles": 411,
+    "byClass": {
+      "shipped": 10,
+      "generated": 16,
+      "internal-live": 225,
+      "internal-uncited": 160
+    }
+  },
+  "knownDangling": [
+    {
+      "path": "docs/_docs/contributing/cheatsheet.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m12/markdown-corpus-errors.ts",
+        "script/m12/markdown-corpus-measure.ts"
+      ]
+    },
+    {
+      "path": "docs/_docs/reference/other-new-features/experimental-defs.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m12/markdown-corpus-errors.ts",
+        "script/m12/markdown-corpus-measure.ts"
+      ]
+    },
+    {
+      "path": "docs/_spec/05-classes-and-objects.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m60/markdown-mutants.ts"
+      ]
+    },
+    {
+      "path": "docs/_spec/TODOreference/other-new-features/experimental-defs.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m12/markdown-corpus-errors.ts",
+        "script/m12/markdown-corpus-measure.ts"
+      ]
+    },
+    {
+      "path": "docs/a.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/real-markdown-analyzer.ts"
+      ]
+    },
+    {
+      "path": "docs/advanced_topics/customization/admin_templates.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/advanced_topics/icons.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/analyzers/history/erlang-lane-notes.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/real-erlang-analyzer.ts"
+      ]
+    },
+    {
+      "path": "docs/analyzers/M14-HONESTY-CONTRACT.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/vb-instantiates-oracle.ts"
+      ]
+    },
+    {
+      "path": "docs/analyzers/PROMPT-LAPTOP-B.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m14/coverage-block-gate.ts",
+        "script/m14/incoming-gate.ts",
+        "script/m14/language-extensions.ts"
+      ]
+    },
+    {
+      "path": "docs/analyzers/real-selftest-analyzer.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m60/analyzer-complexity-gate.ts"
+      ]
+    },
+    {
+      "path": "docs/BB_TOOLS.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m50/verify-a3-guidance-truth.ts"
+      ]
+    },
+    {
+      "path": "docs/charts/line.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/real-markdown-analyzer.ts"
+      ]
+    },
+    {
+      "path": "docs/GATE-STRENGTH-AUDIT.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m14/verify-parse-integrity.ts"
+      ]
+    },
+    {
+      "path": "docs/guide.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m12/markdown-contract-probe.ts"
+      ]
+    },
+    {
+      "path": "docs/GUIDE.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/xl/verify-xl-fixes.ts"
+      ]
+    },
+    {
+      "path": "docs/m44/HUB-LEGEND.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m44/verify-governance.ts"
+      ]
+    },
+    {
+      "path": "docs/m55/HANDOFF-cross-language.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m55/relevance.ts",
+        "script/m55/verify-closure.ts"
+      ]
+    },
+    {
+      "path": "docs/MCP_TOOL_MIGRATION.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m48/verify-h1-ghosts.ts"
+      ]
+    },
+    {
+      "path": "docs/MUTANT-SCRATCH-LEAK.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m55/verify-type-inference.ts"
+      ]
+    },
+    {
+      "path": "docs/other.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/real-markdown-analyzer.ts"
+      ]
+    },
+    {
+      "path": "docs/readme.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m13/verify-cross-language-noise.ts"
+      ]
+    },
+    {
+      "path": "docs/reference/ui/client.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/reference/ui/components.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/reference/ui/index.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/src/contributing.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/real-markdown-analyzer.ts"
+      ]
+    },
+    {
+      "path": "docs/testing-guide.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m57/verify-t5-predicate-unity.ts"
+      ]
+    },
+    {
+      "path": "docs/TOOL-OWNERS.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/verify-doc-tool-surface.ts"
+      ]
+    },
+    {
+      "path": "docs/TOOLS.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m50/verify-a3-guidance-truth.ts"
+      ]
+    },
+    {
+      "path": "docs/topics/writing_templates.md",
+      "kind": "fixture-likely",
+      "citedBy": [
+        "script/m14/spec/markdown-completeness.json"
+      ]
+    },
+    {
+      "path": "docs/UNMERGED-WORK.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/parallel-indexer.ts"
+      ]
+    },
+    {
+      "path": "docs/website/APPROVAL-BRIEF.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m56/verify-design.ts"
+      ]
+    },
+    {
+      "path": "docs/website/TOOLS.md",
+      "kind": "reference",
+      "citedBy": [
+        "script/m48/verify-d1-doc-truth.ts",
+        "script/m48/verify-h1-ghosts.ts",
+        "script/m48/verify-w1-website-tools.ts",
+        "script/m48/website-doc.ts",
+        "script/m61/claims.json"
+      ]
+    },
+    {
+      "path": "docs/x.md",
+      "kind": "reference",
+      "citedBy": [
+        "src/ast/markdown-structural-referent.ts"
+      ]
+    }
+  ]
+}
