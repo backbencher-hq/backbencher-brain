@@ -9,6 +9,7 @@ import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
+import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
@@ -12137,6 +12138,36 @@ export async function runPostProcessing(
         }
       } catch (bfErr: any) {
         log.warn("EN-4 bindingBasis backfill failed", { error: bfErr?.message })
+      }
+      // JAVA: `super.method(...)` CAN NEVER NAME A DECLARATION IN THE CALLING CLASS.
+      //
+      // A `super` receiver denotes the PARENT of the enclosing type, so a `super.foo()` bound to a
+      // declaration owned by the caller's own class is wrong by definition - the declaration named
+      // is the one being overridden, not the one being called. The resolver does it systematically:
+      // the analyzer records `metadata.javaCallExpression` (`super.copyEntry`) but publishes only the
+      // MEMBER NAME, and `r2-bare-name-same-file` then prefers the row's own file - where an override
+      // has the same name as what it overrides. The same-file preference makes the wrong target the
+      // NEAREST one, every time.
+      //
+      // MEASURED on guava: 1,237 `super.` calls bound; 1,171 point at the calling class's own owner;
+      // 66 are genuine super dispatch and are kept. Verified at source in LocalCache.java (:471,
+      // :489, :507) - `super.copyEntry` inside an enum constant's own `copyEntry` override.
+      //
+      // Corroborated by the lane's javac oracle (27,672 refs, 1,783 classes): within
+      // r2-bare-name-same-file qualified-receiver calls it found 0 OK and 1,138 WRONG - 100% wrong,
+      // against 3.8% for bare calls. `this.` is deliberately NOT included: it can legitimately name
+      // the caller's class and 136 of its 160 same-owner bindings are correct.
+      try {
+        const jSuper = applyJavaSuperSelfBindingRefusal(rawDb as any, projectId)
+        if (jSuper.withdrawn > 0) {
+          log.info("java super self-binding refused", {
+            scanned: jSuper.scanned,
+            withdrawn: jSuper.withdrawn,
+            kept: jSuper.kept,
+          })
+        }
+      } catch (jSuperErr: any) {
+        log.warn("java super self-binding refusal failed", { error: jSuperErr?.message })
       }
       // SOLIDITY: a MEMBER ACCESS cannot name a bare lexical variable.
       //
