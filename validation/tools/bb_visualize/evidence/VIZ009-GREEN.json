@@ -1,0 +1,97 @@
+{
+ "rows": [
+  {
+   "label": "file + symbolKinds",
+   "err": null,
+   "declaredTotal": 10,
+   "returned": 10,
+   "actual": 10,
+   "recon": {
+    "scopeMatches": 10,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "file + languages",
+   "err": null,
+   "declaredTotal": 107,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 107,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "file only (control)",
+   "err": null,
+   "declaredTotal": 107,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 107,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "module + symbolKinds",
+   "err": null,
+   "declaredTotal": 155,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 155,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "module only (control)",
+   "err": null,
+   "declaredTotal": 1240,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 1240,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "module + languages",
+   "err": null,
+   "declaredTotal": 1240,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 1240,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "symbol + symbolKinds",
+   "err": null,
+   "declaredTotal": 1379,
+   "returned": 50,
+   "actual": 50,
+   "recon": {
+    "scopeMatches": 1379,
+    "noiseRemoved": 0,
+    "noiseRemovedByRule": {},
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  }
+ ],
+ "violations": [],
+ "verdict": "GREEN"
+}

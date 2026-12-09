@@ -515,13 +515,26 @@ function countAvailableSymbols(
   // So the join is applied only when a predicate actually needs it. (The kind filter reads
   // only `s`, so it never forces the join.)
   const needsFile = where !== "1=1" || lang.params.length > 0
+  // THE BIND ORDER MUST FOLLOW THE PLACEHOLDER ORDER (VIZ-009).
+  //
+  // The SQL concatenates `${where}${lang.where}${kind.where}` — SCOPE first — but this
+  // bound `...lang.params, ...kind.params, ...params`, putting the scope's values LAST.
+  // Every value therefore landed in another predicate's slot whenever a scope was
+  // combined with a language or kind filter. MEASURED on SampleApp, seven scope+filter
+  // combinations: FIVE declared `totalNodesAvailable: 0` while the same call RETURNED
+  // 50 nodes — a page larger than the total it declared. `scope: symbol, target: build,
+  // symbolKinds: [method]` declared 0 and returned 50.
+  //
+  // The two-branch form is kept because the join is only needed when a predicate reads
+  // brain_file (see `needsFile`), but the arguments are now ordered exactly as the
+  // placeholders appear.
   const row = needsFile
     ? raw
         .prepare(
           `SELECT COUNT(*) AS c FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
             WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}${drawable}`,
         )
-        .get(projectId, ...lang.params, ...kind.params, ...params)
+        .get(projectId, ...params, ...lang.params, ...kind.params)
     : raw.prepare(`SELECT COUNT(*) AS c FROM brain_symbol s WHERE s.project_id = ?${kind.where}${drawable}`).get(projectId, ...kind.params)
   return Number((row as { c: number })?.c ?? 0)
 }
