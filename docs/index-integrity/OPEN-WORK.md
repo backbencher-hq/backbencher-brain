@@ -573,3 +573,28 @@ storing both spellings so membership is two hash lookups. **Exhaustive equivalen
 **The next move is not attempt nine.** It is a read-only dry run with **per-statement timing inside
 `resolveRelationships`** — no freeze, no clean window, no full index needed. Eight attempts were spent
 on whole-phase observations; the instrument that answers this was never built.
+
+### `S-4` CLOSED — the override self-edge guard is WIRED, and verified on a real store (2026-12-09, 17:45)
+
+`src/ast/override-self-edge-refusal.ts` was built and proven read-only by the java lane but never
+called from the resolver, so 2,839 impossible rows were still being published. Wired into
+`runPostProcessing` beside the java guards (`d662390d1`, amended `0fd8028d7`).
+
+**VERIFIED ON A REAL STORE, not just reasoned about** — scala, 248 overrides scanned:
+```
+BEFORE = 154 self-edges   AFTER = 0   withdrawn = 154   MARKER ROWS = 154
+```
+The marker count is the second half of the proof: the refusal row is not merely unbound, it is
+labelled, so `applyJavaOverrideDeclaringTypeRebind` can still find it.
+
+**THE SILENT DISARM THAT WOULD HAVE HAPPENED.** `applyJavaOverrideDeclaringTypeRebind` selected its
+population by the LITERAL string `refused-override-self-edge`, spelled in two places in
+`java-import-guard.ts`. A portable guard writing its own marker would have found nothing and reported
+`bound: 0` with no error anywhere — a 45-row java rebind disabled by a spelling. All three sites now
+import `OVERRIDE_SELF_EDGE_POLICY`.
+
+**SCOPE, checked rather than assumed:** `overrides` only. `implements` has zero self-edges in all three
+stores; scala's 4 `extends` self-edges are SELF-TYPE ANNOTATIONS (`trait X { self: Y => }`), a different
+construct that must be kept — widening the rule would refuse correct bindings.
+
+**Java withdrew 0 of 20,180, which is the idempotence proof** and why the call is safe unconditionally.
