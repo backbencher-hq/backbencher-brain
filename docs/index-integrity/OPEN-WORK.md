@@ -502,3 +502,31 @@ a WAL file that stops growing at a fixed size is a WAL being **checkpointed and 
 with no commits — its frame count stayed at `0x1000` while writes cycled. **A file size is not a
 progress proxy. `resolved` count over time is.** The lane's own read was correct and mine was the
 error.
+
+### `OW-8b` THE TEMP-STORE FIX RELOCATES THE BOTTLENECK; IT DOES NOT REMOVE IT
+The rule in `OW-8` said the env vars fix the timeout. **They do not.** They move the sort from a
+96 GB temp-file spill into RAM, and if there is no RAM the machine swaps instead.
+
+Measured on the TypeScript store twenty minutes after the env vars went on:
+```
+Mem free 446 MB · Swap used 11,567 MB · pswpout 46 MB/s
+brain.db mtime 06:11:17, resolved pinned at 1,118,808 for 31 minutes
+```
+`temp_store=MEMORY` did exactly what it says. On a box with no free memory it replaced a temp-file
+spill with a swap storm — same stall, different device.
+
+**AND THE RAM WAS BEING EATEN BY A DUPLICATE INDEXER:**
+```
+PID 299294  bb index .corpus3/cpp-nlohmann --force   15:32
+PID 305028  bb index .corpus3/cpp-nlohmann --force    5:02
+BB_DATA_DIR = .tmp-c-family/bb-cpp-nlohmann-full   <- BOTH THE SAME STORE
+```
+Two `--force` runs against one store. Killing the duplicate freed **3 GB** (free 446 MB → 4,498 MB).
+`quick_check` on that store returned `ok` — the corruption seen on an earlier lane did not recur here,
+but it is the same setup that caused it.
+
+**SO THE RULE NOW HAS A SECOND CLAUSE:** before re-running a `partial` with the temp-store fix,
+**check for duplicate indexers on the same store first.** A `--force` duplicate is invisible to every
+progress metric — it does not appear in WAL size, resolved count, or page count — and it only shows up
+as memory pressure. "Free RAM" is not a fact to assume; it is a thing to check, and the first thing to
+check is whether something else is already writing the store you are about to measure.
