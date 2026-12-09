@@ -171,14 +171,23 @@ The running backfill, sampled directly from the table (not from the probe):
 
 | sample | distinct embedded | interval | rate |
 |---|---|---|---|
+| 20 s window | 11,256 → 11,403 | 20 s | **7.35 /s** |
 | 45 s window | 16,484 → 16,533 | 45 s | **1.09 /s** |
-| 60 s window (earlier) | 14,898 → 15,437 | 60 s | **8.98 /s** |
-| 20 s window (earlier) | 11,256 → 11,403 | 20 s | **7.35 /s** |
+| 60 s window | 14,898 → 15,437 | 60 s | **8.98 /s** |
+| 6 × 30 s windows | 16,629 → 17,726 | 30 s each | **11.67, 8.00, 5.00, 3.19, 8.33 /s** |
 
-The live rate **varies by an order of magnitude** (1.09 → 8.98). That is not noise in the
-measurement; it is contention — the drain shares a single-connection provider budget with
-whatever else is running, and it slows when another consumer is active. **This is a planning
-fact, not a footnote:** a backfill run alongside normal work will not hold its peak rate.
+Median of the five 30 s intervals: **8.00 /s**; range **3.19 – 11.67 /s**.
+
+The live rate **varies by ~3.7× between adjacent 30 s windows**, from 11.67 to 3.19. That is
+not measurement noise — it is contention. The drain shares a **single-connection** provider
+budget (`"single-connection sequential"` in the probe's own note) with whatever else is
+running, and it slows when another consumer is active. **This is a planning fact, not a
+footnote:** a backfill run alongside normal work will not hold its peak rate, and a backfill's
+wall-clock estimate must be quoted as a range, not a point.
+
+The median live rate (8.00/s) agrees with the probe's batch-100 median (8.32 vec/s) to within
+4%, from two completely different measurements — the probe talks to the provider directly, the
+drain is read off the table. That agreement is the strongest evidence in this document.
 
 ### 4.3 What it costs in money
 
@@ -201,6 +210,64 @@ retries (`mapValidationError` treats 429 as "key looks valid; backoff handles it
 | Retag `:free` → bare (UPDATE) | **0** | seconds | ~1,022 rows, no provider call |
 | Embed remaining ~246,306 | **~2,463** | **~8.2 h** | at batch 100, median rate |
 | **Total** | **~2,463** | **~8.2 h** | from today's live state |
+
+---
+
+## 4.5 THE REAL DIAGNOSIS — coverage is not uniform, it is *directory-shaped*
+
+This is the most important measurement in the document, and it was not in the brief.
+
+The headline "coverage is ~6%" hides the shape entirely. Broken down by directory, the
+embedded set is **almost exactly inverted against the code that matters**:
+
+| directory | symbols | embedded | coverage |
+|---|---:|---:|---:|
+| `website/` | 149,073 | 164 | **0.1%** |
+| **`lib/`** (the Flutter app) | **34,417** | **202** | **0.6%** |
+| `other` | 24,905 | 4,833 | 19.4% |
+| `docs/` | 14,104 | 12,075 | **85.6%** |
+| `_dev/` | 11,802 | 8,840 | **74.9%** |
+| `.copilot-tools/` | 11,000 | 10,631 | **96.6%** |
+| `test/` | 10,128 | 279 | 2.8% |
+| `functions/` (Node backend) | 7,478 | 2,587 | 34.6% |
+
+**The vectors are overwhelmingly in documentation, scratch notes, and agent artefacts — and
+almost absent from the application source.** `lib/` is 0.6% embedded; `.copilot-tools/` is
+96.6%. The backfill walks files in a fixed per-file order (`_dev/` first, by the rowid
+ordering of the table) and simply has not reached `lib/`.
+
+### 4.5.1 This directly explains the quality collapse (see `QUALITY.md` §3)
+
+With the vector route armed, **0% of the tool's top-5 result slots were `lib/` source files**,
+and 43% were documentation. That is not a ranking bug — it is a *corpus* fact. The vector route
+ranks exactly the symbols it was given, and it was given docs and scratch files. **The right
+files were not in the searchable set at all.**
+
+**Consequence for the plan — the headline changes again:**
+
+> The backfill must be **directed at the directories that matter**, not merely run to
+> completion. Embedding the remaining 148,909 `website/` symbols first would raise the
+> coverage percentage dramatically and improve answer quality **by nothing at all**, because
+> nobody asks a Flutter app's flagship tool about its marketing site.
+
+**A coverage percentage computed over the whole corpus is the wrong target.** The number that
+predicts answer quality is coverage of the directories the questions are about — for SampleApp,
+`lib/` (34,417 symbols) and `functions/` (7,478). Those two are **41,895 symbols**, of which
+**2,789 are embedded (6.7%)**. Embedding just those is **~39,106 pending symbols ≈ 1.3 h at the
+measured median rate and ~391 provider calls** — one-sixth of the full-corpus cost, for
+essentially all of the quality.
+
+### 4.5.2 Recommended re-targeting
+
+| priority | population | symbols | est. calls | est. wall time |
+|---|---|---:|---:|---:|
+| **P0** | `lib/` (the app) | 34,215 pending | ~343 | ~1.1 h |
+| **P1** | `functions/` (backend) | 4,891 pending | ~49 | ~10 m |
+| **P2** | `test/` | 9,849 pending | ~99 | ~20 m |
+| P3 | everything else | 180,085 | ~1,801 | ~6.0 h |
+
+**P0+P1 costs ~78 minutes and ~391 calls** and moves the embedded `lib/` share from 0.6% to
+~100% — the change that would make the quality table mean something.
 
 ---
 
