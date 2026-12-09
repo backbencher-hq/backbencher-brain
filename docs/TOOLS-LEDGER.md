@@ -201,7 +201,7 @@ own section with a sweep obligation.
 |---|---|---|---|---|
 | 1 | `VIZ` `bb_visualize` | `viz1` (new) | **`bb_health` CLOSED 11/11** — slot refilled from §1.3 #3 | ANLZ |
 | 2 | `PATT` `bb_patterns` | `patterns3` | ACTIVE — 7 rows filed, PATT-010/013 FIXED; precision measured 57.7% false-positive; PATT-015/016 approved | ASK |
-| 3 | `GRPH` `bb_graph` | `graph3` | ACTIVE — 6/7 rows VERIFIED; deep matrix done; GRPH-008 batch rewrite approved | HLTH |
+| 3 | `ANLZ` `bb_analyze` | `anlz1` (new) | **`bb_graph` CLOSED 8/8** — slot refilled from §1.3 #4; ANLZ-007 (test impact returns no tests) first | IMP |
 | 4 | `ASK` `bb_ask` | `ask3` | ACTIVE — ASK-012 gate hardening; corpus inversion measured (app 0.6% embedded vs docs 86%) | IMP |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
