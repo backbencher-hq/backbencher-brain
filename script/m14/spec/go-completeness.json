@@ -3,12 +3,15 @@
   "grammar": "tree-sitter-go.wasm",
   "handled_verified": {
     "types": [
+      "ERROR",
       "block",
       "call_expression",
       "communication_case",
       "const_declaration",
       "const_spec",
+      "constraint_elem",
       "defer_statement",
+      "expression_list",
       "field_declaration",
       "field_declaration_list",
       "field_identifier",
@@ -18,12 +21,14 @@
       "import_declaration",
       "import_spec",
       "interface_type",
+      "interpreted_string_literal",
       "method_declaration",
       "method_spec",
       "package_clause",
       "parameter_declaration",
       "parameter_list",
       "qualified_type",
+      "raw_string_literal",
       "receive_statement",
       "select_statement",
       "selector_expression",
@@ -32,20 +37,17 @@
       "type_alias",
       "type_declaration",
       "type_identifier",
+      "type_instantiation_expression",
       "type_parameter_list",
       "type_spec",
       "unary_expression",
       "var_declaration",
       "var_spec",
-      "variadic_argument",
-      "expression_list",
-      "ERROR",
-      "constraint_elem",
-      "interpreted_string_literal",
-      "raw_string_literal"
+      "variadic_argument"
     ],
     "_notes": {
-      "ERROR": "produced by every tree-sitter parser and not a construct: the analyzer consults it to refuse an emission and report a diagnostic (src/ast/real-go-analyzer.ts:333-337 and :3084), and `r7-empty-endpoints.go` is a committed fixture whose parse tree contains one \u2014 the same ruling as javascript's ERROR row and the php/error-recovery precedent (reported, not turned into a symbol, neighbours survive)."
+      "ERROR": "produced by every tree-sitter parser and not a construct: the analyzer consults it to refuse an emission and report a diagnostic (src/ast/real-go-analyzer.ts:333-337 and :3084), and `r7-empty-endpoints.go` is a committed fixture whose parse tree contains one \u2014 the same ruling as javascript's ERROR row and the php/error-recovery precedent (reported, not turned into a symbol, neighbours survive).",
+      "type_instantiation_expression": "ADDED 2026-12-08 after the inventory gate reported it in NO bucket. Genuinely handled: real-go-analyzer.ts:4964 lists it in TYPE_NODE_TYPES, the set that decides which child of a type_case is the TYPE, so a `case Type[int]:` arm emits its type reference. It sat in no bucket, which is the one condition the gate treats as silence rather than a declared decision."
     }
   },
   "internal_silent": {

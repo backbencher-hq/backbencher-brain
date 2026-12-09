@@ -528,7 +528,7 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     // while the contract row omits it -- published output no contract row accounted for.
     // Every kind added here is ALREADY pinned by this lane's expectation files, so the
     // forward check (required => pinned) stays green; only the missing names are added.
-    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "renders"],
+    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "renders", "decorates"],
     payloads: {
       complexity: { key: "expectComplexity", pin: "swift/payload-and-complexity" },
       visibility: { key: "expectVisibility", pin: "swift/payload-and-complexity" },
@@ -761,7 +761,7 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     // while the contract row omits it -- published output no contract row accounted for.
     // Every kind added here is ALREADY pinned by this lane's expectation files, so the
     // forward check (required => pinned) stays green; only the missing names are added.
-    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports", "mixes_in", "part_of"],
+    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports", "mixes_in", "part_of", "decorates"],
     payloads: {
       complexity: { key: "expectComplexity", pin: "php/payload-and-complexity" },
     },
@@ -839,7 +839,7 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     // while the contract row omits it -- published output no contract row accounted for.
     // Every kind added here is ALREADY pinned by this lane's expectation files, so the
     // forward check (required => pinned) stays green; only the missing names are added.
-    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports", "renders"],
+    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports", "renders", "decorates"],
     payloads: {
       qualified_calls: { key: "expectQualifiedCalls", pin: "kotlin/qualified-calls-builtin-names" },
       docstrings: { key: "expectComments", pin: "kotlin/kdoc-extraction" },
@@ -878,7 +878,7 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     // (registry sha256 = file sha256 = 393cc91ba940440f598a2102cddd6fee92217096cedaef7f793392598f0c9917,
     // 189 named of 455 node types) — so this is rung R3, NO grammar change is taken, and `implements`
     // WAS A GAP, NOT A RULING.
-    requiredKinds: ["calls", "extends", "mixes_in", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports"],
+    requiredKinds: ["calls", "extends", "mixes_in", "implements", "instantiates", "uses", "references", "contains", "overrides", "imports", "exports", "decorates"],
     payloads: {
       qualified_calls: { key: "expectQualifiedCalls", pin: "scala/qualified-calls-payload" },
       docstrings: { key: "expectComments", pin: "scala/scaladoc-payload" },
@@ -932,7 +932,7 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     // VIOLATED. MEASURED over the whole admitted population (12,374 files): 76 call-shaped heritage
     // clauses (74 member-form, 2 identifier-form), 0 found before the remedy, 76 `extends` + 83
     // `mixes_in` published after it, 11 computed-only near misses refused.
-    requiredKinds: ["calls", "extends", "mixes_in", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "renders", "decorates"],
+    requiredKinds: ["calls", "extends", "mixes_in", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "renders", "decorates", "implements"],
     payloads: {
       qualified_calls: { key: "expectQualifiedCalls", pin: "javascript/payload-pins" },
       docstrings: { key: "expectComments", pin: "javascript/payload-docs" },
