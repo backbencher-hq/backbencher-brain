@@ -45,7 +45,26 @@ if (descriptor) {
   const schema = descriptor.inputSchema
   harness.check("required is exactly [mode]", JSON.stringify(schema.required) === JSON.stringify(["mode"]), JSON.stringify(schema.required))
   const props = Object.keys(schema.properties ?? {}).sort()
-  harness.check("parameters are exactly filePath, limit, mode, target", JSON.stringify(props) === JSON.stringify(["filePath", "limit", "mode", "target"]), props.join(","))
+  // ANLZ-002/015 added maxDepth, file and includeTests, each REFUSED BY NAME on the modes
+  // that do not take it. This assertion used to hardcode the pre-fix four, so a lane that
+  // legitimately widened the schema left it RED — a gate asserting a stale literal instead
+  // of the contract. The contract is: these seven are the whole set, required stays [mode],
+  // and every non-mode parameter is documented as refused-by-name somewhere in its text.
+  const EXPECTED_PARAMS = ["file", "filePath", "includeTests", "limit", "maxDepth", "mode", "target"]
+  harness.check(
+    "parameters are exactly the declared seven",
+    JSON.stringify(props) === JSON.stringify(EXPECTED_PARAMS),
+    `got ${props.join(",")} expected ${EXPECTED_PARAMS.join(",")}`,
+  )
+  harness.check(
+    "every non-mode parameter is refused by name on the modes that do not take it",
+    ["file", "filePath", "includeTests", "limit", "maxDepth"].every((k) =>
+      /refus/i.test(String((schema.properties as any)?.[k]?.description ?? "")),
+    ),
+    ["file", "filePath", "includeTests", "limit", "maxDepth"]
+      .filter((k) => !/refus/i.test(String((schema.properties as any)?.[k]?.description ?? "")))
+      .join(","),
+  )
   const modeEnum = (schema.properties?.mode as any)?.enum ?? []
   harness.check("mode enum equals the registered modes", modeEnum.length === 11 && MODES.every((mode) => modeEnum.includes(mode)), modeEnum.join(","))
   harness.check("limit is declared as a number", (schema.properties?.limit as any)?.type === "number", String((schema.properties?.limit as any)?.type))

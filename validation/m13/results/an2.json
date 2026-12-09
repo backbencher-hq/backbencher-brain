@@ -41,9 +41,14 @@
       "detail": "[\"mode\"]"
     },
     {
-      "name": "parameters are exactly filePath, limit, mode, target",
+      "name": "parameters are exactly the declared seven",
       "pass": true,
-      "detail": "filePath,limit,mode,target"
+      "detail": "got file,filePath,includeTests,limit,maxDepth,mode,target expected file,filePath,includeTests,limit,maxDepth,mode,target"
+    },
+    {
+      "name": "every non-mode parameter is refused by name on the modes that do not take it",
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "mode enum equals the registered modes",
@@ -58,7 +63,7 @@
     {
       "name": "descriptor defaults name the real per-mode defaults",
       "pass": true,
-      "detail": "{\"limit\":\"25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)\",\"target\":\"required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity\",\"filePath\":\"optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality\"}"
+      "detail": "{\"limit\":\"25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)\",\"target\":\"required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity\",\"filePath\":\"optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality\",\"includeTests\":\"optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)\",\"file\":\"optional path, callers/callees/trace only; names which copy of an ambiguous symbol to walk\",\"maxDepth\":\"5 hops (callers/callees/trace); accepted range 1-10\"}"
     },
     {
       "name": "validation layer accepts the aliases the descriptor documents",
@@ -73,7 +78,7 @@
     {
       "name": "validation rejects an unknown option",
       "pass": true,
-      "detail": "bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, limit (aliases accepted: symbol, symbolName, query)"
+      "detail": "bb_analyze: unknown or irrelevant options: verbose — accepted options: mode, target, filePath, maxDepth, file, includeTests, limit (aliases accepted: symbol, symbolName, query)"
     },
     {
       "name": "validation rejects an unknown mode",
@@ -104,8 +109,8 @@
   ],
   "negativeCases": 1,
   "summary": {
-    "total": 18,
-    "passed": 18,
+    "total": 19,
+    "passed": 19,
     "failed": 0
   },
   "decisions": {
@@ -114,5 +119,5 @@
   "limitations": [
     "Dispatch behaviour is exercised by An1 (verify-analyze-modes); this gate is the contract layer."
   ],
-  "generatedAt": "2026-11-19T04:48:06.710Z"
+  "generatedAt": "2026-12-09T23:39:47.117Z"
 }
