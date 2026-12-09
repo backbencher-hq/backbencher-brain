@@ -35,6 +35,9 @@ function mkdb(): any {
     ["f_dup1", "guava/src/com/google/common/collect/Dup.java"],
     ["f_dup2", "guava/src/com/google/common/collect/Other.java"],
     ["f_unrelated", "guava/src/com/google/common/collect/Unrelated.java"],
+    ["f_pom_root", "pom.xml"],
+    ["f_pom_android", "android/pom.xml"],
+    ["f_pom_android_child", "android/guava/pom.xml"],
     ["f_verify", "guava/src/com/google/common/base/Verify.java"],
     ["f_strings", "guava/src/com/google/common/base/Strings.java"],
     ["f_platform", "guava/src/com/google/common/base/Platform.java"],
@@ -42,7 +45,12 @@ function mkdb(): any {
     ["f_optional", "guava/src/com/google/common/base/Optional.java"],
     ["f_gwt_platform", "guava-gwt/src-super/com/google/common/base/super/com/google/common/base/Platform.java"],
   ]
-  for (const [id, p] of files) db.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, p, "java")
+  // Build files: two reactor roots ("" and "android"), so the guard is armed. A file with language
+  // xml is still inserted through the same helper; the guard only pattern-matches the path.
+  for (const [id, p] of files) {
+    const lang = p.endsWith("pom.xml") ? "xml" : "java"
+    db.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, p, lang)
+  }
   const syms: [string, string, string][] = [
     ["s_rmap", "f_rmap", "RegularImmutableMap"],
     ["s_and_map", "f_and_map", "RegularImmutableMap"],
@@ -160,6 +168,27 @@ async function main() {
   if (!isBound("r_samereact")) bad.push("ARM 8: a same-reactor row was withdrawn (false positive)")
   // ARM 8b — gwt src-super bridge. MUST KEEP.
   if (!isBound("r_gwt")) bad.push("ARM 8b: a legitimate gwt src-super bridge was withdrawn (false positive)")
+  // ARM 8c — SINGLE-REACTOR project that genuinely has BOTH an app/ and an android/ module.
+  // This is the exact case a path-prefix rule gets wrong: it splits them and withdraws a legitimate
+  // cross-module call whose name also exists in both modules. One pom.xml => one reactor => inert.
+  const single = new Database(":memory:")
+  single.exec(`
+    CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
+    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT);
+    CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT, target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, metadata TEXT);
+  `)
+  const S1=(i:string,p:string,lang:string)=>single.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(i,"p",p,lang)
+  const S2=(i:string,f:string,n:string)=>single.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type) VALUES (?,?,?,?,?)").run(i,"p",f,n,"class")
+  S1("f1p","pom.xml","xml")
+  S1("f1a","app/src/main/java/com/x/Main.java","java")
+  S1("f1b","android/src/main/java/com/x/Main.java","java")
+  S2("s1a","f1a","Main")   // the REAL target, in app/
+  S2("s1b","f1b","Main")   // a same-FQN declaration in android/ -> local twin, so a path-prefix
+                           // rule finds evidence and wrongly withdraws the row below
+  single.prepare("INSERT INTO brain_relationship VALUES (?,?,?,?,?,?,?,?)").run("r1","p","s1b","s1a","calls",1,1,"{}")
+  const gSingle = mod.applyJavaCrossReactorRefusal(single, "p")
+  if (gSingle.withdrawn !== 0) bad.push(`ARM 8c: a single-reactor project withdrew ${gSingle.withdrawn} rows (must be inert)`)
+
   // ARM 9 — unambiguous rebind. MUST BIND to s_base_go.
   if (targetOf("r_rebind_ok") !== "s_base_go") bad.push(`ARM 9: rebind did not land (got ${targetOf("r_rebind_ok")})`)
   // ARM 10 — declaringType name in 2 files. MUST STAY UNBOUND.

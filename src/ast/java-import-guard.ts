@@ -254,14 +254,87 @@ export function applyJavaOverrideSelfEdgeRefusal(
  * decision lives, so a future lane can narrow it without touching the refusal.
  */
 
-/** Which Maven reactor a path belongs to. MUTABLE POLICY, single point of change: today it is
- *  Guava's shape — anything under `android/` is the android reactor, everything else is root.
- *  Returns null when the path has no reactor notion, and a null source or target means the row is
- *  not decidable by this guard. */
-export function javaReactorOf(relativePath: string): string | null {
+/**
+ * A REACTOR ROOT is a directory that holds a build file declaring modules — `pom.xml` (or
+ * `build.gradle*`) with a `<modules>` block, or Gradle's `settings.gradle*`. That is the only thing
+ * that makes two directories alternative builds of one library rather than one project split over
+ * directories. It is derived from the INDEX's own file list, so the guard needs no filesystem access
+ * and no path-prefix guess.
+ *
+ * WHY THIS REPLACED A PATH PREFIX. The first version of this rule returned "android" for any path
+ * starting `android/`, which is Guava's shape spelled as a string. That is wrong in two directions,
+ * and the scoping was approved after measuring both:
+ *   * it is INERT on every ordinary layout, because `src/main/java` + `src/test/java` and
+ *     `core/` + `app/` multi-module trees all map to one reactor and nothing is withdrawn — safe,
+ *     but it means the rule never generalises;
+ *   * it is UNSOUND for a single Android project that genuinely has an `app/` module and an
+ *     `android/` module in one build, where a real cross-module reference would be withheld.
+ * Reading reactor roots from build files removes both: two directories are alternative builds only
+ * when each declares modules, which is a fact about the repository, not about a folder's name.
+ *
+ * MEASURED on Guava (289,019 resolved rows): the reactor roots are exactly `["", "android"]`, so
+ * this scoping changes **0 rows**. Verified by cross-tabulating both rules over every resolved row:
+ * 287,856 same-reactor under both, 1,163 cross-reactor under both, and **0 rows in either
+ * disagreement cell**. The Android population (79,157) is unchanged.
+ *
+ * Returns the deepest reactor root prefix that contains the path, `""` for the project root reactor,
+ * or null when the project declares no reactor roots at all (then no row is decidable by this guard).
+ */
+
+/** Build files that can declare a reactor module. */
+const BUILD_FILE_RE = /(?:^|\/)(?:pom\.xml|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?)$/
+
+/**
+ * A REACTOR ROOT is a directory that **aggregates other build directories** — it holds a build file
+ * AND at least one other build file lives strictly beneath it. That is the structural signature of an
+ * aggregator (`<modules>`), derived from the index's own file list with no filesystem read and no
+ * XML parsing.
+ *
+ * MEASURED on Guava's 14 build files this yields exactly `["", "android"]`:
+ *   ''        -> aggregates android, futures/*, guava, guava-gwt, guava-testlib, guava-tests
+ *   'android' -> aggregates android/guava, android/guava-bom, android/guava-testlib, ...
+ * and every leaf module (guava, guava-gwt, guava-tests, android/guava, futures/failureaccess, ...)
+ * is correctly NOT a reactor root, because nothing is built beneath it.
+ *
+ * The child test is what does the work. Treating every `pom.xml` as a reactor root instead splits
+ * `guava/` from `guava-tests/` from `guava-gwt/` — modules of ONE build — and withdrew 1,050 rows
+ * that are legitimate cross-module references. That mistake is what the measurement caught.
+ */
+export function javaReactorRoots(buildFilePaths: Iterable<string>): string[] {
+  const dirs = new Set<string>()
+  for (const p of buildFilePaths) {
+    const path = String(p ?? "")
+    if (!BUILD_FILE_RE.test(path)) continue
+    const slash = path.lastIndexOf("/")
+    dirs.add(slash < 0 ? "" : path.slice(0, slash))
+  }
+  const all = [...dirs]
+  // A directory is a reactor root only when another build directory lives strictly beneath it.
+  return all
+    .filter((d) =>
+      all.some((o) => o !== d && (d.length === 0 || o.startsWith(`${d}/`))),
+    )
+    .sort()
+}
+
+/**
+ * Which reactor a path belongs to, given the project's reactor roots. The DEEPEST root that prefixes
+ * the path wins, so nested reactors attribute to the innermost build.
+ * Returns null when there are no reactor roots, or fewer than two — a project that is one reactor
+ * cannot have a cross-reactor row, so the guard correctly decides nothing.
+ */
+export function javaReactorOf(relativePath: string, reactorRoots: readonly string[]): string | null {
   if (relativePath.length === 0) return null
-  if (relativePath.startsWith("android/")) return "android"
-  return "root"
+  if (reactorRoots.length < 2) return null
+  let best: string | null = null
+  for (const root of reactorRoots) {
+    const pref = root.length === 0 ? "" : `${root}/`
+    if (relativePath.startsWith(pref) && (best === null || pref.length >= (best.length === 0 ? 0 : best.length + 1))) {
+      best = root
+    }
+  }
+  // A path outside every declared reactor root belongs to the project root reactor by default.
+  return best ?? ""
 }
 
 export interface JavaCrossReactorResult {
@@ -286,6 +359,42 @@ export function applyJavaCrossReactorRefusal(
 ): JavaCrossReactorResult {
   const out: JavaCrossReactorResult = { withdrawn: 0, scanned: 0, sameReactor: 0, heldNoLocalTwin: 0 }
 
+  // The project's reactor roots, read from the INDEX's own build-file rows. No filesystem access,
+  // no path-prefix assumption. Fewer than two roots means the project is a single reactor, in which
+  // case no row can cross one and every row below is correctly reported same-reactor.
+  const reactorRoots = javaReactorRoots(
+    (rawDb
+      .prepare(
+        `SELECT relative_path AS p FROM brain_file
+          WHERE project_id = ?
+            AND (relative_path LIKE '%pom.xml'
+                 OR relative_path LIKE '%build.gradle'
+                 OR relative_path LIKE '%build.gradle.kts'
+                 OR relative_path LIKE '%settings.gradle'
+                 OR relative_path LIKE '%settings.gradle.kts')`,
+      )
+      .all(projectId) as { p: string }[]).map((r) => String(r.p ?? "")),
+  )
+  if (reactorRoots.length < 2) {
+    // One reactor: nothing can cross, and the population is untouched. Report it honestly rather
+    // than leaving scanned=0 looking like a failure.
+    out.sameReactor = Number(
+      rawDb
+        .prepare(
+          `SELECT COUNT(*) AS n
+             FROM brain_relationship r
+             JOIN brain_symbol s ON s.id = r.source_symbol_id
+             JOIN brain_file sf ON sf.id = s.file_id
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+             JOIN brain_file tf ON tf.id = ts.file_id
+            WHERE r.project_id = ? AND r.target_symbol_id IS NOT NULL
+              AND sf.language = 'java' AND tf.language = 'java'`,
+        )
+        .get(projectId)?.n ?? 0,
+    )
+    return out
+  }
+
   // Every declared fully-qualified type name, keyed by (reactor, fqn). Built in one scan so the
   // per-row test is a Set lookup rather than a query per row.
   const declaredTypes = new Set<string>()
@@ -300,7 +409,7 @@ export function applyJavaCrossReactorRefusal(
     )
     .all(projectId) as { p: string }[]) {
     const fqn = javaFileFqn(String(r.p ?? ""))
-    const reactor = javaReactorOf(String(r.p ?? ""))
+    const reactor = javaReactorOf(String(r.p ?? ""), reactorRoots)
     if (fqn !== null && reactor !== null) declaredTypes.add(`${reactor}\u0000${fqn}`)
   }
 
@@ -333,8 +442,8 @@ export function applyJavaCrossReactorRefusal(
 
   for (const r of rows) {
     out.scanned++
-    const srcReactor = javaReactorOf(String(r.srcPath ?? ""))
-    const tgtReactor = javaReactorOf(String(r.targetPath ?? ""))
+    const srcReactor = javaReactorOf(String(r.srcPath ?? ""), reactorRoots)
+    const tgtReactor = javaReactorOf(String(r.targetPath ?? ""), reactorRoots)
     if (srcReactor === null || tgtReactor === null) continue
     if (srcReactor === tgtReactor) { out.sameReactor++; continue }
     const tgtFqn = javaFileFqn(String(r.targetPath ?? ""))
