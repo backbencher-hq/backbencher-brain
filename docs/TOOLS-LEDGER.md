@@ -199,7 +199,7 @@ own section with a sweep obligation.
 
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
-| 1 | `XLNG` `bb_cross_language` | `owner-xlng3` | ACTIVE — **6 rows VERIFIED** (001, 002, 003, 004, 008); latency 91–120 s → **19.4 s**; remaining XLNG-005/006/007 + sweep | GRPH |
+| 1 | `HLTH` `bb_health` | `owner-hlth` (new) | **`bb_cross_language` CLOSED 8/8** — slot refilled from the top of §1.3 | GRPH |
 | 2 | `PATT` `bb_patterns` | `owner-patt` — **owns the pen** (`owner-patt2` stood down on my ruling; the label had lied again) | ACTIVE — PATT-001 **126 s → 21 s measured**, still OPEN (4× the 5 s budget); authorised to fix `script/m64/verify-patterns-evidence-gate.ts` (8/45 pre-existing failures, verified by the Lead) | HLTH |
 | 3 | `GRPH` `bb_graph` | `owner-grph` | ACTIVE on GRPH-001 (false truncation) — no row moved yet | HLTH |
 | 4 | `ASK` `bb_ask` | `owner-ask2` (`owner-ask` handed over cleanly) | ACTIVE — ASK-003/004/005/006 VERIFIED; on ASK-008 (the gate that asserts the defect) and ASK-009 | ANLZ |
@@ -449,7 +449,14 @@ searched. `limit`/`file` follow the LSP twin. **Deep review not yet run.**
 | IMP-001 | — | Sweep obligation: verify the byte budget and the time ceilings (`totalTimeCeilingMs` 2965 / `walkTimeCeilingMs` 1500) are enforced, and that `timeBudgetExhausted` appears when they fire | unmeasured | INVESTIGATE | |
 | IMP-002 | — | Sweep obligation: confirm `file` disambiguation refuses a hint naming another copy rather than relabelling to it | unmeasured | INVESTIGATE | |
 
-### 2.14 · `bb_cross_language` — code `XLNG`
+### 2.14 · `bb_cross_language` — code `XLNG` — **LANE CLOSED 2026-12-09**
+
+All eight rows VERIFIED. Gate `validation/tools/bb_cross_language/verify-cross-language.ts` →
+`VERIFIED (48/48 passed, 8/8 mutants caught)`, exit 0. MCP door: `MCP VERIFY: ALL PASS`.
+Lead-verified independently: an evidenced `import-path` row now answers `factCount:1` with
+`tier:import_based, candidate:false`; the resolver folds case (`SETUPSTRIPEROUTES` →
+`setupStripeRoutes`) and resolves owned members (`indexes.indexes[0]` → `indexes[0]`); one call
+fell from **91–120 s to 19.4 s**.
 
 Handler `src/mcp/tools/bb_cross_language/handler.ts` · engine
 `src/lsp/cross_language_hover.ts`, `src/lsp/evidence_tier.ts` · docs
