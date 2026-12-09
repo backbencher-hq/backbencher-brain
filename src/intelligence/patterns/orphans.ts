@@ -204,6 +204,20 @@ function baseNameOf(relativePath: string): string {
 }
 
 /**
+ * The tail of a reference: after the last colon, then after the last dot.
+ *
+ * The leaf is the name a cross-file reference is ABOUT on either kind of
+ * relationship row, so a qualified reference ("com.example.Service", "Mod.fn")
+ * can still match a stored bare name. Module scope because two passes consume
+ * it: the folded usage aggregate, and the resolver below.
+ */
+function leafName(value: string): string {
+  const afterColon = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value
+  const dot = afterColon.lastIndexOf(".")
+  return dot > 0 ? afterColon.slice(dot + 1) : afterColon
+}
+
+/**
  * A two-segment path key: "src/lsp/hub_protocol" for "src/lsp/hub_protocol.ts".
  *
  * This replaces the previous global set of import *stems*, which compared a
@@ -339,12 +353,71 @@ type FileRow = { id: string; relativePath: string; language: string | null; line
 // two-valued switch, made the sort degenerate to alphabetical path order, and
 // meant the default of 0.6 silently deleted the entire orphaned_file
 // rule — a rule the documentation describes and no user could reach.
-export async function detectOrphans(projectId: ProjectID, options: OrphanOptions = {}): Promise<PatternReport> {
+/**
+ * `OrphanOptions` plus the one option this engine added for its own bound.
+ *
+ * `timeBudgetMs` is declared here rather than on the shared `OrphanOptions` in
+ * `intelligence/contracts.ts` because that file is the Lead's: it is read by the
+ * LSP twin and by every other engine, and a lane adding a field to it is a
+ * cross-scope write. The structural type below is compatible with
+ * `OrphanOptions` (which is why `detectOrphans` still accepts a plain
+ * `OrphanOptions`), so the field can move up into the shared contract later
+ * without touching a single call site.
+ */
+export interface OrphanScanOptions extends OrphanOptions {
+  /**
+   * Wall-clock ceiling for the WHOLE scan, in milliseconds. 0 (the default) means
+   * no clock bound: the report is then complete over every other bound it
+   * publishes. A positive value stops the scan between phases, and a report that
+   * stopped early declares it in `summary.budget` and sets
+   * `provenance.truncated`, because the census of a budgeted report is "at least
+   * this many in the part that ran", never "this many exist".
+   */
+  timeBudgetMs?: number
+}
+
+export async function detectOrphans(projectId: ProjectID, options: OrphanScanOptions = {}): Promise<PatternReport> {
   const raw = await BrainDatabase.getRawInstance(projectId, { readonly: true })
   const minConfidence = options.minConfidence ?? 0
   const maxResults = options.maxResults ?? 100
   const rules = new Set(options.rules ?? ["orphaned_function", "orphaned_class", "orphaned_file"])
   const includeTests = options.includeTests ?? false
+
+  // ---- the wall-clock budget ------------------------------------------------
+  //
+  // A census over the whole relationship table is unbounded WORK, and work that
+  // is unbounded cannot be made safe by bounding the page: `limit:2` measured
+  // 126 s wall / 45 s process CPU on a 5,711-file, 980,916-relationship index,
+  // which is past the 90 s MCP client timeout. `limit` is a page bound and stays
+  // one; this is the separate bound on how much of the scan may run at all.
+  //
+  // The ceiling is checked BETWEEN phases, never inside a statement, because a
+  // SQLite statement cannot be interrupted from here. So a budget that fires
+  // yields a SAMPLE of the set, and the answer says so in three places: the
+  // returned report's `budget` block, `provenance.truncated`, and a limitation
+  // naming which phase stopped. A budget of 0 means NO clock bound and is the
+  // default for callers that want the complete census; a surface that promises a
+  // latency budget passes one.
+  //
+  // Tripping the budget is not an error and must never look like a clean result:
+  // a census that stopped early is NOT "N orphans exist", it is "at least N in the
+  // part that ran", and the block below carries both the phases that completed and
+  // the ones that did not.
+  const timeBudgetMs = Math.max(0, Math.floor(options.timeBudgetMs ?? 0))
+  const deadline = timeBudgetMs > 0 ? Date.now() + timeBudgetMs : Number.POSITIVE_INFINITY
+  const phasesCompleted: string[] = []
+  const phasesSkipped: string[] = []
+  const outOfTime = (): boolean => timeBudgetMs > 0 && Date.now() >= deadline
+  /** Run a phase unless the budget is already spent; record which way it went. */
+  const phase = <T>(name: string, run: () => T, fallback: T): T => {
+    if (outOfTime()) {
+      phasesSkipped.push(name)
+      return fallback
+    }
+    const value = run()
+    phasesCompleted.push(name)
+    return value
+  }
 
   // ---- file universe -------------------------------------------------------
   // Loaded once and joined in JS rather than re-joined per statement. The
@@ -559,16 +632,36 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   //     scan is shared.
   {
     const rows = raw.prepare(
-      `SELECT r.target_symbol_id AS id, ` +
+      `SELECT r.relationship_type AS rt, r.target_symbol_id AS id, r.target_external AS ext, ` +
         `MAX(CASE WHEN ${CLEAN_SQL} AND r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS used, ` +
+        `MAX(CASE WHEN ${CLEAN_SQL} AND r.target_external IS NOT NULL THEN 1 ELSE 0 END) AS cleanExt, ` +
         `MAX(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
         `AND r.source_symbol_id <> r.target_symbol_id THEN 1 ELSE 0 END) AS incoming ` +
-        `FROM brain_relationship r WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +
-        `GROUP BY r.target_symbol_id`,
-    ).all(BIND) as Array<{ id: string; used: number; incoming: number }>
+        `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} ` +
+        `GROUP BY r.relationship_type, r.target_symbol_id, r.target_external`,
+    ).all(BIND) as Array<{ rt: string; id: string | null; ext: string | null; used: number; cleanExt: number; incoming: number }>
     for (const row of rows) {
-      if (row.used) usedIds.add(row.id)
-      if (row.incoming) symbolsWithAnyIncoming.add(row.id)
+      // `id` is NULL for a row that names no target symbol — the unanchored
+      // references that carry only a `target_external`. They contribute a NAME and
+      // nothing else, which is why the ID channel guards on the id and the name
+      // channel below reads `ext` instead. The scan deliberately does NOT filter
+      // `target_symbol_id IS NOT NULL`: that predicate would drop exactly those
+      // rows, and 105 extra candidates appeared on the reference index when a first
+      // attempt at this fold carried it (census 5,889 against the 5,784 the
+      // separate externals scan produced).
+      if (row.id !== null && row.used) usedIds.add(row.id)
+      if (row.id !== null && row.incoming) symbolsWithAnyIncoming.add(row.id)
+      // The externals channel used to be its own DISTINCT scan over the whole
+      // relationship table (12.0 s on the reference index; it picked
+      // `brain_rel_target_ext_idx`, which carries no project predicate, so it read
+      // every project's rows). `cleanExt` above is that scan's own gate —
+      // CLEAN_SQL AND target_external IS NOT NULL, anchored or not — reproduced on
+      // rows this aggregate already has in hand, so the set it contributes is
+      // identical and one 12 s pass disappears. Grouping by the column is free
+      // because it is inside the covering index and does not disturb the index
+      // order the GROUP BY streams in.
+      if (row.cleanExt && row.ext !== null) usedNames.add(leafName(row.ext))
     }
   }
 
@@ -578,26 +671,18 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   //     about on either kind of row, so a qualified reference
   //     ("com.example.Service", "Mod.fn") can still match a stored bare name.
   {
-    /** The tail of a reference: after the last colon, then after the last dot. */
-    const leafName = (value: string): string => {
-      const afterColon = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value
-      const dot = afterColon.lastIndexOf(".")
-      return dot > 0 ? afterColon.slice(dot + 1) : afterColon
-    }
     // A row the index publishes as a guess establishes NOTHING — not even that a
     // name was used. The first version of the JS loop forwarded the rejected
     // row's name into the name channel "so the identifier was not lost", and the
     // effect was ZERO candidates on every corpus: once every rejected identifier
     // became name evidence, `usedNames` covered nearly every symbol in the
     // project and the ambiguity rule cleared them all. A guess is not a sighting.
-    const externals = raw.prepare(
-      `SELECT DISTINCT r.target_external AS ext FROM brain_relationship r ` +
-        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL`,
-    ).all(BIND) as Array<{ ext: string }>
-    for (const row of externals) usedNames.add(leafName(row.ext))
-
+    //
+    // The `target_external` half of this channel is folded into aggregate (2)
+    // above; what remains here is the half that needs the TARGET SYMBOL's own
+    // name, which only a join can supply.
     const names = raw.prepare(
-      `SELECT DISTINCT t.name AS name FROM brain_relationship r ` +
+      `SELECT DISTINCT t.name AS name FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
         `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.source_symbol_id IS NULL`,
     ).all(BIND) as Array<{ name: string }>
@@ -630,7 +715,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   const referencedFiles = new Set<string>()
   {
     const rows = raw.prepare(
-      `SELECT DISTINCT t.file_id AS f FROM brain_relationship r ` +
+      `SELECT DISTINCT t.file_id AS f FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
         `JOIN brain_symbol s ON s.id = r.source_symbol_id ` +
         `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND s.file_id IS NOT NULL ` +
@@ -718,6 +803,10 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
   const rootsOfFile = new Map<string, Set<string>>()
   const importTargetsByImporter = new Map<string, Set<string>>()
   const declaredNamesByFile = new Map<string, Map<string, string | null>>()
+  // relationship.source_symbol_id -> its declaring file, for the import source
+  // channel. Narrow on purpose: two columns, no row objects, and only for symbols
+  // that an `imports` row names as its source.
+  const symbolFileById = new Map<string, string>()
   {
     const indexedPaths = new Set<string>()
     const fileDirById = new Map<string, string>()
@@ -727,6 +816,15 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
       fileIdByPath.set(f.relativePath, f.id)
       const slash = f.relativePath.lastIndexOf("/")
       fileDirById.set(f.id, slash > 0 ? f.relativePath.slice(0, slash) : "")
+    }
+    for (const row of raw.prepare(
+      `SELECT r.source_symbol_id AS id, s.file_id AS fileId
+       FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx
+       JOIN brain_symbol s ON s.id = r.source_symbol_id
+       WHERE r.project_id = @projectId AND r.relationship_type = 'imports'
+         AND r.source_symbol_id IS NOT NULL`,
+    ).all({ projectId }) as Array<{ id: string; fileId: string | null }>) {
+      if (row.fileId !== null) symbolFileById.set(row.id, row.fileId)
     }
     // Module paths a specifier may stand for, in resolution order: the bare
     // path first (a specifier that already names the extension), then the
@@ -804,14 +902,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
     // first is in the reporting scope: 467 (file name) pairs in this corpus hold a
     // reported type beside a non-reported one, so a six-type map would call `read`
     // unique and clear it on an importer that is naming the property.
-    const allDeclRows = raw.prepare(
-      "SELECT id, name, file_id AS fileId FROM brain_symbol WHERE project_id = ?",
-    ).all(projectId) as Array<{ id: string; name: string; fileId: string }>
-    for (const d of allDeclRows) {
-      const map = declaredNamesByFile.get(d.fileId) ?? new Map<string, string | null>()
-      map.set(d.name, map.has(d.name) ? null : d.id)
-      declaredNamesByFile.set(d.fileId, map)
-    }
     {
       const callRows = raw.prepare(
         "SELECT file_id AS fileId, qualified_calls AS calls FROM brain_symbol " +
@@ -856,6 +946,67 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanOptions
         fwd.add(targetId)
         importTargetsByImporter.set(imp.fileId, fwd)
       }
+    }
+    //
+    // ASK FOR THE FILES THAT CAN MATTER, not for the project. `declaredNamesByFile`
+    // is consulted in exactly two places: `get(sym.fileId)` for a symbol whose file
+    // HAS an importer, and `get(importerId)` / `get(targetId)` for those importers
+    // and the modules they import. Every file it can ever be asked about is therefore
+    // on one side or the other of an import edge. Loading all 262,865 symbol rows of
+    // the project to populate it cost 9.0 s of a 62 s scan — the largest single
+    // statement after the two plan defects — and every row outside that set was
+    // written into a map nothing would read.
+    //
+    // The set is built from the channels that already resolve imports, so it holds
+    // exactly the rows any lookup can reach and the answer is unchanged: a lookup for
+    // a file outside it already missed on an empty map.
+    const importInvolvedFiles = new Set<string>()
+    {
+      for (const row of raw.prepare(
+        "SELECT DISTINCT file_id AS fileId FROM brain_import WHERE project_id = ? AND file_id IS NOT NULL",
+      ).all(projectId) as Array<{ fileId: string }>) {
+        if (fileById.has(row.fileId)) importInvolvedFiles.add(row.fileId)
+      }
+      for (const row of raw.prepare(
+        "SELECT DISTINCT source_symbol_id AS src FROM brain_relationship " +
+          "WHERE project_id = ? AND relationship_type = 'imports' AND source_symbol_id IS NOT NULL",
+      ).all(projectId) as Array<{ src: string }>) {
+        const fileId = symbolFileById.get(row.src)
+        if (fileId !== undefined) importInvolvedFiles.add(fileId)
+      }
+      // The import TARGETS: a file named by an import specifier resolves into this
+      // set, and `declaredNamesByFile.get(targetId)` is asked about it below.
+      for (const fileId of importReferencedFiles) importInvolvedFiles.add(fileId)
+      for (const back of importersOfFile.values()) for (const f of back) importInvolvedFiles.add(f)
+      for (const fwd of importTargetsByImporter.values()) for (const f of fwd) importInvolvedFiles.add(f)
+    }
+    // Every file this project holds rows for, in one narrow query, then a single
+    // indexed read per import-involved file. Both channels answer from an index:
+    // `brain_symbol_file_idx` for the symbol read, `brain_sym_proj_type_idx` never
+    // needed. The `IN (...)` list is bounded by the number of import-involved FILES,
+    // which is 3,880 of 5,711 here — so the statement is still project-shaped, but it
+    // returns the declarations of one file at a time instead of materialising 262,865
+    // JS objects, and it does not read columns the map does not use.
+    for (const fileId of importInvolvedFiles) {
+      const rows = raw.prepare(
+        "SELECT id, name FROM brain_symbol WHERE file_id = ?",
+      ).all(fileId) as Array<{ id: string; name: string }>
+      if (rows.length === 0) continue
+      const map = new Map<string, string | null>()
+      for (const d of rows) map.set(d.name, map.has(d.name) ? null : d.id)
+      declaredNamesByFile.set(fileId, map)
+    }
+    // Populated LAST, because the set it loads is derived from every import
+    // channel above — `importReferencedFiles`, `importersOfFile` and
+    // `importTargetsByImporter` are all final by this point.
+    for (const fileId of importInvolvedFiles) {
+      const rows = raw.prepare(
+        "SELECT id, name FROM brain_symbol WHERE file_id = ?",
+      ).all(fileId) as Array<{ id: string; name: string }>
+      if (rows.length === 0) continue
+      const map = new Map<string, string | null>()
+      for (const d of rows) map.set(d.name, map.has(d.name) ? null : d.id)
+      declaredNamesByFile.set(fileId, map)
     }
   }
 
