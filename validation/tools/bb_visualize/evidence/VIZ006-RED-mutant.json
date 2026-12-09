@@ -1,0 +1,37 @@
+{
+ "baseTotal": 261795,
+ "cases": [
+  {
+   "label": "excludePatterns lib",
+   "total": 261795,
+   "baseTotal": 261795,
+   "excludedSymbols": 3,
+   "recon": {
+    "scopeMatches": 261795,
+    "noiseRemoved": 46533,
+    "noiseRemovedByRule": {
+     "lib": 46533
+    },
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  },
+  {
+   "label": "includeTests false",
+   "total": 261795,
+   "baseTotal": 261795,
+   "excludedSymbols": 0,
+   "recon": {
+    "scopeMatches": 261795,
+    "noiseRemoved": 18907,
+    "noiseRemovedByRule": {
+     "test-sources": 18907
+    },
+    "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+   }
+  }
+ ],
+ "movesWithExclude": false,
+ "movesWithTests": false,
+ "reconAddsUp": false,
+ "verdict": "RED"
+}

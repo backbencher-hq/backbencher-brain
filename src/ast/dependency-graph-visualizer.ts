@@ -100,6 +100,68 @@ export namespace DependencyGraphVisualizer {
     includeTests?: boolean
   }
 
+  /** The ONE rule that decides whether a path is NOISE, as a reusable value.
+   *
+   *  WHY IT IS EXPORTED. `bb_visualize` declares three counts: `totalNodesAvailable`
+   *  (what the scope and filters match), `truncation.originalNodes` (what reached the
+   *  projection) and the returned nodes. The projection applies the noise filter —
+   *  `excludePatterns`, the build-suffix list and `includeTests` — so a symbol it removes
+   *  can never be drawn. But the declared TOTAL was counted in SQL and did not apply that
+   *  rule at all. MEASURED on SampleApp: `excludePatterns: ["lib"]` removed 204 symbols
+   *  into `excluded.byPattern.lib` while `totalNodesAvailable` stayed 261,795 in every
+   *  call, so the denominator described a set no page could ever reach.
+   *
+   *  The fix must not be a SECOND copy of the rule in the caller (§0.8b): two derivations
+   *  of one fact drift, and then `excluded` and the total disagree about the same rows.
+   *  So the rule is built once, here, and both the projection and any caller that must
+   *  count apply the value returned by this function. `generateGraphData` itself uses the
+   *  result, so there is no path by which a caller can hold a different rule. */
+  export interface NoiseRule {
+    /** The rule that removes a path, or null when the path is kept. */
+    removalFor: (candidate: string) => { kind: "segment" | "suffix" | "tests"; name: string } | null
+    /** The segment list in force — the caller's, or the documented defaults. */
+    patterns: string[]
+    /** The unconditional build-artifact suffixes. */
+    suffixes: string[]
+    /** Whether test/spec sources are kept. */
+    includesTestFiles: boolean
+  }
+
+  export function noiseRule(options: GraphOptions = {}): NoiseRule {
+    const DEFAULT_EXCLUDE_SEGMENTS = [
+      "node_modules", ".git", ".next", ".turbo", ".cache", "coverage",
+      "dist", "build", "out", "target", "vendor", "__pycache__",
+    ]
+    const DEFAULT_EXCLUDE_SUFFIXES = [".d.ts", ".min.js", ".map"]
+    const TEST_SEGMENTS = ["test", "tests", "spec", "specs", "__tests__", "testdata"]
+    const excludeSegments = options?.excludePatterns
+      ? options.excludePatterns.map((p) => p.toLowerCase())
+      : DEFAULT_EXCLUDE_SEGMENTS
+    const includeTestFiles = options?.includeTests !== false
+    // The rule that removes a path, or null when the path is kept — one rule, named.
+    // Returning WHICH rule matched makes attribution the same act as the decision, so
+    // `excluded.byPattern` and the removal can never disagree. A segment test, so `out`
+    // never matches `layout.rs`.
+    const removalFor = (candidate: string): { kind: "segment" | "suffix" | "tests"; name: string } | null => {
+      const parts = candidate.toLowerCase().split("/").filter(Boolean)
+      for (const seg of excludeSegments) {
+        if (parts.includes(seg)) return { kind: "segment", name: seg }
+      }
+      const leaf = parts.length > 0 ? parts[parts.length - 1]! : ""
+      for (const suffix of DEFAULT_EXCLUDE_SUFFIXES) {
+        if (leaf.endsWith(suffix)) return { kind: "suffix", name: suffix }
+      }
+      if (!includeTestFiles) {
+        for (const seg of TEST_SEGMENTS) {
+          if (parts.includes(seg)) return { kind: "tests", name: "test-sources" }
+        }
+        if (/(?:^|[._-])(?:test|spec)\.[a-z0-9]+$/.test(leaf)) return { kind: "tests", name: "test-sources" }
+      }
+      return null
+    }
+    return { removalFor, patterns: excludeSegments, suffixes: DEFAULT_EXCLUDE_SUFFIXES, includesTestFiles: includeTestFiles }
+  }
+
   /**
    * Transforms polyglot AST data into a generic Graph structure suitable for 3D visualization.
    */

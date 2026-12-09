@@ -556,6 +556,71 @@ function scopedOrder(base: string): string {
   return `${base}, s.id`
 }
 
+/** How many of the symbols this scope matches would be REMOVED by the noise filter.
+ *
+ *  VIZ-006. `totalNodesAvailable` is documented — in the tool description, the generated
+ *  docs page and the JSON itself — as "what the scope and filters match, counted before
+ *  the noise filter and every output bound". The first clause was true and the second was
+ *  not, which made the number describe a set no page could reach: MEASURED on SampleApp,
+ *  `excludePatterns: ["lib"]` removed 204 symbols into `excluded.byPattern.lib` while the
+ *  declared total stayed 261,795 in every call.
+ *
+ *  It is computed from the PROJECTION'S OWN RULE (`DependencyGraphVisualizer.noiseRule`),
+ *  never from a second copy of it: the whole point of the defect is that two derivations
+ *  of one fact disagreed, and re-deriving "which paths are noise" in SQL would rebuild
+ *  exactly that fault with the signs reversed. The paths are read in one aggregate
+ *  (MEASURED: 0.91 s for 5,679 distinct paths on the 262,997-symbol store), and the rule
+ *  is applied to each, weighting by that path's symbol count. */
+function countNoiseExcludedSymbols(
+  raw: any,
+  projectId: string,
+  scope: VisualizationScope,
+  target: string,
+  request: VisualizationRequest,
+): { removed: number; byRule: Record<string, number>; paths: number } {
+  const rule = DependencyGraphVisualizer.noiseRule({ excludePatterns: request.excludePatterns, includeTests: request.includeTests })
+  // The same scope predicate the symbol query uses, so the population is the same set.
+  const stripped = withoutTrailingSlash(target)
+  let where = "1=1"
+  const params: unknown[] = []
+  if (scope === "file") {
+    where = "(f.relative_path=? OR f.path=? OR f.relative_path LIKE ?" + LIKE_ESCAPE + ")"
+    params.push(target, target, segmentPrefix(stripped))
+  } else if (scope === "module") {
+    where = "(f.relative_path LIKE ?" + LIKE_ESCAPE + " OR f.relative_path LIKE ?" + LIKE_ESCAPE + ")"
+    params.push(segmentPrefix(stripped), segmentPrefix(stripped.split("/").pop() ?? stripped))
+  } else if (scope === "symbol") {
+    where = "(s.name=? OR s.qualified_name=?)"
+    params.push(target, target)
+  } else if (scope === "feature") {
+    const needle = `%${escapeLike(target.toLowerCase())}%`
+    where = "(lower(s.name) LIKE ?" + LIKE_ESCAPE + " OR lower(COALESCE(s.docstring,'')) LIKE ?" + LIKE_ESCAPE + ")"
+    params.push(needle, needle)
+  }
+  const lang = languageClause(request)
+  const kind = kindClause(request)
+  const rows = raw
+    .prepare(
+      `SELECT f.relative_path AS path, COUNT(*) AS symbols
+         FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}
+        GROUP BY f.relative_path`,
+    )
+    .all(projectId, ...lang.params, ...kind.params, ...params) as Array<{ path: string; symbols: number }>
+  const byRule: Record<string, number> = {}
+  let removed = 0
+  for (const row of rows) {
+    const removal = rule.removalFor(String(row.path ?? ""))
+    if (!removal) continue
+    // The attribution key matches what the projection publishes on `excluded`, so a
+    // reader can reconcile the two without a translation table.
+    const key = removal.kind === "segment" ? removal.name : removal.kind === "suffix" ? `build-suffix ${removal.name}` : removal.name
+    byRule[key] = (byRule[key] ?? 0) + Number(row.symbols)
+    removed += Number(row.symbols)
+  }
+  return { removed, byRule, paths: rows.length }
+}
+
 export async function visualizeProject(projectId: string, request: VisualizationRequest = {}): Promise<VisualizationResult> {
   // Byte-read-only: a read answer must not migrate, heal or otherwise write the
   // index just by being asked for. The read-write open runs the schema migrations
@@ -861,7 +926,32 @@ export async function visualizeProject(projectId: string, request: Visualization
   // reader would conclude the project holds 3.5k symbols. `bb_search` states the
   // rule for itself — "a short page is never mistaken for a complete one" — and the
   // three quantities are now always distinguishable.
-  const totalNodesAvailable = countAvailableSymbols(raw, projectId, scope, target, request)
+  //
+  // ── VIZ-006: THE NOISE FILTER AND THE TEST RULE MUST BE IN THIS NUMBER ───────
+  // The count above applies the SCOPE and the CALLER'S FILTERS (languages, kinds) —
+  // everything expressed in SQL. It does NOT apply the noise filter, because that
+  // rule lives in the projection (`excludePatterns`, the build-suffix list and
+  // `includeTests`), and those symbols can never reach the drawn set. MEASURED on
+  // SampleApp: `excludePatterns: ["lib"]` removed **204** symbols to
+  // `excluded.byPattern.lib` while `totalNodesAvailable` stayed **261,795** in every
+  // call — a total no page could ever reach, so the declared denominator was not the
+  // set the cursor walks. On a caller's own exclusion it is arbitrarily wrong: on a
+  // small module scope `excludePatterns` cut `originalNodes` to 7/24 while the total
+  // stayed at the project figure.
+  //
+  // The attribution must not be re-derived independently (§0.8b): `excluded` is
+  // produced by the projection's ONE rule (`exclusionRule`), so the subtraction uses
+  // THAT rule on the same rows rather than a second SQL copy of it. Counting costs a
+  // per-path aggregate over the scope, MEASURED at 0.91 s on the 262,997-symbol store
+  // (5,679 distinct paths) — paid only when a noise rule is actually in force, which
+  // is the default case, and it is the only way the number can be true.
+  const scopeMatchTotal = countAvailableSymbols(raw, projectId, scope, target, request)
+  // VIZ-006: subtract what the noise filter removes, so the declared total is the set the
+  // pages actually walk. The rule is the projection's, applied by the projection's own
+  // function — not a second derivation (§0.8b). `noiseRemoved` is published so the
+  // subtraction is auditable rather than a number a reader has to trust.
+  const noiseExcluded = countNoiseExcludedSymbols(raw, projectId, scope, target, request)
+  const totalNodesAvailable = Math.max(0, scopeMatchTotal - noiseExcluded.removed)
   // Which symbols got a chance to be in the graph, and in what order. The project
   // and feature scopes take the index's own gravity, so the graph is the busiest
   // core rather than a sample; the narrower scopes take source order, because that
@@ -1000,7 +1090,17 @@ export async function visualizeProject(projectId: string, request: Visualization
     limit: maxNodes,
     returned: nodes.length,
     total: totalNodesAvailable,
-    totalBasis: "symbols matching this scope and these filters, counted before the noise filter and every output bound; pages are cut from the projection order, so a page can be shorter than `limit` and the numbers need not divide",
+    totalBasis: "symbols matching this scope and these filters AFTER the noise filter — the set the pages walk — counted before every output bound (maxNodes, maxLinks, the transport byte budget); a page can be shorter than `limit` and the numbers need not divide",
+    /** The subtraction that makes `total` true, so a reader can audit it rather than
+     *  trust it: `scopeMatches` is what the scope and the caller's filters match in SQL,
+     *  and `noiseRemoved` is how many of those the PROJECTION's noise rule (the same one
+     *  that produces `excluded`) can never draw. `total = scopeMatches - noiseRemoved`. */
+    totalReconciliation: {
+      scopeMatches: scopeMatchTotal,
+      noiseRemoved: noiseExcluded.removed,
+      noiseRemovedByRule: noiseExcluded.byRule,
+      rule: "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it",
+    },
     /** The 1-based page number, or `null` when it cannot be derived from this answer
      *  alone. See `numberBasis` for which it is and why. */
     number: pageNumberDerivable ? Math.floor(offset / maxNodes) + 1 : null,

@@ -1,0 +1,61 @@
+[
+ {
+  "label": "project default",
+  "ms": 617,
+  "total": 261795,
+  "recon": {
+   "scopeMatches": 261795,
+   "noiseRemoved": 0,
+   "noiseRemovedByRule": {},
+   "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+  }
+ },
+ {
+  "label": "project excludePatterns",
+  "ms": 574,
+  "total": 215262,
+  "recon": {
+   "scopeMatches": 261795,
+   "noiseRemoved": 46533,
+   "noiseRemovedByRule": {
+    "lib": 46533
+   },
+   "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+  }
+ },
+ {
+  "label": "project includeTests=false",
+  "ms": 620,
+  "total": 242888,
+  "recon": {
+   "scopeMatches": 261795,
+   "noiseRemoved": 18907,
+   "noiseRemovedByRule": {
+    "test-sources": 18907
+   },
+   "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+  }
+ },
+ {
+  "label": "module wallet (small scope)",
+  "ms": 26,
+  "total": 1240,
+  "recon": {
+   "scopeMatches": 1240,
+   "noiseRemoved": 0,
+   "noiseRemovedByRule": {},
+   "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+  }
+ },
+ {
+  "label": "symbol scope",
+  "ms": 25,
+  "total": 1383,
+  "recon": {
+   "scopeMatches": 1383,
+   "noiseRemoved": 0,
+   "noiseRemovedByRule": {},
+   "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+  }
+ }
+]
