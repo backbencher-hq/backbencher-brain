@@ -27,7 +27,13 @@ const cases: Array<{ lang: string; source: string; expect: string }> = [
   {
     lang: "bash",
     expect: "code_injection",
-    source: `F=$(curl -s http://x/y)\necho "$(cat $F)"\n`,
+    // CORRECTED: the old fixture was a curl in COMMAND position plus a
+    // QUOTED substitution. The first is the program being run, not data
+    // (SEC-008); the second sits inside a double-quoted string, which the
+    // bash masker blanks by design, so no rule can see it. This fixture
+    // carries a source a command actually consumes, unquoted.
+    source: "F=$1\nout=$(cat $F)\necho $out\n",
+
   },
 ]
 
