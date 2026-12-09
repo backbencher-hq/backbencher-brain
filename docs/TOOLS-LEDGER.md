@@ -200,7 +200,7 @@ own section with a sweep obligation.
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
 | 1 | `XLNG` `bb_cross_language` | `owner-xlng3` (reopened: `owner-xlng` went inactive after `49618e5ac`; the previous stand-down owner handed off cleanly) | ACTIVE — XLNG-001/002-mechanism landed; **XLNG-008 (self-contradictory candidate label) is next**, then XLNG-003 latency | GRPH |
-| 2 | `PATT` `bb_patterns` | `owner-patt2` — **owns the pen** (`owner-patt` is a stale label, scope quiet) | ACTIVE — PATT-001 measured **77.8 s**, still OPEN; covering-index reorder committed as a step | HLTH |
+| 2 | `PATT` `bb_patterns` | `owner-patt` — **owns the pen** (`owner-patt2` stood down on my ruling; the label had lied again) | ACTIVE — PATT-001 **126 s → 21 s measured**, still OPEN (4× the 5 s budget); authorised to fix `script/m64/verify-patterns-evidence-gate.ts` (8/45 pre-existing failures, verified by the Lead) | HLTH |
 | 3 | `GRPH` `bb_graph` | `owner-grph` (new) | **`bb_search` CLOSED 9/9 and its slot refilled from the top of §1.3.** ACTIVE on GRPH-001 (false truncation) | HLTH |
 | 4 | `ASK` `bb_ask` | `owner-ask2` (`owner-ask` handed over cleanly) | ACTIVE — ASK-003/004/005/006 VERIFIED; on ASK-008 (the gate that asserts the defect) and ASK-009 | ANLZ |
 
