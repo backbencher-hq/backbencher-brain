@@ -1,0 +1,16 @@
+{
+  "method": "keyword-fallback",
+  "fallbackReason": "no-vector-above-threshold",
+  "measured": true,
+  "embeddingCoverage": {
+    "embedded": 146,
+    "symbols": 262865,
+    "ratio": 0.000555418180434824
+  },
+  "embeddingCoverageKeyPresent": true,
+  "libraryCoverage": {
+    "embedded": 6730,
+    "symbols": 262865,
+    "ratio": 0.025602495577577843
+  }
+}

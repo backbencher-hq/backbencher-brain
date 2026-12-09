@@ -100,7 +100,23 @@ await flushBackgroundEmbeddings()
   const retrieval = res.retrieval
   harness.check("retrieval: route-specific provenance class", res.provenance.evidenceClass === "semantic_candidate", res.provenance.evidenceClass)
   harness.check("retrieval: answer labels itself search results, not a verified answer", res.answer.includes("search results, not a verified answer"), res.answer.slice(0, 120))
-  harness.check("retrieval: comparison facts are present (model-space coverage)", !!retrieval?.embeddingCoverage && !!retrieval?.libraryCoverage, JSON.stringify({ comparable: retrieval?.embeddingCoverage, library: retrieval?.libraryCoverage }))
+  // ASK-003: this used to demand `embeddingCoverage` on EVERY retrieval answer, which
+  // forced the engine to publish `{embedded:0, symbols:2, ratio:0}` on a question that
+  // was never embedded — an unmeasured 0 rendered as a measured 0%. The contract is
+  // not "coverage is always present"; it is "coverage is present exactly when a
+  // comparison ran, and its absence is DECLARED as `measured:false`". Asserting the
+  // old shape would keep the defect alive through a green gate.
+  {
+    const measured = retrieval?.measured === true
+    const hasCoverage = !!retrieval?.embeddingCoverage
+    harness.check(
+      "retrieval: comparison facts are declared — coverage present iff a comparison RAN",
+      measured ? hasCoverage : !hasCoverage,
+      JSON.stringify({ measured, comparable: retrieval?.embeddingCoverage, library: retrieval?.libraryCoverage }),
+    )
+    harness.check("retrieval: the measured fact is published, never implied", typeof retrieval?.measured === "boolean", `measured=${retrieval?.measured}`)
+    harness.check("retrieval: library coverage is a real count even when nothing was compared", !!retrieval?.libraryCoverage, JSON.stringify(retrieval?.libraryCoverage))
+  }
   harness.check("retrieval: scan facts are present", typeof retrieval?.scannedRows === "number" && typeof retrieval?.scanCap === "number", JSON.stringify({ scanned: retrieval?.scannedRows, cap: retrieval?.scanCap }))
   harness.check("retrieval: bounds are declared", typeof res.bounds?.returned === "number" && "truncated" in res.bounds, JSON.stringify(res.bounds))
   if (retrieval?.method === "keyword-fallback") {

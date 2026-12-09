@@ -1,0 +1,17 @@
+{
+  "method": "keyword-fallback",
+  "fallbackReason": "embedding-timeout",
+  "embeddingTimedOut": true,
+  "measured": false,
+  "embeddingCoverage": {
+    "embedded": 0,
+    "symbols": 262865,
+    "ratio": 0
+  },
+  "embeddingCoverageKeyPresent": true,
+  "libraryCoverage": {
+    "embedded": 6730,
+    "symbols": 262865,
+    "ratio": 0.025602495577577843
+  }
+}

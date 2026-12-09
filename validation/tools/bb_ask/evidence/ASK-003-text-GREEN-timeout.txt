@@ -1,0 +1,2 @@
+[retrieval: method=keyword-fallback, queryModel=none, indexModel=none, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=3% (6730/262865 across all models), reason=embedding-timeout, scanned=0/20000, keywordMatches=7703 (capped), candidates=0, embeddingTimeout=1ms (fell back to keyword-fallback)]
+[bounds: returned=2, totalMatches=7703, truncated=true, truncationReason=the keyword match set was capped by the lexical engine's own bound; 7703 match(es) were ranked, and this page shows 2]
