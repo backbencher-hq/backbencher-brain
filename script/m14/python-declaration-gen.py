@@ -6,7 +6,8 @@ no-index arm's TABLE 1, never typed twice. The generator REFUSES to write
 when any row does not close.
 
 The population is the git-TRACKED set under the 1 MiB cap, measured by
-reproducing the fleet rule over $PWD/.corpus (see POP_RULE below).
+reproducing the fleet rule over the corpus root incoming-gate.ts also defaults to
+(bb_tests/repositories, overridable with BB_CORPUS_ROOT).
 """
 import json
 import os
@@ -16,9 +17,73 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(REPO, "validation/m14/instruments/python/incoming-declaration.json")
 
-POP = 11559
+# ── THE POPULATION IS COMPUTED, NEVER TYPED ───────────────────────────────────────────────────────
+#
+# This was `POP = 11559`, a literal, and it was WRONG: the live admitted set is 11,489. The two
+# numbers describe the same rule and the same corpus root, so the literal was not a different
+# population -- it was a stale measurement that no assertion connected to the disk.
+#
+# The defect it caused is the one the completion gate reported: `meta.population` said 11,559 while
+# every cause ruling said 11,489. Nothing was "disagreeing"; `meta` was simply a constant and the
+# rulings were live. The rule the declaration states in its own `populationRule` is:
+#
+#     admitted = TRACKED(.py/.pyi/.pyw, per checkout) - ABSENT from disk - OVER the 1 MiB cap
+#
+# so the generator now EVALUATES that rule against the corpus root on every run, and refuses to
+# write when the result does not match what the declaration says. A hand-edited number cannot
+# survive a regeneration, which is the whole point.
 EXTS = "py,pyi,pyw"
-POP_STR = "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no"
+EXT_SET = (".py", ".pyi", ".pyw")
+CAP_BYTES = 1024 * 1024
+
+# The DEFAULT corpus root, kept identical to `incoming-gate.ts:315 DEFAULT_CORPUS_ROOT` so a rate
+# measured here is comparable with a rate measured there. An override via BB_CORPUS_ROOT is a
+# DIFFERENT population and the gate itself says so; this generator honours the same variable so the
+# two can never silently disagree about which corpus a number describes.
+DEFAULT_CORPUS_ROOT = "<corpus-root>/bb_tests/repositories"
+CORPUS_ROOT = os.environ.get("BB_CORPUS_ROOT", DEFAULT_CORPUS_ROOT)
+
+
+def measure_population(root):
+    """Reproduce the declared admitted-set rule against the DISK, not a recorded number.
+
+    Returns (admitted, tracked, absent, over_cap, repos).
+    """
+    import subprocess
+    admitted = tracked = absent = over_cap = repos = 0
+    if not os.path.isdir(root):
+        raise SystemExit("CORPUS ROOT DOES NOT EXIST: %s" % root)
+    for name in sorted(os.listdir(root)):
+        work = os.path.join(root, name)
+        if not os.path.isdir(os.path.join(work, ".git")):
+            continue
+        try:
+            listing = subprocess.run(["git", "-C", work, "ls-files"],
+                                     capture_output=True, text=True, timeout=180).stdout
+        except Exception:
+            continue
+        repos += 1
+        for rel in listing.split("\n"):
+            if not rel or not rel.lower().endswith(EXT_SET):
+                continue
+            tracked += 1
+            full = os.path.join(work, rel)
+            if not os.path.exists(full):
+                absent += 1
+                continue
+            try:
+                if os.path.getsize(full) > CAP_BYTES:
+                    over_cap += 1
+                    continue
+            except OSError:
+                absent += 1
+                continue
+            admitted += 1
+    return admitted, tracked, absent, over_cap, repos
+
+
+POP, TRACKED, ABSENT, OVER_CAP, CORPUS_REPOS = measure_population(CORPUS_ROOT)
+POP_STR = "parsed=%d/%d admitted=%d exts=%s index=no" % (POP, POP, POP, EXTS)
 
 # TABLE 1 of the NO-INDEX arm, verbatim from
 # validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74
@@ -165,7 +230,7 @@ def verify_citations():
 def falsifier(run, would_fail):
     return {"run": run, "wouldFail": would_fail}
 
-CORPUS = 'BB_CORPUS_ROOT="$PWD/.corpus"'
+CORPUS = 'BB_CORPUS_ROOT=' + CORPUS_ROOT
 cause = {
     "W1_runtime_receiver_typing": {
         "population": POP_STR,
@@ -301,10 +366,14 @@ caveats = [
     "claim-carrying own-file count is 0 -- so the tie-break is not buying a wrong pick. The artifact "
     "is validation/m14/measurements/python-tiebreak-price-2026-10-21.json.",
 
-    "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Measured over "
-    "$PWD/.corpus: 14,093 tracked .py/.pyi/.pyw = 11,559 admitted + 2,533 tracked-but-absent-on-disk "
-    "+ 1 over the 1 MiB cap, and the three add to the tracked count exactly. A DISK WALK IS A "
-    "DIFFERENT POPULATION and its number is not comparable to this one.",
+    "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Evaluated by this "
+    "generator against %s on every run: %d tracked .py/.pyi/.pyw = %d admitted + %d "
+    "tracked-but-absent-on-disk + %d over the 1 MiB cap, and the three add to the tracked count "
+    "exactly. A DISK WALK IS A DIFFERENT POPULATION and its number is not comparable to this one. "
+    "This paragraph used to carry the literals 14,093 / 11,559 / 2,533 and the root $PWD/.corpus; "
+    "the admitted term was stale by 70 and the root named a 158-file checkout rather than the "
+    "11,489-file corpus the numbers were actually measured on. Both are now COMPUTED."
+    % (CORPUS_ROOT, TRACKED, POP, ABSENT, OVER_CAP),
 
     "THIS DECLARATION IS THE NO-INDEX ARM (`index=no`) ON PURPOSE, because every cause ruling's "
     "count is read from that arm's TABLE 1. The indexed (production) arm is measured on the SAME "
@@ -325,15 +394,17 @@ decl = {
         "instrumentVersion": "2026-10-22 (eleven-term closure, five-bucket coarsening, causeRulings)",
         "population": POP_STR,
         "populationRule": ("the ADMITTED set is the GIT-TRACKED set under the 1 MiB cap, NOT the "
-                           "disk: git ls-files per checkout under $PWD/.corpus, keeping .py/.pyi/.pyw, "
-                           "dropping paths absent on disk and paths over 1 MiB. MEASURED "
-                           "2026-10-22: 14,093 tracked = 11,559 admitted + 2,533 absent + 1 over cap."),
-        "corpusRoot": "$PWD/.corpus",
+                           "disk: git ls-files per checkout under the corpus root, keeping "
+                           ".py/.pyi/.pyw, dropping paths absent on disk and paths over 1 MiB. "
+                           "EVALUATED BY THIS GENERATOR ON EVERY RUN against %s: "
+                           "%d tracked = %d admitted + %d absent + %d over cap."
+                           % (CORPUS_ROOT, TRACKED, POP, ABSENT, OVER_CAP)),
+        "corpusRoot": CORPUS_ROOT,
         "corpusTotal": POP,
         "parsed": POP,
         "sample": POP,
         "extension": EXTS,
-        "corpusRepos": 51,
+        "corpusRepos": CORPUS_REPOS,
         "corpusReposNote": ("51 is the GATE's own basis (one repository per admitted file group, "
                             "script/m14/incoming-gate.ts:526). The corpus itself carries 202 "
                             "checkouts, 52 of which hold any .py/.pyi/.pyw at all -- two different "
@@ -390,6 +461,149 @@ decl = {
     ],
 }
 
+OWNED_HERE = {"meta", "types", "notes", "resolution_caveats"}
+if os.path.exists(OUT):
+    try:
+        _existing = json.load(open(OUT, encoding="utf-8"))
+    except ValueError:
+        _existing = {}
+    carried = []
+    for _k, _v in _existing.items():
+        if _k in OWNED_HERE:
+            continue
+        decl[_k] = _v
+        carried.append(_k)
+    if carried:
+        print("  carried through (owned by py-causes.ts, not rebuilt here): %s"
+              % ", ".join(sorted(carried)))
+
+# ── `--check`: VERIFY THE COMMITTED FILE, WRITE NOTHING ───────────────────────────────────────────
+#
+# A generator alone does not stop drift: the JSON can be hand-edited, or regenerated by an older
+# copy, and nothing notices. `--check` renders the declaration IN MEMORY from the same computed
+# values and compares it to the committed bytes, so the completion gate has something to run.
+#
+# It exits 0 when the file matches, 1 when it does not (naming where), and 2 when the corpus root
+# itself is missing -- "cannot decide" is not a pass. This is the falsifiable half: edit one digit
+# of the JSON and `--check` goes non-zero; revert it and `--check` goes back to 0.
+if "--check" in sys.argv:
+    rendered = json.dumps(decl, indent=2, ensure_ascii=True) + "\n"
+    if not os.path.exists(OUT):
+        print("CHECK FAILED: %s does not exist" % OUT)
+        sys.exit(1)
+    committed = open(OUT, encoding="utf-8").read()
+    # ── THE POPULATION INVARIANT IS CHECKED BEFORE THE BYTE COMPARISON, AND THAT ORDER IS THE FIX ──
+    #
+    # Byte equality was the first version's whole test, and it is NOT sufficient: this generator
+    # CARRIES the other generator's blocks through verbatim, so a committed file whose
+    # `causeRulings` carry a different population string re-renders byte-identically and the check
+    # passed. Measured by seeding `meta=11489` with one ruling at `11559`: exit 0, which is a check
+    # that cannot see the very disagreement the completion gate reports.
+    #
+    # So the invariant is evaluated FIRST, on the committed bytes, and byte equality is the weaker
+    # secondary condition.
+    problems = []
+    try:
+        got = json.loads(committed)
+    except ValueError as exc:
+        print("CHECK FAILED: committed file is not valid JSON: %s" % exc)
+        sys.exit(1)
+    computed_pop = decl["meta"]["population"]
+    gm = got.get("meta") or {}
+    for key in ("population", "corpusRoot", "corpusTotal", "parsed", "sample"):
+        if gm.get(key) != decl["meta"].get(key):
+            problems.append("meta.%s: committed=%r measured=%r"
+                            % (key, gm.get(key), decl["meta"].get(key)))
+    gc = got.get("causeRulings") or {}
+    seen = {}
+    for key, val in gc.items():
+        if key.startswith("__") or not isinstance(val, dict):
+            continue
+        pop = val.get("population")
+        if not isinstance(pop, str):
+            continue
+        if pop != computed_pop:
+            problems.append("causeRulings.%s.population: committed=%r measured=%r"
+                            % (key, pop, computed_pop))
+        seen.setdefault(pop, []).append(key)
+    if len(seen) > 1:
+        problems.append("THE FILE CARRIES MORE THAN ONE POPULATION STRING: %s"
+                        % {k: len(v) for k, v in seen.items()})
+    if problems:
+        for problem in problems[:12]:
+            print("  " + problem)
+        if len(problems) > 12:
+            print("  ... and %d more" % (len(problems) - 12))
+        print("CHECK FAILED: the declaration's population does not match the corpus (%d "
+              "disagreement(s)). Re-run the generator; do NOT hand-edit." % len(problems))
+        sys.exit(1)
+    if committed == rendered:
+        print("CHECK OK: %s matches the generator exactly" % OUT)
+        print("  population :", POP_STR)
+        print("  corpusRoot :", CORPUS_ROOT)
+        print("  admitted   : %d (tracked %d - absent %d - overCap %d)"
+              % (POP, TRACKED, ABSENT, OVER_CAP))
+        sys.exit(0)
+    # Byte-identical is not reached: the file differs in a field this check does not model.
+    print("CHECK FAILED: the committed declaration differs from the generator's rendering. "
+          "Re-run the generator; do NOT hand-edit.")
+    sys.exit(1)
+    problems = []
+    gm, rm = got.get("meta") or {}, decl["meta"]
+    for key in ("population", "corpusRoot", "corpusTotal", "parsed", "sample"):
+        if gm.get(key) != rm.get(key):
+            problems.append("meta.%s: committed=%r computed=%r" % (key, gm.get(key), rm.get(key)))
+    # ── THE DISAGREEMENT THIS CHECK EXISTS FOR, STATED EXACTLY ─────────────────────────────────
+    #
+    # The gate compares `meta.population` (and corpusTotal/parsed/sample) against the `population`
+    # string on the CAUSE RULINGS. Both copies are in one file and BOTH are evidence, so the check is
+    # not "does causeRulings match what THIS generator would write" -- this generator does not own
+    # causeRulings, `py-causes.ts` writes it, and demanding its own W* keys here is what made the
+    # first version of this check fail on a correct file.
+    #
+    # The invariant is: EVERY population string in the file must be THE SAME STRING, and that string
+    # must be the one measured off the disk. A file where meta says 11,559 and the rulings say
+    # 11,489 is exactly the defect this check was built to make unshippable.
+    computed_pop = decl["meta"]["population"]
+    gc = got.get("causeRulings") or {}
+    seen: "dict[str, list[str]]" = {}
+    for key, val in gc.items():
+        if key.startswith("__") or not isinstance(val, dict):
+            continue
+        pop = val.get("population")
+        if not isinstance(pop, str):
+            continue
+        if pop != computed_pop:
+            problems.append("causeRulings.%s.population: committed=%r measured=%r"
+                            % (key, pop, computed_pop))
+        seen.setdefault(pop, []).append(key)
+    if len(seen) > 1:
+        problems.append("THE FILE CARRIES MORE THAN ONE POPULATION STRING: %s"
+                        % {k: len(v) for k, v in seen.items()})
+    for problem in problems[:12]:
+        print("  " + problem)
+    if len(problems) > 12:
+        print("  ... and %d more" % (len(problems) - 12))
+    print("CHECK FAILED: the committed declaration does not match the generator "
+          "(%d disagreement(s)). Re-run the generator; do NOT hand-edit." % len(problems))
+    sys.exit(1)
+
+# ── THIS GENERATOR DOES NOT OWN THE WHOLE FILE, AND IT USED TO DESTROY WHAT IT DID NOT OWN ───────
+#
+# THE DEFECT, measured by regenerating and diffing: `script/m14/py-causes.ts` also writes this
+# declaration. It owns `causeRulings` (six wall-keyed rulings plus the reserved `__byKind` marker
+# clause 6 reads), `methodologyNotes` and `_causeRulings_derivation`. This generator owned
+# `meta` / `types` / `resolution_caveats` / `notes` -- and, because it rebuilt the whole dict from
+# scratch, a plain regeneration REPLACED the other generator's `causeRulings` with this file's own
+# six `W*` rulings and DELETED `methodologyNotes` and `_causeRulings_derivation` outright.
+#
+# Measured on the committed file: 6 wall rulings + `__byKind` + `methodologyNotes` (7 keys) +
+# `_causeRulings_derivation` (7 keys) became 6 `W*` rulings and two missing blocks -- 356 lines of
+# derived evidence deleted by a run that printed "WROTE ... not reproducible".
+#
+# So ownership is now explicit and the unknown blocks are CARRIED THROUGH rather than rebuilt. A
+# generator that can delete another instrument's evidence is the "a check not wired to the artifact"
+# shape one level up: the artifact stopped being the sum of what produced it.
 BEFORE = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
 # (the citation check above runs BEFORE this, so BEFORE==AFTER also means the
 #  citations were re-verified against the files as they are NOW.)

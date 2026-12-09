@@ -4,14 +4,14 @@
     "asked": "the whole-population declaration of python's 14-value vocabulary, measured over the WHOLE admitted population in ONE arm; this is not a sample",
     "instrument": "script/m14/incoming-gate.ts, read by script/m14/completion-gate.ts",
     "instrumentVersion": "2026-10-22 (eleven-term closure, five-bucket coarsening, causeRulings)",
-    "population": "parsed=11559/11559 admitted=11559 exts=py,pyi,pyw index=no",
-    "populationRule": "the ADMITTED set is the GIT-TRACKED set under the 1 MiB cap, NOT the disk: git ls-files per checkout under $PWD/.corpus, keeping .py/.pyi/.pyw, dropping paths absent on disk and paths over 1 MiB. MEASURED 2026-10-22: 14,093 tracked = 11,559 admitted + 2,533 absent + 1 over cap.",
-    "corpusRoot": "$PWD/.corpus",
-    "corpusTotal": 11559,
-    "parsed": 11559,
-    "sample": 11559,
+    "population": "parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no",
+    "populationRule": "the ADMITTED set is the GIT-TRACKED set under the 1 MiB cap, NOT the disk: git ls-files per checkout under the corpus root, keeping .py/.pyi/.pyw, dropping paths absent on disk and paths over 1 MiB. EVALUATED BY THIS GENERATOR ON EVERY RUN against <corpus-root>/bb_tests/repositories: 14023 tracked = 11489 admitted + 2533 absent + 1 over cap.",
+    "corpusRoot": "<corpus-root>/bb_tests/repositories",
+    "corpusTotal": 11489,
+    "parsed": 11489,
+    "sample": 11489,
     "extension": "py,pyi,pyw",
-    "corpusRepos": 51,
+    "corpusRepos": 199,
     "corpusReposNote": "51 is the GATE's own basis (one repository per admitted file group, script/m14/incoming-gate.ts:526). The corpus itself carries 202 checkouts, 52 of which hold any .py/.pyi/.pyw at all -- two different questions with two different answers, and both are stated.",
     "arm": "no --index, the fail-closed control",
     "armReason": "every cause ruling's count is read from THIS arm's TABLE 1, so the declaration and its rulings cannot disagree about which measurement they describe. The indexed arm is measured on the same population and published beside it.",
@@ -23,8 +23,7 @@
       "ambKind_AND_collRes_REPORTED_BESIDE": "amb(kind) is a SUBSET of amb(decl) and collRes a SUBSET of resolved; both are reported beside the closure and NEVER added to it"
     },
     "sourceCell": "validation/m14/measurements/python-cell-noindex-2026-10-21.txt:59-74",
-    "generated": "2026-10-22",
-    "populationNote": "The fingerprint this declaration's KIND block is measured over is `parsed=11489/11489 admitted=11489 exts=py,pyi,pyw index=no`. The `meta.population` field above still carries 11,559 \u2014 the 6 W* CAUSE rulings below were measured over THAT corpus (2026-10-22) and are deliberately NOT re-pointed: re-labelling a count measured over 11,559 as a count over 11,489 is the carried-forward number this programme forbids. The 70-file delta is CORPUS DRIFT, proved by closure: 14,093 tracked = 11,559 + 2,533 absent + 1 over cap (2026-10-22) and 14,023 tracked = 11,489 + 2,533 + 1 (2026-12-04) \u2014 the absent and over-cap terms are UNCHANGED, so the admission rule did not move. The 14 KIND counts are measured over 11,489 because that is what the corpus HOLDS today (validation/m14/measurements/py-r2/whole-population-run1.log, byte-identical to run2)."
+    "generated": "2026-10-22"
   },
   "types": {
     "calls": {
@@ -51,8 +50,7 @@
         "collRes": 0,
         "amb(kind)": 82682,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 99824
+      }
     },
     "uses": {
       "edges": 391624,
@@ -78,8 +76,7 @@
         "collRes": 0,
         "amb(kind)": 75650,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 49450
+      }
     },
     "contains": {
       "edges": 136287,
@@ -105,8 +102,7 @@
         "collRes": 95730,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 54
+      }
     },
     "imports": {
       "edges": 100237,
@@ -132,8 +128,7 @@
         "collRes": 0,
         "amb(kind)": 2891,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 42424
+      }
     },
     "references": {
       "edges": 62316,
@@ -159,8 +154,7 @@
         "collRes": 0,
         "amb(kind)": 2280,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 2033
+      }
     },
     "exports": {
       "edges": 3043,
@@ -186,8 +180,7 @@
         "collRes": 0,
         "amb(kind)": 145,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 13
+      }
     },
     "extends": {
       "edges": 21004,
@@ -213,8 +206,7 @@
         "collRes": 0,
         "amb(kind)": 1000,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 44
+      }
     },
     "implements": {
       "edges": 334,
@@ -240,8 +232,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 3
+      }
     },
     "overrides": {
       "edges": 33541,
@@ -267,8 +258,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 0
+      }
     },
     "instantiates": {
       "edges": 13175,
@@ -294,8 +284,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 0
+      }
     },
     "decorates": {
       "edges": 32271,
@@ -321,8 +310,7 @@
         "collRes": 0,
         "amb(kind)": 596,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 15317
+      }
     },
     "renders": {
       "edges": 0,
@@ -348,8 +336,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 0
+      }
     },
     "mixes_in": {
       "edges": 0,
@@ -375,8 +362,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 0
+      }
     },
     "part_of": {
       "edges": 0,
@@ -402,8 +388,7 @@
         "collRes": 0,
         "amb(kind)": 0,
         "_rule": "collRes and amb(kind) are SUBSETS of their parent buckets (collRes of resolved, amb(kind) of amb(decl)) and are reported BESIDE the closure and NEVER ADDED to it."
-      },
-      "realResidual": 0
+      }
     }
   },
   "causeRulings": {
@@ -689,7 +674,7 @@
     "THE `unclassed` CEILING IS 0, ALWAYS, AND IT IS 0 IN EVERY ROW HERE: each row's five buckets sum to that row's `edges` exactly, and the generator REFUSES TO WRITE when a row does not close.",
     "THIS LANE'S `resolved` MEANS: the arbiter found a declaration for the target and the edge was bound to it. IT DOES NOT MEAN THE PICK IS CORRECT. A wrong-but-declared pick is `resolved` in this instrument too, and no bucket here can distinguish a right pick from a wrong one. A reader must not compare this bucket to another lane's as if the two meant the same thing.",
     "THE OWN-FILE TIE-BREAK IS ACTIVE IN THIS DECLARATION AND ITS PRICE IS PUBLISHED: an ambiguous row resolves when the row's OWN FILE declares the target. It moved 83,039 rows out of ambiguous into resolved (L-16 twin over the same key space with the same arbiter; the independent falsifier agreed; the instrument exits non-zero on disagreement and did not fire). The ceiling is the whole-class share and it EQUALS the measured price because the claim-carrying own-file count is 0 -- so the tie-break is not buying a wrong pick. The artifact is validation/m14/measurements/python-tiebreak-price-2026-10-21.json.",
-    "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Measured over $PWD/.corpus: 14,093 tracked .py/.pyi/.pyw = 11,559 admitted + 2,533 tracked-but-absent-on-disk + 1 over the 1 MiB cap, and the three add to the tracked count exactly. A DISK WALK IS A DIFFERENT POPULATION and its number is not comparable to this one.",
+    "THE POPULATION IS THE GIT-TRACKED SET UNDER THE 1 MiB CAP, NOT THE DISK. Evaluated by this generator against <corpus-root>/bb_tests/repositories on every run: 14023 tracked .py/.pyi/.pyw = 11489 admitted + 2533 tracked-but-absent-on-disk + 1 over the 1 MiB cap, and the three add to the tracked count exactly. A DISK WALK IS A DIFFERENT POPULATION and its number is not comparable to this one. This paragraph used to carry the literals 14,093 / 11,559 / 2,533 and the root $PWD/.corpus; the admitted term was stale by 70 and the root named a 158-file checkout rather than the 11,489-file corpus the numbers were actually measured on. Both are now COMPUTED.",
     "THIS DECLARATION IS THE NO-INDEX ARM (`index=no`) ON PURPOSE, because every cause ruling's count is read from that arm's TABLE 1. The indexed (production) arm is measured on the SAME population and is published beside it in validation/m14/measurements/python-cell-indexed-2026-10-21.txt: its closure is 1,332,030 = 598,262 resolved + 353,408 amb(decl) + 199,036 unresolved + 24,276 bindOK + 142,750 extOK + 14,298 ext?. The difference between the two arms is the PROJECT INDEX's cross-file override pairing and nothing else: the context delta is exactly the `overrides` class (33,546 -> 12,514 = -21,032) and every other type moves 0."
   ],
   "notes": [
