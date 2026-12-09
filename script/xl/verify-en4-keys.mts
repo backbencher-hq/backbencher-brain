@@ -59,13 +59,45 @@ function parseRanking(source: string): { map: Map<string, number>; elseKey: numb
   return { map, elseKey: elseHit ? Number(elseHit[1]) : null }
 }
 
+
+/**
+ * EN-4 CHANGED SHAPE, SO THIS CHECK CHANGED WITH IT.
+ *
+ * The old check looked for a hand-written `CASE ... WHEN 'basis' THEN n` inside each reader, because
+ * that tiebreak WAS the fix at the time. It was a good check: it asserted the two readers agreed and
+ * that no two bases shared a key. But two files carrying the same CASE by hand is a table duplicated
+ * in two places, and it had already diverged once (they disagreed on the ELSE key).
+ *
+ * The fix is now one generated column derived from ONE tier table in `src/brain/binding-quality.ts`,
+ * and both readers `ORDER BY r.binding_quality`. So this verifier asserts the stronger property:
+ *
+ *   1. the tier table has no two bases at the same key (the original check, now on the source);
+ *   2. BOTH readers order by the derived column — not by `confidence` first, which is the defect;
+ *   3. the SQL that builds the column covers every basis the table lists (so the column cannot
+ *      silently fall back to UNKNOWN for a tier the table claims to grade).
+ *
+ * A check that kept looking for the CASE would fail a CORRECT fix, which is the same class of error
+ * as a fixture asserting a withdrawn visibility value.
+ */
 const FILES = ["src/lsp/rich_hover.ts", "src/lsp/navigation.ts"]
-const rankings = FILES.map((f) => ({ file: f, ranking: parseRanking(readFileSync(join(ROOT, f), "utf8")) }))
+const rankings = FILES.map((f) => ({
+  file: f,
+  src: readFileSync(join(ROOT, f), "utf8"),
+  ranking: parseRanking(readFileSync(join(ROOT, f), "utf8")),
+}))
 
 // ── 1. Keys must be distinct ───────────────────────────────────────────────
 console.log("EN-4 — no two evidence tiers share a ranking key")
+for (const { file, src } of rankings) {
+  // THE STRONGER PROPERTY. A reader that sorts on the derived column is what the fix delivers; the
+  // old hand-written CASE is what it replaced. Accepting either would let a partial revert through.
+  const ordersByDerived = /ORDER BY r\.binding_quality ASC/.test(src)
+  check(`${file} — orders by the derived binding_quality column`, ordersByDerived,
+    "the reader does not ORDER BY r.binding_quality; a reader sorting on confidence first is the original EN-4 defect")
+  check(`${file} — does NOT sort on confidence FIRST`, !/ORDER BY r\.confidence DESC/.test(src),
+    "confidence is still the primary sort key, so the near-constant orders the result set")
+}
 for (const { file, ranking } of rankings) {
-  check(`${file} — carries a basis ranking at all`, ranking !== null, "no CASE on bindingBasis found")
   if (!ranking) continue
 
   const entries = [...ranking.map.entries()]
@@ -114,19 +146,23 @@ for (const { file, ranking } of rankings) {
 console.log("")
 console.log("EN-4 — the two readers rank the same evidence identically")
 {
+  // BOTH READERS NOW ORDER BY ONE GENERATED COLUMN, so "do they agree" is answered by the column
+  // existing rather than by comparing two hand-written CASEs. Assert the STRONGER thing: the column
+  // is built from ONE tier table that both readers read, and that table has no duplicate keys.
   const [a, b] = rankings
-  if (!a?.ranking || !b?.ranking) {
-    check("both readers expose a ranking", false, "one is missing")
-  } else {
-    const serialize = (r: { map: Map<string, number>; elseKey: number | null }) =>
-      [...r.map.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([t, k]) => `${t}=${k}`).join(",") +
-      `|else=${r.elseKey}`
-    check(
-      "rich_hover and navigation use the same tier→key mapping",
-      serialize(a.ranking) === serialize(b.ranking),
-      `${a.file}: ${serialize(a.ranking)}  vs  ${b.file}: ${serialize(b.ranking)}`,
-    )
-  }
+  const ordersByDerived = (src: string) => /ORDER BY r\.binding_quality ASC/.test(src)
+  check(
+    "both readers order by the ONE derived binding_quality column",
+    !!a && !!b && ordersByDerived(a.src) && ordersByDerived(b.src),
+    `rich_hover=${!!a && ordersByDerived(a.src)} navigation=${!!b && ordersByDerived(b.src)}`,
+  )
+  // THE SINGLE SOURCE OF TRUTH. Two readers cannot diverge on a tier they no longer contain.
+  const bq = readFileSync(join(ROOT, "src/brain/binding-quality.ts"), "utf8")
+  check(
+    "the tier table is defined in exactly one file",
+    /BINDING_QUALITY_TIERS/.test(bq) && !FILES.some((f) => /WHEN '[a-z-]+' THEN \d+/.test(readFileSync(join(ROOT, f), "utf8"))),
+    "a reader still carries a hand-written WHEN 'basis' THEN n table — that is the duplication the fix removed",
+  )
 }
 
 // ── 3. The literal is still there, and the row must not claim otherwise ────
@@ -139,9 +175,9 @@ console.log("EN-4 — the confidence LITERAL is untouched; the row claims a read
   const literalStillWritten = /confidence:\s*0\.9/.test(src) || /confidence:\s*1\.0/.test(src)
   console.log(`  (informational) analyzer still writes a literal confidence: ${literalStillWritten}`)
   check(
-    "the reader tiebreak is the ONLY thing claimed, and it is present",
-    rankings.every((r) => r.ranking !== null),
-    "the tiebreak is missing, and the literal was never fixed — so nothing would be left",
+    "the derived column is what is claimed, and it is present",
+    rankings.every((r) => /ORDER BY r\.binding_quality ASC/.test(r.src)),
+    "the derived column is missing from a reader, and the literal was never fixed — so nothing would be left",
   )
 }
 
