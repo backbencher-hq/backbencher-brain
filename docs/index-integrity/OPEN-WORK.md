@@ -717,3 +717,22 @@ to `0 of 0` when the guard is disconnected. Silence becomes visible.
 
 **Audit still owed:** list every `apply*` export under `src/ast/` and check each for a call site outside
 its own module. Two were found by accident today; nobody has enumerated the set.
+
+### `S-7` AUDIT COMPLETE — THREE unwired guards found in one day, all now wired
+The structural defect is confirmed and bounded. Every `export function apply*` under `src/ast/` was
+checked for a call site outside its own module:
+
+| function | state | fix |
+|---|---|---|
+| `applyOverrideSelfEdgeRefusal` | **unwired** — 2,839 impossible rows published | `d662390d1` |
+| `applyJavaStaticReceiverRebind` | **unwired** — `Foo.bar()`, the largest java defect | `e47cb6620` |
+| `applyJsImportProvableRebind` | **unwired** — import already resolved in the store, never read | `dd9504aa1` |
+| everything else | called | — |
+
+**The audit's first run produced FOUR FALSE POSITIVES**, from a regex bug: `apply[A-Za-z]+` stops at a
+digit, so `applyI13ScopingRefusal` read as `applyI`. Three further hits were functions called *inside*
+`parallel-indexer.ts` that a cross-file filter cannot see. Recorded because a false "unwired" alarm is
+how an audit stops being trusted — the tool must be wrong quietly or not at all.
+
+**All three guards now log their counters unconditionally**, so a future disconnect reads `0 of 0`
+rather than as silence. That is the pattern `S-7` requires.
