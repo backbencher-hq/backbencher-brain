@@ -199,10 +199,17 @@ own section with a sweep obligation.
 
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
-| 1 | `HLTH` `bb_health` | `owner-hlth` (new) | **`bb_cross_language` CLOSED 8/8** — slot refilled from the top of §1.3 | GRPH |
-| 2 | `PATT` `bb_patterns` | `owner-patt` — **owns the pen** (`owner-patt2` stood down on my ruling; the label had lied again) | ACTIVE — PATT-001 **126 s → 21 s measured**, still OPEN (4× the 5 s budget); authorised to fix `script/m64/verify-patterns-evidence-gate.ts` (8/45 pre-existing failures, verified by the Lead) | HLTH |
-| 3 | `GRPH` `bb_graph` | `owner-grph` | ACTIVE on GRPH-001 (false truncation) — no row moved yet | HLTH |
-| 4 | `ASK` `bb_ask` | `owner-ask2` (`owner-ask` handed over cleanly) | ACTIVE — ASK-003/004/005/006 VERIFIED; on ASK-008 (the gate that asserts the defect) and ASK-009 | ANLZ |
+| 1 | `GRPH` `bb_graph` | `deep-graph` | ACTIVE — **GRPH-006** (evidenceTier emitted `null` on 79/79 rows; field absent from the engine) is the campaign's top row, then the deep matrix | HLTH |
+| 2 | `HLTH` `bb_health` | `deep-health` | ACTIVE — HLTH-001 (conditional `healthy`), then the fixture matrix and DB cross-checks | PATT |
+| 3 | `PATT` `bb_patterns` | `deep-patterns` | ACTIVE — **precision audit** of the 5,784 candidates; PATT-001 at 13.9 s, PATT-007 budget overrun | ASK |
+| 4 | `ASK` `bb_ask` | `deep-ask` | ACTIVE — ASK-009 dead coverage floor, the embedding-coverage plan, and the grep hit-rate table | ANLZ |
+
+**THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
+progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
+per-tool work: every parameter exercised, multi-language proof, answer quality measured against
+grep, latency at scale, with the aim of tools that compete with Cursor/Sourcegraph rather than
+tools that are merely honest about being weak. **QUALITY BEFORE THROUGHPUT.** A tool is done when
+its *answers* are good, not when its disclosed defects are closed.
 
 **OWNERSHIP RULE (learned the hard way 2026-12-08):** a "failed before finishing" notice does NOT
 prove an agent stopped — one agent kept writing six minutes after its death notice, while its
