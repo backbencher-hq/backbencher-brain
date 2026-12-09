@@ -57,9 +57,18 @@ not make by accident.
   rather than quoted from a longer path.
 - **The root resolution** (`rootMatch`): the name asked for, whether the match was
   exact, an exact-exempt-kind hit, a containment match, or a member→owner
-  substitution, and how many stored symbols carry that name. An ambiguous
+  substitution, and how many stored symbols carry that exact name. An ambiguous
   traversable name is answered about the copy the engine resolves, with
   `nameMatches` disclosing the ambiguity.
+
+  On a **containment** match the requested name is stored nowhere, so
+  `nameMatches` is **`null`** (not `0` — a literal zero beside
+  `via: "fuzzy-containment"` said "no symbol carries this name" under an answer
+  about one) and `answeredAbout {name, file, line}` names the symbol actually
+  answered about. Together they say exactly what happened: *you asked for
+  `IModule`, it is not in this index, and this is about `WiFiModule`.* Without
+  `answeredAbout` a containment substitution had only the step name to check
+  against.
 - **The cross-copy scope** (`crossCopy`, `scope`, `scopeStatement`): when several
   stored symbols carry the requested name, this answer is about **one** of them,
   and the dependents of the other copies are **not in it**. That is not a defect

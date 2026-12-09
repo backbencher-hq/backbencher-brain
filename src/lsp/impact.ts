@@ -254,7 +254,30 @@ export interface ImpactResult {
    *  corpora — a real cost on the highest-stakes read surface, paid for
    *  a flag the `via` field already carries. This count is one indexed
    *  equality. */
-  rootMatch: { requested: string; via: "exact" | "exact-exempt-kind" | "fuzzy-containment" | "owning-declaration"; nameMatches: number }
+  rootMatch: {
+    requested: string
+    via: "exact" | "exact-exempt-kind" | "fuzzy-containment" | "owning-declaration"
+    /** Stored symbols carrying EXACTLY the requested name.
+     *
+     *  `null` when that count is ZERO — which can only happen on a containment
+     *  match, where the engine answered about a symbol whose name merely
+     *  CONTAINS the requested one. A literal `0` there was a contradiction
+     *  published beside `via: "fuzzy-containment"`: "no stored symbol carries
+     *  this name" next to an answer about one. Measured on bettercap/Go:
+     *  `IModule` is not stored at all, the walk answered about `WiFiModule`
+     *  (48 dependents), and the pair read `{via:"fuzzy-containment",
+     *  nameMatches:0}`. Zero is not "a unique copy" either — it is ABSENCE of
+     *  the requested name, a different fact from a count, and it must not be
+     *  readable as "we searched and found exactly one".
+     *
+     *  A positive number is the ambiguity count, as before. */
+    nameMatches: number | null
+    /** WHICH symbol was actually answered about, when it is not the one asked
+     *  for. Set only on a containment match; `null` otherwise. Without it a
+     *  reader had `via:"fuzzy-containment"` and nothing else to check the
+     *  substitution against. */
+    answeredAbout: { name: string; file: string; line: number } | null
+  }
   /** The rule this answer was MEASURED under, stated on the answer.
    *  A reader who wants to know why a `uses` or `references` relationship did
    *  not appear can read it here instead of inferring it, and the set and its
@@ -1712,7 +1735,23 @@ export async function computeImpact(
             : "fuzzy-containment",
       // From the SAME rows the declared error lists, so the count a reader sees
       // in the payload and the list they see in a refusal are one measurement.
-      nameMatches: nameTotal !== null ? nameTotal : countExactNameMatches(db, projectId, symbolName),
+      //
+      // A count of 0 is published as `null`, never as the number: on a
+      // containment match the requested name is stored NOWHERE, and a literal
+      // `0` beside `via:"fuzzy-containment"` said "no stored symbol carries
+      // this name" under an answer about one. Zero copies is the absence of the
+      // requested name, which is a different fact from a copy count.
+      nameMatches: (() => {
+        const n = nameTotal !== null ? nameTotal : countExactNameMatches(db, projectId, symbolName)
+        return n > 0 ? n : null
+      })(),
+      // The symbol actually answered about, when it is NOT the one asked for.
+      // `via` names the STEP; this names the SUBSTITUTION, so a reader can check
+      // it instead of re-deriving it.
+      answeredAbout:
+        result.root.name === symbolName
+          ? null
+          : { name: result.root.name, file: result.root.file, line: result.root.line },
     },
     // IMP-003: the scope this answer CANNOT see. Computed from the copy count
     // already read for `rootMatch` (one indexed equality) plus one grouped

@@ -1,0 +1,3 @@
+{"asked":"IModule","via":"fuzzy-containment","nameMatches":0,"answeredAbout":"WiFiModule","CONTRADICTS":true,"readsAs":"0 stored symbols carry that name (yet one was answered about)"}
+{"asked":"NewSession","via":"fuzzy-containment","nameMatches":0,"answeredAbout":"NewSessionModule","CONTRADICTS":true,"readsAs":"0 stored symbols carry that name (yet one was answered about)"}
+IMP-010: RED (2 contradictions)

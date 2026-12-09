@@ -1,0 +1,3 @@
+{"asked":"IModule","via":"fuzzy-containment","nameMatches":null,"answeredAbout":"WiFiModule","CONTRADICTS":false,"readsAs":"consistent"}
+{"asked":"NewSession","via":"fuzzy-containment","nameMatches":null,"answeredAbout":"NewSessionModule","CONTRADICTS":false,"readsAs":"consistent"}
+IMP-010: GREEN

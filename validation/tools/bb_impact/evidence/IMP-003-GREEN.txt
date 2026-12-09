@@ -1,5 +1,5 @@
 
-=== read: nameMatches=25 shown=3 direct=2
+=== read: nameMatches=25 shown=73 direct=54
   ok   scopeStatement present
   ok   scope.ambiguousCrossCopies true
   ok   scope.aggregation single-copy
@@ -21,7 +21,7 @@
   ok   pickedDependents >= answered direct
   ok   declaration text states the two numbers
 
-=== copyWith: nameMatches=219 shown=200 direct=947
+=== copyWith: nameMatches=219 shown=200 direct=939
   ok   scopeStatement present
   ok   scope.ambiguousCrossCopies true
   ok   scope.aggregation single-copy
