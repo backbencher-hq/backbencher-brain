@@ -127,14 +127,14 @@
       "note": "683 -> 67 after the private-owner guard, but the post-guard percentage is not recorded \u2014 same defect as C's. Needs re-measurement at HEAD."
     },
     "elixir": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
+      "wrongRate": 0.0,
+      "wrong": 0,
+      "resolved": 194,
       "corpus": "elixir-plug",
-      "instrument": null,
+      "instrument": "validation/elixir-lane/verify_elixir_wrong_rate.py",
       "storeStatus": "complete",
-      "state": "NEVER-MEASURED",
-      "note": "Store COMPLETE (5,561 rows) \u2014 cheap to settle. Known: its resolved rows carried no bindingBasis at all (2,115 of them, now 0 via the two-site instrumentation and backfill)."
+      "state": "QUOTABLE",
+      "note": "FIRST measurement. 200-row deterministic sample of 2,907 checkable resolved rows (every 14th in id order): OK 194, WRONG 0, UNVERIFIABLE 0, 6 non-Elixir targets excluded. Store: 5,561 edges, 4,062 resolved, complete.\n\nTHREE INSTRUMENT REPAIRS before the number was real, and the first run's figure was 60.31% - a catastrophic-looking result that was entirely the checker's fault:\n(1) ELIXIR SPELLS A FUNCTION WITH ITS ARITY. `Plug.HTMLTest.iodata_escape/1` is 'module Plug.HTMLTest, function iodata_escape, arity 1'. Splitting the spelling on [./:] took the LAST segment, so the leaf became the string '1' and every arity-qualified call was WRONG. The examples were literally names '0', '1' and '4' - those are not names, and noticing that is what caught it.\n(2) A MODULE NAME AND ITS FILE NAME ARE DIFFERENT SPELLINGS. CamelCase munges to snake_case, so `Plug.Conn.AlreadySentError` and `already_sent_error.ex` are the same thing; a literal comparison called every correctly-resolved module WRONG.\n(3) A NESTED MODULE IS DECLARED INSIDE ANOTHER FILE. `Plug.Conn.AlreadySentError` is a `defmodule` inside `lib/plug/conn.ex`, so the basename says 'conn' and the module name says 'AlreadySentError' - both correct. The source is now read for the defmodule at any nesting depth.\n\nPOSITIVE CONTROL after all three repairs: 20 wrong bindings planted AT SAMPLED POSITIONS in a real .ex file - 20 planted, 20 detected, 10.26%. A 0.00% is worth believing only when the check has been shown to fire.\n\nLIMIT: this checks that the target file DECLARES the name, not that the right declaration of that name was chosen among several. elixir's defp is module-private and module boundaries are not modelled here."
     },
     "dart": {
       "wrongRate": null,
