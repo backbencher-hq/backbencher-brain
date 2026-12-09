@@ -67,7 +67,12 @@ function fileDeclaresSymbol(raw: any, projectId: string, relativePath: string, n
 export const handler: ToolHandler = async (args, { projectId }) => {
   const symbol = String(args.symbol ?? "").trim()
   const body = String(args.body ?? "")
-  const givenPath = args.path === undefined || args.path === null || String(args.path).trim() === "" ? null : String(args.path)
+  // `symbol` is trimmed; the path must be trimmed by the SAME rule. Before ANNT-004 a
+  // padded spelling was stored verbatim: it matched no indexed file, so the note was
+  // invisible to every editor surface AND it occupied a second location, which meant the
+  // same file's copy of the symbol could hold two notes — one live, one orphaned. A
+  // path is a location, not a document, so surrounding whitespace is not meaningful.
+  const givenPath = args.path === undefined || args.path === null || String(args.path).trim() === "" ? null : String(args.path).trim()
   const toolIdentity = String(args.toolIdentity ?? "bb_annotate(mcp)")
 
   if (!symbol) return textResult("bb_annotate requires symbol", true)

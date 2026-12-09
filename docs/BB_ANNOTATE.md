@@ -25,7 +25,7 @@ data, or schema.
 | --- | --- | --- |
 | `symbol` | string (required) | Symbol name to annotate, max 500 chars. `target` and `query` are accepted spellings. The name does not have to exist in the index: reachability is measured and reported, not enforced. |
 | `body` | string (required) | Annotation text, max 2000 chars counted in code points (an astral glyph is one character). Empty or whitespace-only is refused. |
-| `path` | string | Optional file path scoping the note to one file's copy of the symbol, max 1024 chars. Resolved to the index's own spelling (`brain_file.relative_path`), so `src/a.ts`, `./src/a.ts` and the absolute path are the same note. |
+| `path` | string | Optional file path scoping the note to one file's copy of the symbol, max 1024 chars. Resolved to the index's own spelling (`brain_file.relative_path`), so `src/a.ts`, `./src/a.ts` and the absolute path are the same note. Surrounding whitespace is trimmed by the same rule as `symbol`, so `"  src/a.ts  "` is that same note and not a second location (ANNT-004). |
 | `toolIdentity` | string | Optional caller label, max 200 chars, recorded verbatim. Line breaks and control characters are refused: a label is a name, not a document. |
 
 ## Provenance: what is enforced vs what is declared
