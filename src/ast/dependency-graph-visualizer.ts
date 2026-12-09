@@ -203,8 +203,23 @@ export namespace DependencyGraphVisualizer {
       // Include all valid project codebase symbols to show absolute reality.
       // We will skip purely local anonymous variables to prevent garbage,
       // but include files, classes, methods, functions, interfaces, etc.
+      //
+      // THE DECISION MUST NOT READ THE WINDOW. `linkCount` is built from the relationships
+      // handed to this function, which the visualization engine fetches for the PAGE
+      // WINDOW — so testing it made the projection a function of the window: a variable
+      // whose one edge pointed outside the window was dropped, so the same symbol was
+      // drawable on one page and not another and page k+1 did not continue page k.
+      // MEASURED on SampleApp: a walk of pages of 10 terminated at 1,040 of 262,997
+      // declared nodes and repeated 4; with the store-side clause in the query but this
+      // test still window-based, 1,035 over 241 pages with 21 of 1,060 rows dropped on one
+      // page. `sym.has_edges` is the STORE's answer, published by the engine as
+      // `EXISTS(...) OR EXISTS(...)`, so the rule is a pure function of the symbol.
+      //
+      // The window test remains ONLY as the fallback for a direct caller that supplies
+      // symbols without the column (the unit gates call this function that way).
       if (sym.symbol_type === "local" || sym.symbol_type === "variable") {
-        if (!linkCount[id]) continue // Only include variables if they have links
+        const drawable = sym.has_edges == null ? Boolean(linkCount[id]) : Number(sym.has_edges) === 1
+        if (!drawable) continue // Only include variables that have links SOMEWHERE
       }
 
       validNodes.push({

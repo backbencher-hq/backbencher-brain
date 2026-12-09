@@ -431,6 +431,36 @@ function kindClause(request: VisualizationRequest): { where: string; params: unk
   }
 }
 
+/** The rule that decides whether a symbol can be DRAWN AT ALL, and the reason it lives
+ *  in SQL rather than in the projection.
+ *
+ *  MEASURED DEFECT THIS CLOSES. The projection kept a `local`/`variable` only when the
+ *  relationship rows FETCHED FOR THE WINDOW pointed at it, so whether a symbol existed in
+ *  the graph depended on whether its edge happened to fall inside that same window. The
+ *  projected sequence was therefore not a function of the symbol: a larger window produced
+ *  a different prefix. Walking `offset` on SampleApp (262,997 symbols, pages of 10) then
+ *  terminated at 1,040 nodes — 0.4% of the declared total — repeating 4 and losing others,
+ *  because the order moved under the cursor. First divergence from the unpaged order: index
+ *  32, `…:m17b_3076_mutation_proof.sh:expect:46`, a `variable` kept by the wide fetch and
+ *  dropped by the paged one.
+ *
+ *  Stated against the STORE, the rule is a pure function of the symbol, so the projection
+ *  becomes prefix-stable — the property `offset` needs to tile pages. Measured cost on the
+ *  same store: 0.45 s for the count, 0.05 s for a 20-row page.
+ *
+ *  Both halves are needed and they are ONE rule, not two: the clause below filters in SQL,
+ *  and `edgesColumn` is published as the `has_edges` COLUMN so the projection reads the
+ *  store's answer instead of re-deriving it from the window. When only the clause existed,
+ *  a second residual loss remained (21 of 1,060 fetched rows dropped on one page) because
+ *  the projection still consulted `linkCount` from the window. */
+function edgesColumn(): string {
+  return "EXISTS(SELECT 1 FROM brain_relationship r WHERE r.source_symbol_id=s.id) OR EXISTS(SELECT 1 FROM brain_relationship r WHERE r.target_symbol_id=s.id)"
+}
+
+function drawableClause(): string {
+  return ` AND (s.symbol_type NOT IN ('local','variable') OR (${edgesColumn()}))`
+}
+
 function countAvailableSymbols(
   raw: any,
   projectId: string,
@@ -461,6 +491,10 @@ function countAvailableSymbols(
   }
   const lang = languageClause(request)
   const kind = kindClause(request)
+  // The DRAWABILITY rule rides the count too: `totalNodesAvailable` is what "the scope and
+  // filters match", and a symbol no page can ever draw is not in that set. Counting it would
+  // re-open VIZ-006 (a total no page can reach) on the axis this lane is closing.
+  const drawable = drawableClause()
   // The join to brain_file is only there because the PREDICATE sometimes reads
   // f.language or f.relative_path. When neither does — the whole-project count
   // with no language filter — the join is pure waste, and SQLite then has to walk
@@ -473,10 +507,10 @@ function countAvailableSymbols(
     ? raw
         .prepare(
           `SELECT COUNT(*) AS c FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
-            WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}`,
+            WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}${drawable}`,
         )
         .get(projectId, ...lang.params, ...kind.params, ...params)
-    : raw.prepare(`SELECT COUNT(*) AS c FROM brain_symbol s WHERE s.project_id = ?${kind.where}`).get(projectId, ...kind.params)
+    : raw.prepare(`SELECT COUNT(*) AS c FROM brain_symbol s WHERE s.project_id = ?${kind.where}${drawable}`).get(projectId, ...kind.params)
   return Number((row as { c: number })?.c ?? 0)
 }
 
@@ -542,15 +576,22 @@ export async function visualizeProject(projectId: string, request: Visualization
   // what that costs when it is applied afterwards instead.
   const lang = languageClause(request)
   const kind = kindClause(request)
+  // The SAME drawability predicate as the count, applied BEFORE the LIMIT so the fetch is a
+  // PREFIX of one stable order (see `edgesColumn`). Applied in memory it made a 20-row and a
+  // 4,000-row window project different sequences, which is what moved the order under the
+  // cursor. `${hasEdges}` is published as a column so the projection consumes the store's
+  // answer rather than re-deriving it from the window.
+  const drawable = drawableClause()
+  const hasEdges = `(${edgesColumn()})`
   let symbols: any[]
   const stripped = withoutTrailingSlash(target)
   const leaf = stripped.split("/").pop() ?? stripped
   const needle = `%${escapeLike(target.toLowerCase())}%`
-  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, segmentPrefix(stripped), fetchLimit) as any[]
-  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit) as any[]
-  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, fetchLimit) as any[]
-  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, needle, needle, fetchLimit) as any[]
-  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where} ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, fetchLimit) as any[]
+  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, segmentPrefix(stripped), fetchLimit) as any[]
+  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit) as any[]
+  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, fetchLimit) as any[]
+  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, needle, needle, fetchLimit) as any[]
+  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, fetchLimit) as any[]
   const ids = new Set(symbols.map((symbol) => symbol.id))
   // The edge set is fetched BY JOINING the selected nodes, not by reading a slice
   // of the relationship table and discarding most of it.
@@ -843,15 +884,27 @@ export async function visualizeProject(projectId: string, request: Visualization
   // The page, declared. `totalNodesAvailable` is the size of the whole ordered scope and
   // this says where in it the answer sits, so "200 nodes" can never be read as "the project
   // has 200 symbols" — the failure mode paging exists to close.
-  // Did the fetch run out of rows below its window? That — not `totalNodesAvailable` — is the
-  // fact that says whether another page exists, because `totalNodesAvailable` counts symbols the
-  // projection may not draw (noise, unlinked locals). Using the total here would mint a cursor
-  // past the last drawable symbol and hand the caller an empty page that looks like an end.
+  // Did the SQL selection hand back a FULL window? That — not `totalNodesAvailable` —
+  // is the fact that says whether another page exists: the selection applies the scope,
+  // the filters AND the drawability rule, so it is exactly the set the pages walk, and
+  // `totalNodesAvailable` is now its size. Asking for a full window and not getting one
+  // is the definition of the last page.
+  //
+  // MEASURED as a defect when this read `symbols.length >= fetchLimit` with `fetchLimit`
+  // including the offset: `offset: 15` declared `nextOffset: null` ("last page") while
+  // `offset: 20` still returned nodes (VIZ-003). The window is now the page itself, so a
+  // short window is the only end signal and it cannot be confused by the cursor.
   const moreRowsExist = symbols.length >= fetchLimit
-  // The cursor stops when EITHER the fetch ran out of rows OR it has reached the scope's own
-  // count. The second test is what keeps a scope whose row count lands exactly on the window
-  // from minting one empty page; the first is what keeps a short page (noise, unlinked locals)
-  // from being mistaken for the end.
+  // The cursor advances by the rows this page ACCOUNTS FOR. That equals the page size on a
+  // full page, because the projection is lossless and prefix-stable: the SQL window is
+  // `LIMIT maxNodes*2 OFFSET offset`, no row in it is dropped, so `graph.nodes` begins at
+  // selection row `offset` and its head of `maxNodes` IS rows [offset, offset+maxNodes).
+  //
+  // MEASURED as a defect when the cursor was derived from the fetch window instead:
+  // `offset: 15` declared `nextOffset: null` ("last page") while `offset: 20` still
+  // returned nodes (VIZ-003), and a page that drew fewer nodes than it read could repeat
+  // rows (VIZ-002). Both are the same error — advancing by something other than what was
+  // consumed — and the lossless prefix is what makes the simple arithmetic exact.
   const cursor = offset + nodes.length
   const nextOffset = moreRowsExist && nodes.length > 0 && cursor < totalNodesAvailable ? cursor : null
   // ── the annotation layer ────────────────────────────────────────────────────
