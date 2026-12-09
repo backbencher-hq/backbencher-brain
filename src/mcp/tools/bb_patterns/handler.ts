@@ -192,60 +192,90 @@ function toFindingInputs(patternFindings: PersistablePattern[]): AnalysisFinding
  *
  * Returns `null` when the probe cannot run — "not measured", never zero.
  */
-function parseCompleteness(rawDb: any, projectId: string): {
-  incompleteFiles: number
+/**
+ * The ONE partial-parse probe, answering both questions the answer needs.
+ *
+ * WHY THIS IS ONE FUNCTION AND ONE QUERY. Two callers used to run this predicate
+ * separately on every orphaned call: `parseCompleteness` reduced it to four counts
+ * (total, syntax-errored, extents-only, union) for the footer, and
+ * `partialParseFiles` ran the SAME `EXISTS` over `brain_symbol` again to get the
+ * paths the ranking needs. The predicate is identical and the path list is a
+ * superset of everything the counts describe, so the second pass was pure waste —
+ * measured 1,266 ms on a 5,710-file / 262,865-symbol index, on a tool whose whole
+ * problem is that it costs too much.
+ *
+ * So the single statement reads the files the union selects, with the two signals
+ * as COLUMNS, and every number is then a reduction over at most a few hundred rows
+ * in JS. The counts and the predicate are derived from the same rows, which also
+ * removes the class of defect where a footer says "251 files are partial" while the
+ * ranking consults a different set.
+ *
+ * `totalFiles` is a separate, indexed count because it describes the WHOLE file
+ * universe rather than the partial subset.
+ *
+ * Returns `null` when the probe cannot run. The caller must then say the ranking is
+ * unqualified rather than silently rank as if every file were complete.
+ */
+function partialParseFacts(rawDb: any, projectId: string): {
   totalFiles: number
+  incompleteFiles: number
   syntaxErrorFiles: number
   extentsBeyondLineCount: number
+  isPartialFile: ((relativeFile: string) => boolean) | null
   note: string | null
 } | null {
   try {
-    // ONE pass, not four. The previous shape ran four COUNT statements — total,
-    // syntax-error count, an extents-only count and the union count — and the
-    // extents-only one correlated an EXISTS probe over the symbol table per file,
-    // which measured 2.49 s on a 5,711-file index (the union, an identical
-    // predicate, then cost 0.41 s on the warm tables). Every number is a reduction
-    // over the SAME file rows, so one aggregate returns all of them at once and the
-    // correlated EXISTS is evaluated once per file instead of twice.
-    //
-    // `incompleteFiles` is the union measured directly rather than summed: the two
-    // signals overlap (a syntax-errored file can also have short extents), and a sum
-    // would double-count and overstate the damage, which is its own dishonesty.
-    const row = rawDb
+    const rows = rawDb
       .prepare(
-        `SELECT
-           COUNT(*) AS totalFiles,
-           COALESCE(SUM(CASE WHEN f.has_syntax_errors = 1 THEN 1 ELSE 0 END), 0) AS syntaxErrorFiles,
-           COALESCE(SUM(CASE WHEN f.has_syntax_errors = 0 AND (COALESCE(f.line_count, 0) > 0
-             AND EXISTS (SELECT 1 FROM brain_symbol s
-                          WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count))
-             THEN 1 ELSE 0 END), 0) AS extentsOnly,
-           COALESCE(SUM(CASE WHEN f.has_syntax_errors = 1
-             OR (COALESCE(f.line_count, 0) > 0
+        `SELECT f.relative_path AS rel,
+                f.has_syntax_errors AS syntaxErrors,
+                (COALESCE(f.line_count, 0) > 0
                  AND EXISTS (SELECT 1 FROM brain_symbol s
-                              WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count))
-             THEN 1 ELSE 0 END), 0) AS incompleteFiles
-         FROM brain_file f WHERE f.project_id = ?`,
+                              WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count)) AS extentsOver
+           FROM brain_file f
+          WHERE f.project_id = ?
+            AND (f.has_syntax_errors = 1
+                 OR (COALESCE(f.line_count, 0) > 0
+                     AND EXISTS (SELECT 1 FROM brain_symbol s
+                                  WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count)))`,
       )
-      .get(projectId) as
-      | { totalFiles?: number; syntaxErrorFiles?: number; extentsOnly?: number; incompleteFiles?: number }
-      | undefined
-    const totalFiles = Number(row?.totalFiles ?? 0)
-    const syntaxErrorFiles = Number(row?.syntaxErrorFiles ?? 0)
-    // `extentsBeyondLineCount` is the count of files the extents signal finds on its
-    // own, which is what the answer's text has always meant by it: files whose stored
-    // symbols run past their recorded line_count and that the syntax flag did NOT
-    // already account for. The union is what the note quotes.
-    const extentsBeyondLineCount = Number(row?.extentsOnly ?? 0)
-    const incompleteFiles = Number(row?.incompleteFiles ?? 0)
+      .all(projectId) as Array<{ rel: string | null; syntaxErrors: number | null; extentsOver: number | null }>
+    const totalRow = rawDb
+      .prepare(`SELECT COUNT(*) AS c FROM brain_file WHERE project_id = ?`)
+      .get(projectId) as { c?: number } | undefined
+
+    let syntaxErrorFiles = 0
+    let extentsBeyondLineCount = 0
+    const partial = new Set<string>()
+    for (const row of rows) {
+      const rel = String(row.rel ?? "")
+      if (rel.length > 0) partial.add(rel)
+      const syntax = Number(row.syntaxErrors ?? 0) === 1
+      // `extentsBeyondLineCount` keeps its historical meaning: the files the extents
+      // signal finds on its own, i.e. that the syntax flag did NOT already account
+      // for. The union is what the note quotes.
+      const extents = Number(row.extentsOver ?? 0) === 1
+      if (syntax) syntaxErrorFiles++
+      else if (extents) extentsBeyondLineCount++
+    }
+    const incompleteFiles = rows.length
+    const totalFiles = Number(totalRow?.c ?? 0)
     if (incompleteFiles === 0) {
-      return { incompleteFiles: 0, totalFiles, syntaxErrorFiles, extentsBeyondLineCount, note: null }
+      return {
+        totalFiles,
+        incompleteFiles: 0,
+        syntaxErrorFiles,
+        extentsBeyondLineCount,
+        isPartialFile: () => false,
+        note: null,
+      }
     }
     return {
-      incompleteFiles,
       totalFiles,
+      incompleteFiles,
       syntaxErrorFiles,
       extentsBeyondLineCount,
+      isPartialFile: (relativeFile: string) => partial.has(relativeFile),
       note:
         `ORPHAN DETECTION INPUT IS PARTIAL: ${incompleteFiles} of ${totalFiles} indexed file(s) did not parse completely ` +
         `(${syntaxErrorFiles} recorded a syntax error; ${extentsBeyondLineCount} store symbols whose line extents run past their own ` +
@@ -259,9 +289,9 @@ function parseCompleteness(rawDb: any, projectId: string): {
 }
 
 /**
- * L8 — WHICH FILES ARE KNOWN-PARTIAL, so the orphan RANKING can act on it.
+ * L8 — WHY THE RANKING CONSULTS THE PARTIAL SET AT ALL.
  *
- * `parseCompleteness` above states the input limitation in a footer, which was the
+ * `partialParseFacts` above states the input limitation in a footer, which was the
  * honesty half of L8. It was not the whole defect. The reviewer's finding was that
  * `bb_patterns`' TOP-RANKED orphans were provably-called functions living in a file
  * the index silently truncated — and a footer does not change which candidates a
@@ -273,30 +303,11 @@ function parseCompleteness(rawDb: any, projectId: string): {
  * absence is an artefact of the truncation, so the candidate must not outrank a
  * candidate from a file that parsed to its recorded extents.
  *
- * Returns a predicate, not a count, because the ranking needs to ask per candidate.
- * `null` when the probe cannot run — then NOTHING is demoted and the caller must say
- * so, rather than silently ranking as if every file were complete.
+ * The predicate itself now comes from `partialParseFacts`, which computes the counts
+ * and the set from ONE read of the same file rows. It is `null` when that probe could
+ * not run — then NOTHING is demoted and the caller must say so, rather than silently
+ * ranking as if every file were complete.
  */
-function partialParseFiles(rawDb: any, projectId: string): ((relativeFile: string) => boolean) | null {
-  try {
-    const rows = rawDb
-      .prepare(
-        `SELECT f.relative_path AS rel FROM brain_file f
-          WHERE f.project_id = ?
-            AND (
-              f.has_syntax_errors = 1
-              OR (COALESCE(f.line_count, 0) > 0
-                  AND EXISTS (SELECT 1 FROM brain_symbol s
-                               WHERE s.file_id = f.id AND COALESCE(s.line_end, 0) > f.line_count))
-            )`,
-      )
-      .all(projectId) as Array<{ rel: string | null }>
-    const partial = new Set(rows.map((r) => String(r.rel ?? "")).filter((r) => r.length > 0))
-    return (relativeFile: string) => partial.has(relativeFile)
-  } catch {
-    return null
-  }
-}
 
 /**
  * Order orphan candidates so a candidate from a KNOWN-PARTIAL file sorts BELOW every
@@ -392,7 +403,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       // would leave the top of the page exactly as misleading as the reviewer measured:
       // the highest-ranked entries were the ones the tool had already judged
       // untrustworthy. The engine's own order is preserved inside each band.
-      const isPartialFile = partialParseFiles(rawDb, projectId as string)
+      // ONE probe answers both the ranking predicate and the footer counts. These
+      // used to be two functions running the same `EXISTS` over `brain_symbol`.
+      const parseFacts = partialParseFacts(rawDb, projectId as string)
+      const isPartialFile = parseFacts?.isPartialFile ?? null
       const ranked = demotePartials(report.findings as any[], isPartialFile)
       const items = ranked.ordered.slice(0, limit)
       const derived = derivedStaleness(rawDb, projectId as any, items.map((finding) => finding.location.file))
@@ -479,7 +493,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           : `\n[orphan-ranking: no candidate sits in a known-partial file, so this page's order carries no truncation artefact]`
       // L8: an orphan is an inference from an ABSENCE of edges, so the answer owes the
       // reader the state of the input that absence was measured over.
-      const parseTruth = parseCompleteness(rawDb, projectId as string)
+      const parseTruth = parseFacts
       const parseLine = parseTruth === null
         ? `\n[orphan-input: NOT MEASURED — the parse-completeness probe could not run, so whether a "no inbound edge" reading rests on a truncated parse is UNESTABLISHED]`
         : parseTruth.note
@@ -549,7 +563,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // L8: the same input assumption applies to this scope whenever orphaned findings
     // are included (the default), because those are absence-of-edge inferences too.
     const includeOrphaned = args.includeOrphaned !== false
-    const parseTruth = includeOrphaned ? parseCompleteness(rawDb, projectId as string) : null
+    const parseTruth = includeOrphaned ? partialParseFacts(rawDb, projectId as string) : null
     const parseLine = !includeOrphaned
       ? ""
       : parseTruth === null
