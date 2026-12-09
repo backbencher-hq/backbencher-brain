@@ -442,12 +442,26 @@ so that row says PARTIALLY FIXED and its share of the census has not moved.** SE
 SEC-003 re-measured, SEC-013 filed (3,242 files in `leads`-tier languages produce zero leads and
 the answer cannot say why), SEC-012 filed (two `m72` gates red for reasons older than this lane).
 
-**What the remaining 9 are:** 8 in `_dev/` proof scripts and 1 in `database/` tooling, i.e. ordinary
-CLI-argument and committed-fixture shapes in developer scaffolding. The tool no longer cries wolf
-about product code — but 9 leads over 21 lead-producing files is still not a surface worth a
-reviewer's morning, and **the declaration is not being weakened to match that**. A final independent
-sweep of the surviving 9 found ONE residual false positive (`exec(cmd, {env})` reporting its options
-object) which is now fixed and gated, and the other 8 were re-read against source and stand.
+**WHERE THE REMAINING 9 LIVE — this is the fact that decides how the tool is documented, and it was
+measured (Lead's question, answered from `work/PRECISION-REAUDIT-9.csv`):**
+
+| location | leads | of which false |
+|---|---|---|
+| `functions/` (**product code**) | **0** | **0** |
+| `_dev/` (dev tooling) | 8 | 7 |
+| `database/` (dev tooling) | 1 | 0 |
+
+**Zero leads are in product code and all nine are in dev tooling.** So the correct description of
+`bb_security` today is: **clean on the surface that matters, and noisy on developer scaffolding.** That
+is worth WRITING DOWN rather than tuning further — chasing the last 7 would mean teaching the tool the
+difference between a proof script and a product path, and the tool's contract does not promise that.
+The honest documentation is that a lead in `functions/` is worth a reviewer's time and a lead in `_dev/`
+usually is not.
+
+**What the 9 are:** 8 in `_dev/` proof scripts and 1 in `database/` tooling — ordinary CLI-argument and
+committed-fixture shapes in developer scaffolding. A final independent sweep of the survivors found ONE
+residual false positive (`exec(cmd, {env})` reporting its options object) which is now fixed and gated,
+and the other 8 were re-read against source and stand.
 
 **MEASURED PRECISION, RE-EARNED BY HAND-AUDIT OF THE SURVIVORS: 4.8% (2/42) → 22.2% (2/9).**
 All 9 survivors were verified against source (`validation/tools/bb_security/work/PRECISION-REAUDIT-9.csv`):
