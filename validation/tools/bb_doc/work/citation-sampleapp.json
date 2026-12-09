@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_doc",
+  "row": "DOC-001",
+  "corpus": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "env": {
+    "BB_NO_AUTO_REFRESH": "1"
+  },
+  "modes": [
+    {
+      "mode": "symbol",
+      "target": "fields[0]",
+      "note": "declaration symbol",
+      "ms": 4733,
+      "citations": 7,
+      "facts": 27,
+      "r1_pass": 7,
+      "r2_pass": 7,
+      "r3_pass": 4,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 12,
+        "fail": 0,
+        "notCheckable": 15
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "union",
+          "passed": true,
+          "subjects": 4,
+          "copies": 4,
+          "resolvedBy": "name-only"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 2887,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 2
+    },
+    {
+      "mode": "file",
+      "target": "functions/.eslintrc.js",
+      "note": "smallest indexed file",
+      "ms": 1084,
+      "citations": 21,
+      "facts": 21,
+      "r1_pass": 21,
+      "r2_pass": 20,
+      "r3_pass": 0,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "notCheckable": 21
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 5269,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 3
+    },
+    {
+      "mode": "module",
+      "target": "functions",
+      "note": "directory of the smallest file",
+      "ms": 8771,
+      "citations": 50,
+      "facts": 50,
+      "r1_pass": 50,
+      "r2_pass": 40,
+      "r3_pass": 20,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "notCheckable": 50
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 7635,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 8
+    },
+    {
+      "mode": "feature",
+      "target": "fields[0]",
+      "note": "feature seed symbol",
+      "ms": 1701,
+      "citations": 18,
+      "facts": 47,
+      "r1_pass": 18,
+      "r2_pass": 13,
+      "r3_pass": 10,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 29,
+        "fail": 0,
+        "notCheckable": 18
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 4715,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 8
+    },
+    {
+      "mode": "api",
+      "note": "no target (project API surface)",
+      "ms": 1807,
+      "citations": 24,
+      "facts": 20,
+      "r1_pass": 24,
+      "r2_pass": 24,
+      "r3_pass": 0,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "notCheckable": 20
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 3938,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 6
+    },
+    {
+      "mode": "project",
+      "note": "no target",
+      "ms": 2101,
+      "citations": 41,
+      "facts": 42,
+      "r1_pass": 35,
+      "r2_pass": 35,
+      "r3_pass": 15,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 1,
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "notCheckable": 42
+      },
+      "failures": [
+        {
+          "id": "relationship:.copilot-tools/fix_l10n_todos.py:uses:11:m17b_2903_contacts:ROOT",
+          "kind": "relationship",
+          "path": ".copilot-tools/fix_l10n_todos.py",
+          "symbol": null,
+          "lineStart": 11,
+          "lineEnd": null,
+          "r1_resolves": "pass",
+          "r1_detail": "467 lines on disk",
+          "r2_spanExists": "pass",
+          "r2_detail": "span 11-11 inside 1..467",
+          "r3_claimHeld": "fail",
+          "r3_detail": "cited line span 11-11 is blank"
+        }
+      ],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 7465,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 11
+    },
+    {
+      "mode": "coverage",
+      "note": "no target",
+      "ms": 371,
+      "citations": 28,
+      "facts": 24,
+      "r1_pass": 28,
+      "r2_pass": 25,
+      "r3_pass": 25,
+      "r1fail": 0,
+      "r2fail": 0,
+      "r3fail": 0,
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "notCheckable": 24
+      },
+      "failures": [],
+      "factFailures": [],
+      "quality": {
+        "scope": {
+          "declared": "not-applicable",
+          "passed": true,
+          "subjects": 0,
+          "copies": 0,
+          "resolvedBy": "not-applicable"
+        },
+        "references": {
+          "passed": true,
+          "broken": 0,
+          "stale": 0,
+          "missing": 0,
+          "collectedStale": 0,
+          "collectedMissing": 0
+        },
+        "budget": {
+          "passed": true,
+          "estimatedTokens": 4628,
+          "maxTokens": 8000
+        },
+        "factuality": {
+          "passed": true,
+          "uncitedClaims": 0,
+          "unsupportedClaims": 0
+        }
+      },
+      "holdingsSize": null,
+      "unknowns": 3
+    }
+  ],
+  "totals": {
+    "citations": 189,
+    "r1fail": 0,
+    "r2fail": 0,
+    "r3fail": 1,
+    "notCheckable": 114
+  }
+}
