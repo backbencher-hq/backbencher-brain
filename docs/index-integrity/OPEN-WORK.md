@@ -265,6 +265,34 @@ Four defects in sequence, each hiding the next:
 Verified on the fixture: `calls | helper | pkg/util.py | import-rebound`, log
 `r1 scoping: withdrew 0, rebound 1`. Commit `cf6c0d998`.
 
+**INDEPENDENTLY VERIFIED ON A REAL CORPUS (flask, store `complete`, built at HEAD `2eda49a8c`):**
+```
+r1 scoping: withdrew 1556, rebound 78, of 2008 unscoped bare-leaf bindings
+resolved calls 441 · bindingBasis='import-rebound' 78 · integrity ok
+```
+The falsifier was run in the direction that could have refuted it — sample the REBOUND rows and check
+whether the new target is what the code names:
+- **10 sampled, 10 correct, 0 wrong, 0 unverifiable** — diverse by relationship type and source file,
+  not ten copies of one pattern. Each checked both ways: does the target file declare the name, AND
+  does the source file import it from that module.
+- **Structural corroboration over the whole population, not the sample: 78 of 78** rebound rows name a
+  symbol their target file declares, and **zero of the 44 WRONG rows are rebinds.**
+
+That last number is the one that matters: the rebind removes wrong bindings and adds none.
+Commit `671219391`, `validation/python-lane/REBIND-CHECK.md`.
+
+**A CEILING, measured rather than assumed:** the rebind finds candidates through RESOLVED `imports`
+edges, bound at 263 of 699 (38%). Separately measured, **342** withdrawn rows had a correct
+import-scoped target available via `brain_import` semantics but only 78 were rebound. That gap is the
+limit of reading resolved edges instead of `brain_import` — a change to `parallel-indexer.ts`
+(lead-only), not a lane fix, and not yet attempted.
+
+**And the lane's own instrument correction, recorded rather than smoothed:** one row (`jsonify`) first
+came back UNVERIFIABLE because the checker required the import's module tail to equal the target
+file's stem, while the source is `from flask.json import jsonify` against a stem of `json`. The STORE
+was right and the CHECKER was wrong. A falsifier that under-reports agreement is the same class of
+defect as one that over-reports disagreement.
+
 ### `S-4` THE OVERRIDE SELF-EDGE — portable rule BUILT, awaiting wiring
 `src/ast/override-self-edge-refusal.ts`, language-agnostic, proven read-only on three stores:
 ```
