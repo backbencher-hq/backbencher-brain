@@ -1,0 +1,4 @@
+
+XLNG-002 resolver: 12/12 checks passed
+XLNG-002: GREEN
+[exit=0]

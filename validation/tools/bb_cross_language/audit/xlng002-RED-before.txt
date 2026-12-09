@@ -1,0 +1,20 @@
+XLNG-002 RED capture — PRE-FIX handler, 2026-12-09
+==================================================
+`npx tsx validation/tools/bb_cross_language/work/xlng002-resolver.ts`
+against the reference store, with the handler's own exact-only existence query:
+
+  XLNG-002 resolver: 6/12 checks passed
+  FAIL: R2: a case-only miss RESOLVES instead of answering 'not found'
+        — text=bb_cross_language: symbol 'SETUPSTRIPEROUTES' not found — declared error, not an empty set
+  FAIL: R3: and the answer NAMES the spelling it actually resolved — resolvedName=undefined
+  FAIL: R4: and declares the match as approximate rather than exact — resolution=undefined
+  FAIL: R5: 'Owner.member' (indexes.indexes[0]) resolves instead of answering 'not found'
+        — text=bb_cross_language: symbol 'indexes.indexes[0]' not found — declared error, not an empty set
+  FAIL: R6: and it reports WHICH ladder step fired — match=undefined
+  FAIL: R8: an exact hit reports match 'exact', not a ladder step — match=undefined
+  XLNG-002: RED — 6 failing check(s)
+  [exit=1]
+
+XLNG-004 is visible in the SAME capture: 'SETUPSTRIPEROUTES' (a real symbol,
+wrong case) and 'indexes.indexes[0]' (resolvable through the stored ownership
+edge) returned the BYTE-IDENTICAL refusal as a name that does not exist at all.

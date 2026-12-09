@@ -32,7 +32,7 @@
 import type { ToolHandler } from "../shared"
 import { textResult } from "../shared"
 import { BrainDatabase } from "../../../brain/database"
-import { storedCrossLanguageFactsByName, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
+import { storedCrossLanguageFactsByName, resolveCrossLanguageName, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
 import { readCrossLanguagePhaseOutcome } from "../../../ast/cross-language-evidence"
 
 /** The refusal for an argument the declared schema does not allow. Kept in one
@@ -193,17 +193,44 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   }
 
   const raw = await BrainDatabase.getRawInstance(projectId as any)
-  // Existence is its own question, asked over every copy: a name the index does not
-  // hold is a loud error (never an empty set), a name it holds is answered for all
-  // of its copies.
-  const exists = raw
-    .prepare("SELECT COUNT(*) AS n FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = ?")
-    .get(projectId, symbol) as { n: number }
-  if (!exists || exists.n === 0) {
-    return textResult(`bb_cross_language: symbol '${symbol}' not found — declared error, not an empty set`, true)
+  // XLNG-002 — RESOLVE, don't require the caller to guess the stored spelling.
+  // This used to be an exact-only existence check of its own, so `Class.method`,
+  // a wrong-case spelling and a containment form were byte-identical to
+  // `zzzNoSuchSymbolXyz`: "not found — declared error". The engine already owned
+  // the ladder (`resolveCrossLanguageName`: exact → case-folded → qualified →
+  // member-of-owned → containment, each step published as `match`); the handler
+  // simply never called it, which is the "three tools, three resolvers" defect.
+  // The ladder decides what the answer is ABOUT; `symbol` below is the RESOLVED
+  // stored spelling, so every downstream query keys on a spelling the index holds.
+  const resolution = resolveCrossLanguageName(raw, projectId as string, symbol)
+  if (resolution === null) {
+    return textResult(
+      `bb_cross_language: symbol '${symbol}' not found — declared error, not an empty set. ` +
+        `Accepted name forms, each tried in this order: the stored bare name (exact), the same spelling in any case, ` +
+        `a stored qualified name ('Owner.member' or 'module.Symbol'), 'Owner.member' resolved through a stored ` +
+        `ownership edge, and finally a containment match on the stored name. A name that misses all five is absent.`,
+      true,
+    )
+  }
+  const symbolName = resolution.resolved
+  // The rung that fired is published, so a near-miss can never read as an exact
+  // hit — a containment answer is about a symbol nobody asked for by name.
+  const resolutionFields = {
+    resolvedName: symbolName,
+    resolution: {
+      match: resolution.match,
+      approximate: resolution.approximate,
+      candidates: resolution.candidates,
+      ...(resolution.otherNames.length > 0 ? { otherNames: resolution.otherNames } : {}),
+    },
   }
 
-  const result = storedCrossLanguageFactsByName(raw, projectId as string, symbol)
+  // Every free-text note below describes the ANSWER. When the ladder fired on a
+  // near-miss, that answer is about `symbolName`, not about the spelling the
+  // caller typed — so the notes say so explicitly rather than quietly naming a
+  // symbol the fact list is not about.
+  const answerName = symbolName === symbol ? `'${symbol}'` : `'${symbolName}' (asked as '${symbol}')`
+  const result = storedCrossLanguageFactsByName(raw, projectId as string, symbolName)
 
   // ONE budget over the union, own rows first: the facts that name the symbol itself
   // must never be crowded out by its members' edges, and a caller holding one limit
@@ -266,10 +293,15 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // CANDIDATE and never becomes a fact here, but its size must be stated or
   // "no facts for this project" reads as "this project has no cross-language
   // structure", which is a different and false claim.
-  const boundaryGap = boundaryGapDeclaration(raw, projectId as string, symbol)
+  // Measured on the RESOLVED spelling: the note says "none of the N edges touch
+  // '<name>'", so it must name the symbol the count was actually taken over.
+  const boundaryGap = boundaryGapDeclaration(raw, projectId as string, symbolName)
 
   return textResult(JSON.stringify({
     symbol,
+    // XLNG-002: the spelling the fact list is about, and the ladder rung that
+    // produced it. `symbol` above is what was asked; these say what was answered.
+    ...resolutionFields,
     language,
     languages: result.languages,
     copies: result.copies,
@@ -277,11 +309,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     copiesTruncated: result.copiesTruncated,
     copiesCap: result.copiesCap,
     copiesNote: result.copiesTruncated
-      ? `copies is the first ${result.copies.length} of ${result.copyCount} indexed symbols named '${symbol}' (cap ${result.copiesCap}); the EDGES are unaffected, because every copy holding a cross-language row is reported in facts regardless of where it sits in that list`
+      ? `copies is the first ${result.copies.length} of ${result.copyCount} indexed symbols named ${answerName} (cap ${result.copiesCap}); the EDGES are unaffected, because every copy holding a cross-language row is reported in facts regardless of where it sits in that list`
       : null,
     ambiguous: result.ambiguous,
     ambiguityNote: result.ambiguous
-      ? `${result.copyCount} indexed symbols are named '${symbol}' across ${new Set(result.copies.map((c) => c.file)).size} file(s); the facts below are the union over all of them, and every fact names the copy it came from`
+      ? `${result.copyCount} indexed symbols are named ${answerName} across ${new Set(result.copies.map((c) => c.file)).size} file(s); the facts below are the union over all of them, and every fact names the copy it came from`
       : null,
     // Rows on the copies themselves.
     facts: ownShown,
@@ -296,7 +328,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     memberFactsTruncated: result.memberFacts.length > memberShown.length,
     memberCount: result.memberCount,
     memberNote: result.memberCount > 0
-      ? `${result.memberCount} member symbol(s) of '${symbol}' hold cross-language rows of their own. They are reported under memberFacts, marked match "owner-cascade" with matchedMember naming the member and owner naming the copy it was attributed through — they are the MEMBER's edges, not '${symbol}'s. bb_graph's cascaded count for the same symbol is larger, because its cascade is a lexical id-prefix range rather than the store's owner_symbol_id; both are declared rather than reconciled.`
+      ? `${result.memberCount} member symbol(s) of ${answerName} hold cross-language rows of their own. They are reported under memberFacts, marked match "owner-cascade" with matchedMember naming the member and owner naming the copy it was attributed through — they are the MEMBER's edges, not ${answerName}s. bb_graph's cascaded count for the same symbol is larger, because its cascade is a lexical id-prefix range rather than the store's owner_symbol_id; both are declared rather than reconciled.`
       : null,
     factCount: shownCount,
     pairCount,
@@ -336,7 +368,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     boundaryGapNote: boundaryGap ? boundaryGap.note : `the unmechanised boundary population could not be measured for this call, so "no facts" is NOT established as "no boundary edges"`,
     deeperDescendantRowCount: result.deeperDescendantRowCount,
     deeperDescendantNote: result.deeperDescendantRowCount > 0
-      ? `${result.deeperDescendantRowCount} stored cross-language row(s) sit on descendants of '${symbol}' at depth 2 or deeper (either direction). They are NOT cascaded into the facts above — they are the descendants' edges, not '${symbol}'s — and bb_graph reports none of them either, so both doors are silent about them. Ask about the member directly to see them.`
+      ? `${result.deeperDescendantRowCount} stored cross-language row(s) sit on descendants of ${answerName} at depth 2 or deeper (either direction). They are NOT cascaded into the facts above — they are the descendants' edges, not ${answerName}s — and bb_graph reports none of them either, so both doors are silent about them. Ask about the member directly to see them.`
       : null,
     // No stored row on the copies or their direct members: absence for this project.
     //
@@ -353,8 +385,8 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           : availability.status === "skipped"
             ? `the last derived pass SKIPPED cross-language evidence (${availability.reason ?? "no reason recorded"}), so this empty result describes an earlier run and is UNVERIFIED.`
             : result.deeperDescendantRowCount > 0
-              ? `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}' or for any of its DIRECT members — but ${result.deeperDescendantRowCount} row(s) sit on descendants at depth 2 or deeper (deeperDescendantRowCount), which are the descendants' edges and are deliberately not cascaded. Absence at this level declared, never guessed; this is not the same as the symbol being unconnected.`
-              : `no stored cross-language rows anywhere in THIS PROJECT's index for '${symbol}', for any of its members, or on any deeper descendant — absence declared, never guessed (the cross-language phase ran and recorded its outcome).`
+              ? `no stored cross-language rows anywhere in THIS PROJECT's index for ${answerName} or for any of its DIRECT members — but ${result.deeperDescendantRowCount} row(s) sit on descendants at depth 2 or deeper (deeperDescendantRowCount), which are the descendants' edges and are deliberately not cascaded. Absence at this level declared, never guessed; this is not the same as the symbol being unconnected.`
+              : `no stored cross-language rows anywhere in THIS PROJECT's index for ${answerName}, for any of its members, or on any deeper descendant — absence declared, never guessed (the cross-language phase ran and recorded its outcome).`
       : null,
     // A stored row exists but none of them were emitted. The previous note claimed
     // the rows "cannot name a language pair" while reporting unpairableRowCount 0 in
