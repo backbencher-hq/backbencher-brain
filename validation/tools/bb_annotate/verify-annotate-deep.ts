@@ -89,6 +89,23 @@ async function main(): Promise<void> {
     check("agent re-write did NOT report replacing the human note", c.json?.replaced?.previousBody === "two", JSON.stringify(c.json?.replaced ?? {}).slice(0, 200))
   }
 
+  // ── D2b identity takeover (ANNT-005) ───────────────────────────────────────
+  console.log("\nD2b a different tool cannot silently take over a note")
+  {
+    raw.prepare("DELETE FROM brain_annotation WHERE symbol_name='Ledger'").run()
+    const first = await call({ symbol: "Ledger", body: "the same words", toolIdentity: "agent-A" })
+    check("first write has no replaced block", first.json?.replaced === undefined, JSON.stringify(first.json?.replaced ?? {}).slice(0, 160))
+    // Same body, DIFFERENT tool: the row's attribution moves, so this IS a replacement.
+    const second = await call({ symbol: "Ledger", body: "the same words", toolIdentity: "agent-B" })
+    check("identity change IS reported as a replacement", second.json?.replaced !== undefined, "a different tool took over the note with no replaced block")
+    check("replacement names the previous author", second.json?.replaced?.toolIdentity === "agent-A", String(second.json?.replaced?.toolIdentity))
+    check("replacement flags identityChanged", second.json?.replaced?.identityChanged === true, String(second.json?.replaced?.identityChanged))
+    check("replacement carries the previous body", second.json?.replaced?.previousBody === "the same words", String(second.json?.replaced?.previousBody))
+    // An identical re-write by the SAME tool stays a quiet no-op.
+    const third = await call({ symbol: "Ledger", body: "the same words", toolIdentity: "agent-B" })
+    check("identical re-write by the SAME tool is a quiet no-op", third.json?.replaced === undefined, "an unchanged re-write should not claim a replacement")
+  }
+
   // ── D3 path canonicalization ───────────────────────────────────────────────
   console.log("\nD3 path canonicalization")
   {

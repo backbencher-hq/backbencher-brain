@@ -132,7 +132,16 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     )
     .get(projectId, symbol, annotationPath) as { author_class: string; tool_identity: string; body: string; time_created: number; time_updated: number } | undefined
   // `!= null`: better-sqlite3 returns undefined for a miss, bun:sqlite returns null.
-  const isReplacement = prior != null && prior.body !== body
+  //
+  // A replacement is EITHER a changed body OR a changed author label (ANNT-005). Comparing
+  // the body alone let a second tool write byte-identical text at the first tool's location,
+  // receive a plain `stored:true` with no `replaced` block, and silently take over the note's
+  // authorship — the upsert always writes `tool_identity` and `time_updated`, so the row's
+  // attribution moved while the reply said nothing happened. Provenance is the one thing this
+  // tool claims to record rather than assert, so a change to it must be reported as a
+  // replacement like any other. An identical re-write by the SAME tool stays a quiet no-op.
+  const identityChanged = prior != null && prior.tool_identity !== toolIdentity
+  const isReplacement = prior != null && (prior.body !== body || identityChanged)
 
   raw
     .prepare(
@@ -166,7 +175,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
                 previousBody: prior.body,
                 previousCreatedAt: prior.time_created,
                 previousUpdatedAt: prior.time_updated,
-                note: `this location already held a note written by '${prior.tool_identity}'; it has been replaced. Read it above and merge if both matter — only one note is kept per location by design.`,
+                identityChanged,
+                note: identityChanged
+                  ? `this location already held a note written by '${prior.tool_identity}'; '${toolIdentity}' has now written it. The previous author's attribution has been replaced — read it above and merge if both matter, because only one note is kept per location by design.`
+                  : `this location already held a note written by '${prior.tool_identity}'; it has been replaced. Read it above and merge if both matter — only one note is kept per location by design.`,
               },
             }
           : {}),
