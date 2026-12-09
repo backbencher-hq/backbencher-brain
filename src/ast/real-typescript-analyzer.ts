@@ -787,15 +787,44 @@ function stripCommentMarkers(text: string): string {
  * `stripCommentMarkup`: delimiters and continuation marks out, the author's
  * words otherwise unchanged. No reflow, no capitalisation, no rewriting.
  */
+/** Space or tab — the only horizontal whitespace a comment line can carry. */
+function isHorizontalSpace(code: number): boolean {
+  return code === 32 || code === 9
+}
+
+/**
+ * The whitespace set the comment lines can actually contain: space, tab, and the line
+ * terminators a source file may use. No pattern — a fixed list of code points.
+ */
+function isLineWhitespace(code: number): boolean {
+  return code === 32 || code === 9 || code === 10 || code === 11 || code === 12 || code === 13
+}
+
 function docstringProse(text: string): string {
   let body = text
   if (body.startsWith("/*")) body = body.slice(body.startsWith("/**") ? 3 : 2)
   if (body.endsWith("*/")) body = body.slice(0, -2)
   const lines: string[] = []
   for (const raw of body.split("\n")) {
-    let l = raw.replace(/\r$/, "").trimEnd()
-    l = l.replace(/^\s*\*\s?/, "")
-    lines.push(l.replace(/\s+$/, ""))
+    // NO REGEX (owner's DONE criterion). The line shape here is a continuation marker: some
+    // indentation, one `*`, then at most one space. That is a fixed position relative to the
+    // line's own edges, so it is read by walking the string rather than matching a pattern.
+    // The AST already told us this node IS a comment and handed us its text; what is left is
+    // deciding which characters are the marker, and that is an index, not a match.
+    let end = raw.length
+    while (end > 0 && isLineWhitespace(raw.charCodeAt(end - 1))) end--
+    // The leading marker is removed ONLY when a `*` is actually there: leading indentation on a
+    // line with no marker is the author's own prose indentation and must survive. Measured —
+    // `"  plain  "` keeps its two leading spaces and loses its trailing ones.
+    let start = 0
+    while (start < end && isLineWhitespace(raw.charCodeAt(start))) start++
+    if (start < end && raw.charCodeAt(start) === 42 /* * */) {
+      start++
+      if (start < end && isHorizontalSpace(raw.charCodeAt(start))) start++
+    } else {
+      start = 0
+    }
+    lines.push(raw.slice(start, end))
   }
   while (lines.length > 0 && lines[0]!.trim() === "") lines.shift()
   while (lines.length > 0 && lines[lines.length - 1]!.trim() === "") lines.pop()
