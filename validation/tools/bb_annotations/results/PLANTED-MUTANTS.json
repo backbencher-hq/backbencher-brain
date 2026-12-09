@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotations",
+  "gate": "validation/tools/bb_annotations/verify-annotations-deep.ts",
+  "baselineExit": 0,
+  "restoredExit": 0,
+  "mutantsApplied": 6,
+  "mutantsTotal": 6,
+  "mutantsCaught": 6,
+  "allCaught": true,
+  "handlerRestoredByteIdentical": true,
+  "results": [
+    {
+      "id": "M1",
+      "claim": "the read does NOT trim the path (the pre-fix state that made a padded write unreachable)",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [PR] the read door trims the path by the SAME rule, so the note is reachable through the spelling it was written with — {\"count\":0,\"echoed\":\"  src/alpha.ts  \",\"note\":\"no annotations stored for 'duplicate' in '  src/alpha.ts  ' — the path '  src/alpha.ts  ' resolved to NO indexed file, so it was UNCHECKED against the index rather than shown to be empty — absence declared, never guessed\"}\n  FAIL [PR] a padded path is reported RESOLVED, not echoed back verbatim — {\"path\":\"  src/alpha.ts  \",\"resolved\":false}\n  SURVIVED: M1 a read that does not trim the path is caught"
+    },
+    {
+      "id": "M2",
+      "claim": "canonicalFilePath().matched is discarded, so an unindexed path is answered as a plain absence",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [PR] the spelling \"src/alpha.ts\" declares the path RESOLVED — null\n  FAIL [PR] the spelling \"./src/alpha.ts\" declares the path RESOLVED — null\n  FAIL [PR] the spelling \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_annotations/fixtures/deep/src/alpha.ts\" declares the path RESOLVED — null\n  FAIL [PR] a padded path is reported RESOLVED, not echoed back verbatim — {\"path\":\"src/alpha.ts\",\"resolved\":null}\n  FAIL [PS] a traversal escaping the project: the answer declares the path was UNCHECKED — {\"note\":\"no annotations stored for '../../../../etc/passwd' — absence declared, never guessed\",\"count\":0}\n  FAIL [PS] a traversal escaping the project: pathResolved is FALSE (measured, not assumed) — null"
+    },
+    {
+      "id": "M3",
+      "claim": "the per-row symbolIndexed projection is removed, so an orphan looks live in the listing",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [OR] a live row's per-row flag is true — {\"id\":\"bbann-c623edeccbf57a76ccd0190dcd55e8bb4cb048af61e6081788ce624c944f56e7\",\"symbol_name\":\"ONLY_GAMMA\",\"symbol_path\":null,\"author_class\":\"agent\",\"tool_identity\":\"deep-gate(or)\",\"body\":\"note whose symbol will be deleted\",\"time_created\":1796859555348,\"time_updated\":1796859555348}\n  FAIL [OR] EVERY row in the project-wide listing carries symbolIndexed — [null,null,null]\n  FAIL [OR] the orphan row is marked symbolIndexed:false in the listing — {\"id\":\"bbann-c623edeccbf57a76ccd0190dcd55e8bb4cb048af61e6081788ce624c944f56e7\",\"symbol_name\":\"ONLY_GAMMA\",\"symbol_path\":null,\"author_class\":\"agent\",\"tool_identity\":\"deep-gate(or)\",\"body\":\"note whose symbol will be deleted\",\"time_created\":1796859555348,\"time_updated\":1796859555348}\n  FAIL [OR] a LIVE row beside it is marked true, so the flag is not uniformly false\n  FAIL [OR] the symbol is live again af"
+    },
+    {
+      "id": "M4",
+      "claim": "truncated is derived from the page instead of the true total",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [BD] truncated fires when rows were dropped\n  FAIL [BD] the truncation reason names a real action — null\n  FAIL [BD] EVERY limit declares the exact page size, the same true total, and truncation ONLY when it cut — [{\"limit\":1,\"count\":1,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":2,\"count\":2,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":7,\"count\":7,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":49,\"count\":49,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":50,\"count\":50,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":51,\"count\":51,\"total\":64,\"truncated\":false,\"ok\":false},{\"limit\":63,\"count\":63,\"total\":64,\"truncated\":false,\"ok\":false}]\n  FAIL [BD] at the cap the reason stops advising an impossible limit raise — null"
+    },
+    {
+      "id": "M5",
+      "claim": "the name set is the literal spelling only (no simple<->qualified widening)",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [NF] a note written under the SIMPLE name is found by the QUALIFIED name — [\"Widget.render\"]\n  FAIL [NF] a note written under the QUALIFIED name is found by the SIMPLE name — [\"render\"]\n  FAIL [NF] the qualified-name match is not tied to one class — {\"qualified\":[\"Container.run\"],\"simple\":[]}\n  FAIL [NF] the qualified read returns exactly the store's rows for BOTH forms — {\"expected\":[\"bbann-5bd623e89ef0b25ebef747534ebf4145c7f169a5378012966c3fbfc05b2dd9a5\",\"bbann-8082b8dda937c494928169c630f8b3321db730fbd05ce63c7ece4e8628ef1068\"],\"got\":[\"bbann-5bd623e89ef0b25ebef747534ebf4145c7f169a5378012966c3fbfc05b2dd9a5\"]}"
+    },
+    {
+      "id": "M6",
+      "claim": "the project-wide listing stops counting the orphans it shows",
+      "applied": true,
+      "red": true,
+      "exit": 1,
+      "evidence": "  FAIL [OR] the listing counts the orphans it is showing — {\"declared\":0,\"measured\":199}"
+    }
+  ]
+}
