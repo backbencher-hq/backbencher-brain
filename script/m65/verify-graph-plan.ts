@@ -78,7 +78,13 @@ export function planFindings(statements: CapturedStatement[]): Check[] {
     id: "caller-arm-seeks-type-target-index",
     pass:
       callerArms.length > 0 &&
-      callerArms.every((s) => s.sql.includes("JOIN (SELECT ? AS id") && !s.sql.includes("SELECT m.id FROM brain_symbol m WHERE m.owner_symbol_id") && /brain_rel_proj_type_target_idx/.test(planText(s))),
+      // EITHER index that leads on (project_id, relationship_type, target_symbol_id)
+      // satisfies the SHAPE this check is about. `brain_rel_pattern_cover_idx`
+      // later added the same three leading columns plus a payload, so it is a
+      // strict superset and the planner correctly prefers it — asserting one
+      // index NAME made this check a statement about index inventory rather
+      // than about the seek. The shape is: a seek on that composite, not a scan.
+      callerArms.every((s) => s.sql.includes("JOIN (SELECT ? AS id") && !s.sql.includes("SELECT m.id FROM brain_symbol m WHERE m.owner_symbol_id") && /brain_rel_proj_type_target_idx|brain_rel_pattern_cover_idx/.test(planText(s))),
     detail: callerArms.length === 0 ? "no caller arm was captured" : planText(callerArms[0]!),
   })
 
@@ -93,7 +99,25 @@ export function planFindings(statements: CapturedStatement[]): Check[] {
   })
 
   // 4) The unattributed counts must not scan for `source_symbol_id IS NULL`.
-  const unattributed = statements.filter((s) => s.sql.includes("COUNT(*) AS c"))
+  // ONLY the cascade-shaped counts. A bare `COUNT(*) AS c` also matches
+  // `countRootDeclarations` ("count the symbols carrying this name"), which is a
+  // symbol count with no cascade at all — so the selector was asserting the
+  // cascade shape against a statement that never had one.
+  // ONLY the CASCADE-shaped counts. Two separate over-matches had to be excluded,
+  // and both are statements that legitimately have no cascade:
+  //   - `countRootDeclarations` — counts the SYMBOLS carrying a name;
+  //   - `countCrossCopyRows`    — counts rows across same-named copies.
+  // A selector that matched them was asserting the cascade invariant against a
+  // statement the invariant was never about, so the check failed on correct code.
+  const unattributed = statements.filter(
+    (s) =>
+      s.sql.includes("COUNT(*) AS c") &&
+      s.sql.includes("brain_relationship") &&
+      // the cascade join is what makes it an unattributed CASCADE count
+      (s.sql.includes("JOIN (SELECT ? AS id") || s.sql.includes("SELECT m.id FROM brain_symbol m WHERE m.owner_symbol_id")) &&
+      // and it counts rows naming the ROOT, not rows grouped by target
+      !s.sql.includes("r.target_symbol_id AS id"),
+  )
   findings.push({
     id: "unattributed-counts-use-the-cascade-list",
     pass: unattributed.length > 0 && unattributed.every((s) => s.sql.includes("JOIN (SELECT ? AS id") && !s.sql.includes("SELECT m.id FROM brain_symbol m WHERE m.owner_symbol_id") && !/source_symbol_id>\?/.test(planText(s))),
