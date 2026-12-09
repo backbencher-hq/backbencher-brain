@@ -60,6 +60,28 @@ export interface MigrationDependencyGraph {
   unresolvedDependencies: Array<{ dependent: string; dependency: string; relationshipType: string }>
   cycles: string[][]
   orderingStatus: "complete" | "no-edges" | "partial" | "cyclic"
+  /**
+   * W22 — THE COMPONENTS KAHN'S ALGORITHM COULD NOT PLACE.
+   *
+   * `cycles` names the members of a cycle. It does NOT name the components that
+   * are merely BLOCKED BY one, and those are also absent from `dependencyOrder`:
+   * an edge `a -> b` means `a` needs `b`, so if `b` sits in a cycle then `a` can
+   * never reach indegree 0 either and is never emitted.
+   *
+   * Measured on bettercap's `session` directory (100 plans, 88 distinct names,
+   * 283 edges): `dependencyOrder` held 34 names, and 54 names were absent of
+   * which only 35 were declared cycle members — 19 were downstream of a cycle and
+   * named NOWHERE. A reader took `dependencyOrder` as the plan's schedule and it
+   * silently covered 39% of the components.
+   *
+   * `waves` DID account for all 88 (the cyclic peers are folded into a trailing
+   * wave), so the information existed and only the ORDER surface withheld it —
+   * the same class of defect as bb_impact's IMP-003: a true number published
+   * without the scope that makes it readable.
+   */
+  omittedFromOrder: Array<{ name: string; reason: "cycle-member" | "blocked-by-cycle"; blockedBy: string[] }>
+  /** One sentence stating the order's coverage, and where the rest of it is. */
+  orderStatement: string
 }
 
 export interface MigrationMethodology {
@@ -493,7 +515,59 @@ export function computeDependencyOrder(symbolNames: string[], relationships: Mig
       : unresolvedDependencies.length || order.length !== names.length
         ? "partial"
         : "complete"
-  return { order, graph: { edges, unresolvedDependencies, cycles, orderingStatus } }
+  // W22 — NAME WHAT KAHN'S ALGORITHM COULD NOT PLACE.
+  //
+  // `cycles` names cycle MEMBERS. A component downstream of a cycle is not a
+  // member and is also never emitted, so before this the order silently covered
+  // fewer names than the request contained. Every absent name is now accounted
+  // for, with the reason and the cycles blocking it — derived from the SAME edge
+  // set the order was computed from, so the two cannot disagree.
+  const placed = new Set(order)
+  const cycleMember = new Set(cycles.flat())
+  const blockedBy = new Map<string, string[]>()
+  // Propagate reachability through "is a dependency of": if a component depends
+  // on something unplaceable, it is unplaceable too. Derived from `edges`, not a
+  // second traversal rule.
+  const unplaceable = new Set(cycleMember)
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const edge of edges) {
+      if (!unplaceable.has(edge.dependency)) continue
+      if (unplaceable.has(edge.dependent)) continue
+      unplaceable.add(edge.dependent)
+      grew = true
+    }
+  }
+  // The cycles each omitted name is blocked by, so the reader knows WHERE to look
+  // rather than only THAT something is missing.
+  for (const name of names) {
+    if (placed.has(name)) continue
+    const blockers: string[] = []
+    for (const edge of edges) {
+      if (edge.dependent !== name) continue
+      if (!unplaceable.has(edge.dependency) || edge.dependency === name) continue
+      const cycle = cycles.find((c) => c.includes(edge.dependency))
+      const label = cycle ? `cycle[${cycle.join(", ")}]` : edge.dependency
+      if (!blockers.includes(label)) blockers.push(label)
+    }
+    blockedBy.set(name, blockers.sort())
+  }
+  const omittedFromOrder = names
+    .filter((name) => !placed.has(name))
+    .map((name) => ({
+      name,
+      reason: (cycleMember.has(name) ? "cycle-member" : "blocked-by-cycle") as "cycle-member" | "blocked-by-cycle",
+      blockedBy: blockedBy.get(name) ?? [],
+    }))
+  const orderStatement =
+    omittedFromOrder.length === 0
+      ? `every one of the ${names.length} requested component(s) appears in dependencyOrder`
+      : `dependencyOrder places ${order.length} of ${names.length} requested component(s); the other ${omittedFromOrder.length} cannot be ordered because ${cycles.length ? `${omittedFromOrder.filter((o) => o.reason === "cycle-member").length} sit in a dependency cycle and ${omittedFromOrder.filter((o) => o.reason === "blocked-by-cycle").length} depend on something that does` : "of a dependency cycle"} — they are named in dependencyGraph.omittedFromOrder and scheduled in the trailing wave, which is the only order a cycle permits`
+  return {
+    order,
+    graph: { edges, unresolvedDependencies, cycles, orderingStatus, omittedFromOrder, orderStatement },
+  }
 }
 
 /**
@@ -795,8 +869,22 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
   baseWaves.forEach((wave, index) => {
     for (const name of wave) waveOf.set(name, index)
   })
-  const cyclicPeers = plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name))
-  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers.slice().sort()] : baseWaves
+  // W22 — ONE ENTRY PER NAME, NOT ONE PER PLAN.
+  //
+  // `waves` is a list of NAMES (the same currency `computeMigrationWaves`
+  // returns), and `renderName` expands each name to one label per PLAN under it.
+  // Building `cyclicPeers` from `plans.map(componentName)` therefore multiplied
+  // the two expansions: measured on bettercap's `session` cohort the trailing
+  // wave held 63 plans but emitted 111 labels, because a name carried by 7 plans
+  // appeared 7 times in the wave and each occurrence expanded to 7 labels.
+  //
+  // The visible damage was a `waves` line of 3,402 characters in which
+  // `session (session/command_handler.go)` appeared 7 times, so a reader could
+  // not tell the 7 plans apart — the exact ambiguity `renderName` exists to
+  // remove. De-duplicating here also makes `waves` consistent with
+  // `cohort.wavePlan`, which counts PLANS, not names.
+  const cyclicPeers = [...new Set(plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name)))].sort()
+  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers] : baseWaves
   for (const name of cyclicPeers) waveOf.set(name, waves.length - 1)
 
   // A WAVE is a list of names; a PLAN is a symbol. Those are different things:
@@ -1039,6 +1127,18 @@ export function formatMigrationPlans(result: MigrationPlanResult, format: "text"
   const lines = [
     `migration target: ${result.targetLanguage}`,
     `dependency order: ${result.dependencyOrder.join(" -> ") || "none"} (${result.dependencyGraph.orderingStatus})`,
+    // The order's COVERAGE, on the line next to the order itself. A reader who
+    // scans `dependency order:` and stops must not come away believing the list
+    // is the whole plan — on a cyclic cohort it is often barely half of it.
+    `order coverage: ${result.dependencyGraph.orderStatement}`,
+    ...(result.dependencyGraph.omittedFromOrder.length
+      ? [
+          `not placed in the order: ${result.dependencyGraph.omittedFromOrder
+            .slice(0, 12)
+            .map((o) => `${o.name} (${o.reason}${o.blockedBy.length ? ` via ${o.blockedBy[0]}` : ""})`)
+            .join(", ")}${result.dependencyGraph.omittedFromOrder.length > 12 ? `, … and ${result.dependencyGraph.omittedFromOrder.length - 12} more` : ""}`,
+        ]
+      : []),
     `methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h` +
       (result.methodology.missingMappingCount > 0
         ? `  (${result.methodology.missingMappingCount} third-party librar${result.methodology.missingMappingCount === 1 ? "y has" : "ies have"} no registered mapping; each needs a target-language equivalent chosen by a human)`

@@ -151,12 +151,26 @@ graph's `orderingStatus` distinguishes:
 | `cyclic` | the resolved graph has a cycle; members are named in `cycles` |
 | `no-edges` | the requested components have no relationships at all |
 
+**`dependencyOrder` is not always the whole request, and the payload says so.**
+Kahn's algorithm never emits a component that sits in a cycle, and it also never emits
+a component that merely *depends on* something in a cycle. `cycles` names the members;
+it does not name the components blocked by them. `dependencyGraph.orderStatement` gives
+the coverage in one sentence, and `dependencyGraph.omittedFromOrder` names every
+component the order could not place, with `reason` (`cycle-member` or
+`blocked-by-cycle`) and the `blockedBy` cycles. Measured on bettercap's `session`
+directory — 100 plans, 88 distinct names, 283 edges — the order held **34 of 88**
+names, and 19 of the 54 absent names were downstream of a cycle and declared nowhere
+before this field existed. Read `orderStatement` beside `dependencyOrder`.
+
 `waves` groups the order by dependency depth: wave 0 can start now, wave *n* becomes
 startable after wave *n-1*. An edge to a component **outside** the request is a scope
 gap, not an ordering constraint, and does not push a wave. A cycle cannot be split, so
-its members are collected into one trailing wave; `cohort.wavePlan` lists every plan
-exactly once by symbol id, and `waves` renders `name (file)` when two components share
-a name.
+its members — and everything blocked by them — are collected into one trailing wave;
+`cohort.wavePlan` lists every plan exactly once by symbol id, and `waves` renders
+`name (file)` when two components share a name. `waves` carries **exactly one label per
+plan** (a name shared by several components is expanded once per component), so its
+length matches `plans.length` and it can be read positionally against
+`cohort.wavePlan`.
 
 ## Scope completeness
 
