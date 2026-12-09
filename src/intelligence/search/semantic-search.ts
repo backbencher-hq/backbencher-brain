@@ -79,6 +79,43 @@ export function resolveVectorScanCap(env: Record<string, string | undefined>): n
 }
 export const VECTOR_SCAN_CAP = resolveVectorScanCap(process.env)
 
+/**
+ * Whether a fallback reason means a vector comparison actually HAPPENED.
+ *
+ * This is the TAXONOMY of reasons — "the query could not be embedded / the index
+ * could not be read" (nothing was compared, so corpus coverage says nothing)
+ * versus "the query WAS compared and no vector qualified" (a real
+ * coverage/quality fact). Collapsing them let `bb_ask` print "coverage too low"
+ * for a timed-out provider whose coverage had been measured as 0/0 — a false
+ * cause, for a comparison that never ran (ASK-003).
+ *
+ * WHERE THE FACT ACTUALLY COMES FROM NOW. The reason is an INDICATOR, not the
+ * answer: the engine measures whether a model was resolved and publishes
+ * `SemanticComparison.measured`, and the answer layer keys on that. This
+ * function is retained as the reason→class taxonomy the gates and the docs use,
+ * so a reader comparing a reason code with the class it implies still has one
+ * table to read. A reason that says "compared" but arrives with
+ * `measured:false` is a routing bug, and `measured` wins.
+ *
+ * Exported so the answer engine and the gate read ONE table instead of each
+ * keeping its own copy of the same taxonomy.
+ */
+export function fallbackComparedVectors(reason: string | undefined): boolean {
+  switch (reason) {
+    case "no-vector-above-threshold":
+    case "no-resolvable-entities":
+      return true
+    case "no-matching-model-embeddings":
+      // A model-exact scan was attempted and returned zero rows: the space was
+      // probed (so the model/width were resolved), but no vector was compared.
+      // Declared as "not compared" — `bb_ask` says the vector route had nothing
+      // to compare rather than blaming a score.
+      return false
+    default:
+      return false
+  }
+}
+
 /** How much a query embedding may block the tool before the local fallback runs,
  *  when the caller has NOT declared a wait of its own. The provider bound is 30 s
  *  by default; a read tool that answers in ~2 s cannot wait for it. The answer
@@ -161,10 +198,25 @@ const NON_DENSE_MODELS = new Set(["tfidf-v1"])
 
 /** Facts about the vector space that was compared. `comparable*` counts are for the
  *  query model and width; `library*` counts describe every stored embedding, which
- *  is a different number and is labelled as such. */
+ *  is a different number and is labelled as such.
+ *
+ *  `measured` — DID A VECTOR COMPARISON HAPPEN AT ALL? (ASK-003)
+ *  The `comparable*` triple is a measurement of "how much of the corpus is in the
+ *  space this query was compared in". When no comparison ran, there is no space:
+ *  a timed-out provider, a failed embedding or an unreadable index never resolved
+ *  a query model, so `measureCounts(raw, projectId, null, 0)` has no model to scope
+ *  the count to and legitimately returns `comparableEmbeddings = 0`. The pair
+ *  (`0`, `librarySymbols`) then serialises as `embeddingCoverage: 0` over a
+ *  262,865-symbol corpus — a MEASURED-LOOKING 0% that states, in the
+ *  machine-readable facts, the same false cause the answer text used to print.
+ *  `measured:false` says the triple is absent because nothing was compared; the
+ *  coverage fields are then NOT published, because an absent field reads as
+ *  "not measured" and a 0 reads as "measured, and the corpus is empty". */
 export interface SemanticComparison {
   queryModel: string
   dimension: number
+  /** True only when a query vector existed and was compared against stored vectors. */
+  measured: boolean
   comparableSymbols: number
   comparableEmbeddings: number
   comparableCoverage: number
@@ -201,6 +253,26 @@ export type SemanticSearchFacts = {
    * answer was possible. Never a guess: only measured facts a caller supplied.
    */
   extraUnknowns?: string[]
+  /**
+   * The keyword fallback's OWN match-set size, measured by `content-search` and
+   * therefore a count over the lexical corpus — never the vector candidate
+   * count, which on a fallback is 0 because nothing was compared.
+   *
+   * It lives here rather than being re-derived by the answer engine because the
+   * engine threw this number away: `keywordFallback` mapped `searchContent`'s
+   * rows to `SemanticResult[]` and dropped the `totalMatches` property attached
+   * to the array, so `bb_ask` published `totalMatches=0` beside a corpus that
+   * held thousands of matches (ASK-004). A number the caller cannot see is the
+   * defect; carrying it is the fix.
+   */
+  lexicalMatchSet?: {
+    totalMatches: number
+    /** The match set was itself capped by the lexical engine's own bound. */
+    capped: boolean
+    matchMode?: "phrase" | "terms"
+    /** How much of the corpus has a searchable body — see SearchResults. */
+    bodyCoverage?: { withBody: number; symbols: number; ratio: number }
+  }
 }
 
 export type SemanticSearchResultsWithFacts = SemanticSearchResults & SemanticSearchFacts
@@ -239,6 +311,10 @@ async function measureCounts(
   return {
     queryModel: model ?? "none",
     dimension,
+    // A model is only named when one was resolved, and a count is only scoped when a
+    // model exists. `model === null` is exactly the "nothing was compared" case: the
+    // zero below is then ABSENCE, not a measurement (ASK-003).
+    measured: model !== null,
     comparableSymbols: librarySymbols,
     comparableEmbeddings,
     comparableCoverage: librarySymbols > 0 ? comparableEmbeddings / librarySymbols : 0,
@@ -640,6 +716,8 @@ function unreadableResult(projectId: ProjectID, error: string): SemanticSearchRe
   const comparison: SemanticComparison = {
     queryModel: "none",
     dimension: 0,
+    // The index could not be opened: no space, no model, no comparison.
+    measured: false,
     comparableSymbols: 0,
     comparableEmbeddings: 0,
     comparableCoverage: 0,
@@ -743,14 +821,30 @@ async function keywordFallback(
 ): Promise<SemanticSearchResultsWithFacts> {
   const { searchContent } = await import("./content-search")
   let content: any[] = []
+  // The match-set size the lexical engine MEASURED. It rides on the returned
+  // array as a property (`SearchResults.totalMatches`), which is exactly why a
+  // `.map()` over the rows silently dropped it — the array a caller maps is the
+  // page, and the total never reaches the answer. Captured before the map, below.
+  let lexicalTotal: number | undefined
+  let lexicalCapped = false
+  let lexicalMatchMode: "phrase" | "terms" | undefined
+  let lexicalBodyCoverage: { withBody: number; symbols: number; ratio: number } | undefined
   try {
     content = await searchContent(projectId, query, {
       maxResults,
       languages: options.languages,
       symbolKind: options.symbolKind,
     })
+    const meta = content as any
+    if (typeof meta.totalMatches === "number" && Number.isFinite(meta.totalMatches)) lexicalTotal = meta.totalMatches
+    lexicalCapped = meta.truncated === true
+    if (meta.matchMode === "phrase" || meta.matchMode === "terms") lexicalMatchMode = meta.matchMode
+    if (meta.bodyCoverage && typeof meta.bodyCoverage === "object") lexicalBodyCoverage = meta.bodyCoverage
   } catch {
     content = []
+    // A throw is NOT "0 matches": the count is left absent so the answer declares
+    // unknown instead of publishing an absence the engine never measured.
+    lexicalTotal = undefined
   }
   const results: SemanticResult[] = content.map((row: any) => ({
     entityId: row.fileId,
@@ -800,5 +894,17 @@ async function keywordFallback(
     comparison: facts.comparison,
     scan: facts.scan,
     ...(facts.embeddingBound ? { embeddingBound: facts.embeddingBound } : {}),
+    // Absent (not zero) when the lexical engine did not report a count: a
+    // fallback that threw has an UNKNOWN match set, and `0` would be a claim.
+    ...(lexicalTotal === undefined
+      ? {}
+      : {
+          lexicalMatchSet: {
+            totalMatches: lexicalTotal,
+            capped: lexicalCapped,
+            ...(lexicalMatchMode ? { matchMode: lexicalMatchMode } : {}),
+            ...(lexicalBodyCoverage ? { bodyCoverage: lexicalBodyCoverage } : {}),
+          },
+        }),
   }
 }

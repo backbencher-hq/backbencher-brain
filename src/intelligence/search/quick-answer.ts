@@ -95,7 +95,20 @@ export interface QuickAnswerResult {
     indexModel: string
     dimension: number
     fallbackReason?: string
-    /** Coverage for the model and width that were ACTUALLY compared. */
+    /**
+     * DID A VECTOR COMPARISON ACTUALLY RUN? (ASK-003)
+     *
+     * `false` on every path that abandoned the vector route before resolving a
+     * query model — a provider timeout, an embedding error, an empty or degenerate
+     * query vector, a sparse model, an unreadable index. On those paths
+     * `embeddingCoverage` is ABSENT rather than `{0, N, 0}`: a ratio of 0 over a
+     * 262,865-symbol corpus is read (by a machine, and by every reader) as "the
+     * corpus is 0% embedded", which is a measurement nobody took. `libraryCoverage`
+     * survives, because it IS a real count over the whole store.
+     */
+    measured?: boolean
+    /** Coverage for the model and width that were ACTUALLY compared. Absent when
+     *  `measured` is not true — an absent field is not a 0% measurement. */
     embeddingCoverage?: { embedded: number; symbols: number; ratio: number }
     /** Every stored embedding, regardless of model — a different number, labelled. */
     libraryCoverage?: { embedded: number; symbols: number; ratio: number }
@@ -112,6 +125,19 @@ export interface QuickAnswerResult {
     embeddingWaitCeilingMs?: number
     embeddingTimedOut?: boolean
     embeddingFellBackTo?: string | null
+    /**
+     * The keyword route's measured match-set size, when a keyword fallback
+     * answered. This is the number `[bounds:]` must publish on that route: the
+     * vector `rankedCandidates` is 0 there by construction (nothing was
+     * compared), so using it as the bound claimed the corpus held NO matches
+     * while the lexical engine had measured thousands (ASK-004).
+     */
+    lexicalMatchSet?: {
+      totalMatches: number
+      capped: boolean
+      matchMode?: "phrase" | "terms"
+      bodyCoverage?: { withBody: number; symbols: number; ratio: number }
+    }
   }
 }
 
@@ -715,17 +741,28 @@ export async function quickAnswer(
 /** Map the engine's comparison/scan/bound facts onto the answer's retrieval block. */
 function retrievalFacts(semantic: Awaited<ReturnType<typeof semanticVectorSearch>>) {
   const scan = semantic.scan
+  // The query of "was there a comparison" is answered ONCE, here, from the engine's
+  // own `measured` fact — not re-derived by each consumer from `dimension > 0` or
+  // `method === "vector"` (ASK-003). An unmeasured comparison publishes NO
+  // `embeddingCoverage`: `{0, 262865, 0}` is indistinguishable from a measured
+  // "0% of this corpus is embedded", and that is the false cause the row is about.
+  const measured = semantic.comparison.measured === true
   return {
     method: semantic.metadata.method,
     queryModel: semantic.metadata.queryModel,
     indexModel: semantic.metadata.indexModel,
     dimension: semantic.metadata.dimension,
     fallbackReason: semantic.metadata.fallbackReason,
-    embeddingCoverage: {
-      embedded: semantic.comparison.comparableEmbeddings,
-      symbols: semantic.comparison.comparableSymbols,
-      ratio: semantic.comparison.comparableCoverage,
-    },
+    measured,
+    ...(measured
+      ? {
+          embeddingCoverage: {
+            embedded: semantic.comparison.comparableEmbeddings,
+            symbols: semantic.comparison.comparableSymbols,
+            ratio: semantic.comparison.comparableCoverage,
+          },
+        }
+      : {}),
     libraryCoverage: {
       embedded: semantic.comparison.libraryEmbeddings,
       symbols: semantic.comparison.librarySymbols,
@@ -742,6 +779,10 @@ function retrievalFacts(semantic: Awaited<ReturnType<typeof semanticVectorSearch
     embeddingWaitCeilingMs: semantic.embeddingBound?.waitCeilingMs,
     embeddingTimedOut: semantic.embeddingBound?.timedOut,
     embeddingFellBackTo: semantic.embeddingBound?.fellBackTo ?? null,
+    // The lexical route's own measured match set. Carried so the bounds line can
+    // report the LEXICAL match-set size on a keyword answer instead of the vector
+    // candidate count — which is 0 on every fallback, because nothing was compared.
+    lexicalMatchSet: semantic.lexicalMatchSet,
   }
 }
 
@@ -818,6 +859,96 @@ function exactNameResult(
   }
 }
 
+/**
+ * The ONE cause a keyword fallback is attributed to.
+ *
+ * WHY THIS IS A TABLE AND NOT AN `if`. The answer used to print a single
+ * blanket sentence — "semantic embeddings are unavailable or insufficient for
+ * this query (coverage too low)" — for every fallback reason, and then print a
+ * SECOND note when the provider had timed out. On a timed-out query that is two
+ * contradictory causes for one outcome, and the second one is false: the timeout
+ * arm measures coverage with `model = null, dimension = 0`
+ * (`semantic-search.ts`), so `embeddingCoverage` is 0/0 and says nothing about
+ * the index at all. The reader was told the CORPUS was under-covered when in
+ * fact NOTHING had been compared — sending them to re-embed a corpus that was
+ * embedded correctly, and to fix a coverage problem that was never measured
+ * (ASK-003).
+ *
+ * Every reason below names what actually happened and whether a vector
+ * comparison occurred. `compared: false` is the load-bearing field: a reason
+ * that never compared a vector may NOT mention coverage.
+ */
+function fallbackCause(reason: string | undefined, retrieval: ReturnType<typeof retrievalFacts>): { sentence: string; compared: boolean } {
+  switch (reason) {
+    // ── nothing was compared: the cause is upstream of the corpus ────────────
+    case "embedding-timeout":
+      return {
+        compared: false,
+        sentence:
+          `Note: the embedding provider did not answer within ${retrieval.embeddingWaitCeilingMs ?? 0} ms, and there is no local fallback model, so this question could not be embedded` +
+          (retrieval.embeddingFellBackTo ? ` (the request was abandoned, not answered: ${retrieval.embeddingFellBackTo})` : "") +
+          `. NOTHING was compared against the index — this is a provider-latency problem, not a coverage problem — so the matches below come from lexical search and no similarity score exists. Raise BB_EMBEDDING_TIMEOUT_MS if the provider is merely slow.`,
+      }
+    case "embedding-error":
+      return {
+        compared: false,
+        sentence:
+          "Note: the embedding step failed, so NOTHING was compared against the index — this is an embedding-provider fault, not a coverage problem. The matches below come from lexical search and carry no similarity score.",
+      }
+    case "no-query-vector":
+      return {
+        compared: false,
+        sentence:
+          "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The matches below come from lexical search and carry no similarity score.",
+      }
+    case "degenerate-query-vector":
+      return {
+        compared: false,
+        sentence:
+          "Note: the embedding model returned an all-zero vector for this query — usually an identifier or terms outside its vocabulary — so NOTHING was compared against the index. The cause is in the QUERY, not in the index's coverage. The matches below come from lexical search, and no similarity score is shown because none was computed.",
+      }
+    case "non-dense-query-model":
+      return {
+        compared: false,
+        sentence:
+          "Note: the configured query model is a sparse (tfidf) model and cannot enter the dense cosine path, so NOTHING was compared against dense vectors. This is a model-SHAPE limitation, not a coverage problem. The matches below come from lexical search and carry no similarity score.",
+      }
+    case "index-not-readable":
+      return {
+        compared: false,
+        sentence:
+          "Note: the index could not be opened read-only, so NOTHING was compared and no coverage was measured. The matches below, if any, come from lexical search. This is an index-access failure, not a statement about your code.",
+      }
+    // ── a vector comparison DID happen ───────────────────────────────────────
+    case "no-matching-model-embeddings":
+      return {
+        compared: true,
+        sentence:
+          `Note: no stored embedding was found in the space this query was compared in (${retrieval.queryModel}, ${retrieval.dimension} dimensions), so the vector route had nothing to compare even though the index was readable. The matches below come from lexical search and carry no similarity score.`,
+      }
+    case "no-vector-above-threshold":
+      return {
+        compared: true,
+        sentence:
+          `Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no close match in the embedded part of the index. No similarity score is shown because none was above the floor.`,
+      }
+    case "no-resolvable-entities":
+      return {
+        compared: true,
+        sentence:
+          "Note: vectors were compared and the best scorers no longer resolve to indexed symbols (a stale embedding row), so the matches below are lexical rather than semantic. This is an index-consistency problem, not a coverage problem.",
+      }
+    default:
+      // An unlisted reason is DECLARED as unlisted. Inventing a cause here is the
+      // defect this function exists to end, so the answer says what it knows.
+      return {
+        compared: false,
+        sentence:
+          `Note: the vector route was abandoned for reason "${reason ?? "unknown"}", so the matches below come from lexical search rather than from similarity. This answer does not claim which cause applies — the reason code above is the measured fact.`,
+      }
+  }
+}
+
 function retrievalResult(
   projectId: ProjectID,
   query: string,
@@ -826,30 +957,18 @@ function retrievalResult(
   retrieval: ReturnType<typeof retrievalFacts>,
 ): QuickAnswerResult {
   const isFallback = semantic.metadata.method === "keyword-fallback"
-  // A degenerate query vector is not "no vector was close enough" — it is
-  // "nothing was compared at all". The answer must not claim otherwise.
-  const degenerate = semantic.metadata.fallbackReason === "degenerate-query-vector"
-  const comparable = retrieval.embeddingCoverage!
+  // Present only when a comparison ran (ASK-003). Reading it with `!` and then
+  // comparing `.ratio < 0.9` is what let an unmeasured 0 render as a measured
+  // "0% embedded"; the field is now ABSENT on that path, so the branch that talks
+  // about coverage is unreachable without a measurement.
+  const comparable = retrieval.embeddingCoverage
   const notes: string[] = []
 
-  if (retrieval.embeddingTimedOut) {
-    // THERE IS NO LOCAL MODEL TO FALL BACK TO. The built-in 50-dimension word-vector space was
-    // removed, so a timed-out provider means NO semantic answer exists — the routes below are
-    // lexical and the sentence must say that. It used to claim the question "was embedded with the
-    // local word-vector model", which after the removal named a model that cannot run: a user
-    // reading it would believe a semantic comparison had happened when none had.
-    notes.push(
-      `Note: the embedding provider did not answer within ${retrieval.embeddingWaitCeilingMs ?? 0} ms, and there is no local fallback model, so this question could not be embedded` +
-        (retrieval.embeddingFellBackTo ? ` (last attempt: ${retrieval.embeddingFellBackTo})` : "") +
-        `. Any matches below come from lexical search, not from similarity.`,
-    )
-  }
   if (isFallback) {
-    notes.push(
-      degenerate
-        ? "Note: no vector was produced for this query — the embedding model could not represent its terms — so the matches below come from lexical search, not from similarity. No similarity score is shown because none was computed."
-        : "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the matches below are lexical, not semantic — I cannot confidently answer this from embeddings.",
-    )
+    // ONE cause, and it is the measured one. The blanket "(coverage too low)"
+    // sentence that used to sit here is gone: it claimed an index deficiency on
+    // reasons where no vector was ever compared (ASK-003).
+    notes.push(fallbackCause(semantic.metadata.fallbackReason, retrieval).sentence)
   } else if (semantic.metadata.discriminative === false) {
     const competitors = semantic.metadata.nonDiscriminativeCompetitors ?? 0
     notes.push(
@@ -857,7 +976,7 @@ function retrievalResult(
         "The similarity numbers below separate candidates by an accident of length, not by relevance to the question, so treat the ORDER as unreliable and the scores as a weak signal at best. " +
         "The confidence figure is capped for the same reason.",
     )
-  } else if (comparable.ratio < 0.9) {
+  } else if (comparable && comparable.ratio < 0.9) {
     notes.push(
       `Note: only ${comparable.embedded.toLocaleString()} of ${comparable.symbols.toLocaleString()} indexed symbols ` +
         `(${Math.round(comparable.ratio * 100)}%) have embeddings in the space this query was compared in, so a symbol matching your question may be absent from this list entirely.`,
@@ -918,12 +1037,39 @@ function retrievalResult(
       ? "declared-floor"
       : "similarity-mean"
 
-  const truncationReason = retrieval.scanCapped
-    ? `scan cap ${retrieval.scanCap} reached; candidates are a deterministic prefix of the embedding table (ordered by entity_id)`
-    : retrieval.rankedCandidates != null && retrieval.rankedCandidates > sources.length
-      ? `limit ${limit} of ${retrieval.rankedCandidates} candidates above the similarity floor`
-      : undefined
-  const truncated = retrieval.scanCapped === true || (retrieval.rankedCandidates ?? 0) > sources.length
+  // ── bounds: WHICH route's match set does this answer describe? ──────────────
+  // The vector candidate count is the right bound ON THE VECTOR PATH, where it is
+  // the number of stored vectors that cleared the floor. On the KEYWORD path it is
+  // 0 by construction — nothing was compared — so using it published
+  // `totalMatches=0` beside a corpus the lexical engine had measured thousands of
+  // matches in. The two routes have two different match sets and each now reports
+  // its own (ASK-004).
+  const lexical = isFallback ? retrieval.lexicalMatchSet : undefined
+  let truncationReason: string | undefined
+  let truncated: boolean
+  let totalMatches: number | null
+  if (lexical) {
+    // Undefined count is a declared UNKNOWN, never 0 — a lexical search that
+    // failed to run measured nothing, and "0 matches" would be invention.
+    totalMatches = lexical.totalMatches
+    // Two different cuts, both real: the lexical engine's own candidate cap, and
+    // this answer's page. Naming them separately matters because the remedies
+    // differ (re-query narrower vs ask for a bigger page).
+    truncated = lexical.capped || lexical.totalMatches > sources.length
+    truncationReason = lexical.capped
+      ? `the keyword match set was capped by the lexical engine's own bound; ${lexical.totalMatches} match(es) were ranked, and this page shows ${sources.length}`
+      : lexical.totalMatches > sources.length
+        ? `limit ${limit} of ${lexical.totalMatches} keyword matches`
+        : undefined
+  } else {
+    totalMatches = retrieval.rankedCandidates ?? null
+    truncationReason = retrieval.scanCapped
+      ? `scan cap ${retrieval.scanCap} reached; candidates are a deterministic prefix of the embedding table (ordered by entity_id)`
+      : retrieval.rankedCandidates != null && retrieval.rankedCandidates > sources.length
+        ? `limit ${limit} of ${retrieval.rankedCandidates} candidates above the similarity floor`
+        : undefined
+    truncated = retrieval.scanCapped === true || (retrieval.rankedCandidates ?? 0) > sources.length
+  }
 
   return {
     answer: combinedAnswer,
@@ -931,7 +1077,7 @@ function retrievalResult(
     confidenceKind,
     sources,
     route: "retrieval",
-    bounds: boundsWith(sources.length, retrieval.rankedCandidates ?? null, truncated, truncationReason),
+    bounds: boundsWith(sources.length, totalMatches, truncated, truncationReason),
     retrieval,
     provenance: semanticProvenance(projectId, semantic.provenance),
   }

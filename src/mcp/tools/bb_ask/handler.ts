@@ -47,11 +47,30 @@ function renderRetrieval(result: QuickAnswerResult): string | null {
   if (!facts) return null
   const bits: string[] = [`method=${facts.method}`, `queryModel=${facts.queryModel}`, `indexModel=${facts.indexModel}`]
   if (facts.dimension > 0) bits.push(`dimension=${facts.dimension}`)
+  // ── coverage is a fact about a COMPARISON, and only printed when one ran ───
+  // The coverage ratio is "embedded in the space this query was compared in".
+  // When the vector route was abandoned before any comparison — a provider
+  // timeout, an embedding error, a degenerate vector, an unreadable index — that
+  // comparison never happened, so there is no space to report a ratio over.
+  // Printing the triple beside `reason=embedding-timeout` told the reader their
+  // index was 0% embedded when nothing had looked (ASK-003).
+  //
+  // The question is answered from ONE fact the engine publishes — `measured` —
+  // rather than by re-deriving it here from `method` + a reason table. The old
+  // inference was the defect's second half: it re-decided in the renderer what the
+  // engine already knew, and the machine-readable block kept publishing
+  // `{embedded:0, symbols:262865, ratio:0}` underneath it. `embeddingCoverage` is
+  // now ABSENT unless a comparison ran, and this renderer prints the declared
+  // "not-applicable" for the absence so the two can never disagree.
   const coverage = facts.embeddingCoverage
-  if (coverage && (coverage.symbols > 0 || coverage.embedded > 0)) {
+  if (coverage) {
     bits.push(
       `embeddingCoverage=${Math.round(coverage.ratio * 100)}% (${coverage.embedded}/${coverage.symbols} symbols embedded in this model space)`,
     )
+  } else {
+    // Declared, not omitted: a missing field alone reads as "not measured by this
+    // tool", which is exactly wrong — the tool knows WHY it does not apply.
+    bits.push("embeddingCoverage=not-applicable (no vector comparison ran)")
   }
   const library = facts.libraryCoverage
   if (library && (library.symbols > 0 || library.embedded > 0)) {
@@ -67,6 +86,9 @@ function renderRetrieval(result: QuickAnswerResult): string | null {
     bits.push(`scanned=${facts.scannedRows}${cap}${facts.scanCapped ? " (cap reached)" : ""}`)
   }
   if (facts.filteredRows != null && facts.filteredRows > 0) bits.push(`filtered=${facts.filteredRows}`)
+  // On the lexical route the candidate count is the LEXICAL match set, and the
+  // vector scan did not run — so it is named for what it is (ASK-004).
+  if (facts.lexicalMatchSet) bits.push(`keywordMatches=${facts.lexicalMatchSet.totalMatches}${facts.lexicalMatchSet.capped ? " (capped)" : ""}`)
   if (facts.rankedCandidates != null) bits.push(`candidates=${facts.rankedCandidates}`)
   if (facts.embeddingTimedOut) {
     bits.push(`embeddingTimeout=${facts.embeddingWaitCeilingMs ?? "?"}ms${facts.embeddingFellBackTo ? ` (fell back to ${facts.embeddingFellBackTo})` : " (no local fallback available)"}`)
