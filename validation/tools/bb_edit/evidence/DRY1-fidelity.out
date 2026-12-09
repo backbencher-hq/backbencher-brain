@@ -1,0 +1,8 @@
+{
+  "title": "DRY-1 dry-run fidelity",
+  "verdict": "GREEN",
+  "passed": 71,
+  "checks": 71,
+  "failures": []
+}
+EXIT:0

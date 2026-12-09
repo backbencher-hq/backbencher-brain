@@ -258,7 +258,7 @@ function taintCoverageDeclaration(raw: any, projectId: string): string {
  * many of the rows on THIS PAGE were produced by the ruleset now running, and it
  * says what to do when they were not.
  */
-function rulesetDeclaration(rows: Array<{ ruleset?: string | null }>): string {
+function rulesetDeclaration(rows: Array<{ ruleset?: string | null; timeCreated?: number }>): string {
   const current = SECURITY_ROWS_RULESET_FINGERPRINT
   if (rows.length === 0) return ""
   let stamped = 0
@@ -269,15 +269,29 @@ function rulesetDeclaration(rows: Array<{ ruleset?: string | null }>): string {
     if (row.ruleset === current) same++
   }
   const unstamped = rows.length - stamped
+
+  // HOW OLD is what the reader is looking at. A rule-identity match alone does
+  // not say the rows are recent, and a row can be produced by the current rules
+  // and still be weeks old. Reported as the age of the OLDEST row on the page,
+  // because that is the one that bounds every other claim about this page.
+  const times = rows.map((row) => Number(row.timeCreated ?? 0)).filter((value) => Number.isFinite(value) && value > 0)
+  let age = ""
+  if (times.length > 0) {
+    const oldestMs = Math.min(...times)
+    const days = Math.floor((Date.now() - oldestMs) / 86_400_000)
+    const when = new Date(oldestMs).toISOString().slice(0, 10)
+    age = days <= 0 ? `; oldest row written today (${when})` : `; oldest row ${days} day(s) old (${when})`
+  }
+
   if (same === rows.length) {
-    return `\n[rule identity: all ${rows.length} lead(s) on this page were produced by the rule set now running (${current})]`
+    return `\n[rule identity: all ${rows.length} lead(s) on this page were produced by the rule set now running (${current})${age}]`
   }
   const parts: string[] = []
   if (same > 0) parts.push(`${same} by the current rule set`)
   if (stamped - same > 0) parts.push(`${stamped - same} by an EARLIER rule set`)
   if (unstamped > 0) parts.push(`${unstamped} with no rule stamp (written before rule identity was recorded)`)
   return (
-    `\n[rule identity: ${parts.join(", ")} of ${rows.length} lead(s) on this page — ` +
+    `\n[rule identity: ${parts.join(", ")} of ${rows.length} lead(s) on this page${age} — ` +
     `rules were changed since these leads were stored, so this page does NOT reflect the current detection rules. ` +
     `Re-derive them: bb index --changed (or fetch a fresh page after the derived phases run)]`
   )

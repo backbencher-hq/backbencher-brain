@@ -1,0 +1,308 @@
+[
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:javascript.sink.sql-client:35475:35486",
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "run",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:run:575",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:run:575",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 1226,
+    "sinkLine": 1256,
+    "evidence": {
+      "argumentText": "predicateSource",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "predicateSource = fs.readFileSync(MIGRATION_3005, 'utf8')"
+      ],
+      "source": {
+        "line": 652,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 682,
+        "text": "pool.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:javascript.sink.sql-client:36967:36978",
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "run",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:run:575",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3005_postgres_proof.js:run:575",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 1226,
+    "sinkLine": 1280,
+    "evidence": {
+      "argumentText": "predicateSource",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "predicateSource = fs.readFileSync(MIGRATION_3005, 'utf8')"
+      ],
+      "source": {
+        "line": 652,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 706,
+        "text": "pool.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3007_postgres_proof.js:javascript.sink.sql-client:9563:9576",
+    "file": "_dev/m95_3007_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3007_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "main",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3007_postgres_proof.js:main:273",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3007_postgres_proof.js:main:273",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 456,
+    "sinkLine": 461,
+    "evidence": {
+      "argumentText": "verifySql",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "verifySql = fs.readFileSync(VERIFY_SQL, 'utf8')"
+      ],
+      "source": {
+        "line": 184,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 189,
+        "text": "client.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3011_postgres_proof.js:javascript.sink.sql-client:3728:3741",
+    "file": "_dev/m95_3011_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3011_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "proofKeyBehaviour",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3011_postgres_proof.js:proofKeyBehaviour:169",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3011_postgres_proof.js:proofKeyBehaviour:169",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 235,
+    "sinkLine": 236,
+    "evidence": {
+      "argumentText": "migrationSql",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "migrationSql = fs.readFileSync(MIGRATION_FILE, \"utf8\")"
+      ],
+      "source": {
+        "line": 67,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 68,
+        "text": "client.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:javascript.sink.sql-client:467:478",
+    "file": "_dev/m95_3025_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "withAdmin",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 259,
+    "sinkLine": 262,
+    "evidence": {
+      "argumentText": "businessReportsDeclaration(schemaText)",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')"
+      ],
+      "source": {
+        "line": 8,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 11,
+        "text": "pool.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:javascript.sink.sql-client:796:807",
+    "file": "_dev/m95_3025_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "withAdmin",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 259,
+    "sinkLine": 267,
+    "evidence": {
+      "argumentText": "helpersFromSchema(schemaText)",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')"
+      ],
+      "source": {
+        "line": 8,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 16,
+        "text": "pool.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:javascript.sink.sql-client:851:862",
+    "file": "_dev/m95_3025_postgres_proof.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js",
+    "language": "javascript",
+    "symbolName": "withAdmin",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_3025_postgres_proof.js:withAdmin:252",
+    "vulnerability": "sql_injection",
+    "severity": "high",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.sql-client",
+    "sourceLine": 259,
+    "sinkLine": 268,
+    "evidence": {
+      "argumentText": "schemaPolicyBlock(schemaText)",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.file-read",
+        "schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')"
+      ],
+      "source": {
+        "line": 8,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.source.file-read"
+      },
+      "sink": {
+        "line": 17,
+        "text": "pool.query(",
+        "ruleId": "javascript.sink.sql-client"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_apply_plan.js:javascript.sink.file-path:3497:3514",
+    "file": "_dev/m95_apply_plan.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_apply_plan.js",
+    "language": "javascript",
+    "symbolName": "main",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_apply_plan.js:main:78",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:_dev/m95_apply_plan.js:main:78",
+    "vulnerability": "path_traversal",
+    "severity": "medium",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.file-path",
+    "sourceLine": 165,
+    "sinkLine": 167,
+    "evidence": {
+      "argumentText": "process.argv[jsonArg + 1]",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.process-argv",
+        "jsonArg = process.argv.indexOf(\"--json\")"
+      ],
+      "source": {
+        "line": 88,
+        "text": "process.argv",
+        "ruleId": "javascript.source.process-argv"
+      },
+      "sink": {
+        "line": 90,
+        "text": "fs.writeFileSync(",
+        "ruleId": "javascript.sink.file-path"
+      }
+    }
+  },
+  {
+    "id": "sec:f185f8f03e778ea01faed40a769de7b282ead9d0:f185f8f03e778ea01faed40a769de7b282ead9d0:database/verify_no_auth_uid_policies.js:javascript.sink.file-path:106:122",
+    "file": "database/verify_no_auth_uid_policies.js",
+    "fileId": "f185f8f03e778ea01faed40a769de7b282ead9d0:database/verify_no_auth_uid_policies.js",
+    "language": "javascript",
+    "symbolName": "readFacts",
+    "sourceSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:database/verify_no_auth_uid_policies.js:readFacts:129",
+    "sinkSymbolId": "f185f8f03e778ea01faed40a769de7b282ead9d0:database/verify_no_auth_uid_policies.js:readFacts:129",
+    "vulnerability": "path_traversal",
+    "severity": "medium",
+    "state": "lead",
+    "tier": "leads",
+    "ruleId": "javascript.sink.file-path",
+    "sourceLine": 130,
+    "sinkLine": 131,
+    "evidence": {
+      "argumentText": "fileArg",
+      "dynamic": true,
+      "reachPath": [
+        "javascript.source.process-argv",
+        "fileArg = process.argv[2]"
+      ],
+      "source": {
+        "line": 2,
+        "text": "process.argv",
+        "ruleId": "javascript.source.process-argv"
+      },
+      "sink": {
+        "line": 3,
+        "text": "fs.readFileSync(",
+        "ruleId": "javascript.sink.file-path"
+      }
+    }
+  }
+]

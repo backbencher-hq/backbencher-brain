@@ -1,0 +1,10 @@
+id,file,sink,source_rule,vulnerability,class,verdict,why
+1,_dev/m95_3005_postgres_proof.js,1256,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"predicateSource = fs.readFileSync(MIGRATION_3005); MIGRATION_3005 is a repo-committed migration (path.join(REPO_ROOT,'supabase','migrations',...)). No attacker-influenced data; this is SEC-004's class, still open because fileScope is not wired"
+2,_dev/m95_3005_postgres_proof.js,1280,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"same predicateSource, second query"
+3,_dev/m95_3007_postgres_proof.js,461,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"verifySql = fs.readFileSync(VERIFY_SQL); VERIFY_SQL is a committed database/verify_*.sql path"
+4,_dev/m95_3011_postgres_proof.js,236,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"migrationSql = fs.readFileSync(MIGRATION_FILE); MIGRATION_FILE is a committed migration path"
+5,_dev/m95_3025_postgres_proof.js,262,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"schemaText = fs.readFileSync(SCHEMA_SQL) then businessReportsDeclaration(schemaText); SCHEMA_SQL is a committed path"
+6,_dev/m95_3025_postgres_proof.js,267,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"same schemaText via helpersFromSchema"
+7,_dev/m95_3025_postgres_proof.js,268,javascript.sink.sql-client,sql_injection,local-fixture-file,FALSE_POSITIVE,"same schemaText via schemaPolicyBlock"
+8,_dev/m95_apply_plan.js,167,javascript.sink.file-path,path_traversal,cli-arg-by-design,TRUE_BY_RULE_NO_IMPACT,"fs.writeFileSync(process.argv[jsonArg+1]) — genuine source->sink edge (CLI arg to file path) but the argument IS the documented interface of a dev script; no security impact"
+9,database/verify_no_auth_uid_policies.js,131,javascript.sink.file-path,path_traversal,cli-arg-by-design,TRUE_BY_RULE_NO_IMPACT,"fs.readFileSync(fileArg) where fileArg = process.argv[2] — the tool's own input file; by design"
