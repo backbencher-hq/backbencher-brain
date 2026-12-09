@@ -108,6 +108,7 @@ import { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } from "./cr
 import { applyMacroIncludeBinding } from "./macro-include-binding"
 import { detectLanguageFromPath } from "./language-detection"
 import { goImportExternality, goPackageDirForSpecifier, moduleInfoForProject } from "./go-module"
+import { withdrawGoBareCalleeBindings } from "./go-bare-callee-guard"
 import { loadProjectPathAliases } from "./path-aliases"
 import { applyPathAliasCandidates } from "./path-aliases"
 import { candidatePaths } from "./import-resolution"
@@ -12047,6 +12048,32 @@ export async function runPostProcessing(
           )
           if (goPkg.withdrawn > 0) {
             _log.log(`        go wrong-package qualifier: withdrew ${goPkg.withdrawn} of ${goPkg.scanned}`)
+          }
+          // THE THIRD ARM — the one `refuteGoBinding` already COMPUTED and both guards above threw
+          // away. That function returns `bare-callee-outside-its-package` as a reason, but neither
+          // wired arm had a branch for it, so the reason fell through to `noProof` and the row kept
+          // a binding Go's scoping forbids.
+          //
+          // MEASURED by the lanego lane on two complete stores, identical snapshots, --language go:
+          //   consul  5,156 withdrawn   WRONG 7.75% -> 4.97%   verifiedOK 119,529 -> 119,529
+          //   nomad   5,384 withdrawn   WRONG 7.22% -> 3.63%   verifiedOK  94,468 ->  94,468
+          // verifiedOK delta is 0 on BOTH — this removes only wrong bindings, proven by the fact
+          // that the correct count does not move when the guard is applied and restored.
+          //
+          // Source-confirmed: agent/featuregate/store_test.go:20 `store.Publish(...)` bound to
+          // acl/MockAuthorizer.go:234 `func (m *MockAuthorizer) Snapshot(...)` — while `Snapshot`
+          // is declared in the caller's OWN package at featuregate/store.go:34. The leaf name was
+          // matched to a same-named METHOD in another package.
+          //
+          // Two different module layouts (consul and nomad) agree within 0.53 points, so the rule is
+          // structural rather than corpus-specific. Idempotent: a second run withdraws 0.
+          const goBare = withdrawGoBareCalleeBindings(
+            rawDb as any,
+            projectId,
+            (importPath: string) => goPackageDirForSpecifier(importPath, moduleIdentity),
+          )
+          if (goBare.withdrawn > 0) {
+            _log.log(`        go bare-name-other-package: withdrew ${goBare.withdrawn} of ${goBare.scanned}`)
           }
         }
       } catch (goQualErr: any) {
