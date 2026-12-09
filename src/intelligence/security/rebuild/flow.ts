@@ -269,6 +269,64 @@ export function isSelfPair(source: SecuritySourceMatch, sink: SecuritySinkMatch)
 }
 
 /**
+ * Is the source INSIDE the sink's own argument, so it is the thing being run
+ * rather than data reaching it? (SEC-008)
+ *
+ * `isSelfPair` answers a different question: whether the source token and the
+ * sink's CALLEE are the same token. A source nested inside the sink's ARGUMENT
+ * is not a flow either — it is the operand. Measured on SampleApp, 2 of 40 false
+ * positives were `HTTP=$(curl … -w '%{http_code}' …)`: the `curl` "source" is
+ * inside the `$( )` being flagged, and the value captured into `HTTP` is an HTTP
+ * status code that is later echoed, never executed.
+ *
+ * The mirror case — a source that is a SIBLING of the sink's enclosing
+ * expression, `DEADLINE=$(( $(date +%s) + ${BUDGET:-540} ))` — is NOT covered
+ * here: `$((` is now rejected structurally by SEC-007, which is the correct
+ * place for it because the sink there is not a command substitution at all.
+ */
+export function isSourceInsideSinkArgument(source: SecuritySourceMatch, sink: SecuritySinkMatch): boolean {
+  const openAt = sink.callStart >= 0 ? sink.callStart : sink.charStart
+  const callEnd = sink.callEnd > openAt ? sink.callEnd : sink.charEnd
+  if (callEnd <= openAt) return false
+  // A source strictly inside the call's own span. Equality at either edge is not
+  // "inside": a token that starts where the call starts is the callee.
+  const inside = source.charStart >= openAt && source.charEnd <= callEnd && source.charStart > openAt
+  if (!inside) return false
+  // NESTED INSIDE THE CALLEE ITSELF is not a flow even here: in
+  // `H=$(curl … -w '%{http_code}' …)` the `curl` token is the command being RUN,
+  // and the value captured into `H` is a status code that is later echoed, never
+  // executed. That is the measured SEC-008 false positive.
+  //
+  // NESTED INSIDE THE SUBSTITUTION'S ARGUMENT is the real flow and must be kept:
+  // `o=$(cat $1)` executes `cat` on a positional argument, so the data does reach
+  // a command. The difference is WHERE in the substitution the source sits — at
+  // the callee (the program) versus in its arguments (the data) — and the
+  // sink's own argument list already tells us that boundary.
+  if (sink.sinkType === "shell_command_substitution") {
+    // The substitution body is ONE argument, so "before the first argument" is
+    // not the callee boundary. The right question is what the captured value IS:
+    // `$( command args )` captures the command's STDOUT, so a source token that
+    // is the command word itself is the program producing that output, not data
+    // being executed by it.
+    //
+    // Measured: `H=$(curl … -w '%{http_code}')` — `curl` is the command word and
+    // the captured value is a status code, echoed later. `o=$(cat $1)` — `cat`
+    // is the command word and `$1` is an argument that `cat` OPENS, so the data
+    // really does reach a command. The discriminator is whether the source IS a
+    // known command word, so ask the source's own rule: a `source.http` (curl/
+    // wget) is the runner, a positional/env/file source is the data.
+    const runnerRuleIds = new Set(["bash.source.http"])
+    if (runnerRuleIds.has(source.ruleId)) {
+      // Does the rule's token begin the substitution, i.e. is it the program?
+      const bodyStart = sink.arguments[0]?.charStart ?? sink.charStart
+      return source.charStart <= bodyStart
+    }
+    return false
+  }
+  return true
+}
+
+/**
  * Rule-declared severity, clamped by the M72 severity contract: `critical` only
  * for command/code execution with dynamic input and no sanitizer.
  */
@@ -879,7 +937,9 @@ export function evaluateSinkFlow(
   // input, and no text pattern can draw that line.
   const reachableSources = (match.sources ?? []).filter(
     (source) =>
-      !isSelfPair(source, sink) && sourcePassesValueTest(spec, match, source, assignments, options.fileScope),
+      !isSelfPair(source, sink) &&
+      !isSourceInsideSinkArgument(source, sink) &&
+      sourcePassesValueTest(spec, match, source, assignments, options.fileScope),
   )
   const candidates = selectSinkArguments(sink)
   if ((match.sources ?? []).length > 0 && reachableSources.length === 0) {
