@@ -1,0 +1,57 @@
+{
+ "projectPath": "<corpus-root>/SampleApp",
+ "pageSize": 10,
+ "declaredTotal": 261795,
+ "A_tiling": {
+  "sampledDepths": 12,
+  "failures": 0,
+  "sample": [
+   {
+    "start": 0,
+    "wideCount": 30,
+    "pagedCount": 30,
+    "tilingOk": true,
+    "repeats": 0,
+    "cursorAdvances": true
+   },
+   {
+    "start": 23796,
+    "wideCount": 30,
+    "pagedCount": 30,
+    "tilingOk": true,
+    "repeats": 0,
+    "cursorAdvances": true
+   },
+   {
+    "start": 47593,
+    "wideCount": 30,
+    "pagedCount": 30,
+    "tilingOk": true,
+    "repeats": 0,
+    "cursorAdvances": true
+   },
+   {
+    "start": 71390,
+    "wideCount": 30,
+    "pagedCount": 30,
+    "tilingOk": true,
+    "repeats": 0,
+    "cursorAdvances": true
+   }
+  ],
+  "failing": []
+ },
+ "B_prefixStable": true,
+ "C_walk": {
+  "pagesWalked": 60,
+  "nodesSeen": 600,
+  "unique": 600,
+  "repeats": 0,
+  "repeatSample": [],
+  "offsetsMonotone": true,
+  "shortPagesWithCursor": 0
+ },
+ "D_afterLastPage": null,
+ "verdict": "GREEN",
+ "originalNodesStableInWalk": 1
+}

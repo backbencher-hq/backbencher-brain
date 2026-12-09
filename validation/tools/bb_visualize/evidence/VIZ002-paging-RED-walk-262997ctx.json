@@ -1,0 +1,1053 @@
+{
+ "projectPath": "<corpus-root>/SampleApp",
+ "pageSize": 10,
+ "scope": "project",
+ "declaredTotal": 262997,
+ "pages": [
+  {
+   "offset": 0,
+   "returned": 10,
+   "nextOffset": 10,
+   "originalNodes": 18,
+   "pageNumber": 1
+  },
+  {
+   "offset": 10,
+   "returned": 10,
+   "nextOffset": 20,
+   "originalNodes": 28,
+   "pageNumber": 2
+  },
+  {
+   "offset": 20,
+   "returned": 10,
+   "nextOffset": 30,
+   "originalNodes": 37,
+   "pageNumber": 3
+  },
+  {
+   "offset": 30,
+   "returned": 10,
+   "nextOffset": 40,
+   "originalNodes": 47,
+   "pageNumber": 4
+  },
+  {
+   "offset": 40,
+   "returned": 10,
+   "nextOffset": 50,
+   "originalNodes": 55,
+   "pageNumber": 5
+  },
+  {
+   "offset": 50,
+   "returned": 10,
+   "nextOffset": 60,
+   "originalNodes": 65,
+   "pageNumber": 6
+  },
+  {
+   "offset": 60,
+   "returned": 10,
+   "nextOffset": 70,
+   "originalNodes": 75,
+   "pageNumber": 7
+  },
+  {
+   "offset": 70,
+   "returned": 10,
+   "nextOffset": 80,
+   "originalNodes": 85,
+   "pageNumber": 8
+  },
+  {
+   "offset": 80,
+   "returned": 10,
+   "nextOffset": 90,
+   "originalNodes": 94,
+   "pageNumber": 9
+  },
+  {
+   "offset": 90,
+   "returned": 10,
+   "nextOffset": 100,
+   "originalNodes": 103,
+   "pageNumber": 10
+  },
+  {
+   "offset": 100,
+   "returned": 10,
+   "nextOffset": 110,
+   "originalNodes": 113,
+   "pageNumber": 11
+  },
+  {
+   "offset": 110,
+   "returned": 10,
+   "nextOffset": 120,
+   "originalNodes": 122,
+   "pageNumber": 12
+  },
+  {
+   "offset": 120,
+   "returned": 10,
+   "nextOffset": 130,
+   "originalNodes": 132,
+   "pageNumber": 13
+  },
+  {
+   "offset": 130,
+   "returned": 10,
+   "nextOffset": 140,
+   "originalNodes": 144,
+   "pageNumber": 14
+  },
+  {
+   "offset": 140,
+   "returned": 10,
+   "nextOffset": 150,
+   "originalNodes": 154,
+   "pageNumber": 15
+  },
+  {
+   "offset": 150,
+   "returned": 10,
+   "nextOffset": 160,
+   "originalNodes": 164,
+   "pageNumber": 16
+  },
+  {
+   "offset": 160,
+   "returned": 10,
+   "nextOffset": 170,
+   "originalNodes": 174,
+   "pageNumber": 17
+  },
+  {
+   "offset": 170,
+   "returned": 10,
+   "nextOffset": 180,
+   "originalNodes": 184,
+   "pageNumber": 18
+  },
+  {
+   "offset": 180,
+   "returned": 10,
+   "nextOffset": 190,
+   "originalNodes": 194,
+   "pageNumber": 19
+  },
+  {
+   "offset": 190,
+   "returned": 10,
+   "nextOffset": 200,
+   "originalNodes": 204,
+   "pageNumber": 20
+  },
+  {
+   "offset": 200,
+   "returned": 10,
+   "nextOffset": 210,
+   "originalNodes": 213,
+   "pageNumber": 21
+  },
+  {
+   "offset": 210,
+   "returned": 10,
+   "nextOffset": 220,
+   "originalNodes": 223,
+   "pageNumber": 22
+  },
+  {
+   "offset": 220,
+   "returned": 10,
+   "nextOffset": 230,
+   "originalNodes": 233,
+   "pageNumber": 23
+  },
+  {
+   "offset": 230,
+   "returned": 10,
+   "nextOffset": 240,
+   "originalNodes": 243,
+   "pageNumber": 24
+  },
+  {
+   "offset": 240,
+   "returned": 10,
+   "nextOffset": 250,
+   "originalNodes": 253,
+   "pageNumber": 25
+  },
+  {
+   "offset": 250,
+   "returned": 10,
+   "nextOffset": 260,
+   "originalNodes": 263,
+   "pageNumber": 26
+  },
+  {
+   "offset": 260,
+   "returned": 10,
+   "nextOffset": 270,
+   "originalNodes": 273,
+   "pageNumber": 27
+  },
+  {
+   "offset": 270,
+   "returned": 10,
+   "nextOffset": 280,
+   "originalNodes": 283,
+   "pageNumber": 28
+  },
+  {
+   "offset": 280,
+   "returned": 10,
+   "nextOffset": 290,
+   "originalNodes": 293,
+   "pageNumber": 29
+  },
+  {
+   "offset": 290,
+   "returned": 10,
+   "nextOffset": 300,
+   "originalNodes": 303,
+   "pageNumber": 30
+  },
+  {
+   "offset": 300,
+   "returned": 10,
+   "nextOffset": 310,
+   "originalNodes": 313,
+   "pageNumber": 31
+  },
+  {
+   "offset": 310,
+   "returned": 10,
+   "nextOffset": 320,
+   "originalNodes": 323,
+   "pageNumber": 32
+  },
+  {
+   "offset": 320,
+   "returned": 10,
+   "nextOffset": 330,
+   "originalNodes": 333,
+   "pageNumber": 33
+  },
+  {
+   "offset": 330,
+   "returned": 10,
+   "nextOffset": 340,
+   "originalNodes": 343,
+   "pageNumber": 34
+  },
+  {
+   "offset": 340,
+   "returned": 10,
+   "nextOffset": 350,
+   "originalNodes": 353,
+   "pageNumber": 35
+  },
+  {
+   "offset": 350,
+   "returned": 10,
+   "nextOffset": 360,
+   "originalNodes": 364,
+   "pageNumber": 36
+  },
+  {
+   "offset": 360,
+   "returned": 10,
+   "nextOffset": 370,
+   "originalNodes": 374,
+   "pageNumber": 37
+  },
+  {
+   "offset": 370,
+   "returned": 10,
+   "nextOffset": 380,
+   "originalNodes": 384,
+   "pageNumber": 38
+  },
+  {
+   "offset": 380,
+   "returned": 10,
+   "nextOffset": 390,
+   "originalNodes": 394,
+   "pageNumber": 39
+  },
+  {
+   "offset": 390,
+   "returned": 10,
+   "nextOffset": 400,
+   "originalNodes": 404,
+   "pageNumber": 40
+  },
+  {
+   "offset": 400,
+   "returned": 10,
+   "nextOffset": 410,
+   "originalNodes": 414,
+   "pageNumber": 41
+  },
+  {
+   "offset": 410,
+   "returned": 10,
+   "nextOffset": 420,
+   "originalNodes": 423,
+   "pageNumber": 42
+  },
+  {
+   "offset": 420,
+   "returned": 10,
+   "nextOffset": 430,
+   "originalNodes": 433,
+   "pageNumber": 43
+  },
+  {
+   "offset": 430,
+   "returned": 10,
+   "nextOffset": 440,
+   "originalNodes": 443,
+   "pageNumber": 44
+  },
+  {
+   "offset": 440,
+   "returned": 10,
+   "nextOffset": 450,
+   "originalNodes": 453,
+   "pageNumber": 45
+  },
+  {
+   "offset": 450,
+   "returned": 10,
+   "nextOffset": 460,
+   "originalNodes": 463,
+   "pageNumber": 46
+  },
+  {
+   "offset": 460,
+   "returned": 10,
+   "nextOffset": 470,
+   "originalNodes": 473,
+   "pageNumber": 47
+  },
+  {
+   "offset": 470,
+   "returned": 10,
+   "nextOffset": 480,
+   "originalNodes": 483,
+   "pageNumber": 48
+  },
+  {
+   "offset": 480,
+   "returned": 10,
+   "nextOffset": 490,
+   "originalNodes": 493,
+   "pageNumber": 49
+  },
+  {
+   "offset": 490,
+   "returned": 10,
+   "nextOffset": 500,
+   "originalNodes": 503,
+   "pageNumber": 50
+  },
+  {
+   "offset": 500,
+   "returned": 10,
+   "nextOffset": 510,
+   "originalNodes": 513,
+   "pageNumber": 51
+  },
+  {
+   "offset": 510,
+   "returned": 10,
+   "nextOffset": 520,
+   "originalNodes": 522,
+   "pageNumber": 52
+  },
+  {
+   "offset": 520,
+   "returned": 10,
+   "nextOffset": 530,
+   "originalNodes": 532,
+   "pageNumber": 53
+  },
+  {
+   "offset": 530,
+   "returned": 10,
+   "nextOffset": 540,
+   "originalNodes": 542,
+   "pageNumber": 54
+  },
+  {
+   "offset": 540,
+   "returned": 10,
+   "nextOffset": 550,
+   "originalNodes": 551,
+   "pageNumber": 55
+  },
+  {
+   "offset": 550,
+   "returned": 10,
+   "nextOffset": 560,
+   "originalNodes": 561,
+   "pageNumber": 56
+  },
+  {
+   "offset": 560,
+   "returned": 10,
+   "nextOffset": 570,
+   "originalNodes": 571,
+   "pageNumber": 57
+  },
+  {
+   "offset": 570,
+   "returned": 10,
+   "nextOffset": 580,
+   "originalNodes": 581,
+   "pageNumber": 58
+  },
+  {
+   "offset": 580,
+   "returned": 10,
+   "nextOffset": 590,
+   "originalNodes": 591,
+   "pageNumber": 59
+  },
+  {
+   "offset": 590,
+   "returned": 10,
+   "nextOffset": 600,
+   "originalNodes": 601,
+   "pageNumber": 60
+  },
+  {
+   "offset": 600,
+   "returned": 10,
+   "nextOffset": 610,
+   "originalNodes": 611,
+   "pageNumber": 61
+  },
+  {
+   "offset": 610,
+   "returned": 10,
+   "nextOffset": 620,
+   "originalNodes": 621,
+   "pageNumber": 62
+  },
+  {
+   "offset": 620,
+   "returned": 10,
+   "nextOffset": 630,
+   "originalNodes": 631,
+   "pageNumber": 63
+  },
+  {
+   "offset": 630,
+   "returned": 10,
+   "nextOffset": 640,
+   "originalNodes": 641,
+   "pageNumber": 64
+  },
+  {
+   "offset": 640,
+   "returned": 10,
+   "nextOffset": 650,
+   "originalNodes": 650,
+   "pageNumber": 65
+  },
+  {
+   "offset": 650,
+   "returned": 10,
+   "nextOffset": 660,
+   "originalNodes": 660,
+   "pageNumber": 66
+  },
+  {
+   "offset": 660,
+   "returned": 10,
+   "nextOffset": 670,
+   "originalNodes": 670,
+   "pageNumber": 67
+  },
+  {
+   "offset": 670,
+   "returned": 10,
+   "nextOffset": 680,
+   "originalNodes": 680,
+   "pageNumber": 68
+  },
+  {
+   "offset": 680,
+   "returned": 9,
+   "nextOffset": 689,
+   "originalNodes": 689,
+   "pageNumber": 69
+  },
+  {
+   "offset": 689,
+   "returned": 9,
+   "nextOffset": 698,
+   "originalNodes": 698,
+   "pageNumber": 69
+  },
+  {
+   "offset": 698,
+   "returned": 9,
+   "nextOffset": 707,
+   "originalNodes": 707,
+   "pageNumber": 70
+  },
+  {
+   "offset": 707,
+   "returned": 9,
+   "nextOffset": 716,
+   "originalNodes": 716,
+   "pageNumber": 71
+  },
+  {
+   "offset": 716,
+   "returned": 7,
+   "nextOffset": 723,
+   "originalNodes": 723,
+   "pageNumber": 72
+  },
+  {
+   "offset": 723,
+   "returned": 7,
+   "nextOffset": 730,
+   "originalNodes": 730,
+   "pageNumber": 73
+  },
+  {
+   "offset": 730,
+   "returned": 7,
+   "nextOffset": 737,
+   "originalNodes": 737,
+   "pageNumber": 74
+  },
+  {
+   "offset": 737,
+   "returned": 7,
+   "nextOffset": 744,
+   "originalNodes": 744,
+   "pageNumber": 74
+  },
+  {
+   "offset": 744,
+   "returned": 7,
+   "nextOffset": 751,
+   "originalNodes": 751,
+   "pageNumber": 75
+  },
+  {
+   "offset": 751,
+   "returned": 7,
+   "nextOffset": 758,
+   "originalNodes": 758,
+   "pageNumber": 76
+  },
+  {
+   "offset": 758,
+   "returned": 7,
+   "nextOffset": 765,
+   "originalNodes": 765,
+   "pageNumber": 76
+  },
+  {
+   "offset": 765,
+   "returned": 7,
+   "nextOffset": 772,
+   "originalNodes": 772,
+   "pageNumber": 77
+  },
+  {
+   "offset": 772,
+   "returned": 6,
+   "nextOffset": 778,
+   "originalNodes": 778,
+   "pageNumber": 78
+  },
+  {
+   "offset": 778,
+   "returned": 5,
+   "nextOffset": 783,
+   "originalNodes": 783,
+   "pageNumber": 78
+  },
+  {
+   "offset": 783,
+   "returned": 5,
+   "nextOffset": 788,
+   "originalNodes": 788,
+   "pageNumber": 79
+  },
+  {
+   "offset": 788,
+   "returned": 5,
+   "nextOffset": 793,
+   "originalNodes": 793,
+   "pageNumber": 79
+  },
+  {
+   "offset": 793,
+   "returned": 5,
+   "nextOffset": 798,
+   "originalNodes": 798,
+   "pageNumber": 80
+  },
+  {
+   "offset": 798,
+   "returned": 5,
+   "nextOffset": 803,
+   "originalNodes": 803,
+   "pageNumber": 80
+  },
+  {
+   "offset": 803,
+   "returned": 5,
+   "nextOffset": 808,
+   "originalNodes": 808,
+   "pageNumber": 81
+  },
+  {
+   "offset": 808,
+   "returned": 5,
+   "nextOffset": 813,
+   "originalNodes": 813,
+   "pageNumber": 81
+  },
+  {
+   "offset": 813,
+   "returned": 5,
+   "nextOffset": 818,
+   "originalNodes": 818,
+   "pageNumber": 82
+  },
+  {
+   "offset": 818,
+   "returned": 5,
+   "nextOffset": 823,
+   "originalNodes": 823,
+   "pageNumber": 82
+  },
+  {
+   "offset": 823,
+   "returned": 5,
+   "nextOffset": 828,
+   "originalNodes": 828,
+   "pageNumber": 83
+  },
+  {
+   "offset": 828,
+   "returned": 5,
+   "nextOffset": 833,
+   "originalNodes": 833,
+   "pageNumber": 83
+  },
+  {
+   "offset": 833,
+   "returned": 5,
+   "nextOffset": 838,
+   "originalNodes": 838,
+   "pageNumber": 84
+  },
+  {
+   "offset": 838,
+   "returned": 5,
+   "nextOffset": 843,
+   "originalNodes": 843,
+   "pageNumber": 84
+  },
+  {
+   "offset": 843,
+   "returned": 5,
+   "nextOffset": 848,
+   "originalNodes": 848,
+   "pageNumber": 85
+  },
+  {
+   "offset": 848,
+   "returned": 5,
+   "nextOffset": 853,
+   "originalNodes": 853,
+   "pageNumber": 85
+  },
+  {
+   "offset": 853,
+   "returned": 5,
+   "nextOffset": 858,
+   "originalNodes": 858,
+   "pageNumber": 86
+  },
+  {
+   "offset": 858,
+   "returned": 5,
+   "nextOffset": 863,
+   "originalNodes": 863,
+   "pageNumber": 86
+  },
+  {
+   "offset": 863,
+   "returned": 5,
+   "nextOffset": 868,
+   "originalNodes": 868,
+   "pageNumber": 87
+  },
+  {
+   "offset": 868,
+   "returned": 5,
+   "nextOffset": 873,
+   "originalNodes": 873,
+   "pageNumber": 87
+  },
+  {
+   "offset": 873,
+   "returned": 6,
+   "nextOffset": 879,
+   "originalNodes": 879,
+   "pageNumber": 88
+  },
+  {
+   "offset": 879,
+   "returned": 6,
+   "nextOffset": 885,
+   "originalNodes": 885,
+   "pageNumber": 88
+  },
+  {
+   "offset": 885,
+   "returned": 6,
+   "nextOffset": 891,
+   "originalNodes": 891,
+   "pageNumber": 89
+  },
+  {
+   "offset": 891,
+   "returned": 6,
+   "nextOffset": 897,
+   "originalNodes": 897,
+   "pageNumber": 90
+  },
+  {
+   "offset": 897,
+   "returned": 6,
+   "nextOffset": 903,
+   "originalNodes": 903,
+   "pageNumber": 90
+  },
+  {
+   "offset": 903,
+   "returned": 6,
+   "nextOffset": 909,
+   "originalNodes": 909,
+   "pageNumber": 91
+  },
+  {
+   "offset": 909,
+   "returned": 6,
+   "nextOffset": 915,
+   "originalNodes": 915,
+   "pageNumber": 91
+  },
+  {
+   "offset": 915,
+   "returned": 6,
+   "nextOffset": 921,
+   "originalNodes": 921,
+   "pageNumber": 92
+  },
+  {
+   "offset": 921,
+   "returned": 6,
+   "nextOffset": 927,
+   "originalNodes": 927,
+   "pageNumber": 93
+  },
+  {
+   "offset": 927,
+   "returned": 6,
+   "nextOffset": 933,
+   "originalNodes": 933,
+   "pageNumber": 93
+  },
+  {
+   "offset": 933,
+   "returned": 6,
+   "nextOffset": 939,
+   "originalNodes": 939,
+   "pageNumber": 94
+  },
+  {
+   "offset": 939,
+   "returned": 5,
+   "nextOffset": 944,
+   "originalNodes": 944,
+   "pageNumber": 94
+  },
+  {
+   "offset": 944,
+   "returned": 5,
+   "nextOffset": 949,
+   "originalNodes": 949,
+   "pageNumber": 95
+  },
+  {
+   "offset": 949,
+   "returned": 4,
+   "nextOffset": 953,
+   "originalNodes": 953,
+   "pageNumber": 95
+  },
+  {
+   "offset": 953,
+   "returned": 4,
+   "nextOffset": 957,
+   "originalNodes": 957,
+   "pageNumber": 96
+  },
+  {
+   "offset": 957,
+   "returned": 4,
+   "nextOffset": 961,
+   "originalNodes": 961,
+   "pageNumber": 96
+  },
+  {
+   "offset": 961,
+   "returned": 4,
+   "nextOffset": 965,
+   "originalNodes": 965,
+   "pageNumber": 97
+  },
+  {
+   "offset": 965,
+   "returned": 4,
+   "nextOffset": 969,
+   "originalNodes": 969,
+   "pageNumber": 97
+  },
+  {
+   "offset": 969,
+   "returned": 4,
+   "nextOffset": 973,
+   "originalNodes": 973,
+   "pageNumber": 97
+  },
+  {
+   "offset": 973,
+   "returned": 4,
+   "nextOffset": 977,
+   "originalNodes": 977,
+   "pageNumber": 98
+  },
+  {
+   "offset": 977,
+   "returned": 4,
+   "nextOffset": 981,
+   "originalNodes": 981,
+   "pageNumber": 98
+  },
+  {
+   "offset": 981,
+   "returned": 4,
+   "nextOffset": 985,
+   "originalNodes": 985,
+   "pageNumber": 99
+  },
+  {
+   "offset": 985,
+   "returned": 4,
+   "nextOffset": 989,
+   "originalNodes": 989,
+   "pageNumber": 99
+  },
+  {
+   "offset": 989,
+   "returned": 4,
+   "nextOffset": 993,
+   "originalNodes": 993,
+   "pageNumber": 99
+  },
+  {
+   "offset": 993,
+   "returned": 4,
+   "nextOffset": 997,
+   "originalNodes": 997,
+   "pageNumber": 100
+  },
+  {
+   "offset": 997,
+   "returned": 4,
+   "nextOffset": 1001,
+   "originalNodes": 1001,
+   "pageNumber": 100
+  },
+  {
+   "offset": 1001,
+   "returned": 4,
+   "nextOffset": 1005,
+   "originalNodes": 1005,
+   "pageNumber": 101
+  },
+  {
+   "offset": 1005,
+   "returned": 4,
+   "nextOffset": 1009,
+   "originalNodes": 1009,
+   "pageNumber": 101
+  },
+  {
+   "offset": 1009,
+   "returned": 4,
+   "nextOffset": 1013,
+   "originalNodes": 1013,
+   "pageNumber": 101
+  },
+  {
+   "offset": 1013,
+   "returned": 4,
+   "nextOffset": 1017,
+   "originalNodes": 1017,
+   "pageNumber": 102
+  },
+  {
+   "offset": 1017,
+   "returned": 4,
+   "nextOffset": 1021,
+   "originalNodes": 1021,
+   "pageNumber": 102
+  },
+  {
+   "offset": 1021,
+   "returned": 3,
+   "nextOffset": 1024,
+   "originalNodes": 1024,
+   "pageNumber": 103
+  },
+  {
+   "offset": 1024,
+   "returned": 2,
+   "nextOffset": 1026,
+   "originalNodes": 1026,
+   "pageNumber": 103
+  },
+  {
+   "offset": 1026,
+   "returned": 2,
+   "nextOffset": 1028,
+   "originalNodes": 1028,
+   "pageNumber": 103
+  },
+  {
+   "offset": 1028,
+   "returned": 2,
+   "nextOffset": 1030,
+   "originalNodes": 1030,
+   "pageNumber": 103
+  },
+  {
+   "offset": 1030,
+   "returned": 2,
+   "nextOffset": 1032,
+   "originalNodes": 1032,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1032,
+   "returned": 2,
+   "nextOffset": 1034,
+   "originalNodes": 1034,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1034,
+   "returned": 2,
+   "nextOffset": 1036,
+   "originalNodes": 1036,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1036,
+   "returned": 1,
+   "nextOffset": 1037,
+   "originalNodes": 1037,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1037,
+   "returned": 1,
+   "nextOffset": 1038,
+   "originalNodes": 1038,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1038,
+   "returned": 1,
+   "nextOffset": 1039,
+   "originalNodes": 1039,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1039,
+   "returned": 1,
+   "nextOffset": 1040,
+   "originalNodes": 1040,
+   "pageNumber": 104
+  },
+  {
+   "offset": 1040,
+   "returned": 0,
+   "nextOffset": null,
+   "originalNodes": 1040,
+   "pageNumber": 105
+  }
+ ],
+ "walkedNodes": 1040,
+ "uniqueNodes": 1036,
+ "repeats": 4,
+ "repeatSample": [
+  [
+   "7baab08fedaf7aa67a927f3908243a282e890c15:website/src/i18n/navigation.ts:Link:14",
+   [
+    120,
+    130
+   ]
+  ],
+  [
+   "7baab08fedaf7aa67a927f3908243a282e890c15:lib/bloc/ems/business_payouts_cubit.dart:result:108",
+   [
+    120,
+    130
+   ]
+  ],
+  [
+   "7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m24_2892_stripe_lifecycle.js:check:149",
+   [
+    340,
+    350
+   ]
+  ],
+  [
+   "7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/ems_service.js:updateShift:1670",
+   [
+    868,
+    873
+   ]
+  ]
+ ],
+ "unionEqualsTotal": false,
+ "originalNodesVariesWithOffset": true,
+ "vIZ003_laterOffsetStillReturns": 0,
+ "vIZ002_firstOrderMismatch": {
+  "index": 32,
+  "wide": "7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m17b_3076_mutation_proof.sh:expect:46",
+  "paged": "7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m17b_2879_hydration.mjs:status:108"
+ },
+ "vIZ002_walkedAlsoInWideOrder": 46,
+ "wideOriginalNodes": 3942,
+ "wideTotal": 262997
+}
