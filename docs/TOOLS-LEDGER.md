@@ -423,7 +423,54 @@ must not be weakened; what must change is that its leads become worth following.
 | SEC-008 | medium | **FP-5/FP-6 `source-inside-sink` + `source-outside-sink` — 4 of 40.** `code=$(curl …)` flags the only source token *inside* the `$( )` being flagged; `DEADLINE=$(( $(date +%s) + ${BUDGET:-540} ))` joins a source that is a SIBLING TERM of the sink's enclosing expression. `isSelfPair` tests whether a source COVERS the sink token, never whether it is inside the sink's own argument, and the reach walk has no notion of expression containment | fix shape: containment test in both directions | OPEN | |
 | SEC-009 | **high** | **The answer reports STORED findings with no staleness signal, so a rule fix looks like it did nothing.** `bb_security` reads `brain_analysis_finding` rows (`handler.ts:155`) rather than re-scanning, which is the right design — but nothing in the answer says when those rows were derived or which detection rules produced them. Consequence found concretely: after SEC-006 changed the parameter-array detection, the tool still reported **42 leads with 7 in `functions/`** — the pre-fix census — because the stored rows had not been re-derived. The Lead read that as "the fix failed" and told the owner so. A user who fixes a rule and re-runs the tool sees no change and concludes the fix is broken; a user who never re-scans never sees the improvement | **Lead-observed 2026-12-09**, then verified in source: `grep -ln brain_analysis_finding src/mcp/tools/*/handler.ts` → `bb_security` only. Acceptance: the answer must state the age of the stored findings and the rule-set version that produced them, and name the command that re-derives | **FIXED 2026-12-09.** Two changes, because the defect had two halves. (a) **A DERIVED ruleset fingerprint** (`src/intelligence/security/rebuild/ruleset-fingerprint.ts`): `ENGINE_VERSION` is hand-maintained, so it cannot answer "was this stored lead produced by the rules I am running now?" — the question a reader has after editing a rule. The fingerprint hashes each spec's DECLARED behaviour (source/sink ids + patterns, argument selector, vulnerability, severity, tier, and sanitizer identity) and is stamped into every stored row's `evidence.store.ruleset`, so no schema migration is needed and a read-only open still works. (b) **The answer now says it** (`handler.ts`, `rulesetDeclaration`): every read carries `[rule identity: N by the current rule set, M by an EARLIER rule set, K with no rule stamp ...]` and, when they disagree, states that the page does NOT reflect the current rules and names the re-derive step | **VERIFIED — both directions, and the gate was proved able to fail.** `work/probe-sec009-fingerprint.ts` exit 0: identical input twice gives an identical fingerprint; a rule edit changes it; a selector edit changes it; a spec REORDER does not (the fingerprint sorts, so a non-behavioural refactor must not invalidate stored rows). **GREEN:** the freshly-indexed fixture prints `[rule identity: all 26 lead(s) on this page were produced by the rule set now running (m72-rules/v1:f809cae7)]`. **RED on a planted stale row:** `work/plant-stale.ts` rewrites ONE row's stamp to `m72-rules/v1:deadbeef` and the same read prints `34 by the current rule set, 1 by an EARLIER rule set of 35 lead(s) on this page — rules were changed since these leads were stored, so this page does NOT reflect the current detection rules`, exit 0 with the defect declared. The fixture was then re-indexed to restore green. The probe's own first draft was a VACUOUS pass and is recorded as such: its mutant set `argument: "argv"`, which SEC-005 later made that rule's real value, so the mutation became a no-op and the check passed without changing anything — a mutant that cannot change anything cannot prove anything
 
-### 2.6 · `bb_visualize` — code `VIZ`
+### 2.6 · `bb_visualize` — code `VIZ` — **ALL ROWS VERIFIED 2026-12-09**
+
+Every row is VERIFIED or WONTFIX (VIZ-001 … VIZ-009; VIZ-007 is the WONTFIX that this lane
+re-examined and deepened). Nine gates green — five of them were **RED on pristine HEAD**
+before this lane (`options`, `honesty`, `fidelity`, `e2e-corpus`, `owner-fold` all parsed the
+pre-envelope JSON shape), so the lane also repaired gates it did not break.
+
+**Done-criteria evidence:**
+1. Rows: none OPEN. VIZ-008 and VIZ-009 were **found by this lane**, not filed against it —
+   VIZ-008 by the Lead's full-walk test, VIZ-009 by the independent sweep (§0.4).
+2. **Mode × option matrix: 49/49**, `work/param-matrix.mts` — all five scopes, target
+   (including that `%` is a VALUE), both bounds against their OWN ceilings, offset,
+   relationshipTypes, symbolKinds, languages, excludePatterns, includeTests, layout, view,
+   format. Each case asserts what the parameter CHANGED or a named refusal.
+3. **Real MCP stdio door: `MCP VERIFY: ALL PASS`, exit 0** — `evidence/MCP-VERIFY-ALL-PASS.log`.
+4. Gates red on planted mutants before green: **VIZ-001/002, 003, 004, 005, 006, 008, 009
+   each carry a RED mutant capture** in `validation/tools/bb_visualize/evidence/`.
+5. Independent sweep: `work/sweep.mts` 18/18 and `work/sweep2.mts` 0 anomalies — and it
+   FOUND VIZ-009.
+
+**Paging integrity (the decisive test): `work/viz-paging-full.mts`.** Complete walks prove
+the union of pages EQUALS `totalNodesAvailable` with no repeat and no loss: `lib/services`
+**5,220 = 5,220**, `lib/features/wallet` **1,240 = 1,240**, symbol scope **1 = 1**, all
+zero repeats and the scope exhausted; the project scope walked 60 pages delivering **18,928
+unique of 18,928 with 0 repeats**. A 26,000-page walk is not affordable per call, so the
+property is ALSO proved by prefix stability: 12 sampled depths across the whole 261,795-symbol
+range, each tiling exactly against one wide read.
+
+**HTML artifact: 58/58 checks** (`work/html-audit.mts`) — decodes the studio shell and audits
+the inner document: no external URL, CDN, `<script src>`, stylesheet link or `@import`; the
+`declared` payload compared field by field against the JSON answer; every node id present
+exactly once; `data-bb-layout` equal to the requested layout in both layouts; published
+region links proven to come from the same list the canvas strokes.
+
+**Multi-language:** bettercap (Go/JS) and SampleApp (Dart/JS/TS/Python/YAML/SQL/Bash) group
+sensibly per language; Rust/Ruby/Java/C/C++ fixtures drawn with their own symbols and regions.
+
+**Answer quality (the Lead's question "is the top page useful or noise?"):**
+`work/answer-quality.mts` / `evidence/answer-quality.json`. The project default returns
+`functions/routes/*` — the route setup spine, 27 distinct files, **30% constants/properties**.
+The scoped answer is the useful one: `scope:module lib/features/wallet` returns the widget's
+own structure (`AddBankAccountScreen:class`, `_AddBankAccountView:class`, `createState:method`,
+`build:method`) in 2 files with 68 links, and `symbolKinds:["class"]` gives the architecture
+view (155 available, 119 links among 40 nodes) instead of the property noise. That is what a
+human would hand-draw, and the tool's own census is what tells a reader which one they have.
+Caveat found and recorded: the payment subsystem is `lib/features/wallet`, NOT
+`lib/features/payment` — the plural/synonym guess declares absence cleanly, which is correct
+behaviour, not a defect.
 
 Handler `src/mcp/tools/bb_visualize/handler.ts` · engine
 `src/intelligence/visualization/visualization-engine.ts` · docs `docs/BB_VISUALIZE.md`

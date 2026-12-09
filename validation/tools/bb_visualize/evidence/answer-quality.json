@@ -1,0 +1,127 @@
+[
+ {
+  "label": "A. project default (what a caller gets first)",
+  "total": 261870,
+  "returned": 30,
+  "links": 38,
+  "kindCensus": {
+   "function": 16,
+   "variable": 2,
+   "method": 4,
+   "constant": 4,
+   "property": 3,
+   "enum_member": 1
+  },
+  "distinctFiles": 27,
+  "directories": [
+   "functions/routes/stripe_routes.js",
+   "functions/routes/fms_routes.js",
+   "functions/routes/oms_routes.js",
+   "functions/routes/wms_routes.js",
+   "functions/routes/nms_routes.js",
+   "functions/routes/content/inventory_routes.js",
+   "functions/routes/admin_routes.js",
+   "functions/routes/business_routes.js"
+  ],
+  "noisyShare": "0.30",
+  "sampleNames": [
+   "setupStripeRoutes:function",
+   "setupFMSRoutes:function",
+   "setupOMSRoutes:function",
+   "setupWmsRoutes:function",
+   "setupNmsRoutes:function",
+   "setupInventoryRoutes:function",
+   "setupAdminRoutes:function",
+   "setupBusinessRoutes:function"
+  ]
+ },
+ {
+  "label": "B. module scope on the payment feature (lib/features/wallet)",
+  "total": 1240,
+  "returned": 40,
+  "links": 68,
+  "kindCensus": {
+   "module": 2,
+   "class": 7,
+   "constructor": "function Object() { [native code] }111111",
+   "method": 11,
+   "property": 14
+  },
+  "distinctFiles": 2,
+  "directories": [
+   "lib/features/wallet/bank_account"
+  ],
+  "noisyShare": "0.35",
+  "sampleNames": [
+   "add_bank_account_screen:module",
+   "AddBankAccountScreen:class",
+   "constructor:constructor",
+   "navigate:method",
+   "build:method",
+   "_AddBankAccountView:class",
+   "constructor:constructor",
+   "createState:method"
+  ]
+ },
+ {
+  "label": "C. same, classes only (the architecture view)",
+  "total": 155,
+  "returned": 40,
+  "links": 119,
+  "kindCensus": {
+   "class": 40
+  },
+  "distinctFiles": 9,
+  "directories": [
+   "lib/features/wallet/bank_account",
+   "lib/features/wallet/deposit"
+  ],
+  "noisyShare": "0.00",
+  "sampleNames": [
+   "AddBankAccountScreen:class",
+   "_AddBankAccountView:class",
+   "_AddBankAccountViewState:class",
+   "_InfoBanner:class",
+   "_AccountTypeSelector:class",
+   "BankAccountDetailsScreen:class",
+   "_DetailsView:class",
+   "_AccountDetails:class"
+  ]
+ },
+ {
+  "label": "D. feature search for 'payment'",
+  "total": 968,
+  "returned": 30,
+  "links": 3,
+  "kindCensus": {
+   "class": 9,
+   "function": 3,
+   "property": 4,
+   "method": 4,
+   "enum_member": 9,
+   "constant": 1
+  },
+  "distinctFiles": 18,
+  "directories": [
+   "database/archive/2026/20260201_stripe_payments.sql",
+   "database/archive/2026/20260130_pms_c2_2_pending_payments.sql",
+   "website/src/app/admin",
+   "lib/theme/sampleapp_theme_extension.dart",
+   "functions/services/payment_notification_service.js",
+   "functions/services/stripe_service.js",
+   "database/schema.sql",
+   "lib/models/ens/ens_enums.dart"
+  ],
+  "noisyShare": "0.17",
+  "sampleNames": [
+   "stripe_payments:class",
+   "pending_payments:class",
+   "AdminPaymentsPage:function",
+   "paymentSuccess:property",
+   "notifyPaymentFailed:method",
+   "PaymentError:class",
+   "stripe_payments:class",
+   "paymentFailed:enum_member"
+  ]
+ }
+]
