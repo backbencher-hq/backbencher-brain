@@ -817,7 +817,13 @@ function exactNameResult(
   else if (exact.stale) unknowns.push("The file behind this symbol changed on disk since the last index run.")
   if (scanSkipped) limits.push("No neighbour scan ran: the caller asked for exactly one result.")
   return {
-    answer: `Closest matches from the AST index for your query (search results, not a verified answer):\n\n${body}${freshnessNote}${neighbourLines}`,
+    // The header must describe the route that actually answered (ASK-011). The
+    // generic "Closest matches … search results, not a verified answer" is the
+    // LEXICAL/search framing; on an exact-name lookup it contradicts the very next
+    // sentence ("matched by NAME, not by similarity — this is an exact lookup") and
+    // the `confidence: 0.9 (exact name lookup, not a similarity claim)` line below
+    // it. Two sentences in one answer should not describe two different routes.
+    answer: `Exact name match in the AST index (\`${exact.name}\`, a ${exact.symbolType}):\n\n${body}${freshnessNote}${neighbourLines}`,
     // A certainty about the INDEX identity, not about behaviour.
     confidence: exact.missing ? 0.7 : exact.stale ? 0.8 : 0.9,
     confidenceKind: "exact-symbol",

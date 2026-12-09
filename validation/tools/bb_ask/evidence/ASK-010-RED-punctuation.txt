@@ -1,0 +1,49 @@
+answer: Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no close match in the embedded part of the index. No similarity score is shown because none was above the floor.
+Note: the vector route could only compare 146 of 262,865 indexed symbols (0.056%) — the configured model has no stored embedding for the rest. A "no close match" finding above is therefore about that small share of the index, not about the whole corpus; the lexical matches below cover the whole corpus. Run the embedding backfill to widen what the vector route can compare.
+
+Closest matches from the AST index for your query (search results, not a verified answer):
+
+--- File: .copilot-tools/m24_2895/2895_evidence.md (Line 109) ---
+[function] code_block
+```
+```
+```
+
+--- File: .copilot-tools/m24_2907/2907_comment.md (Line 24) ---
+[function] code_block
+```
+```
+```
+
+--- File: .copilot-tools/m24_2907/2907_evidence.md (Line 63) ---
+[function] code_block
+```
+```
+```
+
+--- File: test/unit/services/connections/session_rejoin_service_test.dart (Line 12) ---
+[function] main
+```
+void main() {
+```
+
+
+— Use bb_search for precise symbol lookup: "bb_search(query='!!!')".
+— Use bb_search with mode="file" to read any indexed file.
+
+confidence: 0.2 (declared floor; no score was computed on that path)
+
+1. .copilot-tools/m24_2895/2895_evidence.md:109
+   code_block
+2. .copilot-tools/m24_2907/2907_comment.md:24
+   code_block
+3. .copilot-tools/m24_2907/2907_evidence.md:63
+   code_block
+4. test/unit/services/connections/session_rejoin_service_test.dart:12
+   main
+
+[retrieval: method=keyword-fallback, queryModel=nvidia/nemotron-3.5-embed-8b, indexModel=nvidia/nemotron-3.5-embed-8b, dimension=4096, embeddingCoverage=0% (146/262865 symbols embedded in this model space), libraryCoverage=3% (6730/262865 across all models), reason=no-vector-above-threshold, scanned=146/20000, filtered=146, keywordMatches=4, candidates=0]
+
+[bounds: returned=4, totalMatches=4, truncated=false]
+
+[provenance: semantic_candidate via quick-answer@intelligence (retrieval); unknowns: no-vector-above-threshold; Configured embedding space nvidia/nemotron-3.5-embed-8b covers 146/262865 symbols (0%) — backfill pending. Stored spaces: nvidia/nemotron-3.5-embed-8b:free:6584, nvidia/nemotron-3.5-embed-8b:146.]

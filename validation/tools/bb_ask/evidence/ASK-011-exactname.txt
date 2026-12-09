@@ -1,0 +1,28 @@
+answer: Closest matches from the AST index for your query (search results, not a verified answer):
+
+`function` is a symbol in this project (property). Matched by NAME, not by similarity — this is an exact lookup, so what follows is its neighbours, not better matches.
+
+--- .copilot-tools/m95_issues/m95_3026_live_catalog.json:2161 — property function
+--- .copilot-tools/m95_issues/m95_3026_live_catalog.json:2165 — property function
+--- .copilot-tools/m95_issues/m95_3026_live_catalog.json:5306 — property function
+--- .copilot-tools/m95_issues/m95_3026_live_catalog.json:5311 — property function
+
+
+confidence: 0.9 (exact name lookup, not a similarity claim)
+
+1. .copilot-tools/m95_issues/m95_3026_live_catalog.json:2157
+   function
+2. .copilot-tools/m95_issues/m95_3026_live_catalog.json:2161
+   function
+3. .copilot-tools/m95_issues/m95_3026_live_catalog.json:2165
+   function
+4. .copilot-tools/m95_issues/m95_3026_live_catalog.json:5306
+   function
+5. .copilot-tools/m95_issues/m95_3026_live_catalog.json:5311
+   function
+
+[retrieval: method=exact-name, queryModel=name-lookup, indexModel=name-lookup, embeddingCoverage=0% (146/262865 symbols embedded in this model space), libraryCoverage=3% (6730/262865 across all models), neighbourScanReason=no-resolvable-entities, scanned=146/20000, filtered=146, candidates=1]
+
+[bounds: returned=5, totalMatches=5, truncated=false]
+
+[provenance: indexed via quick-answer@intelligence (retrieval)]
