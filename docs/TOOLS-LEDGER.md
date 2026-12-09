@@ -199,10 +199,10 @@ own section with a sweep obligation.
 
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
-| 1 | `EDIT` `bb_edit` | `edit1` (new) | **`bb_visualize` CLOSED 10/10** — slot refilled from §1.3 #1. FIRST WRITE TOOL to get a deep lane: opens on batch atomicity and rollback | IDX |
-| 2 | `DOC` `bb_doc` | `doc1` (new) | **`bb_impact` CLOSED 16/16** — slot refilled from §1.3; opens on citation integrity | SEC |
-| 3 | `ANLZ` `bb_analyze` | `anlz1` (new) | **`bb_graph` CLOSED 8/8** — slot refilled from §1.3 #4; ANLZ-007 (test impact returns no tests) first | IMP |
-| 4 | `SEC` `bb_security` | `sec1` (new) | ACTIVE — precision audit per rule; the tool whose contract is 'leads, not findings' | DOC |
+| 1 | `IDX` `bb_index` | `idx1` (new) | ACTIVE — **first deep lane ever** for the write tool every other tool's freshness depends on | MIG |
+| 2 | `DOC` `bb_doc` | `doc1` (resumed) | ACTIVE — DOC-010 only (limit not monotone); 7 rows VERIFIED incl. 421 citations / 0 failures | ANNT |
+| 3 | `ANLZ` `bb_analyze` | `anlz2` (new) | ACTIVE — 6 open rows; ANLZ-001 keeps the example gate RED | ANNS |
+| 4 | `MIG` `bb_migrate` | `mig1` (new) | ACTIVE — **first deep lane ever**; topological-order property first | ANNT |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
 progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
