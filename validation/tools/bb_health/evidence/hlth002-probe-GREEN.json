@@ -1,0 +1,45 @@
+[brain] preparing the parallel worker pool (40 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [02:34:06] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [02:34:07] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":40,"types":0}
+[WARN] [02:34:13] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [02:34:13] [parallel-indexer] worker pool complete {"files":40,"workers":4,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [02:34:13] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 113ms [plan=linear largest-intermediate=40]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [02:34:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"9b53bdcf","danglingSources":40,"totalRelationships":40}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 20ms
+        ⚠ 40 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 18ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [02:34:14] [project-health] project health computed {"projectId":"9b53bdcf28c9eccc170ae719ebbb8e111e58ff82","complexityScore":95,"maintainabilityScore":95,"techDebtScore":100,"codeQualityScore":97,"languages":1,"bottlenecks":0}
+  ✓ taint(2ms) + health(67ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 58ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 40 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 12ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 40 row(s) of 40 symbol(s) in 104ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 12ms
+{"scenario":"nothing deleted","integrity":false,"files":40,"healthStatus":"undetermined","healthy":null,"cliWouldExit1":false,"missingCheckStatus":null,"missingCheckValue":null,"missingCheckTotal":null,"errorWarnings":[],"errorChecks":[],"staleWarning":null}
+{"scenario":"nothing deleted","integrity":true,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":false,"missingCheckStatus":"ok","missingCheckValue":0,"missingCheckTotal":40,"errorWarnings":[],"errorChecks":["Embedding Coverage"],"staleWarning":null}
+{"scenario":"3 of 40 deleted (7.5%)","integrity":false,"files":40,"healthStatus":"undetermined","healthy":null,"cliWouldExit1":false,"missingCheckStatus":null,"missingCheckValue":null,"missingCheckTotal":null,"errorWarnings":[],"errorChecks":[],"staleWarning":"0 stale and 3 missing of 40 indexed files (3 deleted from disk)"}
+{"scenario":"3 of 40 deleted (7.5%)","integrity":true,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":false,"missingCheckStatus":"warn","missingCheckValue":3,"missingCheckTotal":40,"errorWarnings":[],"errorChecks":["Embedding Coverage"],"staleWarning":"0 stale and 3 missing of 40 indexed files (3 deleted from disk)"}
+{"scenario":"25 of 40 deleted (62.5%)","integrity":false,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":true,"missingCheckStatus":null,"missingCheckValue":null,"missingCheckTotal":null,"errorWarnings":["STALE_FILES"],"errorChecks":[],"staleWarning":"0 stale and 25 missing of 40 indexed files (25 deleted from disk) — 63% of this index's files no longer exist on disk: the rows th"}
+{"scenario":"25 of 40 deleted (62.5%)","integrity":true,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":true,"missingCheckStatus":"error","missingCheckValue":25,"missingCheckTotal":40,"errorWarnings":["STALE_FILES"],"errorChecks":["Files Missing from Disk","Embedding Coverage"],"staleWarning":"0 stale and 25 missing of 40 indexed files (25 deleted from disk) — 63% of this index's files no longer exist on disk: the rows th"}
+{"scenario":"39 of 40 deleted (97.5%)","integrity":false,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":true,"missingCheckStatus":null,"missingCheckValue":null,"missingCheckTotal":null,"errorWarnings":["STALE_FILES"],"errorChecks":[],"staleWarning":"0 stale and 39 missing of 40 indexed files (39 deleted from disk) — 98% of this index's files no longer exist on disk: the rows th"}
+{"scenario":"39 of 40 deleted (97.5%)","integrity":true,"files":40,"healthStatus":"unhealthy","healthy":false,"cliWouldExit1":true,"missingCheckStatus":"error","missingCheckValue":39,"missingCheckTotal":40,"errorWarnings":["STALE_FILES"],"errorChecks":["Files Missing from Disk","Embedding Coverage"],"staleWarning":"0 stale and 39 missing of 40 indexed files (39 deleted from disk) — 98% of this index's files no longer exist on disk: the rows th"}

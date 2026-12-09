@@ -1502,10 +1502,33 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     const scope = fileRows.length >= files
       ? `of ${files} indexed files`
       : `in a ${fileRows.length}-file sample of ${files} — a LOWER BOUND on the project, not a total (freshness="complete" counts them all)`
+    // HLTH-002: "how much of the source this index still points at" is a
+    // question about a RATE, and it was answered by a warning that never moved
+    // either channel. Measured on a 40-file fixture: with 25 of 40 files (62.5%)
+    // and then 39 of 40 (97.5%) deleted from disk, the report still carried no
+    // error-severity finding, so the CLI exited 0 and — on the cheap path — the
+    // store read `undetermined` with nothing saying the corpus was gone. The
+    // same predicate that makes a mostly-gone index an integrity ERROR
+    // (Files Missing from Disk, >50% missing) has to reach the cheap path,
+    // because the cheap path is the one an agent calls by default.
+    //
+    // A majority of the corpus being unreadable is not "a stale file": every
+    // count in this report describes rows whose source no longer exists, so the
+    // report cannot be trusted to answer questions about the project. That is an
+    // error-severity finding, and it makes `healthy:false` and the CLI exit 1.
+    // Below the majority threshold it stays a warning — a handful of deleted
+    // files is normal churn and must not make `bb health` exit non-zero.
+    // The DENOMINATOR is the population that was actually checked
+    // (`fileRows`), never the project total: `missing` counts rows from the
+    // sample, so dividing it by `files` would understate the rate by exactly
+    // the sampling fraction and the 61%-of-corpus case could never fire.
+    const checkedFiles = fileRows.length
+    const missingRate = checkedFiles > 0 ? missing / checkedFiles : 0
+    const corpusGone = checkedFiles > 0 && missingRate > 0.5
     warnings.push({
       code: "STALE_FILES",
-      message: `${stale} stale and ${missing} missing ${scope}${mix ? ` (${mix})` : ""}`,
-      severity: "warning",
+      message: `${stale} stale and ${missing} missing ${scope}${mix ? ` (${mix})` : ""}${corpusGone ? ` — ${Math.round(missingRate * 100)}% of this index's files no longer exist on disk: the rows this report counts describe a corpus that is mostly GONE, so any answer derived from this index is describing files that are not there. Run refresh=true to prune them, then reindex.` : ""}`,
+      severity: corpusGone ? "error" : "warning",
     })
   }
   // brain_index_status had no row for this project and the report

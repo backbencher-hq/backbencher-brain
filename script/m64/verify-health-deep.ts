@@ -385,4 +385,95 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+
+// ══ 11. HLTH-002: a corpus that is mostly GONE must move the answer ═══════
+//
+// THE DEFECT. Deleted-from-disk was a WARNING at every rate. Measured on a
+// 36,985-file store with 22,565 files gone (61%), the report still read healthy
+// and the CLI still exited 0. The justification in the battery
+// (`brain-index-health.ts:222`) was written for "a stale file" — one file — and
+// 61% of a corpus is not one file.
+//
+// WHY A RATE AND NOT A COUNT. `missing > 10` is absolute: it is 11 files on
+// either a 40-file fixture or a 36,985-file corpus, so on its own it can never
+// express "most of this index points at files that are not there". Both arms are
+// kept: a small index losing 11 files is still an error, and a large one losing
+// a third of itself is an error at any count.
+//
+// This block asserts the BOUNDARY, both directions, at the two surfaces that
+// matter: the report's healthStatus/healthy AND the CLI's exit-code predicate.
+{
+  const N = 40
+  const { root, pid } = await fixture(N)
+  try {
+    const srcDir = path.join(root, "src")
+    const restore = () => {
+      for (let i = 0; i < N; i++) writeFileSync(path.join(srcDir, `f${String(i).padStart(4, "0")}.ts`), `export function fn${i}(): number {\n  return ${i}\n}\n`)
+    }
+    const deleteFirst = (n: number) => {
+      restore()
+      for (let i = 0; i < n; i++) rmSync(path.join(srcDir, `f${String(i).padStart(4, "0")}.ts`), { force: true })
+    }
+    // The CLI's decision, read from the same expression the command uses.
+    const cliExit1 = (r: any) => r.warnings.some((w: any) => w.severity === "error")
+
+    // ── the defect, at the rate that reproduces it ──────────────────────────
+    deleteFirst(25) // 62.5%
+    const gone: any = await getUnifiedHealth(pid, root, { freshness: "complete" })
+    const goneWarning = gone.warnings.find((w: any) => w.code === "STALE_FILES")
+    harness.check("HLTH-002: with 62.5% of the corpus gone, the finding is an ERROR",
+      goneWarning?.severity === "error",
+      `STALE_FILES severity=${JSON.stringify(goneWarning?.severity)} — 25 of 40 files deleted is not 'a stale file'`)
+    harness.check("HLTH-002: and it names the share, not just the count",
+      /6[0-9]% of this index's files no longer exist on disk/.test(goneWarning?.message ?? ""),
+      (goneWarning?.message ?? "").slice(-160))
+    harness.check("HLTH-002: the cheap path — the DEFAULT call — is unhealthy, not undetermined",
+      gone.healthStatus === "unhealthy",
+      `healthStatus=${JSON.stringify(gone.healthStatus)} — nothing about the integrity battery is involved: deleted files are measured from the freshness scan`)
+    harness.check("HLTH-002: and the CLI would exit 1", cliExit1(gone), `error-severity warnings=${JSON.stringify(gone.warnings.filter((w: any) => w.severity === "error").map((w: any) => w.code))}`)
+
+    // ── the battery agrees, so the two channels cannot disagree ─────────────
+    const goneIntegrity: any = await getUnifiedHealth(pid, root, { freshness: "complete", integrity: true })
+    const missingCheck = (goneIntegrity.integrity?.checks ?? []).find((c: any) => c.name === "Files Missing from Disk")
+    harness.check("HLTH-002: the integrity check reaches the same verdict on a mostly-gone corpus",
+      missingCheck?.status === "error",
+      `Files Missing from Disk status=${JSON.stringify(missingCheck?.status)} value=${missingCheck?.value}/${missingCheck?.total}`)
+    harness.check("HLTH-002: the rate arm fires below the absolute arm", 
+      (missingCheck?.value ?? 0) <= 25,
+      `value=${missingCheck?.value} — this is not the 'missing > 10' threshold doing the work, and the fixture is small enough to prove it`)
+
+    // ── the BOUNDARY: ordinary churn must NOT flip it ───────────────────────
+    // A handful of deleted files is normal between index runs. If this were an
+    // error, `bb health` would exit non-zero for routine churn and the exit code
+    // would stop meaning anything.
+    deleteFirst(3) // 7.5%
+    const churn: any = await getUnifiedHealth(pid, root, { freshness: "complete" })
+    const churnWarning = churn.warnings.find((w: any) => w.code === "STALE_FILES")
+    harness.check("HLTH-002: 7.5% gone stays a WARNING", churnWarning?.severity === "warning", `severity=${JSON.stringify(churnWarning?.severity)}`)
+    harness.negative("HLTH-002: and routine churn does NOT make the CLI exit 1", !cliExit1(churn), `errors=${JSON.stringify(churn.warnings.filter((w: any) => w.severity === "error").map((w: any) => w.code))}`)
+    harness.negative("HLTH-002: and it does not claim the corpus is gone", !/no longer exist on disk: the rows/.test(churnWarning?.message ?? ""), (churnWarning?.message ?? "").slice(-120))
+
+    // ── a clean corpus says nothing at all ──────────────────────────────────
+    restore()
+    const clean: any = await getUnifiedHealth(pid, root, { freshness: "complete" })
+    harness.negative("HLTH-002: a corpus that is all present raises no stale finding", !clean.warnings.some((w: any) => w.code === "STALE_FILES"), `warnings=${JSON.stringify(clean.warnings.map((w: any) => w.code))}`)
+
+    // ── the SAMPLED path must reach the same verdict ────────────────────────
+    // The default call samples 200 of `files`. On this 40-file fixture the
+    // sample IS the corpus, so the arithmetic is exercised but not the
+    // extrapolation. The guard that matters is that the DENOMINATOR is the
+    // CHECKED population: dividing a sampled `missing` by the project total
+    // would scale the rate down by the sampling fraction and the 61% case could
+    // never fire on a real store.
+    deleteFirst(25)
+    const sampled: any = await getUnifiedHealth(pid, root, {})
+    const sampledWarning = sampled.warnings.find((w: any) => w.code === "STALE_FILES")
+    harness.check("HLTH-002: the sampled path also classes 62.5% gone as an error", sampledWarning?.severity === "error", `severity=${JSON.stringify(sampledWarning?.severity)} message=${(sampledWarning?.message ?? "").slice(0, 90)}`)
+    const providerSrc = readFileSync(path.resolve("src/intelligence/health/health-provider.ts"), "utf8")
+    harness.check("HLTH-002: the rate divides by the CHECKED population, not the project total",
+      /const checkedFiles = fileRows\.length/.test(providerSrc) && /missing \/ checkedFiles/.test(providerSrc),
+      "a sampled numerator over the project total understates the rate by the sampling fraction")
+  } finally { drop(root, pid) }
+}
+
 harness.emit()

@@ -1,0 +1,53 @@
+# GRPH-004 — a qualified spelling is an identity hit, and the graph had no step for it
+# Author: Muhammad Ishaq Khan
+# Command: BB_DATA_DIR=<ws>/validation/tools/bb_graph/bbdata BB_NO_AUTO_REFRESH=1 \
+#            bun run script/verify-graph.ts
+
+## RESOLVER PROBE on an isolated fixture (audit/work-grph004-qualified.ts)
+## Fixture: class Widget { render, paint } · class Panel { render }
+##                      · standaloneRender()
+## BEFORE — three steps, no qualified step:
+{"asked":"render","root":"render","via":"exact","candidates":2}
+{"asked":"Widget.render","root":null}          <-- indexed, qualified_name populated, NOT FOUND
+{"asked":"Panel.render","root":null}
+{"asked":"Widget#render","root":null}
+{"asked":"RENDER","root":"render","via":"containment","candidates":3}
+
+## AFTER — qualified step above the fuzzy fallback, member-of-owned beside it:
+{"asked":"render","root":"render","via":"exact","candidates":2}     <-- unchanged
+{"asked":"Widget.render","root":"render","via":"qualified","candidates":1}
+{"asked":"Panel.render","root":"render","via":"qualified","candidates":1}
+{"asked":"Widget#render","root":"render","via":"qualified","candidates":1}
+{"asked":"widget.Widget.render","root":null}                       <-- still absent, correctly
+{"asked":"RENDER","root":"render","via":"containment","candidates":3}
+
+## Stored spellings the JVM analyzer writes (audit/qn-probe.ts):
+{"name":"Chain","qualified_name":"p.Chain","symbol_type":"class"}
+{"name":"gammaJ","qualified_name":"p.Chain.gammaJ","symbol_type":"method"}
+{"name":"betaJ","qualified_name":"p.Chain.betaJ","symbol_type":"method"}
+## so the gate proves BOTH spellings: `p.Chain.betaJ` (stored qualified_name) and
+## `Chain#betaJ` (the shared splitter + ownership edge).
+
+## RED BEFORE (mutant: the qualified step + member-of-owned removed)
+  ok:   GRPH-004: a bare name still resolves by the EXACT step (no regression)
+  FAIL: GRPH-004: a qualified spelling resolves to the owned symbol and DECLARES the qualified step {"ok":false,"root":null,"via":null}
+  FAIL: GRPH-004: an Owner#member spelling resolves through the ownership edge {"ok":false,"root":null,"via":null}
+GRAPH: 2 FAILURES
+exit 1
+
+## GREEN AFTER (fix restored)
+  ok:   GRPH-004: a bare name still resolves by the EXACT step (no regression)
+  ok:   GRPH-004: a qualified spelling resolves to the owned symbol and DECLARES the qualified step
+  ok:   GRPH-004: an Owner#member spelling resolves through the ownership edge
+GRAPH: PASS
+exit 0
+
+## AND THE DRIFT THE FIX EXPOSED
+Adding one resolver step broke the typecheck in TWO places, because the step
+vocabulary was spelled twice:
+  - intelligence/contracts.ts:540  rootMatch: "exact" | "exact-any-kind" | "containment"
+  - intelligence/contracts.ts:497  via: "exact" | "exact-any-kind" | "fuzzy-containment"
+The same resolver decision was in-vocabulary in one field and out of it in a
+sibling field describing the SAME fact. Both are now PROJECTIONS of ONE declared
+union, `RootResolutionStep`, and graph-engine's `RootMatch` aliases it — so a new
+step is added once.

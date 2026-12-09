@@ -799,7 +799,7 @@ const RESOLUTION_CANDIDATE_CAP = 5
 /** Split `Owner.member` / `Owner#member` / `Owner::member` into its two parts.
  *  Character routing, not a pattern: names carry `.` inside array subscripts and
  *  dotted qualified names, so the split is on the LAST separator of any spelling. */
-function splitQualifiedSpelling(asked: string): { owner: string; member: string } | null {
+export function splitQualifiedSpelling(asked: string): { owner: string; member: string } | null {
   let at = -1
   for (const sep of ["::", "#", "."]) {
     const idx = asked.lastIndexOf(sep)

@@ -486,15 +486,34 @@ export interface GraphTraversalOptions {
  * `via` is the resolver's own step, renamed to the shared vocabulary:
  * `exact` = the name was a traversable symbol's name; `exact-any-kind` = the
  * name exists but its kind is outside the traversable set (a constant, a type
- * alias); `fuzzy-containment` = the shipped near-miss fallback (`root.name`
+ * alias); `qualified` = the requested spelling named a STORED qualified name or
+ * an owned member (`Widget.render`, `Widget#render`) — an identity hit, not a
+ * near miss; `fuzzy-containment` = the shipped near-miss fallback (`root.name`
  * CONTAINS the request, or differs only in case). A containment match is not
  * the symbol that was asked for and this field is how a reader knows.
  */
+/**
+ * THE resolver step vocabulary — ONE declaration for the whole fleet.
+ *
+ * This exists because the same fact was spelled twice and the two spellings
+ * drifted: `GraphTraversalResult.rootMatch` listed three steps while
+ * `GraphRootMatch["via"]` listed the same three under a different spelling for
+ * containment, so adding GRPH-004's `qualified` step widened one union and left
+ * the other rejecting it. A reader could then be in vocabulary in one field and
+ * out of it in a sibling field describing the SAME resolver decision.
+ *
+ * `GraphRootMatch["via"]` is the shared-vocabulary spelling (`fuzzy-containment`);
+ * `GraphTraversalResult.rootMatch` keeps the engine's bare spelling
+ * (`containment`) because existing consumers read it as a string. Both are
+ * PROJECTIONS of this union, so a new step is added here once.
+ */
+export type RootResolutionStep = "exact" | "exact-any-kind" | "qualified" | "containment"
+
 export interface GraphRootMatch {
   /** The name exactly as it was asked for. */
   requested: string
   /** The resolver step that produced the root. */
-  via: "exact" | "exact-any-kind" | "fuzzy-containment"
+  via: Exclude<RootResolutionStep, "containment"> | "fuzzy-containment"
   /** How many stored symbols CARRY the requested name — one indexed equality,
    *  independent of the resolver step. More than one means the name was
    *  ambiguous even when the hit was exact. Deliberately the same measurement
@@ -534,8 +553,15 @@ export interface GraphTraversalResult {
    *
    *  Kept as the bare step name because existing consumers read it as a string;
    *  `rootResolution` below is the same fact WITH the ambiguity count, and a
-   *  tool that publishes ambiguity should read that field. */
-  rootMatch: "exact" | "exact-any-kind" | "containment"
+   *  tool that publishes ambiguity should read that field.
+   *
+   *  DERIVED from the step union rather than re-spelled: this field and
+   *  `GraphRootMatch["via"]` name ONE fact, and when GRPH-004 added the
+   *  `qualified` step only one of the two literals was widened — so the same
+   *  resolver step was in vocabulary here and out of it there. Deriving makes
+   *  that drift impossible. (`GraphRootMatch["via"]`'s `fuzzy-containment` is the
+   *  shared-vocabulary spelling; this field keeps the engine's `containment`.) */
+  rootMatch: RootResolutionStep
   /** GRPH-007: HOW the name became this root, and how many other stored symbols
    *  would have been equally good roots. See `GraphRootMatch`. */
   rootResolution: GraphRootMatch

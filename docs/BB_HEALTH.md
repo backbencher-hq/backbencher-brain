@@ -31,7 +31,31 @@ are the two flags that select the one behaviour that changes the index.
 - the index status record, labelled when its counters describe the last index
   RUN rather than the index itself;
 - typed warnings, each with a severity. Error-severity warnings (for example an
-  empty index, an incomplete index, a failed refresh) make `healthy: false`.
+  empty index, an incomplete index, a failed refresh, or a corpus that is mostly
+  gone from disk) make `healthy: false` and make the CLI exit non-zero.
+
+### A corpus that is mostly gone is an ERROR, not a warning (HLTH-002)
+
+`STALE_FILES` reports `stale` and `missing` together. A handful of deleted files
+is routine churn between index runs and stays a **warning** — if it were an error,
+`bb health` would exit non-zero on ordinary work and the exit code would stop
+meaning anything.
+
+But deleted files were only ever a warning, at any rate. Measured on a
+36,985-file store with **22,565 files gone (61%)**, the report still read healthy
+and the CLI still exited 0 — the rule had been justified for "a stale file", and
+61% of a corpus is not a file. Every count in the report describes rows whose
+source no longer exists, so the index cannot be trusted to answer questions about
+the project.
+
+The finding is now rate-based: **more than 50% of the checked files missing from
+disk is `severity: "error"`**, which makes `healthy: false`, `healthStatus:
+"unhealthy"` and the CLI exit 1 — on the cheap path, without running the integrity
+battery. The rate is computed over the population actually CHECKED (`fileRows`),
+never the project total, so a sampled call cannot understate it by the sampling
+fraction. The integrity battery's own `Files Missing from Disk` check uses the
+same rule (`> 50%` → error, or the absolute `> 10` → error), so the two cannot
+disagree.
 
 Optional answers, each opt-in because it costs real work:
 

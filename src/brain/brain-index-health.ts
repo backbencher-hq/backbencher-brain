@@ -987,9 +987,20 @@ async function checkMissingFiles(rawDb: any, projectId: ProjectID, diskScan: "sa
     const gone = preResolved.reasons["file-gone"] ?? 0
     const denied = preResolved.reasons["unreadable"] ?? 0
     const missing = gone + denied
+    // HLTH-002: an ABSOLUTE threshold cannot see a corpus that is mostly gone.
+    // `missing > 10` is 11 files: on a 36,985-file index with 22,565 deleted
+    // (61%) it is satisfied, yes — but on a 5,000-file index the same 61% is
+    // 3,050 files and the count alone tells a reader nothing about whether the
+    // index still describes the project. The question this check answers is
+    // "do these rows still point at a corpus?", which is a RATE. Both arms are
+    // kept: a small index losing 11 files is still an error, and a large one
+    // losing a third of itself is an error at any count.
+    const missingRate = total > 0 ? missing / total : 0
+    const missingStatus: HealthCheck["status"] =
+      missingRate > 0.5 ? "error" : missing > 10 ? "error" : missingRate > 0.05 || missing > 2 ? "warn" : "ok"
     return {
       name: "Files Missing from Disk",
-      status: missing > 10 ? "error" : missing > 2 ? "warn" : "ok",
+      status: missingStatus,
       value: missing,
       total,
       percentage: total > 0 ? Math.round((1 - missing / total) * 1000) / 10 : 100,
@@ -1015,10 +1026,16 @@ async function checkMissingFiles(rawDb: any, projectId: ProjectID, diskScan: "sa
 
   const isCompleteScan = files.length >= total
   const estimatedMissing = isCompleteScan ? missing : total > 0 ? Math.round((missing / Math.min(files.length, total)) * total) : 0
+  // HLTH-002, same rule on the sampled arm: the estimated RATE decides, because
+  // "11 files are gone" and "a third of the corpus is gone" are different facts
+  // and the count cannot tell them apart.
+  const missingRate = files.length > 0 ? missing / files.length : 0
+  const missingStatus: HealthCheck["status"] =
+    missingRate > 0.5 ? "error" : missing > 10 ? "error" : missingRate > 0.05 || missing > 2 ? "warn" : "ok"
 
   return {
     name: "Files Missing from Disk",
-    status: missing > 10 ? "error" : missing > 2 ? "warn" : "ok",
+    status: missingStatus,
     value: missing,
     total: files.length,
     percentage: files.length > 0 ? Math.round((1 - missing / files.length) * 1000) / 10 : 100,

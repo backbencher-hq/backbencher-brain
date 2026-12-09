@@ -579,6 +579,43 @@ try {
       aliasEdgeCount > 0,
     JSON.stringify({ scope: aliasSummary?.scope?.relationshipTypes, edges: aliasEdgeCount }),
   )
+  // ── GRPH-004: A QUALIFIED SPELLING MUST RESOLVE, AND SAY WHICH STEP DID IT.
+  //
+  // The graph's resolver had three steps and no qualified one, so `Class.method`
+  // — a spelling every sibling tool accepts and `resolveCrossLanguageName` has
+  // five steps for — answered "Symbol not found" while the symbol was indexed and
+  // its `qualified_name` was populated. The fixture's JVM chain declares its
+  // calls inside classes, so a qualified spelling is expressible here.
+  const qualifiedAnswer = await door({ symbol: "betaJ", direction: "callers" })
+  const plainRoot = qualifiedAnswer.ok ? qualifiedAnswer.json.data?.root?.name ?? qualifiedAnswer.json.root?.name : null
+  check(
+    "GRPH-004: a bare name still resolves by the EXACT step (no regression)",
+    qualifiedAnswer.ok === true && plainRoot === "betaJ",
+    JSON.stringify({ root: plainRoot, via: qualifiedAnswer.ok ? qualifiedAnswer.json.summary?.rootMatch?.via : null }),
+  )
+  // A qualified spelling of the SAME symbol must reach the same root, and must
+  // declare the `qualified` step rather than silently claiming `exact`.
+  // The JVM analyzer stores `p.Chain.betaJ`, so THAT is the qualified spelling the
+  // fixture can prove. The asked string must reach the bare-name root.
+  const qualifiedDoor = await door({ symbol: "p.Chain.betaJ", direction: "callers" })
+  const qualifiedVia = qualifiedDoor.ok ? qualifiedDoor.json.summary?.rootMatch?.via : null
+  const qualifiedRoot = qualifiedDoor.ok ? qualifiedDoor.json.data?.root?.name ?? qualifiedDoor.json.root?.name : null
+  check(
+    "GRPH-004: a qualified spelling resolves to the owned symbol and DECLARES the qualified step",
+    qualifiedDoor.ok === true && qualifiedRoot === "betaJ" && qualifiedVia === "qualified",
+    JSON.stringify({ ok: qualifiedDoor.ok, root: qualifiedRoot, via: qualifiedVia }),
+  )
+  // And the OWNER#MEMBER form, which the shared splitter handles and a bare
+  // `qualified_name` equality would not.
+  const ownedDoor = await door({ symbol: "Chain#betaJ", direction: "callers" })
+  const ownedVia = ownedDoor.ok ? ownedDoor.json.summary?.rootMatch?.via : null
+  const ownedRoot = ownedDoor.ok ? ownedDoor.json.data?.root?.name ?? ownedDoor.json.root?.name : null
+  check(
+    "GRPH-004: an Owner#member spelling resolves through the ownership edge",
+    ownedDoor.ok === true && ownedRoot === "betaJ" && ownedVia === "qualified",
+    JSON.stringify({ ok: ownedDoor.ok, root: ownedRoot, via: ownedVia }),
+  )
+
   // The refusal stays a REFUSAL: a name that is no kind at all must not come
   // back as an empty set that reads as evidence about the graph.
   const bogusKindAnswer = await door({ symbol: "gammaJ", direction: "callers", relationshipTypes: ["knex"] })

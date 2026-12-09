@@ -26,7 +26,7 @@
 import { BrainDatabase } from "../../brain/database"
 import { AnalysisExclusions } from "../../ast/analysis-exclusions"
 import type { ProjectID } from "../../project/schema"
-import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult } from "../contracts"
+import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult, RootResolutionStep } from "../contracts"
 import { makeProvenance } from "../evidence"
 import { deriveCallSiteAddress } from "./line-address"
 // GRPH-002: the relationship-kind vocabulary with its stored alias spellings.
@@ -34,6 +34,10 @@ import { deriveCallSiteAddress } from "./line-address"
 // relationship kinds from this same table, and two tables is how `references`
 // stayed invisible for a whole wave (see rich_hover.ts).
 import { CANONICAL_RELATIONSHIP_KINDS, canonicalKind } from "../../lsp/rich_hover"
+// GRPH-004: the qualified-spelling splitter is the LADDER's own (`Owner.member`
+// / `Owner#member` / `Owner::member`), imported rather than re-written — two
+// splitters is how two tools come to disagree about what `A.B` means.
+import { splitQualifiedSpelling } from "../../lsp/cross_language_hover"
 
 type EdgeMetadata = NonNullable<GraphEdge["metadata"]>
 
@@ -1835,7 +1839,18 @@ export async function traverseGraph(
  * case-insensitive for ASCII. So `target: "HUB"` finds `hub` by containment.
  * Declaring the step makes both facts visible in one field.
  */
-export type RootMatch = "exact" | "exact-any-kind" | "containment"
+// GRPH-004 — `qualified` is a step of its own, and it sits ABOVE the fuzzy
+// fallback for the same reason `exact-any-kind` does: `Widget.render` names a
+// symbol the store can find BY KEY, while containment is a guess about a
+// substring. Before this step the graph had no qualified resolution at all, so
+// `Class.method` — the spelling every other tool in the fleet accepts, and the
+// one `resolveCrossLanguageName` has five steps for — answered "Symbol not
+// found" while the symbol was indexed and its `qualified_name` was populated.
+//
+// The union is the CONTRACT's, not a second copy: `RootResolutionStep` in
+// `intelligence/contracts.ts` is where a new step is added, and this alias keeps
+// the engine's own short name for it.
+export type RootMatch = RootResolutionStep
 
 /**
  * GRPH-007 — WHAT THE NAME MEANT: how many stored symbols carry it, and where
@@ -1962,9 +1977,15 @@ export async function resolveGraphRootDetailed(
   // population would describe a step that never ran.
   const exactStructural = exactBase + `AND s.symbol_type IN ${STRUCTURAL} AND s.name = ?`
   const exactAnyKind = exactBase + "AND s.name = ?"
+  // GRPH-004: the stored QUALIFIED name (`Owner.member`, `module.Symbol`) is a key
+  // the store already indexes (`brain_symbol_qualified_idx`), so this is a seek,
+  // not a scan — and it is a stronger claim about identity than containment.
+  const qualified = base + "AND s.qualified_name = ?"
   const fuzzyStructural = base + `AND s.symbol_type IN ${STRUCTURAL} AND s.name LIKE ? ESCAPE '\\'`
   // Set alongside `predicate`, so what is REPORTED cannot drift from what RAN.
   let match: RootMatch = "exact"
+  /** Bound when the winning step is not the single-parameter shape. */
+  let countParams: unknown[] | null = null
 
   // 1) exact name among the structural kinds the graph can traverse
   let predicate = exactStructural
@@ -1983,7 +2004,47 @@ export async function resolveGraphRootDetailed(
     match = "exact-any-kind"
   }
   if (rows.length === 0 && filePath === undefined) {
-    // 3) documented near-miss fallback: fuzzy containment among structural kinds.
+    // GRPH-004) QUALIFIED NAME — `Widget.render`, `module.Symbol`.
+    //
+    // Placed BEFORE containment and AFTER the exact steps: it is a hit on a stored
+    // key, so it must beat a substring guess, but a bare exact name (`render`) is
+    // still the more direct answer to the more direct question. Skipped when the
+    // caller pinned `file`, because there the name is already unambiguous within
+    // that file and a qualified spelling would only re-ask the same thing.
+    //
+    // The reported `match` is `qualified`, so the payload names the step the way
+    // the other steps are named; the resolved symbol's own `name` (not the asked
+    // spelling) is what downstream queries key on.
+    rows = raw.prepare(qualified + RANK).all(...params, name) as SymbolRow[]
+    predicate = qualified
+    param = name
+    match = "qualified"
+  }
+  if (rows.length === 0 && filePath === undefined) {
+    // GRPH-004b) MEMBER OF THE NAMED OWNER — `Widget#render`, `Widget::render`,
+    // and `Widget.render` where the store's qualified spelling differs from the
+    // asked one. Same step the ladder's `member-of-owned` performs, using the
+    // SAME splitter so the two surfaces cannot disagree about where a spelling
+    // splits. Two queries in one transaction-free read: the owner by exact name
+    // (falling back to a case fold, which is a spelling difference and not a
+    // guess), then that owner's members by name.
+    const split = splitQualifiedSpelling(name)
+    if (split) {
+      const ownedPredicate = baseFor(indexedBy(raw, SYMBOL_NAME_INDEX)) + fileScope +
+        "AND s.owner_symbol_id IN (SELECT o.id FROM brain_symbol o WHERE o.project_id = ? AND o.name = ? COLLATE NOCASE)"
+      // Placeholders, in order: the outer project[, file, file], then the
+      // SEARCHED owner subquery's own project + name, then the member name.
+      const ownedArgs = [...params, projectId, split.owner, split.member]
+      rows = raw.prepare(ownedPredicate + `AND s.name = ?` + RANK).all(...ownedArgs) as SymbolRow[]
+      if (rows.length > 0) {
+        predicate = ownedPredicate + `AND s.name = ?`
+        countParams = ownedArgs
+        match = "qualified"
+      }
+    }
+  }
+  if (rows.length === 0 && filePath === undefined) {
+    // 5) documented near-miss fallback: fuzzy containment among structural kinds.
     //
     // The caller's string becomes a LIKE PATTERN, so `%`, `_` and the escape
     // character itself are metacharacters that silently widen the search.
@@ -2002,8 +2063,11 @@ export async function resolveGraphRootDetailed(
   const root = rows[0] ?? null
   if (!root) return { root: null, candidates: 0, match: null }
   // How many stored symbols the winning step had to choose between, counted
-  // with that step's own predicate and parameter.
-  const countRow = raw.prepare("SELECT COUNT(*) c FROM (" + predicate + ")").get(...params, param) as any
+  // with that step's own predicate and parameter. The member-of-owned step binds
+  // TWO parameters (owner, member) rather than one, so the count call carries its
+  // own argument list rather than assuming every step is single-valued.
+  const countArgs = countParams ?? [...params, param]
+  const countRow = raw.prepare("SELECT COUNT(*) c FROM (" + predicate + ")").get(...countArgs) as any
   return {
     root,
     candidates: Math.max(1, Number(countRow?.c ?? 1)),
