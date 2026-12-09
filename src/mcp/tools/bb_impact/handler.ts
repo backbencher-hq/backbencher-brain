@@ -223,6 +223,20 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
           pickedDependents: impact.crossCopy !== null ? impact.crossCopy.pickedDependents : impact.shownCount,
           dependentsOnOtherCopies: impact.crossCopy !== null ? impact.crossCopy.dependentsOnOtherCopies : 0,
         },
+        // IMP-012: `rule.noisePolicy` names a policy; this is its COUNT, so the
+        // reader can tell "3 dependents exist" from "3 survived hiding 45".
+        // A filter, not a bound — the rows are excluded by policy — so it is
+        // published beside the counts rather than in `truncated`.
+        noisePolicy: {
+          policy: impact.rule.noisePolicy,
+          filteredCallerRows: impact.traversal.noiseFilteredCallers,
+          statement:
+            impact.traversal.noiseFilteredCallers === null
+              ? "the count of rows removed by the noise policy was NOT reported, so this answer cannot say whether any were removed — it is not zero"
+              : impact.traversal.noiseFilteredCallers === 0
+                ? "no stored caller row was removed by the noise policy"
+                : `${impact.traversal.noiseFilteredCallers} stored caller row(s) were removed because they live in a generated, vendored, fixture or build path, or carry a generated name. They are excluded by POLICY, not absent: an empty set here does not mean nothing references this symbol, and a small set does not mean these are all.`,
+        },
         // The same fact as a SENTENCE, in the summary, above the row list.
         //
         // This answer is JSON, so there is no prose channel to fall back on —

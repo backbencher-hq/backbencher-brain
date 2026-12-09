@@ -221,6 +221,21 @@ export interface ImpactResult {
     walkTimeExhausted: boolean
     totalsAreLowerBounds: boolean
     dedupedAtToolLayer: { cascadeRepeatsCollapsed: number; spellingVariantsCollapsed: number } | null
+    /** IMP-012: stored caller rows the walk REMOVED because they are hard-noise
+     *  (a generated/vendored/fixture path, or a generated symbol name).
+     *
+     *  The engine has counted this since the noise policy existed
+     *  (`GraphTraversalResult.noiseFiltered.callers`) and this component never
+     *  forwarded it, so `rule.noisePolicy` named a policy with no number behind
+     *  it: a reader could not tell "3 dependents exist" from "3 dependents
+     *  survived hiding 45". Measured on SampleApp `markRead`: rg finds 76 call
+     *  sites, 45 of them in `_dev/` and generated paths, and the answer said
+     *  `directCount: 3` with no field saying what was filtered.
+     *
+     *  A FILTER, not a bound — the rows are excluded by policy, not withheld by
+     *  a limit, so this is published here rather than in `truncated`. `null`
+     *  when the engine did not report it, never a fabricated 0. */
+    noiseFilteredCallers: number | null
   }
   truncated: boolean
   truncationReason: string | null
@@ -1715,6 +1730,12 @@ export async function computeImpact(
       cappedQueries: summary?.cappedQueries ?? null,
       callersIfUncapped: summary?.callersIfUncapped ?? null,
       returnedCallers: summary?.totalCallers ?? null,
+      // IMP-012: forwarded, never re-derived. The engine owns the noise rule;
+      // this surface publishes its count so `rule.noisePolicy` has a number.
+      noiseFilteredCallers:
+        typeof (summary as { noiseFiltered?: { callers?: number } } | undefined)?.noiseFiltered?.callers === "number"
+          ? ((summary as { noiseFiltered: { callers: number } }).noiseFiltered.callers)
+          : null,
       walkTimeBudgetMs: summary?.timeBudgetMs ?? null,
       walkTimeExhausted: summary?.timeBudgetExhausted === true,
       totalsAreLowerBounds: summary?.totalsAreLowerBounds === true,

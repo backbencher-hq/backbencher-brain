@@ -1,0 +1,62 @@
+[
+ {
+  "sym": "formatAmount",
+  "copies": 10,
+  "truncated": true,
+  "bb_dependentFiles": 66,
+  "rg_files_plainCallPattern": 29,
+  "rg_files_allConstructForms": 29,
+  "bbFilesFoundByGrep": 25,
+  "bbFilesGrepMissed": 41,
+  "grepFilesBbMissed": 4,
+  "verdict": "4 of 29 grep files absent from bb"
+ },
+ {
+  "sym": "WalletResult",
+  "copies": 1,
+  "truncated": false,
+  "bb_dependentFiles": 15,
+  "rg_files_plainCallPattern": 0,
+  "rg_files_allConstructForms": 10,
+  "bbFilesFoundByGrep": 10,
+  "bbFilesGrepMissed": 5,
+  "grepFilesBbMissed": 0,
+  "verdict": "0 of 10 grep files absent from bb"
+ },
+ {
+  "sym": "createSession",
+  "copies": 23,
+  "truncated": false,
+  "bb_dependentFiles": 7,
+  "rg_files_plainCallPattern": 41,
+  "rg_files_allConstructForms": 41,
+  "bbFilesFoundByGrep": 7,
+  "bbFilesGrepMissed": 0,
+  "grepFilesBbMissed": 34,
+  "verdict": "34 of 41 grep files absent from bb"
+ },
+ {
+  "sym": "markRead",
+  "copies": 39,
+  "truncated": false,
+  "bb_dependentFiles": 3,
+  "rg_files_plainCallPattern": 15,
+  "rg_files_allConstructForms": 15,
+  "bbFilesFoundByGrep": 3,
+  "bbFilesGrepMissed": 0,
+  "grepFilesBbMissed": 12,
+  "verdict": "12 of 15 grep files absent from bb"
+ },
+ {
+  "sym": "joinSession",
+  "copies": 22,
+  "truncated": false,
+  "bb_dependentFiles": 3,
+  "rg_files_plainCallPattern": 26,
+  "rg_files_allConstructForms": 26,
+  "bbFilesFoundByGrep": 3,
+  "bbFilesGrepMissed": 0,
+  "grepFilesBbMissed": 23,
+  "verdict": "23 of 26 grep files absent from bb"
+ }
+]

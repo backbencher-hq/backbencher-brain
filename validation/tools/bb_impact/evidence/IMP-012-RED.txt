@@ -1,0 +1,4 @@
+{"sym":"markRead","policyNamed":true,"noiseCountPublished":false,"shown":3,"direct":3,"keys":24}
+{"sym":"joinSession","policyNamed":true,"noiseCountPublished":false,"shown":4,"direct":4,"keys":24}
+{"sym":"createSession","policyNamed":true,"noiseCountPublished":false,"shown":7,"direct":7,"keys":24}
+IMP-012: RED (3/3 answers state a policy but no count)
