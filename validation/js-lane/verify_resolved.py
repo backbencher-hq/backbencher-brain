@@ -71,11 +71,44 @@ def row_source_file(row_id, known_paths=()):
     if m: return m.group(1)
     if not row_id:
         return None
-    # the id is `<proj>:rel:<proj>:` + path + tail — try every known path as a prefix
+    # THE ID IS `<proj>:rel:<proj>:` + path + tail, so the SOURCE FILE IS THE EARLIEST OCCURRENCE, not
+    # the longest match.
+    #
+    # EIGHTH INSTRUMENT BUG, and it corrupted every cross-file `uses` verdict. Taking the LONGEST
+    # known path self-selects the row's TARGET whenever the target's name is longer than the source's:
+    #     ...:rel:<proj>:SECURITY.md:Threat Model:15:threat-model.md:uses:17
+    # both `SECURITY.md` and `threat-model.md` occur in that id, and `threat-model.md` is longer, so
+    # the checker reported the SOURCE as `threat-model.md`. It then read the source file's lines and
+    # looked for `threat-model.md` on line 17 OF threat-model.md itself — which of course fails — and
+    # called a correct row WRONG. Five markdown rows were wrong this way, and the bug is invisible
+    # for same-file rows (one candidate) which is why 2,197 rows looked healthy.
+    #
+    # A path may only be the source if it starts at the id's PATH POSITION: the segment right after
+    # the LAST `<proj>:rel:` prefix. Among candidates that do, take the LONGEST (a longer path that
+    # still starts at the same position is the more specific spelling of the same file).
+    marker = ":rel:"
+    cut = row_id.rfind(marker)
+    if cut < 0:
+        return None
+    start = cut + len(marker)
+    # FORMAT B REPEATS THE PROJECT HASH AFTER `:rel:` (`<proj>:rel:<proj>:<path>:<tail>`), so the path
+    # begins AFTER that second hash — skipping to `start` alone lands on the hash and every candidate
+    # then fails to match. Advance past the next `:` to reach the path.
+    nxt = row_id.find(":", start)
+    if nxt > 0:
+        start = nxt + 1
     best = None
     for path in known_paths:
-        marker = ":" + path
-        if row_id.endswith(path) or marker in row_id:
+        if row_id.startswith(path, start):
+            if best is None or len(path) > len(best):
+                best = path
+    if best is not None:
+        return best
+    # Fall back to a whole-id scan only when no path sits at the recorded position (defensive: a
+    # format that is not quite B still yields a source file rather than silently reporting None).
+    best = None
+    for path in known_paths:
+        if row_id.endswith(path) or (":" + path) in row_id:
             if best is None or len(path) > len(best):
                 best = path
     return best
@@ -149,6 +182,42 @@ def _direct_targets(rel):
             out.add(got)
     return out
 
+_md_cache = {}
+def _markdown_link_targets(rel):
+    """Relative link targets a markdown file names, resolved against its own directory.
+
+    A .md file has no `import` statement, so a reach test that only understands imports can never
+    pass for it. Its reachability evidence is its LINKS: `[x](./y.md)` names y.md from x.md. Only
+    relative targets are returned — an `https://` citation names no project file.
+    """
+    if rel in _md_cache:
+        return _md_cache[rel]
+    out = set()
+    lines = source_lines(rel) or []
+    base = os.path.dirname(rel)
+    for line in lines:
+        i = 0
+        while True:
+            i = line.find("](", i)
+            if i < 0:
+                break
+            j = line.find(")", i + 2)
+            if j < 0:
+                break
+            tgt = line[i + 2:j].strip()
+            i = j + 1
+            if not tgt or tgt.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            tgt = tgt.split("#", 1)[0].split("?", 1)[0]
+            if not tgt:
+                continue
+            tgt = tgt.lstrip("/")
+            p = os.path.normpath(os.path.join(base, tgt)).replace("\\", "/")
+            if p in files:
+                out.add(p)
+    _md_cache[rel] = out
+    return out
+
 def reaches(own_rel, target_rel, max_hops=3):
     """Same file, or reachable through direct imports and RE-EXPORT BARRELS.
 
@@ -165,6 +234,15 @@ def reaches(own_rel, target_rel, max_hops=3):
     # file's import landed in that file. It outranks path arithmetic and must be checked first.
     if target_rel in resolved_import_targets.get(own_rel, ()):
         return True, "resolved import (brain_import.resolved_symbol_id)"
+    # A MARKDOWN LINK IS THE .md EQUIVALENT OF AN IMPORT — the same reachability fact in the
+    # language's own idiom. `[Lodash Threat Model](./threat-model.md)` in SECURITY.md IS the evidence
+    # that SECURITY.md reaches threat-model.md, exactly as `import` is for JavaScript. Without this,
+    # every `markdown-file-identity` binding was called WRONG for lacking "an import path", which a
+    # markdown file can never have: 5 of 5 correct rows were accused. Checked before JS edges because
+    # the two languages never overlap in one file.
+    if (own_rel or "").lower().endswith((".md", ".markdown")):
+        if target_rel in _markdown_link_targets(own_rel):
+            return True, "markdown link to the target file"
     frontier = {own_rel}
     seen = {own_rel}
     for hop in range(max_hops):
