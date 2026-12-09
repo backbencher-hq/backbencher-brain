@@ -3,17 +3,22 @@
 //
 // WHAT THIS FILE IS — the isolated regex scan for bb_search's user-pattern
 //   option: a worker body, the inline fallback that runs the SAME matching loop,
-//   and a deadline that starts when the thread is online.
+//   and a deadline that starts when the worker says it is READY to match.
 // WHICH TOOL IT SERVES — bb_search (read; `regex:true`, the documented regex
 //   exception — a caller-supplied pattern is data, matched against indexed
 //   symbol names only).
 // WHY IT IS SHAPED THIS WAY — a single `test()` call on one name can take longer
 //   than any cooperative check would catch, so the match runs in a worker the
-//   parent can terminate. The clock starts on `online` because worker startup is
-//   engine cost, not pattern cost: charging startup to the pattern made trivial
-//   scans report a time-budget cut on a loaded machine. If isolation is
-//   unavailable the answer runs inline and says so (`inline: true`), and a worker
-//   that never comes online is treated as an isolation failure, not a timeout.
+//   parent can terminate. The clock starts on the worker's own `ready` message,
+//   NOT on the thread's `online` event: `online` fires before the worker's
+//   module graph (the emitted chunk plus every chunk it imports) has finished
+//   evaluating, so on a loaded machine module evaluation was charged to the
+//   pattern and a trivial scan reported "time-budget" with an empty match set
+//   (SRCH-001). Startup is engine cost, not pattern cost, so the budget starts
+//   after the module that owns the matching loop has been evaluated. If
+//   isolation is unavailable the answer runs inline and says so
+//   (`inline: true`), and a worker that never becomes ready is treated as an
+//   isolation failure, not a timeout.
 // WHERE ITS EVIDENCE LIVES — validation/tools/bb_search/work/regex-edge-tests.ts,
 //   docs/BB_SEARCH.md; gates: script/verify-search-modes.ts.
 // EDIT TOGETHER WHEN THIS FILE CHANGES — src/intelligence/search/regex-search.ts,
@@ -73,6 +78,16 @@ export type ScanRequest = {
 export type ScanResponse = { ok: true; matchedIndexes: number[]; scanned: number } | { ok: false; error: string }
 
 /**
+ * The worker's readiness signal.
+ *
+ * This module's top-level code — after its imports have been evaluated — posts
+ * `ready` and only THEN starts matching. The parent arms the matching budget on
+ * this message, so module evaluation (which the `online` event does NOT wait
+ * for) can never be charged to the caller's pattern. See SRCH-001.
+ */
+export type ScanReady = { __regexScanReady: true }
+
+/**
  * The matching loop, and nothing else.
  *
  * Split out so the same function is both the worker's body and the inline
@@ -91,6 +106,10 @@ export function matchNames(request: ScanRequest): number[] {
 
 if (parentPort && workerData && (workerData as { __regexScanWorker?: boolean }).__regexScanWorker) {
   const request = (workerData as { request: ScanRequest }).request
+  // Announce readiness BEFORE the first `test()` call. Every static import of
+  // this module has been evaluated by now (ES module evaluation order), so this
+  // is the first moment at which "the scan is running" is a true statement.
+  parentPort.postMessage({ __regexScanReady: true } satisfies ScanReady)
   try {
     const matchedIndexes = matchNames(request)
     parentPort.postMessage({ ok: true, matchedIndexes, scanned: request.names.length } satisfies ScanResponse)
@@ -154,14 +173,19 @@ export function scanWithDeadline(request: ScanRequest, timeoutMs: number): Promi
       return
     }
     /**
-     * Start the matching budget when the thread is ONLINE, not before.
+     * Start the matching budget when the worker REPORTS READY, not when its
+     * thread comes online.
      *
-     * The timer used to be armed at construction, so worker-thread startup (load
-     * the chunk and its import graph inside the thread) was charged against the
-     * PATTERN's budget. On a loaded machine a trivial `^handle.*` scan over 41
-     * names reported "scan was cut short (time-budget)" and answered "no results"
-     * on about 3 of 10 consecutive runs. Startup is engine cost, not pattern
-     * cost, so the clock starts at the moment matching can begin.
+     * The timer used to be armed on `online`. `online` fires when the thread has
+     * been created and can receive messages — it does NOT wait for the module
+     * graph to finish evaluating, and this worker only begins matching after all
+     * of its static imports have evaluated (the emitted chunk plus every chunk it
+     * imports). On a loaded machine that evaluation cost was charged to the
+     * PATTERN, so a trivial `^handle.*` scan over a handful of names reported
+     * "scan was cut short (time-budget)" and answered "no results" on most runs
+     * (SRCH-001). Startup is engine cost, not pattern cost, so the clock starts
+     * at the worker's own `ready` message — posted by the module that owns the
+     * matching loop, immediately before the first `test()` call.
      */
     const startBudget = () => {
       if (settled || budgetTimer !== null) return
@@ -171,22 +195,32 @@ export function scanWithDeadline(request: ScanRequest, timeoutMs: number): Promi
       )
       timers.push(budgetTimer)
     }
-    worker.on("online", startBudget)
-    worker.on("message", (message: ScanResponse) => {
-      if (message?.ok) finish({ matchedIndexes: message.matchedIndexes, scanned: message.scanned, timedOut: false, inline: false })
+    worker.on("message", (message: ScanResponse | ScanReady) => {
+      if ((message as ScanReady)?.__regexScanReady === true) {
+        // The readiness handshake. Arming here is what makes the budget a
+        // statement about the pattern rather than about worker start-up.
+        startBudget()
+        return
+      }
+      const response = message as ScanResponse
+      if (response?.ok) finish({ matchedIndexes: response.matchedIndexes, scanned: response.scanned, timedOut: false, inline: false })
       else runInline()
     })
     worker.on("error", () => runInline())
     worker.on("exit", () => {
       if (!settled) runInline()
     })
-    // A worker that never comes online cannot be running the pattern: it is not
-    // a time-budget hit, it is an isolation failure. Bound startup separately so
-    // the answer says which one happened instead of blaming the pattern.
+    // A worker that never reports ready cannot be running the pattern: it is not
+    // a time-budget hit, it is an isolation failure. Bound start-up separately so
+    // the answer says which one happened instead of blaming the pattern. The
+    // grace is generous relative to the matching budget on purpose: a thread
+    // whose first act is evaluating a large chunk on a loaded machine is exactly
+    // the case this separation exists for, and a false "time-budget" is the
+    // defect, not a slow answer.
     timers.push(
       setTimeout(() => {
         if (!settled && budgetTimer === null) runInline()
-      }, Math.max(1000, timeoutMs)),
+      }, Math.max(30_000, timeoutMs * 10)),
     )
   })
 }

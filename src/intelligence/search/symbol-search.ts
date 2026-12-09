@@ -162,10 +162,21 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
   const candidates: Candidate[] = []
   const seen = new Set<string>()
   const truncationReasons = new Set<string>()
+  // A candidate cap means the scan stopped before the corpus was exhausted, so
+  // the size of the candidate set is a FLOOR on the match set, not the match set
+  // (SRCH-002). The candidate budget scales with `offset + limit`, which is why
+  // the same query used to answer 29,667 rows at `limit:2000` and 80,937 rows at
+  // `offset:19000` — a number called "total" that moves with the page. The flag
+  // is set here, once, from the caps themselves rather than inferred by a
+  // consumer from the text of `truncationReason`.
+  let candidateCapReached = false
 
   for (const phase of phases) {
     const rows = await runPhase(raw, projectId, phase, { fetchCap, idCap, options, query, caseSensitive })
-    if (rows.truncated) truncationReasons.add(`candidate-cap:${phase.relevance}`)
+    if (rows.truncated) {
+      truncationReasons.add(`candidate-cap:${phase.relevance}`)
+      candidateCapReached = true
+    }
     for (const row of rows.rows) {
       // First phase to admit a row wins, and the phases run strongest-first, so
       // a row matched by both the exact and the substring phase keeps the exact
@@ -177,9 +188,14 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
     }
   }
 
-  const beforeNoise = candidates.length
+  // The noise filter is a SCOPE rule, not a cap: those rows are excluded from the
+  // match set by definition. It only becomes a truncation when it shortened the
+  // set the caller was about to page through — i.e. when the page did not use up
+  // the budget of rows the scan was willing to rank. A filter that fires while
+  // there are still unranked candidates is described by the candidate-cap reason
+  // instead; declaring both said "truncated" twice for one bound.
   const kept = candidates.filter((row) => !isNoiseCandidate(row))
-  if (beforeNoise !== kept.length) truncationReasons.add("noise-filter")
+  const noiseRemoved = candidates.length - kept.length
 
   // Ranking: phase score, then production before tests, then complexity, then a
   // locale-INDEPENDENT path/name tie-break. `localeCompare` was locale-
@@ -197,6 +213,14 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
   })
 
   const page = kept.slice(offset, offset + maxResults)
+  // A page that does not reach the end of the ranked set is a second, independent
+  // truncation — and one this tool can state exactly, because the size of the set
+  // it was cut from is known. `truncated:true` beside `totalMatches=N` used to
+  // mean only "a cap fired somewhere", so a caller could not tell "a candidate
+  // cap hid matches" from "this is page 1 of 3", and the footer explained both
+  // with the same sentence about the noise filter.
+  const pageCut = offset + page.length < kept.length
+  if (pageCut) truncationReasons.add("page-limit")
   const results: SearchResults = emptyResult("symbol")
   for (const row of page) {
     results.push({
@@ -215,8 +239,17 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
     })
   }
   results.totalMatches = kept.length
+  // SRCH-002: the number above is the size of the RANKED set. A candidate cap
+  // stops the scan before the corpus is exhausted, so in that case the number is
+  // a FLOOR on the match set — and because the candidate budget scales with
+  // `offset + limit`, the same query answered 29,667 rows at `limit:2000` and
+  // 80,937 at `offset:19000` on the same index. The floor is now labelled as one.
+  const cappedByScan = candidateCapReached
+  const cappedByScope = noiseRemoved > 0 && kept.length < budget
   results.truncated = truncationReasons.size > 0
   if (truncationReasons.size > 0) results.truncationReason = [...truncationReasons].sort().join(",")
+  results.totalMatchesComplete = !cappedByScan && !cappedByScope
+  if (cappedByScan || cappedByScope) results.totalMatchesAtLeast = true
   applyFreshness(raw, results)
   return results
 }

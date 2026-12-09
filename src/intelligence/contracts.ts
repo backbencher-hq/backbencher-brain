@@ -79,8 +79,46 @@ export type SearchResults = SearchResult[] & {
    * returned page. `results.length` is the page; a caller that used it as the
    * total could not tell one match from fifteen, and a truncated page read as a
    * complete one. 0 when not computed.
+   *
+   * This is the size of the set the engine actually RANKED, so it is a lower
+   * bound on the match set only in the sense that a cap may have stopped the
+   * ranking — and when a cap did, `totalMatchesAtLeast` is present (see below)
+   * so a borrower of this number cannot mistake a floor for an exact total.
    */
   totalMatches?: number
+  /**
+   * The match count is a FLOOR, not an exact set size, whenever this field is
+   * present. A candidate cap means the scan stopped before the corpus was
+   * exhausted, so `totalMatches` is "at least this many". Absent means
+   * `totalMatches` is the match-set size.
+   *
+   * SRCH-002: `symbols` mode used to report a cap-limited candidate count as
+   * `totalMatches` with no marker — and because the candidate budget scales with
+   * `offset + limit`, the SAME query answered 29,667 at `limit:2000` and 80,937
+   * at `offset:19000`, with `truncated:true` sitting beside it as if the number
+   * were still exact. A number that moves with the page and is named "total" is
+   * read as exact by every consumer that does not parse `truncationReason`.
+   */
+  totalMatchesAtLeast?: boolean
+  /**
+   * Whether `totalMatches` is the size of the whole match set.
+   *
+   * False means the scan or the scope filter stopped before the set was
+   * exhausted, so `totalMatches` is "at least this many" (and
+   * `totalMatchesAtLeast` is present). True means the number is exact. This is
+   * stated positively as well as negatively because the two facts are used
+   * differently: a pager needs to know "is there another page", a reporter needs
+   * to know "may I quote this count".
+   */
+  totalMatchesComplete?: boolean
+  /**
+   * The match count is not knowable at all: a candidate cap stopped the scan
+   * AND `truncated` is set, but (unlike the single-phase `symbols` case) there is
+   * no single bounded candidate set whose size is the floor — the count is the
+   * union of several separately capped phases, so it is neither exact nor a
+   * trustworthy floor. Consumers must present it as unknown, never as a total.
+   */
+  totalMatchesUnknown?: boolean
   /**
    * How many of the matched rows were actually RANKED and can therefore be
    * paged through. Equal to `totalMatches` in the normal case; smaller when a
