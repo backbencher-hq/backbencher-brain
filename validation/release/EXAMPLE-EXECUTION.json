@@ -1,0 +1,494 @@
+{
+  "generatedAt": "2026-12-09T03:38:36.633Z",
+  "commit": "d3ac261f991a81141663cfc5d48d1c80ac24cf2d",
+  "passed": 45,
+  "failed": 1,
+  "skipped": 8,
+  "rows": [
+    {
+      "tool": "bb_search",
+      "example": {
+        "mode": "symbols",
+        "query": "handleRequest",
+        "limit": 5
+      },
+      "status": "PASS",
+      "detail": "handleRequest [function] src/app.ts:1 (typescript)"
+    },
+    {
+      "tool": "bb_search",
+      "example": {
+        "mode": "content",
+        "query": "serialize cache entry"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_search",
+      "example": {
+        "mode": "symbol",
+        "symbolName": "handleRequest"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_search",
+      "example": {
+        "mode": "file",
+        "filePath": "src/app.ts"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_ask",
+      "example": {
+        "query": "how many functions are in this project"
+      },
+      "status": "PASS",
+      "detail": "answer: There are 14 functions in this project"
+    },
+    {
+      "tool": "bb_ask",
+      "example": {
+        "query": "where is request handling implemented"
+      },
+      "status": "PASS",
+      "detail": "answer: Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the matches below are lexical, not semantic — I cannot c"
+    },
+    {
+      "tool": "bb_ask",
+      "example": {
+        "query": "handleRequest",
+        "limit": 1
+      },
+      "status": "PASS",
+      "detail": "answer: Closest matches from the AST index for your query (search results, not a verified answer):"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "verbose": true
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "history": true,
+        "limit": 5
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "refresh": true,
+        "wait": false
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "force": true
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "integrity": true
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "freshness": "complete"
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "includeAnalysisRuns": true
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "paths": [
+          "src/mcp/server.ts"
+        ]
+      },
+      "status": "PASS",
+      "detail": "SCOPED ANSWER for 1 path(s) you named — everything below this block is PROJECT-WIDE:"
+    },
+    {
+      "tool": "bb_health",
+      "example": {
+        "checkUnindexed": true
+      },
+      "status": "PASS",
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+    },
+    {
+      "tool": "bb_patterns",
+      "example": {
+        "scope": "orphaned"
+      },
+      "status": "PASS",
+      "detail": "orphaned code (9 found):"
+    },
+    {
+      "tool": "bb_patterns",
+      "example": {
+        "confidenceThreshold": 0.6
+      },
+      "status": "PASS",
+      "detail": "patterns (4 found):"
+    },
+    {
+      "tool": "bb_patterns",
+      "example": {
+        "recordRun": true
+      },
+      "status": "PASS",
+      "detail": "patterns (9 found, 9 recorded) recorded run b90fa19e-804c-4917-a77d-0c71384be9db: new=9 repeated=0 resolved=0"
+    },
+    {
+      "tool": "bb_security",
+      "example": {},
+      "status": "PASS",
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING"
+    },
+    {
+      "tool": "bb_security",
+      "example": {
+        "recordRun": true
+      },
+      "status": "PASS",
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING"
+    },
+    {
+      "tool": "bb_security",
+      "example": {
+        "history": true
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_visualize",
+      "example": {
+        "scope": "symbol",
+        "target": "handleRequest",
+        "format": "json"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_visualize",
+      "example": {
+        "scope": "module",
+        "target": "src/api",
+        "format": "html"
+      },
+      "status": "PASS",
+      "detail": "<!DOCTYPE html>"
+    },
+    {
+      "tool": "bb_migrate",
+      "example": {
+        "symbolName": "handleRequest",
+        "targetLanguage": "go"
+      },
+      "status": "PASS",
+      "detail": "migration target: go"
+    },
+    {
+      "tool": "bb_migrate",
+      "example": {
+        "symbolNames": [
+          "parse",
+          "handle"
+        ],
+        "targetLanguage": "rust",
+        "format": "json"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_migrate",
+      "example": {
+        "paths": [
+          "src/api"
+        ],
+        "targetLanguage": "go"
+      },
+      "status": "PASS",
+      "detail": "migration target: go"
+    },
+    {
+      "tool": "bb_migrate",
+      "example": {
+        "symbolIds": [
+          "<projectId>:src/api/handler.ts:handleRequest:12"
+        ],
+        "targetLanguage": "go"
+      },
+      "status": "SKIPPED",
+      "detail": "example contains a template placeholder — not executable as written (declared, not a pass)"
+    },
+    {
+      "tool": "bb_analyze",
+      "example": {
+        "mode": "callers",
+        "target": "handleRequest"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_analyze",
+      "example": {
+        "mode": "complexity",
+        "target": "src/api"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_analyze",
+      "example": {
+        "mode": "test_quality"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_analyze",
+      "example": {
+        "mode": "dependencies",
+        "filePath": "src/core"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_analyze",
+      "example": {
+        "mode": "impact",
+        "target": "handleRequest",
+        "limit": 50
+      },
+      "status": "FAIL",
+      "detail": "handler refused the published example: bb_analyze impact: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality) — refusing it rather than ignoring it"
+    },
+    {
+      "tool": "bb_doc",
+      "example": {
+        "mode": "symbol",
+        "target": "handleRequest"
+      },
+      "status": "PASS",
+      "detail": "# symbol: handleRequest"
+    },
+    {
+      "tool": "bb_doc",
+      "example": {
+        "mode": "feature",
+        "target": "request handling",
+        "format": "json",
+        "detail": "deep"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_doc",
+      "example": {
+        "mode": "coverage",
+        "target": "src",
+        "audience": "maintainer"
+      },
+      "status": "PASS",
+      "detail": "# coverage: src"
+    },
+    {
+      "tool": "bb_edit",
+      "example": {
+        "mode": "update",
+        "symbolName": "helper",
+        "newContent": "export function helper() { return 2 }"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_edit",
+      "example": {
+        "mode": "insert",
+        "targetSymbolName": "main",
+        "position": "inside-top",
+        "newContent": "const started = true"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_edit",
+      "example": {
+        "mode": "write",
+        "filePath": "src/new.ts",
+        "content": "export const value = 1"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_index",
+      "example": {
+        "path": "src/new-file.ts"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_index",
+      "example": {
+        "path": "src",
+        "mode": "dir"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_index",
+      "example": {
+        "path": ".",
+        "mode": "post"
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_graph",
+      "example": {
+        "symbol": "handleRequest"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_graph",
+      "example": {
+        "symbol": "handleRequest",
+        "maxDepth": 8
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_graph",
+      "example": {
+        "symbol": "handleRequest",
+        "direction": "callers"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_graph",
+      "example": {
+        "symbol": "Handler",
+        "relationshipTypes": [
+          "calls"
+        ]
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_impact",
+      "example": {
+        "symbol": "handleRequest"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_cross_language",
+      "example": {
+        "symbol": "Warehouse"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_cross_language",
+      "example": {
+        "symbol": "Iterate"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_cross_language",
+      "example": {
+        "symbol": "invoke",
+        "limit": 50
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_annotate",
+      "example": {
+        "symbol": "handleRequest",
+        "body": "Legacy auth path — scheduled for removal in Q3."
+      },
+      "status": "SKIPPED",
+      "detail": "mutating tool — example not executed unattended (declared, not a pass)"
+    },
+    {
+      "tool": "bb_annotations",
+      "example": {
+        "symbol": "handleRequest",
+        "path": "src/server.ts"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_annotations",
+      "example": {
+        "symbol": "Widget.render"
+      },
+      "status": "PASS",
+      "detail": "{"
+    },
+    {
+      "tool": "bb_annotations",
+      "example": {
+        "includeNameLevel": true,
+        "path": "src/index.ts"
+      },
+      "status": "PASS",
+      "detail": "{"
+    }
+  ]
+}

@@ -1,0 +1,485 @@
+<!--
+Author: Muhammad Ishaq Khan
+
+WHAT THIS DOCUMENT IS — the permanent, append-only ledger of every defect in the sixteen public
+bb MCP tools: one section per tool, one row per defect, with a stable request id, the evidence
+that proved it, whether it is fixed, and how the fix was verified.
+
+IT IS FOLLOWED FOREVER. It is the durable state of this campaign: read it before touching a tool,
+update your own tool's rows, never renumber or delete a row. If a session is compacted, this file
+and the goal are the handoff — not the chat transcript.
+
+HOW TO USE IT — an owner finds its tool's section, works top-down by severity, and moves a row
+OPEN → IN PROGRESS → FIXED → VERIFIED. Only the row owner edits its rows; the Lead edits §0–§2
+and the systemic section.
+
+EDIT TOGETHER WHEN THIS CHANGES — docs/tools-campaign/CHARTER.md (the definition of done),
+docs/tools-campaign/LEAD-FINDINGS.md (cross-cutting rulings), docs/TOOLS-REVIEW-2026-12-08.md
+(the evidence pass that produced the seed rows).
+-->
+
+# TOOLS CAMPAIGN — DEFECT LEDGER
+
+Seeded 2026-12-08 from a read-only review of all sixteen tools. Every seed row is backed by a
+command the Lead ran or a `file:line` the Lead read; rows that came from an owner report alone are
+marked `owner-reported` in **Evidence** and must be re-proved before being closed.
+
+---
+
+## 0 · Standing rules (read this first)
+
+### 0.1 · Slots — exactly four, always filled
+
+There are **sixteen** tools. There are **four** slots.
+
+- One slot = one open **tool lane** = one permanent owner agent working one tool.
+- **A slot may only be freed when its tool is TRULY DONE (§0.2).** No tool is "done enough".
+- When a slot frees, the **next tool in §1.3 order** opens immediately in that same slot. The
+  count stays at four. It never becomes three because a lane finished, and never five because
+  work is interesting.
+- **A blocked lane still holds its slot** until it is done or the owner explicitly parks it
+  (§0.5). Otherwise "blocked" silently becomes a hidden fifth slot.
+- One tool, one owner, for the whole campaign. A tool never gets a second owner; revisit the
+  same teammate for follow-ups.
+- No two lanes on the same tool.
+
+### 0.2 · When a tool is TRULY DONE
+
+All five must hold. Anything less is not done.
+
+1. Every row in its §2 section is `VERIFIED` or `WONTFIX` with a recorded owner ruling.
+2. The tool's full **mode × meaningful-option matrix** was executed and each answer carries its
+   evidence fields, declared bounds and declared absence.
+3. The **real MCP stdio door** was exercised end to end (one success, one refusal) — not just the
+   CLI and not just the handler in-process.
+4. Every per-tool gate was shown **red on a planted mutant** before being shown green.
+5. The owner's **own independent sweep** (§0.4) found nothing new, or what it found is filed here.
+
+### 0.3 · Verification is mandatory — a fix is not a fix until it is proved
+
+Every row must move `FIXED → VERIFIED` through a check that **could have failed**:
+
+- State the command and its exit code, before and after.
+- Prefer a check that goes **red on the pre-fix code** (git stash a copy, or run against the old
+  `dist/`) over one that is merely green after.
+- A gate that passes on its own refusal text, exits 0 on failure, or asserts over a path that no
+  longer holds the code is a **gate defect** — file it as its own row.
+- "I read the code and it looks right" is not verification. It is an investigation note.
+- If a claim cannot be proved by a command whose exit code you read, record `unknown`. Never
+  "probably fine".
+
+### 0.4 · Owner freedom — hunt beyond this ledger
+
+This ledger is a floor, not a ceiling. Each owner is expected to find defects that are **not**
+listed here. Nobody has reviewed the engine layer in depth for most tools; assume there is more.
+
+An owner may and should investigate any mode, any option combination, any engine path, any doc
+claim, and any gate inside its tool's scope — without asking first. File what it finds as the next
+free request id in its own section. That is the point of a permanent owner: the knowledge
+accumulates in one person and one section.
+
+An owner writes **only** inside its own scope (§0.6). A cross-scope need is requested from the
+Lead; it is never applied by the requesting owner.
+
+### 0.5 · Parking
+
+A lane that cannot progress on a real blocker (missing corpus, external API, a competing lane's
+unlanded change) is **parked** by the Lead, and its slot refills. The reason is written in the
+row's **Notes**. Parking is a Lead decision and is recorded — it is not the owner going quiet.
+
+### 0.6 · Scope and safety
+
+- **No destructive git, ever.** No `checkout`, `restore`, `reset`, `clean`, branch switches, or
+  push. Other agents are writing in this checkout concurrently.
+- Commit only your own paths, `git add <paths>` never `-A`, owner-authored message, no agent
+  trailers, no binary artifacts.
+- Never run the indexer against the shared workspace index. Write tools (`bb_edit`, `bb_index`,
+  `bb_annotate`) run only against fixtures the owner creates, with `BB_DATA_DIR` pointed there.
+- Set `BB_NO_AUTO_REFRESH=1` for every measurement read.
+- **`/tmp` is wiped on this machine.** Put fixtures under the workspace, not `/tmp`.
+- Never touch `.backbencher-agent/` or `ide/` — read-only, separate repos.
+
+### 0.7 · Regex is not recommended
+
+The policy is AST over text. A new regex in tool code is a defect unless it is unavoidable, listed
+with a reason in `validation/tools/regex-allowlist.json`, and accompanied by an edge-case test.
+Existing uses are frozen debt (`validation/tools/regex-baseline.json`) to be paid down, not
+extended. Two rows below already break this (`SRCH-005`, plus the `bb_edit` history of a regex
+pruner that corrupted source). Prefer `startsWith`/`split`/index routing over a pattern.
+
+### 0.8 · Status vocabulary
+
+| Status | Means |
+|---|---|
+| `OPEN` | Known and proved, not started |
+| `IN PROGRESS` | An owner is working it now |
+| `FIXED` | Code changed, not yet proved |
+| `VERIFIED` | Fix proved by a check that could have failed (§0.3) |
+| `INVESTIGATE` | Suspected, not yet proved — must become a defect or be closed with a reason |
+| `BLOCKED` | A named external blocker; still holds its slot (§0.5) |
+| `WONTFIX` | Owner ruling recorded in Notes, with the reason |
+
+### 0.9 · The MCP stdio door — how to prove done-criterion #3
+
+The CLI is **not** the MCP door, and in-process handler calls are not either. An owner proves
+criterion #3 like this:
+
+```bash
+cd <corpus-root>/mcp/backbencher-brain
+export BB_DATA_DIR=<corpus-root>/mcp/backbencher-brain/validation/tools/<tool>/bbdata
+mkdir -p "$BB_DATA_DIR"
+bun run script/verify-mcp.ts        # must end: MCP VERIFY: ALL PASS
+```
+
+`script/verify-mcp.ts` spawns a real `bb mcp` over stdio, does the `initialize` handshake,
+calls `tools/list` (asserting the 16-tool surface), then calls real tools — including a
+**refusal** case — and prints `MCP VERIFY: ALL PASS` only on success. See `SYS-007`: without a
+writable `BB_DATA_DIR` it dies with `EROFS` and looks like a tool failure; that is the
+environment, not the tool.
+
+For a per-tool success+refusal capture, the same transport is available from
+`@modelcontextprotocol/sdk/client` — `script/test-live-mcp.ts` and `script/verify-mcp-e2e.ts` are
+working examples. Capture both answers in your section's evidence, not in the transcript.
+
+### 0.10 · Request ids are permanent
+
+`<TOOLCODE>-<NNN>`, e.g. `XLNG-002`. Ids are **never** renumbered, reused or deleted — not when a
+lower id closes, not after a compaction. A new defect takes the next free number in its section.
+
+---
+
+## 1 · The sixteen tools, the four slots, and the order
+
+### 1.1 · Tool index
+
+| Code | Tool | Mutability | Seed rows | Section |
+|---|---|---|---|---|
+| `SRCH` | `bb_search` | read | 6 | §2.1 |
+| `ASK` | `bb_ask` | read | 6 | §2.2 |
+| `HLTH` | `bb_health` | read | 8 | §2.3 |
+| `PATT` | `bb_patterns` | read | 6 | §2.4 |
+| `SEC` | `bb_security` | read | 0 + sweep | §2.5 |
+| `VIZ` | `bb_visualize` | read | 6 | §2.6 |
+| `MIG` | `bb_migrate` | read | 0 + sweep | §2.7 |
+| `ANLZ` | `bb_analyze` | read | 6 | §2.8 |
+| `DOC` | `bb_doc` | read | 0 + sweep | §2.9 |
+| `EDIT` | `bb_edit` | write | 0 + sweep | §2.10 |
+| `IDX` | `bb_index` | write | 0 + sweep | §2.11 |
+| `GRPH` | `bb_graph` | read | 4 | §2.12 |
+| `IMP` | `bb_impact` | read | 0 + sweep | §2.13 |
+| `XLNG` | `bb_cross_language` | read | 7 | §2.14 |
+| `ANNT` | `bb_annotate` | write | 0 + sweep | §2.15 |
+| `ANNS` | `bb_annotations` | read | 0 + sweep | §2.16 |
+| `SYS` | systemic (all tools) | — | 6 | §3 |
+
+`0 + sweep` means the smoke/contract pass found no contradicting behaviour **and the deep review
+has not run yet**. Those tools are not "fine" — they are unexamined. Every one of them opens its
+own section with a sweep obligation.
+
+### 1.2 · The four slots — LIVE STATE (update this table whenever a lane opens or closes)
+
+| Slot | Tool | Owner agent | State | Next in queue if this frees |
+|---|---|---|---|---|
+| 1 | `XLNG` `bb_cross_language` | `owner-xlng2` | ACTIVE — starting XLNG-001 | GRPH |
+| 2 | `PATT` `bb_patterns` | `owner-patt2` | ACTIVE — measuring PATT-001 | HLTH |
+| 3 | `SRCH` `bb_search` | `owner-srch2` | ACTIVE — SRCH-001 VERIFIED, on SRCH-005 | VIZ |
+| 4 | `ASK` `bb_ask` | `owner-ask2` | ACTIVE — ASK-004 VERIFIED, on ASK-005 | ANLZ |
+
+**Lane count must read 4.** If a lane dies, relaunch a replacement on the SAME tool (the tool keeps
+its owner slot; the campaign does not lose a slot to an agent crash). Only a TRULY DONE tool frees
+its slot for the next queue entry.
+
+**Lesson recorded 2026-12-08:** four lanes were killed mid-flight and lost all unrecorded work
+because they planned to report only at the end. Two (SRCH-001, ASK-004) survived only because they
+had already written evidence to `validation/`. **Every owner must update this ledger after each
+single row they move, not once at the end** — the ledger is the durable state, the transcript is not.
+
+### 1.3 · Ready queue — the order a freed slot takes
+
+Ranked by blast radius (how wrong the answer is × how many callers hit it). The next open tool is
+always the top of this list that is not already in a slot.
+
+1. `GRPH` `bb_graph` — false truncation on nearly every answer
+2. `HLTH` `bb_health` — `healthy` is conditional; completeness contradicts itself
+3. `VIZ` `bb_visualize` — truncation counts are self-referential; paging loses rows
+4. `ANLZ` `bb_analyze` — published example cannot run; undeclared depth
+5. `IMP` `bb_impact`
+6. `DOC` `bb_doc`
+7. `SEC` `bb_security`
+8. `MIG` `bb_migrate`
+9. `EDIT` `bb_edit` (re-review: shared helpers changed under it)
+10. `IDX` `bb_index`
+11. `ANNT` `bb_annotate`
+12. `ANNS` `bb_annotations`
+
+Order may be re-ranked by the Lead as evidence arrives; the *count* of four may not change.
+
+---
+
+## 2 · Per-tool sections
+
+Column meanings: **Sev** = critical/high/medium/low · **Evidence** = the command that reproduced
+it or the `file:line` that holds it · **Fixed** = status per §0.8 · **Verified by** = the check
+that proves the fix (§0.3).
+
+### 2.1 · `bb_search` — code `SRCH`
+
+Handler `src/mcp/tools/bb_search/handler.ts` · engine `src/intelligence/search/` · docs
+`docs/BB_SEARCH.md` · evidence `validation/tools/bb_search/`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| SRCH-001 | high | Regex mode returns a **false "no results"** for a matching regex; the 2 s budget was armed at worker `online`, before the worker's static imports evaluate. **FIXED:** the budget now starts on the worker's own `ready` handshake (posted by the module that owns the match loop), and a worker that never reports ready is an isolation failure, not a timeout | `regex-scan-worker.ts` (+54/−20) | `validation/tools/bb_search/audit/regex-determinism-RED-prefix.json` = **10/10 runs failed** (pre-fix); `regex-determinism-GREEN1.json` = **0/10 failed**, `totalMatches` stable at 2; `npx tsc --noEmit` exit 0 | VERIFIED |
+| SRCH-002 | medium | `symbols.totalMatches` is a **lower bound that moves with the page**, not the match-set size | same query: `limit:2000` → 21392, `offset:19000` → 21500, content mode → 21500; `handler.ts:394,423`, `symbol-search.ts:159,217` | OPEN | |
+| SRCH-003 | medium | `offset` is **silently ignored** in `symbols` mode when `limit` is omitted — accepted by the door, never applied | `handler.ts:294-295`; `{"query":"pagedSymbol","offset":100}` returns the same 15 rows | OPEN | |
+| SRCH-004 | medium | `symbol` mode with a `filePath` present in no index row is an **undocumented empty success** with directory-scope freshness, where `file` mode refuses | `handler.ts:250,262-265,337` | OPEN | |
+| SRCH-005 | medium | Adds a **new regex** (`handler.ts:303` `.replace(/^\/+/, "")`) absent from the allowlist and baseline — violates §0.7 | `npx tsx script/tools/verify-regex-policy.ts` names this line | OPEN | |
+| SRCH-006 | low | `limit:0` prints `no results for "…"` while the next line reports `totalMatches=2500` — the prose reads as absence | `handler.ts:428-430` | OPEN | |
+| SRCH-007 | — | Sweep obligation: `symbol` mode's hardcoded `truncated:false` (`handler.ts:333`) may be a false promise if `ASTEngine.findSymbol` itself caps its array | unmeasured | INVESTIGATE | |
+
+### 2.2 · `bb_ask` — code `ASK`
+
+Handler `src/mcp/tools/bb_ask/handler.ts` · engine `src/intelligence/search/` (semantic),
+`src/brain/semantic/` · docs `docs/BB_ASK.md`, `docs/EMBEDDINGS.md` · evidence
+`validation/tools/bb_ask/`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| ASK-001 | high | The semantic route **can never run** on this store: the configured model tag holds 146 of 262,865 vectors (0.06%), under the 5% floor, so `compareModel = null` | `semantic-search.ts:460-472`, `embedding-spaces.ts:41,133-141`; `SELECT embedding_model,COUNT(*) …` → `:free` 6584 / bare 146 | OPEN | |
+| ASK-002 | high | The default 2 s wait ceiling is **shorter than the provider**, so the route is nondeterministic call to call | `semantic-search.ts:93`; measured provider latency 5.2–6.0 s | OPEN | |
+| ASK-003 | high | **Misattributed cause**: "coverage too low" is printed when *nothing was compared* (the timeout arm passes `queryModel=null, dimension=0`) | `semantic-search.ts:381-395,179-184`, `quick-answer.ts:845-852` | OPEN | |
+| ASK-004 | high | **False match set**: the lexical fallback reported `totalMatches=0` where the corpus holds 5,553 matches — the vector candidate count was passed as the bound. **FIXED:** `keywordFallback` now carries the lexical engine's own measured match set (`SemanticSearchFacts.lexicalMatchSet`, captured before the `.map()` that dropped it), and `quick-answer.ts` binds the answer to the ROUTE's own match set; an unknown lexical count is absent, never `0` | `semantic-search.ts:216,844`; `quick-answer.ts:941-975` | source-level handler call on the SampleApp index: `[bounds: returned=2, **totalMatches=5553**, truncated=true, truncationReason=the keyword match set was capped by the lexical engine's own bound; 5553 match(es) were ranked…]` — was `totalMatches=0`; `npx tsc --noEmit` exit 0 | VERIFIED |
+| ASK-005 | medium | Code and docs disagree about the fallback: docs claim the question is embedded "with the local word-vector model", which was **deleted**; two gates are green asserting opposite sentences | `docs/BB_ASK.md:156-160` vs `local-embed.ts:1-38`; `script/m13/verify-ask-docs.ts:93-98` | OPEN | |
+| ASK-006 | medium | Degradation is **lossy**, not just unranked: generic-term queries return 5,553 rows ranked by nothing, and ASK-004 then hides that they exist. `embedding-timeout` is absent from the docs' reason table | `semantic-search.ts:576-600`; `docs/BB_ASK.md` | OPEN | |
+| ASK-007 | — | Confirmed **not** a defect: "there is no local fallback model" is truthful (the space was deliberately removed). Do not "fix" this message into a promise | `local-embed.ts:1-38`, `descriptor.ts:28` | WONTFIX | n/a — recorded so nobody re-opens it |
+
+### 2.3 · `bb_health` — code `HLTH`
+
+Handler `src/mcp/tools/bb_health/handler.ts` · engine `src/intelligence/health/`,
+`src/brain/brain-index-health.ts`, `src/brain/freshness.ts` · docs `docs/BB_HEALTH.md`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| HLTH-001 | high | **`healthy` is conditional**: it is derived from a verdict that only exists when `integrity:true` was passed; otherwise it is `true`. The descriptor promises the rule unconditionally | `handler.ts:123-124`; default call → `healthy=true`, same store `integrity:true` → `healthy=false` | OPEN | |
+| HLTH-002 | high | A store with **22,565 of 36,985 indexed files gone from disk** still reads `healthy:true` and only warns; deleted-from-disk is a warning, so neither the boolean nor the exit code moves | `{freshness:"complete"}` on the large store; `brain-index-health.ts:222` | OPEN | |
+| HLTH-003 | high | `isIncomplete` **contradicts the report's own `derivedStatus`**: it is `indexShortfall !== null`, ignoring the deliberate-skip distinction computed ~250 lines earlier, so a fully explained skip prints "INCOMPLETE" beside "this is not a lost write" | `health-provider.ts:1747` vs `:1532,492`; SampleApp shape reproduced on a fixture | OPEN | |
+| HLTH-004 | medium | **Point estimate printed as a number**: `~0 of 36985 estimated` from a 200-file sample beside a census of `97 of 36985`; docs call the same figure "a lower bound". Sampling itself is sound (hash-ranked); the rendering is not | `health-provider.ts:1975-1977`; `docs/BB_HEALTH.md:102`, `freshness.ts:194-239` | OPEN | |
+| HLTH-005 | medium | `SYNTAX_ERRORS` is the **one unbounded line** in the default report — 523 paths on a single `warning:`, while stale lists are capped | `health-provider.ts:1411` vs `renderFileList` `:2144` | OPEN | |
+| HLTH-006 | low | `indexingErrors` names nothing in text mode; names exist only in JSON | `health-provider.ts:1683` | OPEN | |
+| HLTH-007 | low | `sampleSize` bounds are enforced at the validator but **not the handler**: `sampleSize:0` is accepted and answers `0 of 0` | `tool-validation.ts:148-153` vs `createToolHandlers().bb_health({sampleSize:0})` | OPEN | |
+| HLTH-008 | low | Descriptor names `integrity.structuralVoids[].producerFailed` as the rule; the handler never reads `structuralVoids` (grep: zero hits) and derives from `verdict` | `descriptor.ts:30` vs `handler.ts` | OPEN | |
+
+### 2.4 · `bb_patterns` — code `PATT`
+
+Handler `src/mcp/tools/bb_patterns/handler.ts` · engine `src/intelligence/patterns/` · docs
+`docs/BB_PATTERNS.md` · evidence `validation/tools/bb_patterns/LATENCY.json`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| PATT-001 | critical | **`limit` does not bound the scan.** The census forces 7 aggregate scans + 4 full-table JS loads before `sort`/`slice`; a 2-row page costs 53–89 s and crosses the 90 s client timeout | `orphans.ts:1203-1206`; `timeout 90 bb tool bb_patterns --args '{"scope":"orphaned","limit":2}'` → 53.2 s; measured 40–89 s | OPEN | |
+| PATT-002 | high | **No time budget anywhere** — no path can return a declared partial census | `grep -cE 'budget|deadline|AbortSignal|performance.now' src/intelligence/patterns/orphans.ts` → **0** | OPEN | |
+| PATT-003 | high | **Doc states a passing number its own evidence file calls a failure**: docs say "p50 3,504 / p95 3,506 ms — inside the 5,000 ms budget"; `LATENCY.json` T2 says `FAIL: 33.7 s process CPU against a 5,000 ms budget` | `docs/BB_PATTERNS.md:200-206` vs `validation/tools/bb_patterns/LATENCY.json` | OPEN | |
+| PATT-004 | high | **Every gate is blind to scale**: all fixtures are 5–13 symbols, so an O(rows×7) scan is instant and the gates are green by construction | `script/m13/verify-patterns-orphans.ts:95` (`mkdtempSync`); no gate asserts latency (`verify-patterns-handler-contract.ts:77` only prints) | OPEN | |
+| PATT-005 | medium | `partialParseFiles` runs a per-call `SCAN` + correlated `EXISTS` over all files — a second full `brain_file` pass after the engine's own | `handler.ts:238-257`; 458 ms measured | OPEN | |
+| PATT-006 | low | Loads all 262,865 symbol rows into JS for ambiguity, but ambiguity is consumed over a 58,723-row set | `orphans.ts:807` vs `:648-654` | OPEN | |
+
+### 2.5 · `bb_security` — code `SEC`
+
+Handler `src/mcp/tools/bb_security/handler.ts` · docs `docs/BB_SECURITY.md` · evidence
+`validation/tools/bb_security/` (6.7 MB, the largest)
+
+**Smoke pass:** correctly declares itself lexical token co-occurrence, not data flow and not a
+vulnerability finding; names the 39 lead-tier vs 14 unsupported analyzers; refuses nothing it
+should accept. **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| SEC-001 | — | Sweep obligation: verify the "unsupported languages are NOT scanned" claim against each language it lists, and that `limit`/`offset`/`history`/`recordRun` behave as declared | unmeasured | INVESTIGATE | |
+| SEC-002 | — | Sweep obligation: the 6.7 MB of evidence is the largest of any tool — confirm it is evidence and not a fixture dump, and that a gate reads it | unmeasured | INVESTIGATE | |
+
+### 2.6 · `bb_visualize` — code `VIZ`
+
+Handler `src/mcp/tools/bb_visualize/handler.ts` · engine
+`src/intelligence/visualization/visualization-engine.ts` · docs `docs/BB_VISUALIZE.md`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| VIZ-001 | high | **`originalNodes`/`originalLinks` are a function of `maxNodes`**, not "what reached the projection": the projection is built from `fetchLimit = offset + maxNodes*2` and the counts are read off that window | `visualization-engine.ts:540,752,754`; `originalNodes` = 6/18/94/392/784 for `maxNodes` 3/10/50/200/400 | OPEN | |
+| VIZ-002 | high | **Page order is unstable**: `maxNodes` changes which nodes survive, so `offset` does not walk one order — page k+1 need not continue page k | `:540`, `:754`; `offset:120,maxNodes:10` vs `maxNodes:20` diverge at index 4 | OPEN | |
+| VIZ-003 | high | **Paging loses rows**: `moreRowsExist` is gated on the *fetch* being full, so the answer declares `nextOffset:null` ("last page") while a later offset still returns nodes | `:850,856`; `offset:15` → "last page", `offset:20` → 2 more nodes | OPEN | |
+| VIZ-004 | medium | After the byte-budget cut the summary and `considered` describe a payload that was **not delivered** — `returnedNodes:200` vs `data.nodes.length:88`, and the cursor then skips the undelivered 112 | `handler.ts:219` (`boundedResult` with no `onTruncate`) | OPEN | |
+| VIZ-005 | low | Page numbering is arithmetic, not measured (`Math.floor(offset/maxNodes)+1`) | `:906` | OPEN | |
+| VIZ-006 | medium | `totalNodesAvailable` **ignores the noise filter and exclusions**, so it is not "what the scope and filters match" — 262,865 in every project call | `:795` → `countAvailableSymbols` `:434-481`; `excludePatterns` cut `originalNodes` to 7 while the total stayed 262,865 | OPEN | |
+| VIZ-007 | — | Confirmed clean: read-only (db+WAL sha256 identical), `[INFO]` on stderr only, HTML fully self-contained (0 external refs), absent targets declared with `absenceNote` | — | WONTFIX | n/a — don't re-litigate |
+
+### 2.7 · `bb_migrate` — code `MIG`
+
+Handler `src/mcp/tools/bb_migrate/handler.ts` · engine `src/intelligence/migration/` · docs
+`docs/BB_MIGRATE.md`
+
+**Smoke pass:** an unknown target language is refused **honestly** (`unsupported-target`,
+`NO PLANS WERE PRODUCED`, exit 0) — verified, not a defect. Effort methodology is labelled
+uncalibrated. **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| MIG-001 | — | Sweep obligation: verify the effort figures against the charged-edge counts, and that `paths`/`symbolIds`/`symbolNames` union rather than replace (the descriptor claims union) | unmeasured | INVESTIGATE | |
+| MIG-002 | — | Sweep obligation: an ambiguous symbol name must be refused with candidate ids, never silently resolved to one copy | unmeasured | INVESTIGATE | |
+
+### 2.8 · `bb_analyze` — code `ANLZ`
+
+Handler `src/mcp/tools/bb_analyze/handler.ts` · descriptor `descriptor.ts` · docs
+`docs/BB_ANALYZE.md`, `docs/BB_TEST_INTEL.md`, `docs/BB_TEST_QUALITY.md`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| ANLZ-001 | medium | **The shipped example cannot run**: the descriptor and the generated docs advertise `{"mode":"impact","target":"handleRequest","limit":50}` and the tool refuses it. The descriptor contradicts its own prose in the same file | `descriptor.ts:37`; `bb tool bb_analyze --args '{"mode":"impact","target":"dispose","limit":50}'` → *"limit does not apply to this mode"* | OPEN | |
+| ANLZ-002 | medium | **Callers depth is hardcoded 3 and undeclared**, while `bb_graph` defaults to 5 — same engine, same index, different answers (195 vs 238 for `dispose`) | `handler.ts:230`; no `maxDepth` in schema or `defaults`; `bb_graph` `descriptor.ts:82` → 5 | OPEN | |
+| ANLZ-003 | medium | Scoped `test_quality` answers `totalFiles:0` and **never echoes the scope** — indistinguishable from a project with no tests | `{"mode":"test_quality","filePath":"lib/bloc","limit":3}`; `dependencies` echoes `summary.scope`, this does not | OPEN | |
+| ANLZ-004 | low | Dead `getAnalysisHistory`/`executeAnalysis` import; docs correctly say this tool reads no history, so the import is stale and misleads a reader | `handler.ts:33`; `docs/BB_ANALYSIS_HISTORY.md:29`; masked by `noUnusedLocals:false` | OPEN | |
+| ANLZ-005 | low | Unreachable `args.includeTests` read — not in `allowed` or the schema, so validation rejects it first; the engine can never be told to include tests | `handler.ts:376` vs `:58` | OPEN | |
+| ANLZ-006 | low | `test_impact`'s not-found answer **omits keys the found answer always carries** (`unvalidatedLinks`, `unvalidatedByReason`), breaking the handler's own "key set must not change with the result" rule | `test-intel.ts:1007` vs `handler.ts:250` | OPEN | |
+| ANLZ-007 | — | Confirmed **not** defects: `stats` is exactly accurate (5710/262865/980916, matches sqlite and `bb stats`); callers agree with `bb_graph` **at the same depth**; `avgComplexity` 1.227 is real but diluted (function/method-only avg 3.43, max 483); test-link validation is real (3748 `cross-package-unreachable`) | — | WONTFIX | n/a — recorded so nobody "fixes" a true number |
+
+### 2.9 · `bb_doc` — code `DOC`
+
+Handler `src/mcp/tools/bb_doc/handler.ts` · docs `docs/BB_DOC.md`, `docs/BB_DOC_REFERENCE.md`
+
+**Smoke pass:** all 7 modes (`symbol`, `file`, `module`, `feature`, `api`, `project`, `coverage`)
+return cited, bounded documents with a freshness block and an honest "no indexed evidence for
+Tests". **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| DOC-001 | — | Sweep obligation: every citation must resolve to a real `file:line`, and `maxTokens` must be enforced on the payload the caller receives (the contract claims `estimatedTokens*4 >= sent`) | unmeasured | INVESTIGATE | |
+| DOC-002 | — | Sweep obligation: a `module` target matching no indexed file must be **refused by name**, not answered with project-wide facts | unmeasured | INVESTIGATE | |
+
+### 2.10 · `bb_edit` — code `EDIT`
+
+Handler `src/mcp/tools/bb_edit/handler.ts` · engine `src/intelligence/edit/`,
+`src/ast/brain-surgical-patcher.ts` · docs `docs/BB_EDIT.md`
+
+**Smoke pass (verified by the Lead):** `dryRun` writes nothing (md5 unchanged); the enemy cases
+all refuse correctly — nonexistent symbol, invalid `newName`, and a batch naming the same file
+twice each return a named error with `refusedBeforeWriting:true`; a real `update` lands and
+auto-reindexes. A prior campaign recorded this lane as first-finished. **Re-review required
+because the shared helpers under it changed (§3 SYS-006).**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| EDIT-001 | — | Re-review obligation: re-run the lane's 20 gates + 7 probes against the current tree, since `src/ast/` changed after the lane closed | unmeasured | INVESTIGATE | |
+| EDIT-002 | — | Re-review obligation: confirm the AST-only pruning rule still holds — every non-TS/JS language must be byte-identical and DECLARED skipped, never regex-pruned | unmeasured | INVESTIGATE | |
+
+### 2.11 · `bb_index` — code `IDX`
+
+Handler `src/mcp/tools/bb_index/handler.ts` · docs `docs/indexing/**`
+
+**Smoke pass (verified by the Lead):** refuses a missing `path`, an out-of-project path (`no such
+path`), and `mode:post` on a file, each with a named reason; a no-op dir reindex reports
+`outcome:"no-op"` with the reason. **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| IDX-001 | — | Sweep obligation: a symlink inside the project pointing out of it must be refused, and `path` must resolve through realpath on both sides | unmeasured | INVESTIGATE | |
+| IDX-002 | — | Sweep obligation: `skipped` vs `unchanged` vs `declined` must be counted separately and never summed into "missing" | unmeasured | INVESTIGATE | |
+
+### 2.12 · `bb_graph` — code `GRPH`
+
+Handler `src/mcp/tools/bb_graph/handler.ts` · engine `src/intelligence/graph/graph-engine.ts` ·
+docs `docs/BB_GRAPH.md`, `docs/GRAPH_ENGINE.md`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| GRPH-001 | high | **False truncation**: `caller-depth-cap-reached` fires whenever any unvisited child exists at the boundary — implied by the cap being in force — so an answer with nothing cut declares itself truncated. `_processPayment` has **3** stored incoming rows and answers `truncated:true` | `graph-engine.ts:1256-1262`; `_onSubmit` returns 25 callers at both `maxDepth:2` and `:3`, `truncated:true` both times | OPEN | |
+| GRPH-002 | medium | **Unknown `relationshipTypes` accepted and echoed as searched**, so an empty answer reads as "no such edges" instead of "that kind does not exist" | `graph-engine.ts:840`; `{"relationshipTypes":["knex"]}` → `totalCallers:0, filterReason:"relationshipTypes:knex"` | OPEN | |
+| GRPH-003 | low | Depth numbering (`root = 0`, deepest = `maxDepth-1`) is stated only in `bb_impact`'s doc, not this tool's | `docs/tools/bb_impact.md:84` vs `docs/tools/bb_graph.md:102` | OPEN | |
+| GRPH-004 | low | No qualified-name resolution (`Class.method` → not found); `qualified_name` is indexed and unused | `:1597-1700,1644-1646` | OPEN | |
+| GRPH-005 | — | Confirmed **not** defects: `maxDepthReached:0` is correct (root = depth 0); `edgeLimit` works (`instance` 5/50/500 → 5/50/500); `callersIfUncapped` is emitted (1039); no mutation; `direction` really skips the other walk | — | WONTFIX | n/a — don't re-open |
+
+### 2.13 · `bb_impact` — code `IMP`
+
+Handler `src/mcp/tools/bb_impact/handler.ts` · engine `src/lsp/impact.ts` ·
+`src/intelligence/analysis/impact.ts` · docs `docs/BB_IMPACT.md`
+
+**Smoke pass (Lead verified — this one is a model of the contract):** a zero result is **declared**,
+not implied: `absenceDeclaration: {declaredAbsent:true, reason:"excluded-by-relationship-filter"}`
+with the count of the 3 rows it did not count. `data.rule` names the relationship types actually
+searched. `limit`/`file` follow the LSP twin. **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| IMP-001 | — | Sweep obligation: verify the byte budget and the time ceilings (`totalTimeCeilingMs` 2965 / `walkTimeCeilingMs` 1500) are enforced, and that `timeBudgetExhausted` appears when they fire | unmeasured | INVESTIGATE | |
+| IMP-002 | — | Sweep obligation: confirm `file` disambiguation refuses a hint naming another copy rather than relabelling to it | unmeasured | INVESTIGATE | |
+
+### 2.14 · `bb_cross_language` — code `XLNG`
+
+Handler `src/mcp/tools/bb_cross_language/handler.ts` · engine
+`src/lsp/cross_language_hover.ts`, `src/lsp/evidence_tier.ts` · docs
+`docs/BB_CROSS_LANGUAGE.md`
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| XLNG-001 | critical | **An evidenced row is hidden as a "spelling collision"**: the fact filter reads the call site from `metadata.line`, which this indexer never writes (it writes `line_number`), so an `import-path` row is dropped and reported `factCount:0` | `cross_language_hover.ts:587-592`, `evidence_tier.ts:254-264`; flagged rows **4**, with `metadata.line` **0** | OPEN | |
+| XLNG-002 | critical | **Exact-name-only resolver** — no qualified name, no case fold, no containment ladder. Three tools, three resolvers; this is the weakest | `handler.ts:166-171`; `Class.method` and wrong-case both "not found" while `bb_search` resolves them | OPEN | |
+| XLNG-003 | high | **Unusable at scale**: 91–120 s per call because a project-wide scan of 980,916 relationship rows runs on every call | `handler.ts:103-116`; measured `run_probe` 120.12 s, `_val` 91.35 s | OPEN | |
+| XLNG-004 | high | **"Not found" is not honest**: "no such symbol" and "your name form is not accepted" are byte-identical, in a message that boasts "declared error, not an empty set" | `handler.ts:170`; compare `zzzNoSuchSymbolXyz` vs `processPayment` | OPEN | |
+| XLNG-005 | medium | `availability.projectFlaggedEdges` is **not reconciled** with the store, so one answer can say 4 flagged edges beside `storedRowCount:1` | `handler.ts:208,315-325`; phase meta cached in `brain_project_meta` | OPEN | |
+| XLNG-006 | medium | **Reads observe a store mutating underneath them** with no staleness/consistency declaration (flagged rows observed swinging 4→1→4) | two read-only sqlite reads ~9 min apart; `time_updated` 2026-12-09T02:29Z | OPEN | |
+| XLNG-007 | medium | The drop note reads a stale `metadata.bindingBasis` and calls a row with a stored `bridge_mechanism` a "spelling collision"; the writer stores the site as `metadata.bridgeEvidence.line`, which the reader never checks | `handler.ts:337-338`, `evidence_tier.ts:254-264` | OPEN | |
+| XLNG-008 | — | Confirmed **not** a defect: `limit` is refused (not clamped) at 0, 1001 and 2.5 | `handler.ts:158-160` | WONTFIX | n/a |
+
+### 2.15 · `bb_annotate` — code `ANNT`
+
+Handler `src/mcp/tools/bb_annotate/handler.ts` · store `src/brain/annotation-store.ts` · docs
+`docs/BB_ANNOTATE.md`
+
+**Smoke pass (Lead verified):** stores with correct provenance (`author_class: agent`,
+`tool_identity: bb_annotate(mcp)`), returns a real id, updates in place on re-annotation.
+**Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| ANNT-001 | — | Sweep obligation: the declared bounds (body 2000, symbol 500, path 1024 chars) must be **refused, never truncated**; confirm each | unmeasured | INVESTIGATE | |
+| ANNT-002 | — | Sweep obligation: `surfacing.editor` must be measured honestly — a note on a name indexed only in another file must report `editor:false` with the reason | unmeasured | INVESTIGATE | |
+
+### 2.16 · `bb_annotations` — code `ANNS`
+
+Handler `src/mcp/tools/bb_annotations/handler.ts` · store `src/brain/annotation-store.ts` · docs
+`docs/BB_ANNOTATIONS.md`
+
+**Smoke pass (Lead verified):** round-trip works; name-level vs path-level filtering behaves
+(`includeNameLevel` matters only with `path` and no `symbol`); `symbolIndexed` flips correctly with
+the resolved project root. **Deep review not yet run.**
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| ANNS-001 | — | Sweep obligation: `truncated`/`totalCountIfKnown` must fire on a real limit cut, and `limit` 1–200 must be refused outside range rather than clamped | unmeasured | INVESTIGATE | |
+| ANNS-002 | — | Sweep obligation: a path filter must not silently mix in name-level notes unless `includeNameLevel` is set | unmeasured | INVESTIGATE | |
+
+---
+
+## 3 · Systemic (Lead-owned, slot 0)
+
+These block whole classes of tool work. The Lead owns them; they are not a tool lane.
+
+| ID | Sev | Issue | Evidence | Fixed | Verified by |
+|---|---|---|---|---|---|
+| SYS-001 | critical | **A stale MCP process makes every tool fail at once.** After a `dist/` rebuild, a long-lived MCP session holds pre-rebuild module paths: `Cannot find module '.../dist/symbol-search-ZGS2HCI5.js'`. The same call via CLI succeeds. **This is the #1 reason the surface looks dead.** MEASURED 2026-12-08: `dist/` is internally consistent (159 files, 0 unresolvable real imports) and a **freshly spawned** `bb mcp` answers correctly (16 tools listed, `bb_search` → `_processPayment`), so this is an OPERATIONAL stale-process fault, not a code fault. Fix = restart the host's MCP session after any rebuild. | `dist/` rebuilt 20:45/22:30 containing `symbol-search-PKSAUWIU.js`; live MCP calls fail on `-ZGS2HCI5`; fresh stdio handshake passes | OPEN | |
+| SYS-002 | high | **Gates assert presence, not values** (`Array.isArray(examples)`, `typeof === "object"`, source-text `includes`) — how ANLZ-001 and HLTH-001 ship green | `verify-tool-registry.ts:103`, `verify-analyze-deep.ts` N8, `verify-search-honesty.ts:86-117` | OPEN | |
+| SYS-003 | high | **No gate executed a documented example.** The published example set is generated from the descriptor and never run. **FIXED 2026-12-08:** `script/verify-tool-examples.ts` now runs every `documentation.examples` entry through the real MCP argument validation and the real handler, and exits non-zero on any refusal/empty answer. Mutating tools and `<placeholder>` examples are DECLARED skipped, never counted as passes. | first run: **40 passed, 7 failed, 7 skipped** (fixture lacked the named symbols, so it was re-run on a vocabulary-matched fixture); second run: **45 passed, 2 failed, 1 placeholder, 7 skipped**; final: **45 passed, 1 failed (ANLZ-001), 8 declared-skipped** → exit 1 | FIXED | RED on ANLZ-001 by design — it cannot go green until the `bb_analyze` lane lands. The red IS the proof the gate can fail; it caught a defect that 155 green gates never touched |
+| SYS-004 | high | **Gates run on fixtures too small to contain the defect** (patterns: 5–13 symbols; no gate sweeps `maxNodes`, no gate tries `maxDepth:1`) | PATT-004, VIZ-001/003, GRPH-001 | OPEN | |
+| SYS-005 | medium | **The evidence file that caught it is not a gate**: `bb_patterns/LATENCY.json` T2 says FAIL; nothing asserts it, and the doc quotes a pass | PATT-003 | OPEN | |
+| SYS-006 | medium | **The tree is edited concurrently** (`src/ast/` changed 21:57–22:14 during the review). A `dist/` rebuild must happen on a settled tree or campaign work compiles against a half-finished analyzer | `git status`, mtimes | OPEN | |
+| SYS-007 | high | **The canonical MCP gate silently depends on an undeclared writable `BB_DATA_DIR`.** `script/verify-mcp.ts` indexes a fixture under `~/.bb`, so in a sandboxed HOME it dies with `EROFS: mkdir '~/.bb/projects/<id>'` and the whole gate is "red" for a reason that has nothing to do with the tool surface. With `BB_DATA_DIR` pointed at a writable dir it passes **ALL**. A gate whose pass depends on an undeclared env var will be read as a tool failure by every owner | without env → `EROFS … acquireIndexLock`; `BB_DATA_DIR=<writable> bun run script/verify-mcp.ts` → `MCP VERIFY: ALL PASS` (16 tools, `bb_search`/`bb_health`/`bb_analyze`/`bb_ask` all ok) | OPEN | |
+| SYS-008 | medium | The **MCP stdio door harness that every owner must use** (done-criterion #3) has no standard invocation documented in the charter; it exists as `script/verify-mcp.ts` and needs the `BB_DATA_DIR` + fixture recipe. Until documented, owners will claim criterion #3 from the CLI | this round's discovery | OPEN | |
+
+---
+
+## 4 · Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-08 | Ledger created. Seed rows from the read-only review (`docs/TOOLS-REVIEW-2026-12-08.md`): 16 tools, 4 slots, 79 row ids. |
+| 2026-12-08 | **SYS-003 FIXED** — `script/verify-tool-examples.ts` executes every published example; `npm run verify:tool-examples`. It is RED on ANLZ-001 by design. Added SYS-007 (MCP gate needs an undeclared writable `BB_DATA_DIR`) and SYS-008 (the MCP door recipe was undocumented; now ledger §0.9). |
+| 2026-12-08 | **SRCH-001 VERIFIED** — regex budget now arms on the worker's `ready` handshake; 10/10 pre-fix failures → 0/10. **ASK-004 VERIFIED** — lexical fallback now reports the corpus's real match set (`totalMatches` 0 → 5553). |
+| 2026-12-08 | Four lanes were killed mid-flight. SRCH-001 and ASK-004 survived because their evidence was already on disk; the other two lanes lost everything. Relaunched all four on the same tools; §1.2 is now a live slot table and owners must checkpoint after every row. |
