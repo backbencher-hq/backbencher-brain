@@ -35,6 +35,7 @@
 //   * safe-nav ?. spread *. elvis ?: `[:]` empty map, `as` casts
 
 import type { Node } from "web-tree-sitter"
+import { startsWithIdentifierChar, stripLeadingExtendsKeyword } from "./lexical-name-normalisation"
 import { ASTEngine } from "./engine"
 import { findDeclaringParent, localEdgeLabel, localEdgeName } from "./override-context"
 
@@ -3343,7 +3344,7 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
       // REFUSAL 2: a dotted RECEIVER name is a chain, not a local binding.
       if (rawName.includes(".")) return
       // A type that is a bare lowercase word is `def`/dynamic — no declared type to publish.
-      if (!/^[A-Za-z_$]/.test(type)) return
+      if (!startsWithIdentifierChar(type)) return
       sightings[source]++
       const prior = types.get(rawName)
       if (prior === undefined) {
@@ -3532,7 +3533,7 @@ export class RealGroovyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // `extends`. Degraded recovery (`T extends` with no bound type) yields `"extends"` alone, which
         // is not a bound, so it is dropped rather than published as one.
         const bound = tp.namedChildren.find((c: any) => c && c.type === "type_bound")
-        const boundText = bound ? String(bound.text).replace(/^extends\s*/, "").trim() : ""
+        const boundText = bound ? stripLeadingExtendsKeyword(String(bound.text)).trim() : ""
         out.push({
           name: tpName,
           kind: ASTEngine.SymbolKind.Type,

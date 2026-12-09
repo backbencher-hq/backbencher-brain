@@ -26,6 +26,7 @@
  * `docs/analyzers/swift.md`.
  */
 import type { Node } from "web-tree-sitter"
+import { collapseWhitespace, isCFunctionFamilyName } from "./lexical-name-normalisation"
 import { ASTEngine } from "./engine"
 import { findDeclaringParent, localEdgeLabel, localEdgeName, type OverrideCompanion } from "./override-context"
 
@@ -273,7 +274,7 @@ const XCTEST_RESERVED_NAMES = new Set([
 // INCOMING_SWIFT JOB 2 forbids. The genuinely type-shaped names in the same population
 // (`SecTrust`, `SecPolicy`, `UTType`, `DispatchWorkItem`, `URLSession`, …) keep their
 // `instantiates` rows untouched.
-const C_FUNCTION_FAMILIES = /^(Sec|SC|CF|UTType)(?=[A-Z][a-z])/
+const C_FUNCTION_FAMILIES = isCFunctionFamilyName
 
 /**
  * THE NS/CA NAMESPACES CANNOT BE DECIDED BY PREFIX, so they are an explicit list.
@@ -2055,7 +2056,7 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
     // C LIBRARY FUNCTIONS: a `SecTrustSetPolicies(...)` call is not a construction. See
     // C_FUNCTION_FAMILIES for the 50 measured rows and the prefix-then-verb rule that
     // separates them from the type-shaped names sharing the same namespace.
-    if (C_FUNCTION_FAMILIES.test(target) || NS_CA_FUNCTIONS.has(target)) return
+    if (C_FUNCTION_FAMILIES(target) || NS_CA_FUNCTIONS.has(target)) return
 
     const firstChar = target.charCodeAt(0)
     // SWIFTD17 (OO family closure #613 family sweep): the `length > 1` carve
@@ -2594,9 +2595,9 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
       // Tokens preserve variadics and modifiers while ignoring whitespace and local names.
       const type = children.slice(colon + 1).filter((child): child is Node => !!child && child.type !== "comment")
       if (!label || colon < 0 || type.length === 0) return undefined
-      parameters.push([this.stripNameQuoting(label.text), type.map(child => child.text.replace(/\s+/g, ""))])
+      parameters.push([this.stripNameQuoting(label.text), type.map(child => collapseWhitespace(child.text))])
     }
-    const returnType = this.findReturnType(node)?.text.replace(/\s+/g, "") ?? "Void"
+    const returnType = collapseWhitespace(this.findReturnType(node)?.text ?? "") || "Void"
     const isAsync = node.children.some(child => child?.type === "async")
     return JSON.stringify([parameters, returnType, isAsync])
   }

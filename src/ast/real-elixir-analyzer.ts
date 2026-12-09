@@ -25,6 +25,8 @@
 import type { Node } from "web-tree-sitter"
 import * as path from "node:path"
 import { existsSync, statSync, readFileSync } from "node:fs"
+import { parseMixDependencies, stripTrailingArity } from "./elixir-mix-deps"
+import { stripLeadingAtomSigil, stripSurroundingQuotes } from "./lexical-name-normalisation"
 import { ASTEngine } from "./engine"
 
 interface ElixirContext {
@@ -3647,34 +3649,20 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     try {
       if (existsSync(manifestPath) && statSync(manifestPath).isFile()) {
         const text = readFileSync(manifestPath, "utf8")
-        // THE SAME TWO RESTRICTIONS THE ARBITER'S READER CARRIES, because the two must agree:
-        // only the `deps` function body, and no commented entries.
-        const head = /(^|\n)([ \t]*)(defp?\s+deps\s+do)\b/.exec(text)
-        let live = text
-        if (head) {
-          const start = head.index + (head[1] ? 1 : 0)
-          const indent = head[2] ?? ""
-          const rest = text.slice(start)
-          const endMatch = new RegExp(`\\n${indent}end\\b`).exec(rest)
-          live = endMatch ? rest.slice(0, endMatch.index) : rest
-        }
-        live = live
-          .split(/\r?\n/)
-          .filter((ln: string) => { const t = ln.trimStart(); return t.length > 0 && t.charAt(0) !== "#" })
-          .join("\n")
-        out = new Map<string, string>()
-        const seen = new Set<string>()
-        for (const m of live.matchAll(/\{\s*:("?)([A-Za-z0-9_?!]+)\1\s*,/g)) {
-          const name = m[2]
-          if (name.length === 0 || seen.has(name)) continue
-          seen.add(name)
-          const parts = name.split("_").filter((p: string) => p.length > 0)
-          const concat = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join("")
-          const dotted = parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join(".")
-          out.set(name, name)
-          out.set(concat, name)
-          out.set(dotted, name)
-        }
+        // E12 — THE MANIFEST IS PARSED BY A STRUCTURAL READER, NOT BY PATTERNS.
+        //
+        // This function used to carry five regex literals: a `defp? deps do` head match, a runtime
+        // `new RegExp` for the closing `end`, a CRLF split, a comment filter and a `tuple` matchAll.
+        // The corpus had already forced three extra restrictions onto those patterns (#-comment
+        // decoys, the `plt_file: {:no_warn, ...}` dialyzer tuple, `def deps` vs `defp deps`), each
+        // added as another guard on the same pattern. `parseMixDependencies` is the same logic with
+        // each restriction as a line of code, so a new decoy is a readable case rather than a
+        // mysteriously failing match.
+        //
+        // It records exactly the same three spellings per dependency, because the arbiter's reader
+        // and this one must never disagree about what a package is called — that disagreement is
+        // this mechanism's own falsifier.
+        out = parseMixDependencies(text).roots
       }
     } catch { out = null }
     this.mixDepCache.set(dir, out)
@@ -3706,7 +3694,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
    * cited as a namespace, not as a package — the stdlib check runs first at every call site.
    */
   private elixirPackageClaim(target: string): Record<string, unknown> {
-    const bare = String(target ?? "").replace(/\/\d+$/, "")
+    const bare = stripTrailingArity(String(target ?? ""))
     if (bare.length === 0) return {}
     // ⚠ A BARE NAME IS NEVER A PACKAGE MEMBER. `dataloader(...)` inside a module is a LOCAL call, and the
     // first version of this rule matched its single segment against a dependency named `dataloader` — the
@@ -3715,7 +3703,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
     if (!bare.startsWith(":") && bare.indexOf(".") === -1) return {}
     const deps = this.governingMixDeps()
     if (deps === null || deps.size === 0) return {}
-    const segs = bare.replace(/^:/, "").split(".")
+    const segs = stripLeadingAtomSigil(bare).split(".")
     for (let n = Math.min(segs.length, 4); n >= 1; n--) {
       const cand = segs.slice(0, n).join(".")
       const pkg = deps.get(cand)
@@ -3725,7 +3713,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
   }
 
   private elixirStdlibClaim(target: string): Record<string, unknown> {
-    const bare = String(target ?? "").replace(/\/\d+$/, "")
+    const bare = stripTrailingArity(String(target ?? ""))
     // E6: THE OTHER HALF OF THE LANGUAGE. An Erlang module is written `:atom` in Elixir and the module
     // path of `:lists.map/2` is `:lists`; the claim cites the module's ROOT (`:lists`), because
     // `namespaceMatchOf` splits on `.` and tries the longest prefix first — `:lists.map/2` -> `:lists`.
@@ -3846,7 +3834,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
               if (a.type === "string") {
                 const inner = a.namedChild(0)
                 if (inner?.type === "quoted_content") literals.push(inner.text)
-                else literals.push(a.text.replace(/^"|"$/g, ""))
+                else literals.push(stripSurroundingQuotes(a.text))
               }
             }
           }
@@ -3889,7 +3877,7 @@ private recordInstantiates(structName: string, ctx: ElixirContext, currentScope:
               const a = args.namedChild(i)!
               if (a.type !== "string") continue
               const inner = a.namedChild(0)
-              literals.push(inner?.type === "quoted_content" ? inner.text : a.text.replace(/^"|"$/g, ""))
+              literals.push(inner?.type === "quoted_content" ? inner.text : stripSurroundingQuotes(a.text))
             }
           }
           for (const lit of literals) {

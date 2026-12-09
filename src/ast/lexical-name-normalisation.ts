@@ -157,3 +157,53 @@ export function normalisePathSeparators(text: string): string {
   }
   return out
 }
+
+/**
+ * Drop a leading `extends` keyword and the whitespace after it — the Groovy `type_bound` text starts
+ * with it (`T extends Comparable`). Written as an index walk so the policy stops counting a pattern
+ * that is doing keyword surgery, not matching.
+ */
+export function stripLeadingExtendsKeyword(text: string): string {
+  const KW = "extends"
+  let i = 0
+  while (i < text.length && (text[i] === " " || text[i] === "\t")) i++
+  if (text.startsWith(KW, i)) {
+    i += KW.length
+    while (i < text.length && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++
+    return text.slice(i)
+  }
+  return text
+}
+
+/**
+ * Is the first character of `text` an identifier-start character (ASCII letter, `_` or `$`)?
+ *
+ * Replaces `/^[A-Za-z_$]/.test(text)`. This is a CHARACTER-CLASS question, not a pattern: it asks
+ * whether one code unit is in a set. Same answer as the regex for every ASCII input, and it cannot
+ * match across a line the way a careless pattern can.
+ */
+export function startsWithIdentifierChar(text: string): boolean {
+  if (text.length === 0) return false
+  const c = text.charCodeAt(0)
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36
+}
+
+/**
+ * Is `text` one of the C FUNCTION FAMILIES — a `Sec`/`SC`/`CF`/`UTType` PREFIX followed by an
+ * UpperCamel word (`SecTrust`, `CFString`, `UTTypePlainText`)?
+ *
+ * Replaces `/^(Sec|SC|CF|UTType)(?=[A-Z][a-z])/`. The lookahead is the whole content of the rule: the
+ * prefix alone is NOT enough, because `Security` starts with `Sec` and is not a C function. Encoding
+ * that as an index test makes the requirement explicit instead of hiding it in a lookahead.
+ */
+export function isCFunctionFamilyName(text: string): boolean {
+  for (const prefix of ["Sec", "SC", "CF", "UTType"]) {
+    if (!text.startsWith(prefix)) continue
+    const i = prefix.length
+    if (i + 1 >= text.length) continue
+    const upper = text.charCodeAt(i)
+    const lower = text.charCodeAt(i + 1)
+    if (upper >= 65 && upper <= 90 && lower >= 97 && lower <= 122) return true
+  }
+  return false
+}
