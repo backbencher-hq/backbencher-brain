@@ -60,12 +60,19 @@ const RECORD_RUN_CENSUS_CAP = 50_000
  * rows' worth of reading, not for the whole relationship table to be aggregated
  * first.
  *
- * 20 s is the ceiling this tool now holds itself to on a cold index and the value
- * it publishes. A scan that reaches it STOPS and declares the phases it did not
- * run, so the answer is a named sample rather than a timeout; `timeBudgetMs: 0`
- * asks for the complete census instead and says so.
+ * 60 s is a SAFETY NET, not a performance target. It exists so a pathological index
+ * yields a declared `PARTIAL` answer instead of the client's silent 90 s timeout,
+ * and it is deliberately well above the honest cost of a real scan, because a
+ * ceiling that fires on a normal call is worse than no ceiling: it turns a complete
+ * census into a stated sample for no reason. Measured on a 5,711-file / 980,916-
+ * relationship index at load average 17.9, the complete scan costs 12.8-18.2 s cold
+ * and warm, so a 20 s ceiling already fired on real calls and answered `0 candidate(s)
+ * AT LEAST` for a project that holds 5,784. That is the failure this value prevents.
+ *
+ * `timeBudgetMs: 0` still asks for no bound at all, and a caller that knows its index
+ * is large can lower the ceiling on purpose.
  */
-const DEFAULT_SCAN_TIME_BUDGET_MS = 20_000
+const DEFAULT_SCAN_TIME_BUDGET_MS = 60_000
 /** The largest ceiling a caller may request; 0 is the documented "no clock bound". */
 const MAX_SCAN_TIME_BUDGET_MS = 600_000
 
