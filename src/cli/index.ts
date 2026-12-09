@@ -1361,6 +1361,24 @@ async function cmdTool(name: string, opts: { dir?: string; args?: string }): Pro
   const result = await handler(validated, { projectPath, projectId: getProjectId(projectPath) })
   console.log(result.content.map((item) => item.text).join("\n"))
   if (result.isError) process.exitCode = 1
+  // HLTH-009 — THE TOOL DOOR MUST AGREE WITH `bb health` ABOUT THE EXIT CODE.
+  //
+  // `bb health` derives its exit code from the report's own `healthStatus`
+  // (cmdHealth, ~line 1325). This door only looked at `isError`, and `bb_health`
+  // deliberately never sets that for a bad VERDICT — `isError` means "the tool
+  // could not do its job", and reporting that an index is broken IS its job
+  // (handler.ts). So `bb tool bb_health` printed "health: UNHEALTHY" and exited
+  // 0, while `bb health` on the same store exited 1. A script gating on the exit
+  // code was told the index was fine by a call that had just called it broken.
+  //
+  // The fix reads the SAME field cmdHealth reads, from the handler's own result,
+  // rather than re-deriving a second opinion: one predicate, two doors. Scoped
+  // to bb_health because it is the only tool whose payload carries a verdict
+  // about the answer's trustworthiness; `undetermined` still exits 0, matching
+  // cmdHealth's documented rule.
+  if (name === "bb_health" && (result as { healthStatus?: string }).healthStatus === "unhealthy") {
+    process.exitCode = 1
+  }
 }
 
 
