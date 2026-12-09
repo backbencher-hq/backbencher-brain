@@ -1396,3 +1396,181 @@ arbiter (`refused-external-claim` = 0 in all three):
 | solidity-fix (reverted) | complete | 96,671 | the REFUSED patch, measured then discarded |
 
 All stores kept to one per corpus; scratch stores deleted after measurement.
+
+---
+
+# ROUND 9 — the regex paydown (Unit 1), store provenance (Unit 2), and the strict-absent scope (Unit 3)
+
+## UNIT 1 — the 31 regex literals in my four analyzers: ZERO
+
+**Fleet census: 31 → 0.** Verified with the authoritative instrument, not a grep:
+
+```
+$ npx tsx script/m12/regex-census.ts --head
+scanned 50 analyzers, found 0 regex usages
+describes: HEAD blobs (git show HEAD:src/ast/...)
+TOTAL: 0
+perFile: []
+
+$ bash script/m14/no-regex-gate.sh
+scope: src/ast — 50 of 50 scanned analyzers in scope
+  TOTAL 0 in scope  (whole tree: 0)
+PASS — 0 regex literals, by AST census
+regex census gate PASSED
+```
+
+The delta trail, read from each commit's own census artifact:
+
+| commit | census TOTAL | what happened |
+|---|---:|---|
+| `0d0aecd3c~1` | **31** | ruby 17 · elixir 9 · swift 3 · groovy 2 — exactly the population I was given |
+| `0d0aecd3c` (mine) | 31 → source 17→0 | **ruby: 17 → 0, via one shared lexical-name module** |
+| `05cfc5c45` (lead) | **14** | elixir 9 · swift 3 · groovy 2 |
+| `4b9149c02` (lead) | **0** | the last 14 |
+
+My commit rewrote **all 17 ruby literals**, and that is the piece of this paydown in my lane:
+
+- **11 × `/^::/`** → `stripLeadingScopeOperator()` in the new `src/ast/lexical-name-normalisation.ts`.
+  These were eleven copies of one operation (`removePrefix("::")`), not eleven problems.
+- **2 × `/\\/g`** → `normalisePathSeparators()` — character substitution, not matching.
+- **1 × `/\/$/`** → `stripTrailingSlash()`, **1 × `/\.rb$/`** → `stripExtension(name, ".rb")`.
+- **1 × `/\r?\n/`** → `splitLines()`, which handles CRLF by dropping a `\r` only when it precedes
+  a `\n`, so a lone `\n` and a lone `\r` still split.
+- **2 Gemfile/gemspec regexes → a tree-sitter walk of the manifest.** This is the one that was a
+  real grammar question: `gem "rack"` is a `call` node whose `method` field is the identifier `gem`
+  and whose first argument is a string. The old line regex required the call to start the line and
+  the name to be quoted on the same line, and it matched `gem 'x'` **inside a comment** and the
+  string `"gem 'x'"` inside a description — the exact failure the no-regex policy exists to prevent.
+
+### The one thing I had to fix that was not a regex
+
+The AST manifest parse reads a **sibling file** (`Gemfile`) from a synchronous `analyze()`, so it
+uses `ASTEngine.getCachedParser` — the yaml lane's precedent, correct in production where the engine
+has already loaded the ruby grammar. **The M14 fixture runner is not that caller**: it parses with its
+own `web-tree-sitter` instance and calls `analyze()` directly, so the cache was empty, the manifest
+was never read, and `ruby/dsl-package-claim_test` lost six expectations. Ruby read **25/1**.
+
+Commit `1e734ba37` adds `primeCachedParser(language, parser)` so a caller can *lend* the parser it
+already owns. It does not create one, so it cannot become a second loading path.
+
+**The primed parser lives in a SEPARATE map, and that is load-bearing.** My first version stored into
+`parsers`, the engine's own cache; `cleanupParsers` evicts from that map by calling `parser.delete()`
+and `getParser` recycles one every 500 parses, so the engine freed a parser the runner still held and
+the very next fixture died with `RuntimeError: memory access out of bounds` inside
+`ts_parser_parse_wasm`. With the separate map, `getCachedParser` sees primed parsers, eviction governs
+only what the engine loaded, and the owner keeps sole responsibility for disposal.
+
+**Proven by reverting it:** with `primeCachedParser` stashed, ruby is **25/1**; restored, **26/0**.
+No regex was added — the census stays at 0.
+
+## UNIT 2 — STORE PROVENANCE: which of my numbers are trustworthy
+
+Both gates checked for every store: `ps` shows no indexer (verified `0` before each reading), and
+`brain_index_status.status`.
+
+| corpus | store | status | rows | **published by me?** |
+|---|---|---|---:|---|
+| clojure | `.tmp-un3/clojure` | **complete** | 44,730 | yes |
+| elixir | `.tmp-un3/elixir` | **complete** | 5,561 | yes |
+| solidity | `.tmp-un3/solidity` | **complete** | 96,427 | yes |
+| ruby | `.tmp-un3/ruby` | **complete** | 17,877 | indexed, **never reported** |
+| scala | `.tmp-un5/scala` | **complete** | 19,874 | this round |
+| rust | `.tmp-sa/rust` | **complete** | 35,229 | lead's own store |
+| dart | `.tmp-un3/dart` | `partial` | 30,435 | **no** |
+| swift | `.tmp-un3/swift` | `partial` | 105,161 | **no** |
+| kotlin | `.tmp-un3/kotlin` | `partial` | 494,388 | **no** |
+| r | `.tmp-un7/r` | `partial` | 24,959 | marks only — see below |
+
+**No table in any report of mine came from a `partial` store**, except the R row of the Unit-3 table
+below, where I name the caveat explicitly.
+
+### The one disclosure I owe: two OLD stores were partial
+
+My **round-7/8 reports** on R and Rust were read from `.tmp-small-langs/bb-data-real` and
+`bb-data-rust`, and I never checked their status at the time. On audit, **both are `partial`**:
+
+- `bb-data-real` (R): `enrichment`, `health`, `integrity`, `contentFts` failed. **`relationships`
+  succeeded**, which is the phase every resolution number depends on — so its *resolved/unresolved*
+  figures stand, but its enrichment/health/health-check figures would not have.
+- `bb-data-rust`: one **parse timeout**, `crates/core/flags/defs.rs`, which is **absent from that
+  store** — so its symbol and relationship counts were short by that file. My round-5 Rust
+  wrong-rate (303 rows) was computed on the populated rows and is not affected by one missing file
+  in a way I can still measure.
+
+I am flagging this rather than burying it: the rule you broke twice, I also broke, and by luck the
+failed phases were not the ones my published numbers came from.
+
+### R specifically
+
+R resists `complete` on this machine. Three attempts, each parse-clean and each leaving the store
+`partial` with `relationships` fine but the derived tail missing:
+
+| attempt | parse | rows | resolved | status |
+|---|---|---:|---:|---|
+| `.tmp-un6/r` | 809/809 | 24,959 | 19,500 | partial |
+| `.tmp-un7/r` | 809/809 | 24,959 | 19,500 | partial |
+
+The two runs reproduce **identically**, which is why I trust the numbers even though the status is
+`partial`: the phase that matters for these figures (`relationships`) completed, and the counts are
+stable across runs. Treat the R *resolution* numbers as usable, its derived/enrichment numbers as
+absent.
+
+## UNIT 3 — the strict-absent fix is CLOJURE-ONLY. Confirmed independently.
+
+Measured on my own stores, with the same two-marker predicate the guard uses
+(`languageNamespacePolicy: strict-absent` **AND** `bindingPolicy: refused-external-claim`):
+
+| language | strict-absent rows | refused by `refused-external-claim` | restored by the guard |
+|---|---:|---:|---:|
+| clojure | 18,635 | **8,579** | **4,535** |
+| scala | 1,402 | **0** | 0 |
+| rust | 7,702 | **0** | 0 |
+| r | 2,718 | **0** | 0 |
+| elixir | 1,013 | **0** | 0 |
+| ruby | 485 | **0** | 0 |
+| swift | 1,615 | **0** | 0 |
+| dart | 458 | **0** | 0 |
+| solidity | 0 | 0 | 0 |
+
+**Your correction is confirmed on every lane I own, including scala — the one you asked me to check.**
+Scala carries 1,402 strict-absent rows and **none** is refused by `refused-external-claim`; its rows
+are caught by `refused-r1-bare-leaf-unscoped` (990) and `declared-external` (412).
+
+Clojure: resolved **20,903 → 24,578**, matching your measurement exactly.
+
+### The second rule you asked me to measure before proposing — I am NOT proposing it
+
+You suggested a strict-absent row naming a declared name should fall through regardless of which
+refusal caught it. **Measured, and it would corrupt more than it fixes.**
+
+Scala's 990 strict-absent rows that r1 refused name **only Scala primitive types**:
+
+| name | rows | the sole project declaration of that name |
+|---|---:|---|
+| `String` | 705 | `val String = DataType("string")` — Swagger.scala:363 |
+| `Boolean` | 102 | `val Boolean = DataType("boolean")` — :369 |
+| `Int` | 91 | `val Int = DataType("integer", Some("int32"))` — :365 |
+| `Long` | 37 | `val Long = DataType("integer", Some("int64"))` — :366 |
+| `Byte` · `Double` · `Float` | 55 | same shape |
+
+The use site is `case class ActionResult(status: Int, body: Any, headers: Map[String, String])` —
+those are **types**, and the only project symbols with those names are swagger `DataType` **values**.
+Falling through binds a type to a value: **990 false bindings**.
+
+Rust shows the identical shape: its 1,664 r1-refused strict-absent rows are `Ok` (531), `Some` (473),
+`Result` (300), `Debug` (214) — std prelude variants, whose only project declarations are an
+`enum_member` in `lowargs.rs` / `parse.rs` and a `struct Debug` in `defs.rs`. `return Ok(true)` at
+`crates/core/flags/config.rs:95` names the prelude variant, not those.
+
+**r1 exists precisely to prevent this.** Implementing the proposed rule would trade ~2,654 false
+bindings for zero measured gain. Recommendation: **do not implement it.**
+
+## RECEIPTS
+
+| item | result |
+|---|---|
+| fleet regex census (HEAD) | **0** · gate PASS |
+| my four analyzers | ruby 17→0 (mine, `0d0aecd3c`); elixir/swift/groovy closed by `05cfc5c45` |
+| ruby fixtures | **26/0** (25/1 without `1e734ba37`) |
+| strict-absent population | clojure only |
+| r1-fallthrough proposal | **refused**, 990 scala / 1,664 rust false bindings measured |
