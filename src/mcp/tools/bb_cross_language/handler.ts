@@ -283,9 +283,46 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // A store written by a build that predates the outcome record has NO entry —
   // that is `unrecorded`, not `ok`, because nothing measured it.
   const phase = readCrossLanguagePhaseOutcome(raw as any, projectId as string)
+  // XLNG-005 — RECONCILE the phase's claim with the store, never publish the
+  // claim alone. The phase record is the WRITER's memory of what it flagged, and
+  // a later pass (or a phase run against a different store state) can leave that
+  // memory disagreeing with the rows actually present. The tool used to report
+  // `projectFlaggedEdges: 4` straight from the record beside `storedRowCount: 1`
+  // — two numbers in ONE payload asserting different things about the same fact,
+  // with nothing saying which to believe. The store is the authority for "how
+  // many flagged rows exist"; the record is kept beside it as the phase's claim,
+  // and the disagreement is named rather than silently resolved.
+  const storeFlagged = Number(
+    (raw
+      .prepare("SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND COALESCE(is_cross_language, 0) = 1")
+      .get(projectId) as { n?: number } | undefined)?.n ?? 0,
+  )
+  // XLNG-006 — DECLARE the consistency of this read. The counts below are taken
+  // by separate statements, so without a word about it a reader cannot tell
+  // whether they describe one moment. `observedStoreWriteAt` is the store's own
+  // last write to a flagged row, so the caller can see how old the picture is;
+  // `readTransaction` states that the statements were issued on one connection
+  // with no interleaved write of our own.
+  const storeWriteRow = raw
+    .prepare("SELECT MAX(time_updated) AS t FROM brain_relationship WHERE project_id = ? AND COALESCE(is_cross_language, 0) = 1")
+    .get(projectId) as { t?: number | null } | undefined
+  const observedStoreWriteAt = typeof storeWriteRow?.t === "number" ? storeWriteRow.t : null
   const availability = phase === null
-    ? { status: "unrecorded" as const, reason: "no cross-language phase outcome has been recorded for this project", at: null, flaggedEdges: null }
-    : { status: phase.outcome, reason: phase.reason, at: phase.at, flaggedEdges: phase.totalFlagged }
+    ? {
+        status: "unrecorded" as const,
+        reason: "no cross-language phase outcome has been recorded for this project",
+        at: null,
+        flaggedEdges: storeFlagged,
+        phaseRecordFlaggedEdges: null,
+      }
+    : {
+        status: phase.outcome,
+        reason: phase.reason,
+        at: phase.at,
+        flaggedEdges: storeFlagged,
+        phaseRecordFlaggedEdges: phase.totalFlagged,
+      }
+  const phaseDisagrees = availability.phaseRecordFlaggedEdges !== null && availability.phaseRecordFlaggedEdges !== storeFlagged
   const absenceIsUninterpretable = availability.status === "failed" || availability.status === "skipped" || availability.status === "unrecorded"
 
   // L7: the population this surface is asked about but cannot answer from. See
@@ -356,10 +393,29 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       status: availability.status,
       reason: availability.reason,
       at: availability.at,
-      /** Cross-language edges the writing phase reports for the whole project, or null when unrecorded. */
+      /** Cross-language rows the STORE holds for this project — the reconciled
+       *  count, not the phase record's memory of it (XLNG-005). */
       projectFlaggedEdges: availability.flaggedEdges,
+      /** What the phase RECORD claims it flagged, kept beside the store's count so
+       *  a disagreement is visible instead of being silently resolved in favour of
+       *  one of them. Null when no phase outcome is recorded. */
+      phaseRecordFlaggedEdges: availability.phaseRecordFlaggedEdges,
+      /** True when the phase record and the store disagree. */
+      phaseRecordDisagrees: phaseDisagrees,
+      reconciliation: phaseDisagrees
+        ? `the phase record claims ${availability.phaseRecordFlaggedEdges} flagged edge(s) but the store holds ${availability.flaggedEdges}; projectFlaggedEdges reports the STORE, because that is what the facts above are drawn from. The phase record describes an earlier or different run.`
+        : `projectFlaggedEdges is the store's own count (${availability.flaggedEdges}), which agrees with the phase record.`,
       /** True when `declaredAbsent` cannot be read as "none exist". */
       absenceUninterpretable: absenceIsUninterpretable,
+    },
+    // XLNG-006: the consistency of THIS read, declared rather than assumed.
+    consistency: {
+      readTransaction: "single connection, no write of this tool's own between the counts",
+      observedStoreWriteAt,
+      note:
+        observedStoreWriteAt === null
+          ? "no flagged rows are stored, so there is no write moment to report"
+          : `the counts describe the store as of its last write to a flagged row (${new Date(observedStoreWriteAt).toISOString()}); a concurrent indexer may have changed it since, and re-asking is how to see the newer state.`,
     },
     // L7: the language-boundary population this answer CANNOT contain. Null only
     // when the probe could not run, which is "not established" rather than zero.

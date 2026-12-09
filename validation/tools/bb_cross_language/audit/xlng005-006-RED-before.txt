@@ -1,0 +1,26 @@
+XLNG-005 / XLNG-006 RED capture — PRE-FIX, 2026-12-09
+=====================================================
+`npx tsx validation/tools/bb_cross_language/work/xlng005-006-availability.ts`
+before the availability block was reconciled or the read's consistency declared:
+
+  XLNG-005/006 availability: 3/9 checks passed
+  FAIL: A3: and the reconciliation is DECLARED, not left for the reader to
+        compute — availability={"status":"ok","reason":null,
+        "at":1796783379112,"projectFlaggedEdges":4,"absenceUninterpretable":false}
+  FAIL: A4: the answer declares the consistency of the read it performed
+        — consistency=undefined
+  FAIL: A5: and names the store moment the counts describe
+        — observedStoreWriteAt=undefined
+  FAIL: A7: the reported project-wide count is the STORE's 1, not the phase
+        record's 4 — reported=4 store=1 phase=4
+  FAIL: A8: and the disagreement with the phase record is NAMED, not silently
+        resolved — phaseRecordFlaggedEdges=undefined
+  FAIL: A9: with the phase-record value reported beside it, so the caller sees
+        both numbers — phaseRecordFlaggedEdges=undefined
+  XLNG-005/006: RED — 6 failing check(s)
+  [exit=1]
+
+A7 is the ledger row reproduced exactly: the payload reported the PHASE RECORD's
+claim (4) while the store held ONE flagged row. Two numbers in one answer
+contradicting each other, with nothing saying which the facts were drawn from.
+A4/A5 are XLNG-006: the read declared no consistency at all.
