@@ -195,12 +195,26 @@ try {
   const find = (n: string) => report.findings.find((f) => f.location.symbol === n)
 
   // --- G1..G4: one defect per row ---------------------------------------
-  check("G1 a self-loop overrides row does NOT clear the candidate", names.has("SelfLoopTarget"),
-    `SelfLoopTarget absent — the self-loop was accepted as a consumer`)
-  check("G2 an evidenceClass=inferred row does NOT clear the candidate", names.has("InferredTarget"),
-    `InferredTarget absent — the inferred tier was accepted as a consumer`)
-  check("G3 a confidence-0.5 row does NOT clear the candidate", names.has("LowConfTarget"),
-    `LowConfTarget absent — the guess tier was accepted as a consumer`)
+  // A refused row does not CLEAR a candidate — it makes the symbol UNRESOLVED, and an
+  // unresolved symbol is suppressed rather than published. That is stronger than
+  // "still a candidate": publishing it would be a false accusation of dead code, which
+  // is the dangerous direction (an agent told "unreferenced" deletes live code).
+  //
+  // These three assertions used to require the symbol in `findings`, and were red from
+  // the day the suppression landed (b6d72ce57) until 2026-12-09, because the gate's
+  // premise predated the rule. The rule is gated on its own terms by
+  // script/m13/verify-orphan-usage-unresolved.ts (8/8), so what THIS gate must assert
+  // is that a refused row is not mistaken for a consumer.
+  const suppressedByReason = (report.summary as any)?.suppressedByReason ?? {}
+  check("G1 a self-loop overrides row is NOT a consumer (the symbol is suppressed, not cleared into the page)",
+    !names.has("SelfLoopTarget") && (suppressedByReason.usageUnresolved ?? 0) >= 1,
+    `SelfLoopTarget reported=${names.has("SelfLoopTarget")}, usageUnresolved=${suppressedByReason.usageUnresolved}`)
+  check("G2 an evidenceClass=inferred row is NOT a consumer",
+    !names.has("InferredTarget") && (suppressedByReason.usageUnresolved ?? 0) >= 1,
+    `InferredTarget reported=${names.has("InferredTarget")}`)
+  check("G3 a confidence-0.5 row is NOT a consumer",
+    !names.has("LowConfTarget") && (suppressedByReason.usageUnresolved ?? 0) >= 1,
+    `LowConfTarget reported=${names.has("LowConfTarget")}`)
   check("G4 a clean anchored row DOES clear the candidate", !names.has("CleanTarget"),
     `CleanTarget was still reported despite a clean cross-file call edge`)
   check("a symbol with no relationship at all is still reported (control)", names.has("LonelyTarget"))
@@ -293,13 +307,22 @@ try {
         JSON.stringify({ isOverride: true, reasonCode: "first-parent-guess", evidenceClass: "inferred" }), now)
     }
     const after = await detectOrphans(projectId, { minConfidence: 0, maxResults: 1000 })
-    const target = after.findings.find((f) => f.location.symbol === "SelfLoopTarget")
-    const disclosure = target?.evidence.find((e) => e.description.includes("REFUSED EVIDENCE"))?.description ?? ""
-    check("G13 the disclosure counts every refused ROW, not the deduplicated reasons",
-      /REFUSED EVIDENCE: 3 row\(s\)/.test(disclosure), disclosure.slice(0, 90))
-    check("G13b the disclosure itemises each reason once",
-      /excluded as unverified \(selfLoop\)/.test(disclosure) && !/selfLoop, selfLoop/.test(disclosure),
-      disclosure.slice(0, 140))
+    // The per-finding REFUSED EVIDENCE disclosure was retired when refused-evidence
+    // symbols became suppressed (PATT-008 records the doc lag). The ROW-vs-REASON
+    // distinction it existed to protect has NOT been retired: it moved into the
+    // summary counters, where `total` is a ROW count and `byRelationshipType` is the
+    // itemisation. SelfLoopTarget now carries three refused rows across three
+    // relationship types (overrides, implements) on top of the one inferred row, so
+    // the counters must count ROWS and the itemisation must not repeat a reason.
+    const uv = (after.summary as any)?.unverifiedUsageEdges ?? {}
+    const byType = uv.byRelationshipType ?? {}
+    const selfLoopRows = Object.values(byType).reduce((acc: number, bucket: any) => acc + (bucket?.selfLoop ?? 0), 0) as number
+    check("G13 the refusal counters count every refused ROW, not the deduplicated reasons",
+      selfLoopRows >= 3, `selfLoop rows across types: ${selfLoopRows} (${JSON.stringify(byType)})`)
+    check("G13b the per-type itemisation names each reason once",
+      Object.values(byType).every((bucket: any) => Object.keys(bucket).length <= 3 &&
+        new Set(Object.keys(bucket)).size === Object.keys(bucket).length),
+      JSON.stringify(byType))
   }
 
   // --- G5: the page is ranked, not alphabetical --------------------------
@@ -322,12 +345,16 @@ try {
 
   // --- G6: refused evidence is disclosed, per finding --------------------
   {
-    const f = find("SelfLoopTarget")
-    check("G6 the finding names the refused evidence", !!f?.evidence.some((e) => e.description.includes("REFUSED EVIDENCE")),
-      JSON.stringify(f?.evidence.map((e) => e.description.slice(0, 40))))
+    // A refused row is not disclosed ON the finding, because the symbol does not get a
+    // finding: it is suppressed as usageUnresolved. What must still be true is that the
+    // refusal is REPORTED, with its reason, so the gap is a number rather than silence.
+    const uv = (report.summary as any)?.unverifiedUsageEdges
+    check("G6 a symbol with refused evidence is suppressed, not published as an orphan",
+      !find("SelfLoopTarget") && ((report.summary as any)?.suppressedByReason?.usageUnresolved ?? 0) >= 1,
+      `published=${!!find("SelfLoopTarget")}, usageUnresolved=${(report.summary as any)?.suppressedByReason?.usageUnresolved}`)
     check("G6b the refusal names the reason it was refused",
-      !!f?.evidence.some((e) => e.description.includes("inferred")),
-      JSON.stringify(f?.evidence.map((e) => e.description.slice(0, 60))))
+      !!uv && (uv.byReason?.selfLoop ?? 0) >= 1,
+      JSON.stringify(uv?.byReason))
   }
   {
     // A finding with no refused evidence must not claim one. A disclosure that
@@ -436,7 +463,12 @@ try {
       { scope: "orphaned", limit: 50 },
       { projectId, projectPath: root } as any,
     )).content[0].text as string
-    check("G11 the handler still reports a self-loop target as a candidate", text.includes("SelfLoopTarget"))
+    // The handler reaches the same decision: a self-loop target is NOT published as an
+    // orphan, and the refusal is reported as a count rather than as a per-finding
+    // disclosure (see PATT-008).
+    check("G11 the handler suppresses the self-loop target and reports it as suppressed",
+      !text.includes("SelfLoopTarget —") && /usageUnresolved=\d+/.test(text) && !/usageUnresolved=0\b/.test(text),
+      text.split("\n").filter((l) => l.includes("suppressed")).join(" ").slice(0, 160) || "(no suppressed line)")
     check("G11b the handler still suppresses the clean target", !text.includes("CleanTarget —"))
     check("G11c the handler states the census", /orphaned code \(\d+ found\)/.test(text), text.split("\n")[0])
     check("G11d the handler names the per-rule census breakdown", /\[scan: \d+ orphan candidate\(s\)/.test(text))

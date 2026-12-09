@@ -82,8 +82,16 @@ something that is not evidence of a consumer. A row counts only when all three h
 The gate is stated once, on the row's own evidence, rather than as a per-type exception
 list — a row that a later analyzer publishes with sound evidence is accepted with no
 change to the engine. Refused rows are **counted and rendered**, never hidden: that is
-the `[usage-evidence]` line, and a candidate whose rows were refused carries a
-`REFUSED EVIDENCE` entry in its engine-report evidence naming the reasons.
+the `[usage-evidence]` line.
+
+A symbol that HAS refused usage rows is not a candidate at all: it is suppressed as
+`usageUnresolved` and counted in `[suppressed: … usageUnresolved=N]`. The asymmetry
+drives that rule — a false orphan is dangerous, because an agent told "this symbol is
+unreferenced" deletes live code, while a missed orphan merely leaves cleanup on the
+table. So the tool does not pair a "no consumer" accusation with a "the evidence was
+rejected" caveat on the same symbol; it declines to make the accusation and reports
+how many symbols it declined for, and how much evidence it refused and why, in the
+`[usage-evidence]` line.
 
 ## The file-referenced decision
 
