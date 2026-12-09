@@ -1315,3 +1315,28 @@ cache is the part that can stay small, and on a shared box a 2 GB page cache is 
 | any lane | — | derive phase killed by **timeout** rather than a module error |
 
 Not started by this lane: they are other lanes' stores and other lanes' measurements.
+
+### RETRACTION APPENDED (06:45) — THE ENV VARS RELOCATE THE BOTTLENECK, THEY DO NOT REMOVE IT
+An earlier version of this entry implied `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512` makes the
+phase fast. **It does not, on a memory-constrained box, and this lane over-claimed it at minute 20 by
+reading WAL size as progress.**
+
+With the env vars set, on a 15,860 MB box also running dart, Brave and two node processes:
+```
+Mem: 13,175 used · **574 free** · 2,684 available
+Swap: 8,987 used
+pswpout 34,294,443 -> 34,579,390 over 30s  = 284,947 pages/30s ~ **2.2 GB/s swap-out**
+brain.db mtime 06:11:17  -> 30 minutes with no write, resolved flat at 1,118,808
+```
+The sort moved **from a 96 GB temp-file spill into a swap storm.** `/tmp/etilqs_*` is genuinely gone
+(both observers agree), so the mechanism diagnosis was right — but "escaped the disk spill" and "is now
+fast" are separate claims, and **only the first is true.**
+
+**Corrected rule:** on a box with headroom, `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512` removes
+the temp-file spill. **On a box without headroom it substitutes swap thrash, which is not faster.**
+Before using it, the budget must be `available_RAM > sort_size + concurrent_lanes`; if it is not, either
+free the RAM or leave `temp_store=FILE` and accept the wall-clock.
+
+**And the instrument lesson is now recorded twice over, because both observers hit it:** WAL file size is
+not a progress proxy — a checkpointed WAL is static by design. **Sample the resolved-row count over
+time; a momentary drop is the `DELETE`-then-re-resolve cycle, not lost work.**
