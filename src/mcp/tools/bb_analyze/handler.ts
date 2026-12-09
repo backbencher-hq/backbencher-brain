@@ -52,6 +52,19 @@ import { analyzeComplexity } from "../../../intelligence/analysis/complexity"
 import { testMapping, testGaps, testImpact } from "../../../intelligence/testing/test-intel"
 import { makeProvenance } from "../../../intelligence/evidence"
 import type { AnalysisFindingInput } from "../../../intelligence/contracts"
+import {
+  ANALYZE_MODES,
+  LIMIT_MODES,
+  LIMIT_RULES,
+  limitRefusal,
+  limitCeilingRefusal,
+  defaultLimitFor,
+  limitDefaultsLine,
+  type AnalyzeMode,
+  TARGET_MODES,
+  FILEPATH_MODES,
+  TARGET_REQUIRED_MODES,
+} from "./contract"
 
 export const handler: ToolHandler = async (args, { projectId }) => {
     const mode = String(args.mode ?? "")
@@ -63,20 +76,14 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // previously refused outright on the graph modes, which left the largest
     // answers in the tool (measured: 87,038 bytes for one `callers` call on a
     // 93-file corpus) with no way at all to ask for less.
-    const LIMIT_MODES = new Set([
-      "callers",
-      "callees",
-      "trace",
-      "dependencies",
-      "test_mapping",
-      "test_gaps",
-      "test_quality",
-    ])
+    //
+    // ANLZ-001: the set, the ceiling and the default are declared ONCE in
+    // ./contract.ts and only READ here. They used to be three independent
+    // transcriptions (this set, the ceiling map below, and prose in the
+    // descriptor), which is how the shipped example came to name a limit that
+    // this line refuses.
     if (args.limit !== undefined && !LIMIT_MODES.has(mode)) {
-      return textResult(
-        `bb_analyze ${mode}: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality) — refusing it rather than ignoring it`,
-        true,
-      )
+      return textResult(limitRefusal(mode), true)
     }
     if (args.limit !== undefined && Number(args.limit) === 0) {
       // limit 0 became an empty answer that reads as "this project has no
@@ -93,20 +100,8 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // It is refused, not clamped. Clamping would return a page that looks like
     // the caller's request was honoured, which is the failure this whole
     // parameter exists to prevent.
-    const LIMIT_CEILING: Record<string, number> = {
-      callers: 5_000,
-      callees: 5_000,
-      trace: 5_000,
-      dependencies: 2_000,
-      test_mapping: 2_000,
-      test_gaps: 2_000,
-      test_quality: 2_000,
-    }
-    if (args.limit !== undefined && Number(args.limit) > LIMIT_CEILING[mode]) {
-      return textResult(
-        `bb_analyze ${mode}: limit must be between 1 and ${LIMIT_CEILING[mode]} — refused rather than clamped, so a returned page always means the page asked for. Above this the answer stops being readable (measured on this repository's own src: 20 dependency files of 183 is already 75,911 bytes ~21k tokens, and the per-file edge lists are capped separately).`,
-        true,
-      )
+    if (args.limit !== undefined && Number(args.limit) > LIMIT_RULES[mode as AnalyzeMode].ceiling!) {
+      return textResult(limitCeilingRefusal(mode), true)
     }
     // A target is echoed into the answer's `reason` and `target` fields. A
     // 4,000-character target therefore produced a 9,409-byte "not found" —
@@ -126,13 +121,13 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // stated so nothing is silently shortened.
     const echo = (t: string): string =>
       t.length > MAX_TARGET_ECHO ? `${t.slice(0, MAX_TARGET_ECHO)}…(+${t.length - MAX_TARGET_ECHO} more characters)` : t
-    const targetModes = new Set(["callers", "callees", "trace", "complexity", "impact", "test_impact"])
+    const targetModes = TARGET_MODES
     // filePath scopes dependencies plus the three test-intel modes (path
     // prefix); stats stays project-wide and rejects filePath.
-    const fileModes = new Set(["dependencies", "test_mapping", "test_gaps", "test_quality"])
+    const fileModes = FILEPATH_MODES
     if (args.target && !targetModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: target`, true)
     if (args.filePath && !fileModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: filePath`, true)
-    if (["callers", "callees", "trace", "impact", "test_impact"].includes(mode) && !target.trim())
+    if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
 
     // Staleness on every read mode — additive truth, rows flagged never
