@@ -1076,7 +1076,7 @@ export async function computeImpact(
       // layer adds remediation; internal crashes keep propagating raw).
       const message = error instanceof Error ? error.message : String(error)
       if (message.includes("not found")) {
-        throw new Error(`bb/impact: symbol '${symbolName}' not found — no impact set exists (declared error; run \`bb index\` or check the name)`)
+        throw new Error(notFoundMessage(db, projectId, symbolName, memberFile))
       }
       throw error
     }
@@ -1191,7 +1191,7 @@ export async function computeImpact(
     }
   }
   if (!result.root || !result.root.id) {
-    throw new Error(`bb/impact: symbol '${symbolName}' not found — no impact set exists (declared error; run \`bb index\` or check the name)`)
+    throw new Error(notFoundMessage(db, projectId, symbolName, memberFile))
   }
 
   // Distinct caller nodes (a caller with three call sites is ONE dependency),
@@ -2007,6 +2007,46 @@ function listNameCandidates(
   } catch {
     return { candidates: [], total: null }
   }
+}
+
+/** IMP-004 — the message for a name that could not be rooted.
+ *
+ *  A caller who supplied a `file` hint and got the generic "symbol not found"
+ *  was told something FALSE: measured on the reference index, `formatAmount`
+ *  exists in **10** stored copies and the hint only named a file that does not
+ *  carry it. The symbol is not missing; the hint is wrong. The component has a
+ *  teaching refusal for the neighbouring case (a hint that names ANOTHER copy),
+ *  and this branch was reached before it whenever the hinted file carries no
+ *  copy at all — so the two failures were byte-indistinguishable from "no such
+ *  symbol", which `docs/tools/bb_impact.md` promises is a DIFFERENT error.
+ *
+ *  So the message names which of the two facts is true, and when a hint was
+ *  supplied and copies DO exist it says how many and offers the remediation.
+ *  It never invents a copy list: the count comes from one indexed equality. */
+function notFoundMessage(
+  db: ImpactDb,
+  projectId: string,
+  symbolName: string,
+  memberFile: string | undefined,
+): string {
+  if (memberFile === undefined) {
+    return `bb/impact: symbol '${symbolName}' not found — no impact set exists (declared error; run \`bb index\` or check the name)`
+  }
+  const copies = listNameCandidates(db, projectId, symbolName)
+  const total = copies.total
+  if (total === null || total === 0) {
+    return `bb/impact: symbol '${symbolName}' not found — no impact set exists (declared error; the supplied file hint '${memberFile}' cannot help because no stored symbol carries that name; run \`bb index\` or check the name)`
+  }
+  const example = copies.candidates
+    .filter((c) => c.file.length > 0)
+    .slice(0, 4)
+    .map((c) => `${c.file}:${c.line}`)
+  return (
+    `bb/impact: the file hint '${memberFile}' does not identify '${symbolName}' — ` +
+    `${total} stored symbol(s) carry that name and NONE of them is in the hinted file, so this is a wrong hint, not an unknown symbol ` +
+    `(declared error; those copies live in: ${example.join(", ")}${total > example.length ? `, +${total - example.length} more` : ""}). ` +
+    `Pass the symbol's own file, or omit \`file\` when the name is unique to the graph`
+  )
 }
 
 /** IMP-003 — how many of this name's dependents live on OTHER copies.

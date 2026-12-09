@@ -1,0 +1,18 @@
+  ok   wrong hint 'lib/nope/none.dart' refuses
+  FAIL   … does NOT claim the symbol is unknown 
+  FAIL   … names the hint as the problem 
+  FAIL   … reports how many copies exist 
+  ok   wrong hint 'lib/services/pms/stripe_service.dart' refuses
+  FAIL   … does NOT claim the symbol is unknown 
+  FAIL   … names the hint as the problem 
+  FAIL   … reports how many copies exist 
+  ok   wrong hint 'README.md' refuses
+  FAIL   … does NOT claim the symbol is unknown 
+  FAIL   … names the hint as the problem 
+  FAIL   … reports how many copies exist 
+  ok   absent symbol still says not found
+  ok   absent symbol does not blame a hint
+  FAIL absent symbol + hint says the hint cannot help 
+  ok   correct hint still answers
+
+IMP-004: RED (10 failures)

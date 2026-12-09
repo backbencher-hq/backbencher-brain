@@ -1,0 +1,7 @@
+{"sym":"build","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+{"sym":"initialize","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+{"sym":"joinSession","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+{"sym":"formatAmount","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+{"sym":"copyWith","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+{"sym":"WalletResult","exhausted":false,"rule":"payload-byte-budget-not-exhausted","dropped":0,"MISLEADING":false}
+IMP-006: GREEN (6/6 rule names agree with the flag)

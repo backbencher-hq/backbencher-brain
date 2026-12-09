@@ -14,8 +14,14 @@ for (const sym of ["build","initialize","joinSession","formatAmount","copyWith",
   const j = JSON.parse(r.content.map((i: any) => i.text).join("\n"))
   const s = j.summary
   n++
-  const bad = s.byteBudgetExhausted === false && typeof s.byteBudgetRule === "string" && s.byteBudgetRule.length > 0
+  // The invariant: the rule's NAME must agree with the FLAG. It must not assert
+  // an exhaustion on an answer where nothing was dropped.
+  const ruleText = String(s.byteBudgetRule ?? "")
+  const bad = (s.byteBudgetExhausted === false && ruleText.includes("exhausted") && !ruleText.includes("not-exhausted"))
+    || (s.byteBudgetExhausted === true && ruleText.includes("not-exhausted"))
+    || ruleText.length === 0
   if (bad) flagged++
   console.log(JSON.stringify({ sym, exhausted: s.byteBudgetExhausted, rule: s.byteBudgetRule, dropped: s.droppedRows, MISLEADING: bad }))
 }
-console.log(`IMP-006: ${flagged}/${n} answers name an exhaustion rule while NOT exhausted`)
+console.log(flagged === 0 ? `IMP-006: GREEN (${n}/${n} rule names agree with the flag)` : `IMP-006: RED (${flagged}/${n} disagree)`)
+process.exitCode = flagged === 0 ? 0 : 1

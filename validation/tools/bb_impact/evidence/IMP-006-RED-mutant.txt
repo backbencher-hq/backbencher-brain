@@ -1,0 +1,7 @@
+{"sym":"build","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+{"sym":"initialize","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+{"sym":"joinSession","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+{"sym":"formatAmount","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+{"sym":"copyWith","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+{"sym":"WalletResult","exhausted":false,"rule":"payload-byte-budget-exhausted","dropped":0,"MISLEADING":true}
+IMP-006: RED (6/6 disagree)
