@@ -402,7 +402,28 @@ against generated fixtures, each shown RED on a planted mutant.
 
 6 | low | Loads all 262,865 symbol rows into JS for ambiguity, but ambiguity is consumed over a 58,723-row set | `orphans.ts:807` vs `:648-654` | OPEN | |
 
-### 2.5 · `bb_security` — code `SEC`
+### 2.5 · `bb_security` — code `SEC` — **LANE CLOSED 2026-12-09**
+
+All 11 rows terminal (SEC-002…011 VERIFIED/FIXED, SEC-001 VERIFIED). Gates re-run by the Lead:
+`verify-security-contract` **Sec1: VERIFIED (28/28, 9 negatives)** · `verify-security-adversarial`
+**Sec3: VERIFIED (69/69, 25 negatives)** · `verify-security-docs` **Sec4: VERIFIED (25/25, 3
+negatives)**, and `MCP VERIFY: ALL PASS` exit 0 at the real stdio door.
+
+**The outcome: 42 leads → 9, and the PRODUCT SURFACE went from 7 false leads to 0.** Precision on
+the surface a reader actually acts on is now **100%**. The overall 22.2% reflects dev-tooling noise
+in `_dev/` and `database/` (a CLI argument reaching a file path is a dev script's designed
+interface), which is a documented limitation, not a defect to chase.
+
+**What made this lane work was measuring the mechanism, not the threshold.** Every false-positive
+class was diagnosed to its cause: `fs.readFileSync` of a repo-committed migration treated as
+untrusted input (42.5%), `argument:"all"` letting `spawn`'s options object count as a command (25%),
+a real sanitizer defeated by a multi-line array literal (17.5%), `$((` arithmetic read as
+`$( command )`, and `isSelfPair` covering the wrong direction. Six classes, six mechanism fixes.
+
+**SEC-009 is the meta-fix:** the answer now states the age of its stored findings and that "rules
+were changed since these leads were stored, so this page does NOT reflect the current detection
+rules." That single sentence would have prevented the Lead's own false accusation that SEC-006 had
+failed.
 
 Handler `src/mcp/tools/bb_security/handler.ts` · docs `docs/BB_SECURITY.md` · evidence
 `validation/tools/bb_security/` (6.7 MB, the largest)
