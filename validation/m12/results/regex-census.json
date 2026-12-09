@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-12-09T02:48:41.170Z",
+  "generatedAt": "2026-12-09T03:00:37.712Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 39,
+  "totalRegexUsages": 31,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 35,
+    "needs_review": 27,
     "normalization": 4
   },
   "byReceiverCategory": {
-    "other": 9,
-    "identifier": 26,
+    "identifier": 20,
+    "other": 7,
     "node_text": 4
   },
   "perFile": [
@@ -356,45 +356,6 @@
       ]
     },
     {
-      "file": "real-typescript-analyzer.ts",
-      "count": 3,
-      "usages": [
-        {
-          "file": "real-typescript-analyzer.ts",
-          "line": 796,
-          "column": 25,
-          "source": "/\\r$/",
-          "operation": "replace",
-          "receiver": "raw",
-          "receiverCategory": "identifier",
-          "classification": "needs_review",
-          "justification": ""
-        },
-        {
-          "file": "real-typescript-analyzer.ts",
-          "line": 797,
-          "column": 19,
-          "source": "/^\\s*\\*\\s?/",
-          "operation": "replace",
-          "receiver": "l",
-          "receiverCategory": "identifier",
-          "classification": "needs_review",
-          "justification": ""
-        },
-        {
-          "file": "real-typescript-analyzer.ts",
-          "line": 798,
-          "column": 26,
-          "source": "/\\s+$/",
-          "operation": "replace",
-          "receiver": "l",
-          "receiverCategory": "identifier",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
       "file": "real-groovy-analyzer.ts",
       "count": 2,
       "usages": [
@@ -417,91 +378,6 @@
           "operation": "replace",
           "receiver": "String(bound.text)",
           "receiverCategory": "other",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-clojure-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-clojure-analyzer.ts",
-          "line": 574,
-          "column": 29,
-          "source": "/\\.clj[sc]$/i",
-          "operation": "test",
-          "receiver": "String(filePath ?? \"\")",
-          "receiverCategory": "other",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-erlang-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-erlang-analyzer.ts",
-          "line": 923,
-          "column": 12,
-          "source": "/^[a-zA-Z_][A-Za-z0-9_]*$/",
-          "operation": "test",
-          "receiver": "rec",
-          "receiverCategory": "identifier",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-fsharp-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-fsharp-analyzer.ts",
-          "line": 2948,
-          "column": 33,
-          "source": "/\\.|::|:/",
-          "operation": "split",
-          "receiver": "target",
-          "receiverCategory": "identifier",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-julia-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-julia-analyzer.ts",
-          "line": 204,
-          "column": 34,
-          "source": "/^(?:Base|Core)\\.([A-Za-z_][A-Za-z0-9_]*!?)$/",
-          "operation": "other",
-          "receiver": "",
-          "receiverCategory": "other",
-          "classification": "needs_review",
-          "justification": ""
-        }
-      ]
-    },
-    {
-      "file": "real-scala-analyzer.ts",
-      "count": 1,
-      "usages": [
-        {
-          "file": "real-scala-analyzer.ts",
-          "line": 3141,
-          "column": 34,
-          "source": "/[.:]/",
-          "operation": "test",
-          "receiver": "target",
-          "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
         }
