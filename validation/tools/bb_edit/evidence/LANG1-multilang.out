@@ -1,0 +1,10 @@
+
+REFACTOR REFUSALS (recorded, with reasons):
+{
+  "title": "LANG-1 multi-language edit",
+  "verdict": "GREEN",
+  "passed": 103,
+  "checks": 103,
+  "failures": []
+}
+EXIT:0
