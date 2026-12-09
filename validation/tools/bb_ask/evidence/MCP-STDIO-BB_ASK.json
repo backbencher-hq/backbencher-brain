@@ -1,0 +1,33 @@
+{
+  "tools": [
+    "bb_analyze",
+    "bb_annotate",
+    "bb_annotations",
+    "bb_ask",
+    "bb_cross_language",
+    "bb_doc",
+    "bb_edit",
+    "bb_graph",
+    "bb_health",
+    "bb_impact",
+    "bb_index",
+    "bb_migrate",
+    "bb_patterns",
+    "bb_search",
+    "bb_security",
+    "bb_visualize"
+  ],
+  "success": {
+    "isError": false,
+    "retrievalLine": "[retrieval: method=keyword-fallback, queryModel=none, indexModel=none, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=0% (0/2 across all models), reason=no-query-vector, scanned=0/20000, keywordMatches=1, candidates=0]",
+    "boundsLine": "[bounds: returned=1, totalMatches=1, truncated=false]",
+    "hasProvenance": true,
+    "raw": "answer: Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The matches below come from lexical search and carry no similarity score.\nNote: these came from a KEYWORD match on 2 of 4 words (wallet, payment) of your query, not from understanding it. The result does not mention flow, work at all, so the code"
+  },
+  "refusal": {
+    "isError": true,
+    "refusedByName": true,
+    "text": "error: bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered), and above 100 the answer stops being a bounded page; refused rather than clamped."
+  },
+  "hasBbAsk": true
+}
