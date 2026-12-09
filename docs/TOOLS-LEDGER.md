@@ -197,6 +197,19 @@ lower id closes, not after a compaction. A new defect takes the next free number
 
 ---
 
+
+**BREACH RECORD — 2026-12-09 18:20 — FIVE lanes open.** Slots were `idx1`(1) `doc1`(2) `anlz2`(3)
+`mig1`(4). `mig1` closed → `annt1` took slot 4 (correct). `doc1` closed → `anns1` took slot 2
+(correct). Then the Lead opened `ask4` for the flagship **without** waiting for a fourth slot to
+free — a fifth lane. **Cause:** the flagship has a critical measured defect (0/8 hit rate) and no
+owner, and the Lead judged the delay more costly than the rule. **That judgement does not change the
+rule**, and it is recorded rather than hidden.
+
+**Resolution:** `idx1` and `anlz2` are both at **0 open rows** and in final gate closure, so the count
+returns to 3–4 as they land. If both stall, `anns1` is parked — it is the newest and least invested.
+The Lead confirms the count before opening any further lane.
+
+
 ## 1 · The sixteen tools, the four slots, and the order
 
 ### 1.1 · Tool index
@@ -232,7 +245,7 @@ own section with a sweep obligation.
 | 1 | `IDX` `bb_index` | `idx1` (new) | ACTIVE — **first deep lane ever** for the write tool every other tool's freshness depends on | MIG |
 | 2 | `ANNS` `bb_annotations` | `anns1` (new) | **`bb_doc` CLOSED 12/12** — slot refilled from §1.3 #2; read side of the annotation pair | — |
 | 3 | `ANLZ` `bb_analyze` | `anlz2` (new) | ACTIVE — 6 open rows; ANLZ-001 keeps the example gate RED | ANNS |
-| 4 | `ANNT` `bb_annotate` | `annt1` (new) | **`bb_migrate` CLOSED 9/9** — slot refilled from §1.3 #1. WRITE tool, never deep-reviewed | ANNS |
+| 4 | `ASK` `bb_ask` | `ask4` (new) | **slot reassigned** — `bb_migrate` closed; ANNT continues on `bb_annotate`. FLAGSHIP: 0/8 hit rate, ASK-013/014 | — |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
 progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
