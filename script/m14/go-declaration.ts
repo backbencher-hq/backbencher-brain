@@ -77,7 +77,36 @@ import { createHash } from "node:crypto"
 const ROOT = resolve(import.meta.dir, "../..")
 const OUT_PATH = resolve(ROOT, "validation/m14/instruments/go/incoming-declaration.json")
 const CLOSURE = resolve(ROOT, "validation/m14/results/go-whole-population-closure.json")
-const SLICES = resolve(ROOT, ".tmp-go/slices")
+/**
+ * THE SLICE DIRECTORY IS A PARAMETER, NOT A CONSTANT.
+ *
+ * It was hard-coded to `.tmp-go/slices`, which is where the ORIGINAL arm wrote — the one whose 51
+ * slice logs were never committed and no longer exist. So the generator read a directory of logs
+ * from a DIFFERENT run than the closure it was transcribing, and refused every slice with "claims a
+ * corpus of 1993, not 50589". The refusal was correct; the constant was the defect.
+ *
+ * The directory is now the one the closure names, or an explicit `BB_GO_SLICES`. A generator that
+ * reads one run's totals and another run's evidence cannot produce a declaration, and silently
+ * picking either would have published a number no artifact supports.
+ */
+const CLOSURE_DOC_FOR_SLICES = ((): any => {
+  try {
+    return JSON.parse(readFileSync(CLOSURE, "utf8"))
+  } catch {
+    return null
+  }
+})()
+const SLICES = resolve(
+  ROOT,
+  process.env.BB_GO_SLICES ??
+    (() => {
+      // the closure's own slice list names the files; they live in the same directory it was merged
+      // from, which merge-arm-slices records as `--dir` when present and defaults to `.tmp-go2/slices`
+      // for an arm produced after the original was lost.
+      const d = CLOSURE_DOC_FOR_SLICES?.meta?.sliceDir
+      return typeof d === "string" && d.length > 0 ? d : ".tmp-go2/slices"
+    })(),
+)
 const CENSUS = resolve(ROOT, "validation/m14/measurements/go-census-whole.json")
 const GRAMMAR = resolve(ROOT, "validation/m14/measurements/go-grammar-nodes.json")
 const ANALYZER = resolve(ROOT, "src/ast/real-go-analyzer.ts")

@@ -2,470 +2,317 @@
   "meta": {
     "instrument": "merge-arm-slices.ts",
     "population": {
-      "parsed": 50589,
-      "corpusTotal": 50589,
-      "admitted": 50589,
-      "string": "parsed=50589/50589 admitted=50589 exts=(slices' own) index=(slices' own)"
+      "parsed": 49915,
+      "corpusTotal": 49915,
+      "admitted": 49915,
+      "string": "parsed=49915/49915 admitted=49915 exts=(slices' own) index=(slices' own)"
     },
     "slices": [
       {
-        "file": "go-0-1000.txt",
+        "file": "go-0-1500.txt",
         "range": [
           0,
-          1000
+          1500
         ],
-        "parsed": 1000,
-        "edges": 90892
+        "parsed": 1500,
+        "edges": 217152
       },
       {
-        "file": "go-1000-2000.txt",
+        "file": "go-1500-3000.txt",
         "range": [
-          1000,
-          2000
-        ],
-        "parsed": 1000,
-        "edges": 147349
-      },
-      {
-        "file": "go-2000-3000.txt",
-        "range": [
-          2000,
+          1500,
           3000
         ],
-        "parsed": 1000,
-        "edges": 118221
+        "parsed": 1500,
+        "edges": 190230
       },
       {
-        "file": "go-3000-4000.txt",
+        "file": "go-3000-4500.txt",
         "range": [
           3000,
-          4000
+          4500
         ],
-        "parsed": 1000,
-        "edges": 139187
+        "parsed": 1500,
+        "edges": 208992
       },
       {
-        "file": "go-4000-5000.txt",
+        "file": "go-4500-6000.txt",
         "range": [
-          4000,
-          5000
-        ],
-        "parsed": 1000,
-        "edges": 89841
-      },
-      {
-        "file": "go-5000-6000.txt",
-        "range": [
-          5000,
+          4500,
           6000
         ],
-        "parsed": 1000,
-        "edges": 66209
+        "parsed": 1500,
+        "edges": 125617
       },
       {
-        "file": "go-6000-7000.txt",
+        "file": "go-6000-7500.txt",
         "range": [
           6000,
-          7000
+          7500
         ],
-        "parsed": 1000,
-        "edges": 94172
+        "parsed": 1500,
+        "edges": 155770
       },
       {
-        "file": "go-7000-8000.txt",
+        "file": "go-7500-9000.txt",
         "range": [
-          7000,
-          8000
-        ],
-        "parsed": 1000,
-        "edges": 80011
-      },
-      {
-        "file": "go-8000-9000.txt",
-        "range": [
-          8000,
+          7500,
           9000
         ],
-        "parsed": 1000,
-        "edges": 97190
+        "parsed": 1500,
+        "edges": 141077
       },
       {
-        "file": "go-9000-10000.txt",
+        "file": "go-9000-10500.txt",
         "range": [
           9000,
-          10000
+          10500
         ],
-        "parsed": 1000,
-        "edges": 99588
+        "parsed": 1500,
+        "edges": 160379
       },
       {
-        "file": "go-10000-11000.txt",
+        "file": "go-10500-12000.txt",
         "range": [
-          10000,
-          11000
-        ],
-        "parsed": 1000,
-        "edges": 106471
-      },
-      {
-        "file": "go-11000-12000.txt",
-        "range": [
-          11000,
+          10500,
           12000
         ],
-        "parsed": 1000,
-        "edges": 100130
+        "parsed": 1500,
+        "edges": 168346
       },
       {
-        "file": "go-12000-13000.txt",
+        "file": "go-12000-13500.txt",
         "range": [
           12000,
-          13000
+          13500
         ],
-        "parsed": 1000,
-        "edges": 107474
+        "parsed": 1500,
+        "edges": 167273
       },
       {
-        "file": "go-13000-14000.txt",
+        "file": "go-13500-15000.txt",
         "range": [
-          13000,
-          14000
-        ],
-        "parsed": 1000,
-        "edges": 79876
-      },
-      {
-        "file": "go-14000-15000.txt",
-        "range": [
-          14000,
+          13500,
           15000
         ],
-        "parsed": 1000,
-        "edges": 141153
+        "parsed": 1500,
+        "edges": 202848
       },
       {
-        "file": "go-15000-16000.txt",
+        "file": "go-15000-16500.txt",
         "range": [
           15000,
-          16000
+          16500
         ],
-        "parsed": 1000,
-        "edges": 170698
+        "parsed": 1500,
+        "edges": 235128
       },
       {
-        "file": "go-16000-17000.txt",
+        "file": "go-16500-18000.txt",
         "range": [
-          16000,
-          17000
-        ],
-        "parsed": 1000,
-        "edges": 86738
-      },
-      {
-        "file": "go-17000-18000.txt",
-        "range": [
-          17000,
+          16500,
           18000
         ],
-        "parsed": 1000,
-        "edges": 67251
+        "parsed": 1500,
+        "edges": 115099
       },
       {
-        "file": "go-18000-19000.txt",
+        "file": "go-18000-19500.txt",
         "range": [
           18000,
-          19000
+          19500
         ],
-        "parsed": 1000,
-        "edges": 132907
+        "parsed": 1500,
+        "edges": 222238
       },
       {
-        "file": "go-19000-20000.txt",
+        "file": "go-19500-21000.txt",
         "range": [
-          19000,
-          20000
-        ],
-        "parsed": 1000,
-        "edges": 148967
-      },
-      {
-        "file": "go-20000-21000.txt",
-        "range": [
-          20000,
+          19500,
           21000
         ],
-        "parsed": 1000,
-        "edges": 74567
+        "parsed": 1500,
+        "edges": 155753
       },
       {
-        "file": "go-21000-22000.txt",
+        "file": "go-21000-22500.txt",
         "range": [
           21000,
-          22000
+          22500
         ],
-        "parsed": 1000,
-        "edges": 116029
+        "parsed": 1500,
+        "edges": 216109
       },
       {
-        "file": "go-22000-23000.txt",
+        "file": "go-22500-24000.txt",
         "range": [
-          22000,
-          23000
-        ],
-        "parsed": 1000,
-        "edges": 138620
-      },
-      {
-        "file": "go-23000-24000.txt",
-        "range": [
-          23000,
+          22500,
           24000
         ],
-        "parsed": 1000,
-        "edges": 133735
+        "parsed": 1500,
+        "edges": 253943
       },
       {
-        "file": "go-24000-25000.txt",
+        "file": "go-24000-25500.txt",
         "range": [
           24000,
-          25000
+          25500
         ],
-        "parsed": 1000,
-        "edges": 149470
+        "parsed": 1500,
+        "edges": 232462
       },
       {
-        "file": "go-25000-26000.txt",
+        "file": "go-25500-27000.txt",
         "range": [
-          25000,
-          26000
-        ],
-        "parsed": 1000,
-        "edges": 91880
-      },
-      {
-        "file": "go-26000-27000.txt",
-        "range": [
-          26000,
+          25500,
           27000
         ],
-        "parsed": 1000,
-        "edges": 100248
+        "parsed": 1500,
+        "edges": 161740
       },
       {
-        "file": "go-27000-28000.txt",
+        "file": "go-27000-28500.txt",
         "range": [
           27000,
-          28000
+          28500
         ],
-        "parsed": 1000,
-        "edges": 51057
+        "parsed": 1500,
+        "edges": 99350
       },
       {
-        "file": "go-28000-29000.txt",
+        "file": "go-28500-30000.txt",
         "range": [
-          28000,
-          29000
-        ],
-        "parsed": 1000,
-        "edges": 59352
-      },
-      {
-        "file": "go-29000-30000.txt",
-        "range": [
-          29000,
+          28500,
           30000
         ],
-        "parsed": 1000,
-        "edges": 69473
+        "parsed": 1500,
+        "edges": 94377
       },
       {
-        "file": "go-30000-31000.txt",
+        "file": "go-30000-31500.txt",
         "range": [
           30000,
-          31000
+          31500
         ],
-        "parsed": 1000,
-        "edges": 47921
+        "parsed": 1500,
+        "edges": 123334
       },
       {
-        "file": "go-31000-32000.txt",
+        "file": "go-31500-33000.txt",
         "range": [
-          31000,
-          32000
-        ],
-        "parsed": 1000,
-        "edges": 107790
-      },
-      {
-        "file": "go-32000-33000.txt",
-        "range": [
-          32000,
+          31500,
           33000
         ],
-        "parsed": 1000,
-        "edges": 63913
+        "parsed": 1500,
+        "edges": 130828
       },
       {
-        "file": "go-33000-34000.txt",
+        "file": "go-33000-34500.txt",
         "range": [
           33000,
-          34000
+          34500
         ],
-        "parsed": 1000,
-        "edges": 126102
+        "parsed": 1500,
+        "edges": 207815
       },
       {
-        "file": "go-34000-35000.txt",
+        "file": "go-34500-36000.txt",
         "range": [
-          34000,
-          35000
-        ],
-        "parsed": 1000,
-        "edges": 120267
-      },
-      {
-        "file": "go-35000-36000.txt",
-        "range": [
-          35000,
+          34500,
           36000
         ],
-        "parsed": 1000,
-        "edges": 100344
+        "parsed": 1500,
+        "edges": 172277
       },
       {
-        "file": "go-36000-37000.txt",
+        "file": "go-36000-37500.txt",
         "range": [
           36000,
-          37000
+          37500
         ],
-        "parsed": 1000,
-        "edges": 116790
+        "parsed": 1500,
+        "edges": 308531
       },
       {
-        "file": "go-37000-38000.txt",
+        "file": "go-37500-39000.txt",
         "range": [
-          37000,
-          38000
-        ],
-        "parsed": 1000,
-        "edges": 224623
-      },
-      {
-        "file": "go-38000-39000.txt",
-        "range": [
-          38000,
+          37500,
           39000
         ],
-        "parsed": 1000,
-        "edges": 98275
+        "parsed": 1500,
+        "edges": 173497
       },
       {
-        "file": "go-39000-40000.txt",
+        "file": "go-39000-40500.txt",
         "range": [
           39000,
-          40000
+          40500
         ],
-        "parsed": 1000,
-        "edges": 88893
+        "parsed": 1500,
+        "edges": 209071
       },
       {
-        "file": "go-40000-41000.txt",
+        "file": "go-40500-42000.txt",
         "range": [
-          40000,
-          41000
-        ],
-        "parsed": 1000,
-        "edges": 147068
-      },
-      {
-        "file": "go-41000-42000.txt",
-        "range": [
-          41000,
+          40500,
           42000
         ],
-        "parsed": 1000,
-        "edges": 172264
+        "parsed": 1500,
+        "edges": 175270
       },
       {
-        "file": "go-42000-43000.txt",
+        "file": "go-42000-43500.txt",
         "range": [
           42000,
-          43000
+          43500
         ],
-        "parsed": 1000,
-        "edges": 96581
+        "parsed": 1500,
+        "edges": 223912
       },
       {
-        "file": "go-43000-44000.txt",
+        "file": "go-43500-45000.txt",
         "range": [
-          43000,
-          44000
-        ],
-        "parsed": 1000,
-        "edges": 143464
-      },
-      {
-        "file": "go-44000-45000.txt",
-        "range": [
-          44000,
+          43500,
           45000
         ],
-        "parsed": 1000,
-        "edges": 110304
+        "parsed": 1500,
+        "edges": 174452
       },
       {
-        "file": "go-45000-46000.txt",
+        "file": "go-45000-46500.txt",
         "range": [
           45000,
-          46000
+          46500
         ],
-        "parsed": 1000,
-        "edges": 90320
+        "parsed": 1500,
+        "edges": 197037
       },
       {
-        "file": "go-46000-47000.txt",
+        "file": "go-46500-48000.txt",
         "range": [
-          46000,
-          47000
-        ],
-        "parsed": 1000,
-        "edges": 117612
-      },
-      {
-        "file": "go-47000-48000.txt",
-        "range": [
-          47000,
+          46500,
           48000
         ],
-        "parsed": 1000,
-        "edges": 94517
+        "parsed": 1500,
+        "edges": 186320
       },
       {
-        "file": "go-48000-49000.txt",
+        "file": "go-48000-49500.txt",
         "range": [
           48000,
-          49000
+          49500
         ],
-        "parsed": 1000,
-        "edges": 119256
+        "parsed": 1500,
+        "edges": 141199
       },
       {
-        "file": "go-49000-50000.txt",
+        "file": "go-49500-51000.txt",
         "range": [
-          49000,
-          50000
+          49500,
+          49915
         ],
-        "parsed": 1000,
-        "edges": 75273
-      },
-      {
-        "file": "go-50000-50589.txt",
-        "range": [
-          50000,
-          50589
-        ],
-        "parsed": 589,
-        "edges": 47972
+        "parsed": 415,
+        "edges": 31422
       }
     ],
     "incompleteIgnored": [],
@@ -473,13 +320,13 @@
     "closureRule": "resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = edges"
   },
   "closure": {
-    "edges": 5458305,
-    "resolved": 2889098,
-    "collRes": 463112,
-    "ambDecl": 1199366,
-    "ambKind": 694031,
-    "unresolved": 1012590,
-    "extOK": 357251,
+    "edges": 5978848,
+    "resolved": 3113187,
+    "collRes": 445649,
+    "ambDecl": 1531004,
+    "ambKind": 925969,
+    "unresolved": 969100,
+    "extOK": 365557,
     "extPending": 0,
     "extFAIL": 0,
     "bindOK": 0,
@@ -487,7 +334,7 @@
     "bindFAIL": 0,
     "causeOK": 0,
     "causeFAIL": 0,
-    "sum": 5458305,
+    "sum": 5978848,
     "exact": true
   }
 }
