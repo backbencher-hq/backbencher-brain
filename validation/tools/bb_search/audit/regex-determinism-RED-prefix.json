@@ -1,0 +1,121 @@
+{
+  "query": "^handle.*",
+  "expected": [
+    "handleRequest",
+    "handleResponse"
+  ],
+  "runs": 10,
+  "failures": 10,
+  "totalMatchesObserved": [
+    2,
+    0
+  ],
+  "truncatedObserved": [
+    false,
+    true
+  ],
+  "ms": [
+    9629,
+    9464,
+    7681,
+    10733,
+    8991,
+    9135,
+    9656,
+    7314,
+    8270,
+    9597
+  ],
+  "results": [
+    {
+      "run": 1,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [],
+      "ms": 9629
+    },
+    {
+      "run": 2,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 9464
+    },
+    {
+      "run": 3,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 7681
+    },
+    {
+      "run": 4,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [],
+      "ms": 10733
+    },
+    {
+      "run": 5,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 8991
+    },
+    {
+      "run": 6,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 9135
+    },
+    {
+      "run": 7,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [],
+      "ms": 9656
+    },
+    {
+      "run": 8,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 7314
+    },
+    {
+      "run": 9,
+      "totalMatches": 0,
+      "returned": 0,
+      "truncated": true,
+      "truncationReason": "time-budget",
+      "matched": [],
+      "ms": 8270
+    },
+    {
+      "run": 10,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [],
+      "ms": 9597
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "failures": 1,
+  "checks": 12,
+  "results": [
+    {
+      "label": "a capped count is LABELLED a floor, not presented as an exact total",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatchesAtLeast\":\"20000\",\"returned\":\"15\",\"truncated\":\"true\",\"staleCount\":\"0\",\"truncationReason\":\"candidate-cap:1,candidate-cap:2,page-limit\",\"totalMatchesComplete\":\"false\"}"
+    },
+    {
+      "label": "the floor does not move when `limit` changes (was 2000 → 29667 vs 19000 → 80937 before the fix)",
+      "ok": true,
+      "detail": "default=20000 limit2000=20000"
+    },
+    {
+      "label": "the floor never SHRINKS as the offset grows",
+      "ok": true,
+      "detail": "default=20000 offset19000=26000"
+    },
+    {
+      "label": "an uncapped count is NOT labelled a floor",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"1\",\"returned\":\"1\",\"truncated\":\"false\",\"staleCount\":\"0\"}"
+    },
+    {
+      "label": "an explicit page is declared `page-limit`, not blamed on a cap or the noise filter",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"25\",\"returned\":\"5\",\"truncated\":\"true\",\"staleCount\":\"0\",\"truncationReason\":\"page-limit\"}"
+    },
+    {
+      "label": "`offset` moves the window (page 2 does not start at the first match)",
+      "ok": true,
+      "detail": "first row = pagedSymbol06"
+    },
+    {
+      "label": "symbols mode honours `offset` without `limit` (SRCH-003)",
+      "ok": true,
+      "detail": "first row = pagedSymbol21"
+    },
+    {
+      "label": "an empty page over a non-empty match set does not say `no results` (SRCH-006)",
+      "ok": true,
+      "detail": "no rows on this page for \"pagedSymbol\" — 25 matches exist; pass a smaller offset or a non-zero limit to see them"
+    },
+    {
+      "label": "symbol mode REFUSES a filePath the index does not contain (SRCH-004)",
+      "ok": false,
+      "detail": "isError=false text={\n  \"matches\": [],\n  \"found\": false,\n  \"totalMatches\": 0,\n  \"returned\": 0,\n  \"truncated\": false,\n  \"pageLimit\": 15,\n  \"p"
+    },
+    {
+      "label": "symbol mode applies `offset` and declares the page size it used",
+      "ok": true,
+      "detail": "{\"pageLimit\":15,\"returned\":1,\"total\":2}"
+    },
+    {
+      "label": "symbol mode's default page is bounded and still reports the true match set",
+      "ok": true,
+      "detail": "{\"total\":2,\"truncated\":false,\"pageLimit\":15}"
+    },
+    {
+      "label": "a page smaller than the match set declares truncation and the next offset",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"25\",\"returned\":\"5\",\"truncated\":\"true\",\"staleCount\":\"0\",\"truncationReason\":\"page-limit\"}"
+    }
+  ]
+}

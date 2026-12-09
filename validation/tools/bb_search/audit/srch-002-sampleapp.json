@@ -1,0 +1,289 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+      "projectDir": "<corpus-root>/SampleApp"
+    },
+    {
+      "label": "limit2000",
+      "args": {
+        "query": "_val",
+        "limit": 2000
+      },
+      "isError": false,
+      "ms": 973.17,
+      "text": "_val [variable] tools/brain/semantic_embeddings.py:37 (python)\n_validateContentData [method] lib/features/brand/services/brand_service.dart:817 (dart)\n_validatePaymentParams [method] functions/services/stripe_service.js:1238 (javascript)\n_validateInputs [method] lib/services/connections/template_service.dart:178 (dart)\n_validateAvailability [method] lib/services/content/content_validation_service.dart:448 (dart)\n_validatePromotion [method] lib/services/content/content_validation_service.dart:344 (dart)\n_validateBasicFields [method] lib/services/content/content_validation_service.dart:192 (dart)\n_validatePublishRequirements [method] lib/features/wms/cubit/website_publish_cubit.dart:858 (dart)\n_validateVerificationRequest [method] lib/services/security/security_service.dart:688 (dart)\n_validatePeriod [method] functions/services/employee_payout_service.js:794 (javascript)\n_validateAmount [method] lib/features/wallet/bank_account/verify_bank_account_screen.dart:318 (dart)\n_validateMenuItem [method] lib/services/content/content_validation_service.dart:292 (dart)\n_validateDateRange [method] lib/services/ems/shift_service.dart:481 (dart)\n_validateShiftTimes [method] lib/services/ems/shift_service.dart:402 (dart)\n_validate [method] lib/ui/screens/business/connections/schedule_session_sheet.dart:109 (dart)\n_validate [method] lib/ui/widgets/connections/common/session_pin_widget.dart:76 (dart)\n_validateMedia [method] lib/services/content/content_validation_service.dart:538 (dart)\n_validateMenu [method] lib/services/content/content_validation_service.dart:253 (dart)\n_validatePriceList [method] lib/services/content/content_validation_service.dart:415 (dart)\n_validateTranslations [method] lib/services/content/content_validation_service.dart:504 (dart)\n_validateToken [method] lib/services/auth/auth_repository.dart:272 (dart)\n_validatePaginationParams [method] lib/services/ens/ens_service_impl.dart:432 (dart)\n_validateFile [method] lib/services/wms/website_image_service.dart:398 (dart)\n_validateEmail [method] lib/ui/screens/auth/login_screen.dart:277 (dart)\n_validatePassword [method] lib/ui/screens/auth/login_screen.dart:287 (dart)\n_validate [method] lib/ui/widgets/fms/fms_promo_code_input.dart:86 (dart)\n_validateMonday [method] lib/services/ems/shift_service.dart:444 (dart)\n_validateRequiredIds [method] lib/services/ems/shift_service.dart:365 (dart)\n_validateShiftDate [method] lib/services/ems/shift_service.dart:384 (dart)\n_validateNotification [method] lib/services/ens/ens_service_impl.dart:450 (dart)\n_validateRetentionDays [method] lib/services/ens/ens_service_impl.dart:462 (dart)\n_validateDocument [method] lib/services/security/security_service.dart:723 (dart)\n_validate [method] lib/ui/widgets/connections/vote/vote_create_form.dart:37 (dart)\n_validateCurrentStep [method] lib/features/brand/screens/brand_registration_screen.dart:175 (dart)\n_validateNotBlank [method] lib/repositories/ems/attendance_repository_impl.dart:545 (dart)\n_validateNotBlank [method] lib/repositories/ems/discovery_repository_impl.dart:474 (dart)\n_validateNotBlank [method] lib/repositories/ems/earnings_repository_impl.dart:294 (dart)\n_validateNotBlank [method] lib/repositories/ems/resume_repository_impl.dart:557 (dart)\n_validateCode [method] lib/services/currency/exchange_rate_service.dart:249 (dart)\n_validateNotBlank [method] lib/services/ems/attendance_service.dart:316 (dart)\n_validateNotBlank [method] lib/services/ems/discovery_service.dart:310 (dart)\n_validateNotBlank [method] lib/services/ems/earnings_service.dart:331 (dart)\n_validateBusinessId [method] lib/services/ems/employee_discount_service.dart:443 (dart)\n_validateEmployeeId [method] lib/services/ems/employee_discount_service.dart:452 (dart)\n_validateUserUid [method] lib/services/ems/employee_discount_service.dart:434 (dart)\n_validateNotBlank [method] lib/services/ems/resume_service.dart:401 (dart)\n_validateStatusValue [method] lib/services/ems/shift_service.dart:463 (dart)\n_validateNotBlank [method] lib/services/ems/task_routing_service.dart:336 (dart)\n_validateNotificationId [method] lib/services/ens/ens_service_impl.dart:444 (dart)\n_validateBusinessId [method] lib/services/wms/website_analytics_service_impl.dart:48 (dart)\n_validateBusinessId [method] lib/services/wms/website_service_impl.dart:222 (dart)\n_validateUUID [constant] functions/routes/connections/session_notification_routes.js:28 (javascript)\n_validationService [property] lib/bloc/content/content_bloc.dart:36 (dart)\n_validTransitions [constant] lib/repositories/ems/task_repository_impl.dart:37 (dart)\n_validatePreferences [method] lib/services/ens/ens_service_impl.dart:471 (dart)\n_ValueNotifierStream [extension] lib/services/subscription/subscription_service.dart:295 (dart)\n_validationError [function] test/unit/services/support/support_api_service_test.dart:47 (dart)\n_validPin [constant] test/unit/services/wallet/wallet_pin_service_test.dart:10 (dart)\n_validPinLong [constant] test/unit/services/wallet/wallet_pin_service_test.dart:11 (dart)\n_validGoogleResponse [function] test/unit/services/wms/dns_verification_service_test.dart:36 (dart)\n_extract_enum_values [method] tools/brain/dart_deep_analyzer.py:1121 (python)\ndoc_value [function] database/verify_fms_price_anchor_doc.py:132 (python)\nrun_final_validation [method] tools/brain/final_production_validation.py:28 (python)\nlimit_value [property] .copilot-tools/m24_update/sms_issue.md:7 (markdown)\ntier/limit_value/limit_period [class] .copilot-tools/m24_update/sms_issue.md:7 (markdown)\n[M11] flutter analyze: avoid_redundant_argument_values in role_switcher_screen_test.dart:191 [type] .freebuff/issue_role_switcher_lint.md:1 (markdown)\ncorrect_val [variable] _dev/fix_day_short_translations.py:69 (python)\nold_val [variable] _dev/fix_day_short_translations.py:74 (python)\nnearby_val [variable] _dev/fix_discovery_l10n.py:113 (python)\nNEW_VALUE [constant] _dev/m17b_2928_role_claim_proof.mjs:72 (javascript)\navoid_redundant_argument_values [property] analysis_options.yaml:85 (yaml)\nidx_exchange_rates_valid [constant] database/archive/2026/20260129_pms_c1_1_core_wallet_tables.sql:344 (sql)\nwallet_checksum_validation [function] database/archive/2026/20260131_pms_balance_integrity_checksums.sql:482 (sql)\nidx_exchange_rates_valid [constant] database/archive/2026/20260131_pms_exchange_rates.sql:81 (sql)\nrefund_amount_valid [constant] database/archive/2026/20260203_pms_refunds_disputes.sql:104 (sql)\nrefund_tracking_valid [constant] database/archive/2026/20260203_pms_refunds_disputes.sql:241 (sql)\n20260306_update_valid_theme_id_constraint.sql [module] database/migrations/20260306_update_valid_theme_id_constraint.sql:1 (sql)\nis_valid_issuer [function] database/migrations/20260309_restrictive_issuer_policy.sql:28 (sql)\nis_valid_issuer [function] database/migrations/20260309_rls_helper_functions.sql:46 (sql)\ntr_validate_challenge_participant [function] database/migrations/20260315_coms_p17_1_challenge_fraud_prevention.sql:31 (sql)\nlimit_value [property] database/migrations/20260521_fms_feature_limits.sql:10 (sql)\ndiscount_value [property] database/migrations/20260523_fms_discounts.sql:43 (sql)\nis_valid_issuer [function] database/migrations/20260719_fix_requesting_user_id_third_party_auth.sql:47 (sql)\nemployee_payouts_valid_period [constant] database/migrations/20260820_employee_payouts_schema.sql:61 (sql)\ndiscount_value [property] database/migrations/20260826_m14_deploy_missing_tables.sql:52 (sql)\nadmin_document_access_events_document_valid [constant] database/migrations/20260922_m21_3028_admin_document_access_events.sql:28 (sql)\nlast_value [property] database/migrations/20261129_oms_order_number_sequence.sql:70 (sql)\ndiscount_value [property] database/schema.sql:7036 (sql)\nemployee_payouts_valid_period [constant] database/schema.sql:3309 (sql)\nis_valid_issuer [function] database/schema.sql:276 (sql)\nlimit_value [property] database/schema.sql:6849 (sql)\nrefund_amount_valid [constant] database/schema.sql:4365 (sql)\nrefund_tracking_valid [constant] database/schema.sql:4394 (sql)\ntr_validate_challenge_participant [function] database/schema.sql:6504 (sql)\nwallet_checksum_validation [function] database/schema.sql:3707 (sql)\nMAX_DATA_VALUE_LENGTH [constant] functions/routes/notification_routes.js:34 (javascript)\nDEFAULT_HIGH_VALUE_THRESHOLD_MINOR [constant] functions/services/refund_decision_service.js:101 (javascript)\nbusiness_settings_validation [module] lib/core/validation/business_settings_validation.dart:1 (dart)\ncontent_validation_service [module] lib/services/content/content_validation_service.dart:13 (dart)\nlocation_validation_service [module] lib/services/location/location_validation_service.dart:1 (dart)\ndiscount_value [property] supabase/migrations/20260826030000_m14_deploy_missing_tables.sql:52 (sql)\nbusiness_value [property] tools/brain/cross_system_understanding_engine.py:58 (python)\ndefault_value [property] tools/brain/dart_deep_analyzer.py:60 (python)\n_generate_boundary_value_test_code [method] tools/brain/smart_test_generation_engine.py:623 (python)\n_generate_parameter_validation_test_code [method] tools/brain/smart_test_generation_engine.py:512 (python)\n_check_validator [method] tools/brain/taint_analyzer.py:280 (python)\nALL_VALUE [constant] website/src/components/ads/ad-marketplace-filters.tsx:34 (tsx)\nMAX_VALUES [constant] website/src/components/dashboard/values-editor.tsx:74 (tsx)\nlimit_value [property] website/src/lib/fms/plan-limit.ts:66 (typescript)\nlimit_value [property] website/src/lib/fms/types.ts:34 (typescript)\nsection_values [property] website/src/messages/ar.json:2641 (json)\nsection_values [property] website/src/messages/bn.json:2645 (json)\nsection_values [property] website/src/messages/cs.json:2604 (json)\nsection_values [property] website/src/messages/da.json:2570 (json)\nsection_values [property] website/src/messages/de.json:2579 (json)\nsection_values [property] website/src/messages/el.json:2618 (json)\nsection_values [property] website/src/messages/en.json:2656 (json)\nsection_values [property] website/src/messages/es.json:2609 (json)\nsection_values [property] website/src/messages/fa.json:2642 (json)\nsection_values [property] website/src/messages/fi.json:2612 (json)\nsection_values [property] website/src/messages/fr.json:2561 (json)\nsection_values [property] website/src/messages/gu.json:2643 (json)\nsection_values [property] website/src/messages/hi.json:2644 (json)\nsection_values [property] website/src/messages/hu.json:2611 (json)\nsection_values [property] website/src/messages/id.json:2574 (json)\nsection_values [property] website/src/messages/it.json:2580 (json)\nsection_values [property] website/src/messages/ja.json:2636 (json)\nsection_values [property] website/src/messages/ko.json:2640 (json)\nsection_values [property] website/src/messages/mr.json:2643 (json)\nsection_values [property] website/src/messages/ms.json:2591 (json)\nsection_values [property] website/src/messages/nb.json:2594 (json)\nsection_values [property] website/src/messages/nl.json:2553 (json)\nsection_values [property] website/src/messages/pa.json:2643 (json)\nsection_values [property] website/src/messages/pl.json:2600 (json)\nsection_values [property] website/src/messages/ps.json:2647 (json)\nsection_values [property] website/src/messages/pt.json:2595 (json)\nsection_values [property] website/src/messages/ro.json:2595 (json)\nsection_values [property] website/src/messages/ru.json:2618 (json)\nsection_values [property] website/src/messages/sk.json:2602 (json)\nsection_values [property] website/src/messages/sv.json:2589 (json)\nsection_values [property] website/src/messages/sw.json:2622 (json)\nsection_values [property] website/src/messages/th.json:2636 (json)\nsection_values [property] website/src/messages/tl.json:2603 (json)\nsection_values [property] website/src/messages/tr.json:2608 (json)\nsection_values [property] website/src/messages/uk.json:2619 (json)\nsection_values [property] website/src/messages/ur.json:2646 (json)\nsection_values [property] website/src/messages/vi.json:2615 (json)\nsection_values [property] website/src/messages/zh.json:2630 (json)\n_APS_NEXT_COMMAND_VALUE [constant] windows/runner/resource.h:12 (c)\n_APS_NEXT_CONTROL_VALUE [constant] windows/runner/resource.h:13 (c)\n_APS_NEXT_RESOURCE_VALUE [constant] windows/runner/resource.h:11 (c)\n_APS_NEXT_SYMED_VALUE [constant] windows/runner/resource.h:14 (c)\ntest_prediction_returns_valid_probability [method] ml_models/test_model.py:77 (python)\nbusiness_settings_validation_test [module] test/unit/core/validation/business_settings_validation_test.dart:1 (dart)\ncontent_validation_price_list_test [module] test/unit/services/content/content_validation_price_list_test.dart:1 (dart)\ncontent_validation_service_test [module] test/unit/services/content/content_validation_service_test.dart:1 (dart)\nlocation_validation_service_test [module] test/unit/services/location/location_validation_service_test.dart:1 (dart)\nLIVE_VALUES [constant] website/__tests__/lib/business/category.test.ts:23 (typescript)\n[match-set] searchMode=symbols totalMatches=158 returned=158 truncated=false staleCount=0\n[project] <corpus-root>/SampleApp",
+      "parsed": null
+    },
+    {
+      "label": "offset19000",
+      "args": {
+        "query": "_val",
+        "offset": 19000
+      },
+      "isError": false,
+      "ms": 618.69,
+      "text": "no results for \"_val\"\nshowing 0 of 158 matches\n[match-set] searchMode=symbols totalMatches=158 returned=0 truncated=false staleCount=0\n[project] <corpus-root>/SampleApp",
+      "parsed": null
+    },
+    {
+      "label": "default",
+      "args": {
+        "query": "_val"
+      },
+      "isError": false,
+      "ms": 597.41,
+      "text": "_val [variable] tools/brain/semantic_embeddings.py:37 (python)\n_validateContentData [method] lib/features/brand/services/brand_service.dart:817 (dart)\n_validatePaymentParams [method] functions/services/stripe_service.js:1238 (javascript)\n_validateInputs [method] lib/services/connections/template_service.dart:178 (dart)\n_validateAvailability [method] lib/services/content/content_validation_service.dart:448 (dart)\n_validatePromotion [method] lib/services/content/content_validation_service.dart:344 (dart)\n_validateBasicFields [method] lib/services/content/content_validation_service.dart:192 (dart)\n_validatePublishRequirements [method] lib/features/wms/cubit/website_publish_cubit.dart:858 (dart)\n_validateVerificationRequest [method] lib/services/security/security_service.dart:688 (dart)\n_validatePeriod [method] functions/services/employee_payout_service.js:794 (javascript)\n_validateAmount [method] lib/features/wallet/bank_account/verify_bank_account_screen.dart:318 (dart)\n_validateMenuItem [method] lib/services/content/content_validation_service.dart:292 (dart)\n_validateDateRange [method] lib/services/ems/shift_service.dart:481 (dart)\n_validateShiftTimes [method] lib/services/ems/shift_service.dart:402 (dart)\n_validate [method] lib/ui/screens/business/connections/schedule_session_sheet.dart:109 (dart)\nshowing 15 of 158 matches\n[match-set] searchMode=symbols totalMatches=158 returned=15 truncated=false staleCount=0\n[project] <corpus-root>/SampleApp",
+      "parsed": null
+    },
+    {
+      "label": "content",
+      "args": {
+        "mode": "content",
+        "query": "_val"
+      },
+      "isError": false,
+      "ms": 718.96,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"_val\",\n  \"total\": 60,\n  \"returned\": 15,\n  \"staleCount\": 0,\n  \"freshCount\": 15,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 58986,\n    \"symbols\": 262865,\n    \"ratio\": 0.22439655336389402\n  },\n  \"freshness\": {\n    \"fresh\": 11,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"tools/brain/semantic_embeddings.py\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:tools/brain/semantic_embeddings.py\",\n      \"line\": 37,\n      \"column\": 0,\n      \"context\": \"variable: _val\",\n      \"symbolName\": \"_val\",\n      \"symbolType\": \"variable\",\n      \"language\": \"python\",\n      \"matchType\": \"content\",\n      \"snippet\": \"_val\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/features/brand/services/brand_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/brand/services/brand_service.dart\",\n      \"line\": 817,\n      \"column\": 0,\n      \"context\": \"method: _validateContentData\",\n      \"symbolName\": \"_validateContentData\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"void _validateContentData(\",\n      \"complexity\": 18,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"functions/services/stripe_service.js\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/stripe_service.js\",\n      \"line\": 1238,\n      \"column\": 0,\n      \"context\": \"method: _validatePaymentParams\",\n      \"symbolName\": \"_validatePaymentParams\",\n      \"symbolType\": \"method\",\n      \"language\": \"javascript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"_validatePaymentParams(params) {\",\n      \"complexity\": 13,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/connections/template_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/connections/template_service.dart\",\n      \"line\": 178,\n      \"column\": 0,\n      \"context\": \"method: _validateInputs\",\n      \"symbolName\": \"_validateInputs\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"String? _validateInputs({\",\n      \"complexity\": 11,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/content/content_validation_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart\",\n      \"line\": 448,\n      \"column\": 0,\n      \"context\": \"method: _validateAvailability\",\n      \"symbolName\": \"_validateAvailability\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"List<ValidationIssue> _validateAvailability(BusinessContent content) {\",\n      \"complexity\": 11,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/content/content_validation_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart\",\n      \"line\": 344,\n      \"column\": 0,\n      \"context\": \"method: _validatePromotion\",\n      \"symbolName\": \"_validatePromotion\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"List<ValidationIssue> _validatePromotion(BusinessContent content) {\",\n      \"complexity\": 9,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/content/content_validation_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart\",\n      \"line\": 192,\n      \"column\": 0,\n      \"context\": \"method: _validateBasicFields\",\n      \"symbolName\": \"_validateBasicFields\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"List<ValidationIssue> _validateBasicFields(BusinessContent content) {\",\n      \"complexity\": 8,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/features/wms/cubit/website_publish_cubit.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/wms/cubit/website_publish_cubit.dart\",\n      \"line\": 858,\n      \"column\": 0,\n      \"context\": \"method: _validatePublishRequirements\",\n      \"symbolName\": \"_validatePublishRequirements\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"List<String> _validatePublishRequirements(WebsiteConfig? config) {\",\n      \"complexity\": 7,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/security/security_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/security/security_service.dart\",\n      \"line\": 688,\n      \"column\": 0,\n      \"context\": \"method: _validateVerificationRequest\",\n      \"symbolName\": \"_validateVerificationRequest\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"void _validateVerificationRequest(BusinessVerificationRequest request) {\",\n      \"complexity\": 7,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"functions/services/employee_payout_service.js\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/employee_payout_service.js\",\n      \"line\": 794,\n      \"column\": 0,\n      \"context\": \"method: _validatePeriod\",\n      \"symbolName\": \"_validatePeriod\",\n      \"symbolType\": \"method\",\n      \"language\": \"javascript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"_validatePeriod(periodStart, periodEnd) {\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/features/wallet/bank_account/verify_bank_account_screen.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/wallet/bank_account/verify_bank_account_screen.dart\",\n      \"line\": 318,\n      \"column\": 0,\n      \"context\": \"method: _validateAmount\",\n      \"symbolName\": \"_validateAmount\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"String? _validateAmount(String? value, AppLocalizations l10n) {\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/content/content_validation_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart\",\n      \"line\": 292,\n      \"column\": 0,\n      \"context\": \"method: _validateMenuItem\",\n      \"symbolName\": \"_validateMenuItem\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"List<ValidationIssue> _validateMenuItem(\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/ems/shift_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/ems/shift_service.dart\",\n      \"line\": 481,\n      \"column\": 0,\n      \"context\": \"method: _validateDateRange\",\n      \"symbolName\": \"_validateDateRange\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"void _validateDateRange(String startDate, String endDate) {\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/services/ems/shift_service.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/ems/shift_service.dart\",\n      \"line\": 402,\n      \"column\": 0,\n      \"context\": \"method: _validateShiftTimes\",\n      \"symbolName\": \"_validateShiftTimes\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"void _validateShiftTimes(String startTime, String endTime) {\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"lib/ui/screens/business/connections/schedule_session_sheet.dart\",\n      \"fileId\": \"7baab08fedaf7aa67a927f3908243a282e890c15:lib/ui/screens/business/connections/schedule_session_sheet.dart\",\n      \"line\": 109,\n      \"column\": 0,\n      \"context\": \"method: _validate\",\n      \"symbolName\": \"_validate\",\n      \"symbolType\": \"method\",\n      \"language\": \"dart\",\n      \"matchType\": \"content\",\n      \"snippet\": \"bool _validate(BuildContext context) {\",\n      \"complexity\": 6,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/SampleApp\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "_val",
+        "total": 60,
+        "returned": 15,
+        "staleCount": 0,
+        "freshCount": 15,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 58986,
+          "symbols": 262865,
+          "ratio": 0.22439655336389402
+        },
+        "freshness": {
+          "fresh": 11,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "tools/brain/semantic_embeddings.py",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:tools/brain/semantic_embeddings.py",
+            "line": 37,
+            "column": 0,
+            "context": "variable: _val",
+            "symbolName": "_val",
+            "symbolType": "variable",
+            "language": "python",
+            "matchType": "content",
+            "snippet": "_val",
+            "complexity": 1,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/features/brand/services/brand_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/brand/services/brand_service.dart",
+            "line": 817,
+            "column": 0,
+            "context": "method: _validateContentData",
+            "symbolName": "_validateContentData",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "void _validateContentData(",
+            "complexity": 18,
+            "_relevance": 1
+          },
+          {
+            "file": "functions/services/stripe_service.js",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/stripe_service.js",
+            "line": 1238,
+            "column": 0,
+            "context": "method: _validatePaymentParams",
+            "symbolName": "_validatePaymentParams",
+            "symbolType": "method",
+            "language": "javascript",
+            "matchType": "content",
+            "snippet": "_validatePaymentParams(params) {",
+            "complexity": 13,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/connections/template_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/connections/template_service.dart",
+            "line": 178,
+            "column": 0,
+            "context": "method: _validateInputs",
+            "symbolName": "_validateInputs",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "String? _validateInputs({",
+            "complexity": 11,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/content/content_validation_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart",
+            "line": 448,
+            "column": 0,
+            "context": "method: _validateAvailability",
+            "symbolName": "_validateAvailability",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "List<ValidationIssue> _validateAvailability(BusinessContent content) {",
+            "complexity": 11,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/content/content_validation_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart",
+            "line": 344,
+            "column": 0,
+            "context": "method: _validatePromotion",
+            "symbolName": "_validatePromotion",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "List<ValidationIssue> _validatePromotion(BusinessContent content) {",
+            "complexity": 9,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/content/content_validation_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart",
+            "line": 192,
+            "column": 0,
+            "context": "method: _validateBasicFields",
+            "symbolName": "_validateBasicFields",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "List<ValidationIssue> _validateBasicFields(BusinessContent content) {",
+            "complexity": 8,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/features/wms/cubit/website_publish_cubit.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/wms/cubit/website_publish_cubit.dart",
+            "line": 858,
+            "column": 0,
+            "context": "method: _validatePublishRequirements",
+            "symbolName": "_validatePublishRequirements",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "List<String> _validatePublishRequirements(WebsiteConfig? config) {",
+            "complexity": 7,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/security/security_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/security/security_service.dart",
+            "line": 688,
+            "column": 0,
+            "context": "method: _validateVerificationRequest",
+            "symbolName": "_validateVerificationRequest",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "void _validateVerificationRequest(BusinessVerificationRequest request) {",
+            "complexity": 7,
+            "_relevance": 1
+          },
+          {
+            "file": "functions/services/employee_payout_service.js",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/employee_payout_service.js",
+            "line": 794,
+            "column": 0,
+            "context": "method: _validatePeriod",
+            "symbolName": "_validatePeriod",
+            "symbolType": "method",
+            "language": "javascript",
+            "matchType": "content",
+            "snippet": "_validatePeriod(periodStart, periodEnd) {",
+            "complexity": 6,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/features/wallet/bank_account/verify_bank_account_screen.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/features/wallet/bank_account/verify_bank_account_screen.dart",
+            "line": 318,
+            "column": 0,
+            "context": "method: _validateAmount",
+            "symbolName": "_validateAmount",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "String? _validateAmount(String? value, AppLocalizations l10n) {",
+            "complexity": 6,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/content/content_validation_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/content/content_validation_service.dart",
+            "line": 292,
+            "column": 0,
+            "context": "method: _validateMenuItem",
+            "symbolName": "_validateMenuItem",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "List<ValidationIssue> _validateMenuItem(",
+            "complexity": 6,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/ems/shift_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/ems/shift_service.dart",
+            "line": 481,
+            "column": 0,
+            "context": "method: _validateDateRange",
+            "symbolName": "_validateDateRange",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "void _validateDateRange(String startDate, String endDate) {",
+            "complexity": 6,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/services/ems/shift_service.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/services/ems/shift_service.dart",
+            "line": 402,
+            "column": 0,
+            "context": "method: _validateShiftTimes",
+            "symbolName": "_validateShiftTimes",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "void _validateShiftTimes(String startTime, String endTime) {",
+            "complexity": 6,
+            "_relevance": 1
+          },
+          {
+            "file": "lib/ui/screens/business/connections/schedule_session_sheet.dart",
+            "fileId": "7baab08fedaf7aa67a927f3908243a282e890c15:lib/ui/screens/business/connections/schedule_session_sheet.dart",
+            "line": 109,
+            "column": 0,
+            "context": "method: _validate",
+            "symbolName": "_validate",
+            "symbolType": "method",
+            "language": "dart",
+            "matchType": "content",
+            "snippet": "bool _validate(BuildContext context) {",
+            "complexity": 6,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/SampleApp"
+      }
+    }
+  ],
+  "serverStderr": ""
+}

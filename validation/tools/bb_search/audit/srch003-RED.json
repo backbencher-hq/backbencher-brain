@@ -1,0 +1,66 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "82a42b87206708afbb4230b4d2d784b2ff204c00",
+      "projectDir": "validation/tools/bb_search/work/project"
+    },
+    {
+      "label": "srch003.nooffset",
+      "args": {
+        "query": "pagedSymbol"
+      },
+      "isError": false,
+      "ms": 73.14,
+      "text": "pagedSymbol01 [function] src/paged.ts:1 (typescript)\npagedSymbol02 [function] src/paged.ts:2 (typescript)\npagedSymbol03 [function] src/paged.ts:3 (typescript)\npagedSymbol04 [function] src/paged.ts:4 (typescript)\npagedSymbol05 [function] src/paged.ts:5 (typescript)\npagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\npagedSymbol11 [function] src/paged.ts:11 (typescript)\npagedSymbol12 [function] src/paged.ts:12 (typescript)\npagedSymbol13 [function] src/paged.ts:13 (typescript)\npagedSymbol14 [function] src/paged.ts:14 (typescript)\npagedSymbol15 [function] src/paged.ts:15 (typescript)\nshowing 15 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=15 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "srch003.offset100",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 100
+      },
+      "isError": false,
+      "ms": 8.72,
+      "text": "no rows on this page for \"pagedSymbol\" — 25 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 25 matches\n[match-set] searchMode=symbols totalMatches=25 returned=0 truncated=false staleCount=0\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "srch003.offset5",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 5
+      },
+      "isError": false,
+      "ms": 10.38,
+      "text": "pagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\npagedSymbol11 [function] src/paged.ts:11 (typescript)\npagedSymbol12 [function] src/paged.ts:12 (typescript)\npagedSymbol13 [function] src/paged.ts:13 (typescript)\npagedSymbol14 [function] src/paged.ts:14 (typescript)\npagedSymbol15 [function] src/paged.ts:15 (typescript)\npagedSymbol16 [function] src/paged.ts:16 (typescript)\npagedSymbol17 [function] src/paged.ts:17 (typescript)\npagedSymbol18 [function] src/paged.ts:18 (typescript)\npagedSymbol19 [function] src/paged.ts:19 (typescript)\npagedSymbol20 [function] src/paged.ts:20 (typescript)\nshowing 15 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=15 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "srch003.offset5.limit5",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 5,
+        "limit": 5
+      },
+      "isError": false,
+      "ms": 20.18,
+      "text": "pagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\nshowing 5 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=5 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "srch003.offset0.limit5",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 0,
+        "limit": 5
+      },
+      "isError": false,
+      "ms": 17.39,
+      "text": "pagedSymbol01 [function] src/paged.ts:1 (typescript)\npagedSymbol02 [function] src/paged.ts:2 (typescript)\npagedSymbol03 [function] src/paged.ts:3 (typescript)\npagedSymbol04 [function] src/paged.ts:4 (typescript)\npagedSymbol05 [function] src/paged.ts:5 (typescript)\nshowing 5 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=5 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    }
+  ],
+  "serverStderr": ""
+}

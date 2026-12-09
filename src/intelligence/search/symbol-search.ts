@@ -189,13 +189,12 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
   }
 
   // The noise filter is a SCOPE rule, not a cap: those rows are excluded from the
-  // match set by definition. It only becomes a truncation when it shortened the
-  // set the caller was about to page through — i.e. when the page did not use up
-  // the budget of rows the scan was willing to rank. A filter that fires while
-  // there are still unranked candidates is described by the candidate-cap reason
-  // instead; declaring both said "truncated" twice for one bound.
+  // match set by definition. It still contributes a truncation REASON when it
+  // removed rows (the caller's query did match them), but it does NOT make the
+  // reported count a floor — the count is exact for the scope this tool defines.
+  // A cap is the only thing that hides matches the scope would have kept.
   const kept = candidates.filter((row) => !isNoiseCandidate(row))
-  const noiseRemoved = candidates.length - kept.length
+  if (candidates.length !== kept.length) truncationReasons.add("noise-filter")
 
   // Ranking: phase score, then production before tests, then complexity, then a
   // locale-INDEPENDENT path/name tie-break. `localeCompare` was locale-
@@ -244,12 +243,20 @@ export async function searchSymbols(projectId: ProjectID, rawQuery: string, opti
   // a FLOOR on the match set — and because the candidate budget scales with
   // `offset + limit`, the same query answered 29,667 rows at `limit:2000` and
   // 80,937 at `offset:19000` on the same index. The floor is now labelled as one.
-  const cappedByScan = candidateCapReached
-  const cappedByScope = noiseRemoved > 0 && kept.length < budget
+  //
+  // Two ways the set can be short of the match set, and both make the count a
+  // floor OR void it entirely:
+  //  - a CANDIDATE CAP fired: rows were never transferred, so the count is
+  //    "at least this many" — the ranking saw a prefix of the matches;
+  //  - the NOISE FILTER removed rows from a set that was itself complete: the
+  //    count is exactly the number of in-scope matches, so it is COMPLETE for
+  //    the scope this tool defines, and calling it a floor would over-claim.
+  // A cap is therefore the only floor. `noiseRemoved` still contributes a
+  // truncation REASON (matches were dropped) but not a floor label.
   results.truncated = truncationReasons.size > 0
   if (truncationReasons.size > 0) results.truncationReason = [...truncationReasons].sort().join(",")
-  results.totalMatchesComplete = !cappedByScan && !cappedByScope
-  if (cappedByScan || cappedByScope) results.totalMatchesAtLeast = true
+  results.totalMatchesComplete = !candidateCapReached
+  if (candidateCapReached) results.totalMatchesAtLeast = true
   applyFreshness(raw, results)
   return results
 }

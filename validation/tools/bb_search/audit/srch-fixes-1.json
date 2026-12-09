@@ -1,0 +1,176 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "82a42b87206708afbb4230b4d2d784b2ff204c00",
+      "projectDir": "validation/tools/bb_search/work/project"
+    },
+    {
+      "label": "sym.offset100",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 100
+      },
+      "isError": false,
+      "ms": 139.14,
+      "text": "no rows on this page for \"pagedSymbol\" — 25 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 25 matches\n[match-set] searchMode=symbols totalMatches=25 returned=0 truncated=false staleCount=0\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "sym.offset5.limit5",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 5,
+        "limit": 5
+      },
+      "isError": false,
+      "ms": 19.45,
+      "text": "pagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\nshowing 5 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=5 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "sym.offset5.noLimit",
+      "args": {
+        "query": "pagedSymbol",
+        "offset": 5
+      },
+      "isError": false,
+      "ms": 20.7,
+      "text": "pagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\npagedSymbol11 [function] src/paged.ts:11 (typescript)\npagedSymbol12 [function] src/paged.ts:12 (typescript)\npagedSymbol13 [function] src/paged.ts:13 (typescript)\npagedSymbol14 [function] src/paged.ts:14 (typescript)\npagedSymbol15 [function] src/paged.ts:15 (typescript)\npagedSymbol16 [function] src/paged.ts:16 (typescript)\npagedSymbol17 [function] src/paged.ts:17 (typescript)\npagedSymbol18 [function] src/paged.ts:18 (typescript)\npagedSymbol19 [function] src/paged.ts:19 (typescript)\npagedSymbol20 [function] src/paged.ts:20 (typescript)\nshowing 15 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=15 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "sym.limit0",
+      "args": {
+        "query": "pagedSymbol",
+        "limit": 0
+      },
+      "isError": false,
+      "ms": 26.4,
+      "text": "no rows on this page for \"pagedSymbol\" — 25 matches exist; pass a smaller offset or a non-zero limit to see them\nshowing 0 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=0 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "sym.default",
+      "args": {
+        "query": "pagedSymbol"
+      },
+      "isError": false,
+      "ms": 21.49,
+      "text": "pagedSymbol01 [function] src/paged.ts:1 (typescript)\npagedSymbol02 [function] src/paged.ts:2 (typescript)\npagedSymbol03 [function] src/paged.ts:3 (typescript)\npagedSymbol04 [function] src/paged.ts:4 (typescript)\npagedSymbol05 [function] src/paged.ts:5 (typescript)\npagedSymbol06 [function] src/paged.ts:6 (typescript)\npagedSymbol07 [function] src/paged.ts:7 (typescript)\npagedSymbol08 [function] src/paged.ts:8 (typescript)\npagedSymbol09 [function] src/paged.ts:9 (typescript)\npagedSymbol10 [function] src/paged.ts:10 (typescript)\npagedSymbol11 [function] src/paged.ts:11 (typescript)\npagedSymbol12 [function] src/paged.ts:12 (typescript)\npagedSymbol13 [function] src/paged.ts:13 (typescript)\npagedSymbol14 [function] src/paged.ts:14 (typescript)\npagedSymbol15 [function] src/paged.ts:15 (typescript)\nshowing 15 of 25 matches — TRUNCATED: this is a page of a larger match set — pass offset to continue\n[match-set] searchMode=symbols totalMatches=25 returned=15 truncated=true staleCount=0 truncationReason=page-limit\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "symbolmode.offset.noLimit",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "duplicateName",
+        "offset": 1
+      },
+      "isError": true,
+      "ms": 18.18,
+      "text": "bb_search mode=symbol: offset needs limit — symbol mode returns the complete match set when limit is omitted, so there is no page for offset to move. Pass limit (with offset) to page, or drop offset; mode=symbols pages with offset alone\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "symbolmode.offset.limit1",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "duplicateName",
+        "offset": 1,
+        "limit": 1
+      },
+      "isError": false,
+      "ms": 181.6,
+      "text": "{\n  \"matches\": [\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts:duplicateName:1\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/b.ts\",\n      \"name\": \"duplicateName\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 1,\n      \"byteStart\": 0,\n      \"byteEnd\": 54,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/b.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts\",\n      \"stale\": false,\n      \"source\": \"export function duplicateName(): number {\\n  return 2\\n}\",\n      \"sourceTruncated\": false\n    }\n  ],\n  \"found\": true,\n  \"totalMatches\": 2,\n  \"returned\": 1,\n  \"truncated\": false,\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts:duplicateName:1",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/b.ts",
+            "name": "duplicateName",
+            "symbolType": "function",
+            "lineStart": 1,
+            "byteStart": 0,
+            "byteEnd": 54,
+            "language": "typescript",
+            "relativePath": "src/b.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts",
+            "stale": false,
+            "source": "export function duplicateName(): number {\n  return 2\n}",
+            "sourceTruncated": false
+          }
+        ],
+        "found": true,
+        "totalMatches": 2,
+        "returned": 1,
+        "truncated": false,
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "symbolmode.missing.file",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "anything",
+        "filePath": "src/does-not-exist.ts"
+      },
+      "isError": true,
+      "ms": 9.25,
+      "text": "bb_search mode=symbol: filePath is not indexed: src/does-not-exist.ts — a symbol lookup cannot be scoped to a file the index does not contain. Check the path (project-relative), or index it with bb_index, or call mode=file for the on-disk file\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "symbolmode.good.file",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "handleRequest",
+        "filePath": "src/app.ts"
+      },
+      "isError": false,
+      "ms": 44.24,
+      "text": "{\n  \"matches\": [\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:handleRequest:5\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts\",\n      \"name\": \"handleRequest\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 5,\n      \"byteStart\": 99,\n      \"byteEnd\": 156,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"stale\": false,\n      \"source\": \"export function handleRequest(): string {\\n  return \\\"ok\\\"\\n}\",\n      \"sourceTruncated\": false\n    }\n  ],\n  \"found\": true,\n  \"totalMatches\": 1,\n  \"returned\": 1,\n  \"truncated\": false,\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:handleRequest:5",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts",
+            "name": "handleRequest",
+            "symbolType": "function",
+            "lineStart": 5,
+            "byteStart": 99,
+            "byteEnd": 156,
+            "language": "typescript",
+            "relativePath": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "stale": false,
+            "source": "export function handleRequest(): string {\n  return \"ok\"\n}",
+            "sourceTruncated": false
+          }
+        ],
+        "found": true,
+        "totalMatches": 1,
+        "returned": 1,
+        "truncated": false,
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    }
+  ],
+  "serverStderr": ""
+}

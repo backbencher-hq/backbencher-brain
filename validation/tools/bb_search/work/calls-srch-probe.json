@@ -1,0 +1,12 @@
+[
+ {"label":"sym.offset100","args":{"query":"pagedSymbol","offset":100}},
+ {"label":"sym.offset0","args":{"query":"pagedSymbol"}},
+ {"label":"sym.offset5.limit5","args":{"query":"pagedSymbol","offset":5,"limit":5}},
+ {"label":"symbolmode.offset.noLimit","args":{"mode":"symbol","symbolName":"duplicateName","offset":1}},
+ {"label":"symbolmode.offset.limit1","args":{"mode":"symbol","symbolName":"duplicateName","offset":1,"limit":1}},
+ {"label":"symbolmode.missing.file","args":{"mode":"symbol","symbolName":"anything","filePath":"src/does-not-exist.ts"}},
+ {"label":"filemode.missing.file","args":{"mode":"file","filePath":"src/does-not-exist.ts"}},
+ {"label":"sym.limit0","args":{"query":"pagedSymbol","limit":0}},
+ {"label":"sym.limit2000.total","args":{"query":"\"","limit":2000}},
+ {"label":"content.total","args":{"mode":"content","query":"handle"}}
+]

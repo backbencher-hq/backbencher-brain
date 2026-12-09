@@ -1,0 +1,6 @@
+[
+ {"label":"cap.default","args":{"query":"capNeedle"}},
+ {"label":"cap.limit2000","args":{"query":"capNeedle","limit":2000}},
+ {"label":"cap.offset19000","args":{"query":"capNeedle","offset":19000}},
+ {"label":"cap.exactOne","args":{"query":"capNeedle00042","exact":true}}
+]

@@ -1,0 +1,7 @@
+[
+ {"label":"sym.offset5.noLimit","args":{"query":"pagedSymbol","offset":5}},
+ {"label":"noise.only","args":{"query":"declaredNoise"}},
+ {"label":"symbolmode.offset.noLimit.explicit0","args":{"mode":"symbol","symbolName":"duplicateName","offset":0}},
+ {"label":"symbolmode.filep.unknown","args":{"mode":"symbol","symbolName":"handleRequest","filePath":"src/nope.ts"}},
+ {"label":"symbolmode.filep.dir","args":{"mode":"symbol","symbolName":"handleRequest","filePath":"src"}}
+]

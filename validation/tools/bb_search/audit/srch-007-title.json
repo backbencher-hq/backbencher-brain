@@ -1,0 +1,11 @@
+{
+  "projectDir": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "symbolName": "title",
+  "storedRowsIncludingNoise": 7839,
+  "storedRowsAfterScopeFilter": 7839,
+  "engineRows": 7839,
+  "engineRowsAfterHandlerScope": 7839,
+  "cappedByEngine": false,
+  "verdict": "NOT CAPPED — the complete set is returned"
+}

@@ -1,0 +1,21 @@
+[
+ {"label":"content.offset","args":{"mode":"content","query":"handle","offset":2,"limit":2}},
+ {"label":"content.limit0","args":{"mode":"content","query":"handle","limit":0}},
+ {"label":"content.caseSensitive","args":{"mode":"content","query":"handle","caseSensitive":true}},
+ {"label":"content.exact","args":{"mode":"content","query":"handle","exact":true}},
+ {"label":"content.regexOption","args":{"mode":"content","query":"han.*","regex":true}},
+ {"label":"symbols.lang_filter_unknown","args":{"query":"handle","language":"cobol"}},
+ {"label":"symbols.kind_unknown","args":{"query":"handle","symbolKind":"gorilla"}},
+ {"label":"symbols.regex_limit0","args":{"query":"^handle.*","regex":true,"limit":0}},
+ {"label":"symbols.regex_offset","args":{"query":"^pagedSymbol","regex":true,"offset":20}},
+ {"label":"symbols.exact_nomatch","args":{"query":"zzzz","exact":true}},
+ {"label":"symbol.unknown","args":{"mode":"symbol","symbolName":"zzzzNotASymbol"}},
+ {"label":"symbol.filep.type","args":{"mode":"symbol","symbolName":"handleRequest","filePath":"src/app.ts"}},
+ {"label":"file.dir","args":{"mode":"file","filePath":"src"}},
+ {"label":"file.absolute_escape","args":{"mode":"file","filePath":"../project/src/app.ts"}},
+ {"label":"symbols.unicode","args":{"query":"ΣΊΣΥΦΟΣ"}},
+ {"label":"symbols.caseSensitive","args":{"query":"HANDLEREQUEST","caseSensitive":true}},
+ {"label":"symbols.includeContent","args":{"query":"handleRequest","includeContent":true}},
+ {"label":"symbols.symbolName_only","args":{"symbolName":"handleRequest"}},
+ {"label":"symbols.empty_symbolName","args":{"symbolName":""}}
+]

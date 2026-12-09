@@ -1,0 +1,352 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "82a42b87206708afbb4230b4d2d784b2ff204c00",
+      "projectDir": "validation/tools/bb_search/work/project"
+    },
+    {
+      "label": "content.offset_past_end",
+      "args": {
+        "mode": "content",
+        "query": "handle",
+        "offset": 40
+      },
+      "isError": false,
+      "ms": 450.66,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"handle\",\n  \"total\": 4,\n  \"returned\": 0,\n  \"staleCount\": 0,\n  \"freshCount\": 0,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 0,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "handle",
+        "total": 4,
+        "returned": 0,
+        "staleCount": 0,
+        "freshCount": 0,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 0,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "content.offset_partial",
+      "args": {
+        "mode": "content",
+        "query": "handle",
+        "limit": 2
+      },
+      "isError": false,
+      "ms": 32.72,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"handle\",\n  \"total\": 4,\n  \"returned\": 2,\n  \"staleCount\": 0,\n  \"freshCount\": 2,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 17,\n      \"column\": 0,\n      \"context\": \"class: RequestHandler\",\n      \"symbolName\": \"RequestHandler\",\n      \"symbolType\": \"class\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"export class RequestHandler {\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 5,\n      \"column\": 0,\n      \"context\": \"function: handleRequest — Handles a request end to end.\",\n      \"symbolName\": \"handleRequest\",\n      \"symbolType\": \"function\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"Handles a request end to end.\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "handle",
+        "total": 4,
+        "returned": 2,
+        "staleCount": 0,
+        "freshCount": 2,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 17,
+            "column": 0,
+            "context": "class: RequestHandler",
+            "symbolName": "RequestHandler",
+            "symbolType": "class",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "export class RequestHandler {",
+            "complexity": 1,
+            "_relevance": 1
+          },
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 5,
+            "column": 0,
+            "context": "function: handleRequest — Handles a request end to end.",
+            "symbolName": "handleRequest",
+            "symbolType": "function",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "Handles a request end to end.",
+            "complexity": 1,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "content.truncated_flag",
+      "args": {
+        "mode": "content",
+        "query": "handle",
+        "limit": 1
+      },
+      "isError": false,
+      "ms": 26.79,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"handle\",\n  \"total\": 4,\n  \"returned\": 1,\n  \"staleCount\": 0,\n  \"freshCount\": 1,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 17,\n      \"column\": 0,\n      \"context\": \"class: RequestHandler\",\n      \"symbolName\": \"RequestHandler\",\n      \"symbolType\": \"class\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"export class RequestHandler {\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "handle",
+        "total": 4,
+        "returned": 1,
+        "staleCount": 0,
+        "freshCount": 1,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 17,
+            "column": 0,
+            "context": "class: RequestHandler",
+            "symbolName": "RequestHandler",
+            "symbolType": "class",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "export class RequestHandler {",
+            "complexity": 1,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "content.terms_route",
+      "args": {
+        "mode": "content",
+        "query": "how does the request handler respond"
+      },
+      "isError": false,
+      "ms": 26.15,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"how does the request handler respond\",\n  \"total\": 4,\n  \"returned\": 1,\n  \"staleCount\": 0,\n  \"freshCount\": 1,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"terms\",\n  \"termMatch\": {\n    \"queryTerms\": [\n      \"request\",\n      \"handler\",\n      \"respond\"\n    ],\n    \"topMatched\": [\n      \"request\",\n      \"handler\"\n    ]\n  },\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 5,\n      \"column\": 0,\n      \"context\": \"function: handleRequest — Handles a request end to end.\",\n      \"symbolName\": \"handleRequest\",\n      \"symbolType\": \"function\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"Handles a request end to end.\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "how does the request handler respond",
+        "total": 4,
+        "returned": 1,
+        "staleCount": 0,
+        "freshCount": 1,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "terms",
+        "termMatch": {
+          "queryTerms": [
+            "request",
+            "handler",
+            "respond"
+          ],
+          "topMatched": [
+            "request",
+            "handler"
+          ]
+        },
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 5,
+            "column": 0,
+            "context": "function: handleRequest — Handles a request end to end.",
+            "symbolName": "handleRequest",
+            "symbolType": "function",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "Handles a request end to end.",
+            "complexity": 1,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "content.body_only",
+      "args": {
+        "mode": "content",
+        "query": "bodyOnlyNeedle"
+      },
+      "isError": false,
+      "ms": 13.65,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"bodyOnlyNeedle\",\n  \"total\": 1,\n  \"returned\": 1,\n  \"staleCount\": 0,\n  \"freshCount\": 1,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 21,\n      \"column\": 0,\n      \"context\": \"function: bodyOnlyHost\",\n      \"symbolName\": \"bodyOnlyHost\",\n      \"symbolType\": \"function\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"export function bodyOnlyHost(): number {\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "bodyOnlyNeedle",
+        "total": 1,
+        "returned": 1,
+        "staleCount": 0,
+        "freshCount": 1,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 21,
+            "column": 0,
+            "context": "function: bodyOnlyHost",
+            "symbolName": "bodyOnlyHost",
+            "symbolType": "function",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "export function bodyOnlyHost(): number {",
+            "complexity": 1,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "content.noise",
+      "args": {
+        "mode": "content",
+        "query": "declaredNoiseSymbol"
+      },
+      "isError": false,
+      "ms": 7.75,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"declaredNoiseSymbol\",\n  \"total\": 0,\n  \"returned\": 0,\n  \"staleCount\": 0,\n  \"freshCount\": 0,\n  \"pageStaleCount\": 0,\n  \"truncated\": false,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 0,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "declaredNoiseSymbol",
+        "total": 0,
+        "returned": 0,
+        "staleCount": 0,
+        "freshCount": 0,
+        "pageStaleCount": 0,
+        "truncated": false,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 0,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "symbols.noise_query",
+      "args": {
+        "query": "declaredNoiseSymbol"
+      },
+      "isError": false,
+      "ms": 14.51,
+      "text": "no results for \"declaredNoiseSymbol\"\n[match-set] searchMode=symbols totalMatches=0 returned=0 truncated=false staleCount=0\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "symbol.mode_on_missing_noise",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "declaredNoiseSymbol"
+      },
+      "isError": false,
+      "ms": 178.92,
+      "text": "{\n  \"matches\": [],\n  \"found\": false,\n  \"totalMatches\": 0,\n  \"returned\": 0,\n  \"truncated\": false,\n  \"pageLimit\": 15,\n  \"pageLimitIsDefault\": true,\n  \"freshness\": {\n    \"fresh\": 0,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [],
+        "found": false,
+        "totalMatches": 0,
+        "returned": 0,
+        "truncated": false,
+        "pageLimit": 15,
+        "pageLimitIsDefault": true,
+        "freshness": {
+          "fresh": 0,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    }
+  ],
+  "serverStderr": ""
+}
