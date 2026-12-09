@@ -22,6 +22,7 @@
 import * as fs from "fs"
 import * as path from "path"
 import { mergeSymbolsIntoOverrideCompanion } from "../../src/ast/override-context"
+import { ASTEngine } from "../../src/ast/engine"
 
 const { readdirSync, readFileSync, statSync } = fs
 
@@ -769,6 +770,20 @@ async function runLang(runLangLang: string, overrideAnalyzer?: any): Promise<{ p
         // No grammar available: the analyzer keeps its main pass only and says
         // so in its ambiguity counters. Same contract as the engine path.
       }
+    }
+    // HAND THE ENGINE'S SYNCHRONOUS CACHE THE PARSER THIS RUNNER ALREADY HOLDS.
+    //
+    // An analyzer may read a SIBLING file — the ruby lane's `Gemfile` manifest decides the
+    // test-DSL package claim — and `analyze()` is synchronous, so it can only reach a parser
+    // through `ASTEngine.getCachedParser`. This runner parses with its own web-tree-sitter
+    // instance and calls `analyze()` directly, so that cache was empty and the manifest was
+    // never read: six expectations in `ruby/dsl-package-claim_test` went missing.
+    //
+    // The alternative was a text fallback for the manifest, and a fallback is exactly how the
+    // regex this campaign is removing survives the rule that forbade it. Priming gives the
+    // analyzer the SAME parser the harness used, so the sibling is read by the real grammar.
+    if (typeof (ASTEngine as any).primeCachedParser === "function") {
+      try { (ASTEngine as any).primeCachedParser(runLangLang, parser) } catch { /* not fatal */ }
     }
   }
 

@@ -79,6 +79,12 @@ export namespace ASTEngine {
   // Language registry for multi-language support with limits
   const languages = new Map<string, Language>()
   const parsers = new Map<string, Parser>()
+  /**
+   * Parsers a CALLER owns and has lent to the synchronous reader (`getCachedParser`). Kept apart
+   * from `parsers` so the engine's eviction and 500-parse recycling never `delete()` something it
+   * did not create — see `primeCachedParser`.
+   */
+  const primedParsers = new Map<string, Parser>()
 
   // Memory and performance limits
   // FIX: Reduced from 5/10 to 2/3 to force frequent WASM cleanup and prevent memory accumulation
@@ -985,6 +991,10 @@ export namespace ASTEngine {
    * fall back to a text filter: a fallback is how the regex survives a rule that forbade it.
    */
   export function getCachedParser(language: SupportedLanguage): Parser | undefined {
+    // A PRIMED parser wins, and it is kept in its OWN map so this engine never owns it. See
+    // `primeCachedParser` for why that separation is load-bearing.
+    const primed = primedParsers.get(language)
+    if (primed !== undefined) return primed
     return parsers.get(language)
   }
 
@@ -1005,7 +1015,18 @@ export namespace ASTEngine {
    * hold one.
    */
   export function primeCachedParser(language: SupportedLanguage, parser: Parser): void {
-    parsers.set(language, parser)
+    // A SEPARATE MAP, BECAUSE THIS PARSER IS NOT OURS TO DELETE.
+    //
+    // The first version of this stored into `parsers`, the engine's own cache. `cleanupParsers`
+    // evicts from that map by calling `parser.delete()`, and `getParser` also recycles one every 500
+    // parses — so the engine freed a parser the CALLER still held. Measured: the M14 fixture runner
+    // crashed with `RuntimeError: memory access out of bounds` inside `ts_parser_parse_wasm` on the
+    // very next fixture, because its parser had been deleted underneath it.
+    //
+    // Keeping primed parsers in their own map means `getCachedParser` sees them, the engine's
+    // eviction still governs only parsers the engine loaded, and the owner keeps sole responsibility
+    // for disposing what it created.
+    primedParsers.set(language, parser)
   }
 
   // Get parser for a specific language
