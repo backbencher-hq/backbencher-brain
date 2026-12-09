@@ -200,7 +200,7 @@ own section with a sweep obligation.
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
 | 1 | `VIZ` `bb_visualize` | `viz1` (new) | **`bb_health` CLOSED 11/11** — slot refilled from §1.3 #3 | ANLZ |
-| 2 | `IMP` `bb_impact` | `imp1` (new) | ACTIVE — opens on impact-set precision; already owns the `rootMatch` vocabulary others converge on | SEC |
+| 2 | `DOC` `bb_doc` | `doc1` (new) | **`bb_impact` CLOSED 16/16** — slot refilled from §1.3; opens on citation integrity | SEC |
 | 3 | `ANLZ` `bb_analyze` | `anlz1` (new) | **`bb_graph` CLOSED 8/8** — slot refilled from §1.3 #4; ANLZ-007 (test impact returns no tests) first | IMP |
 | 4 | `SEC` `bb_security` | `sec1` (new) | ACTIVE — precision audit per rule; the tool whose contract is 'leads, not findings' | DOC |
 
@@ -611,7 +611,34 @@ docs `docs/BB_GRAPH.md`, `docs/GRAPH_ENGINE.md`
 | GRPH-005 | — | **Confirmed NOT defects — and now confirmed by a PROVER rather than by reading the code.** The row carried five claims that had never been executed: (1) `maxDepthReached:0` is correct because the root IS depth 0; (2) `edgeLimit` really bounds the per-query site list; (3) `callersIfUncapped`/`calleesIfUncapped` are emitted; (4) a graph question does not mutate the index; (5) `direction` really SKIPS the other walk rather than hiding its result | `validation/tools/bb_graph/audit/grph005-close.ts` on the 1,989-file bettercap index (81,634 symbols) | **CLOSED — VERIFIED, 8 assertions, `contradicting: 0`.** (4) row census identical across four traversals — `symbols 81,634 / relationships 129,115 / files 1,988` before AND after, so the readonly open is doing its job; (1) `maxDepthReached:0` at `maxDepth:1` with every edge at `depth:0`, **and 1b proves it is not a constant**: 0 at depth 1 → 2 at depth 3; (2) `edgeLimit:5` → `maxSide:5, cappedQueries:1, reason:"caller-site-limit"`; `edgeLimit:50` → `maxSide:26, cappedQueries:0`; (2b) `edgeLimit:5000` → `cappedQueries:0` with an EMPTY reason set, i.e. no false truncation on the uncapped path; (3) both fields present, both a declared `null` (the contract's "not counted", never a silent zero); (5) `direction:"callers"` returns **0** callees while `both` returns **116**, and 5b shows one-sided (31 ms) is not slower than both (45 ms) — consistent with the other walk genuinely not running | WONTFIX — don't re-open. The claim is now executable, so a future regression fails the prover instead of being argued about |
 | GRPH-008 | — | **CLOSED AS INVALID — the defect was MY MEASUREMENT, not the engine. Filed 2026-12-09 on a 72x figure; that figure does not reproduce and the row is withdrawn rather than softened.** What I reported: the default 14-kind walk cost 5,013 ms against 113 ms for `relationshipTypes:["calls"]` on the same root, with `contains` alone at 3,151 ms for zero edges. The truth: those numbers were taken at ~03:44 while **my own `index --post` job was rewriting that exact database** (file mtime 03:48), so I was timing a read against a store being rebuilt under me. Re-measured with the writer gone, INTERLEAVED (both variants under the same machine conditions, 5 runs each, median), on THREE corpora: **bettercap/Go 1.2x · SampleApp/Dart 1.9x · gqlgen/Go 1.7x** — the default walk is within a small constant of calls-only, not 72x. Per-kind: `contains` 3 ms (was 3,151), `ALL-14` 48 ms (was 5,013), same 235 nodes / 254 edges. `EXPLAIN QUERY PLAN` was a clean `SEARCH … brain_rel_proj_type_target_idx` all along, and a direct `contains` query for the same target was **9 ms** even during the bad run — the tell I should have read before filing | `validation/tools/bb_graph/audit/grph008-remeasure.ts` (interleaved median + the machine's load average printed WITH the result), `grph008-diagnose.ts` (statement counts: **0.30 executed statements per visited node**, so the N+1 hypothesis I filed was itself false — batching would not have helped), `kind-cost.ts` (corrected per-kind) | **NOTHING WAS CHANGED IN `src/`** — there was no defect to fix. The only edit this row produced is method: `grph008-remeasure.ts` is the instrument that would have caught it, and it prints the machine's load average beside every number | **WITHDRAWN / INVALID — nothing to fix, and nothing was changed in `src/`.** The lesson, recorded because the lane is about honesty rather than tidiness: a latency claim taken while another process owns the same file is not a measurement, and I filed one. The corrected method — interleaved variants, load average printed beside every number, and re-verify before filing — is now what `grph008-remeasure.ts` enforces | WITHDRAWN |
 
-### 2.13 · `bb_impact` — code `IMP` — **LANE ACTIVE (owner `imp1`, opened 2026-12-09)**
+### 2.13 · `bb_impact` — code `IMP` — **LANE CLOSED 2026-12-09**
+
+16 rows terminal (14 VERIFIED/WONTFIX, IMP-006 applied by the Lead in slot 0, IMP-016 recorded).
+Gates: `MCP VERIFY: ALL PASS` exit 0; full 30/30 mode×option matrix through the real stdio door;
+every gate shown RED on a planted mutant first (M-C3 5, M-C4 2, M-C5 10, M-C6 6 failures).
+
+**The decisive measurement: PRECISION IS EXCELLENT, RECALL ON AMBIGUOUS NAMES WAS THE DEFECT.**
+312 reported direct dependents hand-checked at the reported call site: **0 false positives,
+0.962–1.000**. The single "miss" was the row the tool itself marked `stale:true` — the tool telling
+the reader its line had moved, correctly counted and not as a false positive.
+
+**IMP-003 — the real defect, now declared.** `read` has **25 stored copies and 638 real dependents**;
+`bb_impact` reported 3 of them with **nothing in the payload saying so**. Measured census: **8,948
+invisible dependents across 691 multi-copy names, 416 of 691 (60%) lose more than half their true
+dependents, and 0 of 691 declared it.** It now declares **691/691**, in `bb_graph`'s exact field
+names plus a plain-language `scopeStatement` placed next to `totalCountIfKnown`. Verified live:
+`crossCopy {nameMatches:25, dependentsAcrossCopies:638, pickedDependents:50}` and a sentence naming
+the picked copy and the 588 dependents not in the answer.
+
+**A genuine win for bb over grep, and an honest loss:** on a unique name bb **beats** bare-name grep
+(`WalletResult` 15 files vs 10 — grep cannot see named constructors); on multi-copy names it loses
+(`createSession` 7 vs 41), which is IMP-003 quantified rather than argued.
+
+Multi-language Rust/Ruby/Java/C/C++ **5/5 exact**; Go on bettercap 27–139 ms. Latency **9/9 roots
+inside the 3,000 ms deadline**, worst p95 **698 ms** on a 1,358-dependent hub.
+
+**Two gate defects the lane found in its own gates** (both real): a prover that *skipped* when the
+field was absent, and a `payloadBytes` check measuring the JSON-RPC frame instead of the payload. — **LANE ACTIVE (owner `imp1`, opened 2026-12-09)**
 
 Handler `src/mcp/tools/bb_impact/handler.ts` · engine `src/lsp/impact.ts` ·
 `src/intelligence/analysis/impact.ts` · docs `docs/BB_IMPACT.md`, `docs/tools/bb_impact.md` ·
