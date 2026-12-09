@@ -1,0 +1,14 @@
+=== ASK-009 GREEN — the floor is consulted before the scan ===
+date: 2026-12-09T01:34:03-05:00
+
+  ok: the sentence does not claim the query found no close match
+  ok: the reason is reachable from the answer engine's cause table (not the unlisted default)
+  ok: no-vector-above-threshold still means a comparison happened
+
+16/16 passed
+ASK-009: PASS
+
+--- the live answer on the read-only SampleApp index ---
+answer: Note: the configured embedding space covers only 146 of 262,907 indexed symbols (0.056%), which is under the 5% floor at which a similarity ranking is presented as "the configured space". The vector route was therefore NOT run: a scan over that share would rank the symbols that happen to be embedded rather than your codebase. The matches below are LEXICAL over the whole corpus. The cause is an unfinished embedding backfill, not your question or your query — re-run `bb index` to fill the space, and the vector route re-arms automatically once the floor is cleared.
+[retrieval: method=keyword-fallback, queryModel=nvidia/nemotron-3.5-embed-8b, indexModel=nvidia/nemotron-3.5-embed-8b, dimension=4096, embeddingCoverage=0% (146/262907 symbols embedded in this model space), libraryCoverage=3% (6623/262907 across all models), reason=configured-space-under-covered, scanned=0/20000, keywordMatches=5554 (capped), candidates=0]
+[bounds: returned=5, totalMatches=5554, truncated=true, truncationReason=the keyword match set was capped by the lexical engine's own bound; 5554 match(es) were ranked, and this page shows 5]

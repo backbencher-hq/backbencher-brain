@@ -34,7 +34,7 @@ import type { ProjectID } from "../../project/schema"
 import type { SemanticResult, SemanticSearchOptions, SemanticSearchResults } from "../contracts"
 import { readSymbolSnippet } from "../source-utils"
 import { makeProvenance } from "../evidence"
-import { planEmbeddingSpaces, readEmbeddingSpaces, resolveConfiguredEmbeddingModel, type EmbeddingSpacePlan } from "../../brain/semantic/embedding-spaces"
+import { MIN_CONFIGURED_SPACE_COVERAGE, planEmbeddingSpaces, readEmbeddingSpaces, resolveConfiguredEmbeddingModel, type EmbeddingSpacePlan } from "../../brain/semantic/embedding-spaces"
 
 declare module "../contracts" {
   interface SemanticResult {
@@ -550,6 +550,54 @@ export async function semanticVectorSearch(
     // declares the model/coverage it compared.
   }
   const fallbackExtras = pendingBackfillNote ? { extraUnknowns: [pendingBackfillNote] } : {}
+
+  // ── ASK-009: THE FLOOR IS ENFORCED HERE, OR IT IS NOT A GUARD AT ALL ─────
+  //
+  // `planEmbeddingSpaces` computed `compareModel = null` for an under-covered
+  // space and NOTHING read it: the scan below is gated by `queryModel` and
+  // `dimension`, which come from the embedding call, not from the plan. So the
+  // documented rule — "a project with <5% configured-space coverage can never
+  // return an undeclared keyword answer" — was a comment. Measured on a
+  // read-only SampleApp store: `compareModel=null` (coverage 0.056%) beside
+  // `scanned=146, dimension=4096, measured=true`.
+  //
+  // Two harms, and the second is the one that matters:
+  //   1. A scan over 146 of 262,907 rows cannot produce a semantic answer. Its
+  //      top score is a similarity between the QUESTION and whatever 146 symbols
+  //      happened to be embedded first — alphabetically, by `entity_id`. If that
+  //      page clears DENSE_MODEL_FLOOR the answer is returned as a VECTOR answer
+  //      with a published similarity mean, which reads as "these are the best
+  //      matches in your codebase". They are the best of 0.06%.
+  //   2. When it does NOT clear the floor the fallback reason is
+  //      `no-vector-above-threshold` — a reason whose documented meaning is
+  //      "vectors WERE compared and none cleared the floor". That is a verdict
+  //      about the QUERY, printed for a corpus that was 99.94% unexamined.
+  //
+  // So the plan's verdict decides, before the scan runs. `compareModel === null`
+  // while a query vector exists means the configured space is unusable, and the
+  // honest route is the lexical one with a reason that names the coverage, not
+  // the query. The floor therefore never "disables the only vector answers this
+  // store produces" (the reason it was left unread): a store under the floor has
+  // no vector answer to lose, only a 146-row scan that was never going to be
+  // representative. `configured-space-under-covered` is the reason that says so.
+  if (spacePlan && spacePlan.compareModel === null) {
+    const underCovered = await measureCounts(raw, projectId, queryModel, dimension)
+    const covered = (underCovered.comparableSymbols > 0 || underCovered.librarySymbols > 0)
+      ? underCovered.comparableCoverage
+      : 0
+    return await keywordFallback(projectId, query, options, maxResults, "configured-space-under-covered", {
+      comparison: underCovered,
+      scan: emptyScan(),
+      ...(embeddingBound ? { embeddingBound } : {}),
+      extraUnknowns: [
+        `The configured embedding space ${queryModel} covers ${underCovered.comparableEmbeddings} of ${underCovered.librarySymbols} indexed symbols ` +
+          `(${(covered * 100).toFixed(3)}%), below the ${(MIN_CONFIGURED_SPACE_COVERAGE * 100).toFixed(0)}% floor at which a vector answer is presented as "the configured space". ` +
+          `A scan over that share cannot rank the codebase — it would rank the ${underCovered.comparableEmbeddings} symbols that happen to be embedded — so it was not run and this answer is LEXICAL over the whole corpus. ` +
+          `The cause is an unfinished backfill, not your question: \`bb index\` (or \`bb index --force\`) fills the space.`,
+        ...(pendingBackfillNote ? [pendingBackfillNote] : []),
+      ],
+    })
+  }
 
   // Coverage is measured AFTER the query vector exists, for the model and width
   // that will actually be compared — not for the whole library. The two numbers

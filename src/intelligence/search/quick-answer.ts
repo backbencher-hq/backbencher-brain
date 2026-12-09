@@ -31,6 +31,7 @@ import { existsSync } from "node:fs"
 import { BrainDatabase } from "../../brain/database"
 import type { ProjectID } from "../../project/schema"
 import { semanticVectorSearch } from "./semantic-search"
+import { MIN_CONFIGURED_SPACE_COVERAGE } from "../../brain/semantic/embedding-spaces"
 import { searchSymbols } from "./symbol-search"
 import { fileUnchangedSince } from "../../brain/freshness"
 import { makeProvenance, type EvidenceProvenance } from "../evidence"
@@ -944,6 +945,28 @@ function fallbackCause(reason: string | undefined, retrieval: ReturnType<typeof 
         sentence:
           "Note: vectors were compared and the best scorers no longer resolve to indexed symbols (a stale embedding row), so the matches below are lexical rather than semantic. This is an index-consistency problem, not a coverage problem.",
       }
+    // ── the floor refused the space: nothing was compared ON PURPOSE ─────────
+    // This reason is the one a MEASURED decision produces, so it is the only
+    // fallback reason that states the coverage as the cause. `no-vector-above-
+    // threshold` used to carry this case, and it carries the opposite meaning:
+    // it says the vectors were compared and the QUERY found no close match. On
+    // an under-covered space that verdict is about the 0.06% that happened to
+    // be embedded, not about the question (ASK-009).
+    case "configured-space-under-covered": {
+      const covered = retrieval.embeddingCoverage
+      const share = covered
+        ? `${covered.embedded.toLocaleString()} of ${covered.symbols.toLocaleString()} indexed symbols (${(covered.ratio * 100).toFixed(3)}%)`
+        : "a share below the coverage floor"
+      return {
+        compared: false,
+        sentence:
+          `Note: the configured embedding space covers only ${share}, which is under the ` +
+          `${(MIN_CONFIGURED_SPACE_COVERAGE * 100).toFixed(0)}% floor at which a similarity ranking is presented as "the configured space". ` +
+          `The vector route was therefore NOT run: a scan over that share would rank the symbols that happen to be embedded rather than your codebase. ` +
+          `The matches below are LEXICAL over the whole corpus. The cause is an unfinished embedding backfill, not your question or your query — ` +
+          `re-run \`bb index\` to fill the space, and the vector route re-arms automatically once the floor is cleared.`,
+      }
+    }
     default:
       // An unlisted reason is DECLARED as unlisted. Inventing a cause here is the
       // defect this function exists to end, so the answer says what it knows.

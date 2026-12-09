@@ -145,6 +145,28 @@ close semantic match" from "this question was never shown to most of the index".
 The percentage is rounded **down** (146/262,865 prints as `0.056%`), because a sentence whose
 job is to disclose how little was compared must not round it up.
 
+### The coverage floor is enforced, not advisory
+
+A configured space covering less than **5%** of indexed symbols is refused **before the scan
+runs**. This is the `configured-space-under-covered` route: the answer reports the measured
+coverage, states that the vector route was deliberately not run, and answers lexically over
+the whole corpus.
+
+The alternative — scanning the sliver anyway — produces two failure modes, and the second one
+is the worse of them:
+
+- if a candidate clears the similarity floor, the answer is published as a **vector** answer
+  with a similarity mean, which reads as "these are the best matches in your codebase" when
+  they are the best of 0.06%;
+- if none clears it, the reason is `no-vector-above-threshold`, whose documented meaning is
+  "*vectors were compared and none cleared the floor*" — a verdict on **the query**, printed
+  for a corpus that was 99.94% unexamined.
+
+So the floor never removes an answer that a store could have given: a store under the floor
+has no representative vector answer to lose. It only stops a thin scan from being dressed as
+one. The gate is `script/m13/verify-ask-009-floor-enforced.ts`, and it asserts the plan's
+verdict **and** that the search path reads it before reading any embedding row.
+
 ### Route and measured facts
 
 | field | meaning |
@@ -209,8 +231,9 @@ names the reason. The reasons have different remedies:
 | reason | meaning |
 | --- | --- |
 | `embedding-timeout` | the provider did not answer inside the ask-time bound (2 s by default; `BB_EMBEDDING_TIMEOUT_MS` raises it). **Nothing was compared and nothing was embedded** — there is no local fallback space. This is a provider-latency problem, not a coverage problem, so the remedy is a longer bound or a faster provider, never a re-embed |
+| `configured-space-under-covered` | the configured embedding space covers less than **5%** of indexed symbols, so the vector route was **not run**. A similarity ranking over that share would rank the symbols that happen to be embedded, not the codebase — and if it were run and returned nothing above the floor, the reason would read `no-vector-above-threshold`, which is a verdict on the *query*, printed for a corpus that was almost entirely unexamined. The answer reports the measured coverage, says the cause is an unfinished backfill, and answers lexically over the whole corpus. The remedy is `bb index` (or `bb index --force`); the vector route re-arms as soon as the floor is cleared |
 | `degenerate-query-vector` | the query produced an all-zero vector — usually an identifier or terms outside the provider model's vocabulary. **Nothing was compared**; the cause is in the query, not the index |
-| `no-vector-above-threshold` | vectors WERE compared and none cleared the floor |
+| `no-vector-above-threshold` | vectors WERE compared and none cleared the floor. This is a verdict on the **query**, and it is only reachable when the compared space had to be usable — see `configured-space-under-covered` for the case where it is not |
 | `no-matching-model-embeddings` | no stored embedding matches the query's model — expected after a model or tokenizer change until the project is re-embedded |
 | `no-query-vector` | the embedding step returned nothing at all |
 | `embedding-error` | the embedding step threw |
