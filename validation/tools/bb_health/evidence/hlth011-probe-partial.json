@@ -1,0 +1,27 @@
+{
+ "coverage": [
+  {
+   "k": "function",
+   "total": 20,
+   "embedded": 20
+  },
+  {
+   "k": "interface",
+   "total": 20,
+   "embedded": 19
+  },
+  {
+   "k": "property",
+   "total": 20,
+   "embedded": 20
+  }
+ ],
+ "partiallyCoveredKinds": [
+  "interface"
+ ],
+ "zeroCoveredKinds": [],
+ "reportUnembeddedKinds": [],
+ "renderedLine": "(absent)",
+ "INVENTED_KINDS": [],
+ "claimsNeverAttempted": false
+}

@@ -8,6 +8,7 @@
 // measured value that proved it, so a future regression shows the number, not
 // just a red tick.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from "node:fs"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { Harness } from "../m13/harness"
@@ -19,6 +20,58 @@ import { getUnifiedHealth, formatUnifiedHealth } from "../../src/intelligence/he
 import { createToolHandlers } from "../../src/mcp/tool-handlers"
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { validateToolArguments } from "../../src/mcp/tool-validation"
+
+// ── HLTH-011: this gate SUPPLIES the embedding provider block 8 needs ───────
+//
+// Block 8 asserts that `verbose` prints an `embedded kinds:` line and that a
+// store with every kind embedded does NOT invent an `unembedded kinds:` line.
+// Both are assertions about VECTORS. The fixture indexed 30 files and called
+// `flushBackgroundEmbeddings()` hoping vectors would appear — but on a host with
+// no provider configured ZERO rows are written, so:
+//
+//   `embedded kinds:` could never appear      -> FAIL, permanently
+//   `unembedded kinds: function=30` appeared  -> the second check fired on a
+//                                                store where nothing was
+//                                                embedded at all
+//
+// So these two checks sat red since they were written, and a permanently-red
+// check hides a real regression exactly as well as a permanently-green one.
+// This is the same defect ASK-008 fixed in verify-ask-honesty.ts, and the same
+// remedy: a local, deterministic, OpenAI-compatible /embeddings endpoint. No
+// network egress, no key, no account. It is configured BEFORE any index run,
+// because configuring it late would leave the same empty table.
+function stubVector(text: string): number[] {
+  const v = new Array(8).fill(0.1)
+  for (const ch of text.toLowerCase()) v[ch.charCodeAt(0) % 8] += 1
+  const norm = Math.sqrt(v.reduce((a, b) => a + b * b, 0))
+  return v.map((x) => x / norm)
+}
+const embeddingServer = createServer((req, res) => {
+  if (req.url && req.url.endsWith("/embeddings") && req.method === "POST") {
+    let body = ""
+    req.on("data", (chunk) => (body += chunk))
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(body)
+        const inputs = Array.isArray(parsed.input) ? parsed.input : [parsed.input]
+        res.writeHead(200, { "Content-Type": "application/json" })
+        res.end(JSON.stringify({ model: parsed.model, data: inputs.map((t: string, index: number) => ({ embedding: stubVector(String(t)), index })), usage: { total_tokens: inputs.length } }))
+      } catch (e: any) {
+        res.writeHead(400)
+        res.end(JSON.stringify({ error: e?.message ?? "bad request" }))
+      }
+    })
+    return
+  }
+  res.writeHead(404)
+  res.end("not found")
+})
+await new Promise<void>((resolve) => embeddingServer.listen(0, "127.0.0.1", resolve))
+const stubPort = (embeddingServer.address() as any).port
+process.env.BB_EMBEDDING_BASE_URL = `http://127.0.0.1:${stubPort}`
+process.env.BB_EMBEDDING_API_KEY = "health-deep-stub"
+process.env.BB_EMBEDDING_MODEL = "health-deep-stub-8d"
+delete process.env.BB_EMBEDDING_DISABLED
 
 const harness = new Harness({
   issue: "M64",
@@ -745,6 +798,143 @@ const drop = (root: string, pid: string) => {
     harness.check("HLTH-008: the handler derives health from the report's status, not a second list",
       /report\.healthStatus/.test(handlerCode) && !/structuralVoids/.test(handlerCode),
       "one predicate, so the descriptor and the code cannot describe different rules")
+  } finally { drop(root, pid) }
+}
+
+
+// ══ 15. HLTH-011: "never attempted" must mean zero, not "one missing" ═════
+//
+// THE DEFECT. The `unembeddedKinds` field is declared as "Symbol kinds with ZERO
+// embeddings — unattempted, not partial", and the rendered line says "these
+// symbols are NOT semantically searchable (never attempted, not partially
+// covered)". The query behind it was
+//
+//   WHERE NOT EXISTS (embedding for s.id) GROUP BY s.symbol_type
+//
+// which returns a kind whenever ANY ONE of its symbols lacks a vector. So a kind
+// that was 19 of 20 embedded — the definition of partially covered — was
+// published under a sentence that explicitly denies partial coverage. Measured:
+// one partially-covered kind, zero zero-covered kinds, and the report said
+// "interface=1 ... never attempted, not partially covered".
+//
+// This is HLTH-001's class in another field: a reassuring claim the measurement
+// does not support. It needs BOTH arms, because a fix that silences the false
+// claim by silencing the true one is the same defect facing the other way.
+{
+  const seed = async (embed: (kind: string, emb: any) => boolean) => {
+    const root = mkdtempSync(path.join(tmpdir(), "bb-h64-kinds-"))
+    mkdirSync(path.join(root, "src"), { recursive: true })
+    for (let i = 0; i < 20; i++) writeFileSync(path.join(root, "src", `f${String(i).padStart(3, "0")}.ts`), `export function fn${i}(): number {\n  return ${i}\n}\nexport interface I${i} { a: number }\n`)
+    const pid = getProjectId(root)
+    await indexProjectParallel(pid as any, root, {})
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+    // HLTH-011 controls the coverage EXACTLY, so it starts from an empty vector
+    // table: the stub provider this gate now configures writes a vector for every
+    // symbol, which would make every kind fully covered and the PARTIAL arm
+    // unreachable. Clearing first is what makes each arm a controlled experiment
+    // rather than a race against the background drain.
+    raw.prepare("DELETE FROM brain_semantic_embedding WHERE project_id=?").run(pid)
+    const ins = raw.prepare("INSERT INTO brain_semantic_embedding (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, embedding_blob, vector_dimension, content_hash, last_updated) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    const blob = Buffer.alloc(1024)
+    const byKind = raw.prepare("SELECT symbol_type k, id FROM brain_symbol WHERE project_id=? ORDER BY symbol_type, id").all(pid) as any[]
+    const seen: Record<string, number> = {}
+    for (const row of byKind) {
+      seen[row.k] = (seen[row.k] ?? 0) + 1
+      if (embed(row.k, seen[row.k])) ins.run(`${pid}:emb:${row.id}`, pid, row.id, row.k, "m", "", blob, 256, "h", Date.now())
+    }
+    const coverage = raw.prepare(`SELECT s.symbol_type k, COUNT(*) total,
+      SUM(CASE WHEN EXISTS(SELECT 1 FROM brain_semantic_embedding e WHERE e.entity_id=s.id) THEN 1 ELSE 0 END) embedded
+      FROM brain_symbol s WHERE s.project_id=? GROUP BY s.symbol_type`).all(pid) as any[]
+    return { root, pid, coverage }
+  }
+
+  // ── arm 1: PARTIAL coverage must NOT be called "never attempted" ────────
+  {
+    // embed everything except the last symbol of 'interface'
+    const { root, pid, coverage } = await seed((kind, emb) => !(kind === "interface" && emb === 20))
+    try {
+      const partial = coverage.filter((c: any) => c.embedded > 0 && c.embedded < c.total).map((c: any) => c.k)
+      harness.check("HLTH-011: the fixture really does have a PARTIALLY covered kind", partial.includes("interface"), `partially covered=${JSON.stringify(partial)} coverage=${JSON.stringify(coverage)}`)
+      const r: any = await getUnifiedHealth(pid, root, { verbose: true })
+      const reported = (r.embeddings.unembeddedKinds ?? []).map((x: any) => x.kind)
+      harness.negative("HLTH-011: a partially covered kind is NOT published as 'never attempted'",
+        !reported.some((k: string) => partial.includes(k)),
+        `reported=${JSON.stringify(reported)} but ${JSON.stringify(partial)} are PARTIALLY covered — the line promises "not partially covered"`)
+      const line = formatUnifiedHealth(r).split("\n").find((l: string) => l.startsWith("unembedded kinds:")) ?? ""
+      harness.negative("HLTH-011: and the rendered line does not make the claim", !/never attempted/.test(line), line.slice(0, 130) || "(absent, correct)")
+    } finally { drop(root, pid) }
+  }
+
+  // ── arm 2 (NEGATIVE CONTROL): true zero coverage MUST still be reported ──
+  {
+    // embed ONLY 'function'; interface and property stay at 0
+    const { root, pid, coverage } = await seed((kind) => kind === "function")
+    try {
+      const zero = coverage.filter((c: any) => c.embedded === 0).map((c: any) => c.k).sort()
+      const r: any = await getUnifiedHealth(pid, root, { verbose: true })
+      const reported = (r.embeddings.unembeddedKinds ?? []).map((x: any) => x.kind).sort()
+      harness.check("HLTH-011: a kind with ZERO embeddings is still reported",
+        JSON.stringify(reported) === JSON.stringify(zero),
+        `reported=${JSON.stringify(reported)} zero-covered=${JSON.stringify(zero)} — a fix that hides the true claim too is the same defect facing backwards`)
+      const line = formatUnifiedHealth(r).split("\n").find((l: string) => l.startsWith("unembedded kinds:")) ?? ""
+      harness.check("HLTH-011: and it names how many symbols are unreachable", /interface=20/.test(line), line.slice(0, 150))
+      // The COUNT must be the kind's size, because an unattempted kind is wholly unreachable.
+      const iface = (r.embeddings.unembeddedKinds ?? []).find((x: any) => x.kind === "interface")
+      const ifaceTotal = (coverage.find((c: any) => c.k === "interface") as any)?.total
+      harness.check("HLTH-011: the count equals the kind's whole population", iface?.count === ifaceTotal, `count=${iface?.count} total=${ifaceTotal}`)
+    } finally { drop(root, pid) }
+  }
+}
+
+
+// ══ 16. HLTH-011b: the verbose aggregates must not run on a DEFAULT call ══
+//
+// I introduced this while fixing HLTH-011. The field is documented "Verbose
+// output only" and both its neighbours are gated, but the kind query was NOT —
+// so the fix ran a per-symbol correlated EXISTS on every default call. Measured
+// on this repo's 262,907-symbol SampleApp index: a default `bb_health` that took
+// 376 ms stopped completing inside 240 s.
+//
+// A correctness fix that costs 600x latency is a regression, and the fixture
+// gates could not see it: every fixture is a handful of symbols, where the query
+// is instant. So this asserts the GATING STRUCTURALLY (the source), plus a
+// wall-clock bound on a fixture large enough to expose a per-symbol probe.
+{
+  const src = readFileSync(path.resolve("src/intelligence/health/health-provider.ts"), "utf8")
+  // The call site must be conditional on verbose, not unconditional.
+  harness.check("HLTH-011b: the kind census is VERBOSE-GATED at its call site",
+    /unembeddedKinds: options\.verbose === true \? kindsWithNoEmbeddings\(/.test(src),
+    "an ungated per-symbol EXISTS runs on every default call")
+  // Comments are stripped first: the banner RECORDS the old form (it has to — it
+  // is why the gate exists), and a grep that cannot tell code from prose about
+  // the code is not a gate. Block 10 learned this already.
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "")
+  harness.negative("HLTH-011b: it is not called unconditionally anywhere",
+    !/unembeddedKinds: kindsWithNoEmbeddings\(raw, projectId\),/.test(code),
+    "that form is what timed out a 262,907-symbol index")
+
+  // Wall-clock: a default call on 400 symbols must stay cheap. The bound is
+  // generous (5 s) because it is here to catch a per-symbol scan, not to pin
+  // this host's speed — the probe that caught the regression was 600x, not 2x.
+  const N = 400
+  const { root, pid } = await fixture(N)
+  try {
+    const t0 = Date.now()
+    const def: any = await getUnifiedHealth(pid, root, {})
+    const defMs = Date.now() - t0
+    harness.check("HLTH-011b: a DEFAULT call on 400 symbols stays under 5 s",
+      defMs < 5000, `${defMs} ms`)
+    harness.check("HLTH-011b: a default call publishes an EMPTY kind census",
+      Array.isArray(def.embeddings.unembeddedKinds) && def.embeddings.unembeddedKinds.length === 0,
+      JSON.stringify(def.embeddings.unembeddedKinds))
+    // ...and verbose DOES populate it (when there is something to report), so the
+    // gating is not just "the feature is off".
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+    raw.prepare("DELETE FROM brain_semantic_embedding WHERE project_id=?").run(pid)
+    const verbose: any = await getUnifiedHealth(pid, root, { verbose: true })
+    harness.check("HLTH-011b: verbose still DOES the work, so the gate is not a disable",
+      verbose.embeddings.unembeddedKinds.length > 0,
+      `unembeddedKinds=${JSON.stringify(verbose.embeddings.unembeddedKinds.slice(0, 3))}`)
   } finally { drop(root, pid) }
 }
 

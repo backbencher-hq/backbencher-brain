@@ -1,0 +1,12 @@
+{
+ "symbols": 30,
+ "embeddings": 30,
+ "everySymbolEmbedded": true,
+ "embeddedKinds": [
+  "function"
+ ],
+ "unembeddedSymbols": 0,
+ "reportUnembeddedKinds": [],
+ "renderedLine": "(absent)",
+ "INVENTS_A_CLAIM": false
+}

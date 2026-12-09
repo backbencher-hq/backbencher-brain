@@ -101,14 +101,56 @@ exactly, no valid file is counted, and the total equals the population. Real
 corpora corroborate it: bettercap (Go) 8 syntax errors against 8 in the DB, and
 this repo 121.
 
+## 5b · AT SCALE — SampleApp, 262,907 symbols — `evidence/hlth-crosscheck-sampleapp.json`
+
+The Go corpus proves the arithmetic; the big one proves it at scale, and the
+**251 unparseable files** are exactly where a count could drift.
+
+```
+files                 5711    5711        imports        25397   25397
+symbols               262907  262907      syntaxErrors   251     251
+relationships         980883  980883      recordedParse  251     251
+embeddings            59910   59910       indexedFiles   5711    5711
+freshness.checked     5711    5711        discovered     5712    5712
+syntaxErrorFiles.len  251     251    pop identity 251 = 251
+```
+
+**12 checks, 0 disparities.** Syntax attribution also agrees at scale, across 8
+languages: `sql 233, cpp 6, tsx 6, c 2, css 1, html 1, kotlin 1, objective-c 1`.
+
+**A performance regression was found here, and it was mine.** My first HLTH-011
+fix left a per-symbol correlated `EXISTS` ungated on the default path, and a
+default call on this corpus went from **376 ms to not completing inside 240 s**.
+Fixtures are too small to see a per-symbol probe — the big corpus is the only
+place that class of defect is visible. The call is now verbose-gated (376 ms
+default, 2,721 ms verbose), and `HLTH-011b` in `verify-health-deep` asserts the
+gating structurally so it cannot come back.
+
 ## 6 · The real MCP stdio door
 
 ```
 BB_DATA_DIR=… bun run script/verify-mcp.ts
   ok: MCP initialize handshake
+  ok: tools/list advertises exactly the registered public tools
+  ok: bb_search returns the symbol
   ok: bb_health returns counts
   …
-MCP VERIFY: ALL PASS   exit 0
+MCP VERIFY: ALL PASS
+exit: 0
+```
+Log: `evidence/hlth-mcp-stdio.txt`.
+
+## 6b · Both CLI doors, all three states — `work/hlth009-both-doors.sh`
+
+The lesson HLTH-009 taught: a fix verified at the door it changed is not verified.
+`bb health` and `bb tool bb_health` on the SAME store, in all three states:
+
+```
+state                              bb health   bb tool   agree
+undetermined (default)             exit=0      exit=0    yes
+unhealthy (--integrity)            exit=1      exit=1    yes
+unhealthy (cheap path, shortfall)  exit=1      exit=1    yes
+BOTH DOORS AGREE IN ALL STATES: PASS
 ```
 
 Spawned `bb mcp`, handshake, `tools/list`, `tools/call` — the same path an agent

@@ -1,0 +1,35 @@
+{
+ "coverage": [
+  {
+   "k": "function",
+   "total": 20,
+   "embedded": 20
+  },
+  {
+   "k": "interface",
+   "total": 20,
+   "embedded": 0
+  },
+  {
+   "k": "property",
+   "total": 20,
+   "embedded": 0
+  }
+ ],
+ "zeroCoveredKinds": [
+  "interface",
+  "property"
+ ],
+ "reportUnembeddedKinds": [
+  {
+   "kind": "interface",
+   "count": 20
+  },
+  {
+   "kind": "property",
+   "count": 20
+  }
+ ],
+ "renderedLine": "unembedded kinds: interface=20 property=20 — these symbols are NOT semantically searchable (never attempted, not partially covered)",
+ "NEGATIVE_CONTROL_PASSES": true
+}

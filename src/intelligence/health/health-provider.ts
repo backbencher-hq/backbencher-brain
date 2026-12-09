@@ -469,10 +469,39 @@ function parseArray(value: unknown): unknown[] {
  */
 function kindsWithNoEmbeddings(raw: any, projectId: string): Array<{ kind: string; count: number }> {
   try {
+    // HLTH-011: THIS FUNCTION ANSWERED A DIFFERENT QUESTION THAN ITS NAME, and
+    // the difference was printed as a false claim.
+    //
+    // It used to be `WHERE NOT EXISTS (... e.entity_id = s.id) GROUP BY kind`,
+    // which returns a kind whenever ANY ONE of its symbols lacks a vector. The
+    // caller's contract — declared on the `unembeddedKinds` field and in the
+    // rendered line — is "kinds with ZERO embeddings: unattempted, NOT partially
+    // covered". So a kind that was 19 of 20 embedded was published as
+    // "never attempted, not partially covered" — the exact inverse of the truth
+    // for that kind. Measured on a fixture with `interface` at 19/20 and no kind
+    // at 0/20:
+    //
+    //   report.unembeddedKinds = [{kind:"interface", count:1}]
+    //   rendered: "unembedded kinds: interface=1 — these symbols are NOT
+    //              semantically searchable (never attempted, not partially covered)"
+    //   but coverage: interface 19/20 embedded, function 20/20, property 20/20
+    //
+    // A kind is now reported only when it has NO embedded symbol at all, which is
+    // what the field says. Partial coverage is a DIFFERENT fact and is already
+    // reported by the per-language searchability line and by the coverage
+    // percentages; folding it into a line that promises "never attempted" is how
+    // a reader concludes the embedder skipped a kind it actually handled.
+    //
+    // The kind is also grouped over its TOTAL so `count` is the number of
+    // unembedded symbols in a kind that was never attempted — which equals the
+    // kind's size by definition, and is what makes the count meaningful.
     const rows = raw.prepare(
       "SELECT s.symbol_type AS kind, COUNT(*) AS c FROM brain_symbol s " +
       // no `e.project_id` here — see the banner above. One parameter.
       "WHERE s.project_id = ? AND NOT EXISTS (SELECT 1 FROM brain_semantic_embedding e WHERE e.entity_id = s.id) " +
+      // ...and no embedded symbol of this kind, so the kind is genuinely unattempted.
+      "AND NOT EXISTS (SELECT 1 FROM brain_symbol s2 JOIN brain_semantic_embedding e2 ON e2.entity_id = s2.id " +
+      "WHERE s2.project_id = s.project_id AND s2.symbol_type = s.symbol_type) " +
       "GROUP BY s.symbol_type ORDER BY c DESC",
     ).all(projectId) as any[]
     return rows.map((row) => ({ kind: String(row.kind), count: Number(row.c) }))
@@ -2035,7 +2064,23 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       // kinds are not partially covered; they are not attempted at all, and
       // that is a fact the reader could not see.
       embeddedByEntityType: entityTypeRows.map((row) => ({ entityType: String(row.entity_type), count: Number(row.c) })),
-      unembeddedKinds: kindsWithNoEmbeddings(raw, projectId),
+      // HLTH-011, part two: GATED ON VERBOSE, like the two aggregates either
+      // side of it.
+      //
+      // The field is documented "Verbose output only". The first fix added a
+      // SECOND correlated EXISTS to the query — "no embedded symbol of this
+      // kind" — which is the same per-symbol probe the banner above measures at
+      // ~10ms/symbol when the wrong index is chosen. Left ungated it ran on every
+      // DEFAULT call, and on this repo's 262,907-symbol SampleApp index a default
+      // `bb_health` stopped completing inside 240 s. The CLI, whose provider is
+      // the same code, went from 5 s to timing out: I introduced a performance
+      // regression while fixing a correctness defect, and only a timing check
+      // against the big corpus caught it.
+      //
+      // Both neighbours are already gated (`entityTypeRows` above, the
+      // `embeddedByLanguage` join below), so the field's contract and the code
+      // now agree: a default call does not pay for it.
+      unembeddedKinds: options.verbose === true ? kindsWithNoEmbeddings(raw, projectId) : [],
       // the join. `searchablePercent` is the share of that language's
       // symbols a semantic query can reach at all; a language at 0% is invisible
       // to bb_ask no matter how healthy the project looks overall.

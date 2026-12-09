@@ -1,0 +1,120 @@
+{
+ "corpus": {
+  "root": "<corpus-root>/SampleApp",
+  "files": 5711,
+  "symbols": 262907,
+  "reportMs": 562489
+ },
+ "healthStatus": "undetermined",
+ "allCountsAgree": true,
+ "disparities": [],
+ "checks": [
+  {
+   "label": "counts.files",
+   "report": 5711,
+   "db": 5711,
+   "agree": true
+  },
+  {
+   "label": "counts.symbols",
+   "report": 262907,
+   "db": 262907,
+   "agree": true
+  },
+  {
+   "label": "counts.relationships",
+   "report": 980883,
+   "db": 980883,
+   "agree": true
+  },
+  {
+   "label": "counts.imports",
+   "report": 25397,
+   "db": 25397,
+   "agree": true
+  },
+  {
+   "label": "counts.syntaxErrors",
+   "report": 251,
+   "db": 251,
+   "agree": true
+  },
+  {
+   "label": "counts.recordedParseFailures",
+   "report": 251,
+   "db": 251,
+   "agree": true
+  },
+  {
+   "label": "embeddings.total",
+   "report": 59910,
+   "db": 59910,
+   "agree": true
+  },
+  {
+   "label": "freshness.checked",
+   "report": 5711,
+   "db": 5711,
+   "agree": true
+  },
+  {
+   "label": "indexStatus.indexedFiles",
+   "report": 5711,
+   "db": 5711,
+   "agree": true
+  },
+  {
+   "label": "indexStatus.totalFilesDiscovered",
+   "report": 5712,
+   "db": 5712,
+   "agree": true
+  },
+  {
+   "label": "counts.syntaxErrorFiles.length",
+   "report": 251,
+   "db": 251,
+   "agree": true
+  },
+  {
+   "label": "pop identity (syntax+declared+unexplained=recorded)",
+   "report": 251,
+   "db": 251,
+   "agree": true
+  }
+ ],
+ "attributionAtScale": {
+  "reportByLang": {
+   "sql": 233,
+   "cpp": 6,
+   "tsx": 6,
+   "c": 2,
+   "css": 1,
+   "html": 1,
+   "kotlin": 1,
+   "objective-c": 1
+  },
+  "dbByLang": {
+   "sql": 233,
+   "cpp": 6,
+   "tsx": 6,
+   "c": 2,
+   "css": 1,
+   "html": 1,
+   "kotlin": 1,
+   "objective-c": 1
+  },
+  "agrees": true
+ },
+ "renderedHead": [
+  "project: <corpus-root>/SampleApp",
+  "projectId: 7baab08fedaf7aa67a927f3908243a282e890c15",
+  "health: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured.",
+  "files=5711 symbols=262907 relationships=980883 imports=25397 syntaxErrors=251",
+  "freshness: 5683 fresh / 28 of 5711 stale / 0 missing (5711/5711 checked, complete)",
+  "freshness why: 5683 fresh by mtime+size only (file not read — a same-size edit preserving the mtime reads as fresh); 28 stale: content changed (reindex these)",
+  "embeddings: 59910 rows / 59909 entities / 22.8% of symbols (library-wide, 59909/262907 across 2 space(s)) · last run: 0 embedded (at 2026-12-09 07:54Z; the LIVE coverage above is n/a)",
+  "models: nvidia/nemotron-3.5-embed-8b:59219[4096] nvidia/nemotron-3.5-embed-8b:free:691[4096]",
+  "cross-language: 4 evidenced edge(s) — a stored mechanism justifies each one (4 flagged edge(s) in the store)",
+  "schema: 1 (m13-universal-brain), 22 tables"
+ ]
+}
