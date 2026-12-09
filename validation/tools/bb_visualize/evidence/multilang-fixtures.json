@@ -1,0 +1,174 @@
+[
+ {
+  "lang": "rust",
+  "totalNodesAvailable": 9,
+  "returned": 9,
+  "links": 10,
+  "languageCensus": {
+   "rust": 9
+  },
+  "kindCensus": {
+   "struct": 1,
+   "method": 3,
+   "function": 2,
+   "property": 1,
+   "module": 1,
+   "impl": 1
+  },
+  "regions": [
+   [
+    "src/engine.rs",
+    7
+   ],
+   [
+    "src/main.rs",
+    2
+   ]
+  ],
+  "htmlBytes": 140530,
+  "htmlDeclaresLayout": true,
+  "symbols": [
+   "Engine:struct",
+   "new:method",
+   "step:method",
+   "run:method",
+   "run:function",
+   "name:property",
+   "engine:module",
+   "Engine::r#impl:impl",
+   "main:function"
+  ]
+ },
+ {
+  "lang": "ruby",
+  "totalNodesAvailable": 5,
+  "returned": 5,
+  "links": 5,
+  "languageCensus": {
+   "ruby": 5
+  },
+  "kindCensus": {
+   "method": 3,
+   "property": 1,
+   "class": 1
+  },
+  "regions": [
+   [
+    "lib/engine.rb",
+    5
+   ]
+  ],
+  "htmlBytes": 136421,
+  "htmlDeclaresLayout": true,
+  "symbols": [
+   "run:method",
+   "step:method",
+   "initialize:method",
+   "@name:property",
+   "Engine:class"
+  ]
+ },
+ {
+  "lang": "java",
+  "totalNodesAvailable": 7,
+  "returned": 7,
+  "links": 9,
+  "languageCensus": {
+   "java": 7
+  },
+  "kindCensus": {
+   "class": 2,
+   "method": 3,
+   "property": 1,
+   "constructor": "function Object() { [native code] }1"
+  },
+  "regions": [
+   [
+    "src/main",
+    7
+   ]
+  ],
+  "htmlBytes": 140470,
+  "htmlDeclaresLayout": true,
+  "symbols": [
+   "Engine:class",
+   "run:method",
+   "step:method",
+   "App:class",
+   "main:method",
+   "name:property",
+   "Engine:constructor"
+  ]
+ },
+ {
+  "lang": "c",
+  "totalNodesAvailable": 5,
+  "returned": 5,
+  "links": 3,
+  "languageCensus": {
+   "c": 5
+  },
+  "kindCensus": {
+   "function": 4,
+   "constant": 1
+  },
+  "regions": [
+   [
+    "src/engine.c",
+    2
+   ],
+   [
+    "src/engine.h",
+    2
+   ],
+   [
+    "src/main.c",
+    1
+   ]
+  ],
+  "htmlBytes": 135334,
+  "htmlDeclaresLayout": true,
+  "symbols": [
+   "engine_run:function",
+   "engine_run:function",
+   "step:function",
+   "ENGINE_H:constant",
+   "main:function"
+  ]
+ },
+ {
+  "lang": "cpp",
+  "totalNodesAvailable": 7,
+  "returned": 7,
+  "links": 4,
+  "languageCensus": {
+   "cpp": 7
+  },
+  "kindCensus": {
+   "method": 4,
+   "constructor": "function Object() { [native code] }11",
+   "class": 1
+  },
+  "regions": [
+   [
+    "src/engine.hpp",
+    4
+   ],
+   [
+    "src/engine.cpp",
+    3
+   ]
+  ],
+  "htmlBytes": 136394,
+  "htmlDeclaresLayout": true,
+  "symbols": [
+   "step:method",
+   "constructor:constructor",
+   "run:method",
+   "step:method",
+   "constructor:constructor",
+   "Engine:class",
+   "run:method"
+  ]
+ }
+]

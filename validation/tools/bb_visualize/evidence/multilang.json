@@ -1,0 +1,222 @@
+[
+ {
+  "root": "<corpus-root>/bettercap",
+  "totalNodesAvailable": 51475,
+  "returnedNodes": 102,
+  "languageCensus": {
+   "go": 84,
+   "javascript": 18
+  },
+  "regionCensusTop": [
+   [
+    "modules",
+    56
+   ],
+   [
+    "session",
+    18
+   ],
+   [
+    "network",
+    11
+   ],
+   [
+    "firewall",
+    4
+   ],
+   [
+    "core",
+    4
+   ],
+   [
+    "caplets",
+    2
+   ],
+   [
+    "routing",
+    2
+   ],
+   [
+    "log",
+    2
+   ],
+   [
+    "js",
+    2
+   ],
+   [
+    "packets",
+    1
+   ]
+  ],
+  "nodeSelection": "the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample",
+  "perLanguage": [
+   {
+    "lang": "go",
+    "total": 4634,
+    "returned": 60,
+    "regions": [
+     [
+      "modules",
+      27
+     ],
+     [
+      "session",
+      15
+     ],
+     [
+      "network",
+      9
+     ],
+     [
+      "firewall",
+      2
+     ],
+     [
+      "core",
+      2
+     ]
+    ],
+    "onlyThatLanguage": true
+   },
+   {
+    "lang": "javascript",
+    "total": 2835,
+    "returned": 60,
+    "regions": [
+     [
+      "modules",
+      60
+     ]
+    ],
+    "onlyThatLanguage": true
+   }
+  ]
+ },
+ {
+  "root": "<corpus-root>/SampleApp",
+  "totalNodesAvailable": 262069,
+  "returnedNodes": 85,
+  "languageCensus": {
+   "javascript": 31,
+   "yaml": 2,
+   "dart": 41,
+   "python": 5,
+   "bash": 2,
+   "sql": 4
+  },
+  "regionCensusTop": [
+   [
+    "lib",
+    38
+   ],
+   [
+    "_dev",
+    21
+   ],
+   [
+    "functions",
+    16
+   ],
+   [
+    "database",
+    4
+   ],
+   [
+    "_local",
+    3
+   ],
+   [
+    ".github",
+    2
+   ],
+   [
+    "tools",
+    1
+   ]
+  ],
+  "nodeSelection": "the highest-gravity symbols first, so the graph is the project's busiest core rather than a sample",
+  "perLanguage": [
+   {
+    "lang": "javascript",
+    "total": 12716,
+    "returned": 40,
+    "regions": [
+     [
+      "_dev",
+      23
+     ],
+     [
+      "functions",
+      17
+     ]
+    ],
+    "onlyThatLanguage": true
+   },
+   {
+    "lang": "yaml",
+    "total": 1092,
+    "returned": 60,
+    "regions": [
+     [
+      ".github",
+      50
+     ],
+     [
+      "codecov.yml",
+      5
+     ],
+     [
+      "analysis_options.yaml",
+      3
+     ],
+     [
+      "pubspec.yaml",
+      2
+     ]
+    ],
+    "onlyThatLanguage": true
+   },
+   {
+    "lang": "dart",
+    "total": 50947,
+    "returned": 60,
+    "regions": [
+     [
+      "lib",
+      52
+     ],
+     [
+      "_local",
+      7
+     ],
+     [
+      "test",
+      1
+     ]
+    ],
+    "onlyThatLanguage": true
+   },
+   {
+    "lang": "python",
+    "total": 2079,
+    "returned": 60,
+    "regions": [
+     [
+      "tools",
+      41
+     ],
+     [
+      "_dev",
+      12
+     ],
+     [
+      ".copilot-tools",
+      7
+     ]
+    ],
+    "onlyThatLanguage": true
+   }
+  ]
+ }
+]
