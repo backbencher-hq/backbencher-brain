@@ -12,12 +12,12 @@
       "mode": "symbol",
       "target": "fields[0]",
       "note": "declaration symbol",
-      "ms": 4733,
+      "ms": 22996,
       "citations": 7,
       "facts": 27,
       "r1_pass": 7,
       "r2_pass": 7,
-      "r3_pass": 4,
+      "r3_pass": 7,
       "r1fail": 0,
       "r2fail": 0,
       "r3fail": 0,
@@ -62,7 +62,7 @@
       "mode": "file",
       "target": "functions/.eslintrc.js",
       "note": "smallest indexed file",
-      "ms": 1084,
+      "ms": 355,
       "citations": 21,
       "facts": 21,
       "r1_pass": 21,
@@ -112,7 +112,7 @@
       "mode": "module",
       "target": "functions",
       "note": "directory of the smallest file",
-      "ms": 8771,
+      "ms": 3112,
       "citations": 50,
       "facts": 50,
       "r1_pass": 50,
@@ -162,12 +162,12 @@
       "mode": "feature",
       "target": "fields[0]",
       "note": "feature seed symbol",
-      "ms": 1701,
+      "ms": 2619,
       "citations": 18,
       "facts": 47,
       "r1_pass": 18,
       "r2_pass": 13,
-      "r3_pass": 10,
+      "r3_pass": 13,
       "r1fail": 0,
       "r2fail": 0,
       "r3fail": 0,
@@ -211,7 +211,7 @@
     {
       "mode": "api",
       "note": "no target (project API surface)",
-      "ms": 1807,
+      "ms": 1117,
       "citations": 24,
       "facts": 20,
       "r1_pass": 24,
@@ -260,36 +260,21 @@
     {
       "mode": "project",
       "note": "no target",
-      "ms": 2101,
+      "ms": 27200,
       "citations": 41,
       "facts": 42,
-      "r1_pass": 35,
-      "r2_pass": 35,
-      "r3_pass": 15,
+      "r1_pass": 30,
+      "r2_pass": 30,
+      "r3_pass": 19,
       "r1fail": 0,
       "r2fail": 0,
-      "r3fail": 1,
+      "r3fail": 0,
       "checks": {
         "pass": 0,
         "fail": 0,
         "notCheckable": 42
       },
-      "failures": [
-        {
-          "id": "relationship:.copilot-tools/fix_l10n_todos.py:uses:11:m17b_2903_contacts:ROOT",
-          "kind": "relationship",
-          "path": ".copilot-tools/fix_l10n_todos.py",
-          "symbol": null,
-          "lineStart": 11,
-          "lineEnd": null,
-          "r1_resolves": "pass",
-          "r1_detail": "467 lines on disk",
-          "r2_spanExists": "pass",
-          "r2_detail": "span 11-11 inside 1..467",
-          "r3_claimHeld": "fail",
-          "r3_detail": "cited line span 11-11 is blank"
-        }
-      ],
+      "failures": [],
       "factFailures": [],
       "quality": {
         "scope": {
@@ -309,7 +294,7 @@
         },
         "budget": {
           "passed": true,
-          "estimatedTokens": 7465,
+          "estimatedTokens": 7391,
           "maxTokens": 8000
         },
         "factuality": {
@@ -324,7 +309,7 @@
     {
       "mode": "coverage",
       "note": "no target",
-      "ms": 371,
+      "ms": 72,
       "citations": 28,
       "facts": 24,
       "r1_pass": 28,
@@ -375,7 +360,7 @@
     "citations": 189,
     "r1fail": 0,
     "r2fail": 0,
-    "r3fail": 1,
-    "notCheckable": 114
+    "r3fail": 0,
+    "notCheckable": 105
   }
 }

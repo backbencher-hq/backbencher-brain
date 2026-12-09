@@ -57,6 +57,15 @@ type Verdict = "pass" | "fail" | "not-checkable"
 // is true: does the store hold that symbol, in that file, at that span?
 type IndexLookup = (name: string, relPath: string) => Array<{ name: string; line_start: number | null; line_end: number | null }>
 let indexLookup: IndexLookup = () => []
+/**
+ * A relationship citation claims: "this edge exists, of this type, at this line, in
+ * this file". That is a claim about the STORE, so it is checked against the store —
+ * a blank-line check alone cannot tell a right line from a wrong one.
+ *
+ * Returns the stored rows that could justify the claim.
+ */
+type EdgeLookup = (relPath: string, type: string, line: number) => Array<{ bothEndsNamed: boolean; sourcePath: string | null }>
+let edgeLookup: EdgeLookup = () => []
 interface CitationAudit {
   id: string
   kind: string
@@ -128,14 +137,34 @@ function auditCitation(c: DocCitation): CitationAudit {
         ? `stored at ${from}-${to}, name present in span`
         : `stored at ${from}-${to} (container symbol named after its file; name absent from text, as expected)`
     }
-  } else if (c.kind === "relationship" || c.kind === "import" || c.kind === "test") {
+  } else if (c.kind === "relationship" && c.relationshipType) {
+    // CLAIM: the store holds an edge of this type, at this line, in this file.
+    if (!span.trim()) {
+      out.r3_claimHeld = "fail"; out.r3_detail = `cited line span ${from}-${to} is blank, so it cannot support an edge claim`
+      return out
+    }
+    const rows = edgeLookup(c.path!, c.relationshipType, from)
+    if (!rows.length) {
+      out.r3_claimHeld = "fail"
+      out.r3_detail = `no stored ${c.relationshipType} edge at ${c.path}:${from}`
+    } else if (!rows.some((r) => r.bothEndsNamed)) {
+      // The edge exists at that line but one end is unnamed — the fact may still be
+      // true, but the citation cannot be checked to a declaration, so the claim is
+      // declared unverified rather than passed.
+      out.r3_claimHeld = "not-checkable"
+      out.r3_detail = `${rows.length} stored ${c.relationshipType} edge(s) at ${c.path}:${from}; at least one end is external/unnamed`
+    } else {
+      out.r3_claimHeld = "pass"
+      out.r3_detail = `${rows.length} stored ${c.relationshipType} edge(s) at ${c.path}:${from} with both ends named`
+    }
+  } else if (c.kind === "import" || c.kind === "test") {
     // The claim is anchored to a line the engine read; the decidable part is that
     // the span is the line the citation names and it is non-blank.
     if (!span.trim()) {
       out.r3_claimHeld = "fail"; out.r3_detail = `cited line span ${from}-${to} is blank`
     } else {
       out.r3_claimHeld = "not-checkable"
-      out.r3_detail = "claim is a graph/import assertion; verifiable only against the store, not the text"
+      out.r3_detail = "claim is an import/test assertion; verifiable only against the store, not the text"
     }
   } else {
     out.r3_claimHeld = "not-checkable"; out.r3_detail = `no text-level claim shape for kind ${c.kind}`
@@ -198,6 +227,7 @@ async function pickTargets(): Promise<void> {
   const { BrainDatabase } = await import("../../../../src/brain/database")
   const raw: any = await BrainDatabase.getRawInstance(projectId as never, { readonly: true })
   indexLookup = buildIndexLookup(raw)
+  edgeLookup = buildEdgeLookup(raw)
   const sym = raw.prepare(`SELECT s.name AS name, f.relative_path AS relative_path, s.symbol_type AS symbol_type FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.symbol_type IN ('function','class','method','struct','interface') AND LENGTH(s.name) > 4 ORDER BY (COALESCE(s.line_end,1) - COALESCE(s.line_start,1)) ASC LIMIT 1`).get(projectId) as any
   const file = raw.prepare(`SELECT relative_path FROM brain_file WHERE project_id = ? ORDER BY line_count ASC LIMIT 1`).get(projectId) as any
   // a module directory the index definitely holds: the parent dir of the first file
@@ -217,6 +247,25 @@ function buildIndexLookup(raw: any): IndexLookup {
       return raw.prepare(
         `SELECT s.name, s.line_start, s.line_end FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = ? AND f.relative_path = ?`
       ).all(projectId, name, relPath) as Array<{ name: string; line_start: number | null; line_end: number | null }>
+    } catch { return [] }
+  }
+}
+
+function buildEdgeLookup(raw: any): EdgeLookup {
+  return (relPath: string, type: string, line: number) => {
+    try {
+      const rows = raw.prepare(
+        `SELECT r.relationship_type, ss.name AS source_name, ts.name AS target_name, r.source_external, r.target_external
+         FROM brain_relationship r
+         LEFT JOIN brain_file sf ON sf.id = (SELECT file_id FROM brain_symbol WHERE id = r.source_symbol_id)
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+         WHERE r.project_id = ? AND r.relationship_type = ? AND r.line_number = ? AND sf.relative_path = ?`
+      ).all(projectId, type, line, relPath) as any[]
+      return rows.map((row) => ({
+        bothEndsNamed: Boolean(row.source_name && row.target_name),
+        sourcePath: relPath,
+      }))
     } catch { return [] }
   }
 }
