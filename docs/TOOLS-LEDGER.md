@@ -765,6 +765,41 @@ Handler `src/mcp/tools/bb_analyze/handler.ts` · descriptor `descriptor.ts` · d
 
 ### 2.9 · `bb_doc` — code `DOC` — **LANE CLOSED 2026-12-09**
 
+12/12 rows terminal (10 VERIFIED, 1 WONTFIX, 1 WITHDRAWN, DOC-010 FIXED+verified by the Lead).
+
+**DOC-010 — `limit` is monotone, and the root cause was deeper than a trim.** The budget path
+adapted to how far over budget each document started, so capacity was a function of the evidence set,
+which grows with `limit`. **Four adaptive repairs were tried and failed ON MEASUREMENT, and are
+recorded in the code so nobody retries them:** proportional trim (still fell), binary search over
+capacity (**invalid — the drop notes grow with the trim, so `measureAt` is not monotone**; api settled
+at 27 facts for limit 50 and 24 for limit 100), clawback sweep (moved with its own probe path,
+60→52→44), density-adaptive growth (broke module/project/api at limit 50). The fix is a capacity
+**constant** in `limit`: `emitted = min(available, h)`, `h = (maxTokens-120)/tokensPerFact` — monotone
+**by construction**, not by a search that happens to converge. **Lead-verified:** default budget
+19/19/19/19/19 across limit 5→100; at `maxTokens:16000` 20 → 39 → 39. Two collateral fixes fell out:
+the handler had been re-generating against a shrinking engine budget derived from the decorated
+payload, and `targetFiles` sized its candidate pool at `limit*20`, so a larger limit admitted
+DIFFERENT files and the "richest file" selection moved. **Stated trade:** cheap-fact modes no longer
+spend the whole budget; unused budget is visible as `estimatedTokens < maxTokens`. A smaller answer
+for a larger request was the defect, and visible waste is the better failure.
+
+**DOC-012 WITHDRAWN BY ITS OWN AUTHOR — the defect was the instrument, not the tool.** The row claimed
+`detail:"deep"` lowered claim verifiability by 14-16 points. **It is the opposite.** The prover
+adjudicated only line-anchored sentences and counted every relationship claim as unverifiable prose —
+and relationship claims are exactly what `deep` adds, and they ARE store-verifiable. **Lead-verified:**
+`mode:feature target:session detail:deep` emits **19 of 39 facts carrying a relationship citation**,
+with `references: passed True, broken 0`. Corrected on both corpora, deep has the LOWER unverifiable
+rate (bettercap 60.9%→52.7%, SampleApp 76.5%→69.3%). **No code change — nothing in `src/` ever did
+this.** Same trap as GRPH-006, committed by the measurement rather than the engine.
+
+**No regression:** citations PASS (**421 citations, 0 failures**), matrix 37/37, budget honesty 34/34,
+budget notes 29/29, **sweep 43/43 with 0 findings** (was 42/43 with DOC-010 as its only finding),
+multilang 16/16, MCP door 40/40, `MCP VERIFY: ALL PASS`. `tsc --noEmit` clean — the
+`java-import-guard.ts` errors it saw were another lane's transient and are gone (Lead-confirmed 0).
+
+**This lane also produced the campaign's cleanest integrity number:** every citation of every document
+in all 7 modes, on 2 real corpora, resolved and content-checked — **421 citations, 0 failures.** — **LANE CLOSED 2026-12-09**
+
 12/12 rows terminal (10 VERIFIED, 1 WONTFIX, 1 WITHDRAWN). Gates:
 `bun run script/verify-mcp.ts` → **`MCP VERIFY: ALL PASS`** exit 0; per-tool door
 `mcp-door.ts` → **40/40** exit 0; citation invariants **PASS** exit 0; parameter matrix **37/37**;
