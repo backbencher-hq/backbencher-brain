@@ -191,7 +191,23 @@ and the exit code follows the same predicate the answer does.
 | `script/m64/verify-coverage-and-partial.ts` (authorised) | exit 0 — `H64b: VERIFIED (73/73, 9 negatives)` |
 | `script/m64/verify-health-deep.ts` | exit 1 — `H64: KNOWN-GAP (118/120, 16 negatives)` |
 
-The `verify-health-deep` residuals are **pre-existing and not this lane's**:
+**`verify-health-deep` is now FULLY GREEN at 130/130** (was 118/120) — the two
+residuals were HLTH-011's own class: block 8 asserted on vectors while supplying
+no embedding provider, so `embedded kinds:` could never appear. Fixed with the
+local deterministic stub provider ASK-008 established.
+
+One gate outside this lane's list is red: **`script/m64/verify-actionability.ts`,
+exit 1, 2 FAILs** — `the remediation's first sentence is the instruction` and
+`a description containing a decimal renders in full`. Both are in
+`firstSentence`/remediation rendering, which **this lane never touched**, and both
+were measured failing **with and without** this lane's changes applied (same 2
+FAILs either way). They are pre-existing and belong to whoever owns the
+integrity-remediation rendering. Recorded here so the next reader does not have
+to re-derive it.
+
+### Superseded note (kept for the record)
+
+The `verify-health-deep` residuals *were* pre-existing and not this lane's:
 `verbose names which kinds were embedded` and `with every kind embedded, no
 unembedded-kinds line is invented`. Both were measured failing on pristine HEAD
 before any change here (`H64: KNOWN-GAP (65/67)`), so they are an existing
