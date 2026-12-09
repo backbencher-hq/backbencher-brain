@@ -33,6 +33,21 @@ import { readFileSync } from "node:fs"
  * slice that does not decode cleanly is retried as a character slice.
  */
 const SYMBOL_SOURCE_MAX_CHARS = 2000
+
+/**
+ * SRCH-005: stripping the root from an indexed relative path is a lexical
+ * operation, not a pattern match — the `.replace(/^\/+/, "")` that used to sit
+ * in symbol mode was a NEW regex in tool code, which the standing policy
+ * (charter §7, validation/tools/regex-allowlist.json) forbids: a regex in tool
+ * source is defect debt to be paid down, never extended. `startsWith`/`slice`
+ * is exact for every input the pattern handled — "" , "/", "//a/b" and "a/b"
+ * all produce the same result, and there is no backtracking to bound.
+ */
+function stripLeadingSlashes(path: string): string {
+  let trimmed = path
+  while (trimmed.startsWith("/")) trimmed = trimmed.slice(1)
+  return trimmed
+}
 function symbolSourceSlice(
   projectPath: string,
   absolutePath: string,
@@ -245,10 +260,42 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
       return textResult(JSON.stringify(pass1.answer, null, 2))
     }
     if (mode === "symbol") {
+      // SRCH-004: `filePath` names the file a symbol lookup is scoped to, so a
+      // path the index has never seen is a request the tool cannot honour — not
+      // an empty match set. It used to answer `found:false, totalMatches:0` with
+      // a file-scoped freshness block, which reads as "no such symbol in that
+      // file" when the file itself is unknown, while `mode=file` refuses the
+      // same path. Refused here, before any engine work, with a named reason.
+      if (args.offset !== undefined && args.limit === undefined) {
+        // SRCH-003: `offset` without `limit` was accepted and silently dropped —
+        // the answer was the complete match set from position 0. The descriptor
+        // documents paging as `offset` + `limit`, so a caller who sent only
+        // `offset` asked for a page it cannot get: refuse and name the cure
+        // rather than ignoring the option.
+        return textResult(
+          "bb_search mode=symbol: offset needs limit — symbol mode returns the complete match set when limit is omitted, so there is no page for offset to move. Pass limit (with offset) to page, or drop offset; mode=symbols pages with offset alone",
+          true,
+        )
+      }
       const raw = await BrainDatabase.getRawInstance(projectId as any, { readonly: true })
       const filePath = typeof args.filePath === "string" ? args.filePath.split("\\").join("/") : undefined
       const scopedPath = filePath?.includes("/") ? resolve(projectPath, filePath) : undefined
       const relativeScope = scopedPath ? relative(projectPath, scopedPath).split(sep).join("/") : undefined
+      // Refuse a scope the index has not indexed. Looked up ONCE here rather than
+      // inside the rerunnable pass: whether the file is indexed does not change
+      // between passes, and an unindexed scope must never be reported as a
+      // symbol-shaped empty answer with a fabricated `missing: 1` freshness row.
+      if (scopedPath) {
+        const scopedFile = raw.prepare(
+          "SELECT path FROM brain_file WHERE project_id = ? AND (relative_path = ? OR path = ?) LIMIT 1",
+        ).get(projectId, relativeScope, scopedPath) as { path: string } | undefined
+        if (!scopedFile) {
+          return textResult(
+            `bb_search mode=symbol: filePath is not indexed: ${relativeScope} — a symbol lookup cannot be scoped to a file the index does not contain. Check the path (project-relative), or index it with bb_index, or call mode=file for the on-disk file`,
+            true,
+          )
+        }
+      }
       // Rerunnable pass — repair stale files inline within
       // budget, then answer from the SECOND pass so the answer reflects the
       // repair (declared).
@@ -300,7 +347,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
           // Freshness is resolved against the filesystem path; the wire identity
           // (`fileId`) is normalised from the project id + relative path.
           m.stale = detail.statuses.get(absolute) !== "fresh"
-          const relativeSymbolPath = String(m.relativePath ?? "").split("\\").join("/").replace(/^\/+/, "")
+          const relativeSymbolPath = stripLeadingSlashes(String(m.relativePath ?? "").split("\\").join("/"))
           // P2-2 identity gate: every mode reports a file the same way, as the
           // indexed file row id `<projectId>:<relativePath>` (content and file
           // modes already did; symbol mode used to leak the machine path here).
@@ -392,16 +439,35 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
       // makes the page legible: how many matches exist, whether the page is all
       // of them, and how many rows are stale.
       const total = results.totalMatches ?? results.length
+      // SRCH-002: a candidate cap means the scan stopped before the corpus was
+      // exhausted, so `total` is a FLOOR. Reporting it as an exact-looking
+      // `totalMatches=` was the defect: the same query moved 29,667 → 80,937 as
+      // `offset` grew, because the candidate budget scales with the page. The
+      // match-set line now says `totalMatchesAtLeast` instead of `totalMatches`
+      // in that case, so no consumer can quote a floor as a total.
+      const totalIsFloor = results.totalMatchesAtLeast === true
+      const totalLabel = totalIsFloor ? "totalMatchesAtLeast" : "totalMatches"
       const footer: string[] = []
       if (total > lines.length) {
         footer.push(
-          `showing ${lines.length} of ${total} match${total === 1 ? "" : "es"}` +
-            (results.truncated ? " — TRUNCATED: a candidate cap or the noise filter kept matches out of this page" : ""),
+          (totalIsFloor
+            ? `showing ${lines.length} of at least ${total} matches`
+            : `showing ${lines.length} of ${total} match${total === 1 ? "" : "es"}`) +
+            (results.truncated ? ` — TRUNCATED: ${
+              results.truncationReason === "page-limit"
+                ? "this is a page of a larger match set — pass offset to continue"
+                : "a candidate cap, the noise filter or the time budget kept matches out of this page"
+            }` : ""),
         )
       }
       if ((results.staleCount ?? 0) > 0) footer.push(`${results.staleCount} of ${lines.length} results are STALE — the file changed after indexing`)
       if (results.freshnessError) footer.push("freshness could not be resolved for these results (staleCount is not a freshness claim)")
-      if (results.truncated && lines.length === 0) {
+      // A BOUNDED SCAN is not the same fact as a PAGE. They shared one sentence
+      // before, so "the cap fired" and "this is page 1" both read as "truncated",
+      // and the noise filter was blamed for hiding matches whenever it had merely
+      // held rows back from a set that was still complete.
+      const scanCut = results.truncated === true && results.truncationReason !== "page-limit"
+      if (scanCut && lines.length === 0) {
         // An EMPTY page is not automatically a complete answer. When the engine
         // declared it was cut short, "no results" is a statement the caller
         // cannot check — a bounded scan and a scan that genuinely found nothing
@@ -411,7 +477,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         footer.push(
           `scan was cut short (${results.truncationReason ?? "unknown"}) over ${results.scannedRows ?? "some"} candidate rows — this is NOT a complete answer`,
         )
-      } else if (results.truncated && lines.length > 0) {
+      } else if (scanCut) {
         footer.push(`TRUNCATED (${results.truncationReason ?? "unknown"}) — this page is not the whole match set`)
       }
       // The MATCH-SET declaration. This mode answers as text, so the counts the
@@ -420,14 +486,21 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
       // many matched, how many were returned, whether the scan was cut, and how
       // many rows are stale — the same facts the JSON modes carry as fields.
       footer.push(
-        `[match-set] searchMode=symbols totalMatches=${total} returned=${lines.length} truncated=${results.truncated === true} staleCount=${results.staleCount ?? 0}` +
+        `[match-set] searchMode=symbols ${totalLabel}=${total} returned=${lines.length} truncated=${results.truncated === true} staleCount=${results.staleCount ?? 0}` +
           (results.truncationReason ? ` truncationReason=${results.truncationReason}` : "") +
+          (totalIsFloor ? " totalMatchesComplete=false" : "") +
           (results.freshnessError ? " freshnessError=true" : ""),
       )
       return {
         text: lines.length
           ? lines.join("\n") + (footer.length ? `\n${footer.join("\n")}` : "")
-          : `no results for "${query}"` + (footer.length ? `\n${footer.join("\n")}` : ""),
+          : // SRCH-006: `limit:0` (and any page past the end) answered `no results
+            // for "…"` while the very next line reported a non-zero match set —
+            // prose that reads as absence beside a count that says otherwise. An
+            // empty PAGE over a non-empty match set is now stated as such.
+            (total > 0
+              ? `no rows on this page for "${query}" — ${totalIsFloor ? "at least " : ""}${total} match${total === 1 ? "" : "es"} exist; pass a smaller offset or a non-zero limit to see them`
+              : `no results for "${query}"`) + (footer.length ? `\n${footer.join("\n")}` : ""),
         results,
         lines,
         rows: results.map((r: any) => ({ fileId: r.fileId })),

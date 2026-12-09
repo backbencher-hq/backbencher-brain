@@ -1,0 +1,4 @@
+[
+ {"label":"srch005.symbol.fileId","args":{"mode":"symbol","symbolName":"handleRequest"}},
+ {"label":"srch005.symbol.scoped","args":{"mode":"symbol","symbolName":"pagedSymbol01","filePath":"src/paged.ts"}}
+]

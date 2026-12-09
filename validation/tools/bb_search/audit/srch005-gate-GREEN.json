@@ -1,0 +1,95 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "82a42b87206708afbb4230b4d2d784b2ff204c00",
+      "projectDir": "validation/tools/bb_search/work/project"
+    },
+    {
+      "label": "srch005.symbol.fileId",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "handleRequest"
+      },
+      "isError": false,
+      "ms": 289.98,
+      "text": "{\n  \"matches\": [\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:handleRequest:5\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts\",\n      \"name\": \"handleRequest\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 5,\n      \"byteStart\": 99,\n      \"byteEnd\": 156,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"stale\": false,\n      \"source\": \"export function handleRequest(): string {\\n  return \\\"ok\\\"\\n}\",\n      \"sourceTruncated\": false\n    }\n  ],\n  \"found\": true,\n  \"totalMatches\": 1,\n  \"returned\": 1,\n  \"truncated\": false,\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:handleRequest:5",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts",
+            "name": "handleRequest",
+            "symbolType": "function",
+            "lineStart": 5,
+            "byteStart": 99,
+            "byteEnd": 156,
+            "language": "typescript",
+            "relativePath": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "stale": false,
+            "source": "export function handleRequest(): string {\n  return \"ok\"\n}",
+            "sourceTruncated": false
+          }
+        ],
+        "found": true,
+        "totalMatches": 1,
+        "returned": 1,
+        "truncated": false,
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "srch005.symbol.scoped",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "pagedSymbol01",
+        "filePath": "src/paged.ts"
+      },
+      "isError": false,
+      "ms": 28.52,
+      "text": "{\n  \"matches\": [\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/paged.ts:pagedSymbol01:1\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/paged.ts\",\n      \"name\": \"pagedSymbol01\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 1,\n      \"byteStart\": 0,\n      \"byteEnd\": 52,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/paged.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/paged.ts\",\n      \"stale\": false,\n      \"source\": \"export function pagedSymbol01(): number { return 1 }\",\n      \"sourceTruncated\": false\n    }\n  ],\n  \"found\": true,\n  \"totalMatches\": 1,\n  \"returned\": 1,\n  \"truncated\": false,\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/paged.ts:pagedSymbol01:1",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/paged.ts",
+            "name": "pagedSymbol01",
+            "symbolType": "function",
+            "lineStart": 1,
+            "byteStart": 0,
+            "byteEnd": 52,
+            "language": "typescript",
+            "relativePath": "src/paged.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/paged.ts",
+            "stale": false,
+            "source": "export function pagedSymbol01(): number { return 1 }",
+            "sourceTruncated": false
+          }
+        ],
+        "found": true,
+        "totalMatches": 1,
+        "returned": 1,
+        "truncated": false,
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    }
+  ],
+  "serverStderr": ""
+}
