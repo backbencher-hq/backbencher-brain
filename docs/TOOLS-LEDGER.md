@@ -449,13 +449,24 @@ reviewer's morning, and **the declaration is not being weakened to match that**.
 sweep of the surviving 9 found ONE residual false positive (`exec(cmd, {env})` reporting its options
 object) which is now fixed and gated, and the other 8 were re-read against source and stand.
 
+**MEASURED PRECISION, RE-EARNED BY HAND-AUDIT OF THE SURVIVORS: 4.8% (2/42) → 22.2% (2/9).**
+All 9 survivors were verified against source (`validation/tools/bb_security/work/PRECISION-REAUDIT-9.csv`):
+**7 are still false positives and every one is SEC-004's `local-fixture-file` class**, while 2 are
+true-by-rule with no impact (a CLI argument reaching a path — the designed interface of a dev script).
+Per rule: `javascript.sink.file-path` **2/2 = 100%**, `javascript.sink.sql-client` **0/7 = 0%**. The
+count fell because CLASSES were eliminated, not because a threshold moved: there were six unfixed
+false-positive classes before and there is one now, and that one's fix is engine-complete and proved
+with its last step in a file this lane does not own. **The percentage is small-sample and the interval
+is wide; the durable claim is the class elimination, and the product surface going 7 false leads → 0.**
+
 **The lane's own seven security gates are all green** (`verify-security-contract` 28/28,
 `verify-security-handler` 68/68, `verify-security-adversarial` 69/69, `verify-security-docs` 25/25,
 `verify-security-engine`, `verify-security-matrix`, `verify-security-flow-boundary` all exit 0), all
-**eight** lane probes exit 0, and the real MCP stdio door passes:
-`BB_DATA_DIR=<ws>/validation/tools/bb_security/work/bbdata-sec006 bun run script/verify-mcp.ts` →
+**nine** lane probes exit 0, and the real MCP stdio door passes on a freshly created data dir:
+`BB_DATA_DIR=<ws>/validation/tools/bb_security/work/bbdata-door bun run script/verify-mcp.ts` →
 **`MCP VERIFY: ALL PASS`**. Two `m72` gates remain red for pre-existing reasons recorded in SEC-012
-and are NOT claimed as green.
+and are NOT claimed as green. **Full reproduction recipe and every command:
+`validation/tools/bb_security/FINAL-VERIFICATION.md`.**
 
 | ID | Sev | Issue | Evidence | Fixed | Verified by |
 |---|---|---|---|---|---|
