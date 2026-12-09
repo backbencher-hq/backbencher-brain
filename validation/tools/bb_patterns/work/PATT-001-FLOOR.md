@@ -142,3 +142,30 @@ A deliberately small fallback fixture (`work/pat001-fixture`, 201 files / 2,400 
 is checked in and indexable by this build; it measures **111–138 ms** per scan, which is
 too small to be evidence about the 5 s target and is recorded only so the engine's phase
 breakdown is reproducible without the corpus.
+
+## Update 2026-12-09 04:07 — RE-MEASURED on the restored index
+
+The schema blocker above was cleared by another lane (`7efa12ded`). The SampleApp index
+reads again and the row is measurable:
+
+| run | wall (limit:2, default budget) | census |
+|---|---|---|
+| 1 | **15.85 s** | 5,600 |
+| 2 | **14.27 s** | 5,600 |
+| 3 | **18.16 s** | 5,600 |
+| 4 | **14.10 s** | 5,600 |
+
+**Median ≈ 15.1 s against a 5,000 ms budget — the row stays OPEN.** This is unchanged
+from the 13.9 s the predecessor recorded, and it is ~3× the target, so the PATT-007 work in
+this session did not close it (as that row says, it bounded the work, it did not make the
+scan faster).
+
+The census moved 5,727 → **5,600** for a reason that is a CORRECTNESS FIX, not a
+regression: the owner cascade (PATT-013) clears 127 classes whose members are used by a
+consumer outside their own family. The 5,600 number is the one this row must carry.
+
+**What 5 s still requires is unchanged** and is still a schema decision, not a lane
+rewrite: one pass over the ~619k usage rows accumulating all five channels at once, which
+is blocked on `brain_symbol.file_id` not being a relationship column (loading the
+262,865-row symbol→file map measured 7.1 s, which is why it was removed earlier). That
+decision is the Lead's to make.
