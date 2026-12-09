@@ -1,0 +1,171 @@
+diff --git a/src/mcp/tools/bb_search/handler.ts b/src/mcp/tools/bb_search/handler.ts
+index cb06ccf5b..aff939c8e 100644
+--- a/src/mcp/tools/bb_search/handler.ts
++++ b/src/mcp/tools/bb_search/handler.ts
+@@ -34,6 +34,37 @@ import { readFileSync } from "node:fs"
+  */
+ const SYMBOL_SOURCE_MAX_CHARS = 2000
+ 
++/**
++ * SRCH-008 — the symbol mode page size.
++ *
++ * `symbol` mode treated an omitted `limit` as "the complete match set", which is
++ * a promise it cannot keep within a caller's budget: on the SampleApp index a
++ * common name (`title`) has 7,839 copies, and the answer was a **4.44 MiB /
++ * 15.4 s** payload with `truncated:false`. That flag was TRUE and the answer was
++ * still unusable — completeness is not the same promise as usefulness, and a
++ * mode whose default is unbounded is a mode that will eventually blow a client's
++ * transport budget. The fix is a BOUND, never a cap lie: the default becomes a
++ * declared page, `totalMatches` keeps reporting the true set size, and
++ * `truncated` now tells the truth about the default rather than reading `false`
++ * because the caller did not ask for a page.
++ *
++ * A caller who genuinely wants everything passes an explicit `limit` (bounded by
++ * the existing LIMIT_CEILING of 2000, which is still a page, not a dump).
++ */
++const SYMBOL_DEFAULT_PAGE = 15
++
++/**
++ * SRCH-008 — the symbol mode payload ceiling, in characters of serialized rows.
++ *
++ * A page size alone does not bound the answer: every match carries a source
++ * slice of up to SYMBOL_SOURCE_MAX_CHARS, so a 2,000-row page is a multi-megabyte
++ * payload even when the row count looks reasonable. The ceiling is deliberately
++ * generous (a caller who asks for a large page gets one when it fits) and the cut
++ * it causes is declared as `truncationReason:"payload-byte-cap"`, distinct from a
++ * page cut, so a short answer never silently means two different things.
++ */
++const SYMBOL_PAYLOAD_MAX_CHARS = 512_000
++
+ /**
+  * SRCH-005: stripping the root from an indexed relative path is a lexical
+  * operation, not a pattern match — the `.replace(/^\/+/, "")` that used to sit
+@@ -266,17 +297,14 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) =>
+       // a file-scoped freshness block, which reads as "no such symbol in that
+       // file" when the file itself is unknown, while `mode=file` refuses the
+       // same path. Refused here, before any engine work, with a named reason.
+-      if (args.offset !== undefined && args.limit === undefined) {
+-        // SRCH-003: `offset` without `limit` was accepted and silently dropped —
+-        // the answer was the complete match set from position 0. The descriptor
+-        // documents paging as `offset` + `limit`, so a caller who sent only
+-        // `offset` asked for a page it cannot get: refuse and name the cure
+-        // rather than ignoring the option.
+-        return textResult(
+-          "bb_search mode=symbol: offset needs limit — symbol mode returns the complete match set when limit is omitted, so there is no page for offset to move. Pass limit (with offset) to page, or drop offset; mode=symbols pages with offset alone",
+-          true,
+-        )
+-      }
++      //
++      // SRCH-003 — SETTLED by honouring, not refusing: `offset` without `limit`
++      // used to return the complete match set from position 0, because the page
++      // expression was `pageLimit === null ? matches : matches.slice(...)`. Since
++      // SRCH-008 gave this mode a default page size, `offset` alone now walks
++      // real pages, so the option is applied rather than rejected. Refusing it
++      // (the interim patch) would have been a second wrong answer: the option is
++      // meaningful, it just had no page to move.
+       const raw = await BrainDatabase.getRawInstance(projectId as any, { readonly: true })
+       const filePath = typeof args.filePath === "string" ? args.filePath.split("\\").join("/") : undefined
+       const scopedPath = filePath?.includes("/") ? resolve(projectPath, filePath) : undefined
+@@ -327,21 +355,34 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) =>
+         // Per-match stale flag + envelope block. The engine row carries the
+         // filesystem path as `absolutePath` (R1); the resolver is given that.
+         //
+-        // Paging (D12): a symbol name can legitimately be declared in many files
+-        // (a common method name), and the complete set can be enormous. With no
+-        // `limit` the mode keeps its original contract — the COMPLETE match set —
+-        // and a declared `truncated:false`. With `limit` it is a page over the
+-        // same complete set: `totalMatches` is the set size, `returned` the page,
+-        // `truncated` says whether the page is the whole set, and `offset` walks
+-        // it. 0 rows past the end and a declared total, never an empty answer that
+-        // reads as "no such symbol".
++        // Paging (D12, revised by SRCH-008): a symbol name can legitimately be
++        // declared in many files (a common method name), and the complete set can
++        // be enormous — 7,839 copies of `title` on a real index. This mode used to
++        // promise the COMPLETE set when `limit` was omitted, which made the default
++        // answer unbounded. It is now a PAGE: `totalMatches` is the true set size,
++        // `returned` the page, `truncated` says whether the page is the whole set,
++        // and `offset` walks it. 0 rows past the end and a declared total, never an
++        // empty answer that reads as "no such symbol".
+         const matches = (found as { matches: any[] }).matches ?? []
+         const totalMatches = matches.length
+-        const pageLimit = args.limit === undefined ? null : Number(args.limit)
++        // SRCH-008: an omitted `limit` is a DEFAULT page, not "everything". The
++        // mode used to return the complete set, which for a common name is
++        // megabytes. `limit` given explicitly is honoured exactly (still bounded
++        // by LIMIT_CEILING at the door).
++        const explicitLimit = args.limit === undefined ? null : Number(args.limit)
++        const pageLimit = explicitLimit ?? SYMBOL_DEFAULT_PAGE
+         const pageOffset = Number(args.offset ?? 0)
+-        const page = pageLimit === null ? matches : matches.slice(pageOffset, pageOffset + pageLimit)
++        const page = matches.slice(pageOffset, pageOffset + pageLimit)
+         const rows = [...scopeRows, ...page.map((m: any) => ({ filePath: String(m.absolutePath ?? m.fileId ?? "") }))]
+         const detail = resolveRowsFreshnessDetailed(raw, projectId as any, rows)
++        // SRCH-008: a bounded page size still leaves the BYTE size unbounded —
++        // each match carries a source slice (up to 2,000 chars) plus its record,
++        // so 2,000 x 2 KB is a payload no transport should be handed. Matches are
++        // taken in ranked order until the byte ceiling is reached; the cut is
++        // DECLARED, never silent, and it is independent of the page limit (a
++        // caller who asks for 2000 rows gets the whole page only when it fits).
++        let payloadChars = 0
++        let byteCapped = false
+         for (const m of page) {
+           const absolute = String(m.absolutePath ?? m.fileId ?? "")
+           // Freshness is resolved against the filesystem path; the wire identity
+@@ -366,21 +407,49 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) =>
+           m.sourceTruncated = sliced.sourceTruncated
+           if (sliced.sourceUnavailable) m.sourceUnavailable = sliced.sourceUnavailable
+         }
++        // Trim from the END so ranked order is preserved: a caller reading a
++        // byte-capped page sees the strongest matches, never an arbitrary subset.
++        // The ceiling is on the ROWS' serialized size, and it can never be
++        // smaller than one row: the first match is always delivered even if it
++        // alone exceeds the ceiling, because an empty page beside a non-zero
++        // match set is exactly the "no results" confusion SRCH-006 fixed.
++        let payloadChars = 0
++        let take = 0
++        for (const m of page) {
++          const size = JSON.stringify(m).length + 1
++          if (take > 0 && payloadChars + size > SYMBOL_PAYLOAD_MAX_CHARS) break
++          payloadChars += size
++          take++
++        }
++        const delivered = page.slice(0, take)
++        // Two independent cut reasons, each declared with its own name.
++        const pageCut = pageOffset + delivered.length < totalMatches
++        const byteCut = take < page.length
++        const returned = delivered.length
++        const moreExist = pageOffset + returned < totalMatches
+         return {
+           answer: {
+             ...found,
+-            matches: page,
++            matches: delivered,
+             // `found` spells out absence, because an empty `matches` array is
+             // otherwise the same shape as a symbol with no output.
+             found: totalMatches > 0,
+             totalMatches,
+-            returned: page.length,
+-            // A page that is not the whole set says so; the default (no limit)
+-            // answer is the whole set and says that instead.
+-            truncated: pageLimit === null ? false : pageOffset + page.length < totalMatches,
+-            ...(pageLimit !== null && pageOffset + page.length < totalMatches
+-              ? { truncationReason: "page-limit", nextOffset: pageOffset + page.length }
+-              : {}),
++            returned,
++            // SRCH-008: `truncated` now tells the truth about the DEFAULT page.
++            // It used to read `false` whenever the caller omitted `limit`, because
++            // the page was the whole set — but the whole set for a common name is
++            // 7,839 rows and 4.4 MiB, so "complete" was a true flag on an answer
++            // no caller can use. Any cut of any kind means truncated; the reason
++            // names WHICH cut.
++            truncated: pageCut || byteCut,
++            ...(pageCut ? { truncationReason: "page-limit", nextOffset: pageOffset + returned } : {}),
++            ...(byteCut ? { truncationReason: pageCut ? "page-limit,payload-byte-cap" : "payload-byte-cap" } : {}),
++            // The bound the caller must be able to read back: the page size that
++            // applied (default or explicit) and whether that was a default.
++            pageLimit,
++            pageLimitIsDefault: explicitLimit === null,
++            ...(byteCut ? { payloadChars, payloadMaxChars: SYMBOL_PAYLOAD_MAX_CHARS } : {}),
+             freshness: buildStalenessEnvelope(detail.summary, relativeScope === undefined ? { kind: "dir" } : { kind: "file", path: relativeScope }),
+           },
+           rows,

@@ -119,6 +119,18 @@ pruner that corrupted source). Prefer `startsWith`/`split`/index routing over a 
 | `BLOCKED` | A named external blocker; still holds its slot (§0.5) |
 | `WONTFIX` | Owner ruling recorded in Notes, with the reason |
 
+### 0.8b · A fix must correct the FACT, not only the sentence
+
+Learned from ASK-003 (2026-12-08). One owner fixed the answer's prose to name a single cause;
+the machine-readable JSON still carried `embeddingCoverage: {0, 262865, 0}` — a measured-looking
+0% over a corpus nothing had compared. The prose said "not applicable", the facts said "0%".
+**A fix that corrects the sentence but not the fact is half a fix**, and the fact is the half
+machines read. When a row is "stated wrongly", check every representation of it (text, JSON,
+hover, ledger) before claiming the row is done.
+
+The mirror rule: never let two consumers re-derive the same fact independently. Publish one
+`measured`-style flag and have every surface key on it (`quick-answer.ts:745-749` is the model).
+
 ### 0.9 · The MCP stdio door — how to prove done-criterion #3
 
 The CLI is **not** the MCP door, and in-process handler calls are not either. An owner proves
@@ -478,7 +490,7 @@ These block whole classes of tool work. The Lead owns them; they are not a tool 
 | SYS-004 | high | **Gates run on fixtures too small to contain the defect** (patterns: 5–13 symbols; no gate sweeps `maxNodes`, no gate tries `maxDepth:1`) | PATT-004, VIZ-001/003, GRPH-001 | OPEN | |
 | SYS-005 | medium | **The evidence file that caught it is not a gate**: `bb_patterns/LATENCY.json` T2 says FAIL; nothing asserts it, and the doc quotes a pass | PATT-003 | OPEN | |
 | SYS-006 | medium | **The tree is edited concurrently** (`src/ast/` changed 21:57–22:14 during the review). A `dist/` rebuild must happen on a settled tree or campaign work compiles against a half-finished analyzer | `git status`, mtimes | OPEN | |
-| SYS-007 | high | **The canonical MCP gate silently depends on an undeclared writable `BB_DATA_DIR`.** `script/verify-mcp.ts` indexes a fixture under `~/.bb`, so in a sandboxed HOME it dies with `EROFS: mkdir '~/.bb/projects/<id>'` and the whole gate is "red" for a reason that has nothing to do with the tool surface. With `BB_DATA_DIR` pointed at a writable dir it passes **ALL**. A gate whose pass depends on an undeclared env var will be read as a tool failure by every owner | without env → `EROFS … acquireIndexLock`; `BB_DATA_DIR=<writable> bun run script/verify-mcp.ts` → `MCP VERIFY: ALL PASS` (16 tools, `bb_search`/`bb_health`/`bb_analyze`/`bb_ask` all ok) | OPEN | |
+| SYS-007 | high | **Per-tool gates and the MCP gate silently depend on an undeclared writable `BB_DATA_DIR`.** Every gate that indexes a fixture dies with `EROFS/ENOENT … ~/.bb/projects/<id>` in a sandboxed HOME. Confirmed by an owner on `verify-ask-honesty`, `verify-ask-contract` and `verify-ask-provenance` (all die without it, all run with it), in addition to `verify-mcp.ts`. `script/verify-mcp.ts` indexes a fixture under `~/.bb`, so in a sandboxed HOME it dies with `EROFS: mkdir '~/.bb/projects/<id>'` and the whole gate is "red" for a reason that has nothing to do with the tool surface. With `BB_DATA_DIR` pointed at a writable dir it passes **ALL**. A gate whose pass depends on an undeclared env var will be read as a tool failure by every owner | without env → `EROFS … acquireIndexLock`; `BB_DATA_DIR=<writable> bun run script/verify-mcp.ts` → `MCP VERIFY: ALL PASS` (16 tools, `bb_search`/`bb_health`/`bb_analyze`/`bb_ask` all ok) | OPEN | |
 | SYS-009 | high | **The regex policy gate is red repo-wide, so it cannot be read as a per-tool signal.** It reports `2 VIOLATION GROUP(S) — 26 allowlisted, 62 frozen debt, 813 new, 14 baseline rows now paid`, spread across at least `src/brain/database.ts`, `src/brain/semantic/engine.ts`, `src/intelligence/patterns/orphans.ts`, `src/intelligence/security/rebuild/**` (13+ files) — plus a STALE ALLOWLIST ROW for `src/intelligence/testing/quality.ts` that no longer matches a real use. Charter §7 makes "no new regex" a per-tool rule, but a tool owner cannot prove compliance through this gate: the exit code is 1 no matter what their tool does. Owners are currently reduced to grepping their own file out of the output | `npx tsx script/tools/verify-regex-policy.ts` → exit 1; `grep -c bb_search` in its output → **0** (proving bb_search is clean while the gate is still red). NOTE the "813 new" number is baseline drift across the whole repo, not 813 new uses this campaign | OPEN | |
 | SYS-008 | medium | The **MCP stdio door harness that every owner must use** (done-criterion #3) has no standard invocation documented in the charter; it exists as `script/verify-mcp.ts` and needs the `BB_DATA_DIR` + fixture recipe. Until documented, owners will claim criterion #3 from the CLI | this round's discovery | OPEN | |
 
