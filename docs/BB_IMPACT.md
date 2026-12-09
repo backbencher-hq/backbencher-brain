@@ -28,7 +28,7 @@ not make by accident.
 | Parameter | Type | Meaning |
 | --- | --- | --- |
 | `symbol` | string (required) | Symbol name to compute impact for. `target`, `symbolName` and `query` are accepted spellings of the same option. |
-| `relationshipTypes` | array of strings | Stored relationship kinds that count as dependencies. Default: `calls`, `instantiates`, `extends`, `implements`. The applied list is echoed in every answer, so a misspelled kind produces a visible empty set rather than a disguised one. An empty list is refused. |
+| `relationshipTypes` | array of strings | Stored relationship kinds that count as dependencies. Default: `calls`, `instantiates`, `extends`, `implements`. The applied list is echoed in every answer. A kind that is not a relationship kind at all is **refused** — the error names the whole vocabulary — because "we searched `knex` and found nothing" reads as a fact about the graph; an empty list is refused for the same reason. |
 | `file` | string | Defining-file hint for a symbol NAME carried by several stored symbols. It either identifies that copy or the answer is a named refusal — never a silent relabel to another copy. For a member name it resolves the walk through the owning declaration. |
 | `refresh` | boolean | Set `false` to skip the bounded staleness repair and answer from the existing index. When omitted, stale files inside the answer are repaired within budget and the walk is re-run. |
 
@@ -157,9 +157,11 @@ never breached: `shownCount` equals it and the reason names
 - The owner-cascade RANGE is a strict SUPERSET of the owner relation: it never
   loses a dependent the owner relation has, but it folds in siblings of a member.
   `cascade.rangeFolded` counts those rows, so the over-count is visible.
-- A misspelled `relationshipTypes` kind is measured as an empty set with
-  `truncated: false`, and `rule.relationshipTypes` echoes the misspelling so the
-  mistake is auditable.
+- A `relationshipTypes` kind that is not a relationship kind is **refused**, not
+  measured as an empty set: the error names every accepted kind. This changed
+  when the vocabulary check landed in the shared graph engine (`bb_graph`'s
+  GRPH-002) — it is one rule for both tools rather than two, and the older text
+  here described the pre-fix behaviour.
 - `totalCountIfKnown` and `directCount` are both `null` when the counting walk
   hits its own ceiling, its circuit breaker, or the call deadline; the answer says
   which, and `reproducible: false` is published.

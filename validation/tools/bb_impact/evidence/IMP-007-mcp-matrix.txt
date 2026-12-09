@@ -1,0 +1,45 @@
+MCP stdio door up (<corpus-root>/SampleApp)
+
+== symbol ==
+  ok: symbol alone answers
+  ok: summary is first key in the payload
+  ok: rule.relationshipTypes echoed
+  ok: rootMatch present
+  ok: freshness envelope present
+  ok: payloadBytes brackets the delivered payload (in-process)
+  ok: payloadBytes is a positive number on the wire
+
+== aliases (target / symbolName / query) ==
+  ok: alias target == symbol
+  ok: alias symbolName == symbol
+  ok: alias query == symbol
+  ok: conflicting aliases REFUSED
+
+== relationshipTypes ==
+  ok: subset accepted and echoed
+  ok: subset returns subset-or-equal
+  ok: EMPTY list REFUSED
+  ok: UNKNOWN kind REFUSED (not an empty set)
+  ok: refusal names the whole vocabulary
+
+== file ==
+  ok: file picks that copy
+  ok: file picks the OTHER copy (no relabel)
+  ok: file that identifies nothing REFUSED
+
+== refresh ==
+  ok: refresh:false accepted
+  ok: refresh:true accepted
+
+== refusals ==
+  ok: missing symbol REFUSED
+  ok: unknown symbol REFUSED with isError
+  ok: maxDepth (bb_graph's, not this tool's) REFUSED
+  ok: scope (bb_visualize's) REFUSED
+  ok: relationshipTypes as a STRING REFUSED
+
+== schema ==
+  ok: schema properties are exactly symbol/file/relationshipTypes/refresh
+  ok: only `symbol` is required
+
+IMP MATRIX: ALL PASS
