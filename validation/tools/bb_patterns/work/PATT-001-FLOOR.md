@@ -102,3 +102,43 @@ remaining 3.8 s needs one of two things, both of which change the answer or the 
 
 This is a schema/single-pass decision, not a rewrite in this lane. It is stated here with the
 measurement rather than claimed as fixed.
+
+## Update 2026-12-09 04:00 — RE-MEASUREMENT BLOCKED, not re-measured
+
+The reference index this row is priced against can no longer be read by this build:
+
+```
+SchemaIncompatibleError: … was written by an older bb build … Missing from the index:
+brain_relationship.binding_quality. Read tools cannot migrate a read-only index.
+```
+
+`binding_quality` was added by another lane (`639d6b2cb` EN-4) after the SampleApp index
+was built. **A read tool cannot migrate it** and `~/.bb` is read-only for this lane, so
+PATT-001's 13.9 s figure cannot be re-verified against the corpus it was measured on
+until the index is rebuilt or migrated at integration.
+
+What this means for the row, stated rather than hidden:
+
+- The 13.9 s measurement in the table above stands as the last verified figure on that
+  index. **It has not improved, and this lane has no new number for it.**
+- The 5,000 ms budget remains unmet and the floor analysis above (single pass over the
+  usage rows, blocked on `brain_symbol.file_id` not being a relationship column) is
+  unchanged. That is still a schema/single-pass decision for the Lead, exactly as the
+  "What 5 s would require" section says.
+- The PATT-007 work in this session **does** remove one unbudgeted cost: the
+  import-resolution walk is now a declared phase with a per-row deadline check, and on
+  the fresh 200-module fixture it measures **9–11 ms** of the scan rather than running
+  outside the budget entirely. That is a correctness and bound-ability fix, not a 3×
+  speedup, and it is not claimed as one.
+
+To re-measure once the index is migrated:
+
+```bash
+bb index <corpus-root>/SampleApp            # migrates binding_quality in place
+npx tsx validation/tools/bb_patterns/work/engine-timing.mts <newProjectId> 2
+```
+
+A deliberately small fallback fixture (`work/pat001-fixture`, 201 files / 2,400 symbols)
+is checked in and indexable by this build; it measures **111–138 ms** per scan, which is
+too small to be evidence about the 5 s target and is recorded only so the engine's phase
+breakdown is reproducible without the corpus.
