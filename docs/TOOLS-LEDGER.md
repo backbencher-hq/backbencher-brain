@@ -211,6 +211,21 @@ grep, latency at scale, with the aim of tools that compete with Cursor/Sourcegra
 tools that are merely honest about being weak. **QUALITY BEFORE THROUGHPUT.** A tool is done when
 its *answers* are good, not when its disclosed defects are closed.
 
+**COMMIT RULE (binding, after FIVE contaminations 2026-12-08/09):** `git add <paths>` followed by
+`git commit` is NOT safe in this checkout. Reading `git diff --cached --name-only` does not help
+either — another lane can stage between your read and your commit. The only form that is safe is a
+**pathspec commit**:
+
+```
+git commit -m "…" -- <your paths>
+```
+
+That restricts the commit to the named paths regardless of what else is staged. Verified incidents:
+`15cf0b568`, `288f64724`, `3c730623b`, `7380dba53`, `821e9e7a5` — every one committed another
+lane's work under a mismatched message. **Nothing was ever lost** (committing does not touch the
+working tree), but the attribution is wrong each time and one of them briefly shipped a file that
+did not compile.
+
 **RESUME RULE (owner instruction 2026-12-09, and it is now binding):** when a lane's agent is
 interrupted for ANY reason, **resume that same agent with `send_message`** — it keeps its context
 memory (the rows it proved, the dead ends it refuted, the fixtures it built). Do NOT spawn a
