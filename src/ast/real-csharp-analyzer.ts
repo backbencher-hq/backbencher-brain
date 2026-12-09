@@ -3045,16 +3045,26 @@ export class RealCSharpAnalyzer implements ASTEngine.LanguageAnalyzer {
 
   /** The type name a declaration node introduces, tolerant of a mis-parsed `partial` header. */
   private declaredTypeNameOf(n: Node): string | null {
-    const hasError = (n.children ?? []).some((c) => c?.type === "ERROR")
+    const kids = (n.children ?? []).filter((c): c is Node => !!c)
+    const hasError = kids.some((c) => c.type === "ERROR")
     if (hasError) {
-      const kw = (n.children ?? []).find((c) =>
-        c != null && (c.type === "class" || c.type === "struct" || c.type === "interface" ||
-          c.type === "enum" || c.type === "record"))
+      const kw = kids.find((c) =>
+        c.type === "class" || c.type === "struct" || c.type === "interface" ||
+        c.type === "enum" || c.type === "record")
       if (kw) {
-        // Walk the raw text from the keyword to the first identifier-like run.
-        const after = n.text.slice(kw.startIndex - n.startIndex + kw.text.length)
-        const m = /^\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(after)
-        if (m) return m[1]!
+        // The name sits in raw ERROR bytes, so it is recovered from NODE BOUNDARIES rather than
+        // by scanning text: the run between the `class` keyword's end and the first child of the
+        // swallowed declaration (the lost `#if` token). Both offsets come from the tree, so no
+        // character class has to guess what an identifier looks like.
+        const err = kids.find((c) => c.type === "ERROR" && c.startIndex >= kw.endIndex)
+        const boundary = err
+          ? ((err.children ?? []).filter((c): c is Node => !!c)[0]?.startIndex ?? err.endIndex)
+          : null
+        if (boundary !== null && boundary > kw.endIndex) {
+          const name = n.text.slice(kw.endIndex - n.startIndex)
+          const owned = name.slice(0, boundary - kw.endIndex).trim()
+          if (owned) return owned
+        }
       }
     }
     const id = n.childForFieldName("name")

@@ -9711,7 +9711,6 @@ private isAttributeInternalCall(callNode: Node, fnNode: Node): boolean {
       const nameNode = kids[0]
       if (nameNode.type !== "type_identifier" && nameNode.type !== "identifier") continue
       const text = nameNode.text.trim()
-      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(text)) continue
       if (C_KEYWORDS.has(text)) continue
       // Guard 4: the name must differ from the inner declarator's leading type token.
       const retType = inner.namedChild(0)
