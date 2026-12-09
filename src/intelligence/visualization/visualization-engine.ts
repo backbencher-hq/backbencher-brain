@@ -1012,7 +1012,23 @@ export async function visualizeProject(projectId: string, request: Visualization
   // including the offset: `offset: 15` declared `nextOffset: null` ("last page") while
   // `offset: 20` still returned nodes (VIZ-003). The window is now the page itself, so a
   // short window is the only end signal and it cannot be confused by the cursor.
-  const moreRowsExist = symbols.length >= fetchLimit
+  // ── VIZ-008: A SHORT WINDOW IS NOT THE END OF THE SCOPE ────────────────────
+  // This was `symbols.length >= fetchLimit` — "the window came back full, so there may be
+  // more" — and it is WRONG whenever `totalNodesAvailable - offset < fetchLimit`: the
+  // window is legitimately short because the scope is nearly exhausted, and the remaining
+  // rows are inside the window but beyond `maxNodes`. MEASURED on SampleApp,
+  // `scope: module, target: lib/features/wallet` (1,240 symbols, pages of 25): the walk
+  // ended at offset 1200 having delivered **1,225 of 1,240 — 15 nodes lost** with no
+  // repeat and no error, because that page's window held 40 rows (< 50) and so declared
+  // itself the last page while 15 undelivered rows sat in it.
+  //
+  // The fetch-fullness test is no longer needed and is actively harmful: `totalNodesAvailable`
+  // is now the set the pages WALK (it applies the scope, the filters AND the drawability
+  // rule, all in SQL — VIZ-001/VIZ-006), so the authoritative end condition is the cursor
+  // reaching it. The one case a total cannot express is a page that delivered nothing while
+  // the cursor is still below the total (a contradiction the answers would have to explain);
+  // `nodes.length > 0` guards that without reintroducing the window heuristic.
+  const moreRowsExist = nodes.length > 0
   // The cursor advances by the rows this page ACCOUNTS FOR. That equals the page size on a
   // full page, because the projection is lossless and prefix-stable: the SQL window is
   // `LIMIT maxNodes*2 OFFSET offset`, no row in it is dropped, so `graph.nodes` begins at

@@ -1,0 +1,74 @@
+{
+ "results": [
+  {
+   "label": "module lib/services",
+   "scope": {
+    "scope": "module",
+    "target": "lib/services"
+   },
+   "pageSize": 100,
+   "pagesWalked": 54,
+   "declaredTotal": 5217,
+   "nodesDelivered": 5217,
+   "uniqueNodes": 5217,
+   "repeats": 0,
+   "repeatSample": [],
+   "unionEqualsTotal": true,
+   "exhaustedScope": true,
+   "shortfall": 0,
+   "verdict": "GREEN"
+  },
+  {
+   "label": "module lib/features/wallet",
+   "scope": {
+    "scope": "module",
+    "target": "lib/features/wallet"
+   },
+   "pageSize": 25,
+   "pagesWalked": 50,
+   "declaredTotal": 1240,
+   "nodesDelivered": 1240,
+   "uniqueNodes": 1240,
+   "repeats": 0,
+   "repeatSample": [],
+   "unionEqualsTotal": true,
+   "exhaustedScope": true,
+   "shortfall": 0,
+   "verdict": "GREEN"
+  },
+  {
+   "label": "symbol _handleDeepLink",
+   "scope": {
+    "scope": "symbol",
+    "target": "_handleDeepLink"
+   },
+   "pageSize": 5,
+   "pagesWalked": 1,
+   "declaredTotal": 1,
+   "nodesDelivered": 1,
+   "uniqueNodes": 1,
+   "repeats": 0,
+   "repeatSample": [],
+   "unionEqualsTotal": true,
+   "exhaustedScope": true,
+   "shortfall": 0,
+   "verdict": "GREEN"
+  },
+  {
+   "label": "project (bounded depth)",
+   "scope": {},
+   "pageSize": 2000,
+   "pagesWalked": 60,
+   "declaredTotal": 261795,
+   "nodesDelivered": 19034,
+   "uniqueNodes": 19034,
+   "repeats": 0,
+   "repeatSample": [],
+   "unionEqualsTotal": false,
+   "exhaustedScope": false,
+   "shortfall": 242761,
+   "verdict": "GREEN"
+  }
+ ],
+ "verdict": "GREEN"
+}
