@@ -760,7 +760,39 @@ the wave is a *declaration that these cannot be scheduled*, not a claim that the
 parallel, and MIG-003 now names each one. Splitting the trailing wave by blocking-depth would be a
 new scheduling claim the tool cannot support — routed to the Lead as a proposal, not applied.
 
-### 2.8 · `bb_analyze` — code `ANLZ`
+### 2.8 · `bb_analyze` — code `ANLZ` — **LANE CLOSED 2026-12-09**
+
+All 16 rows terminal, 0 open. Gates re-run by the Lead: **`verify-analyze-handler` An2: VERIFIED
+(19/19, 1 negative)** · **`verify-analyze-docs` An4: VERIFIED (17/17, 4 negatives)**. **And
+`script/verify-tool-examples.ts` is GREEN for the first time in this campaign** — `EXAMPLES: 46
+passed, 0 failed, 8 declared-skipped` — it had been red on ANLZ-001 since the campaign began.
+
+**ANLZ-001's root cause was not the bad example, it was THREE transcriptions of one rule.** The
+handler's `LIMIT_MODES` set, its `LIMIT_CEILING` map and hand-written prose/examples in the
+descriptor each carried the limit rules independently, with nothing forcing them to agree — so the
+next mode added would have drifted the same way. Fixed by one authority (`contract.ts` declares
+`LIMIT_RULES` per mode) with three consumers derived from it, and the example helper now **THROWS**
+on an example naming a limit its mode does not take rather than silently dropping it. **An earlier
+attempt sanitised the planted defect away at module load and produced a false green** — recorded so
+nobody retries it.
+
+**ANLZ-002 fixed a real cross-door disagreement:** callers depth was hardcoded 3 and undeclared while
+`bb_graph` defaulted to 5, so the same engine over the same index answered 195 vs 238 for `dispose`
+with no way for a caller to tell which they had. Depth is now a schema parameter with default 5 (both
+doors agree), declared range, refused-not-clamped, refused-by-name on non-walking modes, and the
+not-found branch declares the depth ASKED FOR rather than a bound nobody requested. Documented as
+**NOT monotone** in the returned count because the walk also has a 2,000 ms clock ceiling — `title`
+returns 398 callers at depth 3 and 267 at depth 5.
+
+**Two gates were asserting stale literals and the Lead fixed both.** `verify-analyze-handler`
+hardcoded the pre-ANLZ-002 four-parameter list, so a lane that legitimately widened the schema left
+it RED; it now asserts the declared seven AND that every non-mode parameter is documented as
+refused-by-name, so widening again cannot produce a false pass. The docs gate's last gap was a stale
+`an2.json` receipt, refreshed by the run. **This is the fifth gate this campaign has caught asserting
+the defect instead of the contract.**
+
+**ANLZ-015 completed the SYS-010 convergence:** `bb_analyze` now speaks `bb_impact`'s `rootMatch`
+vocabulary instead of a fourth dialect.
 
 Handler `src/mcp/tools/bb_analyze/handler.ts` · descriptor `descriptor.ts` · docs
 `docs/BB_ANALYZE.md`, `docs/BB_TEST_INTEL.md`, `docs/BB_TEST_QUALITY.md`
