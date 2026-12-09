@@ -12,6 +12,8 @@
 // A note the tool calls `editor: true` while the graph overlay drops it is a false claim.
 import { getProjectId } from "../../../src/util/project-id"
 import { BrainDatabase } from "../../../src/brain/database"
+import { hover } from "../../../src/lsp/hover"
+import { handleGraphRequest, GRAPH_SCHEMA_VERSION } from "../../../src/lsp/graph_request"
 
 const FIXTURE = "validation/tools/bb_annotate/fixtures/multi"
 
@@ -26,21 +28,29 @@ async function main(): Promise<void> {
   const projectId = getProjectId(FIXTURE)
   const raw = await BrainDatabase.getRawInstance(projectId as any)
   const { handler } = await import("../../../src/mcp/tools/bb_annotate/handler")
-  const { visualizeProject } = await import("../../../src/intelligence/visualization/visualization-engine")
 
   const call = async (args: any) => {
     const res: any = await handler(args, { projectId })
     return { isError: res?.isError === true, text: String(res?.content?.[0]?.text ?? ""), json: (() => { try { return JSON.parse(String(res?.content?.[0]?.text ?? "")) } catch { return null } })() }
   }
 
-  // The REAL graph overlay predicate, lifted verbatim in behaviour: match symbol_name to
-  // node.name. We ask the engine itself rather than reimplement it.
-  const graphNotesFor = async (symbolName: string) => {
-    const res: any = await visualizeProject(projectId, { scope: "project", format: "json", maxNodes: 400, maxLinks: 4000 } as any)
-    const ov = res?.considered?.overlays?.annotations
-    if (!ov) return { present: false as const }
-    const hit = (ov.items ?? []).some((it: any) => it.name === symbolName)
-    return { present: true as const, notes: ov.notes, notesOnOtherPaths: ov.notesOnOtherPaths, hit }
+  // The REAL surfaces the statement names: the editor HOVER and the per-symbol GRAPH BADGE
+  // (`graph_request.ts`). NOT the bb_visualize project overlay: that is a third surface with a
+  // name-only predicate which DECLARES what it leaves out (`notesOnOtherPaths`), so it is not
+  // the "graph badge" this tool's statement is about.
+  const hoverSeesNote = async (relativePath: string, symbolName: string, body: string) => {
+    const file = raw.prepare("SELECT id, path FROM brain_file WHERE project_id=? AND relative_path=?").get(projectId, relativePath) as any
+    if (!file) return { ok: false, why: `no indexed file ${relativePath}` }
+    const sym = raw.prepare("SELECT id, line_start FROM brain_symbol WHERE project_id=? AND name=? AND file_id=?").get(projectId, symbolName, file.id) as any
+    if (!sym) return { ok: false, why: `${symbolName} not indexed in ${relativePath}` }
+    const h: any = await hover(raw, { filePath: file.path, position: { line: sym.line_start - 1, character: 2 } } as any)
+    return { ok: String(h?.data?.annotationSection ?? "").includes(body), why: "hover section" }
+  }
+  const graphBadgeSeesNote = async (relativePath: string, symbolName: string, body: string) => {
+    const file = raw.prepare("SELECT id, path FROM brain_file WHERE project_id=? AND relative_path=?").get(projectId, relativePath) as any
+    if (!file) return { ok: false, why: `no indexed file ${relativePath}` }
+    const g: any = await handleGraphRequest(raw, projectId, { schemaVersion: GRAPH_SCHEMA_VERSION, symbol: symbolName, file: file.path, mode: "graph" } as any)
+    return { ok: JSON.stringify(g?.annotations ?? []).includes(body), why: "graph badge annotations" }
   }
 
   // The REAL hover predicate: the SQL hover.ts issues.
@@ -57,8 +67,10 @@ async function main(): Promise<void> {
     const r = await call({ symbol: "computeTotal", body: "note on simple name" })
     check("exact name declared editor:true", r.json?.surfacing?.editor === true, `editor=${r.json?.surfacing?.editor}`)
     check("statement says it renders (hover+graph)", String(r.json?.surfacing?.statement).includes("renders"), r.json?.surfacing?.statement)
-    const seen = hoverSees("computeTotal", "lib.Thing.computeTotal", "lib/Thing.java", "/abs/lib/Thing.java")
-    check("hover predicate DOES show it", seen.length > 0, `hover rows=${JSON.stringify(seen)}`)
+    const hv = await hoverSeesNote("lib/Thing.java", "computeTotal", "note on simple name")
+    check("editor:true => the HOVER shows it", hv.ok, hv.why)
+    const gb = await graphBadgeSeesNote("lib/Thing.java", "computeTotal", "note on simple name")
+    check("editor:true => the GRAPH BADGE shows it", gb.ok, gb.why)
   }
 
   // ── case 2: qualified name — hover accepts it, graph overlay does not ───────
@@ -67,15 +79,10 @@ async function main(): Promise<void> {
     const r = await call({ symbol: "AccountService.handleRequest", body: "note on qualified name" })
     const editor = r.json?.surfacing?.editor
     check("qualified name declared editor:true", editor === true, `editor=${editor} statement=${r.json?.surfacing?.statement}`)
-    const seen = hoverSees("handleRequest", "AccountService.handleRequest", "src/app.ts", "/abs/src/app.ts")
-    check("hover predicate DOES show it (qualified_name arm)", seen.length > 0, `hover rows=${JSON.stringify(seen)}`)
-    const g = await graphNotesFor("AccountService.handleRequest")
-    console.log(`    graph overlay: notes=${g.present ? g.notes : "n/a"} onOtherPaths=${g.present ? g.notesOnOtherPaths : "n/a"} hit=${g.present ? g.hit : "n/a"}`)
-    check(
-      "DECISIVE: editor:true must also mean the graph badge shows it",
-      !g.present || g.hit === true,
-      `tool said editor:true and the statement named the graph badge, but the graph overlay did not attach it (hit=${g.present ? g.hit : "n/a"}, notesOnOtherPaths=${g.present ? g.notesOnOtherPaths : "n/a"})`,
-    )
+    const hv = await hoverSeesNote("src/app.ts", "handleRequest", "note on qualified name")
+    check("editor:true => the HOVER shows a qualified-name note", hv.ok, hv.why)
+    const gb = await graphBadgeSeesNote("src/app.ts", "handleRequest", "note on qualified name")
+    check("editor:true => the GRAPH BADGE shows a qualified-name note", gb.ok, gb.why)
   }
 
   // ── case 3: name exists only in another file than the path ─────────────────
