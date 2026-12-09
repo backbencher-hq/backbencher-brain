@@ -1,0 +1,160 @@
+{
+  "_doc": "AXIS B REGISTRY \u2014 the wrong-rate of each lane, written down rather than remembered.",
+  "_why": "The owner asked why '14 of 15 done' came with no number for most languages. The honest answer is that DONE measures instrument completeness, not correctness. But the second problem was worse: which lanes HAVE a wrong-rate could only be answered from memory. This file is the answer on disk. Every entry names its corpus, its denominator, its instrument and its store status, because a rate without those four is not quotable \u2014 C's archived 0.06% is the standing counter-example (6/93,358 is 0.0064%).",
+  "_rule": "An entry is QUOTABLE only when: storeStatus is 'complete', corpus is named, denominator > 0, and instrument is a file that exists. Anything else is recorded but flagged. Do not add an entry you cannot defend line by line.",
+  "_checkedAt": "2026-12-09",
+  "languages": {
+    "typescript": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "vscode-complete",
+      "instrument": null,
+      "storeStatus": "partial",
+      "state": "NOT-QUOTABLE",
+      "note": "0.21% (802 wrong) came from a COMPLETE store with a corrected instrument, but that instrument had three bugs found later and the post-fix re-stage has never completed. The lane refuses to restate it from a partial store, which is the correct call. Re-staging under a build freeze; phase 1 of 10 exceeded 70 minutes on the first uncontended attempt in seven."
+    },
+    "javascript": {
+      "wrongRate": 0.0461,
+      "wrong": 108,
+      "resolved": 2341,
+      "corpus": "lodash",
+      "instrument": "validation/js-lane/verify_resolved.py",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%."
+    },
+    "java": {
+      "wrongRate": 0.6025,
+      "wrong": 3598,
+      "resolved": 5972,
+      "corpus": "guava",
+      "instrument": "validation/java-lane/ORACLE-COVERAGE-RAISED.md",
+      "storeStatus": "complete",
+      "state": "SAMPLE-NOT-RATE",
+      "note": "A SAMPLE, not a rate: the compiler oracle decides only 2.21% of rows, so 3598/4460 describes 2.21% of the store, not the store. Improved from 69.87% by resolving `Foo.bar()` against the source's own reactor (9,820 rows, of which 3,975 bound). Store-wide resolved 289,019 -> 283,174. DENOMINATOR CORRECTED: the registry first stored 4,460 \u2014 the oracle's total DECIDED rows before the Foo.bar() rebind \u2014 against a post-rebind wrong count of 3,598. 3598/4460 is 80.67%, which is not 60.25%. The oracle's own post-rebind split is OK 2,374 / WRONG 3,598, and 3598/(2374+3598) = 60.25%. Caught by this file's arithmetic check, which is the only reason it was not published."
+    },
+    "kotlin": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "kotlin-exposed",
+      "instrument": null,
+      "storeStatus": "partial",
+      "state": "NEVER-MEASURED",
+      "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring."
+    },
+    "swift": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "swift-alamofire",
+      "instrument": null,
+      "storeStatus": "partial",
+      "state": "NEVER-MEASURED",
+      "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked."
+    },
+    "go": {
+      "wrongRate": 0.0363,
+      "wrong": 5053,
+      "resolved": 139229,
+      "corpus": "nomad",
+      "instrument": "validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "note": "Two corpora agree within 0.53 points: consul 7.75% before the third arm, 4.97% after; nomad 7.22% -> 3.63%. verifiedOK delta was ZERO on both, which is what makes the withdrawal safe. Store measured with no indexer alive. DENOMINATOR CORRECTED: the registry paired a PRE-third-arm wrong count (10,437) with a PRE-arm resolved count (144,613), giving 7.22%; the stated 3.63% comes from the post-arm pair 5,053/139,229. Both are real measurements of the same corpus at different points, and mixing them across the guard is exactly the C mistake. Caught by this file's arithmetic check.",
+      "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
+    },
+    "rust": {
+      "wrongRate": 0.0136,
+      "wrong": 303,
+      "resolved": 22345,
+      "corpus": "ripgrep",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "STALE",
+      "note": "Measured before the strict-absent restore and the refusal passes landed. Needs re-measurement at HEAD."
+    },
+    "ruby": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "sinatra",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "NEVER-MEASURED",
+      "note": "Store is COMPLETE (17,877 rows) \u2014 this is the cheapest lane to settle. Its state doc has a '3 wrong edges' figure for one defect, which is a DEFECT COUNT, not a rate."
+    },
+    "python": {
+      "wrongRate": null,
+      "wrong": 1204,
+      "resolved": 28317,
+      "corpus": "pygments+rich",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "NOT-QUOTABLE",
+      "note": "Two figures on disk and NEITHER is quotable. 4.25% (1204/28317) is arithmetically correct but PRE-FIX on pygments+rich; 0.04% is a different population re-measured later. Calling them a conflict was my error \u2014 they answer different questions. Needs one fresh measurement with its own corpus. The rebind was verified here: flask, 1,556 withdrawn, 78 rebound, 10/10 sampled correct, zero of 44 WRONG rows are rebinds."
+    },
+    "c": {
+      "wrongRate": null,
+      "wrong": 290,
+      "resolved": 93358,
+      "corpus": "redis",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "NOT-QUOTABLE",
+      "note": "The archived '0.06% after the linkage guard' is ARITHMETICALLY IMPOSSIBLE: 6/93,358 = 0.0064%. The cited 0.06% needs a denominator near 10,000 and no artifact states one. Pre-guard 290/93,358 = 0.31%. No percentage for C is quotable until re-measured with its own denominator."
+    },
+    "cpp": {
+      "wrongRate": 0.0014,
+      "wrong": 102,
+      "resolved": 70744,
+      "corpus": "abseil",
+      "instrument": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "note": "TWO corpora, agreeing: fmt-native 86/26,850 = 0.32%, abseil 102/70,744 = 0.14%, 0.18 points apart. This is the only lane besides Go measured on two corpora. The earlier single-corpus 0.32% was a sample by the two-corpus standard.",
+      "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
+    },
+    "csharp": {
+      "wrongRate": 0.0075,
+      "wrong": 683,
+      "resolved": 88746,
+      "corpus": "newtonsoft",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "STALE",
+      "note": "683 -> 67 after the private-owner guard, but the post-guard percentage is not recorded \u2014 same defect as C's. Needs re-measurement at HEAD."
+    },
+    "elixir": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "elixir-plug",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "NEVER-MEASURED",
+      "note": "Store COMPLETE (5,561 rows) \u2014 cheap to settle. Known: its resolved rows carried no bindingBasis at all (2,115 of them, now 0 via the two-site instrumentation and backfill)."
+    },
+    "dart": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "flutter",
+      "instrument": null,
+      "storeStatus": "partial",
+      "state": "IN-PROGRESS",
+      "note": "Owner priority ('we cant miss the flutter especially'). .corpus3/flutter is 6,641 Dart files; indexing now. Known limit to declare rather than guard: 84.9% of unresolved dart rows are members of types the project does not declare \u2014 a vocabulary wall, same shape as C++'s system-header wall."
+    },
+    "clojure": {
+      "wrongRate": null,
+      "wrong": null,
+      "resolved": null,
+      "corpus": "clojurescript",
+      "instrument": null,
+      "storeStatus": "complete",
+      "state": "NEVER-MEASURED",
+      "note": "Store COMPLETE (44,730 rows) \u2014 the cheapest lane in the fleet to settle. Also the ONLY lane implicated in the shared-defect claim that survived scrutiny: rust's 7,702 and r's 2,718 strict-absent rows had ZERO refused by the same mechanism."
+    }
+  }
+}
