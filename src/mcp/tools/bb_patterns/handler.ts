@@ -464,7 +464,31 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         ? `\n[usage-evidence: refused ${usageEvidence.total} row(s) (selfLoop=${usageEvidence.byReason?.selfLoop ?? 0}, inferred=${usageEvidence.byReason?.inferred ?? 0}, lowConfidence=${usageEvidence.byReason?.lowConfidence ?? 0}); ` +
           `imports: ${importResolution.rowsSeen} row(s), ${importResolution.attributedToASourceFile} attributed to a file, ${importResolution.resolvedToAFile} resolved by THIS ENGINE'S path-walk, ${importResolution.filesClearedByImport} file(s) cleared; ${storeClause}]`
         : ""
-      const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]`
+      // PATT-016: the per-language CALL RESOLUTION rate, weakest first.
+      //
+      // This is the number that decides whether the census above is worth reading. An
+      // orphan is "no inbound edge", so in a language whose references mostly fail to
+      // resolve, a finding and a missed reference are the SAME observation. Printed
+      // unconditionally when present (not only when low), because a reader who is told
+      // "12.5% tsx" can discount the page and a reader who is told nothing cannot.
+      const callResolution = (report.summary as any)?.callResolution as
+        | { byLanguage: Array<{ language: string; namedReferences: number; resolvedReferences: number; rate: number }>; weakestLanguage: string | null; languageCount: number }
+        | undefined
+      const resolutionLine = callResolution === undefined
+        ? ""
+        : (() => {
+            const shown = callResolution.byLanguage.filter((r) => r.namedReferences >= 100).slice(0, 6)
+            if (shown.length === 0) {
+              return `\n[call-resolution: NONE MEASURED — no language produced 100+ named usage edges, so how much of this graph the census rests on is UNESTABLISHED]`
+            }
+            const items = shown.map((r) => `${r.language} ${(r.rate * 100).toFixed(1)}% (${r.resolvedReferences}/${r.namedReferences})`)
+            const weak = shown.filter((r) => r.rate < 0.5).map((r) => r.language)
+            const verdict = weak.length
+              ? ` — WEAK in ${weak.join(", ")}: a candidate there may be a reference the analyzer could not resolve rather than dead code`
+              : ` — every language shown resolves most of its references`
+            return `\n[call-resolution: ${items.join(", ")}${verdict}. Resolved/named usage edges BY THE SOURCE LANGUAGE - this BOUNDS one error source (edges the analyzer wrote but could not resolve) and is NOT a precision estimate: a reference that produced no row at all is invisible to it, so a high rate does not certify the census]`
+          })()
+      const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]${resolutionLine}`
       // The CENSUS IS A SAMPLE when the clock cut the scan short, and the line must
       // say so before it says how many. A number that reads "5,784 candidates
       // exist" when the scan stopped early is the same class of defect as a paged

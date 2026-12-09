@@ -292,6 +292,25 @@ try {
     rmSync(path.dirname(BD2.getDbPath(p15Id)), { recursive: true, force: true })
   } catch {}
 
+  // --- 2d. PATT-016: the answer states its own per-language call resolution -------
+  //
+  // An orphan is "no inbound edge", so the census is only as good as how many edges the
+  // analyzer RESOLVED. The answer must carry that rate per language, weakest first, or a
+  // reader cannot discount a page from a 12%-resolved language.
+  harness.check(
+    "P4o the answer reports per-language CALL RESOLUTION, not only the census",
+    /\[call-resolution:/.test(tiny.text),
+    (tiny.text.split("\n").find((l) => l.startsWith("[call-resolution")) ?? "(no call-resolution line)").slice(0, 200),
+  )
+  // NEGATIVE: a rate the engine did not measure must be DECLARED, not omitted into
+  // silence — an absent line reads as "fine" and a stated absence reads as unknown.
+  harness.check(
+    "P4p the call-resolution line states a rate or declares that none was measured (never silent)",
+    /\[call-resolution:/.test(tiny.text) &&
+      (/NONE MEASURED/.test(tiny.text) || /\d+\.\d+% \(\d+\/\d+\)/.test(tiny.text)),
+    (tiny.text.split("\n").find((l) => l.startsWith("[call-resolution")) ?? "(missing)").slice(0, 160),
+  )
+
   const tinyBack = tiny.text.match(/\[scan: (\d+)/)
   harness.check(
     "P4h the unbudgeted census is reproducible across calls",

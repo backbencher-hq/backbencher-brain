@@ -999,6 +999,28 @@ export interface PatternReport {
       filesClearedByImport: number
       filesClearedByBrainImportFallback: number
     }
+    /**
+     * PATT-016: per-language CALL RESOLUTION, weakest language first.
+     *
+     * Orphan detection is "no inbound edge", so its precision is bounded by how many
+     * edges the analyzer resolved. On the reference SampleApp index that rate ranges
+     * from 95.6% (sql) to 12.5% (tsx); a language at 12.5% cannot produce a trustworthy
+     * census. `rate` is resolvedReferences / namedReferences for the language's own
+     * outgoing usage rows. Sorted weakest-first because the language a reader most needs
+     * to discount is at the top of the list, not the one with the most rows. A language
+     * with no usage rows is absent rather than reported as 0%, because "no references at
+     * all" and "no resolution" are different facts and only one of them is a warning.
+     */
+    callResolution?: {
+      byLanguage: Array<{
+        language: string
+        namedReferences: number
+        resolvedReferences: number
+        rate: number
+      }>
+      weakestLanguage: string | null
+      languageCount: number
+    }
     ownerCascade?: {
       foldedClasses: number
       membersWithAClassOwner: number

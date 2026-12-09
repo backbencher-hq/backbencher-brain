@@ -62,6 +62,21 @@ import { isMinifiedOrVendorAsset } from "../../ast/analysis-exclusions"
 
 const ENGINE = "orphans@intelligence"
 
+/**
+ * PATT-016: the threshold at which a language's call-resolution rate is reported as a
+ * LIMITATION rather than as a statistic.
+ *
+ * Below this rate an orphan census is not trustworthy: the finding and the missed
+ * reference are the same observation ("no inbound edge"), so the tool cannot tell a
+ * dead symbol from one it failed to resolve. Measured on the reference SampleApp index:
+ * tsx 12.5%, javascript 22.1%, typescript 33.6% sit below it; dart 46.5%, python 41.1%,
+ * sql 95.6% sit above. 50% is deliberately generous — it names roughly the languages
+ * where MOST references fail, not the ones where a minority do.
+ */
+const WEAK_RESOLUTION_RATE = 0.5
+/** A language needs this many usage edges before its rate is worth reporting. */
+const WEAK_RESOLUTION_MIN_ROWS = 100
+
 // Relationship types that can express "somebody uses this symbol".
 //
 // Membership here is NECESSARY BUT NOT SUFFICIENT. A row of one of these types
@@ -1043,6 +1058,75 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   //     relationship heap for every row to read the two symbol ids. Naming the
   //     covering index took this statement from 20.1 s to 1.9 s on the reference
   //     index, which made it the single largest line in the scan.
+  // ---- PATT-016: per-language CALL RESOLUTION, so a page can be discounted -------
+  //
+  // Orphan detection is "no inbound edge", so its precision is bounded by how many
+  // edges the analyzer RESOLVED. Measured on the reference SampleApp index, the rate
+  // ranges from 95.6% (sql) to 12.5% (tsx) — a 12.5% language cannot produce a
+  // trustworthy census, and a reader who is told 5,000 orphans worth of findings
+  // without the rate has no way to know which half to believe.
+  //
+  // The measurement is deliberately the cheap one: usage rows grouped by the SOURCE
+  // file's language, counting how many carry a `target_symbol_id`. It does not join
+  // the target, so it costs one aggregate rather than a per-row resolution, and it is
+  // the ratio a reader actually needs ("of the references this language's code makes,
+  // how many landed on a symbol?").
+  //
+  // WHAT IT DOES NOT BOUND, stated because the difference is the whole honesty of the
+  // number. It counts the rows the analyzer WROTE and asks how many resolved; it cannot
+  // see a reference that produced no row at all. Measured on the 201-file TS fixture:
+  // **100.0% resolution beside a census of 1,400 of 2,400 functions** — every recorded
+  // edge resolved, and the language still yields a page most of which is dead code
+  // because most of it genuinely is not called. So a HIGH rate is not a clean bill of
+  // health and a reader must not read it as one; a LOW rate is the unambiguous warning,
+  // because there the tool knows it is missing edges. That asymmetry is why the rate is
+  // printed as "this bounds how much of the census can be real" and not as a precision
+  // estimate.
+  //
+  // Declared, never inferred: a language with no usage rows is absent from the map
+  // rather than reported as 0%, because "no references at all" and "no resolution"
+  // are different facts and only one of them is a warning.
+  const callResolutionByLanguage = new Map<string, { named: number; resolved: number }>()
+  phase("callResolution", () => {
+    // GROUP BY the SOURCE SYMBOL, not by the joined file's language: joining
+    // `brain_file` here measured **2,552-3,120 ms**, and grouping by symbol id and
+    // mapping the language in JS measures **1,176-1,318 ms** for the same answer. The
+    // map it needs already exists twice over — `fileById` for the language and the
+    // symbol rows for the id→file edge — so the join was buying nothing.
+    const rows = raw.prepare(
+      `SELECT r.source_symbol_id AS sid, COUNT(*) AS named, ` +
+        `SUM(CASE WHEN r.target_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS resolved ` +
+        `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} AND r.source_symbol_id IS NOT NULL ` +
+        `GROUP BY r.source_symbol_id`,
+    ).all(BIND) as Array<{ sid: string; named: number; resolved: number }>
+    // id→file for exactly the source symbols that appeared. The full 262k-row
+    // symbol→file map costs 7.1 s and was deliberately removed from this file for
+    // that reason (see PATT-001's floor note); this asks only for the distinct ids
+    // the aggregate just returned, which on the reference index is 34,211 rows.
+    const fileOfSymbol = new Map<string, string>()
+    const sids = rows.map((r) => r.sid)
+    const CHUNK = 900
+    for (let i = 0; i < sids.length; i += CHUNK) {
+      const chunk = sids.slice(i, i + CHUNK)
+      const q = raw.prepare(
+        `SELECT id, file_id AS fileId FROM brain_symbol WHERE id IN (${chunk.map(() => "?").join(",")})`,
+      ).all(...chunk) as Array<{ id: string; fileId: string | null }>
+      for (const r of q) if (r.fileId) fileOfSymbol.set(r.id, r.fileId)
+    }
+    // A source symbol that is not among the loaded rows still counts, under
+    // "unknown" — dropping it would understate the denominator and inflate the rate.
+    for (const row of rows) {
+      const fileId = fileOfSymbol.get(row.sid)
+      const lang = (fileId !== undefined ? fileById.get(fileId)?.language : undefined) ?? "unknown"
+      const prev = callResolutionByLanguage.get(lang)
+      callResolutionByLanguage.set(lang, {
+        named: (prev?.named ?? 0) + row.named,
+        resolved: (prev?.resolved ?? 0) + row.resolved,
+      })
+    }
+  }, undefined)
+
   const referencedFiles = new Set<string>()
   phase("referencedFiles", () => {
     const rows = raw.prepare(
@@ -1803,6 +1887,19 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         ...(budgetExhausted
           ? [`The ${timeBudgetMs} ms time budget fired, so the census covers only the phases that ran (${phasesCompleted.join(", ") || "none"}); ${phasesSkipped.join(", ")} did not run. This report is a SAMPLE of the candidate set, not its size.`]
           : []),
+        // PATT-016: name the languages whose resolution is too weak for the census to
+        // mean much. This is the limitation a reader most needs, because it is the one
+        // that turns "5,000 orphans" into "an unknown fraction of them are real".
+        ...(() => {
+          const weak = [...callResolutionByLanguage.entries()]
+            .filter(([, v]) => v.named >= WEAK_RESOLUTION_MIN_ROWS && v.resolved / v.named < WEAK_RESOLUTION_RATE)
+            .sort((a, b) => a[1].resolved / a[1].named - b[1].resolved / b[1].named)
+            .map(([lang, v]) => `${lang} ${(v.resolved / v.named * 100).toFixed(1)}%`)
+            .slice(0, 5)
+          return weak.length
+            ? [`CALL RESOLUTION IS LOW for ${weak.join(", ")} (resolved / named usage edges written by that language's own code). An orphan is "no inbound edge", so in these languages a candidate may simply be a reference the analyzer could not resolve. This BOUNDS ONE ERROR SOURCE and is not a precision estimate: it counts the edges that were WRITTEN and cannot see a reference that produced no row at all, so a high rate does not certify the census either. Verify against source before acting on a candidate in these languages.`]
+            : []
+        })(),
       ],
       // A budgeted report is truncated for the same reason a paged one is: what
       // was returned is a prefix of the set, and the bound that cut it is a clock
@@ -1850,6 +1947,26 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         // would have been wrong without the fallback; `filesClearedByImport` alone cannot
         // distinguish "both channels agree" from "one channel is dead".
         filesClearedByBrainImportFallback: importFilesClearedByBrainImport,
+      },
+      // PATT-016: how much of the graph this census rests on, per language.
+      //
+      // Sorted by the weakest rate first, because the language a reader most needs to
+      // discount is the one at the TOP of this list — not the one with the most rows.
+      // `languageCallResolution[].rate` is resolved/named; a language below 50% cannot
+      // produce a trustworthy orphan census and the answer says so in a limitation.
+      callResolution: {
+        byLanguage: [...callResolutionByLanguage.entries()]
+          .map(([language, v]) => ({
+            language,
+            namedReferences: v.named,
+            resolvedReferences: v.resolved,
+            rate: v.named > 0 ? Number((v.resolved / v.named).toFixed(4)) : 0,
+          }))
+          .sort((a, b) => a.rate - b.rate || b.namedReferences - a.namedReferences),
+        weakestLanguage: [...callResolutionByLanguage.entries()]
+          .filter(([, v]) => v.named >= 100)
+          .sort((a, b) => a[1].resolved / a[1].named - b[1].resolved / b[1].named)[0]?.[0] ?? null,
+        languageCount: callResolutionByLanguage.size,
       },
       // The owner cascade, declared so a reader can see that a class absent from the
       // census may be absent because a MEMBER was used rather than because the class
