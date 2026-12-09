@@ -1121,3 +1121,42 @@ A "multi-declaration => refute" rule would fire on **39,385 rows to catch 302** 
 it would withdraw ~39,083 CORRECT bindings. The motivating `Set.add` case does not isolate either:
 `add` is declared **81 times** project-wide, so its uniqueness says nothing. **The unit is refused by
 measurement, not by preference.**
+
+## TS-T12 — THE THREE REGEX LITERALS ARE GONE; THE RE-STAGE IS BLOCKED BY A SHARED BUILD
+
+### The violation, cleared
+`docstringProse` in `src/ast/real-typescript-analyzer.ts` carried three literals added in `949fba9f2c`
+(2026-12-05) — `/\r$/`, `/^\s*\*\s?/`, `/\s+$/` — all JSDoc continuation-marker cleanup. Removed in
+`795a10f4e`. A continuation marker is a fixed position relative to the line's own edges, so it is now
+read by walking the string: skip leading space/tab, consume one `*`, consume at most one more space,
+then trim the trailing run. The AST had already established the node IS a comment; what remained was
+deciding which characters are the marker, and that is an index.
+
+**Behaviour preserved exactly, including the subtle case:** leading indentation is stripped ONLY when a
+`*` follows, so `"  plain  "` keeps its two leading spaces and loses its trailing ones. Verified
+identical on 21 adversarial inputs (`"**bold**"`, `"*  two spaces"`, `"***"`, a lone `"*"`, tabs).
+
+**Proven by the census, not asserted:** `real-typescript-analyzer.ts` **3 -> 0**, and the file is now
+absent from `perFile` entirely. Fleet total reached 0 after the other lanes landed theirs.
+
+### Why the clean re-stage is not delivered, and it is not the corpus
+I staged `vscode-complete` correctly this time — `rsync` of `src/vs/` preserving `workbench/`, so the
+386-file `api/` flattening of TS-T11 bug 3 is structurally gone (verified: the previously-failing
+`workbench/api/browser/... ../../../platform/log/common/log.js` now resolves with no leading `..`).
+
+The index then failed **four times**, and every failure has the same cause and it is not mine:
+**another lane rebuilt `dist/` while my index was running.** The symptom is always identical —
+`Cannot find module '.../dist/parallel-indexer-XXXX.js'`, the relationships phase dies, the store is
+marked `partial`, and every derived count describes only a fragment. Measured `dist` mtimes during my
+runs: 19:12, 19:45, 23:48. The 23:48 rebuild killed a run that had reached 83.0% resolved.
+
+This is the hazard the lead named in their own message ("I destroyed a 403k-row react store that way")
+and it is fleet-wide: `dist/` is a single shared artifact and any lane's build invalidates every
+in-flight index. My lane was not rebuild `dist`; I was the victim of it, four times.
+
+**State of the store I do hold, stated precisely:** 7,866 of 8,568 indexable files (702 missing, all
+from the batch whose inserts hit `database is locked` during the concurrent-run corruption), 1,426,002
+resolved of 1,717,413, `quick_check: ok`, **status `partial`**. Per the lead's own rule — a number off
+a partial store is not a number — **I am not reporting a post-fix table from it.** The 802 / 0.21%
+figure stands as the last measurement taken from a `complete` store, and it was taken with the
+corrected instrument against a correctly-resolved (if differently-staged) corpus.
