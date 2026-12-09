@@ -430,3 +430,42 @@ machine-wide counter answers a question nobody asked.
 ### `B-7` status unchanged
 Store still `partial`; 0.21% still NOT restated. The freeze held — `dist/` did not move from 03:44 —
 and that alone is the first run in seven to survive past minute 20 without a contention kill.
+
+### `OW-8` ROOT CAUSE PINNED BY THE LANE (2026-12-09, 05:30) — and it is not a phase-1 sort in general
+
+The lane refuted its OWN hypothesis by reading the code rather than defending it. "The new refusal
+passes do materially more work" is wrong: those passes are small `UPDATE … WHERE id = ?` loops. The
+spill is the lookup-table build at the top of `resolveRelationships`:
+
+```sql
+-- parallel-indexer.ts:8518 — a full sort over every symbol
+CREATE TEMP TABLE _res_qname ... GROUP BY qualified_name
+-- parallel-indexer.ts:8525 — a WINDOW sort over every symbol, 4-column materialisation
+INSERT OR IGNORE INTO _res_name SELECT name, id, file_id, COUNT(*) OVER (PARTITION BY name) ...
+CREATE INDEX _res_name_idx / _res_name_uniq_idx   -- more spill
+```
+
+Measured on that store: **345,489 `brain_symbol` rows, and all 345,489 carry a `qualified_name`.**
+So both temp tables sort the entire symbol population, then index it — at `temp_store = 0` (FILE) on
+`cache_size = -2000` (~2 MB). Verified independently:
+
+```
+PRAGMA temp_store -> 0        PRAGMA cache_size -> -2000
+brain_symbol: 345,489 total / 345,489 with qualified_name
+```
+
+**96 GB of writes is not 96 GB of data — it is repeated spill-and-reread of a sort that fits in a few
+hundred MB of RAM.** That also explains both anomalies: the resolved count going DOWN (the DELETE +
+re-INSERT cycle at the top of the pass) and the WAL frozen for 44 minutes (temp work never commits).
+
+**Fix is configuration, and the numbers are now known:** `BB_SQLITE_TEMP_STORE=MEMORY
+BB_SQLITE_CACHE_MB=512`. Not 2048 — available RAM measured **4,714 MB**, with two node processes and
+Brave holding ~6 GB. The temp store is what must be in memory; the page cache is what can stay small.
+
+**A measurement artifact worth recording:** the lane's own `ls /tmp/etilqs_*` showed 0 bytes because
+its shell has a PRIVATE tmpfs; the temp files live in the indexer's own mount namespace. My `fd 23,24`
+observation was the correct one. A later reader must not take the "0 GB" as a refutation.
+
+**Also:** the fence is the sharp edge here. Reading a `resolved` count mid-pass measures the DELETE
+half of a delete-and-reinsert cycle. A count taken during phase 1 is not a smaller count, it is a
+different question.
