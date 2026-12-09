@@ -79,13 +79,28 @@ bun run script/verify-mcp.ts
 → **`MCP VERIFY: ALL PASS`** (handshake, `tools/list`, `bb_search` / `bb_health` /
 `bb_analyze` / `bb_ask` round-trips, and a refusal case).
 
-## Security gates
+## Security gates — all green
 
-`verify-security-contract` **28/28**, `verify-security-handler` **68/68**,
-`verify-security-adversarial` **69/69**, `verify-security-docs` **25/25**,
-`verify-security-engine`, `verify-security-matrix`, `verify-security-flow-boundary`
-all **exit 0**. Two `m72` gates are red for reasons that predate this lane and
-are recorded as SEC-012; they are NOT claimed green.
+| gate | result |
+|---|---|
+| `verify-security-contract` | **28/28** exit 0 |
+| `verify-security-handler` | **68/68** exit 0 |
+| `verify-security-adversarial` | **69/69** exit 0 |
+| `verify-security-docs` | **25/25** exit 0 |
+| `verify-security-engine` | **37/37 PASS** exit 0 |
+| `verify-security-matrix` | exit 0 |
+| `verify-security-flow-boundary` | exit 0 |
+
+**`verify-security-engine` is the gate that caught this lane's worst mistake, and
+it is recorded because it is the point.** SEC-008's first shipped version broke
+**seven** of its fixtures — including two real flows none of this lane's nine
+probes covered: `child_process.exec(req.body.cmd)` (a value the command receives;
+critical command injection by the engine's own spec) and
+`db.query(buildSql(req.body.q))` (data through a builder; a direct flow). A lane
+cannot verify itself: the over-clearing trap was invisible from inside.
+
+Two `m72` gates are red for reasons that predate this lane and are recorded as
+SEC-012; they are NOT claimed green.
 
 ## What is NOT claimed
 
