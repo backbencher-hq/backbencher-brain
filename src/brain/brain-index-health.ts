@@ -223,6 +223,60 @@ export function deriveHealthy(verdict: IndexHealthReport["verdict"]): boolean {
   return verdict === "healthy" || verdict === "degraded"
 }
 
+/**
+ * HLTH-001: THE ANSWER `healthy` GIVES WHEN NOTHING VALIDATED THE STORE.
+ *
+ * `deriveHealthy` needs a verdict, and a verdict only exists when `integrity:true`
+ * ran the battery. The handler used to fall back to `true` in that case, so:
+ *
+ *   default call      → healthy=true   (verdict never computed)
+ *   same store,
+ *   integrity:true    → healthy=false  (verdict=broken)
+ *
+ * one store, two answers, and the reassuring one is the default. That is the
+ * worst possible direction for a channel whose whole job is "may I trust this
+ * index": an agent that calls the cheap form is told yes by not being told
+ * anything. The fallback is not a measurement of health, it is the absence of
+ * one, and the descriptor has always promised the rule unconditionally.
+ *
+ * So there are three states, not two, and they are named:
+ *
+ *   healthy       a verdict was computed and it is `healthy`/`degraded`
+ *                 (a warning is a fact about a FILE, not a fault in the index —
+ *                 see deriveHealthy's banner).
+ *   unhealthy     a verdict was computed and it is `broken`/`empty`.
+ *   undetermined  NO verdict exists. This is not "we looked and found nothing
+ *                 wrong"; it is "we did not look". It is reported as `null` on
+ *                 the boolean channel (a third value, so a caller that branches
+ *                 on a boolean cannot silently read it as either answer) and as
+ *                 the word `undetermined` on the text channel, with the cost of
+ *                 resolving it.
+ *
+ * `deriveHealthStatus` is the ONE expression all three readers use (the tool
+ * result's `healthy`, its `healthStatus`, and the report's own header line), so
+ * they cannot disagree — the same reason deriveVerdict exists one screen up.
+ */
+export type IndexHealthStatus = "healthy" | "unhealthy" | "undetermined"
+
+export function deriveHealthStatus(input: {
+  /** The verdict, when the battery ran. `undefined`/`null` = it did not. */
+  verdict: IndexHealthReport["verdict"] | undefined | null
+  /** Error-severity findings the CHEAP path could still see (always measured). */
+  severityError: boolean
+}): IndexHealthStatus {
+  // A cheap-path error needs no battery: it is a measured finding either way.
+  // (EMPTY_INDEX, INCOMPLETE_INDEX, PATHS_REFUSED, REFRESH_FAILED,
+  // UNEXPLAINED_PARSE_FAILURES — all read from stored rows, not inferred.)
+  if (input.severityError) return "unhealthy"
+  if (input.verdict === undefined || input.verdict === null) return "undetermined"
+  return deriveHealthy(input.verdict) ? "healthy" : "unhealthy"
+}
+
+/** The boolean projection of the status: `null` is the third state, never `true`. */
+export function healthyBooleanFor(status: IndexHealthStatus): boolean | null {
+  return status === "undetermined" ? null : status === "healthy"
+}
+
 // ─── Core Validation ───────────────────────────────────────────────────────
 
 export interface IndexHealthOptions {

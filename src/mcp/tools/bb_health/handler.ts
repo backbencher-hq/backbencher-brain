@@ -29,7 +29,7 @@
 import type { ToolHandler } from "../shared"
 import { textResult } from "../shared"
 import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/health/health-provider"
-import { deriveHealthy } from "../../../brain/brain-index-health"
+import { healthyBooleanFor, type IndexHealthStatus } from "../../../brain/brain-index-health"
 import { getAnalysisHistory } from "../../../intelligence/analysis/run-history"
 
 /**
@@ -115,23 +115,42 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
   // lists would still be able to drift. `healthy` is now DERIVED from the verdict — the one
   // predicate, computed over every scored check — so the two channels cannot disagree by
   // construction. See deriveVerdict/deriveHealthy in brain-index-health.ts.
-  const severityError = report.warnings.some((w) => w.severity === "error")
-  // The verdict exists only when the integrity battery ran (`integrity: true`). When it
-  // did not, there is no verdict to agree with and the severity channel is the whole
-  // answer — but that absence is DECLARED on the report (`integrity: null`), never read
-  // as a pass: this is not "the checks passed", it is "the checks did not run".
-  const verdict = report.integrity?.verdict
-  const healthy = !severityError && (verdict === undefined ? true : deriveHealthy(verdict))
+  // HLTH-001: `healthy` NO LONGER FALLS BACK TO `true`, AND `healthStatus` IS ALWAYS PRESENT.
+  //
+  // The shape below is the whole fix. Two facts, one predicate:
+  //
+  //   healthStatus  "healthy" | "unhealthy" | "undetermined" — always present.
+  //                 `undetermined` means the integrity battery did not run, so
+  //                 no verdict exists. It is an ABSENCE, not a pass.
+  //   healthy       boolean | null — the projection of the above, where `null`
+  //                 is the third state. A caller that branches on a boolean
+  //                 cannot read "we did not look" as either answer.
+  //
+  // WHY NOT KEEP A BOOLEAN. Measured on the live SampleApp store: a default call
+  // returned `healthy=true` while `integrity:true` on the SAME store returned
+  // `healthy=false, verdict=broken`. The reassuring answer was the default one,
+  // for a channel whose entire job is "may I trust this index?". A boolean has
+  // no third value, so the only honest boolean it could return on an unvalidated
+  // store is `false` — which would be a lie in the other direction (it claims a
+  // fault nobody measured). The type had to widen.
+  //
+  // `report.healthStatus` is computed by deriveHealthStatus over the SAME inputs
+  // the verdict uses, so the text form, the JSON payload and this result cannot
+  // disagree — the reason deriveVerdict exists at all.
+  const healthStatus: IndexHealthStatus = report.healthStatus
+  const healthy = healthyBooleanFor(healthStatus)
 
   if (args.history === true) {
     const history = await getAnalysisHistory(projectId, undefined, Number(args.limit ?? 20))
-    // The JSON branch carries `healthy` INSIDE the payload as well as on the
-    // result: a consumer that parses the text has a first-class channel for "the
-    // report contains an error", and the tool result keeps it for clients that
-    // read the result object.
+    // The JSON branch carries the SAME three-state pair INSIDE the payload as well
+    // as on the result. A consumer that parses the text gets a first-class channel
+    // for "the report contains an error — or does not know"; the tool result keeps
+    // it for clients that read the result object. Both read one variable, so they
+    // cannot diverge.
     return {
-      ...textResult(JSON.stringify({ health: report, history, healthy }, null, 2)),
+      ...textResult(JSON.stringify({ health: report, history, healthy, healthStatus }, null, 2)),
       healthy,
+      healthStatus,
     }
   }
 
@@ -140,5 +159,9 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
   // job", and reporting that the index is broken IS its job. `healthy:false` is
   // the machine-readable form of that answer; every error-severity warning is
   // also rendered in the text.
-  return { ...textResult(formatUnifiedHealth(report)), healthy }
+  //
+  // `healthy: null` is the third case and it is NOT a failure either: nothing
+  // validated the store, so there is no answer to give. The text says so on its
+  // own head line (`health: UNDETERMINED — …`) with the remedy.
+  return { ...textResult(formatUnifiedHealth(report)), healthy, healthStatus }
 }

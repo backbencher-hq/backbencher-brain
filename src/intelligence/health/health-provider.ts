@@ -30,7 +30,7 @@ import { relative as relativePath, resolve, isAbsolute, sep } from "node:path"
 import { statSync } from "node:fs"
 import { BrainDatabase } from "../../brain/database"
 import { resolveRowsFreshnessDetailed, selectSampleFiles, type RowFreshnessReason } from "../../brain/freshness"
-import { runIndexHealthCheck, type IndexHealthReport } from "../../brain/brain-index-health"
+import { runIndexHealthCheck, deriveHealthStatus, type IndexHealthReport, type IndexHealthStatus } from "../../brain/brain-index-health"
 import { indexProjectParallel, wipeProjectData } from "../../ast/parallel-indexer"
 import { getAnalysisHistory } from "../analysis/run-history"
 import { Config } from "../../config/config"
@@ -277,6 +277,34 @@ export interface UnifiedHealthReport {
    */
   timing: { totalMs: number; aggregatesMs: number; freshnessMs: number; integrityMs: number; refreshMs: number; pathsMs: number; unindexedMs: number }
   integrity: IndexHealthReport | null
+  /**
+   * HLTH-001: the THREE-STATE health answer, always present.
+   *
+   * The report used to carry no health word at all; the TOOL RESULT carried a
+   * `healthy` boolean, and it was `true` whenever the optional integrity battery
+   * had not run — i.e. on every default call. One store therefore answered
+   * `healthy:true` by default and `healthy:false` with `integrity:true`, and the
+   * reassuring answer was the cheap one.
+   *
+   * The word lives on the REPORT so the text form and the tool result cannot
+   * disagree, and so the JSON payload carries it even when nothing else does:
+   *
+   *   "healthy"      a verdict was computed and it is healthy/degraded.
+   *   "unhealthy"    a verdict was computed and it is broken/empty — OR the
+   *                  cheap path itself measured an error-severity finding.
+   *   "undetermined" no verdict exists: the integrity battery did not run, so
+   *                  nothing validated the store. NOT a pass. The report says
+   *                  this out loud and names the cost of resolving it.
+   *
+   * Derived by `deriveHealthStatus` in brain-index-health.ts, the same ONE
+   * predicate the handler projects onto its boolean channel.
+   */
+  healthStatus: IndexHealthStatus
+  /**
+   * HLTH-001: WHY `healthStatus` is `undetermined`, or null when it is not.
+   * A caller that reads `undetermined` should not have to infer the remedy.
+   */
+  healthUndeterminedBecause: string | null
   // .D: present only when paths was asked for. It states IN THE PAYLOAD that
   // the rest of the report is project-wide, so a scoped answer can never be read
   // as though every number in the object were scoped.
@@ -581,6 +609,30 @@ function queueRefresh(
  * reported as not-indexed/absent, because that question can be answered
  * without an index and pretending otherwise would be a worse answer.
  */
+/**
+ * HLTH-001: ONE place that answers "is this store healthy", for both the normal
+ * report and the empty-index report.
+ *
+ * The two call sites must not be able to derive the word differently — that is
+ * exactly how the tool result and the report start disagreeing, and how
+ * `healthy:true` survived on a store whose own integrity verdict said `broken`.
+ */
+function deriveReportHealth(
+  integrity: IndexHealthReport | null,
+  warnings: HealthWarning[],
+): Pick<UnifiedHealthReport, "healthStatus" | "healthUndeterminedBecause"> {
+  const healthStatus = deriveHealthStatus({
+    verdict: integrity?.verdict,
+    severityError: warnings.some((w) => w.severity === "error"),
+  })
+  // The remedy, named on the same line as the absence. "undetermined" that a
+  // reader has to decode is only marginally better than "true" that is wrong.
+  const healthUndeterminedBecause = healthStatus === "undetermined"
+    ? `the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured.`
+    : null
+  return { healthStatus, healthUndeterminedBecause }
+}
+
 function emptyIndexReport(
   projectId: string,
   projectPath: string,
@@ -642,8 +694,7 @@ function emptyIndexReport(
   timing.totalMs = Date.now() - startedCall
   const zeroReasons = { "metadata-fast-path": 0, "hash-match": 0, "hash-differs": 0, "file-gone": 0, unreadable: 0, "no-row": 0 }
   return {
-    projectId, projectPath, timestamp: Date.now(),
-    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0 },
+    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0 },
     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
     // No index at all: cross-language evidence cannot have been computed, and
@@ -660,6 +711,10 @@ function emptyIndexReport(
     runtime: { runtime: typeof Bun !== "undefined" ? "bun" : "node", version: process.version, database: "sqlite" },
     timing,
     integrity: null,
+    // An unindexed project is measured (`EMPTY_INDEX` is an error-severity
+    // finding read from the store, not an inference), so this is `unhealthy`
+    // even with no battery — never `undetermined`, and never `true`.
+    ...deriveReportHealth(null, warnings),
     scope,
     pathChecks,
     unindexed: null,
@@ -1840,6 +1895,11 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     scope,
     pathChecks,
     integrity, analysisRuns, refresh,
+    // HLTH-001: the report's own honest word, derived from the SAME predicate
+    // the tool result uses. On a default call `integrity` is null → the status
+    // is `undetermined`, which is the whole point: the report says it does not
+    // know, instead of the tool result saying `true`.
+    ...deriveReportHealth(integrity, warnings),
     effectiveConfig,
     embeddingChain,
     languages: languageRows,
@@ -1927,6 +1987,28 @@ function firstSentence(text: string): string {
  * defect class this whole report exists to remove. The caveat is therefore part
  * of the LINE, not a comment in the source.
  */
+/**
+ * HLTH-001: the ONE rendering of the three-state health answer.
+ *
+ * The word is upper-cased because this line is a verdict, not a field dump —
+ * a reader skimming the head of a report must not be able to miss
+ * `UNDETERMINED` the way `healthy: true` could be missed (it could not, but the
+ * point is that `true` was never justified in the first place). `unhealthy`
+ * carries its measured reason inline, because an error-severity finding always
+ * has one and a reader should not have to scan down to the `error:` lines to
+ * find out what it is.
+ */
+function renderHealthStatus(report: UnifiedHealthReport): string {
+  if (report.healthStatus === "undetermined") {
+    return `UNDETERMINED — ${report.healthUndeterminedBecause ?? "no integrity verdict exists for this store"}`
+  }
+  if (report.healthStatus === "unhealthy") {
+    const first = report.warnings.find((w) => w.severity === "error")
+    return `UNHEALTHY${first ? ` — ${first.code}: ${firstSentence(first.message)}` : ""}`
+  }
+  return "healthy — every scored integrity check passed (no error-severity finding)"
+}
+
 function renderReasonMix(f: UnifiedHealthReport["freshness"]): string {
   const r = f.reasons.byKind
   const parts: string[] = []
@@ -1979,6 +2061,12 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
   const lines = [
     `project: ${report.projectPath}`,
     `projectId: ${report.projectId}`,
+    // HLTH-001: the head-line answer, on the DEFAULT output, in all three
+    // states. It is placed here because it is what an agent calls this tool to
+    // find out, and the previous shapes disagreed with each other: the tool
+    // result said `healthy:true` while this text said nothing, and the same
+    // store under `integrity:true` said `broken`. One store, one word.
+    `health: ${renderHealthStatus(report)}`,
     `files=${c.files} symbols=${c.symbols} relationships=${c.relationships} imports=${c.imports} syntaxErrors=${c.syntaxErrors}`,
     `freshness: ${f.fresh} fresh / ${staleShown} / ${f.missing} missing (${f.checked}/${f.total} checked, ${f.mode}${f.mode === "sampled" ? " — SAMPLE, not a census" : ""})`,
     // .R: the breakdown is in the DEFAULT output, not verbose, because the
@@ -2057,8 +2145,7 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
   // `runs` is a COUNT(*) now, so the number is the project's total
   // rather than the length of a 100-row page. The suffix is kept for readers
   // that want to know which method produced it.
-  // .C: named in the DEFAULT output when it was asked for, because "is my
-  // index complete?" is the question and this is its answer. The population is
+  // .C: named in the DEFAULT output when it was asked for, because "is my  // index complete?" is the question and this is its answer. The population is
   // stated on the same line so the number cannot be over-read as "files missing
   // from the project" — it is "files the indexer would index, and does not have".
   if (report.unindexed) {
