@@ -645,7 +645,49 @@ Handler `src/mcp/tools/bb_visualize/handler.ts` · engine
 | VIZ-009 | high | **`totalNodesAvailable` is counted with MIS-ORDERED bind parameters whenever a SCOPE is combined with a language or kind filter** — the SQL concatenates `${where}${lang.where}${kind.where}` (SCOPE first) but bound `...lang.params, ...kind.params, ...params` (scope LAST), so every value landed in another predicate's slot. **MEASURED on SampleApp, seven scope+filter combinations: FIVE declared `totalNodesAvailable: 0` while the SAME call returned 50 nodes** — a page larger than the total it declared, which no reader can reconcile and which contradicts the tool's central promise that the page is a prefix of the declared scope. `scope: symbol, target: build, symbolKinds: [method]` declared **0** and returned **50**; `scope: file, target: pubspec.yaml, languages: [yaml]` declared **0** and returned **50**. The control cases (scope with NO filter) were correct, which is why the parameter matrix and every existing gate missed it: the defect needs a scope AND a filter together. **The over-subscribed parameter list did not throw** — SQLite ignores extra bound parameters — so there was no error to notice. **FIXED by binding in placeholder order** (`...params, ...lang.params, ...kind.params`), with the SQL text and the argument list now readable against each other | `countAvailableSymbols` (the `needsFile` branch) | **RED (planted mutant — the pre-fix bind order restored):** `work/viz009-bind.mts` → exit **1**, `verdict: RED`, **5 violations**, each declaring total 0 while returning 10-50 nodes — `validation/tools/bb_visualize/evidence/VIZ009-RED-mutant.json`. **GREEN (fix restored):** exit **0**, `verdict: GREEN`, **0 violations** — `file+symbolKinds` 10/10, `file+languages` 107/50, `module+symbolKinds` 155/50, `symbol+symbolKinds` 1379/50, and the controls unchanged at 1240/50. `pubspec.yaml` + `symbolKinds:[class]` now declares **10**, which equals the SQL ground truth for that file's class rows exactly — `…/evidence/VIZ009-GREEN.json`. `npx tsc --noEmit` clean for this tool's files. **Found by the independent sweep (§0.4), not by the ledger or the matrix** | VERIFIED |
 | VIZ-007 | — | Confirmed clean: read-only (db+WAL sha256 identical), `[INFO]` on stderr only, HTML fully self-contained (0 external refs), absent targets declared with `absenceNote`. **RE-EXAMINED AND DEEPENED this lane** — the original was a one-line observation, so it is replaced by a 58-check artifact audit (`work/html-audit.mts`) that DECODES the studio shell and checks the inner map document a browser actually receives: no external http(s) URL, no CDN/font host, no `<script src>`, no stylesheet link, no `@import`; the embedded `declared` payload compared FIELD BY FIELD against the JSON answer (10 counts + the page block + the scope + the rule, and both row arrays); every returned node id present exactly once; `data-bb-layout` equal to the REQUESTED layout in BOTH layouts; and the published region links proven to come from the same `lastBundles` list the canvas strokes, with `force` correctly claiming no region links. **Result: 58/58 PASS, exit 0** (`validation/tools/bb_visualize/evidence/html-audit.json`). The first version of the audit reported the payload MISSING and was WRONG — the handler wraps the map in a shell carrying it as a JSON-escaped string, so a regex over the outer file cannot see it; an audit that cannot find the thing is not evidence about it. **MULTI-LANGUAGE PROOF (also this lane):** real read-only indices — bettercap (1,988 files, Go+JS) and SampleApp (Dart/JS/TS/Python/YAML/SQL/Bash) — group SENSIBLY per language: Go → `modules`/`session`/`network`, Dart → `lib`, Python → `tools`, YAML → `.github`; every `languages:[x]` slice returns only language x (`onlyThatLanguage: true` throughout). Workspace-indexed fixtures (BB_DATA_DIR under the workspace, `~/.bb` untouched) prove Rust (9 syms, struct/method/function/impl), Ruby (5), Java (7, class/constructor), C (5, function/constant), C++ (7, class/constructor/method) all draw with their own symbols and regions. Evidence `validation/tools/bb_visualize/evidence/{multilang.json,multilang-fixtures.json}` | — | WONTFIX | n/a — don't re-litigate |
 
-### 2.7 · `bb_migrate` — code `MIG` — **LANE ACTIVE (owner `mig1`, opened 2026-12-09) — 9/9 rows terminal, 3 VERIFIED fixes + 6 evidence rows**
+### 2.7 · `bb_migrate` — code `MIG` — **LANE CLOSED 2026-12-09**
+
+9/9 rows terminal. Gates re-run by the Lead: `verify-migrate-accuracy` **M1: VERIFIED (49/49, 9
+negatives)** · `verify-migrate-e2e-corpus` **M2: VERIFIED (7/7, 1 negative)** · `verify-migrate-docs`
+**M3: VERIFIED (12/12, 1 negative)**; `MCP VERIFY: ALL PASS`.
+
+**THE DECISIVE TEST — the order IS valid, and validity was not the problem.** bettercap
+`paths:["session"]` (100 plans / 88 distinct names / 283 edges): **0 ordering violations**, and
+**all 33 declared cycles genuine** (transitive-reachability checked, 0 false claims). Cycle handling
+was already correct.
+
+**The defect was COVERAGE (MIG-003), and it was severe.** Kahn's emits neither cycle members nor
+anything blocked by them. `cycles` named the 35 members; **19 of the 54 absent names were declared
+NOWHERE** — so `dependencyOrder` covered **34 of 88** and a reader following it silently got 39% of
+what they asked for. Now declared as `omittedFromOrder[{name, reason, blockedBy}]` plus an
+`orderStatement` and an `order coverage:` line directly under the order. **Lead-verified live:** 54
+omitted entries emitted, first one `{name:"Add", reason:"cycle-member", blockedBy:[…]}`, with the
+sentence *"dependencyOrder places 34 of 88 requested component(s); the other 54 cannot be ordered
+because 35 sit in a dependency cycle and 19 depend on something…"*. Acyclic cohorts declare an empty
+list (negative control).
+
+**MIG-007 (high): `dependencyOrder` was name-keyed, so steps named no component** — 5 of 20 entries
+collided on `session/module_param.go` (`Type`, `Value`, `Name`). Now `dependencyOrderPlan[]`, one
+entry per plan with `symbolId`/`file`/`line`/`nameMatches`, additive so no consumer broke.
+**Lead-verified live:** 37 entries, e.g. `…:session/command_handler.go:Completer:14`.
+
+**MIG-004:** `waves` emitted 148 labels for 100 plans; now exactly one per plan, positionally aligned.
+
+**Both fixes proven RED on planted mutants first** (M-W22a → 8 failures, M-W23a → 9), restored →
+`MIG ORDER COVERAGE: GREEN` / `MIG ORDER IDENTITY: GREEN`, 34 assertions over 3 corpora. **The lane
+also found its own gate defect**: C1 first asserted only presence-of-field, so the mutant passed it;
+now it asserts entry counts against ordered plans.
+
+**Obligations discharged by measurement, not argument:** effort is real arithmetic (73/73 plans match
+`4 + 2×charged + 6×unmapped`; batch 808h reproduced by hand); mappings honest (`gin→actix`,
+`gorm→diesel/sqlx`, `net/http→actix/warp` real; `pflag` declared `uncertain`/confidence 0 and
+CHARGED, never guessed; `go→haskell` states *"MISSING DATA, not an absence of libraries"*).
+
+**Lead rulings on the two routed items:** (1) the trailing wave conflating cycle members with
+blocked-by components is **WONTFIX as recommended** — splitting it by blocking-depth would assert a
+scheduling claim the tool cannot support, and the semantics are documented and now each member is
+named by MIG-003. (2) The transient `java-import-guard.ts` failure was another lane's in-flight edit,
+confirmed not this lane's. — **LANE ACTIVE (owner `mig1`, opened 2026-12-09) — 9/9 rows terminal, 3 VERIFIED fixes + 6 evidence rows**
 
 Handler `src/mcp/tools/bb_migrate/handler.ts` · engine `src/intelligence/migration/` · planner +
 dictionary `src/ast/cross-language-migration-assistant.ts` · docs `docs/BB_MIGRATE.md`,
