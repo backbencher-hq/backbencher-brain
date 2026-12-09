@@ -1,0 +1,5 @@
+formatAmount picked copy: ANSWERED root=lib/core/utils/cms_currency.dart:522 direct=26
+formatAmount OTHER copy: ANSWERED root=lib/services/currency/currency_service.dart:71 direct=1
+formatAmount absent file: REFUSED (isError=true) :: bb_impact: symbol 'formatAmount' not found — no impact set exists (declared error; run `bb index` or check the name)
+StripeService other copy: ANSWERED root=functions/services/stripe_service.js:160 direct=18
+unique + wrong file: REFUSED (isError=true) :: bb_impact: symbol 'WalletResult' not found — no impact set exists (declared error; run `bb index` or check the name)

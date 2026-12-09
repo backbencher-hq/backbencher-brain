@@ -1,0 +1,174 @@
+[
+ {
+  "sym": "formatAmount",
+  "ms": 186,
+  "nameMatches": 10,
+  "rootFile": "lib/core/utils/cms_currency.dart",
+  "rootType": "method",
+  "cascade": {
+   "exact": 105,
+   "member": 0,
+   "rangeFolded": 0
+  },
+  "shownCount": 105,
+  "directCount": 26,
+  "totalCountIfKnown": 149,
+  "truncated": true,
+  "buckets": {
+   "exact": {
+    "verified": 25,
+    "unverified": 1,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [
+     {
+      "file": "lib/features/orders/ui/screens/order_history_screen.dart",
+      "line": 250,
+      "caller": "build",
+      "member": null,
+      "rel": "calls",
+      "text": "overflow: TextOverflow.ellipsis,"
+     }
+    ],
+    "precision": 0.962
+   }
+  }
+ },
+ {
+  "sym": "StripeService",
+  "ms": 120,
+  "nameMatches": 6,
+  "rootFile": "lib/services/pms/stripe_service.dart",
+  "rootType": "class",
+  "cascade": {
+   "exact": 32,
+   "member": 31,
+   "rangeFolded": 0
+  },
+  "shownCount": 63,
+  "directCount": 58,
+  "totalCountIfKnown": 74,
+  "truncated": true,
+  "buckets": {
+   "exact": {
+    "verified": 27,
+    "unverified": 0,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [],
+    "precision": 1
+   },
+   "member": {
+    "verified": 31,
+    "unverified": 0,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [],
+    "precision": 1
+   }
+  }
+ },
+ {
+  "sym": "WalletResult",
+  "ms": 82,
+  "nameMatches": 1,
+  "rootFile": "lib/repositories/wallet/wallet_repository.dart",
+  "rootType": "class",
+  "cascade": {
+   "exact": 32,
+   "member": 1,
+   "rangeFolded": 0
+  },
+  "shownCount": 33,
+  "directCount": 29,
+  "totalCountIfKnown": 33,
+  "truncated": false,
+  "buckets": {
+   "member": {
+    "verified": 1,
+    "unverified": 0,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [],
+    "precision": 1
+   },
+   "exact": {
+    "verified": 28,
+    "unverified": 0,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [],
+    "precision": 1
+   }
+  }
+ },
+ {
+  "sym": "initialize",
+  "ms": 50,
+  "nameMatches": 30,
+  "rootFile": "lib/bloc/content/translation_cubit.dart",
+  "rootType": "method",
+  "cascade": {
+   "exact": 28,
+   "member": 0,
+   "rangeFolded": 0
+  },
+  "shownCount": 28,
+  "directCount": 25,
+  "totalCountIfKnown": 28,
+  "truncated": false,
+  "buckets": {
+   "exact": {
+    "verified": 25,
+    "unverified": 0,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [],
+    "precision": 1
+   }
+  }
+ },
+ {
+  "sym": "copyWith",
+  "ms": 608,
+  "nameMatches": 219,
+  "rootFile": "lib/bloc/ads/ad_discovery_state.dart",
+  "rootType": "method",
+  "cascade": {
+   "exact": 200,
+   "member": 0,
+   "rangeFolded": 0
+  },
+  "shownCount": 200,
+  "directCount": 947,
+  "totalCountIfKnown": 1365,
+  "truncated": true,
+  "buckets": {
+   "exact": {
+    "verified": 198,
+    "unverified": 2,
+    "noLine": 0,
+    "missing": 0,
+    "misses": [
+     {
+      "file": "lib/bloc/ens/ens_cubit.dart",
+      "line": 282,
+      "caller": "markAllAsRead",
+      "member": null,
+      "rel": "calls",
+      "text": "final current = state;"
+     },
+     {
+      "file": "lib/bloc/ens/ens_cubit.dart",
+      "line": 238,
+      "caller": "markAsRead",
+      "member": null,
+      "rel": "calls",
+      "text": "// Update state if currently loaded"
+     }
+    ],
+    "precision": 0.99
+   }
+  }
+ }
+]

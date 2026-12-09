@@ -1,0 +1,9 @@
+{"sym":"build","truncated":false,"reason":null,"shown":0,"direct":0,"total":0,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"initialize","truncated":false,"reason":null,"shown":28,"direct":25,"total":28,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"formatAmount","truncated":true,"reason":"traversal: caller-budget-exhausted","shown":105,"direct":26,"total":149,"cvComplete":false,"cvRan":true,"declaredCompleteByConstruction":false,"CONSISTENT":true}
+{"sym":"joinSession","truncated":false,"reason":null,"shown":4,"direct":4,"total":4,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"createSession","truncated":false,"reason":null,"shown":7,"direct":7,"total":7,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"markRead","truncated":false,"reason":null,"shown":3,"direct":3,"total":3,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"toMap","truncated":false,"reason":null,"shown":4,"direct":4,"total":4,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+{"sym":"navigate","truncated":false,"reason":null,"shown":17,"direct":6,"total":17,"cvComplete":null,"cvRan":false,"declaredCompleteByConstruction":true,"CONSISTENT":true}
+IMP-001b: GREEN (no contradiction)

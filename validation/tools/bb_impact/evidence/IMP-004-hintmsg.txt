@@ -1,0 +1,3 @@
+{"file":"lib/nope/none.dart","refused":true,"claimsSymbolNotFound":true,"explainsFileHint":false,"msg":"bb_impact: symbol 'formatAmount' not found — no impact set exists (declared error; run `bb index` or check the name)"}
+{"file":"lib/services/pms/stripe_service.dart","refused":true,"claimsSymbolNotFound":true,"explainsFileHint":false,"msg":"bb_impact: symbol 'formatAmount' not found — no impact set exists (declared error; run `bb index` or check the name)"}
+{"file":"README.md","refused":true,"claimsSymbolNotFound":true,"explainsFileHint":false,"msg":"bb_impact: symbol 'formatAmount' not found — no impact set exists (declared error; run `bb index` or check the name)"}
