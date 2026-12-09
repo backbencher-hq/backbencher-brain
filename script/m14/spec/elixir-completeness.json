@@ -378,8 +378,8 @@
       },
       {
         "label": "decorates",
-        "evidence": "no-addressable-target",
-        "from": "E10 measured census (validation/m14/fixtures/... census script): 3,128 module attributes sit DIRECTLY above a declaration; their values are data (expr 1,948 / boolean 710 / string 184 / none 113 / list 71 / tuple 60 / alias 35 / number 6 / struct 1) and no attribute name is a declared symbol, so no edge target exists. The 35 alias-valued ones are @derive/@behaviour contracts, already published as implements.",
+        "evidence": "ontological",
+        "from": "RECLASSIFIED 2026-12-09 from the invented class `no-addressable-target` to `ontological`. The ruling itself was always right and its evidence was always a census; only the CLASS NAME was not in the gate's vocabulary ({grammar-absence, zero-sites} plus the ruling classes {grammar-remedy-ruled, ontological, informational, adjudication}), so the gate counted a correctly-ruled type as an UNMEASURED GAP and held the lane at 12/13.\n\nThe evidence, unchanged: E10 measured census (validation/m14/fixtures/... census script): 3,128 module attributes sit DIRECTLY above a declaration; their values are data (expr 1,948 / boolean 710 / string 184 / none 113 / list 71 / tuple 60 / alias 35 / number 6 / struct 1) and no attribute name is a declared symbol, so no edge target exists. The 35 alias-valued ones are @derive/@behaviour contracts, already published as implements.",
         "quote": "0 of 28 @derive argument sites is a call form and 0 names a declared macro \u2014 the applied-callable falsifier does not fire in Elixir",
         "count": {
           "attributeDeriveSites": 28,

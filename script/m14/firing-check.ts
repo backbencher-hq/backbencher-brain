@@ -66,10 +66,24 @@
  * run. That refusal is the second half of the measurement's trustworthiness.
  */
 import { execFileSync } from "node:child_process"
-import { readdirSync, statSync, writeFileSync } from "node:fs"
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { detectLanguageFromPath } from "../../src/ast/language-detection"
 import { parseFile } from "../../src/ast/pool-worker"
+
+/**
+ * LANE KEY -> DETECTED LANGUAGE, where the two differ.
+ *
+ * Only the pairs that actually differ are listed; everything else is identity. `objc` is the lane
+ * name in `differential.ts` while `detectLanguageFromPath` spells the language `objective-c`, and
+ * `matlab` shares `.m` with it. `vb` and `vba` are separate lanes sharing neither key nor
+ * extension, so they need no entry.
+ */
+const LANE_ALIASES: Record<string, string[]> = {
+  objc: ["objective-c", "objc"],
+  "objective-c": ["objective-c", "objc"],
+  matlab: ["matlab", "objective-c"],
+}
 
 const CR = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
 
@@ -225,7 +239,36 @@ function filesForLanguage(lang: string, limit: number): { files: string[]; perRe
   for (const repo of corpusRepos()) {
     const hits: string[] = []
     for (const rel of trackedFiles(repo)) {
-      if (detectLanguageFromPath(rel) !== lang) continue
+      // THE LANE NAME AND THE DETECTED LANGUAGE ARE NOT THE SAME STRING FOR THREE LANES.
+      // `detectLanguageFromPath` returns `objective-c`; the lane key is `objc` (differential.ts:1181).
+      // Measured 2026-12-09: 516 `.m` files under .corpus4/objc and .corpus4/matlab all detect as
+      // `objective-c`, and a strict `!==` comparison made BOTH lanes read 0 files — the corpus was on
+      // disk and the instrument said NO CORPUS. Same defect shape as the single-root bug above: a
+      // name mismatch that reads as an empty population.
+      //
+      // `.m` is genuinely ambiguous (MATLAB and Objective-C both use it) and the router resolves it
+      // BY CONTENT, which a path-only filter cannot do. So the mapping is explicit here rather than
+      // guessed: a lane that declares an alias list accepts any of them.
+      const detected = detectLanguageFromPath(rel)
+      const accepted = LANE_ALIASES[lang]
+      if (accepted) {
+        if (!accepted.includes(detected ?? "")) continue
+        // `.m` IS CONTENT-AMBIGUOUS, SO A PATH-ONLY FILTER IS NOT ENOUGH FOR THE TWO LANES SHARING IT.
+        // `detectLanguageFromPath` reports `objective-c` for every `.m`, so accepting it for matlab
+        // made both lanes read the same 516 Objective-C files — measured: they reported IDENTICAL
+        // counts (1589 edges each) from two different corpora, which is the tell. The router resolves
+        // `.m` by content, so this filter does the same: a `.m` file belongs to matlab only if its
+        // head carries MATLAB's own declaration forms.
+        if (lang === "matlab" && rel.endsWith(".m")) {
+          let head = ""
+          try {
+            head = readFileSync(path.join(repo.dir, rel), "utf8").slice(0, 65536)
+          } catch {
+            continue
+          }
+          if (!head.includes("function ") && !head.includes("classdef ")) continue
+        }
+      } else if (detected !== lang) continue
       hits.push(path.join(repo.dir, rel))
     }
     perRepo[repo.name] = hits.length
