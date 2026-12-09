@@ -2549,7 +2549,27 @@ private extractAssignment(
       // resolves to `resolveDeclaration`'s answer instead of being reported as an
       // environment variable. Dropping the SYMBOL while keeping the SITE is the
       // narrow change: consumers lose a phantom symbol, resolvers keep their evidence.
-      if (keyword === "local") return
+      // ── W6 CORRECTED (2026-12-09): A `local` IS NOT A FILE-LEVEL SYMBOL, BUT IT IS STILL A SYMBOL ──
+      //
+      // The previous revision of W6 was `if (keyword === "local") return`, justified by the phantom
+      // measurement (203 of 1,136 `variable` symbols were `local` declarations). That measurement was
+      // right and the remedy was wrong: it deleted the declaration instead of HOME-ing it.
+      //
+      // A `local x` inside `f()` is a real declaration that real code reads. Seven fixture suites
+      // assert exactly that — module-owner-bd2 wants `{name:"inner", ownerName:"top_level_helper"}`,
+      // array-element-binding wants `local i` / `local -a scoped` owned by their functions, and
+      // unbound-read-published wants `variableDeclaredInFile: true` for a name only a local binds.
+      // All seven were authored 2026-11-30/11-14, i.e. BEFORE the 2026-12-02 change, and all seven
+      // had passed. Dropping the symbol turned a phantom into a hole.
+      //
+      // The phantom was never "the symbol exists"; it was "the symbol is presented as something the
+      // FILE declares". The symbol already carries the answer to that in `ownerName` — a top-level
+      // assignment sets it to the file, a `local` sets it to the enclosing function — so the correct
+      // fix is to publish it AND make the distinction it always had legible: `metadata.localBinding`
+      // is set, `visibility` is `local` rather than `public`, and the `contains` edge from the owner
+      // (which `addRel` already emits for every `sym.ownerName`) puts it under the function, not the
+      // file. A consumer that wants file-level facts filters on `ownerName === <file>`; one that
+      // wants the declaration finds it.
       if (isExport || keyword === "readonly") {
         symbols.push({
           name,
@@ -2570,11 +2590,17 @@ private extractAssignment(
           kind: ASTEngine.SymbolKind.Variable,
           range,
           scope: owner,
-          visibility: this.visibilityForOwner(owner, scopeOwners),
           ownerName: owner || undefined,
+          // A FUNCTION-SCOPED DECLARATION IS LOCALLY VISIBLE, never `public`. `visibilityForOwner`
+          // answers the file case; a `local` overrides it because the question it asks ("who can
+          // reach this name") has a different answer inside a function body.
+          visibility: keyword === "local" ? "local" : this.visibilityForOwner(owner, scopeOwners),
           metadata: {
             bashSpecific: true,
             isLocal: keyword === "local",
+            // THE FIELD A CONSUMER FILTERS ON, stated rather than inferred from `isLocal`: this
+            // symbol's identity is (name, enclosing function), not (name, file).
+            ...(keyword === "local" ? { localBinding: true } : {}),
             isDeclared: keyword === "declare" || keyword === "typeset",
             isArray: sawArrayFlag,
           },
