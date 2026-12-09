@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
+import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
@@ -12385,6 +12386,37 @@ export async function runPostProcessing(
         }
       } catch (jrErr: any) {
         log.warn("java override rebind failed", { error: jrErr?.message })
+      }
+
+      // ── `Foo.bar()` — A CLASS NAME AS RECEIVER NAMES THAT TYPE'S OWN MEMBER ──────────────────
+      //
+      // This is the largest single java defect and it was BUILT AND MEASURED BUT NEVER CALLED.
+      // `src/ast/java-static-receiver-rebind.ts` existed with its own gate and nothing invoked it,
+      // so the guard's benefit was in a store copy only - the pipeline never applied it. That is the
+      // same failure mode as `override-self-edge-refusal.ts` earlier today: a proven module whose
+      // absence is invisible because nothing logs what a missing guard did not do.
+      //
+      // THE DEFECT: `Foo.bar()` has a static receiver the source WROTE. The analyzer publishes the
+      // bare member name `bar`, and a name-only resolver then picks whichever `bar` ranks highest -
+      // frequently not `Foo`'s. The source already stated the answer and the store discarded it.
+      //
+      // MEASURED: 3,975 of 5,845 dotted-callee rows rebind correctly (68%), and `Foo.bar()`
+      // store-wide is 9,820 rows - far more than the 1,492 the oracle sample suggested.
+      //
+      // RUNS AFTER the override declaring-type rebind, deliberately: that guard resolves an
+      // override's declaring type, and this one resolves a static receiver. A row can be a candidate
+      // for either, and the override rule is the more specific fact, so it gets first refusal.
+      try {
+        const jsr = applyJavaStaticReceiverRebind(rawDb as any, projectId)
+        if (jsr.bound > 0 || jsr.scanned > 0) {
+          _log.log(
+            `        java static-receiver rebind: bound ${jsr.bound} of ${jsr.scanned} scanned ` +
+              `(overload refused ${jsr.refusedOverloads}, receiver not a type ${jsr.receiverNotAType}, ` +
+              `receiver ambiguous ${jsr.receiverAmbiguous}, already correct ${jsr.alreadyCorrect})`,
+          )
+        }
+      } catch (jsrErr: any) {
+        log.warn("java static-receiver rebind failed", { error: jsrErr?.message })
       }
       // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
       // production edge cannot name a test declaration (all lanes, direction-checked).
