@@ -292,6 +292,13 @@ export function isSourceInsideSinkArgument(source: SecuritySourceMatch, sink: Se
   // "inside": a token that starts where the call starts is the callee.
   const inside = source.charStart >= openAt && source.charEnd <= callEnd && source.charStart > openAt
   if (!inside) return false
+
+  // An `argv`-selected sink is the SECOND place containment does not apply, and
+  // it is the mirror of the substitution case: `spawn("ls", [req.query.dir])`
+  // CONSUMES its argv array, so a source nested in that array is exactly the
+  // data reaching the process. SEC-005's own control caught this as a false
+  // negative when this filter was first added.
+  if (sink.argumentSelector === "argv") return false
   // NESTED INSIDE THE CALLEE ITSELF is not a flow even here: in
   // `H=$(curl … -w '%{http_code}' …)` the `curl` token is the command being RUN,
   // and the value captured into `H` is a status code that is later echoed, never

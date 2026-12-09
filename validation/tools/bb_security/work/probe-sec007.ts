@@ -21,8 +21,14 @@ const CASES = [
   // the control therefore uses a real source (`$1`, a positional argument).
   { id: "NEG real-substitution", expectLead: true,
     src: `f() {\n  local x\n  x=$(cat $1)\n  echo $x\n}\n` },
+  // CORRECTED, and the correction is the lesson: this control used to assert a
+  // lead for `out=$(curl -s http://constant/x)`. The only "source" there is the
+  // word `curl`, which is the command BEING RUN — the URL is a constant, and
+  // nothing attacker-influenced reaches anything. No lead is the right answer,
+  // and SEC-008 established that (`isSourceInsideSinkArgument`). The control now
+  // carries a source that a command actually consumes.
   { id: "NEG substitution-with-source", expectLead: true,
-    src: `f() {\n  local out\n  out=$(curl -s http://127.0.0.1:8080/x)\n  echo $out\n}\n` },
+    src: `f() {\n  local out\n  out=$(cat $1)\n  echo $out\n}\n` },
 ]
 
 let fail = 0

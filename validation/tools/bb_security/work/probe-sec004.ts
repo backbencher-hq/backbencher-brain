@@ -15,10 +15,14 @@ const CASES = [
     src: `function h(req, pool) {\n  const f = req.query.file;\n  return pool.query(fs.readFileSync(f, "utf8"));\n}\n` },
   { id: "NEG template-interpolated-path", expectLead: true,
     src: `function h(req, pool) {\n  const sql = fs.readFileSync(\`./m/\${req.query.name}.sql\`, "utf8");\n  return pool.query(sql);\n}\n` },
+  // NOTE: these two assign FIRST and query second. Nested directly
+  // (`pool.query(fs.readFileSync(...))`) SEC-008's containment legitimately
+  // fires first — the read IS the statement — so that shape cannot isolate
+  // SEC-004's guard. The assignment form can.
   { id: "NEG function-result-path", expectLead: true,
-    src: `function h(req, pool) {\n  return pool.query(fs.readFileSync(resolvePath(req.query.p), "utf8"));\n}\n` },
+    src: `function h(req, pool) {\n  const sql = fs.readFileSync(resolvePath(req.query.p), "utf8");\n  return pool.query(sql);\n}\n` },
   { id: "NEG unanchored-join", expectLead: true,
-    src: `function h(req, pool) {\n  return pool.query(fs.readFileSync(path.join(req.body.dir, "x.sql"), "utf8"));\n}\n` },
+    src: `function h(req, pool) {\n  const sql = fs.readFileSync(path.join(req.body.dir, "x.sql"), "utf8");\n  return pool.query(sql);\n}\n` },
 ]
 
 let fail = 0

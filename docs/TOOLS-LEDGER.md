@@ -402,26 +402,43 @@ one is false. The declaration is honest; the ANSWER is not usable yet. Six false
 filed as SEC-003…SEC-008 with measured shares and fix shapes. **The tool's framing is correct and
 must not be weakened; what must change is that its leads become worth following.**
 
-**STATE AT 2026-12-09 08:5x — the product surface is CLEAN; the tool overall is NOT yet proven
-usable, and that distinction is deliberate.** The census is the acceptance test and it moved:
-**42 → 26 leads on one fixture with nothing else changed, and `functions/` went 7 → 0.** SEC-005
-(`options-object-as-command`, 25% of false positives) and SEC-006 (`parameterized-query`, 17.5% and
-ALL 7 product-code leads) are **closed and census-proved**. SEC-004 (42.5%, the largest class) is
-**engine-complete and proved at its own door — 2 leads → 0 on a real corpus file — but its one
-required call site (`src/ast/pool-worker.ts`) is outside this lane's write scope, so the row says
-PARTIALLY FIXED and the census has not moved for it.** SEC-009 (the answer reported stored findings
-with no rule identity, so a rule fix looked like it did nothing) and SEC-010/SEC-012 (gates that
-hardcoded counts their subject derives) are closed. SEC-011 (open redirect unreachable in
-JavaScript and mis-indexed everywhere) is closed. SEC-007/008 remain OPEN. **A tool at 26 leads of
-which 22 are `_dev/` scaffolding is not yet a tool a reviewer would page through** — that is the
-honest standing, and the declaration is not being weakened to match it.
+**STATE AT 2026-12-09 09:2x — the product surface is CLEAN and the false-positive rate is down
+57%; the tool overall is still NOT a tool a reviewer would page through, and that distinction is
+deliberate.** The census is the acceptance test and it moved:
+
+| | before | after | delta |
+|---|---|---|---|
+| **all leads** | **42** | **10** | −32 (−76%) |
+| `functions/` (product) | **7** | **0** | −7 |
+| `_dev/` | 30 | 8 | −22 |
+| `database/` | 5 | 2 | −3 |
+| measured precision (hand-audited) | 4.8% | — | not yet re-earned |
+
+**Every class the audit measured is closed except SEC-004's corpus wiring:** SEC-005
+(`options-object-as-command`, 25%), SEC-006 (`parameterized-query`, 17.5% and ALL 7 product-code
+leads), SEC-007 (`arithmetic-expansion`), SEC-008 (`source-inside-sink`, which is also what removed
+11 `query(fs.readFileSync(…))` leads) are **closed and census-proved**. SEC-011 (open redirect
+unreachable in JavaScript and mis-indexed even where it existed) is closed. SEC-009 (the answer
+reported stored findings with no rule identity, so a rule fix looked like it did nothing) and
+SEC-010 (gates that hardcoded counts their subject derives) are closed. **SEC-004 (42.5%, the
+largest single class) is engine-complete and proved at its own door — 2 leads → 0 on a real corpus
+file — but its one required call site, `src/ast/pool-worker.ts`, is OUTSIDE this lane's write scope,
+so that row says PARTIALLY FIXED and its share of the census has not moved.** SEC-001/002 resolved,
+SEC-003 re-measured, SEC-013 filed (3,242 files in `leads`-tier languages produce zero leads and
+the answer cannot say why), SEC-012 filed (two `m72` gates red for reasons older than this lane).
+
+**What the remaining 10 are:** 8 in `_dev/` proof scripts and 2 in `database/` tooling, i.e. ordinary
+CLI-argument and committed-fixture shapes in developer scaffolding. The tool no longer cries wolf
+about product code — but 10 leads over 21 lead-producing files is still not a surface worth a
+reviewer's morning, and **the declaration is not being weakened to match that**.
 
 **The lane's own seven security gates are all green** (`verify-security-contract` 28/28,
 `verify-security-handler` 68/68, `verify-security-adversarial` 69/69, `verify-security-docs` 25/25,
-`verify-security-engine`, `verify-security-matrix`, `verify-security-flow-boundary` all exit 0), and
-the real MCP stdio door passes: `BB_DATA_DIR=<ws>/validation/tools/bb_security/work/bbdata-sec006
-bun run script/verify-mcp.ts` → **`MCP VERIFY: ALL PASS`**. Two `m72` gates remain red for
-pre-existing reasons recorded in SEC-012 and are NOT claimed as green.
+`verify-security-engine`, `verify-security-matrix`, `verify-security-flow-boundary` all exit 0), all
+**eight** lane probes exit 0, and the real MCP stdio door passes:
+`BB_DATA_DIR=<ws>/validation/tools/bb_security/work/bbdata-sec006 bun run script/verify-mcp.ts` →
+**`MCP VERIFY: ALL PASS`**. Two `m72` gates remain red for pre-existing reasons recorded in SEC-012
+and are NOT claimed as green.
 
 | ID | Sev | Issue | Evidence | Fixed | Verified by |
 |---|---|---|---|---|---|
