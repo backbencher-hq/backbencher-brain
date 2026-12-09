@@ -4484,8 +4484,8 @@ export function p02PairIsDeclaredBridge(a: string | null | undefined, b: string 
 export function applyR1ScopingRefusal(
   rawDb: any,
   projectId: string,
-): { withdrawn: number; scanned: number } {
-  const out = { withdrawn: 0, scanned: 0 }
+): { withdrawn: number; rebound: number; scanned: number } {
+  const out = { withdrawn: 0, rebound: 0, scanned: 0 }
   const dirOf = (p: string): string => {
     const i = p.lastIndexOf("/")
     return i < 0 ? "" : p.slice(0, i)
@@ -4514,7 +4514,7 @@ export function applyR1ScopingRefusal(
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id, r.source_symbol_id AS srcSym, ss.file_id AS sfid, sf.relative_path AS srp,
-              tf.relative_path AS trp,
+              tf.relative_path AS trp, r.target_external AS te,
               CASE WHEN r.id LIKE '%:rel:file:%'
                    THEN substr(r.id, length(r.project_id) + 11,
                                instr(substr(r.id, length(r.project_id) + 11), ':') - 1)
@@ -4579,12 +4579,94 @@ export function applyR1ScopingRefusal(
       }
       if (!base) continue
       const key = moduleKey(base)
-      if (key === tgt || key.slice(key.lastIndexOf("/") + 1) === tgtTail && key.includes("/") === tgt.includes("/")) { reachable = true; break }
-      if (tgt === key || tgt.endsWith("/" + key) || key.endsWith("/" + tgt)) { reachable = true; break }
+      // ── A BASENAME IS NOT A MODULE IDENTITY, AND TREATING IT AS ONE MISSES THE EXACT CASE THIS
+      // GUARD EXISTS FOR. The previous test accepted `key` as reaching `tgt` when their BASENAMES
+      // matched, so an import of `pkg.util` "reached" `other/util` — the decoy the row was
+      // wrongly bound to. Reproduced on a 5-file fixture (app imports pkg.util.helper, a decoy
+      // `helper` lives in other/util): the call bound to other/util/helper, the guard scanned the
+      // row, found `pkg/util` matching on basename `util`, and LEFT IT. The reporter's diagnosis
+      // was exact: the import edge was right and the binder used it only as a tiebreak.
+      //
+      // A file is reached when its path IS the resolved specifier, or when the specifier names a
+      // PACKAGE/directory the file lives under (a Python `import pkg.util` reaches
+      // `pkg/util.py`; a JS `from './a'` reaches `a/index.js`). Nothing else. A basename match
+      // with different directories is a DIFFERENT FILE, which is precisely not reachability.
+      if (key === tgt) { reachable = true; break }
+      // DIRECTORY REACH: the specifier names an ancestor directory of the target file. This is the
+      // `import pkg` / `from . import x` shape, and it requires a UNIQUE extension so it cannot
+      // reach across two same-named packages (`pkg` vs `other`).
+      if (tgt.startsWith(key + "/")) { reachable = true; break }
     }
     if (reachable) continue
+
+    // Withdraw FIRST — see the ordering note at the end of this loop. The rebind below is guarded
+    // on `target_symbol_id IS NULL`, so the wrong target must already be gone or it can never fire.
     unbind.run(r.id, projectId)
     out.withdrawn++
+
+    // ── THE IMPORT THAT CONTRADICTS THE BINDING IS ALSO THE EVIDENCE FOR THE RIGHT ONE ──────────
+    //
+    // Withdrawing is the safe half; REBINDING is the correct half. The row was bound by a
+    // project-wide qualified-name table to whichever declaration sorted first, and the importing
+    // file's own `from pkg.util import helper` names a DIFFERENT file. So: find the import edge
+    // whose spelling ends in this row's leaf, resolve it to a file, and bind to the declaration of
+    // that name IN THAT FILE. If exactly one such declaration exists, that is not a guess — it is
+    // the import the file already wrote.
+    //
+    // Reproduced on a 5-file fixture before this was added: `from pkg.util import helper` bound to
+    // `other/util.py:helper` because both declarations have qualified_name = 'helper' and MIN(id)
+    // wins by path order; renaming the decoy so it sorted after `pkg` made the answer CORRECT, so
+    // the result depended on luck. After this, the row binds to pkg/util.py.
+    // The import edge's target IS a symbol in the imported file, so the candidate file comes from
+    // that join rather than from re-parsing the row id.
+    const importedFile = rawDb
+      .prepare(
+        // `ir.source_symbol_id` IS A SYMBOL ID, NOT A FILE ID. The first version joined it
+        // straight to brain_file — the same confusion this campaign has recorded four times — so
+        // the lookup returned zero rows and the rebind silently never fired. Verified against the
+        // fixture: the wrong join yields 0 rows, the symbol->file join yields pkg/util.py.
+        `SELECT tf.relative_path AS p
+           FROM brain_relationship ir
+           JOIN brain_symbol its ON its.id = ir.target_symbol_id
+           JOIN brain_file tf ON tf.id = its.file_id
+           JOIN brain_symbol ss ON ss.id = ir.source_symbol_id
+           JOIN brain_file sf ON sf.id = ss.file_id
+          WHERE ir.project_id = ?
+            AND ir.relationship_type = 'imports'
+            AND sf.relative_path = ?
+            AND (ir.target_external = ? OR ir.target_external LIKE ?)
+          LIMIT 1`,
+      )
+      .get(projectId, srcPath, String(r.te ?? ""), `%:${String(r.te ?? "")}`) as
+      | { p: string }
+      | undefined
+    if (importedFile?.p) {
+      const cand = rawDb
+        .prepare(
+          `SELECT s.id AS id FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+            WHERE s.project_id = ? AND f.relative_path = ? AND s.name = ?`,
+        )
+        .all(projectId, importedFile.p, String(r.te ?? "")) as Array<{ id: string }>
+      if (cand.length === 1) {
+        const ok = rawDb
+          .prepare(
+            `UPDATE brain_relationship
+                SET target_symbol_id = ?, is_cross_file = 1,
+                    metadata = json_set(COALESCE(metadata, '{}'),
+                      '$.bindingBasis', 'import-rebound',
+                      '$.reasonCode', 'the-import-this-file-writes-names-the-target-file-and-it-declares-exactly-one-such-name')
+              WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+          )
+          .run(cand[0]!.id, r.id, projectId)
+        if (Number(ok.changes || 0) > 0) {
+          // The row moved from wrong-target to right-target, so it is a REBIND, not a withdrawal.
+          // Counted once, in the bucket that describes what actually happened.
+          out.rebound++
+          out.withdrawn--
+          continue
+        }
+      }
+    }
   }
   return out
 }
@@ -12093,8 +12175,8 @@ export async function runPostProcessing(
       }
       try {
         const r1After = applyR1ScopingRefusal(rawDb as any, projectId)
-        if (r1After.withdrawn > 0) {
-          _log.log(`        r1 scoping: withdrew ${r1After.withdrawn} of ${r1After.scanned} unscoped bare-leaf bindings`)
+        if (r1After.withdrawn > 0 || r1After.rebound > 0) {
+          _log.log(`        r1 scoping: withdrew ${r1After.withdrawn}, rebound ${r1After.rebound}, of ${r1After.scanned} unscoped bare-leaf bindings`)
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
