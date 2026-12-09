@@ -27,16 +27,24 @@ report declarations for every bound that can bite.
   symbol, then walk. Throws `Symbol '<name>' not found` when nothing resolves.
 - `traverseGraph(projectId, root, options)` — walk from an already-resolved
   row (used when the caller has its own root).
-- `resolveGraphRootDetailed(projectId, name, file?)` — the three-step resolver:
+- `resolveGraphRootDetailed(projectId, name, file?)` — the FOUR-step resolver:
   exact name among traversable structural kinds → exact name among all kinds →
-  `LIKE '%name%'` containment among structural kinds. The step that won is
-  returned as `match` (`exact` / `exact-any-kind` / `containment`) beside
-  `candidates`, the number of rows the step chose between. `containment` means
-  the answer is about a symbol whose name CONTAINS the one asked for; a case
-  difference also lands there because SQLite's `LIKE` is case-insensitive for
-  ASCII. A name containing `%`, `_` or `\` is escaped by value and matched
-  literally. Supplying a file limits both exact steps and the candidate count
-  to that indexed path and skips containment.
+  stored qualified name (`Owner.member`, `module.Symbol`) or member-of-the-named-
+  owner (`Owner#member`, `Owner::member`, using the ladder's own
+  `splitQualifiedSpelling`) → `LIKE '%name%'` containment among structural kinds.
+  The step that won is returned as `match` (`exact` / `exact-any-kind` /
+  `qualified` / `containment`) beside `candidates`, the number of rows the step
+  chose between. `containment` means the answer is about a symbol whose name
+  CONTAINS the one asked for; a case difference also lands there because SQLite's
+  `LIKE` is case-insensitive for ASCII. A name containing `%`, `_` or `\` is
+  escaped by value and matched literally. Supplying a file limits the exact steps
+  and the candidate count to that indexed path and skips qualified/containment.
+
+  The step vocabulary is declared ONCE, as `RootResolutionStep` in
+  `src/intelligence/contracts.ts`; `graph-engine.ts`'s `RootMatch` and
+  `GraphRootMatch["via"]` are both projections of it (the shared-vocabulary
+  spelling for containment is `fuzzy-containment`), so a new step is added in one
+  place and cannot be in-vocabulary in one field while out of it in its sibling.
 
 The engine opens the index **read-only** (`getRawInstance(projectId,
 { readonly: true })`): a graph question must not mutate the index by being
