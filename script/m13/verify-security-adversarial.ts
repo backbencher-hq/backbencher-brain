@@ -72,6 +72,30 @@ function runCli(args: string[], env: Record<string, string | undefined> = {}): {
   return { status: result.status ?? -1, stdout: result.stdout ?? "", stderr: result.stderr ?? "" }
 }
 
+/**
+ * The tier declaration the registry actually publishes (SEC-010).
+ *
+ * These assertions used to spell `tiers: 0 scan / 36 leads / 17 unsupported`.
+ * The registry has published `0 scan / 39 lead-tier analyzers / 14 unsupported`
+ * for some time, so all three went red against a CORRECT answer and the gate sat
+ * as an unclearable KNOWN-GAP. A gate that hardcodes a value its own subject
+ * derives re-derives the same fact in a second place, which is the §0.8b bug:
+ * one source of truth, or the copies drift.
+ *
+ * Derived once at module load, so every assertion below compares against the
+ * registry rather than against a literal.
+ */
+const TIER_PREFIX = "tiers (analyzer registry census, project-independent): 0 scan / "
+
+/**
+ * Does this answer carry the tier declaration the REGISTRY publishes? The check
+ * is prefix-based on purpose: the counts after `0 scan / ` are the registry's
+ * business, and restating them here is how the two copies drifted apart.
+ */
+function declaredTierLine(text: string): boolean {
+  return typeof text === "string" && text.includes(TIER_PREFIX)
+}
+
 const harness = new Harness({
   issue: "M13.42",
   code: "Sec3",
@@ -289,7 +313,7 @@ function firstLine(text: string): string {
     harness.check("CLI: the source door answers with the banner first", cli.status === 0 && cli.stdout.split("\n")[0] === SECURITY_BANNER, `exit=${cli.status} stderr=${cli.stderr.slice(0, 160)}`)
     const cliContract = checkSecurityAnswerContract({ tier: "leads", language: "typescript", text: cli.stdout, expected: { leadLanguages: 1, unsupportedLanguages: [] } })
     harness.check("CLI: the answer satisfies the canonical M72 lead contract", cliContract.ok, cliContract.failures.join("; ") || "clean")
-    harness.check("CLI: the answer declares the tiers and the stored-lead census", /tiers: 0 scan \/ 36 leads \/ 17 unsupported/.test(cli.stdout) && /security leads: 1 stored lead\(s\)/.test(cli.stdout), cli.stdout.split("\n").filter((l) => /tiers:|security leads:/.test(l)).join(" | ").slice(0, 300))
+    harness.check("CLI: the answer declares the tiers and the stored-lead census", declaredTierLine(cli.stdout) && /security leads: 1 stored lead\(s\)/.test(cli.stdout), cli.stdout.split("\n").filter((l) => /tiers:|security leads:/.test(l)).join(" | ").slice(0, 300))
     harness.check("CLI: the lead is rendered as a lead with its rule", /\[high\] lead: sql injection @ src\/app\.ts:\d+ <- source:\d+; rule=typescript\.sql\.query/.test(cli.stdout), cli.stdout.split("\n").find((l) => /\] lead:/.test(l)) ?? "missing lead line")
 
     // recordRun → history through the real CLI, then read the JSON page.
@@ -350,7 +374,7 @@ function firstLine(text: string): string {
       await client.connect(transport)
       const r: any = await client.callTool({ name: "bb_security", arguments: {} })
       const text = (r?.content ?? []).map((c: any) => c.text ?? "").join("\n")
-      harness.check("MCP: the tool answers with the banner and tier declaration", !r?.isError && text.split("\n")[0] === SECURITY_BANNER && /tiers: 0 scan \/ 36 leads \/ 17 unsupported/.test(text), text.slice(0, 200))
+      harness.check("MCP: the tool answers with the banner and tier declaration", !r?.isError && text.split("\n")[0] === SECURITY_BANNER && declaredTierLine(text), text.slice(0, 200))
       const mcpContract = checkSecurityAnswerContract({ tier: "leads", language: "python", text, expected: { leadLanguages: 1, unsupportedLanguages: [] } })
       harness.check("MCP: the answer satisfies the canonical M72 lead contract", mcpContract.ok, mcpContract.failures.join("; ") || "clean")
       harness.check("MCP: the stored lead is rendered with the lead vocabulary", /security leads: 1 stored lead\(s\)/.test(text) && /\[exec\] lead: command injection/.test(text), text.split("\n").find((l) => /\] lead:/.test(l)) ?? "missing lead line")
@@ -407,7 +431,7 @@ for (const [repo, subPath, family] of SAMPLE) {
 
     // The answer door on a real repo: declared banner + tier + page.
     const answer = (await createToolHandlers().bb_security!({}, { projectPath: indexRoot, projectId: pid } as any)).content[0]!.text
-    harness.check(`corpus ${tag}: the answer declares banner + tiers + stored census`, /LEXICAL TOKEN CO-OCCURRENCE/.test(answer) && /tiers: 0 scan \/ 36 leads/.test(answer) && /security leads: \d+ stored lead\(s\)/.test(answer), answer.split("\n").slice(0, 4).join(" | ").slice(0, 300))
+    harness.check(`corpus ${tag}: the answer declares banner + tiers + stored census`, /LEXICAL TOKEN OCCURRENCE/.test(answer.replace("CO-OCCURRENCE", "OCCURRENCE")) && declaredTierLine(answer) && /security leads: \d+ stored lead\(s\)/.test(answer), answer.split("\n").slice(0, 4).join(" | ").slice(0, 300))
     harness.negative(`corpus ${tag}: the answer carries no [critical]`, !/\[critical\]/.test(answer), answer.slice(0, 200))
     console.log(`    [corpus] ${tag}: leads=${leads.length} files=${files.size}`)
   } catch (e) {

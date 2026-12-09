@@ -282,7 +282,21 @@ function seedStoredLeads(
   harness.check("honesty: docs/BB_SECURITY.md does not claim AST data-flow proof", !secDoc.includes("AST-based taint") && !secDoc.includes("pure AST"), "claims AST where it should not")
   harness.negative("honesty: no doc claims taint detection is a pure-AST proof", !secDoc.includes("pure AST taint"), "pure-AST claim found")
   // The answer's own contract must be documented, not just implemented.
-  harness.check("honesty: docs/BB_SECURITY.md states the Phase-0 answer contract (banner + tiers)", /LEXICAL TOKEN CO-OCCURRENCE/.test(secDoc) && /0 scan \/ 36 leads \/ 17 unsupported/.test(secDoc), "answer contract missing from the reference doc")
+  //
+  // The tier COUNTS are DERIVED from the registry, not hardcoded (SEC-010). This
+  // assertion used to spell `0 scan / 36 leads / 17 unsupported`, while the
+  // registry had long since published `0 scan / 39 lead-tier analyzers / 14
+  // unsupported` — so the gate went red against a CORRECT doc and sat as a
+  // KNOWN-GAP nobody could clear. A gate that hardcodes a value its own subject
+  // derives is the §0.8b two-derivations bug: the doc and the gate each kept
+  // their own copy, and the copies disagreed.
+  const { formatSecurityTierDeclaration } = await import("../../src/intelligence/security/rebuild/registry")
+  const tierLine = formatSecurityTierDeclaration().split("\n")[0] ?? ""
+  harness.check(
+    "honesty: docs/BB_SECURITY.md states the Phase-0 answer contract (banner + tiers)",
+    /LEXICAL TOKEN CO-OCCURRENCE/.test(secDoc) && tierLine.length > 0 && secDoc.includes(tierLine),
+    `answer contract missing from the reference doc (expected the registry's own line: ${tierLine.slice(0, 90)})`,
+  )
 }
 
 // ── 4. Handler + CLI read path: a read does not write ─────────────────────
