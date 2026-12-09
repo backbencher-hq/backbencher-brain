@@ -598,3 +598,42 @@ stores; scala's 4 `extends` self-edges are SELF-TYPE ANNOTATIONS (`trait X { sel
 construct that must be kept — widening the rule would refuse correct bindings.
 
 **Java withdrew 0 of 20,180, which is the idempotence proof** and why the call is safe unconditionally.
+
+---
+
+## 14. AXIS B AFTER THE RELAUNCH (2026-12-09, 17:47)
+
+**8 of 15 top-15 languages now hold a QUOTABLE wrong-rate** — one more than at the start of this round:
+
+| language | wrong rate | denominator | corpus |
+|---|---:|---:|---|
+| javascript | 4.61% | 2,341 | lodash |
+| **dart** | **3.84%** | 234,739 | flutter |
+| go | 3.63% | 139,229 | nomad (consul agrees) |
+| **python** | **0.23%** | 3,947 | flask — **NEW** |
+| clojure | 0.33% | 300 | clojurescript |
+| cpp | 0.14% | 70,744 | nlohmann-scoped (fmt agrees) |
+| ruby | 0.00% | 295 | sinatra |
+| elixir | 0.00% | 194 | plug |
+
+**Not quotable (2):** typescript (phase-1 stall, open), c (the archived 0.06% is arithmetically
+impossible — 6/93,358 = 0.0064%).
+**Never measured (2):** kotlin (indexing now, `partial` 5,805 files and climbing), swift.
+**Stale (2):** rust, csharp. **Sample (1):** java 60.25% on 2.21% coverage.
+
+### THE PATTERN IS NOW FIVE LANES DEEP AND IT IS THE CAMPAIGN'S MAIN FINDING
+Every new per-row checker has accused the store of defects that were its own:
+
+| lane | first figure | after repairing the checker | what was wrong |
+|---|---:|---:|---|
+| clojure | 1.67% → 24.33% | **0.33%** | path leaves, module≠declaration, hyphen munging |
+| elixir | 60.31% → 12.89% → 4.64% | **0.00%** | arity suffixes, camel→snake, nested modules |
+| dart | 7.2% | **3.84%** | barrel depth: 4 hops vs a limit of 3, 10,823 rows |
+| python | 1.77% → 0.28% | **0.23%** | positional-name spelling test, line vs span, imports span |
+| ruby | — | **0.00%** | non-ruby targets, then two controls that could not fire |
+
+**So the rule is now enforced, not advisory: A CHECKER MUST BE FALSIFIED BEFORE ITS NUMBER IS
+RECORDED.** Plant known-wrong bindings at sampled positions in a store copy and confirm every one is
+detected. Python's control failed on its first run (28/30) and that failure found a real hole — an
+`imports` row naming a different identifier REFUTES a binding but was being degraded to UNVERIFIABLE,
+which is exactly how a planted wrong row survives.
