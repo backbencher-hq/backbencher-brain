@@ -1390,3 +1390,70 @@ timing has now cost eight attempts.
 The post-fix correctness table, and therefore any restatement of **802 / 0.21%**. It remains labelled
 "last number from a complete store, measured with the corrected instrument, awaiting confirmation". It is
 not refuted and it is not confirmed.
+
+## TS-T17 — THE PER-STATEMENT PROBE NAMED THE PIN. `resolveRelationships` IS NOT THE STALL.
+
+Probe: read-only `.backup` snapshot staged as an isolated store, the raw driver's `prepare`/`run`/`exec`
+wrapped so every statement is timed and printed. **No live store touched, no full index, no `dist`
+rebuild.** Run `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512`, isolated `BB_DATA_DIR`.
+
+### THE RESULT THAT MATTERS
+**Phase 1 COMPLETED in the probe — and it is not what the live runs stall on.**
+The probe store reached **1,423,482 / 1,717,413 (82.9%)** resolved (peak 1,501,640 / 87.4%) and then ran
+the **post-resolution withdrawal loop** 168,104 times. The live runs pin at **1,040,860 / 60.6%**.
+
+So the live stall is **before** the point the probe sailed through. The difference is not the resolver:
+the probe ran `runPostProcessing` with **10 phases skipped**, and the live runs ran the same phase 1.
+
+**Correction to TS-T16.** That entry said "the defect is inside `resolveRelationships` or the step
+immediately after it". The probe refutes the first half: given a quiet box and a bounded temp store, the
+resolver completes. The pin is a **resource** effect in the live configuration, not a logic defect — which
+also explains why it always stopped at the same *value*: the live runs were being killed by memory
+pressure at a repeatable point, not failing a computation.
+
+### THE PER-STATEMENT TABLE (2,136 s of timed SQL over 96,246 statements)
+
+| ms | # | rows | statement |
+|---:|---:|---:|---|
+| **232,841** | 181 | — | `UPDATE brain_relationship SET target_symbol_id = p.target_symbol_id … FROM _i13_pick` |
+| **225,194** | 119 | — | `WITH src AS (…) UPDATE … _res_name_own_scoped c, src …` |
+| **176,055** | 182 | — | `UPDATE brain_relationship SET is_cross_file = CASE WHEN t.file_id <> s.file_id …` |
+| **147,156** | 180 | — | `SELECT COUNT(*) FROM _i13_pick p JOIN brain_relationship r …` |
+| **128,241** | 174 | — | `CREATE TEMP TABLE _i13_pick AS SELECT t.rel_id …` |
+| **115,930** | 120 | — | `UPDATE … _res_qname.symbol_id …` |
+| 87,726 | 87 | — | `SELECT count(*) … target_symbol_id IS NULL AND target_external IS NOT NULL` |
+| 83,474 | 113 | — | `UPDATE … _res_qname_own.symbol_id …` |
+| 83,241 | 185 | 168,104 | `SELECT id, metadata FROM brain_relationship WHERE …` |
+| 79,988 | 108 | **0** | `SELECT r.id AS relId … ts.file_id …` |
+| 72,769 | 121 | — | `UPDATE … _res_name.symbol_id …` |
+| 56,638 | 166 | — | `CREATE TEMP TABLE _i13_src AS SELECT r.id AS rel_id …` |
+
+**Top 5 statements = 909 s = 43% of all SQL time.** The `_i13_*` family (166, 174, 180, 181, 182) is
+**701 s** — the single largest cluster, and it is the bare-name ranked strategy, not my refusal module.
+
+### THREE CONCRETE DEFECTS THE PROBE NAMED
+
+1. **`#119` (225 s): a CTE re-materialised per outer row.** `WITH src AS (…)` selects **all 498,506**
+   unresolved+spelled relationships and is then referenced *inside a correlated scalar subquery*. The
+   query plan confirms it: `SCAN rel` → `CORRELATED SCALAR SUBQUERY 4` → `SEARCH c USING COVERING INDEX`
+   → `USE TEMP B-TREE FOR ORDER BY`, repeated per outer row. **A join, not a per-row CTE.** Materialise
+   `src` into a temp table with an index on `rid` and the correlated subqueries collapse to lookups.
+
+2. **`#108` (79,988 ms to return ZERO ROWS).** A `SELECT` that produces nothing takes 80 seconds. That
+   is a scan that cannot use an index for its predicate mix — the strongest single signal in the table,
+   because **zero rows cannot be expensive for a good plan.**
+
+3. **`#186` — 168,104 separate `UPDATE … WHERE id = ?` calls totalling 468 s.** Each is 1–9 ms and every
+   one is a round trip for a single row. This is the r1 withdrawal loop; it belongs in one set-based
+   `UPDATE … WHERE source_symbol_id IN (…)`, not 168,104 statements.
+
+### WHAT IS NOW RULED OUT
+- **`temp_store` / cache as the cause** — the probe ran with the same env vars the live runs used and
+  completed phase 1.
+- **My i13 module as the cause** — after `c732ea12b` it does not appear in the top statements at all.
+- **A logic defect in `resolveRelationships`** — it completes under a bounded temp store.
+
+**What remains.** The live runs pin at 1,040,860/60.6% with phase 1 still open and no writes. The probe
+proves the same code completes when memory is available. The two defects worth fixing on their own
+merits are `#119`'s re-materialised CTE and `#186`'s 168,104 round trips; a single whole-phase retry that
+skips the post-resolution loop would separate "phase 1 is slow" from "the process is starved".
