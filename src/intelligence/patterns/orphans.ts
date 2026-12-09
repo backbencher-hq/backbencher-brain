@@ -203,14 +203,13 @@ function baseNameOf(relativePath: string): string {
   return slash >= 0 ? relativePath.slice(slash + 1) : relativePath
 }
 
-/**
- * The tail of a reference: after the last colon, then after the last dot.
+/** The tail of a reference: after the last colon, then after the last dot.
  *
- * The leaf is the name a cross-file reference is ABOUT on either kind of
- * relationship row, so a qualified reference ("com.example.Service", "Mod.fn")
- * can still match a stored bare name. Module scope because two passes consume
- * it: the folded usage aggregate, and the resolver below.
- */
+ *  The leaf is the name a cross-file reference is ABOUT on either kind of
+ *  relationship row, so a qualified reference ("com.example.Service", "Mod.fn")
+ *  can still match a stored bare name. Two passes consume it — the usage
+ *  aggregate's `target_external` channel and the resolver — so it lives here
+ *  rather than inside either of them. */
 function leafName(value: string): string {
   const afterColon = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value
   const dot = afterColon.lastIndexOf(".")
@@ -357,21 +356,20 @@ type FileRow = { id: string; relativePath: string; language: string | null; line
  * `OrphanOptions` plus the one option this engine added for its own bound.
  *
  * `timeBudgetMs` is declared here rather than on the shared `OrphanOptions` in
- * `intelligence/contracts.ts` because that file is the Lead's: it is read by the
- * LSP twin and by every other engine, and a lane adding a field to it is a
- * cross-scope write. The structural type below is compatible with
- * `OrphanOptions` (which is why `detectOrphans` still accepts a plain
- * `OrphanOptions`), so the field can move up into the shared contract later
- * without touching a single call site.
+ * `intelligence/contracts.ts` because that contract is read by the LSP twin and
+ * by every other engine, so a lane adding a field to it is a cross-scope write.
+ * The structural type below is compatible with `OrphanOptions` (which is why
+ * `detectOrphans` still accepts a plain one), so the field can move up into the
+ * shared contract later without touching a call site.
  */
 export interface OrphanScanOptions extends OrphanOptions {
   /**
    * Wall-clock ceiling for the WHOLE scan, in milliseconds. 0 (the default) means
    * no clock bound: the report is then complete over every other bound it
    * publishes. A positive value stops the scan between phases, and a report that
-   * stopped early declares it in `summary.budget` and sets
-   * `provenance.truncated`, because the census of a budgeted report is "at least
-   * this many in the part that ran", never "this many exist".
+   * stopped early declares it in `summary.budget` and sets `provenance.truncated`,
+   * because the census of a budgeted report is "at least this many in the part
+   * that ran", never "this many exist".
    */
   timeBudgetMs?: number
 }
@@ -388,33 +386,36 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // A census over the whole relationship table is unbounded WORK, and work that
   // is unbounded cannot be made safe by bounding the page: `limit:2` measured
   // 126 s wall / 45 s process CPU on a 5,711-file, 980,916-relationship index,
-  // which is past the 90 s MCP client timeout. `limit` is a page bound and stays
-  // one; this is the separate bound on how much of the scan may run at all.
+  // past the 90 s MCP client timeout. `limit` is a page bound and stays one; this
+  // is the separate bound on how much of the scan may run at all.
   //
   // The ceiling is checked BETWEEN phases, never inside a statement, because a
   // SQLite statement cannot be interrupted from here. So a budget that fires
-  // yields a SAMPLE of the set, and the answer says so in three places: the
-  // returned report's `budget` block, `provenance.truncated`, and a limitation
-  // naming which phase stopped. A budget of 0 means NO clock bound and is the
-  // default for callers that want the complete census; a surface that promises a
+  // yields a SAMPLE of the set, and the answer says so in three places: this
+  // report's `budget` block, `provenance.truncated`, and a limitation naming how
+  // much of the scan ran. A budget of 0 means no clock bound and is the default
+  // for a caller that wants the complete census; a surface that promises a
   // latency budget passes one.
-  //
-  // Tripping the budget is not an error and must never look like a clean result:
-  // a census that stopped early is NOT "N orphans exist", it is "at least N in the
-  // part that ran", and the block below carries both the phases that completed and
-  // the ones that did not.
   const timeBudgetMs = Math.max(0, Math.floor(options.timeBudgetMs ?? 0))
   const deadline = timeBudgetMs > 0 ? Date.now() + timeBudgetMs : Number.POSITIVE_INFINITY
   const phasesCompleted: string[] = []
   const phasesSkipped: string[] = []
   const outOfTime = (): boolean => timeBudgetMs > 0 && Date.now() >= deadline
-  /** Run a phase unless the budget is already spent; record which way it went. */
+  /**
+   * Run one phase unless the budget is already spent, and record which way it
+   * went. A skipped phase returns `fallback`, which every caller supplies as the
+   * empty set for its channel — so a skipped channel contributes no evidence
+   * rather than wrong evidence, and the skip is declared.
+   */
+  const phaseMs: Record<string, number> = {}
   const phase = <T>(name: string, run: () => T, fallback: T): T => {
     if (outOfTime()) {
       phasesSkipped.push(name)
       return fallback
     }
+    const startedAt = Date.now()
     const value = run()
+    phaseMs[name] = Date.now() - startedAt
     phasesCompleted.push(name)
     return value
   }
@@ -598,109 +599,208 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   //     self-loop, `inferred`, and published at 0.5. Calling it dead is the
   //     honest reading of the index; not telling the reader that a rejected
   //     guess pointed here is not.
-  {
+  //
+  // GROUPED ON INDEX COLUMNS, with the gate expressed as CONDITIONAL AGGREGATES
+  // rather than as a computed GROUP BY key — the same defect this file's usage
+  // aggregate had. Grouping `${GATE_SQL}` makes SQLite treat the CASE as an opaque
+  // key, discard the covering index's order and materialise every row; grouping the
+  // indexed columns and counting each reason with SUM(CASE …) streams the index.
+  // The gate's PRECEDENCE is preserved exactly: the three sums below are mutually
+  // exclusive by construction (self-loop first, then inferred, then low confidence),
+  // which is the order GATE_SQL evaluates, so a row that is both a self-loop and
+  // `inferred` is counted once, as a self-loop, exactly as before.
+  phase("refusalCounters", () => {
+    const SELF_LOOP_COND =
+      `(r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id = r.target_symbol_id)`
+    const INFERRED_COND = `(NOT ${SELF_LOOP_COND} AND r.evidence_class = 'inferred')`
+    const LOW_CONF_COND = `(NOT ${SELF_LOOP_COND} AND COALESCE(r.evidence_class = 'inferred', 0) = 0 AND r.confidence < @minConf)`
     const rows = raw.prepare(
-      `SELECT r.relationship_type AS rt, ${GATE_SQL} AS reason, r.target_symbol_id AS id, COUNT(*) AS n ` +
-        `FROM brain_relationship r WHERE ${usageFilter} AND ${GATE_SQL} IS NOT NULL ` +
-        `GROUP BY r.relationship_type, reason, r.target_symbol_id`,
-    ).all(BIND) as Array<{
-      rt: string; reason: string; id: string | null; n: number
-    }>
-    for (const row of rows) {
-      edgeRejects[row.reason as keyof typeof edgeRejects] += row.n
-      const bucket = (edgeRejectsByType[row.rt] ??= {})
-      bucket[row.reason] = (bucket[row.reason] ?? 0) + row.n
-      if (row.id) {
-        // One GROUP BY row per (relationship type, reason, target), so `n` is how
-        // many rows of that kind were refused. The row total sums across reasons
-        // and types; the reason list is deduplicated and kept in the gate's own
-        // order, so the text is stable between runs.
-        const entry = rejectedFor.get(row.id) ?? { rows: 0, reasons: [] }
-        entry.rows += row.n
-        if (!entry.reasons.includes(row.reason)) entry.reasons.push(row.reason)
-        rejectedFor.set(row.id, entry)
-      }
-    }
-  }
-
-  // (2) The ID channel and (5) the per-symbol coverage channel are two flags over
-  //     the SAME relationship scan, so they share one GROUP BY instead of reading
-  //     the table twice:
-  //       used      an ANCHORED clean edge consumed this target (clears the candidate)
-  //       incoming  ANY anchored non-self-loop row points here (coverage, gated or not)
-  //     The two predicates are deliberately different and stay different; only the
-  //     scan is shared.
-  {
-    const rows = raw.prepare(
-      `SELECT r.relationship_type AS rt, r.target_symbol_id AS id, r.target_external AS ext, ` +
-        `MAX(CASE WHEN ${CLEAN_SQL} AND r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS used, ` +
-        `MAX(CASE WHEN ${CLEAN_SQL} AND r.target_external IS NOT NULL THEN 1 ELSE 0 END) AS cleanExt, ` +
-        `MAX(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
-        `AND r.source_symbol_id <> r.target_symbol_id THEN 1 ELSE 0 END) AS incoming ` +
+      `SELECT r.relationship_type AS rt, r.target_symbol_id AS id, ` +
+        `SUM(CASE WHEN ${SELF_LOOP_COND} THEN 1 ELSE 0 END) AS nSelfLoop, ` +
+        `SUM(CASE WHEN ${INFERRED_COND} THEN 1 ELSE 0 END) AS nInferred, ` +
+        `SUM(CASE WHEN ${LOW_CONF_COND} THEN 1 ELSE 0 END) AS nLowConfidence ` +
         `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
         `WHERE ${usageFilter} ` +
-        `GROUP BY r.relationship_type, r.target_symbol_id, r.target_external`,
-    ).all(BIND) as Array<{ rt: string; id: string | null; ext: string | null; used: number; cleanExt: number; incoming: number }>
+        `GROUP BY r.relationship_type, r.target_symbol_id`,
+    ).all(BIND) as Array<{
+      rt: string; id: string | null; nSelfLoop: number; nInferred: number; nLowConfidence: number
+    }>
     for (const row of rows) {
-      // `id` is NULL for a row that names no target symbol — the unanchored
-      // references that carry only a `target_external`. They contribute a NAME and
-      // nothing else, which is why the ID channel guards on the id and the name
-      // channel below reads `ext` instead. The scan deliberately does NOT filter
-      // `target_symbol_id IS NOT NULL`: that predicate would drop exactly those
-      // rows, and 105 extra candidates appeared on the reference index when a first
-      // attempt at this fold carried it (census 5,889 against the 5,784 the
-      // separate externals scan produced).
-      if (row.id !== null && row.used) usedIds.add(row.id)
-      if (row.id !== null && row.incoming) symbolsWithAnyIncoming.add(row.id)
-      // The externals channel used to be its own DISTINCT scan over the whole
-      // relationship table (12.0 s on the reference index; it picked
-      // `brain_rel_target_ext_idx`, which carries no project predicate, so it read
-      // every project's rows). `cleanExt` above is that scan's own gate —
-      // CLEAN_SQL AND target_external IS NOT NULL, anchored or not — reproduced on
-      // rows this aggregate already has in hand, so the set it contributes is
-      // identical and one 12 s pass disappears. Grouping by the column is free
-      // because it is inside the covering index and does not disturb the index
-      // order the GROUP BY streams in.
-      if (row.cleanExt && row.ext !== null) usedNames.add(leafName(row.ext))
+      // SORTED BY REASON NAME, not by the gate's precedence. The previous statement
+      // was `GROUP BY relationship_type, reason, target`, so SQLite emitted one
+      // group per (type, reason) in reason-name order and the per-type bucket was
+      // built in THAT order. The values are identical either way, but the published
+      // `byRelationshipType` object's key order is part of the answer a consumer
+      // may diff, so the fold reproduces the order the GROUP BY produced rather
+      // than the order the gate evaluates in.
+      const perReason: Array<[string, number]> = (
+        [
+          [SELF_LOOP_EXCLUDED, row.nSelfLoop],
+          [INFERRED_EXCLUDED, row.nInferred],
+          [LOW_CONFIDENCE_EXCLUDED, row.nLowConfidence],
+        ] as Array<[string, number]>
+      ).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+      let total = 0
+      for (const [reason, n] of perReason) {
+        if (n <= 0) continue
+        total += n
+        edgeRejects[reason as keyof typeof edgeRejects] += n
+        const bucket = (edgeRejectsByType[row.rt] ??= {})
+        bucket[reason] = (bucket[reason] ?? 0) + n
+      }
+      if (total === 0 || row.id === null) continue
+      // One group per (relationship type, target), so `total` is how many rows about
+      // this target were refused. The row total sums across reasons and types; the
+      // reason list is deduplicated and kept in the gate's own order, so the text is
+      // stable between runs.
+      const entry = rejectedFor.get(row.id) ?? { rows: 0, reasons: [] }
+      entry.rows += total
+      // The per-FINDING reason list keeps the GATE's order (self-loop, inferred,
+      // low confidence), because its own contract is "the first applicable reason
+      // first" and that order is what the disclosure text has always shown.
+      for (const reason of [SELF_LOOP_EXCLUDED, INFERRED_EXCLUDED, LOW_CONFIDENCE_EXCLUDED]) {
+        const n = reason === SELF_LOOP_EXCLUDED ? row.nSelfLoop : reason === INFERRED_EXCLUDED ? row.nInferred : row.nLowConfidence
+        if (n > 0 && !entry.reasons.includes(reason)) entry.reasons.push(reason)
+      }
+      rejectedFor.set(row.id, entry)
     }
-  }
+    // ORDER THE BUCKET'S KEYS, once, after the fold. A JS object remembers insertion
+    // order, so the per-type bucket's key order followed whichever reason the first
+    // contributing row happened to carry. The previous `GROUP BY relationship_type,
+    // reason, …` emitted the reasons in NAME order for every type, so the published
+    // object had a stable, sorted key order that a consumer can diff. Reproduce it
+    // here rather than letting the fold's own traversal decide.
+    for (const rt of Object.keys(edgeRejectsByType)) {
+      const ordered: Record<string, number> = {}
+      for (const reason of Object.keys(edgeRejectsByType[rt]).sort()) ordered[reason] = edgeRejectsByType[rt][reason]
+      edgeRejectsByType[rt] = ordered
+    }
+  }, undefined)
 
-  // (3) The name channel, in two parts. An UNANCHORED clean row is ABOUT this
-  //     target but names no consumer, so it is a name match and only clears an
-  //     unambiguous name. The leaf of `target_external` is the name the edge is
-  //     about on either kind of row, so a qualified reference
-  //     ("com.example.Service", "Mod.fn") can still match a stored bare name.
-  {
+  // (2) The ID channel, the per-symbol coverage channel and the NAME channel's
+  //     `target_external` half are three reductions over the SAME relationship
+  //     scan, so they share one GROUP BY instead of reading the table three times:
+  //       used      an ANCHORED clean edge consumed this target (clears the candidate)
+  //       cleanExt  a CLEAN row about this target carries an external name
+  //       incoming  ANY anchored non-self-loop row points here (coverage, gated or not)
+  //     The predicates are deliberately different and stay different; only the scan
+  //     is shared.
+  //
+  //     The externals half used to be its own `SELECT DISTINCT target_external`
+  //     over the whole relationship table — 12.0 s on the reference index, because
+  //     it picked `brain_rel_target_ext_idx`, which carries no project predicate and
+  //     so read every project's rows. `cleanExt` is that scan's own gate
+  //     (`CLEAN_SQL AND target_external IS NOT NULL`, anchored or not) reproduced on
+  //     rows this aggregate already holds, so the set it contributes is identical.
+  //
+  //     THREE notes on why this statement is shaped the way it is, each one measured:
+  //
+  //     · The GROUP BY key is the whole set of indexed COLUMNS, never a CASE
+  //       expression. Grouping `(relationship_type, target_symbol_id)` streams
+  //       `brain_rel_pattern_cover_idx` in key order; grouping a computed key makes
+  //       SQLite discard that order and materialise every row, which measured
+  //       10.5 s against 0.65 s for the same predicate.
+  //     · `INDEXED BY` is stated rather than left to the planner. Without it the
+  //       planner picked `brain_rel_proj_target_idx` (10.5 s) and never this index.
+  //     · `target_symbol_id IS NOT NULL` is NOT in the WHERE. It would drop the
+  //       unanchored reference rows, which are exactly the rows the name channel
+  //       needs — dropping them re-instated 105 already-cleared candidates when
+  //       first tried (census 5,889 against 5,784).
+  phase("usageChannels", () => {
+    // THREE readers of one table, as three separate streaming scans rather than one
+    // three-column GROUP BY. Measured on a 980,916-relationship index (warm):
+    // the single `GROUP BY (relationship_type, target_symbol_id, target_external)`
+    // cost 7,866 ms and returned 133,311 rows; these three cost 1,147 + 680 +
+    // 3,145 ms and return only the 33,897 / 39,932 / 79,606 values the channels
+    // actually consume. The reason is the index prefix: this aggregate groups on a
+    // COLUMN SUFFIX, so SQLite cannot stream index order and builds a temp b-tree
+    // over every row. Each statement below filters its predicate into the WHERE and
+    // groups on `target_symbol_id` alone, which IS streamable from
+    // `brain_rel_pattern_cover_idx` — so it reads the index in order and needs no
+    // b-tree and no per-row heap lookup.
+    //
+    // The three sets were proved EQUAL to the single aggregate's own `used` /
+    // `incoming` / `cleanExt` sets before this replaced it
+    // (`validation/tools/bb_patterns/work/bench-split2.mts`: 33,897 / 39,932 identical
+    // and `equal: true` for both). Two details that are load-bearing and were both
+    // wrong on a first attempt:
+    //
+    //  · `incoming` excludes an unanchored row. The old MAX expression was
+    //    `source IS NOT NULL AND target IS NOT NULL AND source <> target`, and the
+    //    id-guard outside it. A `source IS NULL OR source <> target` version reads
+    //    naturally and is WRONG: it admits unanchored rows and turns 39,932 into
+    //    43,650, which re-instates candidates the coverage indicator is meant to
+    //    annotate rather than clear.
+    //  · `used` needs its own scan because a target with both a clean anchored row
+    //    and a rejected one must still be marked used; folding the clean predicate
+    //    into the main scan's MAX is what made the earlier single-group version
+    //    necessary in the first place.
+    //
+    // Each scan guards on `id IS NOT NULL` in the WHERE, which is exactly what the
+    // old per-row `row.id !== null` test did for an unanchored reference row: such a
+    // row carries a NAME only, and the name channel reads it below.
+
+    /** A target consumed by at least one ANCHORED CLEAN edge. */
+    const usedRows = raw.prepare(
+      `SELECT r.target_symbol_id AS id FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL AND ${CLEAN_SQL} ` +
+        `AND r.source_symbol_id IS NOT NULL ` +
+        `GROUP BY r.target_symbol_id`,
+    ).all(BIND) as Array<{ id: string }>
+    for (const row of usedRows) usedIds.add(row.id)
+
+    /** A target any ANCHORED NON-SELF-LOOP row points at — coverage, gated or not. */
+    const incomingRows = raw.prepare(
+      `SELECT r.target_symbol_id AS id FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +
+        `AND r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
+        `AND r.source_symbol_id <> r.target_symbol_id ` +
+        `GROUP BY r.target_symbol_id`,
+    ).all(BIND) as Array<{ id: string }>
+    for (const row of incomingRows) symbolsWithAnyIncoming.add(row.id)
+
+    /** Every external name a CLEAN row is about, anchored or not. */
+    const externalRows = raw.prepare(
+      `SELECT r.target_external AS ext FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL ` +
+        `GROUP BY r.target_external`,
+    ).all(BIND) as Array<{ ext: string }>
+    for (const row of externalRows) usedNames.add(leafName(row.ext))
+  }, undefined)
+
+  // (3) The name channel's other half: the TARGET SYMBOL's own name on an
+  //     UNANCHORED clean row. An unanchored row is ABOUT this target but names no
+  //     consumer, so it is a name match and only clears an unambiguous name. This
+  //     half needs a join to the symbol table, which is why it is not folded into
+  //     the aggregate above.
+  phase("nameChannel", () => {
     // A row the index publishes as a guess establishes NOTHING — not even that a
     // name was used. The first version of the JS loop forwarded the rejected
     // row's name into the name channel "so the identifier was not lost", and the
     // effect was ZERO candidates on every corpus: once every rejected identifier
     // became name evidence, `usedNames` covered nearly every symbol in the
     // project and the ambiguity rule cleared them all. A guess is not a sighting.
-    //
-    // The `target_external` half of this channel is folded into aggregate (2)
-    // above; what remains here is the half that needs the TARGET SYMBOL's own
-    // name, which only a join can supply.
     const names = raw.prepare(
       `SELECT DISTINCT t.name AS name FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
         `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.source_symbol_id IS NULL`,
     ).all(BIND) as Array<{ name: string }>
     for (const row of names) usedNames.add(row.name)
-  }
+  }, undefined)
 
   // (4) Per-file coverage for the coverage-gap indicator: two aggregates per
   //     file rather than one row per (file, source) pair, which was 319,201
   //     rows on `move` before this was measured.
-  {
+  phase("fileCoverage", () => {
     const rows = raw.prepare(
       `SELECT t.file_id AS f, COUNT(*) AS edges, ` +
         `COUNT(DISTINCT COALESCE(r.source_symbol_id, '?')) AS sources ` +
-        `FROM brain_relationship r JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
+        `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
         `WHERE ${usageFilter} AND ${NOT_SELF_LOOP_SQL} AND t.file_id IS NOT NULL GROUP BY t.file_id`,
     ).all(BIND) as Array<{ f: string; edges: number; sources: number }>
     for (const row of rows) fileIncomingUsage.set(row.f, { edges: row.edges, sources: row.sources })
-  }
+  }, undefined)
 
   // (5) Per-symbol coverage is now computed by the shared aggregate in (2): the
   //     `incoming` flag there is exactly the ANCHORED non-self-loop test this block
@@ -712,8 +812,14 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   //     gated edge set the ID channel used. This replaces a map keyed on six
   //     types that made a module-level `const`, a class field, or a type alias
   //     invisible as evidence.
+  //
+  //     `INDEXED BY` again: the planner's own choice here was
+  //     `brain_rel_proj_type_idx` (project + type only), which forces it to hit the
+  //     relationship heap for every row to read the two symbol ids. Naming the
+  //     covering index took this statement from 20.1 s to 1.9 s on the reference
+  //     index, which made it the single largest line in the scan.
   const referencedFiles = new Set<string>()
-  {
+  phase("referencedFiles", () => {
     const rows = raw.prepare(
       `SELECT DISTINCT t.file_id AS f FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
         `JOIN brain_symbol s ON s.id = r.source_symbol_id ` +
@@ -722,7 +828,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         `AND t.file_id IS NOT NULL AND s.file_id <> t.file_id`,
     ).all(BIND) as Array<{ f: string }>
     for (const row of rows) referencedFiles.add(row.f)
-  }
+  }, undefined)
 
   // Ambiguity is computed over the REPORTING scope — the reported symbol types,
   // exactly the rows already loaded into `symbols` from the same project and file
@@ -803,10 +909,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   const rootsOfFile = new Map<string, Set<string>>()
   const importTargetsByImporter = new Map<string, Set<string>>()
   const declaredNamesByFile = new Map<string, Map<string, string | null>>()
-  // relationship.source_symbol_id -> its declaring file, for the import source
-  // channel. Narrow on purpose: two columns, no row objects, and only for symbols
-  // that an `imports` row names as its source.
-  const symbolFileById = new Map<string, string>()
   {
     const indexedPaths = new Set<string>()
     const fileDirById = new Map<string, string>()
@@ -816,15 +918,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       fileIdByPath.set(f.relativePath, f.id)
       const slash = f.relativePath.lastIndexOf("/")
       fileDirById.set(f.id, slash > 0 ? f.relativePath.slice(0, slash) : "")
-    }
-    for (const row of raw.prepare(
-      `SELECT r.source_symbol_id AS id, s.file_id AS fileId
-       FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx
-       JOIN brain_symbol s ON s.id = r.source_symbol_id
-       WHERE r.project_id = @projectId AND r.relationship_type = 'imports'
-         AND r.source_symbol_id IS NOT NULL`,
-    ).all({ projectId }) as Array<{ id: string; fileId: string | null }>) {
-      if (row.fileId !== null) symbolFileById.set(row.id, row.fileId)
     }
     // Module paths a specifier may stand for, in resolution order: the bare
     // path first (a specifier that already names the extension), then the
@@ -902,6 +995,40 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     // first is in the reporting scope: 467 (file name) pairs in this corpus hold a
     // reported type beside a non-reported one, so a six-type map would call `read`
     // unique and clear it on an importer that is naming the property.
+    // ASK FOR THE FILES THAT CAN MATTER, not for the project. `declaredNamesByFile`
+    // is consulted in exactly two places: `get(sym.fileId)` for a symbol whose file
+    // HAS an importer, and `get(importerId)` / `get(targetId)` for those importers
+    // and the modules they import. Every file it can be asked about is therefore on
+    // one side or the other of an import edge. Loading all 262,865 symbol rows of
+    // the reference project to populate it cost 9.0 s of a 62 s scan — the largest
+    // single statement after the two plan defects — and every row outside that set
+    // was written into a map nothing would read.
+    //
+    // The set is derived from the import channels that are already resolved above,
+    // so it holds exactly the rows any lookup can reach. The answer is unchanged: a
+    // lookup for a file outside it already missed on an empty map.
+    const importInvolvedFiles = new Set<string>()
+    for (const fileId of importReferencedFiles) importInvolvedFiles.add(fileId)
+    for (const [targetId, importerIds] of importersOfFile) {
+      importInvolvedFiles.add(targetId)
+      for (const importerId of importerIds) importInvolvedFiles.add(importerId)
+    }
+    for (const [importerId, targetIds] of importTargetsByImporter) {
+      importInvolvedFiles.add(importerId)
+      for (const targetId of targetIds) importInvolvedFiles.add(targetId)
+    }
+    // Prepared ONCE, outside the loop: this runs per import-involved file (3,880 of
+    // 5,711 on the reference index) and re-preparing the statement on every call
+    // recompiles the same SQL thousands of times.
+    const declStmt = raw.prepare("SELECT id, name FROM brain_symbol WHERE file_id = ?")
+    for (const fileId of importInvolvedFiles) {
+      if (!fileById.has(fileId)) continue
+      const rows = declStmt.all(fileId) as Array<{ id: string; name: string }>
+      if (rows.length === 0) continue
+      const map = new Map<string, string | null>()
+      for (const d of rows) map.set(d.name, map.has(d.name) ? null : d.id)
+      declaredNamesByFile.set(fileId, map)
+    }
     {
       const callRows = raw.prepare(
         "SELECT file_id AS fileId, qualified_calls AS calls FROM brain_symbol " +
@@ -946,67 +1073,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         fwd.add(targetId)
         importTargetsByImporter.set(imp.fileId, fwd)
       }
-    }
-    //
-    // ASK FOR THE FILES THAT CAN MATTER, not for the project. `declaredNamesByFile`
-    // is consulted in exactly two places: `get(sym.fileId)` for a symbol whose file
-    // HAS an importer, and `get(importerId)` / `get(targetId)` for those importers
-    // and the modules they import. Every file it can ever be asked about is therefore
-    // on one side or the other of an import edge. Loading all 262,865 symbol rows of
-    // the project to populate it cost 9.0 s of a 62 s scan — the largest single
-    // statement after the two plan defects — and every row outside that set was
-    // written into a map nothing would read.
-    //
-    // The set is built from the channels that already resolve imports, so it holds
-    // exactly the rows any lookup can reach and the answer is unchanged: a lookup for
-    // a file outside it already missed on an empty map.
-    const importInvolvedFiles = new Set<string>()
-    {
-      for (const row of raw.prepare(
-        "SELECT DISTINCT file_id AS fileId FROM brain_import WHERE project_id = ? AND file_id IS NOT NULL",
-      ).all(projectId) as Array<{ fileId: string }>) {
-        if (fileById.has(row.fileId)) importInvolvedFiles.add(row.fileId)
-      }
-      for (const row of raw.prepare(
-        "SELECT DISTINCT source_symbol_id AS src FROM brain_relationship " +
-          "WHERE project_id = ? AND relationship_type = 'imports' AND source_symbol_id IS NOT NULL",
-      ).all(projectId) as Array<{ src: string }>) {
-        const fileId = symbolFileById.get(row.src)
-        if (fileId !== undefined) importInvolvedFiles.add(fileId)
-      }
-      // The import TARGETS: a file named by an import specifier resolves into this
-      // set, and `declaredNamesByFile.get(targetId)` is asked about it below.
-      for (const fileId of importReferencedFiles) importInvolvedFiles.add(fileId)
-      for (const back of importersOfFile.values()) for (const f of back) importInvolvedFiles.add(f)
-      for (const fwd of importTargetsByImporter.values()) for (const f of fwd) importInvolvedFiles.add(f)
-    }
-    // Every file this project holds rows for, in one narrow query, then a single
-    // indexed read per import-involved file. Both channels answer from an index:
-    // `brain_symbol_file_idx` for the symbol read, `brain_sym_proj_type_idx` never
-    // needed. The `IN (...)` list is bounded by the number of import-involved FILES,
-    // which is 3,880 of 5,711 here — so the statement is still project-shaped, but it
-    // returns the declarations of one file at a time instead of materialising 262,865
-    // JS objects, and it does not read columns the map does not use.
-    for (const fileId of importInvolvedFiles) {
-      const rows = raw.prepare(
-        "SELECT id, name FROM brain_symbol WHERE file_id = ?",
-      ).all(fileId) as Array<{ id: string; name: string }>
-      if (rows.length === 0) continue
-      const map = new Map<string, string | null>()
-      for (const d of rows) map.set(d.name, map.has(d.name) ? null : d.id)
-      declaredNamesByFile.set(fileId, map)
-    }
-    // Populated LAST, because the set it loads is derived from every import
-    // channel above — `importReferencedFiles`, `importersOfFile` and
-    // `importTargetsByImporter` are all final by this point.
-    for (const fileId of importInvolvedFiles) {
-      const rows = raw.prepare(
-        "SELECT id, name FROM brain_symbol WHERE file_id = ?",
-      ).all(fileId) as Array<{ id: string; name: string }>
-      if (rows.length === 0) continue
-      const map = new Map<string, string | null>()
-      for (const d of rows) map.set(d.name, map.has(d.name) ? null : d.id)
-      declaredNamesByFile.set(fileId, map)
     }
   }
 
@@ -1229,7 +1295,24 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     return false
   }
 
-  for (const sym of symbols) {
+  // A CANDIDATE IS AN ABSENCE, and an absence can only be asserted over the channels
+  // that could have filled it. If the budget stopped a clearing channel — the usage
+  // aggregate, the name channel or the cross-file reference set — then every symbol
+  // whose consumer lived in that channel looks unreferenced for want of evidence, not
+  // because the index holds none. Publishing those would be the dangerous direction:
+  // an agent told "this is unreferenced" deletes live code, while a missed orphan
+  // leaves work on the table.
+  //
+  // So the candidate loops do not run at all unless every CLEARING channel completed,
+  // and the report says the candidate set was not attempted rather than reporting a
+  // truncated-but-unqualified page. The channels that remain honest without the rest
+  // are the suppression counters, which still describe what the scan saw.
+  const clearingChannels = ["usageChannels", "nameChannel", "referencedFiles", "fileCoverage"]
+  const clearingComplete = clearingChannels.every((name) => !phasesSkipped.includes(name))
+  if (!clearingComplete) {
+    suppressed.usageUnresolved = 0
+  }
+  for (const sym of clearingComplete ? symbols : []) {
     if (!includeTests && isTestFile(sym.file)) { suppressed.testPath++; continue }
     if (isNoiseFile(sym.file)) { suppressed.hardNoise++; continue }
     if (AnalysisExclusions.isNoiseSymbolName(sym.name)) { suppressed.noiseSymbolName++; continue }
@@ -1309,7 +1392,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // only files that happened to hold one of the six types (1,400) while this
   // branch iterated all 1,654 rows.
   const fileScope = new Set<string>()
-  if (rules.has("orphaned_file")) {
+  if (rules.has("orphaned_file") && clearingComplete) {
     for (const file of files) {
       if (!includeTests && isTestFile(file.relativePath)) continue
       if (isNoiseFile(file.relativePath)) continue
@@ -1341,7 +1424,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       if (confidence < minConfidence) { suppressed.belowMinConfidence++; continue }
       candidates.push({ conf: confidence, file: file.relativePath, loc: file.lineCount ?? 0, fileRow: file })
     }
-  } else {
+  } else if (clearingComplete) {
     for (const sym of symbols) if (!isTestFile(sym.file) && !isNoiseFile(sym.file)) fileScope.add(sym.fileId)
   }
 
@@ -1371,6 +1454,30 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     candidatesConfidenceSum += c.conf
   }
 
+  // ---- the budget declaration ----------------------------------------------
+  //
+  // A report that stopped on the clock is NOT a report that found fewer orphans.
+  // It is a report whose candidate set was never attempted, and every consumer
+  // downstream — the text surface, `history`, `recordRun`, an LSP hover — would
+  // otherwise read "0 candidates" as "this project has no dead code". So the budget
+  // block names the phases that ran and the ones that did not, and
+  // `candidatesAttempted` distinguishes "the scan ran and found none" from "the
+  // scan did not run".
+  //
+  // `truncated` and `sampled` are both raised when the budget fired, because what
+  // came back is a prefix of the census under a clock bound rather than under
+  // maxResults, and neither bound may be silent.
+  const budgetExhausted = phasesSkipped.length > 0
+  //
+  //
+  // A report that stopped on the clock is NOT a report that found fewer orphans.
+  // It is a report whose census covers only the part that ran, and every consumer
+  // downstream — the text surface, `history`, `recordRun`, an LSP hover — would
+  // otherwise read a cut-off sample as a complete set. So the block carries the
+  // budget, whether it fired, and WHICH phases never ran; and a scan that stopped
+  // before the candidate loops marks the report truncated so no surface can
+  // present it as whole.
+
   return {
     findings: page,
     provenance: makeProvenance({
@@ -1387,15 +1494,22 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
           ? [`${importRowsUnattributed} of ${importRowsSeen} import row(s) name no source file, so they could only be matched by stem; a stem shared by two or more files carries no path evidence and was ignored.`]
           : []),
         `Non-code files (${[...NON_CODE_LANGUAGES].slice(0, 6).join(", ")}, ...) contribute no symbol candidates; they are still indexed and still checked as whole files.`,
+        ...(budgetExhausted
+          ? [`The ${timeBudgetMs} ms time budget fired, so the census covers only the phases that ran (${phasesCompleted.join(", ") || "none"}); ${phasesSkipped.join(", ")} did not run. This report is a SAMPLE of the candidate set, not its size.`]
+          : []),
       ],
-      truncated,
+      // A budgeted report is truncated for the same reason a paged one is: what
+      // was returned is a prefix of the set, and the bound that cut it is a clock
+      // rather than maxResults. Both are declared, and neither is silent.
+      truncated: truncated || budgetExhausted,
+      sampled: budgetExhausted,
     }),
     summary: {
       total: page.length,
       byRule,
       scannedSymbols: symbols.length,
       scannedFiles: fileScope.size,
-      truncated,
+      truncated: truncated || budgetExhausted,
       candidatesTotal: candidates.length,
       candidatesByRule,
       candidatesAverageConfidence: candidates.length ? candidatesConfidenceSum / candidates.length : 0,
@@ -1424,6 +1538,24 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         unattributed: importRowsUnattributed,
         resolvedToAFile: importRowsResolved,
         filesClearedByImport: importReferencedFiles.size,
+      },
+      // The bound itself, so a caller can tell a complete census from a sample
+      // without parsing prose. `exhausted: true` means `candidatesTotal` is a
+      // lower bound over the phases that ran, never a set size.
+      budget: {
+        timeBudgetMs,
+        exhausted: budgetExhausted,
+        phasesCompleted: [...phasesCompleted],
+        phasesSkipped: [...phasesSkipped],
+        // Per-phase wall time, so the budget's own claim ("the scan cost X in
+        // phase Y") is a measurement a reader can check rather than an assertion.
+        phaseMs: { ...phaseMs },
+        // False means the candidate loops were NOT run, because a channel that
+        // clears candidates did not complete. `candidatesTotal` is then 0 because
+        // nothing was attempted, which is a completely different statement from
+        // "the scan looked and found no dead code".
+        candidatesAttempted: clearingComplete,
+        clearingChannelsMissing: clearingChannels.filter((name) => phasesSkipped.includes(name)),
       },
     } as PatternReport["summary"],
   }

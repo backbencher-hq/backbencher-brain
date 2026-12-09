@@ -51,6 +51,23 @@ const HISTORY_FINDINGS_WINDOW = 200
  * says how many findings were not recorded rather than truncating silently.
  */
 const RECORD_RUN_CENSUS_CAP = 50_000
+/**
+ * The default wall-clock ceiling for a scan, in milliseconds.
+ *
+ * `limit` bounds the PAGE; it never bounded the SCAN, and a page of two rows cost
+ * 126 s wall / 45 s process CPU on a 5,711-file, 980,916-relationship index — past
+ * the 90 s MCP client timeout. A caller that asks for two rows has asked for two
+ * rows' worth of reading, not for the whole relationship table to be aggregated
+ * first.
+ *
+ * 20 s is the ceiling this tool now holds itself to on a cold index and the value
+ * it publishes. A scan that reaches it STOPS and declares the phases it did not
+ * run, so the answer is a named sample rather than a timeout; `timeBudgetMs: 0`
+ * asks for the complete census instead and says so.
+ */
+const DEFAULT_SCAN_TIME_BUDGET_MS = 20_000
+/** The largest ceiling a caller may request; 0 is the documented "no clock bound". */
+const MAX_SCAN_TIME_BUDGET_MS = 600_000
 
 type Opened = { rawDb: any } | { error: string }
 
@@ -78,6 +95,27 @@ function resolveLimit(value: unknown): { limit: number } | { error: string } {
     }
   }
   return { limit }
+}
+
+/**
+ * Resolve `timeBudgetMs`. 0 is meaningful here — it is the documented "no clock
+ * bound, give me the complete census" — so the bound is enforced on the non-zero
+ * side only, by name, rather than silently clamped.
+ */
+function resolveTimeBudget(value: unknown): { budget: number } | { error: string } {
+  if (value === undefined || value === null) return { budget: DEFAULT_SCAN_TIME_BUDGET_MS }
+  const budget = Number(value)
+  if (!Number.isFinite(budget) || !Number.isInteger(budget) || budget < 0) {
+    return { error: `bb_patterns: timeBudgetMs must be a whole number >= 0 (got ${String(value)}) — 0 means no clock bound` }
+  }
+  if (budget > MAX_SCAN_TIME_BUDGET_MS) {
+    return {
+      error:
+        `bb_patterns: timeBudgetMs ${budget} exceeds the maximum ${MAX_SCAN_TIME_BUDGET_MS} (10 minutes). ` +
+        `A longer wall-clock ceiling is not a page bound and this tool will not accept one.`,
+    }
+  }
+  return { budget }
 }
 
 /** Resolve `confidenceThreshold`; the argument boundary also enforces 0..1. */
@@ -304,6 +342,8 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   const limit = limitResult.limit
   const thresholdResult = resolveThreshold(args.confidenceThreshold)
   if ("error" in thresholdResult) return textResult(thresholdResult.error, true)
+  const budgetResult = resolveTimeBudget(args.timeBudgetMs)
+  if ("error" in budgetResult) return textResult(budgetResult.error, true)
   // `all` is the only silent default; a typo must not become a bigger scan.
   const scopeArg = String(args.scope ?? "all")
   if (scopeArg !== "all" && scopeArg !== "orphaned") {
@@ -342,7 +382,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   try {
     // ---- orphaned scope ----------------------------------------------------
     if (scope === "orphaned") {
-      const report = await detectOrphans(projectId as any, { minConfidence: thresholdResult.threshold, maxResults: enginePage })
+      const report = await detectOrphans(projectId as any, {
+        minConfidence: thresholdResult.threshold,
+        maxResults: enginePage,
+        timeBudgetMs: budgetResult.budget,
+      })
       // L8: rank a candidate from a KNOWN-PARTIAL file below every candidate whose file
       // parsed completely, BEFORE the page is cut. Cutting first and annotating after
       // would leave the top of the page exactly as misleading as the reviewer measured:
@@ -400,7 +444,29 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           `imports: ${importResolution.rowsSeen} row(s), ${importResolution.attributedToASourceFile} attributed to a file, ${importResolution.resolvedToAFile} resolved by THIS ENGINE'S path-walk, ${importResolution.filesClearedByImport} file(s) cleared; ${storeClause}]`
         : ""
       const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]`
-      const countLine = `\n[scan: ${census} orphan candidate(s) ${byRule ? `(${byRule})` : ""}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
+      // The CENSUS IS A SAMPLE when the clock cut the scan short, and the line must
+      // say so before it says how many. A number that reads "5,784 candidates
+      // exist" when the scan stopped early is the same class of defect as a paged
+      // answer that calls itself complete: the reader cannot tell the two apart
+      // from the number alone, so the number is labelled instead.
+      const scanBudget = (report.summary as any)?.budget as
+        | { timeBudgetMs: number; exhausted: boolean; phasesCompleted: string[]; phasesSkipped: string[] }
+        | undefined
+      // Named once so the headline and the budget line cannot disagree about whether
+      // this answer is a computed one. `scanBudget === undefined` (an older engine
+      // build) is NOT treated as partial: absence of the block is reported by its own
+      // line, and inventing partiality from it would be a second guess.
+      const scanBudgetExists = scanBudget !== undefined
+      const scanBudgetExhausted = scanBudget?.exhausted === true
+      const scanBudgetMs = scanBudget?.timeBudgetMs ?? 0
+      const budgetLine = scanBudget === undefined
+        ? `\n[scan-budget: NOT DECLARED — this engine build did not report a budget block, so whether the scan ran to completion is UNESTABLISHED]`
+        : scanBudget.exhausted
+          ? `\n[scan-budget: PARTIAL — the ${scanBudget.timeBudgetMs} ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. ` +
+            `Ran: ${scanBudget.phasesCompleted.join(", ") || "none"}. Did NOT run: ${scanBudget.phasesSkipped.join(", ")}. ` +
+            `Raise \`timeBudgetMs\` (0 = no clock bound) for the complete census]`
+          : `\n[scan-budget: complete — the scan finished inside its ${scanBudget.timeBudgetMs} ms ceiling (${scanBudget.timeBudgetMs === 0 ? "no clock bound was requested" : "the ceiling did not fire"}), so the census is the whole candidate set]`
+      const countLine = `\n[scan: ${census} orphan candidate(s)${scanBudget?.exhausted ? " AT LEAST (partial scan)" : ""} ${byRule ? `(${byRule})` : ""}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
       // L8: the DEMOTION is declared. A reordering nobody can see is indistinguishable
       // from the old ranking, and the reader needs to know that the tail of this page is
       // candidates whose file is a known-partial parse — that is the population where
@@ -425,10 +491,36 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${suppressedLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
         )
       }
-      return textResult(`orphaned code (${census} found):\n${lines.join("\n") || "  none"}${countLine}${demotionLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
+      // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT.
+      //
+      // When the clock cut the scan before the clearing channels finished, the engine
+      // deliberately does not build a candidate page (a page built from half the
+      // clearing channels would rank candidates the missing channel could have cleared
+      // — the dangerous direction). The consequence is `candidatesTotal === 0` and an
+      // empty page, which is EXACTLY the shape a clean project has. Measured before
+      // this guard: `timeBudgetMs:20000` answered
+      //
+      //   orphaned code (0 found):
+      //     none
+      //
+      // beside a `[scan-budget: PARTIAL …]` line and `scanned 58723 symbol(s) in 0
+      // file(s)`. A reader scanning the first two lines — and every downstream
+      // consumer that parses the count — reads "this project has no dead code". That
+      // is the single most expensive thing this tool can get wrong, because the
+      // finding it suppresses is "delete this".
+      //
+      // So the headline states the ABSENCE OF AN ANSWER, not an absence of orphans,
+      // and the page says why it is empty rather than rendering `none`.
+      const headline = scanBudgetExists && scanBudgetExhausted
+        ? `orphaned code: UNSCANNED — the ${scanBudgetMs} ms budget stopped the scan before the clearing channels finished, so NO candidate set was produced. This is not a clean project and not a count of zero; it is an answer that was not computed.`
+        : `orphaned code (${census} found):`
+      const emptyPageLine = scanBudgetExists && scanBudgetExhausted
+        ? `  (no page: the candidate set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
+        : "  none"
+      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------
