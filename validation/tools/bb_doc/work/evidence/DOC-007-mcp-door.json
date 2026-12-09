@@ -1,0 +1,155 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "checks": 40,
+  "passed": 40,
+  "failures": [],
+  "evidence": [
+    {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "symbol",
+              "file",
+              "module",
+              "feature",
+              "api",
+              "project",
+              "coverage"
+            ],
+            "description": "documentation mode"
+          },
+          "target": {
+            "type": "string",
+            "description": "symbol, file, module, feature, or API target (`symbol`/`symbolName`/`query` are accepted as aliases); optional for project and coverage. `symbol` matches an indexed name, qualified name or its last dotted/`::` segment. `file` accepts an exact repository-relative path, an absolute path, a directory prefix, or a bare file name with or without its extension. `module` needs a repository-relative directory the index holds; a target that matches nothing is REFUSED with the forms tried. `project` accepts a target but uses it as document metadata only — it does not scope the selection."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ],
+            "description": "output format (default markdown)"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "developer",
+              "maintainer",
+              "user",
+              "website"
+            ],
+            "description": "documentation audience: selects OPTIONAL sections only; a required section is never dropped for a smaller audience"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "brief",
+              "standard",
+              "deep"
+            ],
+            "description": "detail level: `brief` caps each section at 5 facts and drops optional sections, `standard` caps at `limit`, `deep` caps at 3x`limit` and adds the optional all-edges section; for `feature` it also enables semantic candidate expansion, which is much slower"
+          },
+          "includeExamples": {
+            "type": "boolean",
+            "description": "include source-backed examples. No example is emitted when no cited snippet or verified contract supplies one; an honest not-observed unknown is recorded instead"
+          },
+          "includeDiagrams": {
+            "type": "boolean",
+            "description": "include cited diagrams when available. This implementation does not emit diagrams; `reference.diagrams` stays empty and an honest not-observed unknown is recorded"
+          },
+          "includeTests": {
+            "type": "boolean",
+            "description": "include indexed test evidence. Accepted for `symbol` and `feature` modes only (their documents render a test section); the other modes REFUSE it because it would do nothing. Absent means the mode default (on); explicit false suppresses the test facts"
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "maximum evidence items per section (whole number 1-100, default 20). Out-of-range values are REFUSED, not clamped, so the page returned is the page requested"
+          },
+          "maxTokens": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 16000,
+            "description": "output token budget measured on the emitted payload (whole number 1-16000, default 8000; the default clears the measured minimum honest rendering on the reference index, ~6,700 tokens). `estimatedTokens` reports that measurement; when the required sections cannot fit, `budget.passed` is false and a shortfall unknown names the smallest honest rendering. Out-of-range values are REFUSED"
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "false opts out of the inline auto-refresh of the files this document cites (default: auto-refresh those files within the shared budget, then regenerate); the decision is always declared in `autoRefresh` or the answer text"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "mode": "symbol",
+      "answered": true,
+      "bytes": 5816
+    },
+    {
+      "mode": "file",
+      "answered": true,
+      "bytes": 13275
+    },
+    {
+      "mode": "module",
+      "answered": true,
+      "bytes": 10887
+    },
+    {
+      "mode": "feature",
+      "answered": true,
+      "bytes": 6680
+    },
+    {
+      "mode": "api",
+      "answered": true,
+      "bytes": 14368
+    },
+    {
+      "mode": "project",
+      "answered": true,
+      "bytes": 13525
+    },
+    {
+      "mode": "coverage",
+      "answered": true,
+      "bytes": 9831
+    },
+    {
+      "refusal": "unknown mode",
+      "isError": true,
+      "message": "error: bb_doc: mode must be one of: symbol, file, module, feature, api, project, coverage"
+    },
+    {
+      "refusal": "missing target",
+      "isError": true,
+      "message": "bb_doc symbol mode requires target\n[project] <corpus-root>/bettercap"
+    },
+    {
+      "refusal": "limit out of range",
+      "isError": true,
+      "message": "bb_doc limit must be a whole number between 1 and 100 (default 20) — got 0. It is refused rather than clamped because the document would not be the one requested.\n[project] <corpus-root>/bettercap"
+    },
+    {
+      "refusal": "maxTokens out of range",
+      "isError": true,
+      "message": "bb_doc maxTokens must be a whole number between 1 and 16000 (default 8000) — got 999999. Raise it or narrow the target; there is no larger ceiling.\n[project] <corpus-root>/bettercap"
+    },
+    {
+      "refusal": "includeTests on a mode that renders none",
+      "isError": true,
+      "message": "bb_doc includeTests is accepted for symbol and feature modes only — project mode renders no test evidence, so the option would do nothing.\n[project] <corpus-root>/bettercap"
+    },
+    {
+      "refusal": "module target matching no indexed file",
+      "isError": true,
+      "message": "bb_doc module mode: no indexed file matches the module \"no/such/dir\" — tried the repository-relative directory prefix \"no/such/dir/\" and the path prefix \"no/such/dir\". Pass a repository-relative directory that the index holds (e.g. \"src/lib"
+    }
+  ]
+}

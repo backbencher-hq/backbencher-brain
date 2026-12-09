@@ -1,0 +1,81 @@
+indexing <corpus-root>/mcp/backbencher-brain/validation/tools/bb_doc/work/fixtures/externalsrc (project 14583364…)
+
+Indexing 2 files — a moment — this is a tiny project
+
+[index] 0% 0/2 files elapsed=0s eta=…
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [09:09:23] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [09:09:23] [parallel-indexer] project index built {"lang":"javascript","exts":".cjs","files":2,"types":0}
+[WARN] [09:09:24] [parallel-indexer] parent event loop was blocked {"ms":1440,"stalledTotalMs":1440}
+[index] 50% 1/2 files elapsed=7s eta=7s
+[index] 100% 2/2 files elapsed=7s eta=finishing
+[INFO] [09:09:27] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":1440}
+[WARN] [09:09:27] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…  elapsed 7s
+[INFO] [09:09:28] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+        r1 scoping: withdrew 4, rebound 0, of 6 unscoped bare-leaf bindings
+        js same-file preference: rebound 3 of 3
+  ✓ resolved in 113ms [plan=linear largest-intermediate=6]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…  elapsed 8s
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [09:09:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"14583364","danglingSources":7,"totalRelationships":8}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 17ms
+        ⚠ context 100% of 1 reachable rows (7 sources dangle), 7 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…  elapsed 8s
+  ✓ gravity in 8ms
+  [4/10] analyzing taint flows & security…  elapsed 8s
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…  elapsed 8s
+[INFO] [09:09:28] [project-health] project health computed {"projectId":"14583364cf260fc9dbd593e6b124a260362555fa","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(38ms)
+  [6/10] integrity & freshness…  elapsed 8s
+  ✓ health check in 46ms
+  ⚠️  Index health: 68% — 6 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 4 symbols are indexed.
+    ❌ Taint Flow Population: brain_security_flow is EMPTY (0 rows) while 8 relationships exist and 63% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".
+    ❌ Relationship Phase Outcome: 63% of edges (5 of 8) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Import Resolution: 1 of 1 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 0% (0 of 1), produced by a different pass over different rows. The two agree within the expected band.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…  elapsed 8s
+  ✓ vector blobs: 0/0 promoted in 7ms
+  [8/10] resolving the import lane…  elapsed 8s
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 1 row(s) — 0 specifier(s) name no indexed file, 1 name no symbol
+  [9/10] content-search index (FTS5 trigram)…  elapsed 8s
+  ✓ content-search index: 4 row(s) of 4 symbol(s) in 54ms
+  [10/10] planner stats (ANALYZE)…  elapsed 8s
+  ✓ planner stats (ANALYZE) in 3ms
+  index space: db 0.5 MB, wal 0.0 MB
+  index: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_doc/work/bbdata-fixture/projects/14583364cf260fc9dbd593e6b124a260362555fa/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/validation/tools/bb_doc/work/bbdata-fixture/projects/14583364cf260fc9dbd593e6b124a260362555fa
+  ⚠️  index health (after embeddings): 79% — 4 warning(s) (run bb health for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 4 symbols are indexed.
+    ❌ Taint Flow Population: brain_security_flow is EMPTY (0 rows) while 8 relationships exist and 63% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".
+    ❌ Import Resolution: 1 of 1 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 0% (0 of 1), produced by a different pass over different rows. The two agree within the expected band.
+✓ indexed 2 files, 4 symbols, 8 relationships, 0 embeddings in 8.3s
+  stats: {"totalFiles":2,"processed":2,"errors":0}
+  graph: 1 relationships explained
+  embeddings incomplete: 4 failed
+    semantic search is degraded — run `bb doctor` to check the embedding provider
+  built         2 files · 4 symbols · 8 relationships · 1 imports
+  languages     1 — javascript 2
+  semantic      keyword-only (no key) — fully supported; run bb setup to add one
+  vectors       none stored — search answers lexically
+  time          discovery 86ms · parse 4s · derive 354ms · embeddings + checks 101ms · total 8s
+  phases        ✓ resolving cross-file relationships                                    113ms
+                ✓ cross-language evidence                                               5ms
+                ✓ enriching relationships (the why: role, pattern, layer, criticality)  17ms
+                ✓ computing gravity scores                                              8ms
+                ✓ analyzing taint flows & security                                      0ms
+                ✓ computing project health                                              38ms
+                ✓ integrity & freshness                                                 46ms
+                ✓ vector blobs                                                          7ms
+                ✓ resolving the import lane                                             2ms
+                ✓ content-search index (FTS5 trigram)                                   54ms
+                ✓ planner stats (ANALYZE)                                               3ms
+
+  breakdown: 2 newly parsed | 0 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: 1 workers · 1 language · discovery 86ms · parse 4.6s · derive 354ms · total 8.3s
+  derived: full (derived data fully re-processed)
