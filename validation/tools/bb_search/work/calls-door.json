@@ -1,0 +1,12 @@
+[
+ {"label":"SUCCESS.symbols","args":{"query":"handleRequest","limit":3}},
+ {"label":"SUCCESS.content","args":{"mode":"content","query":"handle","limit":2}},
+ {"label":"SUCCESS.symbol","args":{"mode":"symbol","symbolName":"duplicateName"}},
+ {"label":"SUCCESS.file","args":{"mode":"file","filePath":"src/app.ts"}},
+ {"label":"REFUSAL.bad_mode","args":{"mode":"nonsense","query":"x"}},
+ {"label":"REFUSAL.limit_ceiling","args":{"query":"x","limit":5000}},
+ {"label":"REFUSAL.unindexed_scope","args":{"mode":"symbol","symbolName":"x","filePath":"src/nope.ts"}},
+ {"label":"REFUSAL.invalid_regex","args":{"query":"([unclosed","regex":true}},
+ {"label":"REFUSAL.file_refresh","args":{"mode":"file","filePath":"src/app.ts","refresh":false}},
+ {"label":"REFUSAL.empty_query","args":{"query":"   "}}
+]

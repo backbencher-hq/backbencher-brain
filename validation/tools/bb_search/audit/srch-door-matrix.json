@@ -1,0 +1,246 @@
+{
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "82a42b87206708afbb4230b4d2d784b2ff204c00",
+      "projectDir": "validation/tools/bb_search/work/project"
+    },
+    {
+      "label": "SUCCESS.symbols",
+      "args": {
+        "query": "handleRequest",
+        "limit": 3
+      },
+      "isError": false,
+      "ms": 56.57,
+      "text": "handleRequest [function] src/app.ts:5 (typescript)\n[match-set] searchMode=symbols totalMatches=1 returned=1 truncated=false staleCount=0\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "SUCCESS.content",
+      "args": {
+        "mode": "content",
+        "query": "handle",
+        "limit": 2
+      },
+      "isError": false,
+      "ms": 41.69,
+      "text": "{\n  \"searchMode\": \"content\",\n  \"query\": \"handle\",\n  \"total\": 4,\n  \"returned\": 2,\n  \"staleCount\": 0,\n  \"freshCount\": 2,\n  \"pageStaleCount\": 0,\n  \"truncated\": true,\n  \"truncationReason\": \"page-limit\",\n  \"pageCut\": true,\n  \"nextOffset\": 2,\n  \"matchMode\": \"phrase\",\n  \"bodyCoverage\": {\n    \"withBody\": 41,\n    \"symbols\": 45,\n    \"ratio\": 0.9111111111111111\n  },\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"results\": [\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 17,\n      \"column\": 0,\n      \"context\": \"class: RequestHandler\",\n      \"symbolName\": \"RequestHandler\",\n      \"symbolType\": \"class\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"export class RequestHandler {\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    },\n    {\n      \"file\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"line\": 5,\n      \"column\": 0,\n      \"context\": \"function: handleRequest — Handles a request end to end.\",\n      \"symbolName\": \"handleRequest\",\n      \"symbolType\": \"function\",\n      \"language\": \"typescript\",\n      \"matchType\": \"content\",\n      \"snippet\": \"Handles a request end to end.\",\n      \"complexity\": 1,\n      \"_relevance\": 1\n    }\n  ],\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "content",
+        "query": "handle",
+        "total": 4,
+        "returned": 2,
+        "staleCount": 0,
+        "freshCount": 2,
+        "pageStaleCount": 0,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageCut": true,
+        "nextOffset": 2,
+        "matchMode": "phrase",
+        "bodyCoverage": {
+          "withBody": 41,
+          "symbols": 45,
+          "ratio": 0.9111111111111111
+        },
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "results": [
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 17,
+            "column": 0,
+            "context": "class: RequestHandler",
+            "symbolName": "RequestHandler",
+            "symbolType": "class",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "export class RequestHandler {",
+            "complexity": 1,
+            "_relevance": 1
+          },
+          {
+            "file": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "line": 5,
+            "column": 0,
+            "context": "function: handleRequest — Handles a request end to end.",
+            "symbolName": "handleRequest",
+            "symbolType": "function",
+            "language": "typescript",
+            "matchType": "content",
+            "snippet": "Handles a request end to end.",
+            "complexity": 1,
+            "_relevance": 1
+          }
+        ],
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "SUCCESS.symbol",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "duplicateName"
+      },
+      "isError": false,
+      "ms": 97.14,
+      "text": "{\n  \"matches\": [\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:duplicateName:13\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts\",\n      \"name\": \"duplicateName\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 13,\n      \"byteStart\": 218,\n      \"byteEnd\": 272,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/app.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n      \"source\": \"export function duplicateName(): number {\\n  return 1\\n}\",\n      \"sourceTruncated\": false,\n      \"stale\": false\n    },\n    {\n      \"id\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts:duplicateName:1\",\n      \"absolutePath\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/b.ts\",\n      \"name\": \"duplicateName\",\n      \"symbolType\": \"function\",\n      \"lineStart\": 1,\n      \"byteStart\": 0,\n      \"byteEnd\": 54,\n      \"language\": \"typescript\",\n      \"relativePath\": \"src/b.ts\",\n      \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts\",\n      \"source\": \"export function duplicateName(): number {\\n  return 2\\n}\",\n      \"sourceTruncated\": false,\n      \"stale\": false\n    }\n  ],\n  \"found\": true,\n  \"totalMatches\": 2,\n  \"returned\": 2,\n  \"truncated\": false,\n  \"pageLimit\": 15,\n  \"pageLimitIsDefault\": true,\n  \"freshness\": {\n    \"fresh\": 2,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "matches": [
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts:duplicateName:13",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/app.ts",
+            "name": "duplicateName",
+            "symbolType": "function",
+            "lineStart": 13,
+            "byteStart": 218,
+            "byteEnd": 272,
+            "language": "typescript",
+            "relativePath": "src/app.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+            "source": "export function duplicateName(): number {\n  return 1\n}",
+            "sourceTruncated": false,
+            "stale": false
+          },
+          {
+            "id": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts:duplicateName:1",
+            "absolutePath": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project/src/b.ts",
+            "name": "duplicateName",
+            "symbolType": "function",
+            "lineStart": 1,
+            "byteStart": 0,
+            "byteEnd": 54,
+            "language": "typescript",
+            "relativePath": "src/b.ts",
+            "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/b.ts",
+            "source": "export function duplicateName(): number {\n  return 2\n}",
+            "sourceTruncated": false,
+            "stale": false
+          }
+        ],
+        "found": true,
+        "totalMatches": 2,
+        "returned": 2,
+        "truncated": false,
+        "pageLimit": 15,
+        "pageLimitIsDefault": true,
+        "freshness": {
+          "fresh": 2,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "SUCCESS.file",
+      "args": {
+        "mode": "file",
+        "filePath": "src/app.ts"
+      },
+      "isError": false,
+      "ms": 5.34,
+      "text": "{\n  \"searchMode\": \"file\",\n  \"file\": \"src/app.ts\",\n  \"fileId\": \"82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts\",\n  \"language\": \"typescript\",\n  \"content\": \"/**\\n * Handles a request end to end.\\n * Also mentions serialize helpers for docstring probing.\\n */\\nexport function handleRequest(): string {\\n  return \\\"ok\\\"\\n}\\n\\nexport function handleResponse(): string {\\n  return \\\"ok\\\"\\n}\\n\\nexport function duplicateName(): number {\\n  return 1\\n}\\n\\nexport class RequestHandler {\\n  run(): void {}\\n}\\n\\nexport function bodyOnlyHost(): number {\\n  const bodyOnlyNeedle = 42\\n  return bodyOnlyNeedle\\n}\\n\\nexport const get_user = 1\\nexport const getXuser = 2\\n\\nexport function UNICODE_ΣΊΣΥΦΟΣ(): string {\\n  return \\\"greek\\\"\\n}\\n\",\n  \"contentLength\": 536,\n  \"truncated\": false,\n  \"totalMatches\": 1,\n  \"stale\": false,\n  \"freshness\": {\n    \"fresh\": 1,\n    \"stale\": 0,\n    \"missing\": 0,\n    \"staleRatio\": 0,\n    \"mode\": \"complete\",\n    \"remediation\": \"\"\n  },\n  \"project\": \"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project\"\n}",
+      "parsed": {
+        "searchMode": "file",
+        "file": "src/app.ts",
+        "fileId": "82a42b87206708afbb4230b4d2d784b2ff204c00:src/app.ts",
+        "language": "typescript",
+        "content": "/**\n * Handles a request end to end.\n * Also mentions serialize helpers for docstring probing.\n */\nexport function handleRequest(): string {\n  return \"ok\"\n}\n\nexport function handleResponse(): string {\n  return \"ok\"\n}\n\nexport function duplicateName(): number {\n  return 1\n}\n\nexport class RequestHandler {\n  run(): void {}\n}\n\nexport function bodyOnlyHost(): number {\n  const bodyOnlyNeedle = 42\n  return bodyOnlyNeedle\n}\n\nexport const get_user = 1\nexport const getXuser = 2\n\nexport function UNICODE_ΣΊΣΥΦΟΣ(): string {\n  return \"greek\"\n}\n",
+        "contentLength": 536,
+        "truncated": false,
+        "totalMatches": 1,
+        "stale": false,
+        "freshness": {
+          "fresh": 1,
+          "stale": 0,
+          "missing": 0,
+          "staleRatio": 0,
+          "mode": "complete",
+          "remediation": ""
+        },
+        "project": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project"
+      }
+    },
+    {
+      "label": "REFUSAL.bad_mode",
+      "args": {
+        "mode": "nonsense",
+        "query": "x"
+      },
+      "isError": true,
+      "ms": 3.45,
+      "text": "error: bb_search: mode must be one of: symbols, content, symbol, file",
+      "parsed": null
+    },
+    {
+      "label": "REFUSAL.limit_ceiling",
+      "args": {
+        "query": "x",
+        "limit": 5000
+      },
+      "isError": true,
+      "ms": 2.23,
+      "text": "error: bb_search: limit must be between 0 and 2000 — refused rather than clamped, so a returned page always means the page asked for",
+      "parsed": null
+    },
+    {
+      "label": "REFUSAL.unindexed_scope",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "x",
+        "filePath": "src/nope.ts"
+      },
+      "isError": true,
+      "ms": 3.85,
+      "text": "bb_search mode=symbol: filePath is not indexed: src/nope.ts — a symbol lookup cannot be scoped to a file the index does not contain. Check the path (project-relative), or index it with bb_index, or call mode=file for the on-disk file\n[project] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/project",
+      "parsed": null
+    },
+    {
+      "label": "REFUSAL.invalid_regex",
+      "args": {
+        "query": "([unclosed",
+        "regex": true
+      },
+      "isError": true,
+      "ms": 38.64,
+      "text": "error: invalid regex \"([unclosed\": Invalid regular expression: /([unclosed/i: Unterminated character class",
+      "parsed": null
+    },
+    {
+      "label": "REFUSAL.file_refresh",
+      "args": {
+        "mode": "file",
+        "filePath": "src/app.ts",
+        "refresh": false
+      },
+      "isError": true,
+      "ms": 2.47,
+      "text": "error: bb_search file mode does not accept: refresh — accepted for file: mode, filePath",
+      "parsed": null
+    },
+    {
+      "label": "REFUSAL.empty_query",
+      "args": {
+        "query": "   "
+      },
+      "isError": true,
+      "ms": 3.21,
+      "text": "error: bb_search symbols mode requires a non-empty query",
+      "parsed": null
+    }
+  ],
+  "serverStderr": ""
+}

@@ -90,7 +90,7 @@
       "name": "runtime: a content read adds no schema objects to the index database [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before=(none) after=(none)"
+      "detail": "before=brain_symbol_content_fts,brain_symbol_content_fts_data,brain_symbol_content_fts_idx,brain_symbol_content_fts_content,brain_symbol_content_fts_docsize,brain_symbol_content_fts_config,brain_symbol_content_fts_meta,sqlite_autoindex_brain_symbol_content_fts_meta_1,bb_content_fts_symbol_insert,bb_content_fts_symbol_update,bb_content_fts_symbol_delete after=brain_symbol_content_fts,brain_symbol_content_fts_data,brain_symbol_content_fts_idx,brain_symbol_content_fts_content,brain_symbol_content_fts_docsize,brain_symbol_content_fts_config,brain_symbol_content_fts_meta,sqlite_autoindex_brain_symbol_content_fts_meta_1,bb_content_fts_symbol_insert,bb_content_fts_symbol_update,bb_content_fts_symbol_delete"
     },
     {
       "name": "runtime: symbols-mode results all resolve to indexed brain_file rows",
@@ -140,5 +140,5 @@
     "The audit proves the index-backed claim statically (query shape) and dynamically (row-deletion probe); it does not re-verify analyzer symbol extraction.",
     "Body reachability is proven on a TypeScript fixture whose analyzer stores symbol bodies; an analyzer that does not store bodies is represented by bodyCoverage, not repaired here."
   ],
-  "generatedAt": "2026-11-19T00:40:43.985Z"
+  "generatedAt": "2026-12-09T04:53:22.088Z"
 }

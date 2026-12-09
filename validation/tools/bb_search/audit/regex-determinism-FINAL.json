@@ -1,0 +1,149 @@
+{
+  "query": "^handle.*",
+  "expected": [
+    "handleRequest",
+    "handleResponse"
+  ],
+  "runs": 10,
+  "failures": 0,
+  "totalMatchesObserved": [
+    2
+  ],
+  "truncatedObserved": [
+    false
+  ],
+  "ms": [
+    8417,
+    7636,
+    8202,
+    8827,
+    7281,
+    8670,
+    7792,
+    8031,
+    7990,
+    8713
+  ],
+  "results": [
+    {
+      "run": 1,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8417
+    },
+    {
+      "run": 2,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 7636
+    },
+    {
+      "run": 3,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8202
+    },
+    {
+      "run": 4,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8827
+    },
+    {
+      "run": 5,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 7281
+    },
+    {
+      "run": 6,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8670
+    },
+    {
+      "run": 7,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 7792
+    },
+    {
+      "run": 8,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8031
+    },
+    {
+      "run": 9,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 7990
+    },
+    {
+      "run": 10,
+      "totalMatches": 2,
+      "returned": 2,
+      "truncated": false,
+      "truncationReason": null,
+      "matched": [
+        "handleRequest",
+        "handleResponse"
+      ],
+      "ms": 8713
+    }
+  ]
+}
