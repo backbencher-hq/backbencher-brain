@@ -78,8 +78,12 @@ const MUTATIONS: Mutation[] = [
     // The gate now lives in one SQL CASE expression, because six statements share
     // it. The anchor follows it there: all three WHEN branches are replaced by a
     // condition that is never true, so every row reads as clean.
-    find: "    `(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +\n    `AND r.source_symbol_id = r.target_symbol_id THEN '${SELF_LOOP_EXCLUDED}' ` +\n    `WHEN json_extract(r.metadata, '$.evidenceClass') = 'inferred' THEN '${INFERRED_EXCLUDED}' ` +\n    `WHEN r.confidence < @minConf THEN '${LOW_CONFIDENCE_EXCLUDED}' ELSE NULL END)`",
-    replace: "    `(CASE WHEN 1 = 0 THEN '${SELF_LOOP_EXCLUDED}' ELSE NULL END)`",
+    // The gate is now three named conditionals composed by `GATE_SQL`, and those
+    // same conditionals feed the refusal-count sums, so the anchor is the `inferred`
+    // clause itself: disabling it makes an inferred row read as clean AND stops it
+    // being counted as refused, in one edit.
+    find: "const INFERRED_COND_SQL = `(NOT ${SELF_LOOP_COND_SQL} AND r.evidence_class = 'inferred')`",
+    replace: "const INFERRED_COND_SQL = `(1 = 0)`",
   },
   {
     id: "M7",
@@ -126,15 +130,24 @@ const MUTATIONS: Mutation[] = [
     // NULL rather than true for an unanchored row and so excluded them — correct
     // behaviour from what reads like a mistake. This mutation reinstates that
     // exclusion being absent, so what is undone is unambiguous.
-    find: "`WHERE ${usageFilter} AND r.source_symbol_id IS NOT NULL ` +\n        `AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id <> r.target_symbol_id`,",
-    replace: "`WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +\n        `AND (r.source_symbol_id IS NULL OR r.source_symbol_id <> r.target_symbol_id)`,",
+    find: "`WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +\n        `AND r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +\n        `AND r.source_symbol_id <> r.target_symbol_id ` +",
+    replace: "`WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +\n        `AND (r.source_symbol_id IS NULL OR r.source_symbol_id <> r.target_symbol_id) ` +",
   },
   {
     id: "M6",
     file: "src/intelligence/patterns/orphans.ts",
-    undoes: "the row count in the refused-evidence disclosure — it goes back to counting deduplicated REASONS, so a symbol with three refused self-loop rows reports one",
-    find: "REFUSED EVIDENCE: ${rejected.rows} row(s) about this symbol",
-    replace: "REFUSED EVIDENCE: ${rejected.reasons.length} row(s) about this symbol",
+    undoes: "the ROW count in the refusal accounting — it goes back to counting deduplicated REASONS, so a target with three refused self-loop rows reports one",
+    // The per-finding REFUSED EVIDENCE text this used to mutate was retired when a
+    // symbol with refused evidence became SUPPRESSED rather than published (PATT-008),
+    // and the per-symbol `rows`/`reasons` pair it fed is now written but unread. What
+    // did NOT retire is the row-vs-reason distinction itself: it is published in
+    // `summary.unverifiedUsageEdges`, where `total` and `byRelationshipType` must count
+    // ROWS while `byReason` itemises one entry per reason. This mutation makes the
+    // per-type counter count one per GROUP instead of one per ROW, so a target with
+    // three refused self-loop rows contributes one -- the exact understatement the
+    // original M6 caught, moved to where the number now reaches a reader.
+    find: "      bucket[reason] = (bucket[reason] ?? 0) + n",
+    replace: "      bucket[reason] = (bucket[reason] ?? 0) + 1",
   },
 ]
 

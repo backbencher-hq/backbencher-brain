@@ -586,6 +586,17 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // one refused low-confidence row has four rows and two reasons, and reporting
   // either as the other misstates the index. The reason list is deduplicated for
   // readability; the row count is not deduplicated at all, because it is a count.
+  // THE SUPPRESSION SET. Its one consumer is the membership test at the candidate
+  // loop: a symbol with refused usage rows is UNRESOLVED, not dead, so it is
+  // suppressed and counted instead of published.
+  //
+  // The per-symbol `rows`/`reasons` detail the fold also accumulates is currently
+  // written and NOT read. It is kept because it is the obvious source for a
+  // per-finding refusal notice, and because the ROW-vs-REASON distinction is a
+  // defect this file has shipped before (a dedup made a three-row refusal report
+  // one). It is declared here rather than left looking load-bearing: the numbers a
+  // reader actually sees come from `edgeRejects`/`edgeRejectsByType`, which ARE
+  // published in `summary.unverifiedUsageEdges`.
   const rejectedFor = new Map<string, { rows: number; reasons: string[] }>()
   const edgeRejects = { [SELF_LOOP_EXCLUDED]: 0, [INFERRED_EXCLUDED]: 0, [LOW_CONFIDENCE_EXCLUDED]: 0 }
   const edgeRejectsByType: Record<string, Record<string, number>> = {}
@@ -1235,10 +1246,10 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     return v
   }
 
-  type OrphanCandidate = { conf: number; file: string; loc: number; symbol?: SymRow; fileRow?: FileRow; rejected?: { rows: number; reasons: string[] }; fileUsage?: { edges: number; sources: number } }
+  type OrphanCandidate = { conf: number; file: string; loc: number; symbol?: SymRow; fileRow?: FileRow; fileUsage?: { edges: number; sources: number } }
   const candidates: OrphanCandidate[] = []
 
-  const buildSymbolFinding = (sym: SymRow, confidence: number, fileReferenced: boolean, nameAmbiguous: boolean, rejected: { rows: number; reasons: string[] } | undefined, fileUsage: { edges: number; sources: number } | undefined): PatternFinding => {
+  const buildSymbolFinding = (sym: SymRow, confidence: number, fileReferenced: boolean, nameAmbiguous: boolean, fileUsage: { edges: number; sources: number } | undefined): PatternFinding => {
     const classLike = CLASS_LIKE_TYPES.has(sym.symbolType)
     const rule = classLike ? "orphaned_class" : "orphaned_function"
     return {
@@ -1254,12 +1265,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         { kind: "relationship", description: `No resolved incoming relationship of type ${USAGE_TYPES.join("/")} names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)` },
         { kind: "reference", description: nameAmbiguous ? `No name-matched reference either, but '${sym.name}' is declared ${2}+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.` : `No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.` },
         { kind: "heuristic", description: fileReferenced ? `Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.` : `Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).` },
-        ...(rejected !== undefined
-          ? [{
-              kind: "heuristic" as const,
-              description: `REFUSED EVIDENCE: ${rejected.rows} row(s) about this symbol were excluded as unverified (${rejected.reasons.join(", ")}). A row like that is not proof of a consumer — on rake an \`overrides\` row that is simultaneously a self-loop, evidenceClass "inferred" and published at 0.5 was the only thing standing between \`listen\` in lib/Mojo/IOLoop/Server.pm and this report, and that symbol has no recorded callers at all. If you believe the excluded row, the declaring ancestor or caller is outside the indexed files and the analyzer did not capture it; this finding is then a coverage gap, not dead code.`,
-            }]
-          : []),
         ...(fileUsage ? [{
             kind: "heuristic" as const,
             description: `COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives ${fileUsage.edges} incoming usage edge(s) from ${fileUsage.sources} distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed.`,
@@ -1268,9 +1273,6 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       ],
       limitations: [
         "Name-only matching cannot see dynamic dispatch, reflection, or string-based lookups.",
-        ...(rejected !== undefined
-          ? [`${rejected.rows} relationship row(s) about this symbol were excluded as unverified. If the analyzer failed to capture a real caller, this finding is a coverage gap rather than dead code; the excluded rows are itemised in the evidence above.`]
-          : []),
         ...(fileUsage
           ? [`This symbol has no recorded incoming reference while its file has ${fileUsage.edges} from ${fileUsage.sources} source(s), so the absence of evidence here is probably the analyzer's, not the code's. Verify against the source before acting on it.`]
           : []),
@@ -1445,7 +1447,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     // usedIds, because usedIds holds only what survived the gate — a symbol the
     // gate rejected is exactly the one whose absence of evidence is in question.
     const fileUsage = symbolsWithAnyIncoming.has(sym.id) ? undefined : fileIncomingUsage.get(sym.fileId)
-    candidates.push({ conf: confidence, file: sym.file, loc: locFor(sym), symbol: sym, rejected: rejectedFor.get(sym.id), fileUsage })
+    candidates.push({ conf: confidence, file: sym.file, loc: locFor(sym), symbol: sym, fileUsage })
   }
 
   // ---- file candidates -----------------------------------------------------
@@ -1501,7 +1503,7 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   const truncated = candidates.length > maxResults
   const page = candidates.slice(0, maxResults).map((c) =>
     c.symbol
-      ? buildSymbolFinding(c.symbol, c.conf, referencedFiles.has(c.symbol.fileId), ambiguousNames.has(c.symbol.name), c.rejected, c.fileUsage)
+      ? buildSymbolFinding(c.symbol, c.conf, referencedFiles.has(c.symbol.fileId), ambiguousNames.has(c.symbol.name), c.fileUsage)
       : buildFileFinding(c.fileRow!, c.conf),
   )
 
