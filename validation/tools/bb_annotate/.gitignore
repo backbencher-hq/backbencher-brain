@@ -2,3 +2,7 @@
 # inputs, not source. They are reproducible from the scripts in this directory.
 work/
 bbdata/
+
+# a symlink escape fixture is created at test time, never committed
+fixtures/*/escape
+fixtures/*/escape-*
