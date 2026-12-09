@@ -211,6 +211,15 @@ grep, latency at scale, with the aim of tools that compete with Cursor/Sourcegra
 tools that are merely honest about being weak. **QUALITY BEFORE THROUGHPUT.** A tool is done when
 its *answers* are good, not when its disclosed defects are closed.
 
+**RESUME RULE (owner instruction 2026-12-09, and it is now binding):** when a lane's agent is
+interrupted for ANY reason, **resume that same agent with `send_message`** — it keeps its context
+memory (the rows it proved, the dead ends it refuted, the fixtures it built). Do NOT spawn a
+replacement unless there is a specific reason to want a fresh start. The failure notices say
+*"will do no further work unless you send it more"* — that is an instruction to resume, not a
+death certificate. The Lead violated this four times in one night (`graph3`/`patterns3`/
+`health3`/`ask3` were spawned while the incumbents held the context), and the cost was re-reading
+the ledger and re-deriving conclusions every time.
+
 **OWNERSHIP RULE (learned the hard way 2026-12-08):** a "failed before finishing" notice does NOT
 prove an agent stopped — one agent kept writing six minutes after its death notice, while its
 replacement read the same files. **Before relaunching a lane, prove the incumbent is dead**: check
