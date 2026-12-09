@@ -155,3 +155,57 @@ naming its corpus and date, not a reconciliation of these two.
 **Lesson recorded:** before calling two numbers a conflict, check (a) same corpus, (b) same commit,
 (c) same denominator, (d) the arithmetic closes. In both of these cases the numbers were fine and my
 comparison was wrong — except `0.06%`, which is genuinely impossible.
+
+---
+
+## 9. Java lane findings (2026-12-09) — three new items, one is the biggest defect found to date
+
+Source: `docs/index-integrity/JAVA-LANE-HANDOFF.md`, `validation/java-lane/RECEIVER-TYPING-FEASIBILITY.md`.
+
+### `S-4` THE OVERRIDE SELF-EDGE IS FLEET-WIDE, AND KOTLIN'S IS 100%
+An `overrides` edge whose `source_symbol_id` equals its `target_symbol_id` asserts that a method
+overrides itself. Impossible in every one of these languages.
+
+| language | overrides | resolved | **self-edges** | share |
+|---|---:|---:|---:|---:|
+| **kotlin** | 2,702 | 2,685 | **2,685** | **100%** |
+| scala | 248 | 248 | 154 | 62% |
+| java | 20,180 | 20,180 | 19,354 | 95.9% (FIXED) |
+
+Java's is fixed. **Kotlin's entire overrides column is impossible rows.** A single
+`WHERE source_symbol_id = target_symbol_id` with no language knowledge refuses all of them.
+Not yet ported.
+
+### `S-5` THE `super` GUARD PORTS, WITH GRAMMAR EVIDENCE
+| language | grammar | rows measured (read-only) | channel |
+|---|---|---:|---|
+| kotlin | `super_expression` — a dedicated node type | **295** | already records callee (`buildKotlinCallExpression`) |
+| scala | `identifier :: "super"` — no dedicated node | **40** | **no receiver recorded** — needs the seam first |
+| groovy | — | — | explicitly records nothing (`real-groovy-analyzer.ts:81`) |
+
+Scala needs a bare-identifier text comparison, which is safe because `super` is a RESERVED WORD —
+but the parser does not reject `class A { val super = 1 }`, so the grammar will not protect a naive
+port. Six kotlin cases verified at source (`Exceptions.kt:44`, `Op.kt:454`, `EntityClass.kt:1227`,
+`:1260`, `ColumnType.kt:276`, `:548`).
+
+### `S-6` STATIC-IMPORT PRECEDENCE: the hazard exists, the EVIDENCE does not
+All three grammars expose the import forms, but **no analyzer writes `importedFrom`** — measured 0
+rows in kotlin, 2 in scala. So it needs the recording seam before the rule. Two traps recorded:
+wildcard imports carry no precedence claim (do not widen the rule to manufacture rows), and Scala's
+`import a.b.{D => E}` RENAMES, so a naive text comparison sees a contradiction that is not one.
+
+### `B-12` JAVA RECEIVER TYPING — 48.7% inferable, and a third needs NO inference
+Against the 4,229 qualified-receiver wrong rows:
+
+| receiver form | rows | inferable |
+|---|---:|---|
+| **static type name `Foo.bar()`** | **1,492** | **yes — cheap, needs no inference** |
+| method-call chain `a.b()` | 1,148 | no |
+| fluent chain (earlier line) | 603 | no |
+| `super` | 401 | yes, **already shipped** (`9e41dc69f`) |
+| simple local/param/field | 267 | yes |
+| unqualified `foo()` | 231 | correct as bound |
+
+`Foo.bar()` is a type name the SOURCE ALREADY WROTE; resolving it is not inference, it is refusing to
+discard a fact. The other half needs return-type inference — a type checker this campaign does not
+have — and becomes a **declared limit**, not a hole.
