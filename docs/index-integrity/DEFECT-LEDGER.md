@@ -1203,3 +1203,43 @@ exclusion list working.
    *different* run's total.
 2. **When two generators write one file, the file needs one owner.** The absence of a cross-check is
    what let two true numbers coexist for two weeks. The guard is cheap; not having it was not.
+
+## TS-T14 — THE RE-STAGE: STAGING FIXED, INDEX BLOCKED BY A SHARED BUILD (six kills, logged)
+
+The staging defect from TS-T11 bug 3 is **structurally gone**. The corpus was rebuilt by rsyncing
+`src/vs/` whole, preserving `workbench/`, so the 386 files that were one level too shallow now sit at
+their real depth. Verified directly: `workbench/api/browser/mainThreadChatOutputRenderer.ts` importing
+`../../../platform/log/common/log.js` resolves to `platform/log/common/log.js`, **no leading `..`**.
+
+**The index still does not complete, and the cause is not the corpus.** Six attempts, each killed the
+same way — another lane rebuilt `dist/` mid-run, the running process then failed to load a chunk whose
+hash had changed, the relationships phase died, and the store was marked `partial`:
+
+| attempt | dist rebuilt at | outcome |
+|---|---|---|
+| build3 | 19:12, 19:45 | relationships phase died, partial |
+| final2/post5/post6/post7 | 23:48, 00:23 | killed at phase 1 |
+| final3 | 03:13, 03:35 | phase 1 never completed; WAL static |
+
+`dist/` is one shared artifact; any lane's build invalidates every in-flight index. **This is a fleet
+constraint, not a lane defect**, and it is the same hazard the lead recorded destroying a 403k-row react
+store. One of the six had a second cause I own: two `--post` runs competing on one store produced
+`database is locked` batch failures and then real b-tree corruption (`2nd reference to page …`), which I
+wiped and rebuilt.
+
+### What is verified, and what is not
+**Verified on the store I hold:**
+- File population is **exactly complete for the indexer's own rules**: 7,866 of 8,568 on-disk `.ts`/`.tsx`,
+  where the 702 remainder are the `generated` directory segment excluded by `analysis-exclusions.ts:12`.
+- `quick_check: ok`; no corruption.
+- Derived pass incomplete: **1,118,808 of 1,717,413 resolved (65.1%)**, status `partial`.
+
+**Not verified, and deliberately not restated:** the 802 / 0.21% figure. It came from a `complete` store
+measured with the corrected instrument, so it is not refuted — but it is not *confirmed* by a clean
+post-fix re-stage either, and after finding three bugs in that instrument I decline to re-assert it from
+a `partial` store simply because it is the number already on record. **The honest status is: last number
+from a complete store, awaiting confirmation.**
+
+### What would unblock it
+One uninterrupted run with no `tsup`/`bun run build` anywhere in the fleet — about 50 minutes at
+concurrency 4. Retrying under contention is not a plan; six attempts is enough evidence for that.
