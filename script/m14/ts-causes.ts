@@ -77,6 +77,42 @@ if (!exts) { console.error("REFUSED: the arm log carries no admitted-extension l
 const extsFp = exts.split(",").map((e) => e.trim().replace(/^\./, "")).join(",")
 const fingerprint = `parsed=${parsedS}/${sampledS} admitted=${corpusS} exts=${extsFp} index=${index}`
 
+// ── THE POPULATION THIS FILE PRICES ITS RULINGS AGAINST MUST BE THE DECLARATION'S ────────────────
+//
+// A declaration file carries its population TWICE: `meta.parsed`/`meta.corpusTotal`, written by
+// `ts-declaration.ts` from ONE arm log, and each ruling's `population`, written HERE from whatever
+// arm log this invocation was handed. Nothing tied the two together, so they drifted: the declaration
+// on disk said `parsed 17366` in meta (arm `c9`, 2026-11-25, `index=yes`) while every ruling said
+// `parsed=17372` (arm `r138`, 2026-12-05, `index=no`) — two real runs of two real populations, 6 files
+// apart, spliced into one file by two generators that never spoke.
+//
+// The gate reports that disagreement as a PROBLEM (completion-gate.ts, the duplicated-population
+// check), and it is right to: a reader cannot tell which population a ruling was measured over. The
+// fix does not reconcile the numbers — they are both true of THEIR OWN run. It makes the file say one
+// population by REFUSING to write rulings over a population the meta block does not describe. No
+// silent repair: if the two runs differ, the run is wrong and this exits 3 without writing.
+{
+  let existing: any = null
+  try { existing = JSON.parse(readFileSync("validation/m14/instruments/typescript/incoming-declaration.json", "utf8")) } catch { /* absent is fine: first write */ }
+  const meta = existing?.meta
+  if (meta && Number.isFinite(Number(meta.parsed))) {
+    const metaParsed = Number(meta.parsed)
+    const metaTotal = Number(meta.corpusTotal)
+    const mineParsed = Number(parsedS)
+    const mineAdmitted = Number(corpusS)
+    if (metaParsed !== mineParsed || metaTotal !== mineAdmitted) {
+      console.error("REFUSED: this arm log and the declaration's meta block describe DIFFERENT populations.")
+      console.error(`  meta says            parsed=${metaParsed} corpusTotal=${metaTotal}  (repos ${meta.repos ?? "?"}, from ${meta.armLog ?? "an unrecorded log"})`)
+      console.error(`  this arm log says    parsed=${mineParsed} admitted=${mineAdmitted}  (repos ${reposS}, ${logPath})`)
+      console.error("  A ruling is a statement about a population. Writing these rulings would make the")
+      console.error("  declaration assert two populations at once, which is exactly what the gate flags.")
+      console.error("  Regenerate the declaration (script/m14/ts-declaration.ts) from THIS log first, or")
+      console.error("  hand this generator the log the meta block was built from. Nothing was written.")
+      process.exit(3)
+    }
+  }
+}
+
 // ── THE RESIDUAL THE GATE COMPUTED, from its own verdict line ───────────────────────────────────────
 const verdict = log.match(/(\d+) ambiguous \+ (\d+) unresolved of (\d+) edges/)
 if (!verdict) { console.error("REFUSED: the arm log carries no `N ambiguous + M unresolved` line"); process.exit(3) }
