@@ -1,0 +1,176 @@
+{
+ "corpus": "plant",
+ "receipt": {
+  "table": 10126,
+  "resolved": 3947,
+  "examined": 3947
+ },
+ "byType": {
+  "contains": {
+   "resolved": 2120,
+   "OK": 1737,
+   "UNVERIFIABLE": 376,
+   "WRONG": 7
+  },
+  "imports": {
+   "resolved": 263,
+   "OK": 263
+  },
+  "calls": {
+   "resolved": 441,
+   "OK": 439,
+   "WRONG": 2
+  },
+  "instantiates": {
+   "resolved": 80,
+   "OK": 80
+  },
+  "references": {
+   "resolved": 256,
+   "OK": 252,
+   "UNVERIFIABLE": 4
+  },
+  "uses": {
+   "resolved": 586,
+   "OK": 581,
+   "WRONG": 2,
+   "UNVERIFIABLE": 3
+  },
+  "extends": {
+   "resolved": 43,
+   "OK": 43
+  },
+  "exports": {
+   "resolved": 2,
+   "OK": 2
+  },
+  "overrides": {
+   "resolved": 45,
+   "OK": 45
+  },
+  "decorates": {
+   "resolved": 104,
+   "OK": 100,
+   "WRONG": 4
+  },
+  "implements": {
+   "resolved": 7,
+   "OK": 7
+  }
+ },
+ "wrong": {
+  "contains": [
+   {
+    "file": ".pre-commit-config.yaml",
+    "line": 20,
+    "target": ".readthedocs",
+    "targetFile": ".readthedocs.yaml",
+    "reason": "contains line 20 is outside the member's declaration span 1-10"
+   },
+   {
+    "file": "docs/_static/flask-name.svg",
+    "line": 10,
+    "target": "g",
+    "targetFile": "docs/_static/flask-name.svg",
+    "reason": "contains line 10 is outside the member's declaration span 13-17"
+   },
+   {
+    "file": ".github/workflows/publish.yaml",
+    "line": 28,
+    "target": ".pre-commit-config",
+    "targetFile": ".pre-commit-config.yaml",
+    "reason": "contains line 28 is outside the member's declaration span 1-24"
+   },
+   {
+    "file": ".github/workflows/publish.yaml",
+    "line": 39,
+    "target": ".pre-commit-config",
+    "targetFile": ".pre-commit-config.yaml",
+    "reason": "contains line 39 is outside the member's declaration span 1-24"
+   },
+   {
+    "file": ".github/workflows/publish.yaml",
+    "line": 50,
+    "target": ".pre-commit-config",
+    "targetFile": ".pre-commit-config.yaml",
+    "reason": "contains line 50 is outside the member's declaration span 1-24"
+   },
+   {
+    "file": ".github/workflows/tests.yaml",
+    "line": 29,
+    "target": ".pre-commit-config",
+    "targetFile": ".pre-commit-config.yaml",
+    "reason": "contains line 29 is outside the member's declaration span 1-24"
+   },
+   {
+    "file": ".github/workflows/tests.yaml",
+    "line": 40,
+    "target": ".pre-commit-config",
+    "targetFile": ".pre-commit-config.yaml",
+    "reason": "contains line 40 is outside the member's declaration span 1-24"
+   }
+  ],
+  "uses": [
+   {
+    "file": "examples/celery/src/task_app/__init__.py",
+    "line": 25,
+    "target": "bp",
+    "targetFile": "examples/celery/src/task_app/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'bp' either"
+   },
+   {
+    "file": "src/flask/cli.py",
+    "line": 1076,
+    "target": "methods",
+    "targetFile": "src/flask/views.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'methods' either"
+   }
+  ],
+  "decorates": [
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 10,
+    "target": "get",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/ctx.py', 'src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 21,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 29,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   },
+   {
+    "file": "examples/celery/src/task_app/views.py",
+    "line": 35,
+    "target": "post",
+    "targetFile": "tests/test_views.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sansio/scaffold.py']"
+   }
+  ],
+  "calls": [
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 21,
+    "target": "update",
+    "targetFile": "examples/tutorial/flaskr/blog.py",
+    "reason": "no import path to the target's file; the name IS declared somewhere reachable: ['src/flask/sessions.py']"
+   },
+   {
+    "file": "examples/tutorial/flaskr/__init__.py",
+    "line": 33,
+    "target": "init_app",
+    "targetFile": "examples/tutorial/flaskr/db.py",
+    "reason": "no import path to the target's file; no reachable declaration of 'init_app' either"
+   }
+  ]
+ }
+}
