@@ -7,7 +7,7 @@ EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_patterns/descriptor.ts, src
 -->
 # `bb_patterns`
 
-Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters. Orphan confidence is derived from evidence (0.30-0.70); anti-pattern confidence is 0.60-0.90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census. Architecture and code-quality analysis are planned, not yet executable.
+Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters. Orphan confidence is derived from evidence (0.30-0.70); anti-pattern confidence is 0.60-0.90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census; `timeBudgetMs` bounds the SCAN itself (default 60000, 0 = no clock bound), and a scan that hits it declares itself PARTIAL and says which phases did not run rather than returning a short list that reads as complete. Architecture and code-quality analysis are planned, not yet executable.
 
 ## Contract
 
@@ -16,7 +16,7 @@ Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc
 - Requires index: `true`
 - Modes: `orphaned`, `all`
 - Planned modes (roadmap, not executable): `quality`, `architecture`
-- Defaults: `{"scope":"all","limit":20,"includeOrphaned":true,"includeFramework":true,"includeAntiPatterns":true,"confidenceThreshold":0,"history":false,"recordRun":false}`
+- Defaults: `{"scope":"all","limit":20,"includeOrphaned":true,"includeFramework":true,"includeAntiPatterns":true,"confidenceThreshold":0,"timeBudgetMs":60000,"history":false,"recordRun":false}`
 
 ## Input Schema
 
@@ -61,6 +61,13 @@ Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc
       "minimum": 0,
       "maximum": 1,
       "description": "drop findings below this confidence (default 0 = report everything, ranked). Orphan confidence is evidence-derived and spans 0.30-0.70; anti-pattern confidence spans 0.60-0.90; framework findings are a fixed 0.6"
+    },
+    "timeBudgetMs": {
+      "type": "number",
+      "default": 60000,
+      "minimum": 0,
+      "maximum": 600000,
+      "description": "wall-clock ceiling for the whole scan in milliseconds (default 60000, maximum 600000; 0 = no clock bound). `limit` bounds the PAGE; it never bounded the SCAN, and a 2-row page used to cost 126 s on a 5,711-file index — past the 90 s client timeout. The ceiling is checked BETWEEN statements and never inside one, so a scan that reaches it stops and declares which phases did not run: the answer then says `PARTIAL` and `AT LEAST`, the budget block names `phasesCompleted` and `phasesSkipped`, and the candidate set is NOT attempted at all when a channel that clears candidates did not finish — so a partial answer reports zero candidates with `candidatesAttempted: false`, never a short list that reads like a complete one. Pass 0 for the complete census"
     },
     "history": {
       "type": "boolean",

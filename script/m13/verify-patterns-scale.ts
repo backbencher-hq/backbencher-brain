@@ -31,7 +31,15 @@ import path from "node:path"
 import { Harness } from "./harness"
 
 const harness = new Harness({
-  issue: "PATT-004",
+  // The milestone identity is M13.38 (this document's slot in M13's evidence census),
+  // NOT the ledger row id. It said "PATT-004" and that BROKE the census: `emit()` writes
+  // validation/m13/results/p4.json, and a document whose `issue` is not `M13.NN` is
+  // rejected by script/m13/verify-patterns-docs.ts — so RUNNING THIS GATE corrupted
+  // M13's evidence, and the failure appeared in a DIFFERENT gate's output where nobody
+  // would connect it to this file. Peers use their M13 slot (verify-patterns-orphans.ts
+  // says "M13.37"); this now does the same. The ledger row is still PATT-004 and is
+  // named in the code/docs, which is where a row id belongs.
+  issue: "M13.38",
   code: "P4",
   tool: "bb_patterns",
   title: "bb_patterns: the scan is bounded, at a scale where an unbounded one fails",
