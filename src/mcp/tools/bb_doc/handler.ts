@@ -205,34 +205,37 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
     throw error
   }
   const compactTokens = (value: unknown): number => Math.ceil(JSON.stringify(value).length / 4)
-  let engineBudget = requestedMaxTokens
-  let objectTokens = compactTokens(generated.result)
+  // ── THE ENGINE BUDGET MUST NOT DEPEND ON `limit` (DOC-010) ────────────────
+  //
+  // This used to adapt: generate at the caller's budget, measure the DECORATED
+  // payload, and re-generate with a smaller engine budget until the decoration
+  // fit. The engine budget therefore became a function of the DOCUMENT SIZE, which
+  // grows with `limit` — so a larger `limit` was re-generated at a smaller budget
+  // and could end up with FEWER facts than a smaller one. Measured on bettercap
+  // `module`/`modules` at maxTokens 16000 through the real handler: `limit:20`
+  // emitted 79 facts (it fit, so nothing was re-generated), while `limit:50` was
+  // re-generated at ~10429 tokens and emitted 76. Asking for more returned less.
+  //
+  // The engine's own output IS monotone in `limit` (measured 79 / 120 / 122 / 123
+  // for 20 / 50 / 84 / 100), so the fix is to stop making the budget a function of
+  // the answer: reserve a FIXED share for the decoration and generate ONCE.
+  //
+  // The share is measured, not guessed. The decorated payload is the engine object
+  // pretty-printed plus the freshness envelope, and the ratio delivered/engine is
+  // stable across document sizes: 1.352 / 1.344 / 1.343 at limit 20 / 50 / 100 on
+  // that corpus. A ratio is the right shape because the pretty-printer's expansion
+  // scales with the content, so a constant reserve would under-reserve for a big
+  // document and over-reserve for a small one.
+  const DECORATION_RATIO = 1.35
+  const engineBudget = Math.max(1, Math.floor(requestedMaxTokens / DECORATION_RATIO))
+  try {
+    generated = await generate(engineBudget, true)
+  } catch (error: any) {
+    if (error instanceof DocRequestError) return textResult(error.message, true)
+    throw error
+  }
   let text = render(generated, { passed: true, estimatedTokens: PLACEHOLDER_TOKENS, maxTokens: requestedMaxTokens })
   let measuredLast = Math.ceil(text.length / 4)
-  for (let attempt = 0; attempt < 6; attempt++) {
-    measuredLast = Math.ceil(text.length / 4)
-    if (measuredLast <= requestedMaxTokens) break
-    // The engine measures its compact object; the caller receives the decorated,
-    // indented payload. Subtracting the measured DECORATION overhead from the
-    // caller's budget turns the engine's own trim into a trim of the payload.
-    const overhead = Math.max(0, measuredLast - objectTokens)
-    let nextBudget = Math.max(1, requestedMaxTokens - overhead)
-    if (nextBudget >= engineBudget) nextBudget = Math.max(1, engineBudget - Math.max(50, measuredLast - requestedMaxTokens))
-    if (nextBudget === engineBudget) break
-    engineBudget = nextBudget
-    try {
-      generated = await generate(engineBudget, false)
-    } catch (error: any) {
-      if (error instanceof DocRequestError) return textResult(error.message, true)
-      throw error
-    }
-    objectTokens = compactTokens(generated.result)
-    text = render(generated, { passed: true, estimatedTokens: PLACEHOLDER_TOKENS, maxTokens: requestedMaxTokens })
-    // The engine has already reached its smallest honest rendering: trimming
-    // further would drop a required section or its explanation. Declare the
-    // shortfall instead of spending more generations on a floor.
-    if (generated.result.quality.budget.passed === false) break
-  }
   // Keep the reported figure an over-count: a rewrite can move the payload by a
   // character, and `estimatedTokens * 4` must never be smaller than the payload.
   let finalTokens = Math.max(measuredLast, Math.ceil(text.length / 4))

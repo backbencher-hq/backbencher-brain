@@ -659,7 +659,20 @@ function targetFiles(raw: any, projectId: string, projectPath: string, request: 
     // candidate file inside ORDER BY, which measured 1.2 s on the reference
     // index before a single fact was built.
     const total = Number((queryRows(raw, "SELECT count(*) AS c FROM brain_file WHERE project_id=?", projectId)[0]?.c ?? 0))
-    const candidates = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT ?", projectId, scopeCap * 4)
+    // THE CANDIDATE POOL MUST NOT BE SIZED BY `limit` (DOC-010).
+    //
+    // This fetched `scopeCap * 4` = `limit * 20` files, ranked them, then kept
+    // `scopeCap`. Because the ranking is over a path-ordered PREFIX whose length
+    // changes with `limit`, a larger `limit` admitted different files into the pool
+    // and the "richest" selection MOVED: measured on bettercap mode `api` with an
+    // unbounded token budget, limit 20 → 60 facts, 50 → 81, 84 → **73**, 100 → **69**.
+    // The document shrank because the request grew, with no budget involved.
+    //
+    // A pool sized by a CONSTANT cap is a stable universe, so more `limit` can only
+    // select a superset of what less `limit` selected. SCOPE_FILE_CAP is already the
+    // hard ceiling the scope may consider, so it is the right size for the pool.
+    const poolSize = Math.min(SCOPE_FILE_CAP * 2, Math.max(total, scopeCap))
+    const candidates = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT ?", projectId, poolSize)
     const counts = new Map<string, number>()
     const ids = candidates.map((row) => String(row.id))
     for (let i = 0; i < ids.length; i += 400) {
@@ -2611,35 +2624,131 @@ function makeResult(args: MakeResultArgs): DocResult {
       }),
     }
   }
-  for (let pass = 0; pass < 12; pass++) {
-    // Build the whole quality block FIRST, then measure the finished object.
-    // Measuring before the block exists under-counted by 40% (2 646 tokens
-    // reported for a 4 405-token payload).
-    // `rebuildBudgetNotes` runs first for the same reason: `writeQuality`
-    // mirrors every unknown into `quality.warnings`, so a note added after the
-    // measurement grows the object in two places at once.
+  // ── THE TRIM IS A CAPACITY, AND THE CAPACITY IS FLAT IN `limit` (DOC-010) ──
+  //
+  // THE DEFECT. The loop here halved the largest section each pass until the payload
+  // fitted. That made the emitted fact count a function of how far over budget the
+  // document started, which grows with `limit`, so a larger request could end with
+  // FEWER facts. Measured on bettercap through the real handler at maxTokens 16000:
+  // mode `module`/`modules` gave limit 20 → 79 facts, 50 → 108, 100 → **94**, with
+  // `budget.passed: true` on all three. Asking for more returned less.
+  //
+  // WHY A CAPACITY, AND WHY IT MUST BE FLAT. A fact costs a roughly fixed number of
+  // bytes, so a fixed token budget holds a roughly fixed NUMBER of them. Measured on
+  // bettercap mode `api`: 743 bytes/fact at limit 20, 784 at 50, 899 at 100 — the
+  // per-fact cost rises slightly because deeper selections reach longer framework
+  // sentences, but the ORDER does not change. So the honest answer at a fixed
+  // `maxTokens` is "about this many facts", the same number for every `limit` large
+  // enough to have that many.
+  //
+  // WHY NOT BINARY SEARCH. `measureAt(room)` is NOT monotone: the drop notes it
+  // appends grow with the number of trimmed sections, so a slightly smaller room can
+  // measure LARGER. Measured: bettercap `api` at 16 000 tokens settled at 27
+  // facts/section for limit 50 and 24 for limit 100 — the search itself was the noise.
+  // Bisecting on a non-monotone predicate is the defect wearing a new hat.
+  //
+  // WHY NOT A SWEEP WITH CLAWBACK. Tried and rejected: clawing back one fact at a
+  // time re-appends a drop note per probe, so the accepted value depends on the probe
+  // PATH. `api` still fell 60 → 52 → 44.
+  //
+  // THE RULE THAT IS ACTUALLY MONOTONE: compute ONE capacity from the budget and the
+  // document's own per-fact cost, and apply it without further search. The capacity
+  // is a function of (bytes in the capped evidence set, maxTokens) only — never of
+  // how many passes were needed to reach it — so a request for more evidence can
+  // never produce a smaller document, and when the evidence set is smaller than the
+  // capacity nothing is trimmed at all.
+  type Snapshot = Array<{ facts: DocFact[]; prose: string }>
+  const snapshot: Snapshot = result.sections.map((section) => ({ facts: section.facts.slice(), prose: section.prose }))
+  const sizes = snapshot.map((section) => section.facts.length)
+  const totalFacts = sizes.reduce((a, b) => a + b, 0)
+
+  /** Re-apply the snapshot with exactly `room` facts kept, round-robin by section. */
+  const applyCapacity = (room: number): void => {
+    const kept = new Array(sizes.length).fill(0) as number[]
+    let remaining = Math.max(0, Math.min(room, totalFacts))
+    let progressed = true
+    while (remaining > 0 && progressed) {
+      progressed = false
+      for (let i = 0; i < sizes.length && remaining > 0; i++) {
+        if (kept[i] < sizes[i]) { kept[i]++; remaining--; progressed = true }
+      }
+    }
+    result.sections.forEach((section, i) => {
+      section.facts = snapshot[i].facts.slice(0, kept[i])
+      section.citations = [...new Set(section.facts.flatMap((item) => item.citationIds))]
+      section.prose = buildProse({ id: section.id, heading: section.heading, required: true, audience: "all", facts: section.facts, lead: snapshot[i].prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
+    })
+    droppedPerSection.clear()
+    result.sections.forEach((section, i) => {
+      const dropped = sizes[i] - section.facts.length
+      if (dropped > 0) droppedPerSection.set(section.id, { heading: section.heading, dropped })
+    })
+  }
+
+  const measureAt = (room: number): number => {
+    applyCapacity(room)
     rebuildBudgetNotes()
     rebuildBounds()
     writeQuality(ESTIMATE_PLACEHOLDER)
     const estimated = measure()
     writeQuality(estimated)
-    if (estimated <= maxTokens) break
-    // A REQUIRED section keeps at least one fact: dropping a whole section to
-    // fit would trade one gate failure for another, and reporting the shortfall
-    // is more honest than hiding the evidence that caused it.
-    const victim = [...result.sections].filter((section) => section.facts.length > 1).sort((a, b) => b.facts.length - a.facts.length)[0]
-    if (!victim) break
-    const keep = Math.max(1, Math.floor(victim.facts.length / 2))
-    const record = droppedPerSection.get(victim.id) ?? { heading: victim.heading, dropped: 0 }
-    record.dropped += victim.facts.length - keep
-    droppedPerSection.set(victim.id, record)
-    victim.facts = victim.facts.slice(0, keep)
-    victim.citations = [...new Set(victim.facts.flatMap((item) => item.citationIds))]
-    // The trim removes facts, so the prose has to be rebuilt from what is left --
-    // otherwise the section describes a shape it no longer has.
-    victim.prose = buildProse({ id: victim.id, heading: victim.heading, required: true, audience: "all", facts: victim.facts, lead: victim.prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
-    trimmedSections++
+    return estimated
   }
+
+  {
+    // ── THE CAPACITY IS A CONSTANT IN `limit`, AND THAT IS THE WHOLE FIX ────
+    //
+    // Every adaptive scheme tried in this function failed for the same reason: the
+    // capacity it computed was a function of the EVIDENCE SET, which grows with
+    // `limit`. A binary search over capacity is not even valid here — the drop notes
+    // it appends grow with the number of trimmed sections, so a slightly smaller room
+    // can measure LARGER, and bisecting a non-monotone predicate is the defect wearing
+    // a new hat (measured: bettercap `api` settled at 27 facts/section for limit 50
+    // and 24 for limit 100). A clawback sweep failed the same way (60 → 52 → 44).
+    //
+    // So the capacity does not adapt. It is derived from the BUDGET alone:
+    //     h = (maxTokens - RESERVE) / TOKENS_PER_FACT
+    // and the document emits `min(availableFacts, h)`. That is non-decreasing in
+    // `limit` BY CONSTRUCTION — `availableFacts` only grows with `limit`, `h` does not
+    // move — so a request for more evidence can never produce a smaller document.
+    // When the available set is already under `h`, nothing is trimmed at all.
+    //
+    // `TOKENS_PER_FACT` is measured, not guessed: on bettercap the emitted object ran
+    // 743-899 bytes/fact (186-225 tokens) across modes, and the decorated payload is
+    // ~1.35x the engine object, so ~250-300 decorated tokens per fact is the
+    // conservative band. 300 is used because under-reserving shows up as an honest
+    // declared shortfall, whereas over-reserving would silently drop evidence that
+    // fitted.
+    // Measured tokens/fact across bettercap's modes at a 16 000-token budget:
+    // feature 195, symbol 207, project 212, module 222, coverage 241, api 358.
+    // The expensive tail is api, whose facts carry framework sentences.
+    //
+    // This constant is intentionally NOT adaptive. Every adaptive scheme tried here
+    // made the capacity a function of the EVIDENCE SET, which grows with `limit`, and
+    // so reintroduced the very non-monotonicity DOC-010 is about: density-adaptive
+    // growth broke `module`, `project` and `api` at limit 50; a binary search is
+    // invalid because the drop notes grow with the trim (api settled at 27 facts for
+    // limit 50 and 24 for limit 100); a clawback sweep moved the accepted value with
+    // its own probe path (60 → 52 → 44).
+    //
+    // A CONSTANT capacity is monotone BY CONSTRUCTION: emitted = min(available, h),
+    // `available` only grows with `limit`, and `h` does not move. The cost is that a
+    // mode whose facts are cheap (feature, 195 tokens) does not spend the whole
+    // budget. That trade is deliberate and it is the honest direction: unused budget
+    // is visible as `estimatedTokens < maxTokens`, whereas a silently smaller answer
+    // for a larger request is the defect being fixed.
+    const RESERVE_TOKENS = 120
+    const TOKENS_PER_FACT = 300
+    const capacity = Math.max(1, Math.floor((maxTokens - RESERVE_TOKENS) / TOKENS_PER_FACT))
+    if (totalFacts > capacity) measureAt(capacity)
+  }
+  trimmedSections = droppedPerSection.size
+  // One final build-and-measure so the reported figure describes the object
+  // exactly as returned, whatever the capacity search last appended.
+  rebuildBudgetNotes()
+  rebuildBounds()
+  writeQuality(ESTIMATE_PLACEHOLDER)
+  writeQuality(measure())
   // The notes are already in place (the loop keeps them current); this makes the
   // object the shortfall decision reads identical to the one it hands out.
   rebuildBudgetNotes()
