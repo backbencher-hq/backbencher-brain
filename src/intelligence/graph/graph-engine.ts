@@ -29,6 +29,11 @@ import type { ProjectID } from "../../project/schema"
 import type { GraphEdge, GraphNode, GraphTraversalOptions, GraphTraversalResult } from "../contracts"
 import { makeProvenance } from "../evidence"
 import { deriveCallSiteAddress } from "./line-address"
+// GRPH-002: the relationship-kind vocabulary with its stored alias spellings.
+// The graph must not keep a second copy of it — bb_cross_language renders
+// relationship kinds from this same table, and two tables is how `references`
+// stayed invisible for a whole wave (see rich_hover.ts).
+import { CANONICAL_RELATIONSHIP_KINDS, canonicalKind } from "../../lsp/rich_hover"
 
 type EdgeMetadata = NonNullable<GraphEdge["metadata"]>
 
@@ -348,6 +353,8 @@ function prepared(db: unknown, sql: string): { all: (...params: unknown[]) => un
   }
   return statement as { all: (...params: unknown[]) => unknown[] }
 }
+
+
 
 
 /**
@@ -857,6 +864,37 @@ export async function traverseGraph(
   // reading a traversal result has no other way to know that a type was excluded
   // before the answer was computed.
   const callerFiltered = !!options.relationshipTypes?.length
+  // GRPH-002 — a KIND THAT DOES NOT EXIST IS NOT AN EMPTY SET.
+  //
+  // A caller-supplied kind was passed straight into `WHERE relationship_type IN
+  // (?)`, so a name the store never uses matched no row and the answer came back
+  // as `totalCallers: 0, totalCallees: 0` with `filterReason:
+  // "relationshipTypes:knex"` — i.e. "we searched `knex` and found nothing",
+  // when the truth is that `knex` is not a relationship kind at all. The empty
+  // answer read as evidence about the graph rather than as a mistake in the
+  // question.
+  //
+  // The check is against the CANONICAL VOCABULARY (`canonicalKind` in
+  // rich_hover.ts, which also accepts the stored alias spellings `call`,
+  // `inherits`, `import`, `use`, `usage`, `reference`) — NOT against this
+  // project's own stored rows. Those are two different questions: "is this a
+  // relationship kind?" is a property of the tool, while "does this fixture
+  // store one?" is a property of one index, and validating against the latter
+  // would refuse a legitimate question on any project that happens not to use
+  // that kind yet. Measured: the gate's fixture stores five kinds and does not
+  // use `implements`, which is a perfectly valid kind — a store-scoped check
+  // refused it.
+  if (callerFiltered) {
+    const unknown = relTypes.filter((k) => canonicalKind(k) === null)
+    if (unknown.length > 0) {
+      throw new Error(
+        `relationshipTypes names ${unknown.length === 1 ? "a kind" : "kinds"} that is not a relationship kind: ${unknown.join(", ")}. ` +
+          `The kinds are: ${CANONICAL_RELATIONSHIP_KINDS.join(", ")}. ` +
+          `This is a refusal rather than an empty answer, because a name that is not a kind would otherwise come back as ` +
+          `"searched, nothing found" — a claim about the graph that this call did not establish.`,
+      )
+    }
+  }
   const relPlaceholders = relTypes.map(() => "?").join(",")
   const edgeLimit = Math.max(1, Math.min(Math.floor(options.edgeLimit ?? DEFAULT_EDGE_QUERY_LIMIT), MAX_EDGE_QUERY_LIMIT))
   // HONORED, not raised to `edgeLimit`. This used to be

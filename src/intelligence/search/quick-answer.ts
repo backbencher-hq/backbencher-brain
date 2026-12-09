@@ -1015,8 +1015,13 @@ function retrievalResult(
     const pctOf = (ratio: number): string => {
       const pct = ratio * 100
       if (pct < 0.001) return "under 0.001"
-      const fixed = pct.toFixed(3)
-      return fixed.includes(".") ? fixed.replace(/0+$/, "").replace(/\.$/, "") : fixed
+      // Trim trailing zeros with plain string ops, NOT a regex: this file is under
+      // the no-regex policy (§0.7) and a `replace(/0+$/)` here failed the gate that
+      // enforces it (`verify-ask-deep` A2).
+      let fixed = pct.toFixed(3)
+      while (fixed.endsWith("0")) fixed = fixed.slice(0, -1)
+      if (fixed.endsWith(".")) fixed = fixed.slice(0, -1)
+      return fixed
     }
     notes.push(
       `Note: the vector route could only compare ${comparable.embedded.toLocaleString()} of ${comparable.symbols.toLocaleString()} indexed symbols ` +
