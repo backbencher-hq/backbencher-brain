@@ -147,14 +147,14 @@
       "note": "Owner priority ('we cant miss the flutter especially'). .corpus3/flutter is 6,641 Dart files; indexing now. Known limit to declare rather than guard: 84.9% of unresolved dart rows are members of types the project does not declare \u2014 a vocabulary wall, same shape as C++'s system-header wall."
     },
     "clojure": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "clojurescript",
-      "instrument": null,
+      "wrongRate": 0.0033,
+      "wrong": 1,
+      "resolved": 300,
+      "corpus": "clojure-clojurescript",
+      "instrument": "validation/clojure-lane/verify_clojure_wrong_rate.py",
       "storeStatus": "complete",
-      "state": "NEVER-MEASURED",
-      "note": "Store COMPLETE (44,730 rows) \u2014 the cheapest lane in the fleet to settle. Also the ONLY lane implicated in the shared-defect claim that survived scrutiny: rust's 7,702 and r's 2,718 strict-absent rows had ZERO refused by the same mechanism."
+      "state": "QUOTABLE",
+      "note": "FIRST measurement for this lane. 300-row deterministic sample of 16,586 checkable resolved rows (every 55th in id order), 0 unverifiable. Store: 44,730 edges, 24,578 resolved, status complete. 8,116 contains rows EXCLUDED and the count printed - both ends are declarations the analyzer already held, so a contains row cannot be wrong in the sense measured.\n\nTHREE INSTRUMENT BUGS WERE FOUND AND FIXED BEFORE THIS NUMBER EXISTED, each of which had produced a false wrong: (a) leaf extraction took the last '/' segment, so the path-qualified spelling 'script/uberjar.MINOR' became a leaf that matched nothing - 5 false wrongs; (b) every row was checked against 'does the target file declare this NAME', which is the wrong question for kind='module' where the reference is to the NAMESPACE whose identity is the file - 73 false wrongs, taking the rate from 1.67% to 24.33% and back; (c) Clojure munges '-' to '_' in filenames, so 'cljs.js-deps' lives in 'js_deps.cljc' and a literal comparison reported every hyphenated namespace as wrong - 6 false wrongs.\n\nPOSITIVE CONTROL, because an instrument repaired three times has to prove it can still fail: 30 wrong bindings were planted AT SAMPLED POSITIONS in a copy of the store; the checker reported exactly 30 and exactly 10.00%. A first attempt at this control planted 20 rows at the head of the table and detected 1, which is not a passing control - the sample is every 55th row, so planting outside the sampled positions tests nothing. The control was rebuilt to plant at sampled offsets."
     }
   }
 }
