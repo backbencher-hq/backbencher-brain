@@ -176,7 +176,8 @@ names the reason. The reasons have different remedies:
 
 | reason | meaning |
 | --- | --- |
-| `degenerate-query-vector` | the query produced an all-zero vector — usually an identifier or terms outside the offline vocabulary. **Nothing was compared**; the cause is in the query, not the index |
+| `embedding-timeout` | the provider did not answer inside the ask-time bound (2 s by default; `BB_EMBEDDING_TIMEOUT_MS` raises it). **Nothing was compared and nothing was embedded** — there is no local fallback space. This is a provider-latency problem, not a coverage problem, so the remedy is a longer bound or a faster provider, never a re-embed |
+| `degenerate-query-vector` | the query produced an all-zero vector — usually an identifier or terms outside the provider model's vocabulary. **Nothing was compared**; the cause is in the query, not the index |
 | `no-vector-above-threshold` | vectors WERE compared and none cleared the floor |
 | `no-matching-model-embeddings` | no stored embedding matches the query's model — expected after a model or tokenizer change until the project is re-embedded |
 | `no-query-vector` | the embedding step returned nothing at all |
@@ -184,6 +185,11 @@ names the reason. The reasons have different remedies:
 | `no-resolvable-entities` | vectors were compared and the winners no longer resolve to indexed symbols |
 | `non-dense-query-model` | the query model is sparse (`tfidf-v1`) and cannot enter the dense path |
 | `index-not-readable` | the index could not be opened read-only; nothing was compared |
+
+Whatever the reason, the answer states **one** cause — the measured one — and never blames
+coverage for a reason under which nothing was compared. The machine-readable facts follow the
+same rule: `measured: false` means the comparison-space coverage is **absent** rather than
+reported as `0%`, because a zero there would be a measurement nobody took.
 
 A fallback answer prints **no similarity**, because the lexical path computes none
 (`similarity` is `null`, deliberately not `0` — a zero is a number and would be averaged

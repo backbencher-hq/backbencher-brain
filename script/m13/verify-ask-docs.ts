@@ -113,6 +113,38 @@ const GUIDE_CLAIMS: Array<{ label: string; test: (text: string) => boolean }> = 
   { label: "the question is sent to the configured provider at ask time", test: (t) => /natural-language question is sent\b/i.test(t.replace(/\s+/g, " ")) },
 ]
 for (const claim of GUIDE_CLAIMS) harness.check(`guide: states ${claim.label}`, claim.test(guide), "")
+
+// ── 3b. The reason table documents every reason the CODE can emit (ASK-006) ───
+// A reason the engine can return but the guide does not list is a degradation the
+// caller meets with no explanation. `embedding-timeout` was exactly that: emitted
+// by `keywordFallback(... "embedding-timeout" ...)` and absent from the table.
+// This asserts the CODE's set against the GUIDE's table, so a new reason cannot
+// ship undocumented.
+{
+  const engineSrc = readFileSync(path.join(REPO_ROOT, "src", "intelligence", "search", "semantic-search.ts"), "utf8")
+  const emitted = new Set<string>()
+  // Every `keywordFallback(..., "<reason>", ...)` call site: the reason is the 5th argument.
+  for (const line of engineSrc.split("\n")) {
+    const at = line.indexOf("keywordFallback(")
+    if (at < 0) continue
+    const tail = line.slice(at)
+    const quoted = tail.split('"').length > 2 ? tail.split('"')[1] : ""
+    if (quoted && quoted !== "keyword-fallback") emitted.add(quoted)
+  }
+  // The unreadable-index arm is built by `unreadableResult`, not by keywordFallback.
+  if (engineSrc.includes('source: "index-not-readable"')) emitted.add("index-not-readable")
+  const undocumented = [...emitted].filter((reason) => !guide.includes(`\`${reason}\``))
+  harness.check(
+    "guide: every fallback reason the engine can emit is in the reason table",
+    undocumented.length === 0,
+    undocumented.length ? `undocumented: ${undocumented.join(", ")}` : `${emitted.size} reasons documented`,
+  )
+  harness.negative(
+    "guide: no fallback reason is documented that the engine cannot emit",
+    [...emitted].every((reason) => guide.includes(`\`${reason}\``)),
+    `${emitted.size} emitted`,
+  )
+}
 harness.negative("guide: no milestone narrative (M##.# codes, 'shipped in M', 'regression' framing)", !/\bM\d+\.\d+/.test(guide) && !/shipped in M/i.test(guide), (guide.match(/\bM\d+\.\d+/g) ?? []).slice(0, 5).join(", "))
 harness.check("guide: every verification command names a file that exists", ["script/m13/verify-ask-contract.ts", "script/m13/verify-ask-provenance.ts", "script/m13/verify-ask-adversarial.ts", "script/m13/verify-ask-integration.ts", "script/m13/verify-ask-honesty.ts", "script/verify-semantic.ts", "script/m16/verify-ask-stats.ts", "script/m15/verify-ask-deep.ts", "script/m13/verify-ask-e2e-corpus.ts", "script/verify-tool-docs.ts"].every((rel) => existsSync(path.join(REPO_ROOT, rel))), "")
 
