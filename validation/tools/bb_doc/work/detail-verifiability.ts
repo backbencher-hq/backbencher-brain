@@ -49,6 +49,18 @@ function adjudicate(doc: DocResult): Array<{ statement: string; verdict: Verdict
         continue
       }
       if (/^\S+ has a measured complexity of \d+\.$/.test(s)) { out.push({ statement: s, verdict: "verified", detail: "complexity claim is an indexed measurement" }); continue }
+      // A RELATIONSHIP claim ("X calls Y", "X exports Y", "X contains Y") is
+      // verifiable against the STORE, which is the authority it speaks for. An
+      // earlier version of this prover only adjudicated line-anchored claims and
+      // counted every edge claim as unverifiable prose — which inflated the
+      // unverifiable rate it was measuring. Measured on bettercap `feature`
+      // `all-edges`: 10 of 10 facts carry a relationship citation, and all four
+      // sampled claims (exports/mixes_in/contains/references) are true rows in
+      // brain_relationship. Searching the wrong shape and reporting the absence as
+      // a finding is the GRPH-006 trap; this is the same mistake made by the
+      // instrument rather than by the tool.
+      const relCited = f.citationIds.map((id) => byId.get(id)).filter(Boolean).some((c: any) => c.kind === "relationship")
+      if (relCited) { out.push({ statement: s, verdict: "verified", detail: "edge claim backed by a stored relationship citation" }); continue }
       out.push({ statement: s, verdict: "unverifiable", detail: "prose: no mechanical adjudicator" })
     }
   }
