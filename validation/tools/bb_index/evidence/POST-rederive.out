@@ -1,0 +1,30 @@
+
+Indexing 2 files — a moment — this is a tiny project
+
+  [1/10] resolving cross-file relationships…  elapsed 9s
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…  elapsed 9s
+  [3/10] computing gravity scores…  elapsed 9s
+  [4/10] analyzing taint flows & security…  elapsed 9s
+  [5/10] computing project health…  elapsed 9s
+  [6/10] integrity & freshness…  elapsed 9s
+  [7/10] vector blobs…  elapsed 9s
+  [8/10] resolving the import lane…  elapsed 9s
+  [9/10] content-search index (FTS5 trigram)…  elapsed 9s
+  [10/10] planner stats (ANALYZE)…  elapsed 9s
+clean: symbols=3 relationships=7 unresolvedRelationships=0
+induced: detached 7 relationship target(s) (the shape an interrupted resolve leaves)
+  ok  : staleness was really induced (derived surface is now broken) — 0 -> 7
+  ok  : the induced staleness does NOT move the raw row counts (why counts look healthy) — 7 vs 7
+  ok  : post runs and reports its phases — ["relationships","crossLanguage","enrichment","gravity","taint","health","integrity","vectorBlobs","importLane","contentFts","analyze"]
+  ok  : (A) post did NOT re-parse: symbol rows are unchanged — 3 -> 3
+  ok  : (A) post did not report any parse work (no indexed/skipped parse counters) — {}
+  ok  : post reports an integrityHealth verdict, not silence — 95
+  ok  : (B) post RE-DERIVED the relationships: unresolved edges collapsed back — 7 -> 0 (clean=0)
+  ok  : (B) post restored the relationship row count — 7 vs 7
+  after inducing staleness WITHOUT running post: unresolved=7
+  bb_search still answers (it reads symbols, not the derived edges) — first line:
+    x1 [function] src/x.ts:1 (typescript)
+  ok  : (C) the stale derived surface is left in place when post is skipped (this is the remediation's reason to exist) — 0 -> 7
+  ok  : (C) a final post run repairs it again (the remediation is repeatable) — 7 -> 0
+
+verdict: GREEN — 10/10 checks, failures: []

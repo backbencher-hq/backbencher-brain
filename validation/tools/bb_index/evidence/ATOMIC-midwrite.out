@@ -1,0 +1,27 @@
+reference: {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":0}
+  ok  : reference build is complete — {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":0}
+  attempt 1: killed on WAL growth=true after 16528ms -> {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":1001192}
+  ok  : the kill actually landed during a write (WAL had grown) — fired=true
+  ok  : kill-during-write: database is structurally sound — quick=ok
+  ok  : kill-during-write: no orphan symbol rows — orphans=0
+  ok  : kill-during-write: a partial store never claims "complete" — status=complete files=120/120
+
+  --- bb_health after the mid-write kill (first 12 lines) ---
+    project: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/big
+    projectId: eed5968ab177f5931a812246aa15f8f444446ed7
+    health: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured.
+    files=120 symbols=1560 relationships=4440 imports=0 syntaxErrors=0
+    freshness: 120 fresh / 0 of 120 stale / 0 missing (120/120 checked, complete)
+    freshness why: 120 fresh by content hash
+    embeddings: 0 rows / 0 entities / 0% of symbols (library-wide, 0/1560 across 0 space(s)) · last run: 0 embedded, 1560 failed (at 2026-12-09 22:41Z; the LIVE coverage above is n/a)
+    models: none
+    cross-language: 0 evidenced edge(s) — a stored mechanism justifies each one (0 flagged edge(s) in the store)
+    schema: 1 (m13-universal-brain), 22 tables
+    index: version=v1.0.0 indexedFiles=120/120 status=complete errors=0
+    index run: schemaVersion=1 runs=1 latestWallMs=15239 (the last INDEX RUN, not this call)
+
+recovered: {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":0}
+  ok  : a later full run restores the reference exactly — {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":0} vs {"files":120,"symbols":1560,"rels":4440,"status":"complete","indexedFiles":120,"quick":"ok","orphans":0,"walBytes":0}
+  ok  : the recovered store passes quick_check — quick=ok
+
+verdict: GREEN — 7/7 checks, failures: []

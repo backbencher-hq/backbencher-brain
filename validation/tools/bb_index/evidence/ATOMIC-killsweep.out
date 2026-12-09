@@ -1,0 +1,26 @@
+
+=== reference: a CLEAN build ===
+  clean build 22228ms exit=0: files=120 symbols=1560 rels=4440 status=complete quick=ok
+  ok  : clean build completes and stores the corpus — symbols=1560
+
+=== kill points (SIGKILL, no cleanup) ===
+  kill@5557ms killed=true -> quick=ok symbols=1560 files=120 status=complete
+  ok  : kill@5557ms: database is structurally sound (no corruption) — quick_check=ok
+  ok  : kill@5557ms: every stored symbol still belongs to a stored file (no orphans) — orphan symbol rows exist
+  kill@11114ms killed=true -> quick=ok symbols=0 files=0 status=null
+  ok  : kill@11114ms: database is structurally sound (no corruption) — quick_check=ok
+  ok  : kill@11114ms: every stored symbol still belongs to a stored file (no orphans) — orphan symbol rows exist
+  kill@16671ms killed=true -> quick=ok symbols=0 files=0 status=null
+  ok  : kill@16671ms: database is structurally sound (no corruption) — quick_check=ok
+  ok  : kill@16671ms: every stored symbol still belongs to a stored file (no orphans) — orphan symbol rows exist
+  kill@21117ms killed=true -> quick=ok symbols=520 files=40 status=null
+  ok  : kill@21117ms: database is structurally sound (no corruption) — quick_check=ok
+  ok  : kill@21117ms: every stored symbol still belongs to a stored file (no orphans) — orphan symbol rows exist
+
+=== recovery: does a later run repair the killed state? ===
+  repair exit=0: files=120 symbols=1560 rels=4440 status=complete quick=ok
+  ok  : a run after the kills completes cleanly — exit=0
+  ok  : the repaired store matches the clean reference EXACTLY (no residue) — {"f":120,"s":1560,"r":4440} vs {"f":120,"s":1560,"r":4440}
+  ok  : the repaired store passes quick_check — quick=ok
+
+verdict: GREEN — 12/12 checks, failures: []

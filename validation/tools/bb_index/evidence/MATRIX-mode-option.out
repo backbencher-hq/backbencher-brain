@@ -1,0 +1,63 @@
+=== mode: auto (default) ===
+
+Indexing 2 files — a moment — this is a tiny project
+
+  [1/10] resolving cross-file relationships…  elapsed 4s
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…  elapsed 4s
+  [3/10] computing gravity scores…  elapsed 4s
+  [4/10] analyzing taint flows & security…  elapsed 4s
+  [5/10] computing project health…  elapsed 4s
+  [6/10] integrity & freshness…  elapsed 4s
+  [7/10] vector blobs…  elapsed 4s
+  [8/10] resolving the import lane…  elapsed 4s
+  [9/10] content-search index (FTS5 trigram)…  elapsed 4s
+  [10/10] planner stats (ANALYZE)…  elapsed 4s
+  ok  : auto on a FILE resolves to file mode — mode=file
+  ok  : auto on a DIR resolves to dir mode — mode=dir
+error: bb_index: missing required option: path
+  ok  : a missing `path` is REFUSED by the schema boundary, naming the field — error: bb_index: missing required option: path
+
+  ok  : an empty `path` is REFUSED by the HANDLER's own guard — bb_index requires path
+
+
+=== mode: file ===
+  ok  : file mode on a file answers mode:file — mode=file
+  ok  : file mode on an UNCHANGED file is a declared no-op — {"o":"no-op","u":1}
+  ok  : file mode on a CHANGED file reports indexed:1 — {"i":1,"o":"indexed"}
+  ok  : mode:file on a DIRECTORY is REFUSED by name — bb_index mode=file requires a file path
+
+  ok  : a nonexistent path is REFUSED by name — bb_index: no such path: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/matrix/src/nope.ts
+
+
+=== mode: dir ===
+  ok  : dir mode answers mode:dir — mode=dir
+  ok  : dir mode reports candidates and processed — {"mode":"dir","path":"src","candidates":0,"processed":0,"deleted":0,"errors":0,"unchanged":true,"outcome":"no-op","reason":"no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)"}
+  ok  : dir mode on an unchanged tree is a declared no-op with candidates:0 — {"o":"no-op","c":0}
+  ok  : mode:dir on a FILE is REFUSED by name — bb_index mode=dir requires a directory path
+
+  ok  : a subdirectory scope is accepted and reports its own candidates — {"mode":"dir","path":"src","candidates":0,"processed":0,"deleted":0,"errors":0,"unchanged":true,"outcome":"no-op","reason":"no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)"}
+
+=== mode: post ===
+  ok  : mode:post on the project root RUNS and reports phases — ["relationships","crossLanguage","enrichment","gravity","taint","health","integrity","vectorBlobs","importLane","contentFts","analyze"]
+  ok  : mode:post declares mode:post in the answer — mode=post
+  ok  : mode:post on a FILE is REFUSED by name — bb_index mode=post: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/matrix/src/a.ts is a file — mode=post re-derives the phases of the 
+  ok  : mode:post on a nonexistent path is REFUSED by name — bb_index mode=post: no such path: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/matrix/nope-dir — mode=post re-derives the phases of 
+
+=== unknown mode ===
+error: bb_index: mode must be one of: auto, file, dir, post
+  ok  : an unknown mode is REFUSED naming the four-mode vocabulary — error: bb_index: mode must be one of: auto, file, dir, post
+
+
+=== path containment (the write-safety policy) ===
+  ok  : a ../ traversal is REFUSED — bb_index : refusing a path outside the project. "../outside-secret.ts" resolves to <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/outside-secret.ts, which is not inside /home
+  ok  : an absolute path elsewhere is REFUSED — bb_index : refusing a path outside the project. "/etc/hostname" resolves to /etc/hostname, which is not inside <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/matrix. bb_index
+  ok  : a symlink inside the project pointing OUT is REFUSED (IDX-001) — bb_index : refusing a path outside the project. "escape-link.ts" resolves to <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/outside-secret.ts, which is not inside <corpus-root>/mcp/backbencher-brain/validation/to
+
+=== answer quality: reported counts vs the DATABASE ===
+  ok  : a file with one added symbol grows brain_symbol by exactly 1 — 4 -> 5
+  ok  : the answer reports the file as indexed, not skipped/declined — {"i":1,"s":0,"d":0}
+  ok  : errors is 0 and no errorDetail is emitted on a clean reindex — {"e":0}
+  ok  : walCheckpointed is a declared boolean, never undefined — true
+  ok  : derived.pass is a named outcome — "bounded"
+
+verdict: GREEN — 27/27 checks, failures: []
