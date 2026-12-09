@@ -1,0 +1,96 @@
+DB .bb-data/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db
+project 1d3d57103be91b8f9716d70199fe28a3f39245d9
+facts files=7773 symbols=322481 rels=938554 imports=34070
+{
+ "db": ".bb-data/projects/1d3d57103be91b8f9716d70199fe28a3f39245d9/brain.db",
+ "projectId": "1d3d57103be91b8f9716d70199fe28a3f39245d9",
+ "facts": {
+  "files": 7773,
+  "symbols": 322481,
+  "rels": 938554,
+  "imports": 34070
+ },
+ "statements": [
+  {
+   "statement": "A-files",
+   "ms": 383,
+   "note": "SELECT brain_file"
+  },
+  {
+   "statement": "B-symbols",
+   "ms": 6188,
+   "note": "reported 6 types JOIN brain_file"
+  },
+  {
+   "statement": "Q1-refusal-counters",
+   "ms": 19422,
+   "note": "GROUP BY type,gate,target"
+  },
+  {
+   "statement": "Q2-used+incoming",
+   "ms": 1799,
+   "note": "GROUP BY target_symbol_id"
+  },
+  {
+   "statement": "Q3-externals-DISTINCT",
+   "ms": 5980,
+   "note": "DISTINCT target_external, no index on it"
+  },
+  {
+   "statement": "Q4-names-DISTINCT",
+   "ms": 5058,
+   "note": "JOIN brain_symbol t, source NULL"
+  },
+  {
+   "statement": "Q5-fileIncomingUsage",
+   "ms": 257,
+   "note": "JOIN t GROUP BY t.file_id COUNT DISTINCT src"
+  },
+  {
+   "statement": "Q6-referencedFiles",
+   "ms": 1695,
+   "note": "3-way join DISTINCT t.file_id"
+  },
+  {
+   "statement": "Q7-importTargets",
+   "ms": 128,
+   "note": "LEFT JOIN brain_symbol src"
+  },
+  {
+   "statement": "J1-allDeclRows-PROJECT",
+   "ms": 14057,
+   "note": "ALL symbol rows to JS"
+  },
+  {
+   "statement": "J1b-allDeclRows-REPORTED",
+   "ms": 967,
+   "note": "reported-6 type rows only"
+  },
+  {
+   "statement": "J2-qualifiedCalls-PROJECT",
+   "ms": 1437,
+   "note": "ALL qualified_calls to JS"
+  },
+  {
+   "statement": "J3-brainImport",
+   "ms": 560,
+   "note": "all imports"
+  },
+  {
+   "statement": "H-partialParseFiles",
+   "ms": 1914,
+   "note": "EXISTS over brain_symbol per file"
+  },
+  {
+   "statement": "H2-parseCompleteness-union",
+   "ms": 656,
+   "note": "COUNT union EXISTS"
+  },
+  {
+   "statement": "H3-storeBoundImports",
+   "ms": 1,
+   "note": "imports with bound target"
+  }
+ ],
+ "totalMs": 60500
+}

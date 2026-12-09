@@ -1,0 +1,96 @@
+DB <corpus-root>/.bb/projects/7baab08fedaf7aa67a927f3908243a282e890c15/brain.db
+project 7baab08fedaf7aa67a927f3908243a282e890c15
+facts files=5710 symbols=262865 rels=980916 imports=25395
+{
+ "db": "<corpus-root>/.bb/projects/7baab08fedaf7aa67a927f3908243a282e890c15/brain.db",
+ "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+ "facts": {
+  "files": 5710,
+  "symbols": 262865,
+  "rels": 980916,
+  "imports": 25395
+ },
+ "statements": [
+  {
+   "statement": "A-files",
+   "ms": 98,
+   "note": "SELECT brain_file"
+  },
+  {
+   "statement": "B-symbols",
+   "ms": 2163,
+   "note": "reported 6 types JOIN brain_file"
+  },
+  {
+   "statement": "Q1-refusal-counters",
+   "ms": 3802,
+   "note": "GROUP BY type,gate,target"
+  },
+  {
+   "statement": "Q2-used+incoming",
+   "ms": 3356,
+   "note": "GROUP BY target_symbol_id"
+  },
+  {
+   "statement": "Q3-externals-DISTINCT",
+   "ms": 8431,
+   "note": "DISTINCT target_external, no index on it"
+  },
+  {
+   "statement": "Q4-names-DISTINCT",
+   "ms": 1284,
+   "note": "JOIN brain_symbol t, source NULL"
+  },
+  {
+   "statement": "Q5-fileIncomingUsage",
+   "ms": 1793,
+   "note": "JOIN t GROUP BY t.file_id COUNT DISTINCT src"
+  },
+  {
+   "statement": "Q6-referencedFiles",
+   "ms": 6310,
+   "note": "3-way join DISTINCT t.file_id"
+  },
+  {
+   "statement": "Q7-importTargets",
+   "ms": 362,
+   "note": "LEFT JOIN brain_symbol src"
+  },
+  {
+   "statement": "J1-allDeclRows-PROJECT",
+   "ms": 2640,
+   "note": "ALL symbol rows to JS"
+  },
+  {
+   "statement": "J1b-allDeclRows-REPORTED",
+   "ms": 912,
+   "note": "reported-6 type rows only"
+  },
+  {
+   "statement": "J2-qualifiedCalls-PROJECT",
+   "ms": 937,
+   "note": "ALL qualified_calls to JS"
+  },
+  {
+   "statement": "J3-brainImport",
+   "ms": 95,
+   "note": "all imports"
+  },
+  {
+   "statement": "H-partialParseFiles",
+   "ms": 1497,
+   "note": "EXISTS over brain_symbol per file"
+  },
+  {
+   "statement": "H2-parseCompleteness-union",
+   "ms": 447,
+   "note": "COUNT union EXISTS"
+  },
+  {
+   "statement": "H3-storeBoundImports",
+   "ms": 108,
+   "note": "imports with bound target"
+  }
+ ],
+ "totalMs": 34233
+}

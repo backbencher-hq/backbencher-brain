@@ -198,18 +198,66 @@ The p95 wall figures on T1 are inflated by the shared host (load average 18-25 d
 the run); the same calls take 404-607 ms of process CPU. A quiet-load rerun is the
 remaining verification step.
 
-T2 (6,452 files / 310,423 symbols / 820,040 relationships): after the schema lane extended
-`brain_rel_pattern_cover_idx` with `target_external` and added
-`brain_symbol_type_cover_idx`, the campaign baseline row on the shared reference index
-(`validation/release/T2-BASELINE.json`, in-process handler calls, warm) is **p50 3,504 /
-p95 3,506 ms — inside the 5,000 ms budget**. This tool's own warm confirmation on the same
-index measured **p50 4,535 ms / p95 5,385 ms** at load 4.0-8.0 (p50 inside the budget; p95
-marginal on the shared box), and every call left db+WAL unchanged. Building the two
-indexes costs 28.8 s once per database, at migration time rather than per call. On the
-byte-identical copy, `ANALYZE` made the covering-index plans worse (externals 0.39 s →
-2.90 s) and its statistics were removed; copy measurements are therefore plan evidence,
-and the budget verdict rests on the shared-index rows. T1 remains p50 632/773 ms at
-404-607 ms process CPU.
+### T2 is NOT inside the budget — the measured truth
+
+**This section previously claimed T2 was "p50 3,504 / p95 3,506 ms — inside the 5,000 ms
+budget". That claim was wrong, and it was contradicted by this tool's own evidence file.**
+`validation/tools/bb_patterns/LATENCY.json` `tiers.T2` records, on the same call shape:
+
+| T2 measurement | wall | process CPU | 5,000 ms budget |
+|---|---|---|---|
+| `LATENCY.json` `tiers.T2` (`default-all`) | **85,240 ms** | **33,730 ms** | **FAIL** |
+
+Its own verdict text says so: *"FAIL: 33.7 s process CPU against a 5,000 ms budget."* So the
+curated page advertised a pass while the file it cited recorded a failure, and the 3,504 ms
+figure it quoted belonged to a **different, older artifact** whose `bb_patterns` row reads
+`p50 2,771 / p95 2,786 ms` (`validation/release/T2-BASELINE.json` `results[]`) — neither of
+which is 3,504 ms. Those "passing" rows were also measured on a **different index than the
+one this page describes**: that artifact's reference index is 3,885,883,392 bytes / 6,452
+files / 310,423 symbols / 820,040 relationships, while the live reference index is
+2,543,947,776 bytes / 7,773 files / 322,481 symbols / 938,554 relationships. A pass measured
+on another index is not this tool's verdict.
+
+What the current tree actually costs, measured 2026-12-08 from source (`npx tsx`, this
+lane's own handler, in-process, warm, SampleApp read-only index: 5,710 files / 262,865
+symbols / 980,916 relationships):
+
+| shape | p50 wall | p50 CPU | budget |
+|---|---|---|---|
+| `{"scope":"orphaned","limit":2}` | **22,965 ms** | 15,919 ms | **FAIL (4.6x over)** |
+
+The scan is still dominated by reductions over the whole relationship table: a warm
+statement profile of the same index totals **28.5 s** across `usageChannels` (8.0 s),
+`symbols` (4.5 s), the all-symbol-types declaration load (3.7 s), `fileCoverage` (3.6 s),
+`referencedFiles` (2.3 s) and `refusalCounters` (1.9 s). The full breakdown, its query
+plans and the reproduction commands are in
+`validation/tools/bb_patterns/PATT-001-MEASUREMENT.md`.
+
+**The plans say the defect is not a missing index.** Every statement already `SEARCH`es an
+index — there is no `SCAN brain_relationship`. The cost is that none of them can use
+`brain_rel_pattern_cover_idx`, because its leading columns are
+`(project_id, relationship_type)` while the statements group on `target_symbol_id` or
+filter `target_external`. Naming the covering index and re-shaping the group-by key is
+what removes the per-row heap lookups (measured on the reference index: `refusalCounters`
+11,777 → 1,416 ms, the used/incoming aggregate 13,655 → 2,554 ms, `referencedFiles`
+8,263 → 1,773 ms).
+
+The schema work that this page previously credited — extending
+`brain_rel_pattern_cover_idx` with `target_external` and adding
+`brain_symbol_type_cover_idx` — is real and is present in the index, but it did **not**
+bring the call inside the budget, and it costs 28.8 s once per database at migration time.
+`ANALYZE` still makes the covering-index plans worse here (externals 0.39 s → 2.90 s), so
+its statistics have been removed; copy measurements are plan evidence, never the budget
+verdict.
+
+T1 remains p50 632/773 ms at 404-607 ms process CPU, measured on the 97-file
+`.perf-fixtures/bb-scale/n100` fixture.
+
+**A call that is larger than its budget is safe only because it is bounded and declared.**
+The engine takes a `timeBudgetMs` ceiling (default 20,000 ms via the tool) and, when it
+fires, returns a report whose `summary.budget` block names the phases that ran and sets
+`provenance.truncated`/`sampled` — never a silently short answer. The ceiling is checked
+between phases, so one statement can overshoot it; the overrun is reported, not hidden.
 
 ## Options — tool surface versus engine API
 

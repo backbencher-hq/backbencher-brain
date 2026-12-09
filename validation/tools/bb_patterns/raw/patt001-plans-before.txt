@@ -1,0 +1,34 @@
+=== Q1 refusal counters
+      SEARCH r USING INDEX brain_rel_proj_type_idx (project_id=? AND relationship_type=?)
+      USE TEMP B-TREE FOR GROUP BY
+
+=== Q2 used+incoming
+      SEARCH r USING INDEX brain_rel_proj_target_idx (project_id=? AND target_symbol_id>?)
+
+=== Q3 externals
+      SEARCH r USING INDEX brain_rel_target_ext_idx (target_external>?)
+
+=== Q4 names
+      SEARCH r USING INDEX brain_rel_proj_source_idx (project_id=? AND source_symbol_id=?)
+      SEARCH t USING INDEX sqlite_autoindex_brain_symbol_1 (id=?)
+      USE TEMP B-TREE FOR DISTINCT
+
+=== Q5 fileIncomingUsage
+      SEARCH r USING COVERING INDEX brain_rel_pattern_cover_idx (project_id=? AND relationship_type=? AND target_symbol_id>?)
+      SEARCH t USING INDEX sqlite_autoindex_brain_symbol_1 (id=?)
+      USE TEMP B-TREE FOR GROUP BY
+      USE TEMP B-TREE FOR count(DISTINCT)
+
+=== Q6 referencedFiles
+      SEARCH r USING INDEX brain_rel_proj_type_idx (project_id=? AND relationship_type=?)
+      SEARCH s USING INDEX sqlite_autoindex_brain_symbol_1 (id=?)
+      SEARCH t USING INDEX sqlite_autoindex_brain_symbol_1 (id=?)
+      USE TEMP B-TREE FOR DISTINCT
+
+=== Q7 importTargets
+      SEARCH r USING COVERING INDEX brain_rel_pattern_cover_idx (project_id=? AND relationship_type=?)
+      SEARCH s USING INDEX sqlite_autoindex_brain_symbol_1 (id=?) LEFT-JOIN
+
+=== J2 qualifiedCalls
+      SCAN brain_symbol
+
