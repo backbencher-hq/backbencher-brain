@@ -124,8 +124,11 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
   // regenerates, because answering from the rows a refresh just replaced is the
   // one thing a documentation tool must not do; a second (bounded) round catches
   // citations the regenerated document introduced.
+  //
+  // `requestedMaxTokens` carries the CALLER's ceiling through every retry, because
+  // the engine's drop notes quote it and the retries lower the working budget.
   const generate = async (engineBudget: number, allowRepair: boolean): Promise<Generated> => {
-    let result = await generateDocumentation(projectId, projectPath, { ...request, maxTokens: engineBudget })
+    let result = await generateDocumentation(projectId, projectPath, { ...request, maxTokens: engineBudget, requestedMaxTokens })
     const rawDb = await BrainDatabase.getRawInstance(projectId as any, { readonly: true })
     let derived = derivedStaleness(rawDb, projectId as any, citedFiles(result))
     let rows = derivedRows(rawDb, projectId as any, citedFiles(result))
@@ -138,7 +141,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
       const line = autoRefreshLine(decision)
       if (line) lines.push(line)
       if (decision.action !== "refreshed") break
-      result = await generateDocumentation(projectId, projectPath, { ...request, maxTokens: engineBudget })
+      result = await generateDocumentation(projectId, projectPath, { ...request, maxTokens: engineBudget, requestedMaxTokens })
       derived = derivedStaleness(rawDb, projectId as any, citedFiles(result))
       rows = derivedRows(rawDb, projectId as any, citedFiles(result))
       statuses = derivedStatuses(rawDb, projectId as any, rows)

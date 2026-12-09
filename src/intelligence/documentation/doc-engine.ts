@@ -60,6 +60,17 @@ export interface DocRequest {
   includeTests?: boolean
   limit?: number
   maxTokens?: number
+  /**
+   * ENGINE-INTERNAL, never part of the MCP schema (SYS: no new parameters).
+   *
+   * `maxTokens` here is the budget THIS generation may spend, which the handler
+   * lowers between attempts to make the decorated payload fit. The caller asked for
+   * a different, larger number, and the drop notes must quote THAT one: they were
+   * reporting the internal working budget, so a caller who asked for 1500 tokens was
+   * told "dropped to stay inside the 1-token budget" — a sentence about a ceiling
+   * they never set (§0.8b: the fact and the sentence must agree).
+   */
+  requestedMaxTokens?: number
 }
 
 export interface DocCitation {
@@ -2361,6 +2372,12 @@ interface MakeResultArgs {
 function makeResult(args: MakeResultArgs): DocResult {
   const { projectId, projectPath, request, mode, audience, detail, sections, citations, unknowns } = args
   const maxTokens = resolveTokenBudget(request.maxTokens)
+  // The ceiling the DROP NOTES quote: what the caller asked for, not the working
+  // budget this generation was handed. They are equal on the first pass and diverge
+  // when the handler lowers the budget to make the decorated payload fit; quoting
+  // the working figure told a caller who asked for 1500 tokens that their items were
+  // "dropped to stay inside the 1-token budget".
+  const quotedMaxTokens = resolveTokenBudget(request.requestedMaxTokens ?? request.maxTokens)
   // Counts are split by WHAT THE READER CAN CHECK. `citations` is the collected
   // list; `keptCitations` (below) is what the answer emits. Reporting the
   // collected counts next to the emitted list told a reader to look for 56 stale
@@ -2566,7 +2583,7 @@ function makeResult(args: MakeResultArgs): DocResult {
       if (unknown.reason === "output-budget" && unknown.statement.includes("item(s) were dropped to stay inside")) result.unknowns.splice(i, 1)
     }
     for (const [id, record] of droppedPerSection) {
-      result.unknowns.push({ statement: `${record.dropped} more ${record.heading.toLowerCase()} item(s) were dropped to stay inside the ${maxTokens}-token budget.`, reason: "output-budget", affectedSection: id })
+      result.unknowns.push({ statement: `${record.dropped} more ${record.heading.toLowerCase()} item(s) were dropped to stay inside the ${quotedMaxTokens}-token budget.`, reason: "output-budget", affectedSection: id })
     }
   }
   // ── the evidence bounds are part of the document the loop measures ────────
@@ -2627,7 +2644,7 @@ function makeResult(args: MakeResultArgs): DocResult {
   // object the shortfall decision reads identical to the one it hands out.
   rebuildBudgetNotes()
   if (!result.quality.budget.passed) {
-    result.unknowns.push({ statement: `The required sections cannot fit inside ${maxTokens} tokens: the smallest honest rendering is ${result.quality.budget.estimatedTokens} tokens. Raise maxTokens (hard maximum ${MAX_TOKEN_BUDGET}) or narrow the target.`, reason: "output-budget", affectedSection: result.sections[0].id })
+    result.unknowns.push({ statement: `The required sections cannot fit inside ${quotedMaxTokens} tokens: the smallest honest rendering is ${result.quality.budget.estimatedTokens} tokens. Raise maxTokens (hard maximum ${MAX_TOKEN_BUDGET}) or narrow the target.`, reason: "output-budget", affectedSection: result.sections[0].id })
   }
   // One final build-and-measure so the reported figure describes the object
   // exactly as returned, whatever the last pass appended.
