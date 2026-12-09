@@ -3,35 +3,37 @@ enum has 14 types: calls extends implements uses imports exports contains refere
 instrument self-test: PASS — planted markdown link through parseFile: uses FIRED (types seen: uses)
 # instrument self-test: population is the corpus sample below; a SILENT type is a claim about THESE files, not the language
 
-BASH           5 types fired   40/766 parsed of 766 admitted (even stride)  [corpus=shared roots]
-   calls:319  uses:438  contains:166  references:1  exports:14
+BASH           5 types fired   40/867 parsed of 867 admitted (even stride)  [corpus=shared roots]
+   calls:351  uses:398  contains:161  references:3  exports:16
    SILENT (constructible but produced nothing): extends implements imports overrides instantiates decorates renders mixes_in part_of
 
-C              6 types fired   40/895 parsed of 895 admitted (even stride)  [corpus=shared roots]
-   calls:5072  uses:1425  contains:405  imports:75  references:973  overrides:10
-   SILENT (constructible but produced nothing): extends implements exports instantiates decorates renders mixes_in part_of
+C              8 types fired   40/2764 parsed of 2764 admitted (even stride)  [corpus=shared roots]
+   calls:1988  uses:1261  contains:729  imports:71  references:1047  exports:2  extends:18  implements:2
+   SILENT (constructible but produced nothing): overrides instantiates decorates renders mixes_in part_of
 
-CLEAN_B        0 types fired   NO CORPUS under the shared roots
+CLEAN_B        7 types fired   14/14 parsed of 14 admitted (even stride)  [corpus=shared roots]
+   calls:215  uses:71  contains:292  imports:134  references:459  exports:140  implements:11
+   SILENT (constructible but produced nothing): extends overrides instantiates decorates renders mixes_in part_of
 
 CLOJURE        9 types fired   40/304 parsed of 304 admitted (even stride)  [corpus=shared roots]
    calls:2567  uses:388  contains:851  imports:198  references:1042  exports:416  implements:63  overrides:20  instantiates:92
    SILENT (constructible but produced nothing): extends decorates renders mixes_in part_of
 
-CPP            7 types fired   40/708 parsed of 708 admitted (even stride)  [corpus=shared roots]
-   calls:5737  uses:614  contains:926  imports:184  references:2015  extends:31  instantiates:5
+CPP            7 types fired   40/2584 parsed of 2584 admitted (even stride)  [corpus=shared roots]
+   calls:3890  uses:194  contains:476  imports:95  references:1115  extends:6  instantiates:8
    SILENT (constructible but produced nothing): implements exports overrides decorates renders mixes_in part_of
 
-CSHARP        10 types fired   40/951 parsed of 951 admitted (even stride)  [corpus=shared roots]
-   calls:2068  uses:686  contains:550  imports:203  references:619  exports:38  extends:37  implements:5  overrides:98  instantiates:409
+CSHARP        10 types fired   40/4001 parsed of 4001 admitted (even stride)  [corpus=shared roots]
+   calls:287  uses:329  contains:409  imports:127  references:406  exports:63  extends:28  implements:18  overrides:26  instantiates:170
    SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-CSS_B          4 types fired   40/6765 parsed of 6765 admitted (even stride)  [corpus=shared roots]
-   uses:21  contains:33940  imports:11  references:15427
+CSS_B          4 types fired   40/6844 parsed of 6844 admitted (even stride)  [corpus=shared roots]
+   uses:3  contains:57  imports:10  references:43
    SILENT (constructible but produced nothing): calls extends implements exports overrides instantiates decorates renders mixes_in part_of
 
-DART           9 types fired   40/2727 parsed of 2727 admitted (even stride)  [corpus=shared roots]
-   calls:1223  uses:4111  contains:6941  imports:233  references:6078  extends:123  implements:20  overrides:6086  instantiates:450
-   SILENT (constructible but produced nothing): exports decorates renders mixes_in part_of
+DART          10 types fired   40/9368 parsed of 9368 admitted (even stride)  [corpus=shared roots]
+   calls:831  uses:1998  contains:396  imports:266  references:176  exports:2  extends:74  implements:39  overrides:121  instantiates:345
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
 ELIXIR         9 types fired   40/78 parsed of 78 admitted (even stride)  [corpus=shared roots]
    calls:1198  uses:79  contains:592  imports:7  references:29  exports:275  implements:20  overrides:36  instantiates:96
@@ -41,7 +43,9 @@ ERLANG         4 types fired   1/1 parsed of 1 admitted (even stride)  [corpus=s
    calls:64  contains:30  references:34  exports:11
    SILENT (constructible but produced nothing): extends implements uses imports overrides instantiates decorates renders mixes_in part_of
 
-FSHARP_B       0 types fired   NO CORPUS under the shared roots
+FSHARP_B      10 types fired   40/145 parsed of 145 admitted (even stride)  [corpus=shared roots]
+   calls:3390  uses:410  contains:556  imports:213  references:596  exports:245  extends:1  implements:6  overrides:14  instantiates:33
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
 GO             9 types fired   40/7261 parsed of 7261 admitted (even stride)  [corpus=shared roots]
    calls:1312  uses:651  contains:189  imports:242  references:628  exports:149  extends:1  implements:2  instantiates:334
@@ -51,81 +55,91 @@ GRAPHQL        5 types fired   40/84 parsed of 84 admitted (even stride)  [corpu
    uses:103  contains:39  references:79  exports:38  implements:36
    SILENT (constructible but produced nothing): calls extends imports overrides instantiates decorates renders mixes_in part_of
 
-GROOVY         5 types fired   13/13 parsed of 13 admitted (even stride)  [corpus=shared roots]
-   calls:305  uses:45  imports:2  references:5  instantiates:6
-   SILENT (constructible but produced nothing): extends implements exports contains overrides decorates renders mixes_in part_of
+GROOVY         4 types fired   40/114 parsed of 114 admitted (even stride)  [corpus=shared roots]
+   calls:874  uses:199  references:10  instantiates:28
+   SILENT (constructible but produced nothing): extends implements imports exports contains overrides decorates renders mixes_in part_of
 
-HASKELL        0 types fired   NO CORPUS under the shared roots
+HASKELL       10 types fired   40/55 parsed of 55 admitted (even stride)  [corpus=shared roots]
+   calls:706  uses:914  contains:471  imports:371  references:3  exports:354  extends:1  implements:80  overrides:10  instantiates:140
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
 HCL            3 types fired   40/682 parsed of 682 admitted (even stride)  [corpus=shared roots]
    contains:671  references:12  exports:226
    SILENT (constructible but produced nothing): calls extends implements uses imports overrides instantiates decorates renders mixes_in part_of
 
-HTML           6 types fired   40/12396 parsed of 12396 admitted (even stride)  [corpus=shared roots]
-   calls:251  uses:879  contains:441  imports:10  references:16  instantiates:44
+HTML           6 types fired   40/12462 parsed of 12462 admitted (even stride)  [corpus=shared roots]
+   calls:252  uses:1110  contains:451  imports:19  references:14  instantiates:36
    SILENT (constructible but produced nothing): extends implements exports overrides decorates renders mixes_in part_of
 
-JAVA          10 types fired   40/3257 parsed of 3257 admitted (even stride)  [corpus=shared roots]
-   calls:3101  uses:302  contains:1201  imports:900  references:3950  exports:39  extends:49  implements:38  overrides:231  instantiates:236
+JAVA          10 types fired   40/3584 parsed of 3584 admitted (even stride)  [corpus=shared roots]
+   calls:2747  uses:477  contains:931  imports:1128  references:2863  exports:39  extends:42  implements:25  overrides:164  instantiates:144
    SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-JAVASCRIPT     6 types fired   40/49458 parsed of 49458 admitted (even stride)  [corpus=shared roots]
-   calls:722  uses:463  contains:33  imports:45  exports:33  instantiates:44
-   SILENT (constructible but produced nothing): extends implements references overrides decorates renders mixes_in part_of
+JAVASCRIPT     8 types fired   40/49560 parsed of 49560 admitted (even stride)  [corpus=shared roots]
+   calls:496  uses:437  contains:9  imports:53  exports:23  extends:3  overrides:1  instantiates:19
+   SILENT (constructible but produced nothing): implements references decorates renders mixes_in part_of
 
-JSON_B         5 types fired   40/12136 parsed of 12136 admitted (even stride)  [corpus=shared roots]
-   uses:5  contains:270  imports:1  references:1  exports:1
-   SILENT (constructible but produced nothing): calls extends implements overrides instantiates decorates renders mixes_in part_of
+JSON_B         3 types fired   40/12843 parsed of 12843 admitted (even stride)  [corpus=shared roots]
+   uses:22  contains:752  exports:2
+   SILENT (constructible but produced nothing): calls extends implements imports references overrides instantiates decorates renders mixes_in part_of
 
-JULIA          0 types fired   NO CORPUS under the shared roots
+JULIA          8 types fired   27/27 parsed of 27 admitted (even stride)  [corpus=shared roots]
+   calls:2151  uses:897  contains:508  imports:59  references:1241  exports:10  extends:53  instantiates:166
+   SILENT (constructible but produced nothing): implements overrides decorates renders mixes_in part_of
 
-KOTLIN        10 types fired   40/1074 parsed of 1074 admitted (even stride)  [corpus=shared roots]
-   calls:1825  uses:390  contains:654  imports:414  references:1062  exports:185  extends:67  implements:16  overrides:98  instantiates:326
+KOTLIN        10 types fired   40/1192 parsed of 1192 admitted (even stride)  [corpus=shared roots]
+   calls:1001  uses:167  contains:357  imports:308  references:685  exports:105  extends:51  implements:5  overrides:34  instantiates:57
    SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
 LUA            5 types fired   22/22 parsed of 22 admitted (even stride)  [corpus=shared roots]
    calls:124  uses:150  contains:122  references:21  extends:1
    SILENT (constructible but produced nothing): implements imports exports overrides instantiates decorates renders mixes_in part_of
 
-MAKE           7 types fired   40/48 parsed of 48 admitted (even stride)  [corpus=shared roots]
+MAKE           7 types fired   40/57 parsed of 57 admitted (even stride)  [corpus=shared roots]
    calls:24  uses:1321  contains:1293  imports:8  references:2304  exports:653  overrides:1
    SILENT (constructible but produced nothing): extends implements instantiates decorates renders mixes_in part_of
 
-MARKDOWN       3 types fired   40/8621 parsed of 8621 admitted (even stride)  [corpus=shared roots]
-   uses:30  contains:174  references:1
+MARKDOWN       3 types fired   40/9337 parsed of 9337 admitted (even stride)  [corpus=shared roots]
+   uses:92  contains:172  references:1
    SILENT (constructible but produced nothing): calls extends implements imports exports overrides instantiates decorates renders mixes_in part_of
 
-MATLAB         0 types fired   NO CORPUS under the shared roots
+MATLAB        10 types fired   40/589 parsed of 589 admitted (even stride)  [corpus=shared roots]
+   calls:4433  uses:5057  contains:455  imports:104  references:112  exports:92  extends:16  implements:4  overrides:194  instantiates:197
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-NIM            0 types fired   NO CORPUS under the shared roots
+NIM            8 types fired   40/102 parsed of 102 admitted (even stride)  [corpus=shared roots]
+   calls:2657  uses:919  contains:926  imports:173  references:1675  exports:450  extends:54  instantiates:47
+   SILENT (constructible but produced nothing): implements overrides decorates renders mixes_in part_of
 
-OBJECTIVE_C    0 types fired   NO CORPUS under the shared roots
+OBJECTIVE_C   10 types fired   40/877 parsed of 877 admitted (even stride)  [corpus=shared roots]
+   calls:1528  uses:2265  contains:249  imports:112  references:113  exports:141  extends:20  implements:6  overrides:60  instantiates:95
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
 PERL           0 types fired   2/2 parsed of 2 admitted (even stride)  [corpus=shared roots]
    SILENT (constructible but produced nothing): calls extends implements uses imports exports contains references overrides instantiates decorates renders mixes_in part_of
 
-PHP            5 types fired   2/2 parsed of 2 admitted (even stride)  [corpus=shared roots]
-   calls:5  uses:159  contains:34  references:1  instantiates:1
-   SILENT (constructible but produced nothing): extends implements imports exports overrides decorates renders mixes_in part_of
+PHP            6 types fired   19/19 parsed of 19 admitted (even stride)  [corpus=shared roots]
+   calls:157  uses:571  contains:41  references:1  exports:25  instantiates:8
+   SILENT (constructible but produced nothing): extends implements imports overrides decorates renders mixes_in part_of
 
-POWERSHELL     6 types fired   8/8 parsed of 8 admitted (even stride)  [corpus=shared roots]
-   calls:435  uses:706  contains:336  imports:1  references:5  instantiates:2
+POWERSHELL     6 types fired   18/18 parsed of 18 admitted (even stride)  [corpus=shared roots]
+   calls:590  uses:950  contains:429  imports:2  references:6  instantiates:3
    SILENT (constructible but produced nothing): extends implements exports overrides decorates renders mixes_in part_of
 
 PROTOBUF       3 types fired   40/64 parsed of 64 admitted (even stride)  [corpus=shared roots]
    contains:2313  imports:76  references:691
    SILENT (constructible but produced nothing): calls extends implements uses exports overrides instantiates decorates renders mixes_in part_of
 
-PYTHON         8 types fired   40/364 parsed of 364 admitted (even stride)  [corpus=shared roots]
-   calls:1901  uses:1028  contains:264  imports:291  references:233  extends:57  overrides:26  instantiates:42
-   SILENT (constructible but produced nothing): implements exports decorates renders mixes_in part_of
+PYTHON         9 types fired   40/472 parsed of 472 admitted (even stride)  [corpus=shared roots]
+   calls:1953  uses:947  contains:329  imports:292  references:164  exports:1  extends:27  overrides:58  instantiates:61
+   SILENT (constructible but produced nothing): implements decorates renders mixes_in part_of
 
 R_LANG         7 types fired   40/360 parsed of 360 admitted (even stride)  [corpus=shared roots]
    calls:823  uses:120  contains:335  imports:38  references:38  exports:98  implements:34
    SILENT (constructible but produced nothing): extends overrides instantiates decorates renders mixes_in part_of
 
-RUBY           9 types fired   40/173 parsed of 173 admitted (even stride)  [corpus=shared roots]
-   calls:4454  uses:193  contains:507  imports:59  references:59  exports:55  extends:25  overrides:64  instantiates:67
+RUBY           9 types fired   40/200 parsed of 200 admitted (even stride)  [corpus=shared roots]
+   calls:2394  uses:23  contains:156  imports:43  references:43  exports:46  extends:15  overrides:41  instantiates:60
    SILENT (constructible but produced nothing): implements decorates renders mixes_in part_of
 
 RUST           9 types fired   40/228 parsed of 228 admitted (even stride)  [corpus=shared roots]
@@ -136,7 +150,7 @@ SCALA         10 types fired   40/239 parsed of 239 admitted (even stride)  [cor
    calls:1179  uses:131  contains:440  imports:128  references:680  exports:126  extends:52  implements:6  overrides:36  instantiates:182
    SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-SCSS           4 types fired   40/3493 parsed of 3493 admitted (even stride)  [corpus=shared roots]
+SCSS           4 types fired   40/3505 parsed of 3505 admitted (even stride)  [corpus=shared roots]
    contains:59  references:82  exports:7  extends:3
    SILENT (constructible but produced nothing): calls implements uses imports overrides instantiates decorates renders mixes_in part_of
 
@@ -144,7 +158,7 @@ SOLIDITY       9 types fired   40/457 parsed of 457 admitted (even stride)  [cor
    calls:445  uses:1257  contains:452  imports:86  references:114  exports:41  extends:40  overrides:25  instantiates:3
    SILENT (constructible but produced nothing): implements decorates renders mixes_in part_of
 
-SQL            4 types fired   40/451 parsed of 451 admitted (even stride)  [corpus=shared roots]
+SQL            4 types fired   40/465 parsed of 465 admitted (even stride)  [corpus=shared roots]
    calls:141  uses:172  contains:336  references:272
    SILENT (constructible but produced nothing): extends implements imports exports overrides instantiates decorates renders mixes_in part_of
 
@@ -152,33 +166,39 @@ SVELTE         6 types fired   40/4636 parsed of 4636 admitted (even stride)  [c
    calls:23  uses:79  contains:27  imports:10  exports:15  instantiates:1
    SILENT (constructible but produced nothing): extends implements references overrides decorates renders mixes_in part_of
 
-SWIFT         10 types fired   40/118 parsed of 118 admitted (even stride)  [corpus=shared roots]
-   calls:1420  uses:1316  contains:974  imports:95  references:95  exports:48  extends:37  implements:69  overrides:18  instantiates:264
+SWIFT         10 types fired   40/262 parsed of 262 admitted (even stride)  [corpus=shared roots]
+   calls:815  uses:706  contains:654  imports:75  references:75  exports:19  extends:37  implements:47  overrides:24  instantiates:181
    SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-TOML_B         3 types fired   40/55 parsed of 55 admitted (even stride)  [corpus=shared roots]
-   contains:1083  imports:15  references:179
+TOML_B         3 types fired   40/60 parsed of 60 admitted (even stride)  [corpus=shared roots]
+   contains:1046  imports:13  references:188
    SILENT (constructible but produced nothing): calls extends implements uses exports overrides instantiates decorates renders mixes_in part_of
 
-TYPESCRIPT     9 types fired   40/3795 parsed of 3795 admitted (even stride)  [corpus=shared roots]
+TYPESCRIPT     9 types fired   40/3796 parsed of 3796 admitted (even stride)  [corpus=shared roots]
    calls:2504  uses:171  contains:259  imports:250  references:320  exports:112  extends:31  overrides:3  instantiates:35
    SILENT (constructible but produced nothing): implements decorates renders mixes_in part_of
 
-VISUAL_BASIC   0 types fired   NO CORPUS under the shared roots
+VISUAL_BASIC  10 types fired   40/469 parsed of 469 admitted (even stride)  [corpus=shared roots]
+   calls:105  uses:168  contains:223  imports:111  references:196  exports:119  extends:16  implements:36  overrides:21  instantiates:43
+   SILENT (constructible but produced nothing): decorates renders mixes_in part_of
 
-VBA            0 types fired   NO CORPUS under the shared roots
+VBA            8 types fired   40/44 parsed of 44 admitted (even stride)  [corpus=shared roots]
+   calls:2442  uses:3642  contains:286  imports:2  references:354  exports:159  implements:12  instantiates:144
+   SILENT (constructible but produced nothing): extends overrides decorates renders mixes_in part_of
 
 VUE            6 types fired   40/128 parsed of 128 admitted (even stride)  [corpus=shared roots]
    calls:72  uses:77  contains:13  imports:27  references:10  exports:2
    SILENT (constructible but produced nothing): extends implements overrides instantiates decorates renders mixes_in part_of
 
-XML_B          3 types fired   40/2441 parsed of 2441 admitted (even stride)  [corpus=shared roots]
-   uses:11  contains:569  references:2
-   SILENT (constructible but produced nothing): calls extends implements imports exports overrides instantiates decorates renders mixes_in part_of
+XML_B          4 types fired   40/2687 parsed of 2687 admitted (even stride)  [corpus=shared roots]
+   uses:14  contains:540  imports:1  references:2
+   SILENT (constructible but produced nothing): calls extends implements exports overrides instantiates decorates renders mixes_in part_of
 
-YAML           4 types fired   40/1130 parsed of 1130 admitted (even stride)  [corpus=shared roots]
-   calls:8  contains:6879  imports:55  references:29
-   SILENT (constructible but produced nothing): extends implements uses exports overrides instantiates decorates renders mixes_in part_of
+YAML           5 types fired   40/1493 parsed of 1493 admitted (even stride)  [corpus=shared roots]
+   calls:20  contains:1430  imports:62  references:91  extends:1
+   SILENT (constructible but produced nothing): implements uses exports overrides instantiates decorates renders mixes_in part_of
 
-ZIG            0 types fired   NO CORPUS under the shared roots
+ZIG            6 types fired   3/3 parsed of 3 admitted (even stride)  [corpus=shared roots]
+   calls:63  uses:59  imports:4  references:15  exports:2  instantiates:11
+   SILENT (constructible but produced nothing): extends implements contains overrides decorates renders mixes_in part_of
 
