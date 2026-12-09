@@ -230,7 +230,7 @@ own section with a sweep obligation.
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
 | 1 | `IDX` `bb_index` | `idx1` (new) | ACTIVE — **first deep lane ever** for the write tool every other tool's freshness depends on | MIG |
-| 2 | *free* — `bb_doc` **CLOSED 12/12** | `doc1` (done) | **`bb_doc` CLOSED 2026-12-09** — 421 citations / 0 failures across 2 corpora, `limit` monotonicity fixed, 12/12 rows terminal, MCP door ALL PASS | next in §1.3 order |
+| 2 | `ANNS` `bb_annotations` | `anns1` (new) | **`bb_doc` CLOSED 12/12** — slot refilled from §1.3 #2; read side of the annotation pair | — |
 | 3 | `ANLZ` `bb_analyze` | `anlz2` (new) | ACTIVE — 6 open rows; ANLZ-001 keeps the example gate RED | ANNS |
 | 4 | `ANNT` `bb_annotate` | `annt1` (new) | **`bb_migrate` CLOSED 9/9** — slot refilled from §1.3 #1. WRITE tool, never deep-reviewed | ANNS |
 
