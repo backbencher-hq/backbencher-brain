@@ -920,7 +920,7 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       const raw = sib.text ?? ""
       if (!raw.startsWith(":")) continue
       const rec = raw.slice(1).trim()
-      if (!/^[a-zA-Z_][A-Za-z0-9_]*$/.test(rec)) continue
+      if (!this.isErlangAtomName(rec)) continue
       return { module: first.text.slice(1), record: rec }
     }
     return undefined
@@ -2696,6 +2696,18 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
   // ==========================================================================
   // Pure-string helpers (no regex — M12 census, M49 #849)
   // ==========================================================================
+  /**
+   * Is this a bare Erlang atom name — `[a-zA-Z_][A-Za-z0-9_]*`?
+   *
+   * Character predicate, not a pattern. This runs on the text of an `ERROR` sibling node, which the
+   * grammar produced by splitting `#mod:rec` under error recovery; the caller has already confirmed
+   * the node TYPE and that the text starts with `:`, so only the remainder's spelling is in question
+   * and a name that could not be an atom must not be published as one.
+   */
+  private isErlangAtomName(s: string): boolean {
+    return isAtomLike(s)
+  }
+
   private stripQuotes(text: string): string {
     let out = ""
     for (let i = 0; i < text.length; i++) {
@@ -2739,4 +2751,15 @@ export class RealErlangAnalyzer implements ASTEngine.LanguageAnalyzer {
       endIndex: node.endIndex,
     }
   }
+}
+
+/** `[a-zA-Z_][A-Za-z0-9_]*`, decided by character class — never a pattern over source text. */
+function isAtomLike(s: string): boolean {
+  if (s.length === 0) return false
+  const first = s[0]!
+  const isAlpha = (c: string) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z")
+  const isAlnum = (c: string) => isAlpha(c) || (c >= "0" && c <= "9")
+  if (!(isAlpha(first) || first === "_")) return false
+  for (let i = 1; i < s.length; i++) if (!isAlnum(s[i]!)) return false
+  return true
 }

@@ -200,8 +200,31 @@ const IMPLICIT_OR_CONSTANT: ReadonlySet<string> = new Set([
  * Nothing here is inferred from the analyzer's own output — the list is julia's semantics, and the
  * `contains` oracle applies the same five names from the other side.
  */
-/** `Base.<leaf>` / `Core.<leaf>` — the spelling a julia EXTENSION of a base binding is written in. */
-const QUALIFIED_BASE_EXTENSION = /^(?:Base|Core)\.([A-Za-z_][A-Za-z0-9_]*!?)$/
+/**
+ * The modules whose binding a `M.<leaf>` declaration EXTENDS rather than nests under.
+ *
+ * A CLOSED, SPELLED-OUT list of two names, tested by exact membership on an AST node — never a text
+ * match. `Base` and `Core` are julia's two base modules; a declaration written `Base.length(v) = …`
+ * is not a function of module `Base`, it is julia's spelling for adding a method to the `length`
+ * generic, so the DECLARED NAME is the leaf.
+ */
+const BASE_EXTENSION_MODULES: ReadonlySet<string> = new Set(["Base", "Core"])
+
+/** Is this an identifier character in julia? ASCII rules only — the tree-sitter `identifier` node
+ *  has already decided the SHAPE, and `!` is folded into identifiers by the grammar. */
+function isJuliaIdentChar(c: string): boolean {
+  return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "!"
+}
+
+/** A leaf is `[A-Za-z_][A-Za-z0-9_]*` with an optional trailing `!`. Checked by char, and it must
+ *  START a name — a leading digit or a stray `!` is refused. */
+function isJuliaLeafName(s: string): boolean {
+  if (s.length === 0) return false
+  const first = s[0]!
+  if (!((first >= "a" && first <= "z") || (first >= "A" && first <= "Z") || first === "_")) return false
+  for (let i = 1; i < s.length; i++) if (!isJuliaIdentChar(s[i]!)) return false
+  return true
+}
 
 const SCOPE_TRANSPARENT_MACROS: ReadonlySet<string> = new Set(["eval", "static", "sync", "async", "time"])
 
@@ -1003,7 +1026,7 @@ export class RealJuliaAnalyzer {
           // name is `length` and the qualified path is its `qualifiedName`, which is the same
           // convention every owned symbol already follows and the spelling that lets a BARE call
           // site in another file bind to it.
-          const leaf = this.declaredLeafName(name)
+          const leaf = this.declaredLeafName(name, sig ? this.pos(sig, 0) : null)
           pushSym({
             name: leaf.name,
             qualifiedName: leaf.qualifiedName,
@@ -1121,7 +1144,7 @@ export class RealJuliaAnalyzer {
           // `Base.length(v) = …` is the SHORT form of the same extension, and it needs the same leaf
           // rewrite as the long form — the corpus prefers this form, so fixing only `function … end`
           // would have addressed a minority of the class.
-          const leaf = this.declaredLeafName(calleeRaw)
+          const leaf = this.declaredLeafName(calleeRaw, lhs)
           const name = leaf.name
           pushSym({
             name,
@@ -2271,13 +2294,48 @@ export class RealJuliaAnalyzer {
    * rule — which requires every declaration of a key to carry the SAME non-empty qualifiedName —
    * reads that as ONE binding with N methods, which is exactly what julia says it is.
    */
-  private declaredLeafName(name: string): { name: string; qualifiedName?: string } {
-    const m = QUALIFIED_BASE_EXTENSION.exec(name)
-    // A BARE name is unchanged. A qualified path that is NOT a `Base`/`Core` extension of the form
-    // `Base.<leaf>` (a nested path such as `Base.@kwdef`, or a qualified name in another module) is
-    // left exactly as it was: this rule covers the extension spelling and nothing else.
-    if (!m) return { name }
-    return { name: m[1]!, qualifiedName: name }
+  private declaredLeafName(
+    name: string,
+    calleeNode?: Node | null,
+  ): { name: string; qualifiedName?: string } {
+    // THE AST DECIDES THE SHAPE; the string is only read afterwards to confirm it. A `Base.<leaf>`
+    // extension is a `field_expression` with exactly two named children: a bare `identifier` naming a
+    // base module, and a bare `identifier` naming the leaf. Anything else — a deeper path
+    // (`Base.foo.bar`), a macro (`Base.@kwdef` is a `macrocall_expression`, never a
+    // `field_expression`), a quoted operator (`Base.:(==)`), a parametric head — has a different node
+    // shape and is left exactly as it was. That is the whole rule, and it is a structure test.
+    const fe = this.baseExtensionField(calleeNode)
+    if (!fe) return { name }
+    const kids = this.namedChildren(fe)
+    if (kids.length !== 2) return { name }
+    const receiver = kids[0]!
+    const leafNode = kids[1]!
+    if (receiver.type !== "identifier" || leafNode.type !== "identifier") return { name }
+    const moduleName = receiver.text.trim()
+    if (!BASE_EXTENSION_MODULES.has(moduleName)) return { name }
+    const leaf = leafNode.text.trim()
+    if (!isJuliaLeafName(leaf)) return { name }
+    // The node walk and the spelled name must AGREE, or the name did not come from this node and the
+    // caller passed something the tree does not corroborate. Refusing is the safe side.
+    if (name !== `${moduleName}.${leaf}`) return { name }
+    return { name: leaf, qualifiedName: name }
+  }
+
+  /** Reach the `field_expression` that spells a callable, unwrapping the wrappers the grammar puts
+   *  between a signature and its callee. Returns null when there is no such node. */
+  private baseExtensionField(calleeNode?: Node | null): Node | null {
+    let n: Node | null = calleeNode ?? null
+    for (let i = 0; i < 6 && n; i++) {
+      if (n.type === "field_expression") return n
+      if (n.type === "call_expression" || n.type === "parametrized_type_expression" ||
+          n.type === "typed_expression" || n.type === "where_expression" ||
+          n.type === "parenthesized_expression") {
+        n = this.pos(n, 0)
+        continue
+      }
+      return null
+    }
+    return null
   }
 
   private rel(

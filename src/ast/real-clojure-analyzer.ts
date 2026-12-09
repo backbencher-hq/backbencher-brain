@@ -512,6 +512,20 @@ export function endsWithIgnoreCase(s: string, suffix: string): boolean {
   return s.slice(s.length - suffix.length).toLowerCase() === suffix.toLowerCase()
 }
 
+/**
+ * Is this file written in the CLJS DIALECT — `.cljs` or `.cljc`?
+ *
+ * The name says exactly what the caller asks: `cljsDialectFile` decides whether a bare `cljs.core`
+ * protocol is this language's. **`.clj` is deliberately NOT here** — the previous spelling
+ * `/\\.clj[sc]$/i` required a character AFTER `clj`, so plain `.clj` never matched, and preserving
+ * that is the point: `.clj` is Clojure, not ClojureScript, and `.cljc` is a reader-conditional shared
+ * file that this lane treats as the cljs dialect. Character predicate, case-insensitive, no pattern.
+ */
+export function isCljsDialectFile(filePath: string): boolean {
+  const lower = filePath.toLowerCase()
+  return lower.endsWith(".cljs") || lower.endsWith(".cljc")
+}
+
 /** Split on WHITESPACE by character code — the boundary the old text test allowed. */
 export function whitespaceTokens(s: string): string[] {
   const out: string[] = []
@@ -571,7 +585,7 @@ export function splitOnNamespaceSeparators(s: string): string[] {
 export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
   analyze(rootNode: Node, content: string, filePath: string): ASTEngine.ParseResult {
     // CLJ-D90: the file's own dialect decides whether a bare cljs.core protocol is the language's.
-    const cljsDialectFile = /\.clj[sc]$/i.test(String(filePath ?? ""))
+    const cljsDialectFile = isCljsDialectFile(String(filePath ?? ""))
     // ── CLJ-EX3 (2026-10-20, Lead ruling): EDN IS DATA, NOT CODE ─────────────
     //
     // MEASURED BEFORE THE RULE: the production router sends `.edn` to this lane

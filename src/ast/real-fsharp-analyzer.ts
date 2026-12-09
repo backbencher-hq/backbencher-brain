@@ -2945,7 +2945,7 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
     // would NOT match is a claim that buys nothing.
     const namespaceRootOf = (target: string): string | null => {
       if (target.length === 0) return null
-      const segs = target.split(/\.|::|:/).filter((x) => x.length > 0)
+      const segs = splitNamespacePath(target)
       for (let n = segs.length; n >= 1; n--) {
         const cand = segs.slice(0, n).join(".")
         if (LANGUAGE_NAMESPACE_ROOTS.includes(cand)) return cand
@@ -4798,4 +4798,31 @@ export class RealFsharpAnalyzer implements ASTEngine.LanguageAnalyzer {
       endIndex: node.endIndex,
     }
   }
+}
+
+/**
+ * Split a qualified F# name into segments on `.`, `::` and `:` — by character, never by pattern.
+ *
+ * `::` is tested BEFORE `:` so the two-character separator is consumed whole rather than leaving an
+ * empty segment, which is exactly the alternation order the old expression encoded. Empty segments
+ * are dropped, matching the previous filter. This MIRRORS `incoming-rule.ts namespaceMatchOf`; the
+ * two must agree or a claim attached here is refuted by the verifier's own rule.
+ */
+export function splitNamespacePath(target: string): string[] {
+  const out: string[] = []
+  let start = 0
+  let i = 0
+  while (i < target.length) {
+    const c = target[i]!
+    let len = 0
+    if (c === ".") len = 1
+    else if (c === ":") len = target[i + 1] === ":" ? 2 : 1
+    if (len > 0) {
+      if (i > start) out.push(target.slice(start, i))
+      i += len
+      start = i
+    } else i += 1
+  }
+  if (i > start) out.push(target.slice(start, i))
+  return out
 }

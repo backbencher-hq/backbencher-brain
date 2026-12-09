@@ -3138,7 +3138,7 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (claimed) continue
       const target = String(rel.target ?? "")
       // Guard 1: a bare name has no separator. `scala.Int` is the dotted pass's question.
-      if (target.length === 0 || /[.:]/.test(target)) continue
+      if (target.length === 0 || hasQualifierSeparator(target)) continue
       // Guard 2: exact spelling in the closed list.
       if (!bareSet.has(target)) continue
       // Guard 4: this file declares it -> it is naming its own type.
@@ -5699,4 +5699,14 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     return null
   }
+}
+
+/** Does this spelling carry a qualifier separator (`.` or `:`)? Character test, not a pattern:
+ *  `scala.Int` is the dotted pass's question and `scala:Int` is a path, and a BARE name has neither. */
+export function hasQualifierSeparator(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]!
+    if (c === "." || c === ":") return true
+  }
+  return false
 }
