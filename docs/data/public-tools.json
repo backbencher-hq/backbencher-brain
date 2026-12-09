@@ -8,7 +8,7 @@
   "tools": [
     {
       "name": "bb_search",
-      "description": "Unified indexed retrieval for symbol lists, content, exact symbol source, or files. This is retrieval, not natural-language explanation or code analysis. `symbols` (default) searches indexed symbol NAMES with exact, prefix and substring phases, optional case folding (default: case-insensitive over every Unicode case pair), exact-name restriction, regex name matching (the query is then a JavaScript RegExp source, validated and bounded), language/symbolKind filters (case-insensitive against the indexed vocabulary), snippets and paging; it answers as text lines plus a final machine-readable match-set line (`[match-set] searchMode=symbols totalMatches=… returned=… truncated=… staleCount=…`) so a short page is never read as a complete one. `content` searches the indexed symbol corpus — name, qualified name, docstring and the stored bounded symbol body — case-insensitively, and answers as JSON declaring the match set (`total`, `returned`, `truncated`, `truncationReason`), HOW it matched (`matchMode` phrase when the query appeared verbatim, terms when nothing matched verbatim and the query's content words were matched instead, with `termMatch` naming which words carried the best hit), `bodyCoverage` ({ withBody, symbols, ratio }) so 'nothing matched' is distinguishable from 'nothing could match', and a freshness block. `symbol` returns the exact indexed symbol record(s) with a bounded source slice (`source`, capped at 2,000 characters with `sourceTruncated` declaring a cut), byte bounds, language and per-match freshness, declaring `found` and `totalMatches` (the complete match set; this mode has no paging). `fileId` is the project-scoped file identity `<projectId>:<relativePath>` in every mode; the machine path is published separately as `absolutePath`. `file` returns current source for one indexed project-relative file, bounded to 100,000 characters with `contentLength`/`truncated` and a file-scoped freshness block; it never auto-refreshes. `symbol`, `content` and `symbols` modes auto-refresh stale files they touch within a bounded budget and declare the decision in an `autoRefresh` field; `refresh:false` opts out. Stale rows carry `stale:true` and the freshness block's remediation names the manual reindex command (file scope names that exact file). `limit` is a page size and a work budget: 0 returns no rows, values above 2000 are refused rather than clamped, and `limit`/`offset` are accepted only by the modes that page (`symbols`, `content`). `language`/`symbolKind` values the index does not contain are errors naming the indexed vocabulary; options a mode cannot honour are refused naming that mode's accepted set; an invalid regex is a named error; a candidate cap, projection cap or time budget is reported as `truncated` with `truncationReason` instead of a complete-looking page.",
+      "description": "Unified indexed retrieval for symbol lists, content, exact symbol source, or files. This is retrieval, not natural-language explanation or code analysis. `symbols` (default) searches indexed symbol NAMES with exact, prefix and substring phases, optional case folding (default: case-insensitive over every Unicode case pair), exact-name restriction, regex name matching (the query is then a JavaScript RegExp source, validated and bounded), language/symbolKind filters (case-insensitive against the indexed vocabulary), snippets and paging; it answers as text lines plus a final machine-readable match-set line (`[match-set] searchMode=symbols totalMatches=… returned=… truncated=… staleCount=…`) so a short page is never read as a complete one. `content` searches the indexed symbol corpus — name, qualified name, docstring and the stored bounded symbol body — case-insensitively, and answers as JSON declaring the match set (`total`, `returned`, `truncated`, `truncationReason`) with a PAGE cut reported separately (`pageCut`, `nextOffset`) so a short page is never read as the whole answer, HOW it matched (`matchMode` phrase when the query appeared verbatim, terms when nothing matched verbatim and the query's content words were matched instead, with `termMatch` naming which words carried the best hit), `bodyCoverage` ({ withBody, symbols, ratio }) so 'nothing matched' is distinguishable from 'nothing could match', and a freshness block. `symbol` returns the exact indexed symbol record(s) with a bounded source slice (`source`, capped at 2,000 characters with `sourceTruncated` declaring a cut), byte bounds, language and per-match freshness, declaring `found`, `totalMatches` (the true match-set size) and `returned` (this page). It pages: `limit` defaults to 15 (`pageLimit`, with `pageLimitIsDefault` so the caller can see which bound applied), `offset` walks it, `truncated`/`truncationReason` say whether the page is the whole set, and `nextOffset` continues. Two independent bounds apply and are declared separately — the page limit and a serialized-payload ceiling (`payload-byte-cap`), so a large page is delivered only up to the byte ceiling rather than as a multi-megabyte answer. `fileId` is the project-scoped file identity `<projectId>:<relativePath>` in every mode; the machine path is published separately as `absolutePath`. `file` returns current source for one indexed project-relative file, bounded to 100,000 characters with `contentLength`/`truncated` and a file-scoped freshness block; it never auto-refreshes. `symbol`, `content` and `symbols` modes auto-refresh stale files they touch within a bounded budget and declare the decision in an `autoRefresh` field; `refresh:false` opts out. Stale rows carry `stale:true` and the freshness block's remediation names the manual reindex command (file scope names that exact file). `limit` is a page size and a work budget: 0 returns no rows, values above 2000 are refused rather than clamped, and `limit`/`offset` are accepted only by the modes that page (`symbols`, `content`). `language`/`symbolKind` values the index does not contain are errors naming the indexed vocabulary; options a mode cannot honour are refused naming that mode's accepted set; an invalid regex is a named error; a candidate cap, projection cap or time budget is reported as `truncated` with `truncationReason` instead of a complete-looking page.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -36,7 +36,7 @@
           },
           "limit": {
             "type": "number",
-            "description": "max results (default 15; 0 returns no rows; above 2000 is refused; whole number). symbols/content modes page; symbol mode returns the COMPLETE match set when omitted and pages when given (its `totalMatches` is always the complete set size)"
+            "description": "max results (default 15; 0 returns no rows; above 2000 is refused; whole number). Pages in every mode; symbol mode defaults to 15 rather than returning the whole match set, and a large page is still capped by a declared serialized-payload ceiling (`truncationReason: payload-byte-cap`). `totalMatches` always reports the complete set size"
           },
           "language": {
             "type": "string",
@@ -64,7 +64,7 @@
           },
           "offset": {
             "type": "number",
-            "description": "pagination offset (default 0). symbols/content modes, and symbol mode when `limit` is given"
+            "description": "pagination offset (default 0). Honoured by every paging mode, including `symbol` mode without `limit` (which pages at its default of 15)"
           },
           "refresh": {
             "type": "boolean",
@@ -377,7 +377,7 @@
     },
     {
       "name": "bb_patterns",
-      "description": "Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters. Orphan confidence is derived from evidence (0.30-0.70); anti-pattern confidence is 0.60-0.90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census. Architecture and code-quality analysis are planned, not yet executable.",
+      "description": "Detect orphaned code, framework patterns, and anti-patterns, ranked by confidence, with staleness markers when a finding's file changed after indexing. Use scope=orphaned for dead code; scope=all (default) for the full pattern scan with the optional class/confidence filters. Orphan confidence is derived from evidence (0.30-0.70); anti-pattern confidence is 0.60-0.90; framework findings carry a fixed 0.6. `limit` is one bounded page (maximum 500) and the answer names the full census; `timeBudgetMs` bounds the SCAN itself (default 20000, 0 = no clock bound), and a scan that hits it declares itself PARTIAL and says which phases did not run rather than returning a short list that reads as complete. Architecture and code-quality analysis are planned, not yet executable.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -419,6 +419,13 @@
             "maximum": 1,
             "description": "drop findings below this confidence (default 0 = report everything, ranked). Orphan confidence is evidence-derived and spans 0.30-0.70; anti-pattern confidence spans 0.60-0.90; framework findings are a fixed 0.6"
           },
+          "timeBudgetMs": {
+            "type": "number",
+            "default": 20000,
+            "minimum": 0,
+            "maximum": 600000,
+            "description": "wall-clock ceiling for the whole scan in milliseconds (default 20000, maximum 600000; 0 = no clock bound). `limit` bounds the PAGE; it never bounded the SCAN, and a 2-row page used to cost 126 s on a 5,711-file index — past the 90 s client timeout. The ceiling is checked BETWEEN statements and never inside one, so a scan that reaches it stops and declares which phases did not run: the answer then says `PARTIAL` and `AT LEAST`, the budget block names `phasesCompleted` and `phasesSkipped`, and the candidate set is NOT attempted at all when a channel that clears candidates did not finish — so a partial answer reports zero candidates with `candidatesAttempted: false`, never a short list that reads like a complete one. Pass 0 for the complete census"
+          },
           "history": {
             "type": "boolean",
             "default": false,
@@ -453,6 +460,7 @@
           "includeFramework": true,
           "includeAntiPatterns": true,
           "confidenceThreshold": 0,
+          "timeBudgetMs": 20000,
           "history": false,
           "recordRun": false
         },

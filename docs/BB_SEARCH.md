@@ -70,13 +70,36 @@ line:
 ```
 
 `totalMatches` is the size of the ranked match set the page was cut from;
-`returned` is the page; `truncated` is true when a candidate cap or the noise
-filter kept matches out; `truncationReason` is appended when truncated.
+`returned` is the page; `truncated` is true when a bound cut the answer, and
+`truncationReason` names which (`candidate-cap:<phase>`, `noise-filter`,
+`page-limit`). Those are different facts and the line keeps them apart: a
+`page-limit` means there is more of the SAME set to page through, while a
+candidate cap means matches were never transferred.
+
+When a **candidate cap** fires the count is a **floor**, not a total, and the
+field is renamed to say so:
+
+```
+[match-set] searchMode=symbols totalMatchesAtLeast=29667 returned=2000 truncated=true ... totalMatchesComplete=false
+```
+
+The candidate budget scales with `offset + limit`, so a capped count moves with
+the page (`limit:2000` → 29,667 rows vs `offset:19000` → 80,937 on the same
+index). It is labelled rather than replaced because computing the true size means
+scanning the whole corpus on every page — the cost the cap exists to avoid. A cap
+is the **only** thing that makes the number a floor: the noise filter drops rows
+the query matched from an otherwise complete set, so that case keeps an exact
+count with a `noise-filter` reason.
 
 **`content`** is JSON:
 
 - `searchMode: "content"`, `query`, `total` (match set), `returned` (page),
-  `truncated`, optional `truncationReason`
+  `truncated`, optional `truncationReason`, and the PAGE bound declared apart
+  from the scan bound: `pageCut` (true when this page is not the whole match set)
+  and `nextOffset` (the offset that continues it, `null` at the end). `truncated`
+  is true when EITHER bound fired; `pageCut` answers "is there more of this set",
+  which `truncated` alone could not (a short page used to carry
+  `truncated: false` beside `total: 4, returned: 1`)
 - `matchMode`: `phrase` when the query appeared verbatim, `terms` when nothing
   matched verbatim and the query's content words were matched instead
 - `termMatch`: on the terms route, `{ queryTerms, topMatched }` — the words that
@@ -93,9 +116,18 @@ filter kept matches out; `truncationReason` is appended when truncated.
 **`symbol`** is JSON: `matches[]` with `id`, `fileId`, `absolutePath`,
 `name`, `symbolType`, `lineStart`, `byteStart`, `byteEnd`, `language`,
 `relativePath`, `stale`, `source` and `sourceTruncated`; plus `found`,
-`totalMatches`, `returned`, `truncated` (true only when `limit` produced a page
-smaller than the set), optional `truncationReason`/`nextOffset`, and a
-`freshness` block. The exact-symbol mode returns the symbol's SOURCE, not only
+`totalMatches` (the TRUE match-set size), `returned` (this page), `pageLimit` and
+`pageLimitIsDefault` (the bound that actually applied, and whether it was ours),
+`truncated`/`truncationReason`, `nextOffset`, and a `freshness` block.
+
+`symbol` mode **pages**. An omitted `limit` used to mean "the complete match set",
+which for a common name is an unbounded answer — a symbol declared 7,839 times
+came back as a 4.4 MiB payload in 15 s. The default is now a declared page of 15,
+and a caller who wants more passes `limit` (the door still refuses above 2,000).
+Two independent bounds apply and are named separately: the page limit
+(`truncationReason: "page-limit"`) and a serialized-payload ceiling
+(`"payload-byte-cap"`, with `payloadChars`/`payloadMaxChars` reported). `offset`
+is honoured whether or not `limit` is given. The exact-symbol mode returns the symbol's SOURCE, not only
 its record: `source` is the bytes between the indexed `byteStart`/`byteEnd`,
 bounded to 2,000 characters, and `sourceTruncated` declares any cut (the bound,
 or a file shorter than the indexed span). `sourceUnavailable` names why the
@@ -134,13 +166,22 @@ command, because it does not accept `refresh`.
 ## Bounds and failure modes
 
 - Candidate caps scale with the page and are reported as `truncated` with a
-  `truncationReason`; a short page is never presented as a complete one.
+  `truncationReason`; a short page is never presented as a complete one, and a
+  capped count is labelled `totalMatchesAtLeast` rather than presented as exact.
+- A PAGE cut is its own declared bound in every paging mode (`page-limit`, plus
+  `pageCut`/`nextOffset` in `content` and `nextOffset` in `symbol`/`symbols`), so
+  "there is more of this set" is readable without inferring it from a reason
+  string. A genuinely empty match set still says `no results`; an empty PAGE over
+  a non-empty set says so and names the count.
 - Content scans are bounded by phase caps on large corpora; a capped phase sets
   `truncated`.
 - Regex matching scans at most 20,000 candidate names and runs under a 2,000 ms
   matching budget enforced by terminating the worker. A cut scan returns a
   declared bounded answer ("this is NOT a complete answer"), never a silent empty
   page. Worker startup is not charged to the matching budget.
+- `symbol` mode with a `filePath` the index does not contain is a named refusal
+  (`filePath is not indexed: <path>`), not an empty success — an unknown file and
+  a file with no such symbol are different answers.
 - An invalid pattern raises a named `InvalidRegexError` (through MCP: `isError`
   with `invalid regex "<pattern>": <reason>`), before the index is opened.
 - `exact` + `regex` is refused; `limit > 2000` is refused; unknown
