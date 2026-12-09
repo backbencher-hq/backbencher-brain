@@ -106,7 +106,7 @@ async function main(): Promise<void> {
     for (const bound of ["truncated", "truncationReason", "shownCount", "totalCountIfKnown", "budget", "traversal", "countVerification", "payloadBytes"]) {
         check(`A1: bb_impact bound "${bound}" is inside head -c ${HEAD_BYTES}`, head(impactText).includes(`"${bound}"`))
     }
-    check("A1: bb_impact declares the byte-budget vocabulary on every answer", impact?.summary?.byteBudgetRule === "payload-byte-budget-exhausted" && typeof impact?.summary?.byteBudgetExhausted === "boolean", JSON.stringify({ rule: impact?.summary?.byteBudgetRule, exhausted: impact?.summary?.byteBudgetExhausted }))
+    check("A1: bb_impact names the RULE and reports its STATE separately (IMP-006)", impact?.summary?.byteBudgetRule === "payload-byte-budget" && typeof impact?.summary?.byteBudgetExhausted === "boolean" && impact?.summary?.byteBudgetExhausted === ((impact?.summary?.droppedRows ?? 0) > 0), JSON.stringify({ rule: impact?.summary?.byteBudgetRule, exhausted: impact?.summary?.byteBudgetExhausted, dropped: impact?.summary?.droppedRows }))
     check("A1: bb_impact summary.shownCount <= summary.budget.maxNodes", typeof impact?.summary?.shownCount === "number" && impact?.summary?.shownCount <= (impact?.summary?.budget?.maxNodes ?? -1), JSON.stringify({ shown: impact?.summary?.shownCount, max: impact?.summary?.budget?.maxNodes }))
     // positive control: the real answer keeps its counts and rows
     check("A1-control: real bb_impact answer keeps counts and rows", impact?.summary?.shownCount === impact?.data?.impact?.length && (impact?.summary?.totalCountIfKnown ?? -1) >= (impact?.summary?.shownCount ?? 0) && (impact?.summary?.shownCount ?? 0) > 0, JSON.stringify({ shown: impact?.summary?.shownCount, rows: impact?.data?.impact?.length, total: impact?.summary?.totalCountIfKnown }))
@@ -131,7 +131,7 @@ async function main(): Promise<void> {
     for (const bound of ["truncated", "totalNodesAvailable", "maxNodes", "maxLinks", "offset", "nextOffset", "payloadBytes"]) {
         check(`A3: bb_visualize bound "${bound}" is inside head -c ${HEAD_BYTES}`, head(vizText).includes(`"${bound}"`))
     }
-    check("A3: bb_visualize declares the byte-budget vocabulary on every answer", viz?.summary?.byteBudgetRule === "payload-byte-budget-exhausted" && typeof viz?.summary?.byteBudgetExhausted === "boolean")
+    check("A3: bb_visualize names the RULE and reports its STATE separately (IMP-006)", viz?.summary?.byteBudgetRule === "payload-byte-budget" && typeof viz?.summary?.byteBudgetExhausted === "boolean" && viz?.summary?.byteBudgetExhausted === ((viz?.summary?.droppedRows ?? 0) > 0), JSON.stringify({ rule: viz?.summary?.byteBudgetRule, exhausted: viz?.summary?.byteBudgetExhausted }))
     check("A3-control: bb_visualize json keeps its nodes/links", Array.isArray(viz?.data?.nodes) && (viz?.data?.nodes?.length ?? 0) > 0 && Array.isArray(viz?.data?.links), JSON.stringify({ nodes: viz?.data?.nodes?.length }))
 
     const analyzeText = (await raw("bb_analyze", { mode: "impact", target: "hub" })).text
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
     for (const bound of ["truncated", "truncationReason", "nodeBudget", "depthCap", "totalSymbols", "totalSymbolsIfKnown", "payloadBytes"]) {
         check(`A4: bb_analyze-impact bound "${bound}" is inside head -c ${HEAD_BYTES}`, head(analyzeText).includes(`"${bound}"`))
     }
-    check("A4: bb_analyze-impact declares the byte-budget vocabulary on every answer", analyze?.summary?.byteBudgetRule === "payload-byte-budget-exhausted" && typeof analyze?.summary?.byteBudgetExhausted === "boolean")
+    check("A4: bb_analyze-impact names the RULE and reports its STATE separately (IMP-006)", analyze?.summary?.byteBudgetRule === "payload-byte-budget" && typeof analyze?.summary?.byteBudgetExhausted === "boolean" && analyze?.summary?.byteBudgetExhausted === ((analyze?.summary?.droppedRows ?? 0) > 0), JSON.stringify({ rule: analyze?.summary?.byteBudgetRule, exhausted: analyze?.summary?.byteBudgetExhausted }))
     check("A4-control: bb_analyze impact keeps its counts", typeof analyze?.summary?.totalSymbols === "number" && analyze?.summary?.totalSymbols === analyze?.data?.totalSymbols, JSON.stringify({ summary: analyze?.summary?.totalSymbols, data: analyze?.data?.totalSymbols }))
 
     // ═══ B. BYTE BUDGET — mechanism, unit-tested with an oversized payload ═══

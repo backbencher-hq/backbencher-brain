@@ -254,7 +254,17 @@ export function boundedResult(summary: Record<string, unknown>, data: Record<str
   // first time only in the pathological case.
   declared.droppedRows = declared.droppedRows ?? 0
   declared.droppedByArray = declared.droppedByArray ?? {}
-  declared.byteBudgetRule = "payload-byte-budget-exhausted"
+  // IMP-006 — A RULE NAME MUST NOT REPORT ONE OF ITS TWO STATES AS IF IT WERE
+  // THE OTHER. This field used to read "payload-byte-budget-exhausted" on EVERY
+  // answer, including the 6/6 measured answers that carried
+  // `byteBudgetExhausted:false` and `droppedRows:0`. A reader keying on the rule
+  // name to learn WHY a payload was cut was told a cut happened on every call.
+  //
+  // The two facts are now separate and each says only its own thing:
+  //   byteBudgetRule        the name of the RULE, always "payload-byte-budget"
+  //   byteBudgetExhausted   whether that rule actually fired
+  //   truncationReason(s)   the exhausted token, only when it did (set above)
+  declared.byteBudgetRule = "payload-byte-budget"
   declared.byteBudgetExhausted = (declared.droppedRows as number) > 0
   // payloadBytes is the size of the answer the caller receives. Setting it
   // changes the digit count, so it is settled with one extra serialization
