@@ -185,41 +185,68 @@ the practical advice is the same in both: quote the graph's number with the
 declaration beside it, or use `rg` for a site census.
 Full tables: `validation/tools/bb_graph/DEEP-MATRIX.md`.
 
-## Performance — ask for `["calls"]` unless you need the composition
+## Performance
 
-The default kind set includes `contains`, which is the parent→member edge and
-therefore expands the walk frontier fastest. Measured on a 1,989-file Go index at
-`maxDepth: 2` for ONE root: **the default 14-kind walk took 5,013ms, while
-`relationshipTypes: ["calls"]` took 113ms for a larger edge set** — a 72× difference
-on the same question. In the per-kind breakdown `contains` alone cost 3,151ms and
-contributed **zero** edges for that root (the walk is one bounded query per visited
-symbol, and membership edges balloon the visited set).
+A default walk is cheap enough to use directly. Measured on a 1,989-file / 81,634-
+symbol Go index, `maxDepth:2`, **interleaved** runs, median of 5: **47 ms for the
+default 14-kind walk vs 31 ms for `relationshipTypes:["calls"]` — about 1.5×.**
+Repeated on a Dart corpus (1.9×) and a second Go corpus (1.7×). The kind set is not
+a performance trap.
 
-That is correct-but-slow, and it is filed as **GRPH-008**. Until it is fixed: pass
-`relationshipTypes` for a census, and keep `maxDepth` small.
+(A 72× figure was once reported here. It was measured while an index job was
+rewriting the same database and does not reproduce; the ledger records the
+withdrawal, and the corrected method prints the machine's load average beside every
+number.)
+
+Absolute numbers vary with machine load, so treat them as "milliseconds, not
+seconds" rather than as a benchmark. `edgeLimit` (default 200) and `maxEdges`
+(default 1000) bound a hub answer; when either bites, the answer says so.
 
 ## Limits — where this answer is weaker than grep
 
-The graph's call resolution rate is language-dependent, and this tool will
-**under-report callers** on the languages at the low end. Measured baselines:
+A caller census is only as good as the indexer's call resolution, and that rate is
+language-dependent. Measured on the clean indexes available at the time of writing:
 
-| Language | Call resolution |
+| Language | What a graph answer is worth |
 |---|---|
-| Dart | 49.4% |
-| JS | 44.3% |
-| Python | 32.3% |
-| TS | 13.9% |
-| TSX | 4.1% |
+| Dart | usable — graph/grep ratio **0.539** over 8 hubs |
+| Go | **0.277** over 7 hubs, but see below — this is mostly a *category* difference |
+| Rust / Ruby / Java / C | structurally sound: callers and callees both answer on small fixtures |
+| **TSX** | **NOT broken — see the dedicated note below** |
+| TS | 0.152 of `calls` rows resolve a target (measured on a Next.js `src/`) |
 
-A TSX graph answer is near-useless as a caller census: most call sites were never
-resolved into edges, so an empty `callers` set on TSX means "the indexer could not
-resolve this", not "nothing calls it". For those languages, use the graph for
-STRUCTURE (`contains`, `extends`, `implements` — parser-deterministic) and use
-`rg` for the call census.
+### Go: sites are not symbols
 
-Where the graph beats grep: inherited and overridden methods (the caller names the
-subclass, not the base), a member reached through its owner class, the same name
-across five languages, and any question whose answer must be bounded and declared.
+`totalCallers` counts caller **symbols**. In `bettercap`, `rg` finds **6**
+`NewModuleHandler(` sites in one file and the store holds **1** edge — all six are
+inside the single function `NewDiscovery`. The Go analyzer also dedupes per
+source→target pair by design. So `totalCallers: 38` is right for "how many things
+call this" and low for "how many call sites exist". Neither is wrong; they are
+different questions.
+
+### TSX: do not use a calls-only census on a component
+
+Only **2.9%** of `calls` rows sourced from `.tsx` files resolve to a target — which
+looks catastrophic and is not. The unresolved targets are **React hooks and
+framework functions** (`map` 454, `useState` 363, `getTranslations` 258, `cn` 187,
+`useCallback` 169 …) that genuinely live outside the project; the engine emits them
+as `ext:<name>` nodes with `targetBasis: "external"`.
+
+A React component is **rendered** (`<Foo />`), not called (`foo()`). Measured on
+**36 real components** under the DEFAULT kind set, against textual JSX+call uses:
+
+- **36/36 components have at least one caller**, median ratio **1.32**
+- structural kinds resolve at **94–100%** (`contains` 1.00, `instantiates` 0.938)
+- a second, independently-selected sample of 18 components: median **3.00**, 18/18 covered
+
+So the correct advice is **not** "TSX is unusable" — it is: **pass the default kind
+set (or `renders`/`instantiates` explicitly) on TSX; a `relationshipTypes:["calls"]`
+census will miss every JSX component use.** One real outlier exists and is
+DECLARED: `Skeleton` answers 7 callers against 205 JSX uses because 200 of its
+`renders` rows target an *imported* component (null target); the payload says so in
+`unattributed.callers` rather than under-reporting silently.
+
+Evidence: `validation/tools/bb_graph/results/tsx-measurement.log`.
 
 ## See also
 

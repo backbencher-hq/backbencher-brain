@@ -469,3 +469,36 @@ observation was the correct one. A later reader must not take the "0 GB" as a re
 **Also:** the fence is the sharp edge here. Reading a `resolved` count mid-pass measures the DELETE
 half of a delete-and-reinsert cycle. A count taken during phase 1 is not a smaller count, it is a
 different question.
+
+### `OW-8` CONFIRMED BY EXPERIMENT (2026-12-09, 06:15)
+
+The configuration hypothesis was tested, not argued. TypeScript lane, same store, same corpus, same
+frozen `dist/`, only the env vars changed:
+
+```
+dead run  (no env)                          : phase 1 at 105 min, 96 GB written, 2 /tmp/etilqs_*
+                                              spills, WAL frozen 54 min, resolved falling
+this run  (TEMP_STORE=MEMORY, CACHE_MB=512) : phase 1 progressing normally, /tmp/etilqs_* EMPTY,
+                                              writes now land in the database
+```
+
+Resolved over four samples two minutes apart, this run: **1,031,629 → 1,075,470 → 1,089,542 →
+1,118,383**.
+
+**THE FLEET-WIDE CONSEQUENCE, and it is the important part.** A 2 MB page cache produces a slowdown
+that is indistinguishable from outside from a hang, an OOM, or contention. So:
+
+> **Any lane whose derive phase died by TIMEOUT rather than by a module error must re-run with
+> `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512` before its `partial` is recorded as a property
+> of the corpus.**
+
+Named candidates, verified `partial` today: **c-family's nlohmann**, **dart's flutter?? (measured
+2974 files, partial)**, **kotlin** (5,805 files), **swift** (488 files). Each is another lane's store;
+the rule is written here and the re-runs are dispatched by the lead, not by whichever lane noticed.
+
+**AND A MEASUREMENT CORRECTION, because I got this wrong twice in ten minutes.** I told the lane to
+watch "WAL growing vs frozen" as the signal, then used a static WAL size against it. Both were wrong:
+a WAL file that stops growing at a fixed size is a WAL being **checkpointed and reused**, not a WAL
+with no commits — its frame count stayed at `0x1000` while writes cycled. **A file size is not a
+progress proxy. `resolved` count over time is.** The lane's own read was correct and mine was the
+error.

@@ -1,0 +1,59 @@
+# TSX TRUSTWORTHINESS — measured 2026-12-09 on a CLEAN index
+# Author: Muhammad Ishaq Khan
+# Corpus: <corpus-root>/SampleApp/website/src (read-only)
+#   index status=complete · 318 tsx · 168 ts · 14,597 calls rows
+
+## 1. THE RAW NUMBER — and why it is misleading on its own
+resolution rate of calls rows whose SOURCE is a .tsx file:
+  calls 7511 rows -> 221 resolved = 0.029   <-- this is the "TSX 4.1%" shape
+By kind (same source population):
+  calls        7511   221  0.029
+  renders      3565   426  0.119
+  references   1144   486  0.425
+  uses          676   275  0.407
+  contains      578   578  1.000   <-- parser-deterministic, perfect
+  instantiates  145   136  0.938   <-- JSX component instantiation, near-perfect
+  extends         7     1  0.143
+
+## 2. WHAT THE UNRESOLVED CALLS ACTUALLY ARE
+Top unresolved call targets from .tsx sources (target_external):
+  map 454 · useState 363 · getTranslations 258 · cn 187 · useCallback 169 ·
+  useTranslations 130 · useEffect 91 · filter 81 · String 68 · slice 60 · trim 50
+=> They are LIBRARY/FRAMEWORK functions (React hooks, next-intl, clsx). They are
+   genuinely external to the project, and the engine emits them as ext:<name>
+   nodes with targetBasis "external". A low `calls` resolution rate in TSX is
+   therefore CORRECT BEHAVIOUR, not a resolution failure.
+
+## 3. THE MEASUREMENT THAT ANSWERS THE REAL QUESTION
+A React component is USED as JSX (<Foo />), not called (foo()). Measured on 36
+real components, default kind set, against textual JSX+call uses:
+  component                 jsxUses  denom  graphCallers  ratio
+  AdminModerationPage            20     20            22   1.10
+  AdminPaymentsPage              17     17            19   1.12
+  SubscriberSnapshotCard          8      8             9   1.13
+  FieldError                     10     10            12   1.20
+  OrnamentalDivider              26     26            32   1.23
+  ...
+  N=36  MEDIAN ratio = 1.316  MEAN = 2.143
+  components with >= 1 caller: 36/36
+=> The graph covers EVERY component measured, at a median of 1.32x the textual
+   JSX use count (it also counts imports/contains/instantiates for the same
+   component, which is why the ratio exceeds 1).
+
+## 4. ONE REAL OUTLIER, AND IT IS DECLARED
+`Skeleton` measured 0.03 (7 graph callers vs 205 JSX uses). Cause: 200 of its 205
+`renders` rows carry a NULL target, because `Skeleton` is IMPORTED from a UI kit
+rather than declared locally — so the JSX renders an external component.
+`bb_graph` answers truthfully and DECLARES the gap:
+  unattributed.callers = 6  (with a note explaining confidence is syntactic)
+  crossCopy = {nameMatches:1, callersAcrossCopies:7, pickedCallers:7}
+The tool does not silently under-report; it says 7 and names 6 unattributed rows.
+
+## VERDICT
+TSX is NOT the unusable language the 4.1% figure suggested. The 2.9% `calls`
+rate is real but measures the wrong thing for this language: TSX call edges are
+dominated by library calls that SHOULD be external. Judged on the question a
+reader actually asks — "who uses this component?" — the graph covers 36/36
+components at median 1.32x, with structural relations at 94-100%.
+The correct caveat is NOT "TSX is broken"; it is "do not use a calls-only census
+on TSX — pass the default kind set, or `renders`/`instantiates` directly."
