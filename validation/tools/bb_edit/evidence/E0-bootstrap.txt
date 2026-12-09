@@ -1,0 +1,29 @@
+bb_edit lane — bootstrap observation (first checkpoint)
+Date: 2026-12-09
+Owner: edit1
+
+ENV
+  BB_DATA_DIR=<corpus-root>/mcp/backbencher-brain/validation/tools/bb_edit/bbdata
+  BB_NO_AUTO_REFRESH=1
+  fixture: validation/tools/bb_edit/fixtures/ts  (created by this lane)
+
+COMMAND 1 — index the fixture
+  npx tsx src/cli/index.ts index $PWD/validation/tools/bb_edit/fixtures/ts --no-setup
+  exit 0
+  output tail: "indexed 2 files, 6 symbols, 7 relationships, 0 embeddings in 5.6s"
+               "languages 2 — json 1, typescript 1"
+
+COMMAND 2 — dry-run update (proves the tool runs end-to-end on a fixture)
+  npx tsx src/cli/index.ts tool bb_edit --dir $FX \
+    --args '{"mode":"update","symbolName":"alpha","newContent":"export function alpha(x: number): number {\n  return x + 2\n}","dryRun":true}'
+  exit 0
+  answer: changes[0] before/after both present, envelope.entries[0] {planned:true,
+          committed:false, restored:false, bytesBefore:127, bytesAfter:null},
+          envelope.committed 0, formatted false, validated false, reindexed false
+
+SAFETY CHECK — dry run writes nothing
+  md5 before: 92c7e840dcac6a4aee7807399017f8b6  fixtures/ts/src/alpha.ts
+  md5 after : 92c7e840dcac6a4aee7807399017f8b6  fixtures/ts/src/alpha.ts
+  => IDENTICAL. dryRun:true does not touch the file. (matches EDIT-001 smoke claim)
+
+NEXT: batch atomicity — a batch whose SECOND entry is invalid must not write the FIRST.

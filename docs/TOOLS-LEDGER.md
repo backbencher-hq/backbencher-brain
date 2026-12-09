@@ -565,6 +565,19 @@ twice each return a named error with `refusedBeforeWriting:true`; a real `update
 auto-reindexes. A prior campaign recorded this lane as first-finished. **Re-review required
 because the shared helpers under it changed (§3 SYS-006).**
 
+**THIS IS THE FIRST WRITE TOOL TO GET A DEEP LANE, and its failure mode is different from every
+read lane: a read tool that under-reports wastes a reader's time, a write tool that mis-reports
+CORRUPTS A REPOSITORY.** The lane is therefore worked safety-first, and every write test runs
+against a fixture this lane created under `validation/tools/bb_edit/fixtures/` with
+`BB_DATA_DIR` pointed into the workspace — never this checkout, never SampleApp, never bettercap.
+
+**Lane bootstrap (2026-12-09, first checkpoint):** fixture `validation/tools/bb_edit/fixtures/ts`
+indexed (2 files / 6 symbols), and a `dryRun:true` update answered with a full `changes[0]`
+before/after and an envelope `{planned:true, committed:false, restored:false}` **while the file's
+md5 stayed identical** (`92c7e840…` before and after) — so the read-only path is proved to write
+nothing before any write path is exercised. Evidence
+`validation/tools/bb_edit/evidence/E0-bootstrap.txt`.
+
 | ID | Sev | Issue | Evidence | Fixed | Verified by |
 |---|---|---|---|---|---|
 | EDIT-001 | — | Re-review obligation: re-run the lane's 20 gates + 7 probes against the current tree, since `src/ast/` changed after the lane closed | unmeasured | INVESTIGATE | |
