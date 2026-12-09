@@ -1,0 +1,213 @@
+# MEASUREMENT TRAPS — four instruments that lied to this fleet, and what to use instead
+
+**Purpose.** Every trap below was used as evidence by at least one lane, and three were used by two
+independent observers **in the same hour** before either noticed. They are not one lane's mistakes; they
+are the fleet's. Hand this document to a new lane before it runs its first long job.
+
+**Provenance.** Traps 1–3 were found during the TypeScript re-stage (2026-12-09, this lane and the Lead
+independently). Trap 4 was found by the Lead while this lane was diagnosing trap 1. Each entry names the
+measurement that exposes it.
+
+**The rule that generalises all four:** *a number that goes up is not evidence that work is happening,
+and a number that stays the same is not evidence that work has stopped.* An instrument is only valid for
+the question it was designed to answer.
+
+---
+
+## TRAP 1 — WAL file size is not a progress proxy
+
+**The mistake.** `brain.db-wal` stops growing ⇒ "the process is stalled, no commits."
+
+**Why it lies.** SQLite checkpoints the WAL and **reuses the same frames**. A WAL at its checkpoint
+ceiling is static **by design** — its `frame count` stays constant while writes cycle through it
+continuously. Measured directly: frame count held at `0x1000` for over 30 minutes on a run that was
+writing the whole time.
+
+```bash
+# the wrong instrument
+ls -la brain.db-wal            # static -> "stalled"   WRONG
+```
+
+**The correct instrument — sample the resolved-row count over time:**
+
+```bash
+for i in 1 2 3; do
+  sqlite3 "file:brain.db?mode=ro" \
+    "SELECT count(*) FROM brain_relationship WHERE target_symbol_id IS NOT NULL"
+  sleep 55
+done
+```
+
+**Read it correctly.** Phase 1 deletes and re-inserts (`DELETE FROM _res_name` then re-resolve), so a
+**momentary DROP is the rebuild half of the cycle, not lost work.** You are looking for a *trend across
+several samples*, not a single comparison:
+
+```
+06:09:00  1,031,629
+06:09:46  1,075,470     <- climbing monotonically
+06:10:31  1,089,542
+06:11:16  1,118,383
+```
+
+**How both observers were caught.** This lane declared "diagnosis confirmed" at minute 20 on a WAL that
+grew; the Lead ten minutes later read a static WAL as a stall, on the same run, and corrected itself.
+Same wrong instrument, opposite conclusions.
+
+---
+
+## TRAP 2 — System-wide CPU jiffies measure the machine, not your process
+
+**The mistake.** `/proc/stat` delta shows 8,831 jiffies over 20 s ⇒ "~4.4 cores busy ⇒ my job is
+working."
+
+**Why it lies.** It sums **every** process on the box. Measured attribution:
+
+```
+99.9%  flutter engine                        <- dart lane
+98.7%  python3 .tmp-dart/verify_dart.py      <- dart lane
+71.7%  brave browser
+62.8%  node ./bin/bb index --post ...        <- the actual job, 62.8% of ONE core
+```
+
+The job was using 62.8% of **one** core while the machine looked maxed. A conclusion of "real work" drawn
+from that reading happened to be true for the wrong reason, and a conclusion of "the box is saturated, so
+the slowness is contention" would have been false for *this* process.
+
+```bash
+# the wrong instrument
+grep '^cpu ' /proc/stat       # machine-wide                     WRONG
+
+# the correct instruments — per process
+ps -p <pid> -o pid,pcpu,etime,rss
+cat /proc/<pid>/io            # read_bytes / write_bytes for THIS pid
+```
+
+---
+
+## TRAP 3 — A sandboxed `ls /tmp` cannot see the process's temp files
+
+**The mistake.** `ls /tmp/etilqs_*` is empty ⇒ "SQLite is not spilling to disk."
+
+**Why it lies.** A sandboxed shell gets a **private tmpfs**. Measured: this lane's shell saw
+`tmpfs 7.8G 0% used` and zero `etilqs` files while its own indexer was spilling 96 GB — because the
+indexer's temp files live in *its* mount namespace, not the shell's.
+
+**The correct instrument — inspect the process's own file descriptors:**
+
+```bash
+# the wrong instrument
+ls /tmp/etilqs_*              # private namespace, reads empty     WRONG
+
+# the correct instrument
+ls -l /proc/<pid>/fd | grep etilqs
+grep -E 'read_bytes|write_bytes' /proc/<pid>/io
+```
+
+**Consequence, and it is the dangerous one:** an observer who sees 0 GB of temp files will conclude the
+run is not spilling and go looking for a different cause. The absence was a namespace artifact, not
+evidence.
+
+---
+
+## TRAP 4 — A duplicate `--force` indexer is invisible to every progress metric
+
+**The mistake.** "No progress" reads as a stall in *my* job.
+
+**Why it lies.** Two indexers on the same store consume the RAM your sort needs, and they show up in
+**none** of the progress instruments. WAL, resolved count, page count and freelist all look normal while
+the box is starved.
+
+Measured on 2026-12-09:
+```
+PID 299294  node ./bin/bb index .corpus3/cpp-nlohmann --force   15:32 elapsed
+PID 305028  node ./bin/bb index .corpus3/cpp-nlohmann --force    5:02 elapsed
+BB_DATA_DIR = .tmp-c-family/bb-cpp-nlohmann-full   <- BOTH THE SAME STORE
+```
+Killing the duplicate freed **3 GB** (avail 1,797 MB → 4,964 MB). That 3 GB is exactly the RAM the sort
+needed, and no progress metric could have shown it.
+
+**Check before trusting any "no progress" reading:**
+
+```bash
+ps -eo pid,etime,args | grep 'bb index' | grep -v grep
+# more than one writer on one BB_DATA_DIR => memory pressure you are about to misread
+```
+
+**This is the same hazard as two `--post` runs on one store**, which this lane caused directly and which
+produced `database is locked` batch failures followed by real b-tree corruption
+(`quick_check`: `2nd reference to page number …`). A duplicate writer is not merely slow — it corrupts.
+
+---
+
+## THE MEMORY DECISION RULE (a design fact, not a trap)
+
+`BB_SQLITE_TEMP_STORE` and `BB_SQLITE_CACHE_MB` are **opt-in and off by default** in both adapters
+(`src/storage/db.bun.ts:73-78`, `src/storage/db.node.ts:36-40`). Measured defaults on an unset box:
+
+```
+PRAGMA temp_store -> 0      (FILE — spills to disk)
+PRAGMA cache_size -> -2000  (~2 MB of page cache)
+```
+
+`resolveRelationships` sorts **every symbol in the store twice**:
+
+```sql
+INSERT OR IGNORE INTO _res_qname SELECT qualified_name, MIN(id), MIN(file_id)
+  FROM brain_symbol WHERE project_id = ? AND qualified_name IS NOT NULL
+  GROUP BY qualified_name                      -- full sort
+INSERT OR IGNORE INTO _res_name
+  SELECT name, id, file_id, COUNT(*) OVER (PARTITION BY name)
+  FROM brain_symbol WHERE project_id = ?       -- window sort
+CREATE INDEX _res_name_idx / _res_name_uniq_idx
+```
+
+On the 5,895-file TypeScript store: **345,489 symbols, all 345,489 with a `qualified_name`.** With
+`temp_store=FILE` and a 2 MB page cache this spilled and re-read for 105 minutes without committing.
+
+### The rule, in one line
+**`temp_store=MEMORY` does not remove the bottleneck — it RELOCATES it from temp-file to swap.**
+
+```
+temp_store=FILE     + tiny cache  ->  a 96 GB disk spill, static WAL, no commits
+temp_store=MEMORY   + tiny cache  ->  a swap storm: 574 MB free, 8,987 MB swap used,
+                                      2.2 GB/s swap-out, STILL no commits
+```
+
+Use the env vars **only when** `Mem available` exceeds the sort size with margin. Otherwise you have
+replaced one stall with an identical-looking one wearing a different name.
+
+```bash
+# only with real headroom, and only after checking for duplicate indexers
+BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=256 \
+  ./bin/bb index --post <corpus>
+```
+
+Prefer **256 MB, not 2048**: the temp store is bounded by the sort and must be in memory; the page cache
+is the part that can stay small. A 2 GB page cache on a shared box is what triggers the OOM you are
+trying to avoid.
+
+### The fleet-wide consequence
+**A derive/post-processing phase that died by TIMEOUT rather than by a module error is not evidence about
+the corpus.** A 100x slowdown from a 2 MB page cache is externally indistinguishable from a hang, an OOM,
+or contention. Re-run with the env vars before recording `partial` as a property of the corpus.
+
+Candidates to re-run (owners dispatch; not this lane's stores):
+| lane | store | reason |
+|---|---|---|
+| c-family | nlohmann `partial` | derive phase did not complete |
+| dart | flutter `partial` | derive phase did not complete |
+| kotlin | 5,805 files | `partial`, unmeasured |
+| swift | 488 files | `partial`, unmeasured |
+| any lane | — | derive phase killed by **timeout**, not a module error |
+
+---
+
+## THE CHECKLIST, before believing any progress reading
+
+1. **Is there a second writer?** `ps -eo pid,args | grep 'bb index'` — more than one on one `BB_DATA_DIR`
+   explains memory pressure and can corrupt. Check this **first**; it invalidates the others.
+2. **Progress or perception?** Sample the *resolved count* several times, ≥45 s apart. Not WAL size.
+3. **Whose CPU is it?** `ps -p <pid> -o pcpu` and `/proc/<pid>/io`. Not `/proc/stat`.
+4. **Is it spilling, and where?** `/proc/<pid>/fd`, not `ls /tmp`.
+5. **Is `Mem available` larger than the sort?** If not, `temp_store=MEMORY` will relocate the problem.
+6. **Did it die by module error or by timeout?** Only the first is evidence about the code.
