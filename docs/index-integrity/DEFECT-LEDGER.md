@@ -1160,3 +1160,46 @@ resolved of 1,717,413, `quick_check: ok`, **status `partial`**. Per the lead's o
 a partial store is not a number — **I am not reporting a post-fix table from it.** The 802 / 0.21%
 figure stands as the last measurement taken from a `complete` store, and it was taken with the
 corrected instrument against a correctly-resolved (if differently-staged) corpus.
+
+## TS-T13 — THE DECLARATION CARRIED ITS POPULATION TWICE, AND THE COPIES DISAGREED
+
+The completion gate flagged `typescript` with `meta parsed 17366` against rulings saying `17372`. The
+sign was the evidence: meta had FEWER files than the rulings, which a stale meta does not produce.
+
+**Both numbers were correct.** They were two real runs:
+
+| | population | arm log | index |
+|---|---|---|---|
+| `meta` (written by `ts-declaration.ts`) | 17366 / 17366 | `typescript-arm-c9-2026-11-25.log` | `yes` |
+| every `causeRulings[].population` (written by `ts-causes.ts`) | 17372 / 17372 | `typescript-arm-r138-2026-12-05.log` | `no` |
+
+The drift was structural, not clerical: **two generators, two arm logs, no shared check.** 6 files
+separated the runs.
+
+### The fix is a refusal, not a reconciliation
+Reconciling would mean editing a measurement to match another measurement. Instead `ts-causes.ts`
+(`67b74a3e9`) now reads the declaration's `meta` and **refuses (exit 3) without writing** when its own
+arm log describes a different population. Falsified both directions:
+
+- **RED** — r138 against a 17366 meta: refuses, prints both populations, declaration byte-unchanged.
+- **GREEN** — c9 against a 17366 meta: the population guard does **not** fire (0 matches); the run stops
+  later on an unrelated closure check against a spoofed split. That the guard stayed silent on a
+  matching pair is what makes the RED meaningful — a guard that always fires proves nothing.
+
+The declaration was then regenerated from r138 (`dcc83db9d`) so meta, TABLE 1 and the rulings describe
+one run: **17,372 parsed / 17,372 admitted**, 994,787 edges, resolved 454,253, unclassed 0,
+**closure 994,787 === 994,787**. The gate's PROBLEMS list dropped typescript (remaining: go, sql —
+other lanes).
+
+### The 702 "missing files" were never missing
+`analysis-exclusions.ts:12` excludes the directory segment **`generated`** by design, and all 702
+unindexed files sit under `platform/agentHost/**/generated/`. Expected indexable is
+**8,568 − 702 = 7,866**, exactly what the store holds. A shortfall that reads as a defect was the
+exclusion list working.
+
+### Two lessons worth more than the fix
+1. **A sign can be the diagnosis.** "meta has fewer files than the rulings" ruled out staleness before
+   any query: a stale meta under-counts what it once measured, it does not under-count below a
+   *different* run's total.
+2. **When two generators write one file, the file needs one owner.** The absence of a cross-check is
+   what let two true numbers coexist for two weeks. The guard is cheap; not having it was not.
