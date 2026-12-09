@@ -306,7 +306,20 @@ Handler `src/mcp/tools/bb_ask/handler.ts` · engine `src/intelligence/search/` (
 | ASK-010 | medium | **A query with no words at all returns confident "matches".** `!!!`, `???` and `...` have zero content terms (`contentQueryTerms` strips them), so `deferPhrase` is false and the *literal substring* phase runs with the punctuation as a needle — and it matches inside **docstrings and source text**, not names. `!!!` returned 4 symbols (all `code_block` from markdown evidence files), `...` returned **2,558**. None of them is a name match; the answer presents them as "Closest matches… for your query" with no statement that the needle was literal punctuation. The word-emptiness is the defect: a query that contributes no term cannot have a *content* match, and the reader is given a ranked-looking list rather than a declared absence | `content-search.ts:466` (`deferPhrase`), `:958-976` (phrase phase matches `docstring`/`sourceText`); `quick-answer.ts` note selection | **RED:** `query="!!!"` → `[bounds: returned=4, totalMatches=4, truncated=false]`, sources are `[function] code_block` in `.copilot-tools/**/*.md`; `query="..."` → `totalMatches=2558` — `validation/tools/bb_ask/evidence/ASK-010-RED-punctuation.txt`. Contrast: whitespace-only `"   "` IS handled correctly (`returned=0, totalMatches=0`, "couldn't find") | OPEN |
 | ASK-011 | medium | **The exact-name answer was labelled as a search result.** `exactNameResult` prefixed every exact lookup with `Closest matches from the AST index for your query (search results, not a verified answer):` — the LEXICAL framing — immediately above the sentence "matched by NAME, not by similarity — this is an exact lookup" and a `confidence: 0.9 (exact name lookup, not a similarity claim)` line. One answer, two contradictory descriptions of its own route. **FIXED:** the header now reads `Exact name match in the AST index (\`<name>\`, a <type>):`, so the header, the body sentence and the confidence kind all describe the same route | `quick-answer.ts:820` | **RED:** `query="function"` → first line `Closest matches from the AST index … (search results, not a verified answer):`, body two lines later `Matched by NAME, not by similarity — this is an exact lookup` — `validation/tools/bb_ask/evidence/ASK-011-exactname.txt`. **GREEN:** first line now `Exact name match in the AST index (\`function\`, a property):`. Gates after: `verify-ask-provenance` `A2: VERIFIED (30/30)`, `verify-ask-contract` `A1: VERIFIED (27/27)`, `verify-ask-honesty` `A7: VERIFIED (32/32)` — `…/ASK-011-*.txt` | VERIFIED |
 
-### 2.3 · `bb_health` — code `HLTH`
+### 2.3 · `bb_health` — code `HLTH` — **LANE CLOSED 2026-12-09**
+
+All 11 rows VERIFIED (HLTH-001…011, plus HLTH-011b). Gate `script/m64/verify-health-deep.ts` →
+**`H64: VERIFIED (130/130 passed, 19 negatives)`**, fully green for the first time. `MCP VERIFY:
+ALL PASS` exit 0.
+
+**Lead-re-verified independently:** default `bb_health` on SampleApp (262,907 symbols) = **379 ms**
+in-process (was not completing inside 240 s after the lane's own first HLTH-011 fix — a per-symbol
+`EXISTS` left ungated; now verbose-gated). Both doors agree in all three states: `bb tool
+bb_health` unhealthy → **exit 1**, undetermined → **exit 0**.
+
+**The lesson this lane produced, worth more than its fixes:** the lane's own regression was
+invisible on a fixture and only appeared on the real 262,907-symbol corpus. A fixture cannot see a
+per-symbol probe's cost. Every lane should re-measure its tool on SampleApp before claiming done.
 
 Handler `src/mcp/tools/bb_health/handler.ts` · engine `src/intelligence/health/`,
 `src/brain/brain-index-health.ts`, `src/brain/freshness.ts` · docs `docs/BB_HEALTH.md`
