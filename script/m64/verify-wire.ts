@@ -188,12 +188,44 @@ try {
   harness.check("both options compose without either being dropped", /not-indexed/.test(checkBoth.text) && /^unindexed:/m.test(checkBoth.text), `scoped block present=${/not-indexed/.test(checkBoth.text)}, project line present=${/^unindexed:/m.test(checkBoth.text)}`)
 
   // ══ 6. the lane's earlier additions are reachable here too ═══════════════
-  // `healthy` is a FIELD ON THE TOOL RESULT, not a line in the text. The first
-  // draft grepped the text for the word and failed — correctly, because the text
-  // form has never carried it. An MCP client branches on res.healthy, so that is
-  // the surface the assertion has to name.
-  harness.check("the tool RESULT carries a boolean `healthy` for the agent to branch on", typeof project.raw?.healthy === "boolean", `res.healthy=${JSON.stringify(project.raw?.healthy)} — a client reads this field, not the prose`)
-  harness.check("and it is true for a clean index", project.raw?.healthy === true, `healthy=${project.raw?.healthy}`)
+  // `healthy` is a FIELD ON THE TOOL RESULT, not a line in the text. An MCP client
+  // branches on it, so that is the surface the assertion has to name.
+  //
+  // HLTH-001 WIDENED IT TO THREE STATES, and this gate asserts the PAIR, not the
+  // null. A default call runs no integrity battery, so no verdict exists and the
+  // honest answer is `undetermined` — the old assertion (`typeof === "boolean"`
+  // and `=== true`) was asserting the defect: it demanded that a store nothing
+  // had validated be called healthy. It could not go red in the direction that
+  // mattered, because `true` was exactly what the bug produced.
+  //
+  // Asserting `healthy === null && healthStatus === "undetermined"` is what makes
+  // a bare null insufficient: a bug that pinned `healthy` to null forever would
+  // keep the first half green and fail the second, and the `integrity:true` case
+  // below fails either way. Neither field can be satisfied by accident.
+  harness.check(
+    "the tool RESULT carries the three-state health pair for the agent to branch on",
+    project.raw?.healthy === null && project.raw?.healthStatus === "undetermined",
+    `healthy=${JSON.stringify(project.raw?.healthy)} healthStatus=${JSON.stringify(project.raw?.healthStatus)} — a default call runs no integrity battery, so no verdict exists and the answer is UNDETERMINED`,
+  )
+  harness.negative(
+    "an unvalidated store is NOT called healthy by default (HLTH-001)",
+    project.raw?.healthy !== true,
+    "healthy===true here would be the shipped defect: 'we did not look' printed as 'it is fine'",
+  )
+  // The other half of the pair, on the SAME store: the battery runs, a verdict
+  // exists, and the status becomes a real answer. Without this arm the gate
+  // would pass on a store that could never produce a verdict at all.
+  const withIntegrity = await call({ integrity: true })
+  harness.check(
+    "integrity:true resolves UNDETERMINED into a real verdict on the same store",
+    withIntegrity.raw?.healthStatus !== "undetermined" && typeof withIntegrity.raw?.healthy === "boolean",
+    `healthy=${JSON.stringify(withIntegrity.raw?.healthy)} healthStatus=${JSON.stringify(withIntegrity.raw?.healthStatus)}`,
+  )
+  harness.check(
+    "and the text says the same word the field does",
+    /^health: (healthy|UNHEALTHY)/m.test(withIntegrity.text) && /^health: UNDETERMINED/m.test(project.text),
+    `default head=${line(project.text, "health:").slice(0, 60) || "absent"} · integrity head=${line(withIntegrity.text, "health:").slice(0, 60) || "absent"} — one store, one word, both surfaces`,
+  )
   harness.check("the call reports its own cost", /^this call:/m.test(project.text), line(project.text, "this call:").slice(0, 90) || "absent")
   const why = await call({ freshness: "complete" })
   harness.check("the freshness reasons reach the wire", /freshness why/.test(why.text), "three conditions with three fixes, or one useless number")

@@ -1,0 +1,200 @@
+{
+  "projectPath": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "runs": [
+    {
+      "diskScan": "sample",
+      "ms": 57410,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "rows": [
+        {
+          "name": "Byte Bounds Coverage",
+          "status": "ok"
+        },
+        {
+          "name": "Line Bounds Coverage",
+          "status": "ok"
+        },
+        {
+          "name": "Orphan Target Relationships",
+          "status": "ok"
+        },
+        {
+          "name": "Dangling Source Relationships",
+          "status": "ok"
+        },
+        {
+          "name": "Orphan Owner References",
+          "status": "ok"
+        },
+        {
+          "name": "Synthetic Container References",
+          "status": "ok",
+          "kind": "informational"
+        },
+        {
+          "name": "Hash Drift (Stale Files)",
+          "status": "ok"
+        },
+        {
+          "name": "Files Missing from Disk",
+          "status": "ok"
+        },
+        {
+          "name": "Embedding Coverage",
+          "status": "error"
+        },
+        {
+          "name": "Syntax Error Files",
+          "status": "warn"
+        },
+        {
+          "name": "WAL Size",
+          "status": "error"
+        },
+        {
+          "name": "Files with Zero Symbols",
+          "status": "ok"
+        },
+        {
+          "name": "Relationship Density",
+          "status": "ok"
+        },
+        {
+          "name": "Content Search Index",
+          "status": "warn"
+        },
+        {
+          "name": "Taint Flow Population",
+          "status": "ok"
+        },
+        {
+          "name": "Cross-Language Derivation",
+          "status": "ok"
+        },
+        {
+          "name": "Relationship Phase Outcome",
+          "status": "ok"
+        },
+        {
+          "name": "Import Resolution",
+          "status": "error"
+        },
+        {
+          "name": "Gravity Discrimination",
+          "status": "warn"
+        },
+        {
+          "name": "Index Completeness",
+          "status": "error"
+        }
+      ],
+      "voids": 2
+    },
+    {
+      "diskScan": "complete",
+      "ms": 28474,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "rows": [
+        {
+          "name": "Byte Bounds Coverage",
+          "status": "ok"
+        },
+        {
+          "name": "Line Bounds Coverage",
+          "status": "ok"
+        },
+        {
+          "name": "Orphan Target Relationships",
+          "status": "ok"
+        },
+        {
+          "name": "Dangling Source Relationships",
+          "status": "ok"
+        },
+        {
+          "name": "Orphan Owner References",
+          "status": "ok"
+        },
+        {
+          "name": "Synthetic Container References",
+          "status": "ok",
+          "kind": "informational"
+        },
+        {
+          "name": "Hash Drift (Stale Files)",
+          "status": "ok"
+        },
+        {
+          "name": "Files Missing from Disk",
+          "status": "ok"
+        },
+        {
+          "name": "Embedding Coverage",
+          "status": "error"
+        },
+        {
+          "name": "Syntax Error Files",
+          "status": "warn"
+        },
+        {
+          "name": "WAL Size",
+          "status": "error"
+        },
+        {
+          "name": "Files with Zero Symbols",
+          "status": "ok"
+        },
+        {
+          "name": "Relationship Density",
+          "status": "ok"
+        },
+        {
+          "name": "Content Search Index",
+          "status": "warn"
+        },
+        {
+          "name": "Taint Flow Population",
+          "status": "ok"
+        },
+        {
+          "name": "Cross-Language Derivation",
+          "status": "ok"
+        },
+        {
+          "name": "Relationship Phase Outcome",
+          "status": "ok"
+        },
+        {
+          "name": "Import Resolution",
+          "status": "error"
+        },
+        {
+          "name": "Gravity Discrimination",
+          "status": "warn"
+        },
+        {
+          "name": "Index Completeness",
+          "status": "error"
+        }
+      ],
+      "voids": 2
+    }
+  ]
+}

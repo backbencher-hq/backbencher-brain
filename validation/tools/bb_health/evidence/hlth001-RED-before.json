@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-09T05:33:15.605Z",
+  "projectPath": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "target": "<corpus-root>/SampleApp",
+  "defaultCall": {
+    "healthy": true,
+    "ms": 5941,
+    "verdict": null,
+    "payloadHealthy": true,
+    "verdictLine": null
+  },
+  "integrityCall": {
+    "healthy": false,
+    "ms": 81886,
+    "verdict": "broken",
+    "payloadHealthy": false,
+    "structuralVoids": 2,
+    "verdictLine": null
+  },
+  "agree": false,
+  "failures": 2
+}

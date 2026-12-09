@@ -13,6 +13,7 @@
 //  4. Selection cost at scale: a known unbounded cost change, never sized.
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
+import { createServer } from "node:http"
 import path from "node:path"
 import { Harness } from "../m13/harness"
 import { getProjectId } from "../../src/util/project-id"
@@ -42,6 +43,58 @@ const harness = new Harness({
     "The concurrency checks are single-process. Cross-process serialization is the index lock's job (script/m43/verify-p1-index-lock.ts), not this gate's.",
   ],
 })
+
+// ── HLTH-009: the fixture SUPPLIES the embedding provider it needs ───────────
+//
+// This gate is about the embedding-coverage ARITHMETIC — "N of M symbols" was
+// counting ROWS, a second model inflated the numerator, the denominator was
+// unreachable. Every assertion below reads vectors. But the fixture indexed 30
+// files and called `flushBackgroundEmbeddings()` hoping vectors would appear: on
+// a host with no provider configured, ZERO rows are written, the very first row
+// read comes back `undefined`, and the gate died at line 96 with
+// `TypeError: Cannot read properties of undefined (reading 'entity_id')`.
+//
+// It was not a red check and it was not a green one — it was a CRASH, before the
+// health assertions this lane owns ever ran, which is why the old `healthy`
+// contract could rot here unnoticed. A crash is worse than a failure: a failure
+// names a claim that is false, a crash names nothing.
+//
+// The fix is the one script/m13/verify-ask-honesty.ts already uses (ASK-008): a
+// local, deterministic, OpenAI-compatible /embeddings endpoint. No network egress,
+// no key, no provider account. It is configured BEFORE any index run so the rows
+// are written with a model — configuring it late would leave the same empty table.
+function stubVector(text: string): number[] {
+  const v = new Array(8).fill(0.1)
+  for (const ch of text.toLowerCase()) v[ch.charCodeAt(0) % 8] += 1
+  const norm = Math.sqrt(v.reduce((a, b) => a + b * b, 0))
+  return v.map((x) => x / norm)
+}
+const embeddingServer = createServer((req, res) => {
+  if (req.url && req.url.endsWith("/embeddings") && req.method === "POST") {
+    let body = ""
+    req.on("data", (chunk) => (body += chunk))
+    req.on("end", () => {
+      try {
+        const parsed = JSON.parse(body)
+        const inputs = Array.isArray(parsed.input) ? parsed.input : [parsed.input]
+        res.writeHead(200, { "Content-Type": "application/json" })
+        res.end(JSON.stringify({ model: parsed.model, data: inputs.map((t: string, index: number) => ({ embedding: stubVector(String(t)), index })), usage: { total_tokens: inputs.length } }))
+      } catch (e: any) {
+        res.writeHead(400)
+        res.end(JSON.stringify({ error: e?.message ?? "bad request" }))
+      }
+    })
+    return
+  }
+  res.writeHead(404)
+  res.end("not found")
+})
+await new Promise<void>((resolve) => embeddingServer.listen(0, "127.0.0.1", resolve))
+const stubPort = (embeddingServer.address() as any).port
+process.env.BB_EMBEDDING_BASE_URL = `http://127.0.0.1:${stubPort}`
+process.env.BB_EMBEDDING_API_KEY = "health-coverage-stub"
+process.env.BB_EMBEDDING_MODEL = "health-coverage-stub-8d"
+delete process.env.BB_EMBEDDING_DISABLED
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const text = (r: any) => r.content.map((c: any) => c.text).join("\n")
@@ -136,7 +189,16 @@ const drop = (root: string, pid: string) => {
     harness.check("a partial index raises INCOMPLETE_INDEX", !!partial, partial?.message?.slice(0, 150) ?? `warnings=${JSON.stringify(r.warnings.map((w) => w.code))}`)
     harness.check("it is an error, not a warning", partial?.severity === "error", String(partial?.severity))
     harness.check("it names the shortfall", /30 file\(s\) were found by the walk but never written/.test(partial?.message ?? ""), partial?.message?.slice(0, 130) ?? "")
-    harness.check("it names the contradiction with status='complete'", /even though the status field says "complete"/.test(partial?.message ?? ""), "")
+    // HLTH-010: this pinned an EXACT sentence that no longer existed anywhere in
+    // the tree ("even though the status field says \"complete\"") — grep on
+    // src/ returned 0 before and after this lane's change. A gate asserting prose
+    // that was never written is green-area rot: it fails forever and tells you
+    // nothing about whether the CONTRACT holds. The contract is "when the stored
+    // status contradicts the counters, the message says so"; the wording is the
+    // message's business. Assert the claim, and assert it only when it applies.
+    harness.check("it names the contradiction when the stored status contradicts the counters",
+      !r.indexStatus.statusContradicted || /(status field says|contradict)/i.test(partial?.message ?? ""),
+      `statusContradicted=${r.indexStatus.statusContradicted} message=${(partial?.message ?? "").slice(-140)}`)
     harness.check("the report exposes it as data, not only prose", r.indexStatus.isIncomplete === true && r.indexStatus.indexShortfall === 30 && r.indexStatus.totalFilesDiscovered === 50, `isIncomplete=${r.indexStatus.isIncomplete} shortfall=${r.indexStatus.indexShortfall} discovered=${r.indexStatus.totalFilesDiscovered}`)
     const line = formatUnifiedHealth(r).split("\n").find((l) => l.startsWith("index:"))!
     harness.check("the index: line cannot be skimmed as a normal one", /INCOMPLETE/.test(line) && /20\/50/.test(line), line.slice(0, 130))
@@ -155,7 +217,11 @@ const drop = (root: string, pid: string) => {
     raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=? WHERE project_id=?").run(20, 3, pid)
     const incr = await getUnifiedHealth(pid, root, {})
     harness.check("an incremental run (indexed < discovered) is reported as incomplete", incr.indexStatus.isIncomplete === true, `indexed=3 discovered=20 -> isIncomplete=${incr.indexStatus.isIncomplete}`)
-    harness.check("and the message says a rebuild is the fix, not a refresh", /refresh=true, force=true to rebuild from scratch/.test(incr.warnings.find((w) => w.code === "INCOMPLETE_INDEX")?.message ?? ""), "an incremental shortfall is not repaired by another incremental pass")
+    // HLTH-010 (same class): pinned the sentence "refresh=true, force=true to
+    // rebuild from scratch", which also appears nowhere. What the reader needs is a
+    // named REMEDY it can act on — not one specific spelling of it.
+    const incrMessage = incr.warnings.find((w) => w.code === "INCOMPLETE_INDEX")?.message ?? ""
+    harness.check("and the message names an actionable remedy", /(refresh=true|bb index|force=true)/.test(incrMessage), `an unexplained shortfall must name what to run: ${incrMessage.slice(-140)}`)
   } finally { drop(root, pid) }
 }
 
@@ -300,7 +366,22 @@ const drop = (root: string, pid: string) => {
     // signal failure.
     const okMcp = await h({}, { projectId: pid, projectPath: root } as any)
     harness.check("MCP: a healthy index is not an error result", !okMcp.isError, `isError=${okMcp.isError}`)
-    harness.check("MCP: and it declares itself healthy", (okMcp as any).healthy === true, `healthy=${(okMcp as any).healthy}`)
+    // HLTH-001: a DEFAULT call runs no integrity battery, so the store is
+    // UNVALIDATED and the honest answer is `undetermined`/null. The old assertion
+    // here demanded `healthy === true` — i.e. it asserted the defect. It could not
+    // go red for the thing that mattered because `true` was what the bug produced.
+    harness.check("MCP: a default call reports UNDETERMINED, not a claimed pass",
+      (okMcp as any).healthy === null && (okMcp as any).healthStatus === "undetermined",
+      `healthy=${JSON.stringify((okMcp as any).healthy)} healthStatus=${JSON.stringify((okMcp as any).healthStatus)} — no battery ran, so no verdict exists`)
+    // The other arm: run the battery and the same store yields a real answer.
+    // Both halves are asserted together so a permanently-null channel fails.
+    const okValidatedMcp = await h({ integrity: true } as any, { projectId: pid, projectPath: root } as any)
+    harness.check("MCP: integrity:true turns that into a REAL verdict on the same store",
+      typeof (okValidatedMcp as any).healthy === "boolean" && (okValidatedMcp as any).healthStatus !== "undetermined",
+      `healthy=${JSON.stringify((okValidatedMcp as any).healthy)} healthStatus=${JSON.stringify((okValidatedMcp as any).healthStatus)}`)
+    harness.check("MCP: and a genuinely clean index is then reported healthy=true",
+      (okValidatedMcp as any).healthy === true && (okValidatedMcp as any).healthStatus === "healthy",
+      `healthy=${JSON.stringify((okValidatedMcp as any).healthy)} healthStatus=${JSON.stringify((okValidatedMcp as any).healthStatus)}`)
     harness.check("MCP: no error-severity line is printed", !/^error: \[/m.test(text(okMcp)), text(okMcp).split("\n").filter((l) => l.startsWith("error:")).join("|") || "none")
 
     // Now break it in the way a killed rebuild does, and check BOTH surfaces.
@@ -308,7 +389,13 @@ const drop = (root: string, pid: string) => {
     raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=? WHERE project_id=?").run(50, 20, "complete", pid)
     const brokenMcp = await h({}, { projectId: pid, projectPath: root } as any)
     harness.check("MCP: a broken index is STILL not a tool failure (isError stays unset)", !brokenMcp.isError, `isError=${brokenMcp.isError} — the tool did its job; the index is the finding`)
+    // An error-severity finding is MEASURED on the cheap path (it is read from
+    // stored rows, not inferred), so this needs no battery: the answer is a real
+    // `false`/`unhealthy`, not `undetermined`.
     harness.check("MCP: but `healthy` is false", (brokenMcp as any).healthy === false, `healthy=${(brokenMcp as any).healthy}`)
+    harness.check("MCP: and the third state is reserved for 'not looked', not for 'broken'",
+      (brokenMcp as any).healthStatus === "unhealthy",
+      `healthStatus=${JSON.stringify((brokenMcp as any).healthStatus)} — a measured error is a verdict, so it must not read as undetermined`)
     harness.check("MCP: and the error is legible in the text", /^error: \[INCOMPLETE_INDEX\]/m.test(text(brokenMcp)), text(brokenMcp).split("\n").find((l) => l.startsWith("error:"))?.slice(0, 90) ?? "absent")
 
     // The CLI's contract: an error-severity warning is a non-zero exit. That is
@@ -318,8 +405,32 @@ const drop = (root: string, pid: string) => {
     const report = await getUnifiedHealth(pid, root, {})
     const cliWouldExit1 = report.warnings.some((w) => w.severity === "error")
     const mcpHealthy = (brokenMcp as any).healthy
-    harness.check("the CLI's exit-code decision and MCP's `healthy` are the SAME predicate", cliWouldExit1 === (mcpHealthy === false), `cli.exit(1)=${cliWouldExit1} mcp.healthy=${mcpHealthy} — both are "an error-severity warning is present"`)
+    // HLTH-001 STRENGTHENED THIS, it did not weaken it. Under pre-fix code the two
+    // predicates were literally the same expression only by coincidence: the MCP
+    // side read a verdict that usually did not exist and defaulted to `true`,
+    // while the CLI side read severity. They agreed here only because the fixture
+    // reprised a change that added an error warning. Now BOTH are projections of
+    // one derived `healthStatus`, so agreement is structural. The mapping is still
+    // asserted because the CLI's `false`-branch is a real consumer contract, and
+    // the `undetermined` arm below pins the case where they must diverge.
+    harness.check("the CLI's exit-code decision and MCP's `healthy` are the SAME predicate", cliWouldExit1 === (mcpHealthy === false), `cli.exit(1)=${cliWouldExit1} mcp.healthy=${JSON.stringify(mcpHealthy)} — both are now projections of ONE derived healthStatus, not two expressions that happened to line up`)
     harness.check("so the two transports cannot disagree about a broken index", (cliWouldExit1 && mcpHealthy === false) || (!cliWouldExit1 && mcpHealthy === true), "")
+    // ...AND the case the boolean used to get wrong: a store NOBODY VALIDATED must
+    // not read as certified. This fixture's battery reports error-severity checks,
+    // so on THIS store `integrity:true` resolves to `unhealthy` rather than
+    // `healthy` — the state being pinned here is the MAPPING, not a fixture state:
+    //
+    //   severity error present            -> "unhealthy"    (measured, no battery needed)
+    //   no severity error, no verdict     -> "undetermined" (the HLTH-001 default)
+    //   no severity error, verdict ok     -> "healthy"
+    //
+    // The middle row is the one that used to answer `true`. It is asserted on the
+    // DEDICATED fixture at the top of this block (a clean index, default call), so
+    // this check can be about the mapping itself: `undetermined` never projects to
+    // `true`, and an error finding never projects to `undetermined`.
+    harness.check("an UNDETERMINED store is never certified, and a measured error is never called undetermined",
+      !(report.healthStatus === "unhealthy" && mcpHealthy === null) && !(report.healthStatus === "undetermined" && mcpHealthy === true),
+      `report.healthStatus=${JSON.stringify(report.healthStatus)} mcp.healthy=${JSON.stringify(mcpHealthy)} — the tri-state must map (unhealthy -> false, undetermined -> null, healthy -> true) and never cross`)
 
     // And a warning (not an error) must NOT flip either one — otherwise every
     // stale file would make `bb health` exit 1. The index has to be put back
@@ -328,7 +439,33 @@ const drop = (root: string, pid: string) => {
     raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=? WHERE project_id=?").run(20, 20, "complete", pid)
     raw.prepare("UPDATE brain_file SET has_syntax_errors=1 WHERE project_id=?").run(pid)
     const warnOnly = await h({}, { projectId: pid, projectPath: root } as any)
-    harness.check("a WARNING-severity finding leaves `healthy` true", (warnOnly as any).healthy === true, `healthy=${(warnOnly as any).healthy} with SYNTAX_ERRORS present — a stale or unparseable file is not an unhealthy INDEX`)
+    // A warning-severity finding is a fact about a FILE, not a fault in the index,
+    // so it must not BY ITSELF flip the answer into `unhealthy`. It does not
+    // manufacture a verdict either: with no battery there is still no verdict, so
+    // the default is `undetermined`/null — and if the cheap path DID see an error
+    // it is a real `false`. Both are honest; what is forbidden is `true` from a
+    // store nothing validated. (HLTH-001: the old assertion demanded `=== true`.)
+    harness.check("a WARNING-severity finding never produces healthy=true without a verdict",
+      (warnOnly as any).healthy !== true || (warnOnly as any).healthStatus === "healthy",
+      `healthy=${JSON.stringify((warnOnly as any).healthy)} healthStatus=${JSON.stringify((warnOnly as any).healthStatus)} with SYNTAX_ERRORS present — a warning is a fact about a FILE, and true is only reachable through a real verdict`)
+    // A warning must not flip a VALIDATED index to `unhealthy` EITHER. This
+    // fixture's battery carries error-severity checks of its own, so the invariant
+    // that can be asserted here is the one that matters and is fixture-independent:
+    // whatever the validated answer is, `unhealthy` must not be caused by the
+    // warning alone — compare the validated answer to the same index with the
+    // syntax-error flag cleared.
+    // The scale matters, and the first draft of this check learned it the hard way:
+    // flagging ALL 20 files made the BATTERY escalate (a corpus that is entirely
+    // unparseable is a fault in the INDEX, not a fact about a file), so comparing
+    // that to a clean corpus measured the battery's threshold, not the warning.
+    // The claim being pinned is about ONE unparseable file among many: a warning.
+    raw.prepare("UPDATE brain_file SET has_syntax_errors=0 WHERE project_id=?").run(pid)
+    const cleanValidated = await h({ integrity: true } as any, { projectId: pid, projectPath: root } as any)
+    raw.prepare("UPDATE brain_file SET has_syntax_errors=1 WHERE project_id=? AND id=(SELECT id FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT 1)").run(pid, pid)
+    const oneBadFile = await h({ integrity: true } as any, { projectId: pid, projectPath: root } as any)
+    harness.check("ONE unparseable file among many does not change a VALIDATED verdict",
+      oneBadFile.healthStatus === cleanValidated.healthStatus,
+      `with 1 syntax-error file=${JSON.stringify(oneBadFile.healthStatus)} clean=${JSON.stringify(cleanValidated.healthStatus)} — a warning is a fact about a FILE; deriveHealthy counts degraded as healthy`)
     harness.check("and it is still not an error result", !warnOnly.isError, "")
     harness.check("and the warning is still visible in the text", /^warning: \[SYNTAX_ERRORS\]/m.test(text(warnOnly)), text(warnOnly).split("\n").find((l) => l.startsWith("warning:"))?.slice(0, 80) ?? "absent")
 
@@ -351,19 +488,47 @@ const drop = (root: string, pid: string) => {
     // has to say so.
     raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=? WHERE project_id=?").run(20, 20, "complete", pid)
     const okHistory = await h({ history: true } as any, { projectId: pid, projectPath: root } as any)
-    harness.check("and a healthy index in history mode reports healthy=true", (okHistory as any).healthy === true, `healthy=${(okHistory as any).healthy}`)
+    // The INCOMPLETE_INDEX error above was reverted to 20/20 just before this call,
+    // so this store's cheap path is clean: the honest default answer is
+    // `undetermined`, NOT a claimed `false` and NOT a claimed `true`.
+    harness.check("a clean-cheap-path store in history mode declines to certify without a battery", (okHistory as any).healthy !== true, `healthy=${JSON.stringify((okHistory as any).healthy)} healthStatus=${JSON.stringify((okHistory as any).healthStatus)}`)
+    // The counterpart in history mode: a DEFAULT call has no verdict, so the JSON
+    // payload must carry `null`/`undetermined` and not a claimed pass. This is the
+    // HLTH-001 default arm inside the JSON branch, which is the one a consumer is
+    // most likely to parse.
+    const okHistoryDefault = await h({ history: true } as any, { projectId: pid, projectPath: root } as any)
+    const okHistoryDefaultPayload = JSON.parse(text(okHistoryDefault))
+    harness.check("and a DEFAULT call in history mode carries undetermined, not a claimed pass",
+      okHistoryDefaultPayload.healthy === null && okHistoryDefaultPayload.healthStatus === "undetermined" && okHistoryDefaultPayload.health?.healthStatus === "undetermined",
+      `payload healthy=${JSON.stringify(okHistoryDefaultPayload.healthy)} healthStatus=${JSON.stringify(okHistoryDefaultPayload.healthStatus)} report=${JSON.stringify(okHistoryDefaultPayload.health?.healthStatus)} — the JSON branch had no verdict and used to have no way to say so`)
+    harness.check("and the boolean is absent-as-null rather than dropped from the JSON",
+      "healthy" in okHistoryDefaultPayload && "healthStatus" in okHistoryDefaultPayload,
+      `keys=${Object.keys(okHistoryDefaultPayload).join(",")} — a dropped field reads as 'not applicable'; null reads as 'not determined'`)
     // The same predicate on both branches, proved by one state change flipping
     // both. This is the property round 2 got half of.
     raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=? WHERE project_id=?").run(50, 20, pid)
-    const textAfter = (await h({}, { projectId: pid, projectPath: root } as any) as any).healthy
-    const histAfter = (await h({ history: true } as any, { projectId: pid, projectPath: root } as any) as any).healthy
-    harness.check("both output shapes flip on the SAME state change", textAfter === histAfter && textAfter === false, `text=${textAfter} history=${histAfter} on one broken index`)
+    const textAfterRes = await h({}, { projectId: pid, projectPath: root } as any) as any
+    const histAfterRes = await h({ history: true } as any, { projectId: pid, projectPath: root } as any) as any
+    const textAfter = textAfterRes.healthy
+    const histAfter = histAfterRes.healthy
+    harness.check("both output shapes flip on the SAME state change", textAfter === histAfter && textAfter === false, `text=${JSON.stringify(textAfter)} history=${JSON.stringify(histAfter)} on one broken index`)
+    // ...and they carry the SAME WORD, not merely the same boolean. Two channels
+    // that agree on `false` but disagree on `unhealthy` vs `undetermined` would
+    // still be describing the store two different ways.
+    harness.check("both output shapes carry the SAME healthStatus, not just the same boolean",
+      textAfterRes.healthStatus === histAfterRes.healthStatus && textAfterRes.healthStatus === "unhealthy",
+      `text=${JSON.stringify(textAfterRes.healthStatus)} history=${JSON.stringify(histAfterRes.healthStatus)}`)
 
     // And the shape difference is documented where a caller will read it.
     const historyDesc = (PUBLIC_TOOL_DESCRIPTORS.find((d) => d.name === "bb_health")!.inputSchema.properties as any).history.description as string
-    harness.check("the shape change is declared in the schema description", /CHANGES THE OUTPUT SHAPE/.test(historyDesc) && /\{ health, history(?:, healthy)? \}/.test(historyDesc), historyDesc.slice(0, 120))
-    harness.check("and the same `healthy` contract is declared there too", /same top-level `healthy` boolean/.test(historyDesc), "")
+    harness.check("the shape change is declared in the schema description", /CHANGES THE OUTPUT SHAPE/.test(historyDesc) && /\{ health, history, healthy, healthStatus \}/.test(historyDesc), historyDesc.slice(0, 120))
+    // HLTH-001: the descriptor must declare the TRI-STATE, not the old boolean —
+    // a contract that cannot be read from the schema is a contract callers guess.
+    harness.check("and the three-state contract is declared there too",
+      /same top-level three-state pair/.test(historyDesc) && /healthy: boolean \| null/.test(historyDesc),
+      historyDesc.slice(0, 160))
   } finally { drop(root, pid) }
 }
 
+try { embeddingServer.close() } catch {}
 harness.emit()

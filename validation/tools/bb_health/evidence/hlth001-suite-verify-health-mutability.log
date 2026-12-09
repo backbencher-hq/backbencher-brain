@@ -1,0 +1,95 @@
+  ok: registry: mutability is exactly read read
+  ok: registry: refresh/force described as explicit reindex missing explicit mutation docs
+  ok: contract artifact: mutability is read read
+  ok: docs: mutability line is read missing/incorrect
+  ok: docs: refresh/force documented as explicit index mutation A status call is read-only: the index is opened through the driver's read-only mode, so no migrations, healers or WAL writes run. refresh=true and force=true ar
+  ok: handler: refresh gated on explicit refresh/force flags implicit refresh possible
+  ok: provider: read calls open the index read-only writable open on a read path
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:44:37] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:44:38] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [01:44:40] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [01:44:40] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 64ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [01:44:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"81f38c39","danglingSources":1,"totalRelationships":1}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 11ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 5ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:44:41] [project-health] project health computed {"projectId":"81f38c39fdb16576fdfebc18720d5187b226e53d","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(37ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 39ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 1 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 47ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: runtime: plain health call performs ZERO index mutation (brain.db + WAL bytes) [negative] changed=false
+  ok: runtime: the shared-memory sidecar is the only file that may move shm unchanged (brain.db+WAL unchanged)
+  ok: runtime: plain health call returns a report no report
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:44:43] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:44:47] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [01:44:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  bounded: re-pointed 1 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[WARN] [01:44:47] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"81f38c39","danglingSources":2,"totalRelationships":2}
+[INFO] [01:44:47] [project-health] project health computed {"projectId":"81f38c39fdb16576fdfebc18720d5187b226e53d","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ok: runtime: refresh=true explicitly mutates the index [negative] changed=true
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [01:44:50] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [01:44:50] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [01:44:52] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [01:44:52] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 55ms [plan=linear largest-intermediate=2]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [01:44:53] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"81f38c39","danglingSources":2,"totalRelationships":2}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 6ms
+        ⚠ 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 7ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:44:53] [project-health] project health computed {"projectId":"81f38c39fdb16576fdfebc18720d5187b226e53d","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(7ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 19ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Content Search Index: only 0 of 2 symbols are in the content-search index (0%) — content search is answering from a partial/no index, so a zero result may mean "not searchable" rather than "not present".
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 6ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+  ok: runtime: force=true performs an explicit in-place reindex changed=true
+H1: VERIFIED (12/12 passed, 2 negatives)

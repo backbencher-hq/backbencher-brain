@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-09T06:33:45.593Z",
+  "projectPath": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "target": "<corpus-root>/SampleApp",
+  "defaultCall": {
+    "healthy": null,
+    "healthStatus": "undetermined",
+    "ms": 9541,
+    "healthLine": "health: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured.",
+    "verdict": null,
+    "payloadHealthy": null,
+    "payloadHealthStatus": "undetermined",
+    "reportHealthStatus": "undetermined",
+    "undeterminedBecause": "the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured."
+  },
+  "integrityCall": {
+    "healthy": false,
+    "healthStatus": "unhealthy",
+    "ms": 35912,
+    "healthLine": "health: UNHEALTHY",
+    "verdict": "broken",
+    "payloadHealthy": false,
+    "payloadHealthStatus": "unhealthy",
+    "structuralVoids": 2
+  },
+  "storeIsBroken": true,
+  "checks": [
+    {
+      "label": "H1 a default call is NOT healthy:true — it declines to answer",
+      "pass": true,
+      "detail": "default healthy=null healthStatus=\"undetermined\" — 'healthy:true' here is the shipped defect: nothing validated this store"
+    },
+    {
+      "label": "H1b and the third state is named, not merely falsy",
+      "pass": true,
+      "detail": "healthStatus=\"undetermined\" — expected \"undetermined\"; false/'unhealthy' would claim a fault nobody measured"
+    },
+    {
+      "label": "H1c the boolean projection of undetermined is null, not false",
+      "pass": true,
+      "detail": "healthy=null — null is the absence; false is a verdict that was never computed"
+    },
+    {
+      "label": "H2 the result, the payload and the report agree on healthStatus",
+      "pass": true,
+      "detail": "result=undetermined payload=undetermined report=undetermined"
+    },
+    {
+      "label": "H2b and the two `healthy` channels agree with each other",
+      "pass": true,
+      "detail": "result=null payload=null"
+    },
+    {
+      "label": "H2c the TEXT form prints the same word the field carries",
+      "pass": true,
+      "detail": "text=health: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured. field=undetermined"
+    },
+    {
+      "label": "H2d the undetermined state carries its REASON, not just the word",
+      "pass": true,
+      "detail": "the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict,"
+    },
+    {
+      "label": "H3 on a store whose integrity verdict is not-ok, the default does not claim healthy",
+      "pass": true,
+      "detail": "verdict=broken default healthy=null — the default declined (null) rather than contradicting (true)"
+    },
+    {
+      "label": "H3b the two calls differ ONLY by the knowledge the battery added (no contradiction)",
+      "pass": true,
+      "detail": "default=null integrity=false"
+    },
+    {
+      "label": "H4 integrity:true RESOLVES undetermined into a real boolean",
+      "pass": true,
+      "detail": "integrity healthy=false healthStatus=\"unhealthy\" — a permanently-null channel is not honest, just quieter"
+    },
+    {
+      "label": "H4b and the resolved status is not still undetermined",
+      "pass": true,
+      "detail": "healthStatus=\"unhealthy\" verdict=broken"
+    },
+    {
+      "label": "H4c the resolved boolean is the projection of the resolved status",
+      "pass": true,
+      "detail": "healthy=false healthStatus=\"unhealthy\""
+    },
+    {
+      "label": "H4d the text and the field agree on the resolved answer too",
+      "pass": true,
+      "detail": "text=health: UNHEALTHY field=unhealthy"
+    }
+  ],
+  "failures": 0,
+  "passed": 13,
+  "total": 13
+}

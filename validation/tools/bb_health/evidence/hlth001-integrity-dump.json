@@ -1,0 +1,149 @@
+{
+  "verdict": "broken",
+  "summary": {
+    "ok": 12,
+    "warn": 3,
+    "error": 4,
+    "total": 20,
+    "scored": 19,
+    "informational": 1
+  },
+  "checks": [
+    {
+      "name": "Byte Bounds Coverage",
+      "status": "ok",
+      "detail": "554 of 262865 symbols have NULL byte bounds. Without byte bounds, bb_edit cannot safely mutate these symbols."
+    },
+    {
+      "name": "Line Bounds Coverage",
+      "status": "ok",
+      "detail": "0 symbols have NULL line_start. Tools fall back to file-level operations for these."
+    },
+    {
+      "name": "Orphan Target Relationships",
+      "status": "ok",
+      "detail": "0 relationships point to symbols that no longer exist. These inflate bb_analyze graph results but lead nowhere."
+    },
+    {
+      "name": "Dangling Source Relationships",
+      "status": "ok",
+      "detail": "0 relationships have a non-empty source_symbol_id that matches no stored symbol. These are dead edges in the call graph. (External-source edges with a NULL source_symbol_id are legitimate and not coun"
+    },
+    {
+      "name": "Orphan Owner References",
+      "status": "ok",
+      "detail": "0 symbols reference an owner_symbol_id that is not a synthetic container and matches no stored symbol. This breaks containment chains in bb_trace and the LSP document tree."
+    },
+    {
+      "name": "Synthetic Container References",
+      "status": "ok",
+      "kind": "informational",
+      "detail": "0 symbols carry owner ids of the form <file>:<name>:0 — module/synthetic containers the pre-M51 indexer wrote as an owner fallback. By design they never resolve (no stored row has line 0) and every co"
+    },
+    {
+      "name": "Hash Drift (Stale Files)",
+      "status": "ok",
+      "detail": "6 of 5710 indexed files have changed on disk since indexing. EXACT: every indexed file was content-hashed, so this is the project's drift count and this status is a measurement, not an estimate."
+    },
+    {
+      "name": "Files Missing from Disk",
+      "status": "ok",
+      "detail": "0 of 5710 indexed files no longer exist on disk. EXACT: every indexed file was checked. Tools will fail when trying to read these."
+    },
+    {
+      "name": "Embedding Coverage",
+      "status": "error",
+      "detail": "6730 of 262797 embeddable symbols have vectors (2.6% of all 262865 symbols; type=1870 property=1626 function=1466 class=1072 method=230 variable=209 module=150 constant=46 enum_member=20 interface=19 "
+    },
+    {
+      "name": "Syntax Error Files",
+      "status": "warn",
+      "detail": "251 files have recorded syntax errors. Tools operating on these files may produce incorrect byte bounds and garbled ASTs."
+    },
+    {
+      "name": "WAL Size",
+      "status": "error",
+      "detail": "WAL file is 1089.8 MB (DB is 3144 MB). Large WAL files slow down read queries."
+    },
+    {
+      "name": "Files with Zero Symbols",
+      "status": "ok",
+      "detail": "39 indexed files have zero extracted symbols. These may be empty files, config files, or files the parser couldn't understand."
+    },
+    {
+      "name": "Relationship Density",
+      "status": "ok",
+      "detail": "3.73 relationships per symbol. Below 0.5 may indicate relationship extraction issues (some language analyzers may not produce relationships). Below 0.1 indicates a likely indexing failure."
+    },
+    {
+      "name": "Content Search Index",
+      "status": "warn",
+      "detail": "the content-search FTS table does not exist, so content search cannot reach symbol bodies at all (262865 symbols in this project). This is \"never built\", NOT \"nothing matched\"."
+    },
+    {
+      "name": "Taint Flow Population",
+      "status": "ok",
+      "detail": "42 taint flow(s) in brain_security_flow (42 naming at least one resolved endpoint) derived from 980916 relationships. NAMED SEPARATELY (ledger C4): the archived brain_taint_flow holds 0 row(s) — it is"
+    },
+    {
+      "name": "Cross-Language Derivation",
+      "status": "ok",
+      "detail": "the phase ran and flagged 4 of 980916 edge(s) as cross-language across 19 language(s)."
+    },
+    {
+      "name": "Relationship Phase Outcome",
+      "status": "ok",
+      "detail": "43% of edges (417123 of 980916) are unresolved external references — within the expected band for name-based resolution."
+    },
+    {
+      "name": "Import Resolution",
+      "status": "error",
+      "detail": "4321 of 4833 INTERNAL imports in brain_import do NOT resolve to a stored symbol (11% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 20562 of 25395 impor"
+    },
+    {
+      "name": "Gravity Discrimination",
+      "status": "warn",
+      "detail": "30 of the top 50 symbols by gravity_score have complexity <= 2 (60%). The top symbol is \"setupStripeRoutes\" (gravity 1458.7560975609756, complexity 483), while \"setupStripeRoutes\" reaches complexity 4"
+    },
+    {
+      "name": "Index Completeness",
+      "status": "error",
+      "detail": "The indexer recorded this run's status as \"partial\" — post-processing phase(s) failed: parse, relationships, enrichment, gravity, health, integrity, contentFts. An index marked partial is INCOMPLETE, "
+    }
+  ],
+  "structuralVoids": [
+    {
+      "surface": "Content Search Index",
+      "detail": "the content-search FTS table does not exist, so content search cannot reach symbol bodies at all (262865 symbols in this project). This is \"never built\", NOT \"nothing matched\".",
+      "producerFailed": false
+    },
+    {
+      "surface": "Import Resolution",
+      "detail": "4321 of 4833 INTERNAL imports in brain_import do NOT resolve to a stored symbol (11% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 20562 of 25395 import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 51% (12920 of 25112), produced by a different pass over different rows. A 40-point disagreement between two numbers that both describe \"import resolution\" — read whichever table you actually need, and do NOT substitute one for the other.",
+      "producerFailed": true
+    }
+  ],
+  "warnings": [
+    {
+      "code": "SYNTAX_ERRORS",
+      "severity": "warning"
+    },
+    {
+      "code": "SKIPPED_FILES",
+      "severity": "warning"
+    },
+    {
+      "code": "INDEXING_ERRORS",
+      "severity": "warning"
+    }
+  ],
+  "timing": {
+    "totalMs": 40964,
+    "aggregatesMs": 351,
+    "freshnessMs": 179,
+    "integrityMs": 35368,
+    "refreshMs": 0,
+    "pathsMs": 0,
+    "unindexedMs": 0
+  }
+}

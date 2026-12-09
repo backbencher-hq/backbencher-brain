@@ -1,0 +1,22 @@
+{
+  "integrity": false,
+  "verdict": null,
+  "healthStatus": "undetermined",
+  "cliWouldExit1": false,
+  "errorSeverityWarnings": [],
+  "errorSeverityChecks": []
+}
+{
+  "integrity": true,
+  "verdict": "broken",
+  "healthStatus": "unhealthy",
+  "cliWouldExit1": false,
+  "errorSeverityWarnings": [],
+  "errorSeverityChecks": [
+    "Files Missing from Disk",
+    "Embedding Coverage",
+    "Relationship Phase Outcome",
+    "Import Resolution",
+    "Index Completeness"
+  ]
+}

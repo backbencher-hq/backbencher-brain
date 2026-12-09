@@ -1,0 +1,81 @@
+{
+  "projectPath": "<corpus-root>/SampleApp",
+  "rows": [
+    {
+      "label": "warmup sample",
+      "ms": 16390,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "errors": [
+        "Embedding Coverage",
+        "WAL Size",
+        "Import Resolution",
+        "Index Completeness"
+      ]
+    },
+    {
+      "label": "sample #1",
+      "ms": 12409,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "errors": [
+        "Embedding Coverage",
+        "WAL Size",
+        "Import Resolution",
+        "Index Completeness"
+      ]
+    },
+    {
+      "label": "sample #2",
+      "ms": 12063,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "errors": [
+        "Embedding Coverage",
+        "WAL Size",
+        "Import Resolution",
+        "Index Completeness"
+      ]
+    },
+    {
+      "label": "complete #1",
+      "ms": 13336,
+      "verdict": "broken",
+      "summary": {
+        "ok": 12,
+        "warn": 3,
+        "error": 4,
+        "total": 20,
+        "scored": 19,
+        "informational": 1
+      },
+      "errors": [
+        "Embedding Coverage",
+        "WAL Size",
+        "Import Resolution",
+        "Index Completeness"
+      ]
+    }
+  ]
+}

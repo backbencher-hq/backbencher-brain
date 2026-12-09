@@ -1,0 +1,82 @@
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [02:08:25] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [02:08:26] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":5,"types":0}
+[INFO] [02:08:27] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [02:08:27] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 123ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [02:08:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"f87f5971","danglingSources":5,"totalRelationships":5}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 10ms
+        ⚠ 5 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 23ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [02:08:28] [project-health] project health computed {"projectId":"f87f597174f26fa8467c3ab3edc248bb150daae6","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(2ms) + health(56ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 158ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 5 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 6ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 5 row(s) of 5 symbol(s) in 24ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: the MCP server starts and completes the handshake over stdio runtime v24.3.0
+  ok: bb_health is advertised tools: bb_search,bb_ask,bb_health,bb_patterns,bb_security,bb_visualize,bb_migrate,bb_analyze,bb_doc,bb_edit,bb_index,bb_graph,bb_impact,bb_cross_language,bb_annotate,bb_annotations
+  ok: the schema advertises `paths` an option the schema omits cannot be passed by an agent; declared options: verbose, history, limit, refresh, force, wait, freshness, sampleSize, integrity, includeAnalysisRuns, paths, checkUnindexed
+  ok: the schema advertises `checkUnindexed` an option the schema omits cannot be passed by an agent; declared options: verbose, history, limit, refresh, force, wait, freshness, sampleSize, integrity, includeAnalysisRuns, paths, checkUnindexed
+  ok: the paths description names the `fresh` state an agent cannot distinguish five states from a description that names 843 chars
+  ok: the paths description names the `stale` state an agent cannot distinguish five states from a description that names 843 chars
+  ok: the paths description names the `gone` state an agent cannot distinguish five states from a description that names 843 chars
+  ok: the paths description names the `not-indexed` state an agent cannot distinguish five states from a description that names 843 chars
+  ok: the paths description names the `absent` state an agent cannot distinguish five states from a description that names 843 chars
+  ok: and states that the rest of the report is NOT scoped [negative] without this the agent merges a 3-file verdict with files=1654
+  ok: and says a refused path is not a clean one [negative]
+  ok: checkUnindexed says absence is not completeness [negative] otherwise an agent reads a missing key as 'everything is indexed'
+  ok: the scoped call is not an error SCOPED ANSWER for 5 path(s) you named — everything below this block is PROJECT-WIDE:
+  fresh        src/f1.ts — 1 symbol
+  ok: the agent sees the scoped block FIRST SCOPED ANSWER for 5 path(s) you named — everything below this block is PROJECT-WIDE:
+  ok: and is told everything after it is project-wide
+  ok: fresh      -> src/f1.ts got fresh
+  ok: stale      -> src/f0.ts got stale
+  ok: gone       -> src/doomed.ts got gone
+  ok: not-indexed -> src/brand-new.ts, NEVER 'fresh' got not-indexed — over the wire, this is the fabrication the whole design exists to prevent
+  ok: absent     -> src/never-existed.ts, not 'not-indexed' got absent
+  ok: every requested path has a row — no silent omission asked 5, rows found 5
+  ok: the not-indexed row explains itself in the text a bare state word is a label; the agent needs the reason to act
+  ok: an empty list is REFUSED with isError and the rule named error: bb_health paths must name at least one file — an empty list would check nothing while looking like a co
+  ok: a duplicate is REFUSED with isError and the rule named error: bb_health paths contains duplicate entries: src/f1.ts — each file is checked once, and a duplicate woul
+  ok: a blank entry is REFUSED with isError and the rule named error: bb_health paths entries must be non-empty strings
+  ok: a bare string is REFUSED with isError and the rule named error: bb_health: paths must be array
+  ok: more than 50 is REFUSED with isError and the rule named error: bb_health paths accepts at most 50 files (got 51) — for a whole-project census use freshness="complete"
+  ok: a path escaping the project is REFUSED, not answered   REFUSED (not checked): ../outside.ts — path escapes project root: ../outside.ts; /etc/hosts — path escapes p
+  ok: and never appears as fresh [negative] a refused path is not a clean one
+  ok: the refusal is an error the agent cannot miss isError=false
+  ok: the project report still reports project counts files=5 symbols=5 relationships=5 imports=0 syntaxErrors=0
+  ok: and `paths` does not change that count project=5 scoped=5 — a scoped answer that moved the project number is a mixed-scope report
+  ok: the default report makes no scoped claim [negative]
+  ok: and no completeness claim without checkUnindexed [negative] an unrun walk must not read as 'everything is indexed'
+  ok: checkUnindexed answers with a measured line unindexed: 1 file(s) on disk that the indexer would index are NOT in the index (5 eligible on disk, 5 indexed)
+  ok: and it NAMES the file the indexer would index but does not have unindexed: 1 file(s) on disk that the indexer would index are NOT in the index (5 eligible on disk, 5 indexed) — e.g. src/brand-ne
+  ok: and states the population it measured over a count without its population cannot be over-read correctly
+  ok: both options compose without either being dropped scoped block present=true, project line present=true
+  FAIL: the tool RESULT carries the three-state health pair for the agent to branch on healthy=true healthStatus="undetermined" — a default call runs no integrity battery, so no verdict exists and the answer is UNDETERMINED
+  FAIL: an unvalidated store is NOT called healthy by default (HLTH-001) [negative] healthy===true here would be the shipped defect: 'we did not look' printed as 'it is fine'
+  ok: integrity:true resolves UNDETERMINED into a real verdict on the same store healthy=false healthStatus="unhealthy"
+  ok: and the text says the same word the field does default head=health: UNDETERMINED — the integrity battery did not run, so · integrity head=health: UNHEALTHY — one store, one word, both surfaces
+  ok: the call reports its own cost this call: total=2ms (aggregates=1ms)
+  ok: the freshness reasons reach the wire three conditions with three fixes, or one useless number
+H64e: KNOWN-GAP (42/44 passed, 7 negatives)

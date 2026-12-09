@@ -1,0 +1,40 @@
+{
+  "projectPath": "<corpus-root>/SampleApp",
+  "rows": [
+    {
+      "name": "checkEmbeddingCoverage",
+      "ms": 537,
+      "status": "error"
+    },
+    {
+      "name": "checkContentSearchIndex",
+      "ms": 67,
+      "status": "warn"
+    },
+    {
+      "name": "checkTaintFlows",
+      "ms": 2148,
+      "status": "ok"
+    },
+    {
+      "name": "checkCrossLanguageDerivation",
+      "ms": 217,
+      "status": "ok"
+    },
+    {
+      "name": "checkRelationshipPhaseOutcome",
+      "ms": 1206,
+      "status": "ok"
+    },
+    {
+      "name": "checkImportResolution",
+      "ms": 66,
+      "status": "error"
+    },
+    {
+      "name": "checkGravityDiscrimination",
+      "ms": 347,
+      "status": "warn"
+    }
+  ]
+}
