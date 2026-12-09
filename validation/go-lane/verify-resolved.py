@@ -143,6 +143,10 @@ def main():
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--json", default=None)
     ap.add_argument("--limit-samples", type=int, default=8)
+    ap.add_argument("--language", default="go",
+                    help="restrict to rows whose SOURCE file is in this language (default go). "
+                         "Without this the denominator silently includes every other language in "
+                         "the store, which is how a lane reports a rate about files it does not own.")
     a = ap.parse_args()
 
     db = sqlite3.connect("file:" + a.db + "?mode=ro", uri=True)
@@ -150,6 +154,7 @@ def main():
 
     # ---- reference tables -------------------------------------------------
     file_path = {r[0]: r[1] for r in c.execute("SELECT id, relative_path FROM brain_file")}
+    file_lang = {r[0]: r[1] for r in c.execute("SELECT id, language FROM brain_file")}
     file_id_by_path = {v: k for k, v in file_path.items()}
     sym = {}
     for sid, name, fid, line_start, stype, owner in c.execute(
@@ -202,7 +207,26 @@ def main():
     })
     src_null_by_type = collections.Counter()
 
+    skipped_language = 0
     for rid, rt, src_id, src_ext, tgt_id, tgt_ext, line, md in rows:
+        # THE LANGUAGE FILTER. The store holds every language the corpus contains, and a row
+        # whose SOURCE file is `.hcl`, `.js` or `.scss` is not a Go fact. Counting them made the
+        # first run of this instrument report 110 WRONG `exports` rows that were all consul's
+        # `.release/ci.hcl` constructs — a rate about a language the lane does not own.
+        if a.language != "any":
+            # `src_id` is a SYMBOL id; the language lives on the FILE row. Resolve through `sym`
+            # (symbol -> file_id) rather than looking the symbol up in a file-keyed map, which
+            # silently returns None for every row and makes the whole audit report zero.
+            src_file = sym[src_id][1] if src_id in sym else None
+            src_lang = file_lang.get(src_file) if src_file else None
+            if src_lang is None:
+                # A row with no source symbol is attributed by its file spelling, and when even
+                # that is absent it cannot be shown to be Go — so it is SKIPPED and counted.
+                skipped_language += 1
+                continue
+            if src_lang != a.language:
+                skipped_language += 1
+                continue
         st = per_type[rt]
         st["resolved"] += 1
         if src_id is None:
