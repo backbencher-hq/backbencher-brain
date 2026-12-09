@@ -260,6 +260,50 @@ export interface ImpactResult {
    *  not appear can read it here instead of inferring it, and the set and its
    *  declared total are guaranteed to be measurements of this same list. */
   rule: { relationshipTypes: string[]; cascade: string; noisePolicy: string; maxDepth: number }
+  /** IMP-003: HOW MUCH OF THIS NAME'S DEPENDENTS THIS ANSWER CANNOT SEE.
+   *
+   *  The walk roots at ONE stored copy of the name. When several symbols carry
+   *  that name their dependents are NOT interchangeable: a `read` in one file
+   *  and a `read` in another are separate declarations, and the callers of one
+   *  do not break when the other changes. So the set is never unioned (that
+   *  would present a symbol that does not exist) — but the answer must say it
+   *  is about one copy and how much sits outside it.
+   *
+   *  Measured before this field existed, on the reference index: 691 multi-copy
+   *  names carried **8,948 dependents on copies the answer never mentions**,
+   *  416 of them (60%) losing more than half their true dependents, with **no
+   *  field anywhere** declaring it — `read` answered 2 of 510, `light` 19 of
+   *  643, `from`/`text`/`post`/`info`/`status` fewer than 1 in 100. An agent
+   *  renaming a symbol was handed a strict subset with no way to notice.
+   *
+   *  `null` for a name with ONE stored copy: there is no cross-copy scope to
+   *  declare, and reporting zeros would claim a measurement nobody took.
+   *  The names and shape mirror `bb_graph`'s GRPH-007 declaration, so the two
+   *  tools cannot name one fact twice. */
+  crossCopy: {
+    /** Stored symbols carrying the requested name (the same count as
+     *  `rootMatch.nameMatches`, published here so the cross-copy block is
+     *  self-describing). */
+    nameMatches: number
+    /** Copies whose dependents were actually counted, and whether the
+     *  measurement was capped before it reached every copy. */
+    copiesMeasured: number
+    copiesMeasuredCapped: boolean
+    /** Incoming rows of the searched kinds across the measured copies — the
+     *  population this answer draws its prefix from. */
+    dependentsAcrossCopies: number
+    /** Of those, the rows that belong to the picked copy — i.e. the ones this
+     *  answer could have reported. `pickedRank` is the picked copy's rank
+     *  among the measured copies by that count (1 = the busiest), so a reader
+     *  who asked for a quiet copy can see it is quiet. */
+    pickedDependents: number
+    pickedRank: number | null
+    /** `dependentsAcrossCopies - pickedDependents`: the real dependents of the
+     *  other copies, which this answer CANNOT contain. */
+    dependentsOnOtherCopies: number
+    /** Human-readable statement of the scope, or `null` for a unique name. */
+    declaration: string | null
+  } | null
   /** The RETURNED set's composition by HOW each dependent is a
    *  dependent. `rangeFolded` is the number of rows in `impact` that are in the
    *  answer only because the cascade range widened — a conservative
@@ -1670,6 +1714,19 @@ export async function computeImpact(
       // in the payload and the list they see in a refusal are one measurement.
       nameMatches: nameTotal !== null ? nameTotal : countExactNameMatches(db, projectId, symbolName),
     },
+    // IMP-003: the scope this answer CANNOT see. Computed from the copy count
+    // already read for `rootMatch` (one indexed equality) plus one grouped
+    // count over the copies' ids, so the declaration adds no new scan of the
+    // relationship table. `null` for a unique name: there is no cross-copy
+    // scope, and zeros would claim a measurement nobody took.
+    crossCopy: countCrossCopyDependents(
+      db,
+      projectId,
+      symbolName,
+      result.root.id,
+      relationshipTypes,
+      nameTotal !== null ? nameTotal : countExactNameMatches(db, projectId, symbolName),
+    ),
     rule: {
       relationshipTypes: [...relationshipTypes],
       cascade: "owner-cascade: a relationship stored against a member of a class is attributed to the whole owner family. The RANGE that implements it widens to the member's whole container, so siblings are folded in too; `cascade.rangeFolded` counts how many rows that accounts for in this answer",
@@ -1889,6 +1946,94 @@ function listNameCandidates(
     return { candidates, total: typeof total?.c === "number" ? total.c : null }
   } catch {
     return { candidates: [], total: null }
+  }
+}
+
+/** IMP-003 — how many of this name's dependents live on OTHER copies.
+ *
+ *  One indexed equality to list the copies, then ONE statement with a
+ *  parameter per copy: `IN (…)` over ids already in hand, so the count is a
+ *  single seek against the (project, kind, target) index rather than N round
+ *  trips. Same shape and same bound as `bb_graph`'s `countCrossCopyRows`, so
+ *  the two tools measure the population the same way.
+ *
+ *  Rows are counted, not symbols: this is a statement about the SIZE of the
+ *  population the answer draws from, and the picked copy's row count is the
+ *  denominator `pickedRank` ranks against. Returns `null` for a unique name —
+ *  there is no cross-copy scope to declare.
+ */
+export const MAX_CROSS_COPY_COPIES = 500
+
+function countCrossCopyDependents(
+  db: ImpactDb,
+  projectId: string,
+  symbolName: string,
+  rootId: string,
+  relationshipTypes: readonly string[],
+  nameMatches: number,
+): NonNullable<ImpactResult["crossCopy"]> | null {
+  if (nameMatches <= 1) return null
+  try {
+    const copyRows = db
+      .prepare(
+        "SELECT id FROM brain_symbol WHERE project_id = ? AND name = ? ORDER BY id ASC LIMIT ?",
+      )
+      .all(projectId, symbolName, MAX_CROSS_COPY_COPIES + 1) as Array<{ id: string }>
+    if (copyRows.length === 0) return null
+    const capped = copyRows.length > MAX_CROSS_COPY_COPIES
+    const copies = capped ? copyRows.slice(0, MAX_CROSS_COPY_COPIES) : copyRows
+    const relPlaceholders = relationshipTypes.map(() => "?").join(",")
+    const idPlaceholders = copies.map(() => "?").join(",")
+    const counted = db
+      .prepare(
+        `SELECT r.target_symbol_id AS id, COUNT(*) AS c FROM brain_relationship r
+           WHERE r.project_id = ? AND r.relationship_type IN (${relPlaceholders})
+             AND r.target_symbol_id IN (${idPlaceholders})
+           GROUP BY r.target_symbol_id`,
+      )
+      .all(projectId, ...relationshipTypes, ...copies.map((c) => c.id)) as Array<{ id: string; c: number }>
+    const byId = new Map<string, number>()
+    for (const row of counted) byId.set(row.id, Number(row.c ?? 0))
+    let across = 0
+    for (const copy of copies) across += byId.get(copy.id) ?? 0
+    const picked = byId.get(rootId) ?? 0
+    let rank: number | null = null
+    if (copies.length > 1) {
+      rank = 1
+      for (const copy of copies) {
+        if (copy.id === rootId) continue
+        if ((byId.get(copy.id) ?? 0) > picked) rank++
+      }
+    }
+    const onOther = Math.max(0, across - picked)
+    const declaration =
+      across === 0
+        ? null
+        : `${nameMatches} stored symbols carry the name "${symbolName}" and this answer is about ONE of them. Its dependent set is that copy's, not the name's: across ${copies.length}${capped ? "+ (capped)" : ""} measured copies there are ${across} incoming rows of the searched kinds, of which this copy accounts for ${picked}. The other ${onOther} belong to copies this answer does NOT include, and those copies are separate declarations whose dependents are NOT interchangeable — re-ask with \`file\` to name another copy.`
+    return {
+      nameMatches,
+      copiesMeasured: copies.length,
+      copiesMeasuredCapped: capped,
+      dependentsAcrossCopies: across,
+      pickedDependents: picked,
+      pickedRank: rank,
+      dependentsOnOtherCopies: onOther,
+      declaration,
+    }
+  } catch {
+    // A measurement that could not run is not a zero: the declaration falls
+    // back to what the indexed equality already established (the name is
+    // ambiguous) with no fabricated counts.
+    return {
+      nameMatches,
+      copiesMeasured: 0,
+      copiesMeasuredCapped: false,
+      dependentsAcrossCopies: 0,
+      pickedDependents: 0,
+      pickedRank: null,
+      dependentsOnOtherCopies: 0,
+      declaration: `${nameMatches} stored symbols carry the name "${symbolName}" and this answer is about ONE of them. Their dependents were NOT measured, so this answer's totals describe the picked copy only and the name's wider population is unknown. Re-ask with \`file\` to name a specific copy.`,
+    }
   }
 }
 

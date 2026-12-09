@@ -1,0 +1,51 @@
+
+=== read: nameMatches=25 shown=3 direct=2
+  ok   scopeStatement present
+  ok   scope.ambiguousCrossCopies true
+  ok   scope.aggregation single-copy
+  ok   crossCopy PRESENT on the wire
+  ok   scopeStatement PRESENT on the wire
+  ok   crossCopy.dependentsAcrossCopies == independent
+  ok   crossCopy.dependentsOnOtherCopies == across - picked
+  ok   pickedDependents >= answered direct
+  ok   declaration text states the two numbers
+
+=== light: nameMatches=8 shown=27 direct=19
+  ok   scopeStatement present
+  ok   scope.ambiguousCrossCopies true
+  ok   scope.aggregation single-copy
+  ok   crossCopy PRESENT on the wire
+  ok   scopeStatement PRESENT on the wire
+  ok   crossCopy.dependentsAcrossCopies == independent
+  ok   crossCopy.dependentsOnOtherCopies == across - picked
+  ok   pickedDependents >= answered direct
+  ok   declaration text states the two numbers
+
+=== copyWith: nameMatches=219 shown=200 direct=947
+  ok   scopeStatement present
+  ok   scope.ambiguousCrossCopies true
+  ok   scope.aggregation single-copy
+  ok   crossCopy PRESENT on the wire
+  ok   scopeStatement PRESENT on the wire
+  ok   crossCopy.dependentsAcrossCopies == independent
+  ok   crossCopy.dependentsOnOtherCopies == across - picked
+  ok   pickedDependents >= answered direct
+  ok   declaration text states the two numbers
+
+=== WalletResult: nameMatches=1 shown=33 direct=29
+  ok   unique name declares NOTHING
+  ok   scope.aggregation single-copy
+  (crossCopy null)
+
+=== dispose: nameMatches=223 shown=56 direct=51
+  ok   scopeStatement present
+  ok   scope.ambiguousCrossCopies true
+  ok   scope.aggregation single-copy
+  ok   crossCopy PRESENT on the wire
+  ok   scopeStatement PRESENT on the wire
+  ok   crossCopy.dependentsAcrossCopies == independent
+  ok   crossCopy.dependentsOnOtherCopies == across - picked
+  ok   pickedDependents >= answered direct
+  ok   declaration text states the two numbers
+
+IMP-003: GREEN (declaration present and the numbers agree)

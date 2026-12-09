@@ -197,6 +197,46 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         // whitelist that does not forward it publishes nothing.
         confidenceCalibration: impact.confidenceCalibration,
         countVerification: impact.countVerification,
+        // IMP-003: the scope this answer CANNOT see, published where the
+        // bounds live rather than at the end of the payload.
+        //
+        // The same boundary trap as L5/L6 above, and this one bites hardest:
+        // the component computes `crossCopy` and the summary is a WHITELIST, so
+        // without this line the declaration dies at the boundary. Measured with
+        // it absent: 691 multi-copy names answered with `declaresCrossCopy:
+        // false`, 8,948 real dependents invisible, 60% of names losing more
+        // than half their true dependents — and no field an agent could read.
+        //
+        // It sits immediately after `totalCountIfKnown` and before `budget`
+        // because that is the order the reader's question goes: "how many are
+        // there / how many of THOSE is this answer allowed to be about / what
+        // bound cut it". A disclosure that arrives after the reader has already
+        // quoted `directCount` is honest and useless.
+        crossCopy: impact.crossCopy,
+        // A one-line statement of the same fact for a caller that reads text
+        // before it reads structure. `countsOneCopyOnly` is the boolean an
+        // agent can BRANCH on; the sentence is what makes it legible.
+        scope: {
+          // The same vocabulary `bb_graph` publishes for the same fact.
+          aggregation: "single-copy" as const,
+          ambiguousCrossCopies: impact.crossCopy !== null,
+          pickedDependents: impact.crossCopy !== null ? impact.crossCopy.pickedDependents : impact.shownCount,
+          dependentsOnOtherCopies: impact.crossCopy !== null ? impact.crossCopy.dependentsOnOtherCopies : 0,
+        },
+        // The same fact as a SENTENCE, in the summary, above the row list.
+        //
+        // This answer is JSON, so there is no prose channel to fall back on —
+        // which is exactly why the declaration has to be one of the summary's
+        // own top-level fields rather than a note attached to a row. An agent
+        // that quotes `directCount` reads this field in the same object, and it
+        // is phrased as the sentence the tool would have said: "this counts N
+        // dependents of ONE of M symbols named X; K others depend on the other
+        // copies". `null` for a unique name, so the field's presence is itself
+        // the signal and it never cries wolf.
+        scopeStatement:
+          impact.crossCopy === null
+            ? null
+            : `this counts ${impact.crossCopy.pickedDependents} dependent(s) of ONE of ${impact.crossCopy.nameMatches} symbols named "${symbol}" (${impact.root.file}:${impact.root.line}); ${impact.crossCopy.dependentsOnOtherCopies} other stored row(s) depend on the OTHER copies and are NOT in this answer — the copies are separate declarations and their dependents are not interchangeable. Re-ask with \`file\` to name another copy.`,
         reproducible: impact.reproducible,
         freshness: buildStalenessEnvelope(detail.summary, { kind: "dir" }),
       }

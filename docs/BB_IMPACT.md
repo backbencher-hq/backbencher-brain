@@ -60,6 +60,26 @@ not make by accident.
   substitution, and how many stored symbols carry that name. An ambiguous
   traversable name is answered about the copy the engine resolves, with
   `nameMatches` disclosing the ambiguity.
+- **The cross-copy scope** (`crossCopy`, `scope`, `scopeStatement`): when several
+  stored symbols carry the requested name, this answer is about **one** of them,
+  and the dependents of the other copies are **not in it**. That is not a defect
+  to be unioned away — two same-named symbols in different files are separate
+  declarations whose dependents are not interchangeable, so summing them would
+  present a symbol that does not exist — but it must be **declared**, in the same
+  vocabulary `bb_graph` uses for the same fact. `crossCopy` carries
+  `nameMatches`, `copiesMeasured`, `dependentsAcrossCopies`, `pickedDependents`,
+  `pickedRank`, `dependentsOnOtherCopies` and a `declaration` sentence;
+  `scope.aggregation` is `single-copy` and `scope.ambiguousCrossCopies` is the
+  boolean to branch on; `scopeStatement` is the same fact as one sentence in the
+  summary. All three are `null`/absent-shaped for a **unique** name, because there
+  is no cross-copy scope and reporting zeros would claim a measurement nobody
+  took. Re-ask with `file` to name another copy.
+
+  Measured on the reference index before this existed: across 691 multi-copy
+  names, **8,948 real dependents were invisible** and **416 names (60%) lost more
+  than half** their true dependents, with **no field anywhere** saying so —
+  `read` answered 2 of 510, `light` 19 of 643, and `from`/`text`/`post`/`info`/
+  `status` fewer than one in a hundred.
 - **Counts**: `directCount` (depth-0 dependents) and `totalCountIfKnown` (the
   transitive total under the same rule), each `null` when the measurement hit a
   declared ceiling, was refused, or stopped on its clock. Neither is ever smaller
