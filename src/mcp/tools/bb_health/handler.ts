@@ -53,6 +53,27 @@ function irrelevantOptionRefusal(args: Record<string, unknown>): string | null {
   if (args.sampleSize !== undefined && completeCensus) {
     return 'bb_health: sampleSize sizes the SAMPLED freshness check, while freshness="complete" checks every indexed file — omit sampleSize, or use freshness="sampled"'
   }
+  // HLTH-007: the BOUNDS were enforced at the MCP door only.
+  //
+  // tool-validation.ts refuses `sampleSize < 1` and non-integers, so a client
+  // going through the registry could not send 0. But the handler is also called
+  // directly — by the CLI's `tool` path, by gates, and by any in-process caller —
+  // and it forwarded the value unexamined. Measured: `createToolHandlers()
+  // .bb_health({sampleSize: 0})` answered `0 of 0` checked, i.e. a report built
+  // from an empty sample, presented like every other report. That is the defect
+  // class this whole lane exists to close: "we checked nothing" rendered as a
+  // clean result.
+  //
+  // A rule that only one of the two doors enforces is not a rule. The check is
+  // duplicated here rather than imported from the validator because the validator
+  // is registry-shaped (it takes the whole arg object and the tool name) and the
+  // handler must not depend on the assembly layer. Same wording, same reason.
+  if (args.sampleSize !== undefined && args.sampleSize !== null) {
+    const n = Number(args.sampleSize)
+    if (!Number.isInteger(n) || n < 1) {
+      return 'bb_health: sampleSize must be a whole number >= 1 — 0 would mean checking no files, which this tool reports as a clean result; use freshness="complete" to check every indexed file'
+    }
+  }
   if (history && Number(args.limit) === 0) {
     return "bb_health: limit must be at least 1 when history=true — 0 returns an empty history page that is indistinguishable from a project with no runs; omit limit for the default 20"
   }

@@ -1815,7 +1815,49 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
   }
 
   const indexingErrors = parseArray(status?.indexing_errors)
-  if (indexingErrors.length > 0) warnings.push({ code: "INDEXING_ERRORS", message: `${indexingErrors.length} indexing errors recorded`, severity: "warning" })
+  if (indexingErrors.length > 0) {
+    // HLTH-006: this line named NOTHING. `N indexing errors recorded` is the same
+    // sentence for a timeout, a permission failure and a corrupt file, and the
+    // entries carry `phase`, `file`, `message` and `language` — all of which the
+    // JSON published and the text threw away. A reader told "4 errors" and no
+    // more has to go query the database to learn what happened.
+    //
+    // Measured on this repo's store: 4 entries, every one `phase:"parse"
+    // message:"Timeout"` against `validation/tools/**`, `tmp/**` and `script/**`
+    // paths — i.e. the useful fact is not "4 errors" but "4 PARSE TIMEOUTS on
+    // these files", which is a different remedy from a parse failure.
+    //
+    // Bounded like every other list here (the HLTH-005 lesson: a cap whose arm
+    // cannot fire is not a cap). Grouping by phase+message first, because the
+    // common case is many entries sharing one cause.
+    const asRecord = (v: unknown): Record<string, unknown> => (v !== null && typeof v === "object" ? (v as Record<string, unknown>) : {})
+    const causes = new Map<string, number>()
+    for (const entry of indexingErrors) {
+      const e = asRecord(entry)
+      const phase = typeof e.phase === "string" && e.phase ? e.phase : "unknown phase"
+      const msg = typeof e.message === "string" && e.message ? e.message : "no message"
+      const key = `${phase}: ${msg}`
+      causes.set(key, (causes.get(key) ?? 0) + 1)
+    }
+    const causeText = [...causes.entries()]
+      .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : 1))
+      .map(([key, n]) => `${key} (${n})`)
+      .join(", ")
+    const namedFiles = indexingErrors
+      .map((entry) => asRecord(entry).file)
+      .filter((f): f is string => typeof f === "string" && f.length > 0)
+    const INDEXING_ERRORS_SHOWN = 5
+    const fileText = namedFiles.length === 0
+      ? ""
+      : namedFiles.length <= INDEXING_ERRORS_SHOWN
+        ? `; files: ${namedFiles.join(", ")}`
+        : `; files: ${namedFiles.slice(0, INDEXING_ERRORS_SHOWN).join(", ")} … +${namedFiles.length - INDEXING_ERRORS_SHOWN} more (full list: indexStatus.errors in the JSON)`
+    warnings.push({
+      code: "INDEXING_ERRORS",
+      message: `${indexingErrors.length} indexing error(s) recorded${causeText ? ` — ${causeText}` : ""}${fileText}. These files are NOT in the index and any answer about them is missing rather than negative.`,
+      severity: "warning",
+    })
+  }
   // parse the versioned performance stats and expose them alongside
   // errors so health output reflects the same recorded state as the DB.
   const perfRaw = status?.performance_stats

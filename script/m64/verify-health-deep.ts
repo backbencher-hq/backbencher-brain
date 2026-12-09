@@ -661,4 +661,91 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+
+// ══ 14. HLTH-006/007/008: the three low-severity surface defects ══════════
+//
+// Each is small on its own and all three are the same class: a surface (a text
+// line, a handler door, a descriptor sentence) that promises or implies something
+// the code does not do.
+{
+  const N = 6
+  const { root, pid } = await fixture(N)
+  try {
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+
+    // ── HLTH-006: indexingErrors named nothing in text mode ─────────────────
+    // The line was `N indexing errors recorded` — identical for a timeout, a
+    // permission failure and a corrupt file — while the entries carry phase,
+    // message, file and language and the JSON published all of it.
+    raw.prepare("UPDATE brain_index_status SET indexing_errors=? WHERE project_id=?").run(
+      JSON.stringify([
+        { phase: "parse", message: "Timeout", file: "src/f0000.ts", language: "typescript" },
+        { phase: "parse", message: "Timeout", file: "src/f0001.ts", language: "typescript" },
+        { phase: "watch", message: "EACCES", file: "src/f0002.ts", language: "typescript" },
+      ]), pid)
+    const r: any = await getUnifiedHealth(pid, root, {})
+    const ie = r.warnings.find((w: any) => w.code === "INDEXING_ERRORS")
+    harness.check("HLTH-006: the line names the CAUSE, not just the count",
+      /parse: Timeout/.test(ie?.message ?? "") && /watch: EACCES/.test(ie?.message ?? ""),
+      (ie?.message ?? "").slice(0, 200))
+    harness.check("HLTH-006: it groups repeats by cause rather than listing each",
+      /parse: Timeout \(2\)/.test(ie?.message ?? ""),
+      (ie?.message ?? "").slice(0, 200))
+    harness.check("HLTH-006: it names the FILES that are missing from the index",
+      /src\/f0000\.ts/.test(ie?.message ?? ""),
+      (ie?.message ?? "").slice(0, 220))
+    harness.check("HLTH-006: and says what the absence MEANS for an answer",
+      /missing rather than negative/.test(ie?.message ?? ""),
+      (ie?.message ?? "").slice(-110))
+    // Bounded, because HLTH-005 proved that an unbounded list is a defect here.
+    harness.check("HLTH-006: the file list is capped",
+      (ie?.message ?? "").length < 600,
+      `${(ie?.message ?? "").length} chars`)
+
+    // ── HLTH-007: sampleSize bounds were enforced at the validator only ─────
+    // The validator refused sampleSize < 1, so the MCP door was safe — but the
+    // handler is also called directly (CLI tool path, gates, in-process), and it
+    // forwarded the value unexamined, so sampleSize:0 answered "0 of 0 checked"
+    // in the shape of every other report.
+    const handlers = createToolHandlers() as any
+    const ctx = { projectPath: root, projectId: pid }
+    const txt = (x: any) => x.content.map((c: any) => c.text).join("\n")
+    for (const bad of [0, -5, 1.5]) {
+      const res = await handlers.bb_health({ sampleSize: bad }, ctx)
+      harness.check(`HLTH-007: the HANDLER refuses sampleSize=${bad}`,
+        res.isError === true && /sampleSize must be a whole number >= 1/.test(txt(res)),
+        `isError=${res.isError} text=${txt(res).split("\n")[0].slice(0, 90)}`)
+    }
+    harness.negative("HLTH-007: and never answers a report built from 0 checked files",
+      !/0 of 0/.test(txt(await handlers.bb_health({ sampleSize: 0 }, ctx))),
+      "0 of 0 is a clean-looking report of nothing")
+    // A valid value must still work — a refusal that refuses everything is not a fix.
+    const good = await handlers.bb_health({ sampleSize: 2 }, ctx)
+    harness.check("HLTH-007: a VALID sampleSize still answers normally",
+      good.isError !== true && /freshness: 2 fresh|of 2 sampled/.test(txt(good)),
+      txt(good).split("\n").find((l: string) => l.startsWith("freshness:"))?.slice(0, 90) ?? "absent")
+
+    // ── HLTH-008: the descriptor named a field the handler never reads ──────
+    // It said `healthy` is false when "a structural void is PROVEN
+    // (integrity.structuralVoids[].producerFailed)", but the handler derives from
+    // `verdict`, and structuralVoids exists ONLY on the integrity report — so on
+    // a default call the named rule could not be evaluated at all, and on an
+    // integrity call the roster was the NARROWER population of the same faults.
+    const descSrc = readFileSync(path.resolve("src/mcp/tools/bb_health/descriptor.ts"), "utf8")
+    harness.negative("HLTH-008: the descriptor no longer names a rule the handler does not read",
+      !/structuralVoids\[\]\.producerFailed\)/.test(descSrc),
+      "the listed rule was unreachable on a default call and narrower than the verdict on an integrity call")
+    harness.check("HLTH-008: it names the predicate the code actually evaluates",
+      /deriveVerdict/.test(descSrc) && /verdict is `broken`\/`empty`/.test(descSrc),
+      descSrc.match(/It is `false`\/`unhealthy`[^.]*\./)?.[0]?.slice(0, 170) ?? "not found")
+    // ...and the claim must be TRUE of the code: the handler derives from the
+    // report's derived status, not from a void roster.
+    const handlerSrc = readFileSync(path.resolve("src/mcp/tools/bb_health/handler.ts"), "utf8")
+    const handlerCode = handlerSrc.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "")
+    harness.check("HLTH-008: the handler derives health from the report's status, not a second list",
+      /report\.healthStatus/.test(handlerCode) && !/structuralVoids/.test(handlerCode),
+      "one predicate, so the descriptor and the code cannot describe different rules")
+  } finally { drop(root, pid) }
+}
+
 harness.emit()
