@@ -159,7 +159,11 @@ export function applyI13ScopingRefusal(
     if (r.a) { let al = aliasOf.get(f); if (!al) { al = []; aliasOf.set(f, al) }; al.push(String(r.a)) }
   }
   const fileByRel = new Map<string, string>()
-  for (const r of rawDb.prepare(`SELECT id, relative_path p FROM brain_file WHERE project_id = ?`).all(projectId) as any[]) fileByRel.set(String(r.p), String(r.id))
+  const relByFile = new Map<string, string>()
+  for (const r of rawDb.prepare(`SELECT id, relative_path p FROM brain_file WHERE project_id = ?`).all(projectId) as any[]) {
+    fileByRel.set(String(r.p), String(r.id))
+    relByFile.set(String(r.id), String(r.p))
+  }
 
   // ── AMBIENT AND GLOBAL NAMES ────────────────────────────────────────────────────────
   //
@@ -239,8 +243,11 @@ export function applyI13ScopingRefusal(
   const reachesFile = (sfileId: string, targetRel: string): boolean => {
     const tStem = targetRel.replace(/\.(ts|tsx|mts|cts)$/, "")
     const isTarget = (f: string) => f === targetRel || f.replace(/\.(ts|tsx|mts|cts)$/, "") === tStem
-    let me: string | undefined
-    fileByRel.forEach((id, rel) => { if (id === sfileId && me === undefined) me = rel })
+    // ONE LOOKUP, NOT A SCAN. This was `fileByRel.forEach(...)` — a full pass over every file
+    // for EVERY ROW. Measured: 32,508 rows x 7,866 files = 255,707,928 iterations, and it made a
+    // read-only dry run of this module exceed 20 minutes on a 5,895-file store. The reverse map is
+    // built once beside fileByRel; the loop is now O(1).
+    const me = relByFile.get(sfileId)
     if (!me) return false
     const seen = new Set<string>([me])
     const queue: string[] = [me]
