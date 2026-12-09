@@ -1,0 +1,30 @@
+
+=== A/B: IDEMPOTENCE on an unchanged tree ===
+  FAIL: A: dir reindex of unchanged tree is a declared no-op — outcome=indexed
+  FAIL: A: no-op reason says nothing changed — undefined
+  ok  : A: CONTENT is byte-identical after the no-op — diff=[]
+  ok  : B: file reindex of unchanged file is a declared no-op — outcome=no-op
+  ok  : B: file no-op counts it UNCHANGED (not skipped/declined) — unchanged=1 skipped=0 declined=0
+  ok  : B: CONTENT is byte-identical after the file no-op — diff=[]
+
+=== C/D: CHANGE DETECTED, then REVERT CONVERGES ===
+  ok  : C: the edit is DETECTED (not a no-op) — outcome=indexed indexed=1
+  ok  : C: the edit MOVES content state — content hash unchanged after an edit
+  ok  : C: the new symbol is actually stored (9 -> 10) — brain_symbol rows=10
+  ok  : D: the revert is DETECTED — outcome=indexed indexed=1
+  FAIL: D: content CONVERGES back to the pre-edit state — diff=[{"table":"brain_semantic_embedding","rowsA":9,"rowsB":9,"changed":true}]
+     residue: brain_semantic_embedding 9 -> 9
+  ok  : D2: a THIRD call is a no-op again (state settled) — outcome=no-op
+
+=== E: a no-op must WRITE NOTHING (database file byte-identical) ===
+  FAIL: E: dir no-op is declared no-op at steady state — outcome=indexed candidates=0
+  ok  : E: dir no-op wrote ZERO bytes to the database file(s) — changed=
+  ok  : E: file no-op is declared no-op at steady state — outcome=no-op
+  ok  : E: file no-op wrote ZERO bytes to the database file(s) — changed=
+
+verdict: RED — 12/16 checks, failures: [
+ "A: dir reindex of unchanged tree is a declared no-op — outcome=indexed",
+ "A: no-op reason says nothing changed — undefined",
+ "D: content CONVERGES back to the pre-edit state — diff=[{\"table\":\"brain_semantic_embedding\",\"rowsA\":9,\"rowsB\":9,\"changed\":true}]",
+ "E: dir no-op is declared no-op at steady state — outcome=indexed candidates=0"
+]

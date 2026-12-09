@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Plant / restore mutants in the production path so every bb_index gate can be
+shown RED before it is shown GREEN (campaign §0.2 #4).
+
+Each mutant is a byte-level substitution against the SHIPPED source, applied and
+reverted by exact string match, so a mutant that no longer applies is reported
+rather than silently producing a green gate. Only files inside this lane's write
+scope are touched; `src/ast/parallel-indexer.ts` is SHARED and contested, so every
+mutation of it is behind an explicit opt-in flag and is reverted in the same call.
+"""
+import sys, pathlib, json
+
+ROOT = pathlib.Path(__file__).resolve().parents[4]
+
+MUTANTS = {
+    # M1: remove the mtime+size change detection in the dir walk, so a CHANGED file
+    #     is never reported as a candidate. A tool that cannot see an edit must fail.
+    "M1-dir-change-blind": {
+        "file": "src/ast/parallel-indexer.ts",
+        "shared": True,
+        "from": 'else if (Math.floor(row.last_modified) !== Math.floor(st.mtimeMs) || row.size_bytes !== st.size) changes.push({ path: p, type: "modified" })',
+        "to":   'else if (false) changes.push({ path: p, type: "modified" })',
+    },
+    # M2: report a no-op as "indexed", the exact defect this product cannot afford:
+    #     claiming work that did not happen.
+    "M2-dir-noop-lies": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        "from": 'if (changes.length === 0) {',
+        "to":   'if (changes.length === 0) {\n            return textResult(JSON.stringify({ mode: "dir", path: raw, candidates: 0, processed: 0, deleted: 0, errors: 0, unchanged: true, outcome: "indexed" }, null, 2))',
+    },
+    # M3: drop the sha256 confirmation in the named-file fast path, so a file whose
+    #     mtime+size still match but whose content changed is silently skipped.
+    "M3-file-hash-blind": {
+        "file": "src/ast/parallel-indexer.ts",
+        "shared": True,
+        "from": 'if (row.file_hash && row.file_hash === contentHash) {',
+        "to":   'if (row.file_hash && row.file_hash === contentHash && false) {',
+    },
+    # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
+    "M4-noop-writes": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        "from": '    const abs = path.isAbsolute(raw) ? raw : path.resolve(projectPath, raw)',
+        "to":   '    const abs = path.isAbsolute(raw) ? raw : path.resolve(projectPath, raw)\n    try { const { BrainDatabase } = await import("../../../brain/database"); const rdb = await BrainDatabase.getRawInstance(projectId as any); rdb.prepare("UPDATE brain_index_status SET total_files = total_files + 0, status = status WHERE project_id = ?").run(projectId) } catch {}',
+    },
+}
+
+def main():
+    action = sys.argv[1]
+    name = sys.argv[2]
+    m = MUTANTS.get(name)
+    if not m:
+        print(json.dumps({"ok": False, "error": f"unknown mutant {name}", "known": sorted(MUTANTS)}))
+        return 2
+    if m["shared"] and action in ("apply", "restore") and "--allow-shared" not in sys.argv:
+        print(json.dumps({"ok": False, "error": f"{name} touches the SHARED {m['file']}; pass --allow-shared to confirm the Lead was messaged"}))
+        return 3
+    p = ROOT / m["file"]
+    s = p.read_text()
+    if action == "apply":
+        if m["to"] in s and m["from"] not in s:
+            print(json.dumps({"ok": True, "note": "already applied", "file": m["file"]}))
+            return 0
+        if s.count(m["from"]) != 1:
+            print(json.dumps({"ok": False, "error": f"anchor count {s.count(m['from'])} != 1", "file": m["file"]}))
+            return 4
+        p.write_text(s.replace(m["from"], m["to"]))
+        print(json.dumps({"ok": True, "action": "apply", "mutant": name, "file": m["file"]}))
+    elif action == "restore":
+        if m["from"] in s and m["to"] not in s:
+            print(json.dumps({"ok": True, "note": "already restored", "file": m["file"]}))
+            return 0
+        if s.count(m["to"]) != 1:
+            print(json.dumps({"ok": False, "error": f"mutant text count {s.count(m['to'])} != 1", "file": m["file"]}))
+            return 4
+        p.write_text(s.replace(m["to"], m["from"]))
+        print(json.dumps({"ok": True, "action": "restore", "mutant": name, "file": m["file"]}))
+    else:
+        print(json.dumps({"ok": False, "error": f"unknown action {action}"}))
+        return 2
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
