@@ -1243,3 +1243,75 @@ from a complete store, awaiting confirmation.**
 ### What would unblock it
 One uninterrupted run with no `tsup`/`bun run build` anywhere in the fleet — about 50 minutes at
 concurrency 4. Retrying under contention is not a plan; six attempts is enough evidence for that.
+
+## TS-T15 — A 2 MB PAGE CACHE MADE THE DERIVE PHASE TAKE 105+ MINUTES (FLEET-WIDE RULE)
+
+### The finding
+`BB_SQLITE_TEMP_STORE` and `BB_SQLITE_CACHE_MB` are **opt-in and off by default** — identically in both
+adapters (`src/storage/db.bun.ts:73-78`, `src/storage/db.node.ts:36-40`). With neither set, SQLite uses
+its own defaults, measured on this box:
+
+```
+PRAGMA temp_store -> 0      (FILE — spills to disk)
+PRAGMA cache_size -> -2000  (~2 MB of page cache)
+```
+
+`resolveRelationships` builds two TEMP tables at the top of phase 1 (`parallel-indexer.ts:8518`,
+`:8525`) over **every symbol in the store**:
+
+```sql
+INSERT OR IGNORE INTO _res_qname SELECT qualified_name, MIN(id), MIN(file_id)
+  FROM brain_symbol WHERE project_id = ? AND qualified_name IS NOT NULL
+  GROUP BY qualified_name                      -- full sort
+INSERT OR IGNORE INTO _res_name
+  SELECT name, id, file_id, COUNT(*) OVER (PARTITION BY name)
+  FROM brain_symbol WHERE project_id = ?       -- window sort
+CREATE INDEX _res_name_idx / _res_name_uniq_idx  -- more spill
+```
+
+MEASURED on the 5,895-file TypeScript store: **345,489 `brain_symbol` rows, all 345,489 with a
+`qualified_name`.** With `temp_store=FILE` and a ~2 MB page cache the sort spills and re-reads
+continuously.
+
+### The measurement
+| | temp-store settings | phase-1 outcome |
+|---|---|---|
+| run A | none (defaults) | **105 minutes**, no commit from 04:46; `/tmp/etilqs_*` present; 96 GB written |
+| run B | `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512` | writing continuously within 20 min; `/tmp/etilqs_*` **empty**; resolved cycle climbing |
+
+Same corpus, same store, same `dist` (frozen at 03:44), same concurrency 4. The only variable was the
+two env vars.
+
+### THE INSTRUMENT ERROR, WHICH COST TWO FALSE ALARMS
+**WAL file size is not a progress proxy.** A WAL that stops growing at a fixed size is being
+**checkpointed and reused**, not starved of commits — its frame count stays constant while writes cycle
+through it. Both the lead and I read a static WAL as "stalled" at different moments, on both the dead and
+the live run. **The correct instrument is the resolved-row count sampled over time**, because phase 1
+deletes and re-inserts (`DELETE FROM _res_name` then re-resolve), so a momentary DROP is the rebuild half
+of the cycle, not lost work.
+
+Two more instruments that lied, recorded so they are not reused:
+- **System-wide `/proc/stat` jiffies** measure the machine. A "4.4 cores busy" reading belonged to other
+  lanes; attribution must be per-process.
+- **`ls /tmp/etilqs_*` from a sandboxed shell** shows a private tmpfs and reads empty even when the
+  indexer is spilling. Absence there is a namespace artifact, not evidence.
+
+### THE RULE (fleet-wide)
+**Any lane whose derive/post-processing phase died by TIMEOUT rather than by a module error should
+re-run with `BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=512` before its `partial` is recorded as a
+property of the corpus.** A 100x slowdown from a 2 MB page cache is externally indistinguishable from a
+hang, an OOM, or contention, so "the derive phase timed out" is not evidence about the corpus.
+
+Use **512 MB, not 2048**: the temp store is bounded by the sort size and must be in memory; the page
+cache is the part that can stay small, and on a shared box a 2 GB page cache is what triggers OOM.
+
+### Candidates to re-run (owners to dispatch)
+| lane | store | reason |
+|---|---|---|
+| c-family | nlohmann `partial` | derive phase did not complete |
+| dart | flutter `partial` | derive phase did not complete |
+| kotlin | 5,805 files | `partial`, unmeasured |
+| swift | 488 files | `partial`, unmeasured |
+| any lane | — | derive phase killed by **timeout** rather than a module error |
+
+Not started by this lane: they are other lanes' stores and other lanes' measurements.
