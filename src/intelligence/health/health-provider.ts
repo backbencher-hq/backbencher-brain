@@ -190,6 +190,27 @@ export interface UnifiedHealthReport {
     unresolved: number
     isComplete: boolean
     /**
+     * HLTH-004: the sampling error a sampled `stale` count carries, as data.
+     *
+     * `stale`/`missing` are counts over `checked` files, and the report used to
+     * publish a single extrapolated project total beside them. A point estimate
+     * from 200 files of 36,985 is not a measurement of the project, so the rate
+     * and its interval are published explicitly. `null` when the check was
+     * complete — a census has no sampling error, and an interval of exactly
+     * [p, p] would be a fake one.
+     *
+     * Wilson score interval, 95%. Present whenever `isComplete` is false.
+     */
+    sampleInterval: {
+      staleRate: number
+      staleLow: number
+      staleHigh: number
+      /** z multiplier used (1.96 = 95%). */
+      z: number
+      /** plain-English bound for a reader who does not read intervals. */
+      method: "wilson-95"
+    } | null
+    /**
      * .R: WHY each file was classified as it was, counted. The resolver
      * always computed this; the provider discarded it, so "215 stale" published
      * as one undifferentiated number for three conditions that need three
@@ -704,6 +725,10 @@ function emptyIndexReport(
     freshness: {
       mode: "complete", requestedMode: options.freshness ?? "sampled",
       checked: 0, total: 0, fresh: 0, stale: 0, missing: 0, staleFiles: [], missingFiles: [], unresolved: 0, isComplete: true,
+      // No index: nothing was checked and nothing was sampled. `null` is the
+      // complete-check form — there is no rate to bracket, and inventing a
+      // [0,0] interval would be a measurement claim about an empty population.
+      sampleInterval: null,
       reasons: { byKind: zeroReasons, freshVerifiedByContent: 0, freshVerifiedByMetadata: 0, isSample: false },
     },
     embeddings: { total: 0, unreadableRows: 0, embeddedEntities: 0, symbolCoveragePercent: 0, library: { embedded: 0, symbols: 0, percent: 0 }, configured: null, spaces: [], models: [], embeddedByEntityType: [], unembeddedKinds: [], byLanguage: [], lastRun: null },
@@ -1872,6 +1897,27 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       staleFiles, missingFiles,
       unresolved,
       isComplete: fileRows.length >= files,
+      // HLTH-004: computed with the SAME Wilson function the text renderer
+      // uses, so the number a JSON consumer reads and the number the text
+      // prints cannot drift apart.
+      sampleInterval: fileRows.length >= files
+        ? null
+        : (() => {
+            const n = fileRows.length
+            const p = n > 0 ? stale / n : 0
+            const z = 1.96
+            const z2 = z * z
+            const denom = 1 + z2 / n
+            const centre = p + z2 / (2 * n)
+            const margin = z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))
+            return {
+              staleRate: p,
+              staleLow: Math.max(0, (centre - margin) / denom),
+              staleHigh: Math.min(1, (centre + margin) / denom),
+              z,
+              method: "wilson-95" as const,
+            }
+          })(),
       reasons: {
         byKind: reasonCounts,
         freshVerifiedByContent: reasonCounts["hash-match"],
@@ -2084,6 +2130,35 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     if (report.scope.refused.length) pre.push(`  REFUSED (not checked): ${report.scope.refused.map((r) => `${r.requested} — ${r.reason}`).join("; ")}`)
     pre.push("")
   }
+  // ── HLTH-004: a sample's project total is an INTERVAL, not a point ────────
+  //
+  // The report printed `~117 of 7773 estimated` — a single number, from 3 stale
+  // out of 200 checked — directly beside a census-shaped line and under a doc
+  // sentence calling the same figure "a LOWER BOUND". Three descriptions of one
+  // number, and the point estimate is the one that reads as a measurement. The
+  // sampling is sound (hash-ranked, deterministic, order-independent); what was
+  // missing is the ERROR that a 200-of-7773 sample necessarily carries.
+  //
+  // The interval is a Wilson score interval, not the textbook normal
+  // approximation, because the normal form is wrong exactly where this matters:
+  // small counts. At 3/200 it is close, but at 0/200 the normal form collapses to
+  // a zero-width interval ([0, 0]) and claims a census-level certainty from a
+  // 2.5%-of-corpus sample. Wilson stays honest at the boundary and is the
+  // standard choice for a binomial proportion.
+  //
+  // 95% (z = 1.96) is stated in the output so the reader does not have to guess.
+  const wilsonInterval = (successes: number, n: number, z = 1.96): { low: number; high: number } => {
+    if (n <= 0) return { low: 0, high: 0 }
+    const p = successes / n
+    const z2 = z * z
+    const denom = 1 + z2 / n
+    const centre = p + z2 / (2 * n)
+    const margin = z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))
+    return {
+      low: Math.max(0, (centre - margin) / denom),
+      high: Math.min(1, (centre + margin) / denom),
+    }
+  }
   // the freshness line is the one number a caller acts on, so it now
   // names the coverage. A sample of 200 of 1,654 printed as
   // "158 fresh / 42 stale / 0 missing (200/1654, sampled)" could be read as
@@ -2091,8 +2166,18 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
   // is at least that stale. `~N of M stale (extrapolated)` is stated as an
   // estimate; a complete check states an exact count and says so.
   const staleIsEstimate = !f.isComplete
+  // The measured RATE is always printed; the project total is only printed as an
+  // interval, and only when the sample is a small share of the corpus would the
+  // interval be wide enough to be worth the reader's attention. Both bounds are
+  // rounded OUTWARD, so the printed interval is a superset of the computed one
+  // and can never understate the uncertainty.
+  const staleRate = f.checked > 0 ? f.stale / f.checked : 0
+  const staleCi = wilsonInterval(f.stale, f.checked)
+  const ratePct = Math.round(staleRate * 1000) / 10
+  const loPct = Math.floor(staleCi.low * 1000) / 10
+  const hiPct = Math.ceil(staleCi.high * 1000) / 10
   const staleShown = staleIsEstimate
-    ? `${f.stale} of ${f.checked} sampled stale (~${Math.round((f.stale / Math.max(1, f.checked)) * f.total)} of ${f.total} estimated)`
+    ? `${f.stale} of ${f.checked} sampled stale (${ratePct}%; 95% CI ${loPct}–${hiPct}% ≈ ${Math.floor(staleCi.low * f.total)}–${Math.ceil(staleCi.high * f.total)} of ${f.total})`
     : `${f.stale} of ${f.total} stale`
   const lines = [
     `project: ${report.projectPath}`,

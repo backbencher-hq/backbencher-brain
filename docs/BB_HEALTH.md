@@ -126,14 +126,27 @@ not tell a reader which fix applies.
 
 ```
 files=6452 symbols=310423 relationships=820040 imports=25122 syntaxErrors=100
-freshness: 194 fresh / 6 of 200 sampled stale (~194 of 6452 estimated) / 0 missing (200/6452 checked, sampled — SAMPLE, not a census)
+freshness: 194 fresh / 6 of 200 sampled stale (3%; 95% CI 1.4–6.4% ≈ 90–413 of 6452) / 0 missing (200/6452 checked, sampled — SAMPLE, not a census)
 freshness why: 194 fresh by mtime+size only (file not read …); 6 stale: content changed (reindex these) — over the 200-file SAMPLE, not the project
 index: version=v1.0.0 indexedFiles=1/1 (last-run counters, not an index total) status=complete errors=0
 this call: total=211ms (freshness=18ms aggregates=58ms)
 ```
 
-- In sampled mode the stale count is a **lower bound** on the project; pass
-  `freshness: "complete"` when you need the exact census.
+- In sampled mode the stale count is a **rate over the sample**, not a project
+  total, and it is printed as one: `3 of 200 sampled stale (1.5%; 95% CI
+  0.5–4.4% ≈ 39–336 of 7773)`. The interval is a **Wilson score interval**, and
+  it is the reason no single extrapolated number is printed — 200 files of 7,773
+  cannot pin the project down, and `~117 of 7773 estimated` read as a
+  measurement while the same figure is described here as a bound. Both interval
+  ends are rounded outward, so the printed range is never narrower than the
+  computed one. The textbook normal approximation is NOT used: at 3/200 it gives
+  a negative lower bound, and at 0/200 it collapses to a zero-width interval,
+  claiming census-level certainty from a 2.5%-of-corpus sample.
+- The interval is also on the wire as `freshness.sampleInterval` (`staleRate`,
+  `staleLow`, `staleHigh`, `z`, `method: "wilson-95"`), and is `null` for a
+  complete check — a census has no sampling error, and `[p, p]` would be a fake
+  interval.
+- Pass `freshness: "complete"` when you need the exact census.
 - `metadata-fast-path` fresh verdicts never read the file; a same-size edit that
   preserves the mtime reads fresh (the same trade-off as git's stat-cache).
 - `healthy` is on the MCP result object and inside the history JSON.
@@ -165,7 +178,7 @@ example:
 
 ```text
 files=6452 symbols=310423 relationships=820040 imports=25122 syntaxErrors=100
-freshness: 194 fresh / 6 of 200 sampled stale (~194 of 6452 estimated) / 0 missing (200/6452 checked, sampled — SAMPLE, not a census)
+freshness: 194 fresh / 6 of 200 sampled stale (3%; 95% CI 1.4–6.4% ≈ 90–413 of 6452) / 0 missing (200/6452 checked, sampled — SAMPLE, not a census)
 this call: total=381ms (freshness=48ms aggregates=121ms)
 ```
 

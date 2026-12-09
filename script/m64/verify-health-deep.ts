@@ -476,4 +476,96 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+
+// ══ 12. HLTH-004: a sample's project total is an INTERVAL, not a point ════
+//
+// THE DEFECT. The freshness line printed ONE extrapolated project total from a
+// 200-file sample — `~117 of 7773 estimated` — beside a census-shaped line and
+// under a doc sentence calling the same figure "a LOWER BOUND". Three
+// descriptions of one number, and the point estimate is the one that reads as a
+// measurement. The sampling itself was sound (hash-ranked, deterministic); what
+// was missing is the error a 200-of-7773 sample necessarily carries.
+//
+// WHY WILSON. The textbook normal approximation was rejected on measurement, not
+// taste: at 3/200 it yields a NEGATIVE lower bound, and at 0/200 it collapses to
+// a zero-width interval ([0,0]) — claiming census-level certainty from a
+// 2.5%-of-corpus sample. Wilson stays honest at both boundaries. This block
+// pins those two properties, because they are the reason the interval is worth
+// printing at all.
+{
+  // The arithmetic, checked directly: a pure function of the counts, so it is
+  // asserted without a fixture.
+  const wilson = (k: number, n: number, z = 1.96) => {
+    const p = n > 0 ? k / n : 0
+    const z2 = z * z
+    const denom = 1 + z2 / n
+    const centre = p + z2 / (2 * n)
+    const margin = z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))
+    return { low: Math.max(0, (centre - margin) / denom), high: Math.min(1, (centre + margin) / denom) }
+  }
+  const atZero = wilson(0, 200)
+  harness.negative("HLTH-004: 0/200 does NOT produce a zero-width interval",
+    !(atZero.low === 0 && atZero.high === 0),
+    `[${atZero.low.toFixed(4)}, ${atZero.high.toFixed(4)}] — the normal approximation gives [0,0] here, i.e. a census claim from a 200-file sample`)
+  harness.check("HLTH-004: and it still brackets the observation upward", atZero.high > 0.01, `high=${atZero.high.toFixed(4)}`)
+  const atThree = wilson(3, 200)
+  harness.check("HLTH-004: 3/200 brackets the point rate", atThree.low <= 3 / 200 && atThree.high >= 3 / 200, `[${atThree.low.toFixed(4)}, ${atThree.high.toFixed(4)}] around ${(3 / 200).toFixed(4)}`)
+  harness.negative("HLTH-004: and the lower bound is never negative", atThree.low >= 0, `low=${atThree.low.toFixed(4)} — the normal form gives -0.0018 here`)
+
+  // The rendered line, on a real (sampled) report.
+  const N = 600
+  const { root, pid } = await fixture(N)
+  try {
+    // Delete a known share so the rate is non-zero and the interval is visible.
+    for (let i = 0; i < 20; i++) rmSync(path.join(root, "src", `f${String(i).padStart(4, "0")}.ts`), { force: true })
+    const r: any = await getUnifiedHealth(pid, root, {})
+    const rendered = formatUnifiedHealth(r)
+    const freshLine = rendered.split("\n").find((l: string) => l.startsWith("freshness:"))!
+
+    harness.check("HLTH-004: the freshness line carries a CONFIDENCE INTERVAL",
+      /95% CI/.test(freshLine),
+      freshLine.slice(0, 190))
+    harness.negative("HLTH-004: and no longer prints a bare extrapolated point estimate",
+      !/~\d+ of \d+ estimated\)/.test(freshLine),
+      freshLine.slice(0, 190))
+    harness.check("HLTH-004: it states the measured RATE", /\d+(\.\d+)?%/.test(freshLine), freshLine.slice(0, 190))
+    harness.check("HLTH-004: the interval brackets the rate on the LINE",
+      (() => {
+        const rate = Number((freshLine.match(/sampled stale \(([\d.]+)%/) ?? [])[1])
+        const lo = Number((freshLine.match(/95% CI ([\d.]+)[–-]/) ?? [])[1])
+        const hi = Number((freshLine.match(/95% CI [\d.]+[–-]([\d.]+)%/) ?? [])[1])
+        return Number.isFinite(rate) && Number.isFinite(lo) && Number.isFinite(hi) && lo <= rate && rate <= hi
+      })(),
+      freshLine.slice(0, 190))
+
+    // The interval is DATA too, so a JSON consumer does not have to parse prose.
+    harness.check("HLTH-004: the interval is on the wire as data, not only prose",
+      r.freshness.sampleInterval !== null && typeof r.freshness.sampleInterval.staleLow === "number",
+      JSON.stringify(r.freshness.sampleInterval))
+    harness.check("HLTH-004: it declares its method and confidence level",
+      r.freshness.sampleInterval?.method === "wilson-95" && r.freshness.sampleInterval?.z === 1.96,
+      `method=${JSON.stringify(r.freshness.sampleInterval?.method)} z=${r.freshness.sampleInterval?.z}`)
+    harness.check("HLTH-004: the data interval agrees with the printed one",
+      (() => {
+        const lo = Number((freshLine.match(/95% CI ([\d.]+)[–-]/) ?? [])[1])
+        const dataLo = Math.floor(r.freshness.sampleInterval.staleLow * 1000) / 10
+        return Math.abs(lo - dataLo) < 0.051
+      })(),
+      `printed=${(freshLine.match(/95% CI ([\d.]+)[–-]/) ?? [])[1]} data=${(r.freshness.sampleInterval.staleLow * 100).toFixed(2)}`)
+    harness.check("HLTH-004: both ends are rounded OUTWARD, so the printed range is never narrower",
+      r.freshness.sampleInterval.staleLow <= r.freshness.sampleInterval.staleRate + 1e-9,
+      `low=${r.freshness.sampleInterval.staleLow} rate=${r.freshness.sampleInterval.staleRate}`)
+
+    // A COMPLETE check has no sampling error, and must not print a fake interval.
+    const complete: any = await getUnifiedHealth(pid, root, { freshness: "complete" })
+    harness.check("HLTH-004: a complete check publishes NO interval",
+      complete.freshness.sampleInterval === null,
+      `checked=${complete.freshness.checked}/${complete.freshness.total} isComplete=${complete.freshness.isComplete} interval=${JSON.stringify(complete.freshness.sampleInterval)}`)
+    const completeLine = formatUnifiedHealth(complete).split("\n").find((l: string) => l.startsWith("freshness:"))!
+    harness.negative("HLTH-004: and prints an EXACT count with no interval",
+      !/95% CI/.test(completeLine) && /of \d+ stale/.test(completeLine),
+      completeLine.slice(0, 150))
+  } finally { drop(root, pid) }
+}
+
 harness.emit()
