@@ -117,13 +117,19 @@ export interface SinkRule {
    * of the call text after the callee (conservative), `argv` = the COMMAND
    * program and its argv only (arguments 0 and 1).
    *
+   * `last` = the final argument expression. Express's `res.redirect` takes an
+   * OPTIONAL status code first, so `res.redirect(302, url)` puts the URL in
+   * argument 1 while `res.redirect(url)` puts it in argument 0 — and
+   * `argument:"first"` therefore missed every redirect that carries a status
+   * (SEC-011). The redirect TARGET is always last.
+   *
    * `argv` exists because `all` is the wrong selector for a process spawn
    * (SEC-005): `spawn(cmd, args, { cwd, env, stdio })` has a THIRD argument
    * that is an options object, and `env: process.env` inside it is not a
    * command. Measured on SampleApp, that selector alone produced 10 of 40 false
    * positives — 25% — while `env`/`cwd`/`stdio` can never be executed.
    */
-  argument: "first" | "all" | "any" | "argv"
+  argument: "first" | "all" | "any" | "argv" | "last"
   /** When true (default), a sink whose selected argument is a constant is not a lead. */
   requiresDynamicArgument?: boolean
   /** Engine label for the dangerous operation, used in evidence. */

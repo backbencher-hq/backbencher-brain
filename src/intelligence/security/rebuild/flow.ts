@@ -313,6 +313,10 @@ export function selectSinkArguments(sink: SecuritySinkMatch): FlowCandidate[] {
     const first = sink.arguments[0]
     return first ? [asCandidate("argument", 0, first)] : []
   }
+  if (sink.argumentSelector === "last") {
+    const last = sink.arguments[sink.arguments.length - 1]
+    return last ? [asCandidate("argument", last.index, last)] : []
+  }
   if (sink.argumentSelector === "argv") {
     return sink.arguments
       .filter((argument) => argument.index <= 1)

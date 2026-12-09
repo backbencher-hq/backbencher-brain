@@ -315,6 +315,21 @@ export const spec: LanguageSecuritySpec = {
       argument: "any",
       description: "Math.random is not a cryptographically secure source",
     },
+    {
+      // SEC-011: the same Express shape the TYPESCRIPT spec already detects.
+      // Measured: `res.redirect(req.query.next)` yielded `open_redirect` under
+      // `typescript` and NOTHING under `javascript` — and JavaScript is the
+      // corpus's dominant language (940 files vs 305), so a declared rule family
+      // was unreachable in the language where it matters most. The descriptor
+      // has always advertised open redirect as detected.
+      id: "javascript.sink.open-redirect",
+      pattern: /\b(?:res|response)\.redirect\s*\(|\b(?:res|response)\.location\s*=/,
+      vulnerability: "open_redirect",
+      sinkType: "http_redirect",
+      severity: "medium",
+      argument: "last",
+      description: "HTTP redirect to a caller-influenced location",
+    },
   ],
   sanitizers: [
     {

@@ -154,7 +154,7 @@ export const spec: LanguageSecuritySpec = {
       vulnerability: "open_redirect",
       sinkType: "http_redirect",
       severity: "medium",
-      argument: "first",
+      argument: "last",
       description: "HTTP redirect to a caller-influenced location",
     },
   ],
