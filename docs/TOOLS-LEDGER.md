@@ -50,6 +50,14 @@ space is not code, and the cause is one unfiltered SQL query (`src/ast/parallel-
 Lesson for every lane: **coverage is not quality.** Filling a corpus with the wrong material made
 the flagship worse, and the prior report card mistook an inverted corpus for the whole problem.
 
+**SCOPE OF THE DAMAGE — it is bb_ask's ranking, not the index.** Verified the same session:
+`bb_search` answers its own primary class correctly on the same corpus (`wallet_repository` →
+`lib/repositories/wallet/wallet_repository.dart`, `refund_repository_impl` → its exact file), and
+`bb_graph`/`bb_impact` hand-verified 312 dependents with 0 false positives. So the symbols, edges and
+lexical index are sound; what is broken is specifically **which vectors a natural-language query is
+compared against**. That narrows ASK-014 to one query path rather than an indexing rewrite.
+
+
 ## 0.1 · Slots — exactly four, always filled
 
 > **BREACH RECORDED 2026-12-08.** The one-owner rule held as policy but was VIOLATED three times in
