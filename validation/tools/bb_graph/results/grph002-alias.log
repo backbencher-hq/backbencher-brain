@@ -1,0 +1,22 @@
+# GRPH-002 residual — the validator accepted an alias, the SQL bound the raw spelling
+# Author: Muhammad Ishaq Khan
+# Command: BB_DATA_DIR=<ws>/validation/tools/bb_graph/bbdata BB_NO_AUTO_REFRESH=1 \
+#            bun run script/verify-graph.ts
+
+## RED BEFORE (mutant: validation only, raw spelling bound)
+  FAIL: GRPH-002: an alias kind is searched as its canonical kind (never answered as 'nothing found') {"scope":["call"],"edges":0}
+GRAPH: 1 FAILURES
+exit 1
+
+## GREEN AFTER (canonicalized before binding)
+  ok: GRPH-002: an alias kind is searched as its canonical kind (never answered as 'nothing found')
+  ok: GRPH-002: a name that is not a relationship kind is REFUSED, never 'searched, nothing found'
+GRAPH: PASS
+exit 0
+
+## Independent measurement, isolated fixture (work-grph002-alias.ts)
+##   fixture stores 1 `calls` row: gamma <- alpha
+canonical : {"rt":["calls"],"callers":1,"used":["calls"]}
+alias      : {"rt":["call"], "callers":1,"used":["calls"]}   <-- was callers:0 before the fix
+alias use  : {"rt":["use"],  "callers":0,"used":["uses"]}    <-- correct: fixture has no `uses` row
+bogus      : REFUSED -> relationshipTypes names a kind that is not a relationship kind: knex.

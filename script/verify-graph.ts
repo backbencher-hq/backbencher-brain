@@ -555,6 +555,38 @@ try {
       uniqueSummary?.rootMatch?.disambiguatedBy === null,
     JSON.stringify({ rm: uniqueSummary?.rootMatch, scope: uniqueSummary?.scope }),
   )
+
+  // ── GRPH-002: A KIND THAT WAS NEVER SEARCHED MUST NOT READ AS "NOTHING FOUND".
+  //
+  // The vocabulary validator accepts the stored ALIAS spellings (`call`,
+  // `inherits`, `import`, `use`, `usage`, `reference`) because `canonicalKind`
+  // deliberately folds them. That acceptance is right. The trap was that the SQL
+  // then bound the RAW spelling, and no analyzer stores `call` — so
+  // `relationshipTypes: ["call"]` validated, searched a spelling no row carries,
+  // and answered `totalCallers: 0` while declaring it had searched `["call"]`.
+  // The fixture below HAS a stored caller for the canonical kind, so a
+  // raw-spelling binder is forced to answer 0 here: the assertion cannot pass by
+  // the store being empty.
+  const canonicalAliasAnswer = await door({ symbol: "gammaJ", direction: "callers", relationshipTypes: ["call"] })
+  const aliasSummary: any = canonicalAliasAnswer.ok ? canonicalAliasAnswer.json.summary : {}
+  const aliasEdgeCount = canonicalAliasAnswer.ok
+    ? (canonicalAliasAnswer.json.data?.edges?.length ?? canonicalAliasAnswer.json.callers?.length ?? 0)
+    : 0
+  check(
+    "GRPH-002: an alias kind is searched as its canonical kind (never answered as 'nothing found')",
+    canonicalAliasAnswer.ok === true &&
+      aliasSummary?.scope?.relationshipTypes?.includes("calls") === true &&
+      aliasEdgeCount > 0,
+    JSON.stringify({ scope: aliasSummary?.scope?.relationshipTypes, edges: aliasEdgeCount }),
+  )
+  // The refusal stays a REFUSAL: a name that is no kind at all must not come
+  // back as an empty set that reads as evidence about the graph.
+  const bogusKindAnswer = await door({ symbol: "gammaJ", direction: "callers", relationshipTypes: ["knex"] })
+  check(
+    "GRPH-002: a name that is not a relationship kind is REFUSED, never 'searched, nothing found'",
+    bogusKindAnswer.ok === false && /not a relationship kind/i.test(bogusKindAnswer.error ?? ""),
+    String(bogusKindAnswer.ok ? "accepted an unknown kind" : bogusKindAnswer.error).slice(0, 140),
+  )
 } catch (error) {
   check("graph session", false, error instanceof Error ? (error.stack ?? error.message) : String(error))
 } finally {

@@ -992,11 +992,13 @@ export async function traverseGraph(
   // LSP graph panel, and a trap that is unreachable from one door is still a
   // trap for the other three.
   const maxDepth = Math.max(1, Math.min(Math.floor(options.maxDepth || DEFAULT_MAX_DEPTH), 10))
-  const relTypes = options.relationshipTypes?.length ? options.relationshipTypes : DEFAULT_REL_TYPES
+  let relTypes: string[] = options.relationshipTypes?.length ? [...options.relationshipTypes] : [...DEFAULT_REL_TYPES]
   // DECLARE the filter, whether it is the caller's or the default. Every other
   // bound this function applies reports itself through `reasons`, and a caller
   // reading a traversal result has no other way to know that a type was excluded
   // before the answer was computed.
+  // `callerFiltered` distinguishes "the default kind set ran" from "the caller
+  // narrowed the question", and the two must not be confused in the payload.
   const callerFiltered = !!options.relationshipTypes?.length
   // GRPH-002 — a KIND THAT DOES NOT EXIST IS NOT AN EMPTY SET.
   //
@@ -1018,6 +1020,24 @@ export async function traverseGraph(
   // that kind yet. Measured: the gate's fixture stores five kinds and does not
   // use `implements`, which is a perfectly valid kind — a store-scoped check
   // refused it.
+  //
+  // AND THE VALIDATION MUST REACH THE QUERY (GRPH-002 residual). Validating a
+  // spelling and then BINDING that spelling are two different acts, and only the
+  // first was happening. `canonicalKind` deliberately ACCEPTS the stored alias
+  // spellings (`call`, `inherits`, `import`, `use`, `usage`, `reference`) — so
+  // `relationshipTypes: ["call"]` passed validation — but the placeholders below
+  // bound the RAW string into `WHERE relationship_type IN (?)`, and no analyzer
+  // ever stores `call`. The answer was therefore `totalCallers: 0` with
+  // `relationshipTypesUsed: ["call"]`: the tool declaring it SEARCHED a kind for
+  // which the store has no spelling, so "found nothing" was a property of the
+  // request, not of the graph. Measured on a fixture where `["calls"]` answers 1
+  // caller: `["call"]` answered 0, `["use"]` answered 0.
+  //
+  // Canonicalizing here closes it at the boundary the validator already owns:
+  // what is validated, what is searched, and what is ECHOED as searched are now
+  // one list. Duplicates collapse (`["calls","call"]` is one kind, not two, so a
+  // caller cannot inflate the placeholder count) and the ORDER follows the
+  // canonical vocabulary so two identical questions produce identical SQL.
   if (callerFiltered) {
     const unknown = relTypes.filter((k) => canonicalKind(k) === null)
     if (unknown.length > 0) {
@@ -1028,6 +1048,13 @@ export async function traverseGraph(
           `"searched, nothing found" — a claim about the graph that this call did not establish.`,
       )
     }
+    // Alias -> canonical, deduped, in canonical-vocabulary order. A NEW list, so
+    // the caller's `options.relationshipTypes` array is never mutated by asking
+    // a question (the result carries its own resolved list).
+    const canonical = new Set(relTypes.map((k) => canonicalKind(k)))
+    const resolvedTypes: string[] = []
+    for (const k of CANONICAL_RELATIONSHIP_KINDS) if (canonical.has(k)) resolvedTypes.push(k)
+    relTypes = resolvedTypes
   }
   const relPlaceholders = relTypes.map(() => "?").join(",")
   const edgeLimit = Math.max(1, Math.min(Math.floor(options.edgeLimit ?? DEFAULT_EDGE_QUERY_LIMIT), MAX_EDGE_QUERY_LIMIT))
