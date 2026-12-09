@@ -740,6 +740,14 @@ function edgeMetadata(meta: string | null): EdgeMetadata | undefined {
       out.method = "regex"
       out.evidenceClass = "inferred"
     } else if (typeof parsed.evidenceClass === "string") out.evidenceClass = parsed.evidenceClass
+    // GRPH-006: the STORED binding basis rides with the edge, so the tier
+    // derivation the door runs can be the ONE owner's (`classifyTier` reads
+    // `bindingBasis` — a "name-only" row is a candidate and floors to
+    // `inferred`). Without it here the door cannot pass the input the rule
+    // needs and has to derive a DIFFERENT tier from a subset of the same stored
+    // row, which is precisely the two-derivations bug (§0.8b). Parsed with the
+    // same discipline as every other field: untrusted, never throws.
+    if (typeof parsed.bindingBasis === "string") out.bindingBasis = parsed.bindingBasis
     // Pass through the index-computed enrichment fields (the
     // enrichment pass writes them into metadata; the LSP surface only reads
     // what the index stored — no inference here, §12.3). Presence is gated on

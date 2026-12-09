@@ -77,6 +77,15 @@ const ENGINE = "orphans@intelligence"
 // NOT here: its target is a compilation unit named by a Dart directive, not a symbol somebody uses.
 const USAGE_TYPES = ["calls", "instantiates", "extends", "implements", "uses", "references", "imports", "overrides", "renders", "decorates", "mixes_in"]
 
+/**
+ * The separator several analyzers use to join a BINDING CHAIN into one
+ * `target_external`. U+0000 is the project's binding separator (see
+ * `ast/types.ts` `BINDING_SEP` and the long rationale in `real-dart-analyzer.ts`:
+ * a local read spells as `<callable>\u0000<name>`), so a compound reference is a
+ * documented row shape, not a malformed value. See `referenceSegments`.
+ */
+const BINDING_SEPARATOR = "\u0000"
+
 // ---- evidence quality gate ------------------------------------------------
 //
 // A resolved target is necessary but not sufficient. The index publishes an
@@ -214,6 +223,50 @@ function leafName(value: string): string {
   const afterColon = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value
   const dot = afterColon.lastIndexOf(".")
   return dot > 0 ? afterColon.slice(dot + 1) : afterColon
+}
+
+/**
+ * THE COMPOUND-REFERENCE SEPARATOR, and why the name channel has to split on it.
+ *
+ * A `target_external` is not always a single name. Several analyzers store a
+ * BINDING CHAIN, joined with U+0000: the Dart analyzer's local-read spelling is
+ * `<callable>\u0000<binding>` (documented at length in `real-dart-analyzer.ts`,
+ * where the callable is the enclosing function and the binding is the name read
+ * inside it), and closure captures and JS destructuring produce the same shape.
+ * Measured on the reference SampleApp index: **56,068 distinct `target_external`
+ * values (and 122,620 rows) contain the separator** — 48.9% of the 114,637
+ * distinct values the usage channel reads.
+ *
+ * `leafName` splits on ":" and "." only, so for a compound value it returns the
+ * ENTIRE string: `finalizeBusinessDeletion\u0000_checkFinancialGates` yields
+ * `finalizeBusinessDeletion\u0000_checkFinancialGates`, which matches no declaration
+ * name. Those rows therefore contributed NOTHING to `usedNames`, and a symbol that
+ * is really referenced only through a compound row was reported as an orphan.
+ *
+ * The measured cost of that, on the reference index: of the 553 unambiguous-named
+ * candidates the engine publishes, **167 are cleared once the compound is split**
+ * — and 166 of those 167 were verified by word-boundary search to be real
+ * identifiers on an executable line of another file (the 167th is the C++
+ * operator spelling `operator []`, which no plain name search finds either way).
+ *
+ * WHY SPLITTING IS SOUND HERE, stated as the refusal it is. `usedNames` is already
+ * gated by the same `CLEAN_SQL` predicate and by the ambiguity rule, and this
+ * function only ENLARGES the set of names that rule considers — it never clears a
+ * symbol on a compound row's behalf without that name existing as a declaration
+ * that is unique in the reporting scope. A segment of a binding chain IS the name
+ * the chain is about; the enclosing callable is the OTHER end of the same row.
+ *
+ * Returns the segments, each reduced by `leafName`, with empties dropped. A
+ * non-compound value returns itself as a single segment, so the caller replaces
+ * `leafName(ext)` with `referenceSegments(ext)` rather than special-casing.
+ */
+function referenceSegments(value: string): string[] {
+  const out: string[] = []
+  for (const part of value.split(BINDING_SEPARATOR)) {
+    const leaf = leafName(part)
+    if (leaf.length > 0) out.push(leaf)
+  }
+  return out
 }
 
 /**
@@ -810,7 +863,11 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL ` +
         `GROUP BY r.target_external`,
     ).all(BIND) as Array<{ ext: string }>
-    for (const row of externalRows) usedNames.add(leafName(row.ext))
+    // Every name a clean row is ABOUT — all segments of a compound binding chain,
+    // not just the whole string. Before this, a `target_external` of
+    // `<callable>\u0000<name>` reduced to itself and matched no declaration, so the
+    // name channel silently cleared nothing for 56,068 distinct values.
+    for (const row of externalRows) for (const name of referenceSegments(row.ext)) usedNames.add(name)
   }, undefined)
 
   // (3) The name channel's other half: the TARGET SYMBOL's own name on an

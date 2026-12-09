@@ -145,11 +145,43 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return textResult(`bb_graph: ${error instanceof Error ? error.message : String(error)}`, true)
     }
 
-    // The tier is the ONE owner's answer, and the stored claim that may have
-    // decided it rides beside it: an edge whose `evidenceClass` is null got its
-    // tier from its own stored kind and confidence.
-    const tierFor = (e: { relationshipType: string; confidence: number | null; metadata?: { evidenceClass?: string | null } }): string =>
-      classifyTier({ relationshipType: e.relationshipType, confidence: e.confidence ?? null, evidenceClass: e.metadata?.evidenceClass ?? null })
+    // ── GRPH-006: THE TIER IS THE OWNER'S ANSWER, FROM THE OWNER'S INPUTS ───
+    //
+    // The tier used to be derived here from `(kind, confidence, evidenceClass)`
+    // only, while `classifyTier` — the ONE derivation every other surface calls —
+    // also reads `bindingBasis` and `bridgeMechanism`. Those two are not
+    // decoration: a stored bridge mechanism (import-path, include-chain, ffi,
+    // subprocess, generated-code, http-contract) OUTRANKS a `name-only` binding
+    // stamp, and `bindingBasis: "name-only"` floors a row to `inferred` whatever
+    // its kind says. Deriving from a subset therefore produced a DIFFERENT tier
+    // for the same stored row, which is the two-derivations bug class (§0.8b).
+    //
+    // Measured on the SampleApp index before this fix: of 4,000 sampled rows, the
+    // 4 cross-language rows were ALL tiered differently — `bb_graph` said
+    // `inferred` where `bb_cross_language` said `import_based` / `structural`,
+    // because the mechanism that proved the bridge never reached the rule. A
+    // caller choosing between two answers about one edge had no way to know
+    // which surface was right.
+    //
+    // `storedTierClaim` is published beside the derived tier so a reader can see
+    // WHICH STEP decided it: a declared vocabulary member that the derivation
+    // used, or null when the row's own kind/confidence/mechanism decided.
+    const STORED_TIER_CLAIM = new Set(["structural", "import_based", "usage_contextual", "reference_qualified", "inferred"])
+    const tierFor = (e: {
+      relationshipType: string
+      confidence: number | null
+      bridgeMechanism?: string | null
+      metadata?: { evidenceClass?: string | null; bindingBasis?: string | null }
+    }): string =>
+      classifyTier({
+        relationshipType: e.relationshipType,
+        confidence: e.confidence ?? null,
+        evidenceClass: e.metadata?.evidenceClass ?? null,
+        // The two inputs the rule needs and this call used to omit. Undefined is
+        // "not stored", which is what `classifyTier` is written to accept.
+        bindingBasis: e.metadata?.bindingBasis ?? null,
+        bridgeMechanism: e.bridgeMechanism ?? null,
+      })
 
     // ENDPOINTS ARE A NODE TABLE, NOT A PER-EDGE COPY. Every edge used to inline
     // a full `{id,name,symbolType,file,line,isExternal}` object for BOTH endpoints,
@@ -178,6 +210,27 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // above was DERIVED from the stored kind and confidence — a reader can
         // tell a stored claim from a derivation without a second query.
         evidenceClass: e.metadata?.evidenceClass ?? null,
+        // ── GRPH-006: WHICH STEP DECIDED THE TIER, so the tier is auditable ──
+        //
+        // `classifyTier` has four inputs and a precedence order; a bare tier
+        // string does not say which one won. These three say:
+        //   storedTierClaim   the stored evidenceClass, but only when it IS a
+        //                     member of the declared vocabulary (a legacy
+        //                     `indexed` label is not a tier claim and this is
+        //                     null for it, matching the derivation).
+        //   bindingBasis      the stored P0-2 basis; `name-only` is why a row
+        //                     floors to `inferred` whatever else it carries.
+        //   resolutionBasis   the stored resolution basis of the endpoint this
+        //                     direction is about (the descriptor's "resolution
+        //                     basis behind each tier"), read from the row.
+        ...((e.metadata?.evidenceClass && STORED_TIER_CLAIM.has(e.metadata.evidenceClass))
+          ? { storedTierClaim: e.metadata.evidenceClass }
+          : { storedTierClaim: null }),
+        bindingBasis: e.metadata?.bindingBasis ?? null,
+        resolutionBasis: e.targetBasis ?? null,
+        // The mechanism that PROVED the bridge when one did, which is the input
+        // that outranks everything else in the ladder and was invisible before.
+        tierMechanism: e.bridge ?? e.bridgeMechanism ?? null,
         // The stored enrichment "why" (role, pattern, layerFlow, criticality,
         // frequency and the inferredAt marker), nested exactly as the graph engine
         // parsed it. Absent when the row carries no enrichment; nothing is inferred

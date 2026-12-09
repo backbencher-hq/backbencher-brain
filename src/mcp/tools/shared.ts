@@ -126,7 +126,8 @@ export type ToolResult = {
   isError?: boolean
   /**
    * For tools that REPORT a condition rather than failing at it.
-   * `false` means the answer contains error-severity findings.
+   * `false` means the answer contains error-severity findings; `null` means
+   * NOTHING VALIDATED THE STORE, so there is no verdict to give.
    *
    * bb_health is the first user. It answers "is the index healthy?" — a broken
    * index is the ANSWER, not a tool failure, so it must not set isError (see
@@ -134,8 +135,20 @@ export type ToolResult = {
    * a caller could only learn the index is broken by parsing prose, and the
    * MCP surface had no way to say it at all. `isError` means "the tool could
    * not do its job"; this means "the job succeeded and here is what it found".
+   *
+   * HLTH-001 widened this from `boolean` to `boolean | null`. The integrity
+   * battery — the only thing that computes a verdict — is opt-in, so on every
+   * DEFAULT call there is no verdict. A boolean then has only two dishonest
+   * options: `true` ("we did not look" printed as "it is fine", which is what
+   * shipped and was measured on the live store) or `false` ("a fault exists"
+   * that nobody measured). `null` is the third state and it is a MEASUREMENT
+   * too: it says the battery did not run. Callers that want the word instead of
+   * the projection read `healthStatus` on the result
+   * ("healthy" | "unhealthy" | "undetermined"), which is always present.
    */
-  healthy?: boolean
+  healthy?: boolean | null
+  /** HLTH-001: the three-state form of `healthy`, always present on bb_health. */
+  healthStatus?: "healthy" | "unhealthy" | "undetermined"
 }
 export type ToolHandler = (args: ToolArguments, context: ToolContext) => Promise<ToolResult>
 

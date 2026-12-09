@@ -413,6 +413,19 @@ export interface GraphEdge {
     callSiteStartIndex?: number
     evidenceClass?: string
     method?: "regex"
+    /** P0-2: the STORED binding basis. `"name-only"` means the enrichment pass
+     *  attached the target by a project-wide name match with no import/FFI/
+     *  generated evidence — a name-coincidence CANDIDATE, not an edge — and
+     *  `classifyTier` floors such a row to `inferred` whatever its kind or
+     *  confidence says.
+     *
+     *  Parsed here, at the ONE place stored metadata becomes an edge, because a
+     *  reader surface that had to re-parse it would be the second derivation of
+     *  one fact (§0.8b) — and GRPH-006 was exactly that: the door derived a tier
+     *  from kind/confidence/evidenceClass only, so a cross-language row carrying
+     *  `bindingBasis: "name-only"` was presented with the same tier here as a
+     *  structurally bound call, while `bb_cross_language` floored it. */
+    bindingBasis?: string
     enrichment?: {
       role?: string
       pattern?: string
