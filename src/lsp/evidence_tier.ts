@@ -194,6 +194,44 @@ export function mechanismTier(bridgeMechanism: string | null | undefined): Legen
   return MECHANISM_TIER.get(normalized) ?? null
 }
 
+/** XLNG-008: is this stored row a name-coincidence CANDIDATE, or an interop edge?
+ *
+ *  ONE derivation, and it is the same table the tier uses. Before this, two call
+ *  sites (the hover's `factsFromRows`, the agent projection's `factFromRow`) each
+ *  decided `candidate` from `bindingBasis` alone, while `classifyTier` had already
+ *  learned that a stored mechanism OUTRANKS the enrichment phase's `name-only`
+ *  stamp. The two rules then disagreed by construction about the same row, and the
+ *  tool emitted
+ *
+ *      tier: "import_based", candidate: true
+ *
+ *  with the hover rendering "calls into javascript via import-path — import_based
+ *  … [candidate: name-only binding, not an interop edge]": a fact that names an
+ *  import path and then denies being one, in one sentence.
+ *
+ *  The rule, and why each half is where it is:
+ *   - `mechanismTier(...) !== null` — the row's own stored record names the bridge
+ *     (import path, include chain, FFI, subprocess, generated code, HTTP contract).
+ *     That is evidence about the BRIDGE and it outranks a claim about the symbol
+ *     binding, so it clears the candidate flag exactly as it wins the tier. This is
+ *     the half that was missing; without it the flag contradicts the tier.
+ *   - otherwise `bindingBasis === "name-only"` — the enrichment phase's stamp: the
+ *     target was attached by a project-wide name match. A candidate.
+ *   - otherwise `bridgeMechanism === "name-resolution"` — the pre-flag spelling of
+ *     the same thing, still present on older rows that carry no metadata basis.
+ *
+ *  `name-resolution` is deliberately NOT in `MECHANISM_TIER`, which is what makes
+ *  the first test the right guard rather than a second lookup table. */
+export function isCandidateRow(row: {
+  bindingBasis?: string | null
+  bridgeMechanism?: string | null
+}): boolean {
+  const mechanism = typeof row.bridgeMechanism === "string" ? row.bridgeMechanism.trim().toLowerCase() : null
+  if (mechanismTier(mechanism) !== null) return false
+  if (row.bindingBasis === "name-only") return true
+  return mechanism === "name-resolution"
+}
+
 // `part_of` is a DIRECTIVE (a Dart `part`/`part of` statement) — module-level like imports, not a
 // structural fact about a symbol, so it takes the import-based tier rather than the structural one.
 const IMPORT_KINDS: ReadonlySet<string> = new Set(["import", "imports", "part_of"])

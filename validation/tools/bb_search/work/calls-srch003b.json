@@ -1,0 +1,5 @@
+[
+ {"label":"srch003.baseline","args":{"mode":"symbol","symbolName":"title"}},
+ {"label":"srch003.offset100","args":{"mode":"symbol","symbolName":"title","offset":100}},
+ {"label":"srch003.offset100.limit5","args":{"mode":"symbol","symbolName":"title","offset":100,"limit":5}}
+]

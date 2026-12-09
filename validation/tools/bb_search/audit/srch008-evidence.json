@@ -1,0 +1,165 @@
+{
+  "what": "SRCH-008 — symbol mode had an unbounded default answer. RED captured on pre-fix code; GREEN on the fixed source, both through the real MCP stdio door against the SampleApp index (read-only, BB_NO_AUTO_REFRESH=1). Every number below is a field the tool itself declared, plus the byte length the caller actually received.",
+  "RED_pre_fix": {
+    "symbol default (title)": {
+      "deliveredBytes": 4656772,
+      "ms": 15433,
+      "returned": 7839,
+      "totalMatches": 7839,
+      "truncated": false
+    },
+    "symbol limit:5 (title)": {
+      "deliveredBytes": 3198,
+      "ms": 260,
+      "returned": 5,
+      "totalMatches": 7839,
+      "truncated": true
+    },
+    "defect": "the default answer was the COMPLETE match set with truncated:false — true and useless",
+    "source": "audit/srch007-measurement.json"
+  },
+  "GREEN_post_fix": {
+    "paging": [
+      {
+        "label": "srch008.default",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title"
+        },
+        "deliveredBytes": 9857,
+        "ms": 2319,
+        "returned": 15,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageLimit": 15,
+        "pageLimitIsDefault": true,
+        "nextOffset": 15
+      },
+      {
+        "label": "srch008.limit5",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "limit": 5
+        },
+        "deliveredBytes": 3247,
+        "ms": 377,
+        "returned": 5,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageLimit": 5,
+        "pageLimitIsDefault": false,
+        "nextOffset": 5
+      },
+      {
+        "label": "srch008.offset100",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "offset": 100
+        },
+        "deliveredBytes": 9972,
+        "ms": 1471,
+        "returned": 15,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageLimit": 15,
+        "pageLimitIsDefault": true,
+        "nextOffset": 115
+      },
+      {
+        "label": "srch008.offset100.limit5",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "offset": 100,
+          "limit": 5
+        },
+        "deliveredBytes": 3649,
+        "ms": 1911,
+        "returned": 5,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageLimit": 5,
+        "pageLimitIsDefault": false,
+        "nextOffset": 105
+      },
+      {
+        "label": "srch008.offset7800",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "offset": 7800
+        },
+        "deliveredBytes": 9403,
+        "ms": 476,
+        "returned": 15,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit",
+        "pageLimit": 15,
+        "pageLimitIsDefault": true,
+        "nextOffset": 7815
+      },
+      {
+        "label": "srch008.rare",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "handleRequest"
+        },
+        "deliveredBytes": 327,
+        "ms": 70,
+        "returned": 0,
+        "totalMatches": 0,
+        "truncated": false,
+        "pageLimit": 15,
+        "pageLimitIsDefault": true
+      }
+    ],
+    "byteCeiling": [
+      {
+        "label": "srch008.bigpage",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "limit": 2000
+        },
+        "deliveredBytes": 508864,
+        "ms": 10819,
+        "returned": 845,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit,payload-byte-cap",
+        "pageLimit": 2000,
+        "pageLimitIsDefault": false,
+        "nextOffset": 845,
+        "payloadChars": 511780,
+        "payloadMaxChars": 512000
+      },
+      {
+        "label": "srch008.bigpage.offset1500",
+        "args": {
+          "mode": "symbol",
+          "symbolName": "title",
+          "offset": 1500,
+          "limit": 2000
+        },
+        "deliveredBytes": 508840,
+        "ms": 4742,
+        "returned": 870,
+        "totalMatches": 7839,
+        "truncated": true,
+        "truncationReason": "page-limit,payload-byte-cap",
+        "pageLimit": 2000,
+        "pageLimitIsDefault": false,
+        "nextOffset": 2370,
+        "payloadChars": 511857,
+        "payloadMaxChars": 512000
+      }
+    ]
+  }
+}

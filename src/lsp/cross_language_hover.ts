@@ -30,7 +30,7 @@
 //   the no-regex policy.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { bindingBasisOf, classifyTier, crossLanguageCallSite, evidenceClassOf as parseEvidenceClass, type EvidenceTier } from "./evidence_tier"
+import { bindingBasisOf, classifyTier, crossLanguageCallSite, evidenceClassOf as parseEvidenceClass, isCandidateRow, type EvidenceTier } from "./evidence_tier"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The hover projection
@@ -113,7 +113,9 @@ export function factsFromRows(rows: CrossLanguageEdgeRow[], hoverLanguage: strin
       relationshipType: row.relationship_type,
       bindingBasis: row.binding_basis ?? null,
       bridgeMechanism: row.bridge_mechanism ?? null,
-      candidate: (row.binding_basis ?? null) === "name-only" || row.bridge_mechanism === "name-resolution",
+      // XLNG-008: ONE derivation, shared with the tier. A second local rule here
+      // is what made the hover call a mechanism-evidenced row a spelling collision.
+      candidate: isCandidateRow({ bindingBasis: row.binding_basis, bridgeMechanism: row.bridge_mechanism }),
     })
   }
   return facts
@@ -606,7 +608,10 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
   // column as well, so the rule measures what it claims to measure.
   const callSite = crossLanguageCallSite(row.metadata, row.row_line_number)
   const callSiteLine = callSite?.line ?? null
-  const isNameOnly = bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"
+  // XLNG-008: the SAME predicate the tier uses. `isNameOnly` is the drop rule and
+  // `candidate` is the label that rides the emitted fact; both read the one
+  // derivation in evidence_tier.ts, so neither can disagree with `classifyTier`.
+  const isNameOnly = isCandidateRow({ bindingBasis, bridgeMechanism: row.bridge_mechanism })
   if (isNameOnly && callSiteLine === null) {
     counters.nameOnlyCandidates++
     return null

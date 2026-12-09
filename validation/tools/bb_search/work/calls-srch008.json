@@ -1,0 +1,9 @@
+[
+ {"label":"srch008.default","args":{"mode":"symbol","symbolName":"title"}},
+ {"label":"srch008.limit5","args":{"mode":"symbol","symbolName":"title","limit":5}},
+ {"label":"srch008.offset100","args":{"mode":"symbol","symbolName":"title","offset":100}},
+ {"label":"srch008.offset100.limit5","args":{"mode":"symbol","symbolName":"title","offset":100,"limit":5}},
+ {"label":"srch008.offset7800","args":{"mode":"symbol","symbolName":"title","offset":7800}},
+ {"label":"srch008.bigpage","args":{"mode":"symbol","symbolName":"title","limit":2000}},
+ {"label":"srch008.rare","args":{"mode":"symbol","symbolName":"handleRequest"}}
+]

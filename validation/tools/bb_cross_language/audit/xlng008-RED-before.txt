@@ -1,0 +1,15 @@
+  FAIL: H2: and the SAME fact is NOT a candidate — a row that names an import path is an interop edge — candidate=true
+  FAIL: H3: and the hover does NOT render a candidate note beside import_based — rendered="- calls into javascript via import-path — import_based (confidence 0.5) [candidate: name-only binding, not an interop edge]"
+  FAIL: H6: mechanism 'include-chain' is never a candidate — candidate=true
+  FAIL: H6: mechanism 'ffi' is never a candidate — candidate=true
+  FAIL: H6: mechanism 'subprocess' is never a candidate — candidate=true
+  FAIL: H6: mechanism 'generated-code' is never a candidate — candidate=true
+  FAIL: H6: mechanism 'http-contract' is never a candidate — candidate=true
+  FAIL: H7: a case/space variant of import-path is neither a candidate nor a different tier — candidate=true tier=import_based
+  FAIL: A3: and the agent projection does NOT call it a candidate — candidate=true
+  FAIL: A4: NO real fact in the answer is both mechanism-evidenced and a candidate — offending=import-path/import_based
+  FAIL: P1: both surfaces say the same thing about the same row — hoverNote=true agentCandidate=true
+
+XLNG-008 candidate parity: 5/16 checks passed
+XLNG-008: RED — 11 failing check(s)
+[exit=1]
