@@ -1,14 +1,15 @@
-# MEASUREMENT TRAPS — four instruments that lied to this fleet, and what to use instead
+# MEASUREMENT TRAPS — six instruments that lied to this fleet, and what to use instead
 
 **Purpose.** Every trap below was used as evidence by at least one lane, and three were used by two
 independent observers **in the same hour** before either noticed. They are not one lane's mistakes; they
 are the fleet's. Hand this document to a new lane before it runs its first long job.
 
 **Provenance.** Traps 1–3 were found during the TypeScript re-stage (2026-12-09, this lane and the Lead
-independently). Trap 4 was found by the Lead while this lane was diagnosing trap 1. Each entry names the
+independently). Trap 4 was found by the Lead while this lane was diagnosing trap 1. Trap 5 was found by
+the c-family lane and confirmed by the Lead. Trap 6 was found by the Lead from the deleted `abseil` store. Each entry names the
 measurement that exposes it.
 
-**The rule that generalises all four:** *a number that goes up is not evidence that work is happening,
+**The rule that generalises all six:** *a number that goes up is not evidence that work is happening,
 and a number that stays the same is not evidence that work has stopped.* An instrument is only valid for
 the question it was designed to answer.
 
@@ -139,6 +140,58 @@ produced `database is locked` batch failures followed by real b-tree corruption
 
 ---
 
+## TRAP 5 — `ps` is namespaced, so a clean reading does not mean an idle box
+
+**The mistake.** `ps -eo args | grep 'bb index'` shows nothing extra ⇒ "the box is idle, this is a real
+window."
+
+**Why it lies.** Agent shells run under `bwrap --unshare-pid`. Inside that namespace `ps` shows **your
+own descendants reliably and other lanes unreliably**. Measured by the c-family lane:
+
+```
+c-family lane : ps showed 5 processes   /proc/loadavg read 14.78 on 8 cores
+the Lead shell: ps shows 351 processes  /proc/loadavg reads 8.59
+```
+
+Both observers were reading the same machine and seeing different populations.
+
+**The correct instrument — `/proc/loadavg` is NOT namespaced:**
+
+```bash
+# the wrong instrument (reliable only for your own children)
+ps -eo pid,args | grep 'bb index'      # empty != machine idle     WRONG
+
+# the correct instrument
+cat /proc/loadavg                      # machine-wide, not namespaced
+free -m
+```
+
+**How to use the duplicate check anyway:** it is still worth running, with a bounded meaning —
+**if it shows a duplicate on YOUR store, believe it; if it shows nothing, that is not evidence the box is
+idle.** For idleness use `/proc/loadavg`.
+
+**A caveat learned the same night:** during a long job, `load1` includes **your own** CPU, so a high
+`load1` is not by itself proof of contention either. The usable question is whether `available` memory
+holds steady while your run proceeds.
+
+---
+
+## TRAP 6 — A deleted `partial` store takes its evidence with it
+
+**The mistake.** "Corpus X measured at N% wrong" cited after the store was removed.
+
+**Why it matters.** A `partial` store that is then deleted leaves **no readable artifact**. Its rate
+cannot be re-derived, re-checked, or falsified by anyone — and it is indistinguishable from a number that
+was never measured. Measured case: the c-family lane indexed `abseil`, it never reached `complete`, the
+store was deleted, and **abseil has no rate**. Citing one would be inventing it. The correct corpus for
+that lane is `nlohmann-scoped`.
+
+**The rule.** Before deleting a store, either **publish its numbers with the store's status** (`partial`
+must be stated, never implied), or **delete the numbers with the store** — do not keep a rate whose
+evidence is gone. A rate without a readable store is prose.
+
+---
+
 ## THE MEMORY DECISION RULE (a design fact, not a trap)
 
 `BB_SQLITE_TEMP_STORE` and `BB_SQLITE_CACHE_MB` are **opt-in and off by default** in both adapters
@@ -204,13 +257,17 @@ Candidates to re-run (owners dispatch; not this lane's stores):
 
 ## THE CHECKLIST, before believing any progress reading
 
-1. **Is there a second writer?** `ps -eo pid,args | grep 'bb index'` — more than one on one `BB_DATA_DIR`
-   explains memory pressure and can corrupt. Check this **first**; it invalidates the others.
+1. **Is there a second writer, and is the box actually idle?** Two different questions needing two
+   different instruments. `ps -eo pid,args | grep 'bb index'` is reliable only for **your own** children
+   (namespaced — trap 5); `/proc/loadavg` is machine-wide. A duplicate on **your** store explains memory
+   pressure and can corrupt, so check it **first**; but a clean `ps` does not mean an idle box.
 2. **Progress or perception?** Sample the *resolved count* several times, ≥45 s apart. Not WAL size.
 3. **Whose CPU is it?** `ps -p <pid> -o pcpu` and `/proc/<pid>/io`. Not `/proc/stat`.
 4. **Is it spilling, and where?** `/proc/<pid>/fd`, not `ls /tmp`.
 5. **Is `Mem available` larger than the sort?** If not, `temp_store=MEMORY` will relocate the problem.
 6. **Did it die by module error or by timeout?** Only the first is evidence about the code.
+7. **Is the number you are citing still backed by a store?** A deleted `partial` takes its evidence with
+   it (trap 6). A rate without a readable store is prose.
 
 ---
 
