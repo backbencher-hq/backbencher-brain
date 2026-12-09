@@ -328,3 +328,57 @@ Its own correction stands: the 702 "missing" files are the `generated` segment e
 0.06% · `B-11` stale re-measures · `OW-6` sql's two populations · `OW-4/5` backfill coverage ·
 `S-1..S-3` lane splits and dependency briefings · `S-4` wiring · `A-1` the gate's correctness hole ·
 `B-10` java oracle coverage.
+
+---
+
+## 11. END-OF-SESSION STATE (2026-12-09, 04:35)
+
+### THE GATE IS CLEAN FOR THE FIRST TIME
+```
+lanes: 50   at n/n per the coverage gate: 50   DONE per the owner's five conditions: 50
+PROBLEMS: 0
+```
+No declaration anywhere in the fleet carries two populations. Reached by DERIVING each one, never by
+reconciling: go re-measured (5,978,848 = 5,978,848 over 34 slices), python's typed constant removed,
+typescript's two spliced runs guarded, sql's fingerprint built from `admitted`. **Four lanes, one
+defect class** — a claim sitting beside a measurement.
+
+**THIS IS AXIS A AND ONLY AXIS A.** It means 50 instruments are well-formed. It does not mean 50
+languages resolve correctly, and the number below is the one that matters.
+
+### AXIS B — what correctness actually stands at (the honest table)
+
+| language | wrong rate | state |
+|---|---|---|
+| **cpp** | **0.32% fmt · 0.14% abseil** | **TWO corpora, agreeing within 0.18 pts — now a real rate** |
+| javascript | 4.61% (108/2,341 lodash) | verified; instrument has 9 documented bugs |
+| go | 4.97% consul · 3.63% nomad | measured; third arm wired |
+| java | **60.25% on 2.21% coverage** | a SAMPLE, not a rate; improved from 69.87% |
+| python | **NOT QUOTABLE** | 0.04% (old corpus) and 4.25% (pygments+rich pre-fix) are both stale |
+| typescript | **NOT QUOTABLE** | 0.21% retracted by its own lane; store `partial` |
+| c | **NOT QUOTABLE** | the post-guard figure 0.06% is arithmetically impossible (6/93,358 = 0.0064%) |
+| kotlin · swift · ruby · elixir · dart · clojure | **NONE** | never measured |
+| rust · csharp · scala · r · lua · markdown · bash | stale | pre-guard figures |
+
+**Verdict: 4 of 15 have a current, defensible number. 7 have none at all.**
+
+### WHAT WAS FIXED TODAY (all verified, all with falsifiers)
+- `OW-1/OW-2` Go — re-measured; the closure now closes exactly and its slice logs exist
+- `OW-3` EN-4 — `binding_quality` derived column, single tier table, readers reordered; proven that the
+  strongest binding was ranked THIRD behind unclassified rows under the old order
+- `B-13` r1 scoping rebind — four defects deep; verified on flask 10/10 sampled, 78/78 structural, and
+  **zero of the 44 WRONG rows are rebinds**
+- `S-4` override self-edge — portable rule built, kotlin 2,685 → 0 proven read-only, awaiting wiring
+- `B-12` java `Foo.bar()` — 9,820 rows (not 1,492, which was an oracle-sample figure); wrong rate
+  69.87% → 60.25%
+- `OW-6` sql — fingerprint derived from the walk
+- `B-1` cpp — second corpus, and it corroborates
+
+### STILL OPEN, in the order the owner set
+1. **dart** — `.corpus3/flutter` (6,641 files) is on disk, lane assigned, no number yet
+2. **kotlin, swift, ruby, elixir, clojure** — zero wrong-rates, ever
+3. **c** — must be re-measured; no percentage is quotable until then
+4. **typescript** — store `partial` under freeze; 1,455,577 resolved mid-run when it restarted
+5. `OW-4/OW-5` basis coverage on pre-backfill stores; `S-1..S-3` lane splits and dependency briefings
+6. `A-1` the completion gate's `resolved` condition still checks arithmetic, not correctness — **this
+   is the one structural defect that lets a lane be certified with no correctness evidence**
