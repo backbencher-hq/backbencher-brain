@@ -382,3 +382,51 @@ languages resolve correctly, and the number below is the one that matters.
 5. `OW-4/OW-5` basis coverage on pre-backfill stores; `S-1..S-3` lane splits and dependency briefings
 6. `A-1` the completion gate's `resolved` condition still checks arithmetic, not correctness — **this
    is the one structural defect that lets a lane be certified with no correctness evidence**
+
+---
+
+## 12. A MISREAD MEASUREMENT, AND THE CONFIG DEFECT IT EXPOSED (2026-12-09, 05:10)
+
+### `OW-8` SQLITE TEMP STORE IS OFF BY DEFAULT, SO A LARGE INDEX SPILLS TO DISK
+
+`src/storage/db.bun.ts:73-78` — `temp_store` and `cache_size` are set ONLY when an environment
+variable is present:
+
+```ts
+const tempStore = String(process.env.BB_SQLITE_TEMP_STORE ?? "").toUpperCase()
+if (tempStore === "MEMORY" || ...) db.exec(`PRAGMA temp_store = ${tempStore}`)
+const cacheMb = Number(process.env.BB_SQLITE_CACHE_MB ?? 0)
+if (Number.isInteger(cacheMb) && cacheMb >= 1) db.exec(`PRAGMA cache_size = -${cacheMb * 1024}`)
+```
+
+With no env var, `temp_store` is SQLite's FILE default and the page cache is small. Measured on the
+TypeScript lane's store under a build freeze: the process wrote **96 GB** and held two `/tmp/etilqs_*`
+temp files while the WAL stayed frozen at 946,685,392 bytes for 20+ minutes. The box has 15 GB total,
+8 GB available.
+
+**The candidate fix is configuration, not code:** `BB_SQLITE_TEMP_STORE=MEMORY
+BB_SQLITE_CACHE_MB=2048`. Not yet proven — the next run tests it. If phase 1 falls from 80+ minutes to
+the ~15 seen on the earlier `build3` run, the hypothesis "resolution now does materially more work"
+is refuted and the real cause is a disk-backed sort on a memory-tight box.
+
+### THE MISREAD, recorded because it was mine and it misled a lane
+
+I reported "8.0 cores busy" as confirmation that the TypeScript indexer was working. That was
+**system-wide jiffies**, and per-process attribution showed the load belonged elsewhere:
+
+```
+99.9%  flutter engine (dart lane)
+98.7%  python3 .tmp-dart/verify_dart.py (dart lane)
+71.7%  brave browser
+62.8%  node ./bin/bb index --post vscode-complete   <- the process under discussion
+```
+
+The TypeScript process used **62.8% of ONE core, with 7 threads** — it was working, but nothing like
+what I "confirmed". I told the lane my reading agreed with its own, and it had made the same
+mistake. This is the sibling of the resolved-vs-correct error: **a number that is true of a
+different population than the one being discussed.** Attribution must be per-process; a
+machine-wide counter answers a question nobody asked.
+
+### `B-7` status unchanged
+Store still `partial`; 0.21% still NOT restated. The freeze held — `dist/` did not move from 03:44 —
+and that alone is the first run in seven to survive past minute 20 without a contention kill.
