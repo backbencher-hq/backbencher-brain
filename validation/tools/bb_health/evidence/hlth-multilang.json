@@ -1,0 +1,42 @@
+{
+ "inputBrokenFiles": [
+  "src/bad.rs",
+  "src/bad.rb",
+  "src/Bad.java",
+  "src/bad.c",
+  "src/bad.cpp"
+ ],
+ "inputValidFiles": [
+  "src/good.rs",
+  "src/good.rb",
+  "src/Good.java",
+  "src/good.c",
+  "src/good.cpp"
+ ],
+ "reportSyntaxErrors": 5,
+ "dbSyntaxErrors": 5,
+ "totalAgrees": true,
+ "reportByLang": {
+  "c": 1,
+  "cpp": 1,
+  "java": 1,
+  "ruby": 1,
+  "rust": 1
+ },
+ "dbByLang": {
+  "c": 1,
+  "cpp": 1,
+  "java": 1,
+  "ruby": 1,
+  "rust": 1
+ },
+ "attributionAgrees": true,
+ "syntaxErrorFilesFromData": [
+  "src/Bad.java",
+  "src/bad.c",
+  "src/bad.cpp",
+  "src/bad.rb",
+  "src/bad.rs"
+ ],
+ "message": "5 indexed files have syntax errors (c: 1, cpp: 1, java: 1, ruby: 1, rust: 1): src/Bad.java, src/bad.c, src/bad.cpp, src/bad.rb, src/bad.rs"
+}

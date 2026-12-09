@@ -1,0 +1,139 @@
+[
+ {
+  "state": "empty / unindexed",
+  "options": {},
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": null,
+  "errorSeverityWarnings": [
+   "EMPTY_INDEX"
+  ],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "EMPTY_INDEX is an error-severity finding, so the documented rule makes it unhealthy — reading 'no data' as 'no problems' is the defect class this lane closes",
+  "agrees": true,
+  "files": 0,
+  "warnings": [
+   "EMPTY_INDEX"
+  ]
+ },
+ {
+  "state": "complete, default call (no battery)",
+  "options": {},
+  "healthStatus": "undetermined",
+  "healthy": null,
+  "verdict": null,
+  "errorSeverityWarnings": [],
+  "cliWouldExit1": false,
+  "documentedRuleJustifies": "no battery ran, so no verdict exists: the documented rule makes this UNDETERMINED, never a pass",
+  "agrees": true,
+  "files": 12,
+  "warnings": [
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "complete, integrity:true",
+  "options": {
+   "integrity": true
+  },
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": "broken",
+  "errorSeverityWarnings": [],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "the battery ran and a verdict exists; healthy is reachable only here",
+  "agrees": true,
+  "files": 12,
+  "warnings": [
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "deliberate skip (explained)",
+  "options": {},
+  "healthStatus": "undetermined",
+  "healthy": null,
+  "verdict": null,
+  "errorSeverityWarnings": [],
+  "cliWouldExit1": false,
+  "documentedRuleJustifies": "an explained skip is NOT a lost write: derivedStatus complete, SKIPPED_FILES is a warning, so it must not flip health",
+  "agrees": true,
+  "files": 10,
+  "warnings": [
+   "SKIPPED_FILES",
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "unexplained shortfall",
+  "options": {},
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": null,
+  "errorSeverityWarnings": [
+   "INCOMPLETE_INDEX"
+  ],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "INCOMPLETE_INDEX is error-severity, so the documented rule makes it unhealthy even on the cheap path",
+  "agrees": true,
+  "files": 10,
+  "warnings": [
+   "INCOMPLETE_INDEX",
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "75% of files deleted from disk",
+  "options": {
+   "freshness": "complete"
+  },
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": null,
+  "errorSeverityWarnings": [
+   "STALE_FILES"
+  ],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "HLTH-002: a majority-gone corpus is an ERROR-severity finding, so it must read unhealthy",
+  "agrees": true,
+  "files": 20,
+  "warnings": [
+   "STALE_FILES",
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "empty FTS index, integrity:true",
+  "options": {
+   "integrity": true
+  },
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": "broken",
+  "errorSeverityWarnings": [],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "an empty FTS table on a populated store is a structural void — the documented rule says a PROVEN void is unhealthy even with no error-severity warning",
+  "agrees": true,
+  "files": 10,
+  "warnings": [
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ },
+ {
+  "state": "empty taint table, integrity:true",
+  "options": {
+   "integrity": true
+  },
+  "healthStatus": "unhealthy",
+  "healthy": false,
+  "verdict": "broken",
+  "errorSeverityWarnings": [],
+  "cliWouldExit1": true,
+  "documentedRuleJustifies": "whether an empty taint table is a void depends on whether the producer RAN; the rule is that a proven void is unhealthy and an unbuilt surface stays a warning",
+  "agrees": true,
+  "files": 10,
+  "warnings": [
+   "EMBEDDING_RUN_INCOMPLETE"
+  ]
+ }
+]

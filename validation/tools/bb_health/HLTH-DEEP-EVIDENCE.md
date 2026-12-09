@@ -1,0 +1,133 @@
+# `bb_health` — deep-review evidence (HLTH lane, 2026-12-09)
+
+The ten ledger rows are bookkeeping. This file is the other question: **is the
+tool good enough that an agent can decide from it whether to trust the index?**
+
+Every claim below is a command with output in `evidence/`. Corpus identities:
+- `bettercap` — 1,988 files / 81,634 symbols / 129,115 relationships, Go, read-only.
+- Fixtures — temp dirs under `BB_DATA_DIR=validation/tools/bb_health/work/*data`,
+  never `~/.bb`.
+
+---
+
+## 1 · The `healthy` fixture matrix — `evidence/hlth-fixture-matrix.json`
+
+Eight states a real store reaches. For each: the answer, the verdict behind it,
+the CLI consequence, and whether the **documented rule justifies it**.
+
+| state | `healthStatus` | `healthy` | verdict | exit 1 | error warnings | rule justifies? |
+|---|---|---|---|---|---|---|
+| empty / unindexed | `unhealthy` | `false` | — | yes | `EMPTY_INDEX` | yes — "no data" is not "no problems" |
+| complete, **default call** | `undetermined` | `null` | — | no | — | yes — no battery ran, so no verdict exists |
+| complete, `integrity:true` | `unhealthy` | `false` | `broken` | yes | — | yes — the fixture has no vectors |
+| deliberate skip (explained) | `undetermined` | `null` | — | no | — | yes — an explained skip is NOT a lost write |
+| unexplained shortfall | `unhealthy` | `false` | — | yes | `INCOMPLETE_INDEX` | yes — error severity |
+| 75% of files deleted | `unhealthy` | `false` | — | yes | `STALE_FILES` | yes — **HLTH-002's fix** |
+| empty FTS index (`integrity`) | `unhealthy` | `false` | `broken` | yes | — | yes — proven void, no warning needed |
+| empty taint table (`integrity`) | `unhealthy` | `false` | `broken` | yes | — | yes — producer ran, wrote nothing usable |
+
+**All eight agree.** No boolean/prose disagreement anywhere. The two rows that
+matter most are the ones a shipped version got wrong: a default call is
+`undetermined` (not a claimed pass — HLTH-001), and a mostly-gone corpus is
+`unhealthy` (not a warning — HLTH-002).
+
+## 2 · Every count against a direct census — `evidence/hlth-db-crosscheck.json`
+
+12 checks on the Go corpus, **0 disparities**:
+
+```
+counts.files                     1988     1988
+counts.symbols                   81634    81634
+counts.relationships             129115   129115
+counts.imports                   2060     2060
+counts.syntaxErrors              8        8
+counts.recordedParseFailures     24       24
+embeddings.total                 0        0
+freshness.checked                1988     1988
+indexStatus.indexedFiles         1988     1988
+indexStatus.totalFilesDiscovered 1989     1989
+counts.syntaxErrorFiles.length   8        8
+syntax+declared+unexplained = recorded   24 = 24
+```
+
+The last line is the population identity `counts.syntaxErrors +
+declaredDialectParseWarnings + unexplainedParseFailures === recordedParseFailures`,
+which must hold on every read.
+
+## 3 · Every parameter, effect or named refusal — `evidence/hlth-param-matrix.json`
+
+19 cases through the real handler. Each opt-in was proven to have its documented
+effect: `verbose` (per-language + searchability + capped syntax list), `history`
++ `limit` (JSON with `health`/`history`/`healthy`/`healthStatus`), `freshness`
+(`complete` → exact census, no interval), `sampleSize` (rate + interval, not a
+point estimate), `integrity` (resolves `undetermined` into a real verdict),
+`includeAnalysisRuns`, `paths` (scoped block, project counts unchanged),
+`checkUnindexed` (measured unindexed line).
+
+Each refusal is **named**, not silently ignored: `limit` without `history`,
+`wait` without `refresh`, `sampleSize` with `complete`, `sampleSize:0`, and — the
+five that used to be validator-only — every `paths` rule.
+
+**This matrix found HLTH-010**, which no gate had: five documented `paths` rules
+were enforced only at the MCP validator, so a direct caller bypassed them.
+
+## 4 · A read never mutates — `evidence/hlth-mutability.json`
+
+All 12 read-only call shapes, SHA-256 over db + `-wal` + `-shm` + `-journal`
+before and after:
+
+```
+durableMutation : false
+cleanCalls      : 11 / 12
+shmOnlyCalls    : [{}]      <- first call only
+```
+
+`db` and `db-wal` are **byte-identical** after every call. The single `-shm`
+change is SQLite's shared-memory index — rebuilt from the WAL on next open, holds
+no content. Asserting on `-shm` would flag a filesystem artefact as a data change,
+so the two are reported separately rather than collapsed into one boolean.
+
+## 5 · Multi-language syntax attribution — `evidence/hlth-multilang.json`
+
+A fixture with one valid and one broken file in **Rust, Ruby, Java, C and C++**:
+
+```
+in: 5 broken across 5 languages      out: 5 reported, attributed 1 each
+totalAgrees: true                    attributionAgrees: true
+```
+
+The report's per-language counts equal the DB's `GROUP BY language` census
+exactly, no valid file is counted, and the total equals the population. Real
+corpora corroborate it: bettercap (Go) 8 syntax errors against 8 in the DB, and
+this repo 121.
+
+## 6 · The real MCP stdio door
+
+```
+BB_DATA_DIR=… bun run script/verify-mcp.ts
+  ok: MCP initialize handshake
+  ok: bb_health returns counts
+  …
+MCP VERIFY: ALL PASS   exit 0
+```
+
+Spawned `bb mcp`, handshake, `tools/list`, `tools/call` — the same path an agent
+takes, not a direct provider call.
+
+## 7 · Does the default report answer the one question?
+
+The default call is one screen and leads with the decision:
+
+```
+health: UNDETERMINED — the integrity battery did not run … ABSENCE of a verdict, not a pass
+files=1988 symbols=81634 relationships=129115 imports=2060 syntaxErrors=8
+freshness: … (1988/1988 checked, complete)
+index: … status=… errors=…
+this call: total=…ms
+```
+
+Improvements made in this lane, each because the old answer was misleading rather
+than merely terse: `health:` is now the first content line, in all three states;
+the freshness sample prints a rate with a Wilson interval instead of a point
+estimate; `SYNTAX_ERRORS` and `INDEXING_ERRORS` name their causes and are bounded;
+and the exit code follows the same predicate the answer does.

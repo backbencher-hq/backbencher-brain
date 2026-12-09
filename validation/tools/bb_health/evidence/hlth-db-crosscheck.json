@@ -1,0 +1,93 @@
+{
+ "corpus": {
+  "root": "<corpus-root>/bettercap",
+  "dbPath": "validation/tools/bb_health/work/freshdata/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db"
+ },
+ "healthStatus": "unhealthy",
+ "disparities": [],
+ "allAgree": true,
+ "checks": [
+  {
+   "label": "counts.files",
+   "report": 1988,
+   "db": 1988,
+   "agree": true
+  },
+  {
+   "label": "counts.symbols",
+   "report": 81634,
+   "db": 81634,
+   "agree": true
+  },
+  {
+   "label": "counts.relationships",
+   "report": 129115,
+   "db": 129115,
+   "agree": true
+  },
+  {
+   "label": "counts.imports",
+   "report": 2060,
+   "db": 2060,
+   "agree": true
+  },
+  {
+   "label": "counts.syntaxErrors",
+   "report": 8,
+   "db": 8,
+   "agree": true
+  },
+  {
+   "label": "counts.recordedParseFailures",
+   "report": 24,
+   "db": 24,
+   "agree": true
+  },
+  {
+   "label": "embeddings.total",
+   "report": 0,
+   "db": 0,
+   "agree": true
+  },
+  {
+   "label": "freshness.checked",
+   "report": 1988,
+   "db": 1988,
+   "agree": true
+  },
+  {
+   "label": "indexStatus.indexedFiles",
+   "report": 1988,
+   "db": 1988,
+   "agree": true
+  },
+  {
+   "label": "indexStatus.totalFilesDiscovered",
+   "report": 1989,
+   "db": 1989,
+   "agree": true
+  },
+  {
+   "label": "counts.syntaxErrorFiles.length",
+   "report": 8,
+   "db": 8,
+   "agree": true
+  },
+  {
+   "label": "counts identity (syntax+declared+unexplained=recorded)",
+   "report": 24,
+   "db": 24,
+   "agree": true
+  }
+ ],
+ "renderedHead": [
+  "project: <corpus-root>/bettercap",
+  "projectId: 4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "health: UNHEALTHY",
+  "files=1988 symbols=81634 relationships=129115 imports=2060 syntaxErrors=8",
+  "freshness: 1988 fresh / 0 of 1988 stale / 0 missing (1988/1988 checked, complete)",
+  "freshness why: 1988 fresh by mtime+size only (file not read — a same-size edit preserving the mtime reads as fresh)",
+  "embeddings: 0 rows / 0 entities / 0% of symbols (library-wide, 0/81634 across 0 space(s))",
+  "models: none"
+ ]
+}

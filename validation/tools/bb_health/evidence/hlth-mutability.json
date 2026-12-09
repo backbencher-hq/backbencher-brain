@@ -1,0 +1,260 @@
+{
+ "durableMutation": false,
+ "durableMutatingCalls": [],
+ "shmOnlyCalls": [
+  {}
+ ],
+ "shmNote": "db-shm is SQLite's shared-memory index (rebuilt from the WAL, holds no content); db and db-wal are byte-identical on every call",
+ "cleanCalls": 11,
+ "totalCalls": 12,
+ "results": [
+  {
+   "args": {},
+   "isError": false,
+   "changedFiles": [
+    "db-shm"
+   ],
+   "mutates": true,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "746833595cc870f6",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "verbose": true
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "history": true,
+    "limit": 5
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "history": true,
+    "limit": 1
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "freshness": "complete"
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "sampleSize": 10
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "sampleSize": 25
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "integrity": true
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "includeAnalysisRuns": true
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "paths": [
+     "src/f000.ts",
+     "src/f001.ts"
+    ]
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "checkUnindexed": true
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  },
+  {
+   "args": {
+    "verbose": true,
+    "integrity": true,
+    "includeAnalysisRuns": true,
+    "checkUnindexed": true
+   },
+   "isError": false,
+   "changedFiles": [],
+   "mutates": false,
+   "before": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   },
+   "after": {
+    "db": "14948fa5e2d8f2d2",
+    "db-wal": "cd1fcbbe23f75865",
+    "db-shm": "141431c7d8de8342",
+    "db-journal": "(absent)"
+   }
+  }
+ ]
+}

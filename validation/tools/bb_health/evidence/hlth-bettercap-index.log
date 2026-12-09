@@ -1,0 +1,135 @@
+note: no embedding key — semantic search will answer from keyword search (no vectors). Setup: bb setup
+indexing <corpus-root>/bettercap (project 4c7590f1…)
+
+Indexing 1,989 files — this will take a few minutes
+
+[index] 0% 1/1,989 files elapsed=0s eta=…
+[brain] preparing the parallel worker pool (1988 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:49:04] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:49:04] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":0}
+[INFO] [03:49:09] [parallel-indexer] project index built {"lang":"javascript","exts":".js","files":12,"types":0}
+[WARN] [03:49:09] [parallel-indexer] parent event loop was blocked {"ms":4276,"stalledTotalMs":4276}
+[INFO] [03:49:10] [parallel-indexer] project index built {"lang":"scss","exts":".scss","files":18,"types":18}
+[WARN] [03:49:11] [parallel-indexer] parent event loop was blocked {"ms":1685,"stalledTotalMs":5961}
+[WARN] [03:49:16] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:17] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:19] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:21] [parallel-indexer] parent event loop was blocked {"ms":1978,"stalledTotalMs":7939}
+[index] 5% 100/1,989 files elapsed=20s eta=6m 22s
+[WARN] [03:49:23] [parallel-indexer] parent event loop was blocked {"ms":1167,"stalledTotalMs":9106}
+[WARN] [03:49:24] [parallel-indexer] parent event loop was blocked {"ms":1218,"stalledTotalMs":10324}
+[WARN] [03:49:24] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:24] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:24] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:26] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:27] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:29] [parallel-indexer] parent event loop was blocked {"ms":1725,"stalledTotalMs":12049}
+[index] 10% 203/1,989 files elapsed=28s eta=4m 8s
+[WARN] [03:49:30] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:30] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:31] [parallel-indexer] parent event loop was blocked {"ms":1044,"stalledTotalMs":13093}
+[WARN] [03:49:32] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:32] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:34] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:34] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 15% 299/1,989 files elapsed=33s eta=3m 3s
+[WARN] [03:49:35] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:37] [parallel-indexer] parent event loop was blocked {"ms":1024,"stalledTotalMs":14117}
+[WARN] [03:49:38] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:39] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:39] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:42] [parallel-indexer] parent event loop was blocked {"ms":1885,"stalledTotalMs":16002}
+[WARN] [03:49:42] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 20% 400/1,989 files elapsed=44s eta=2m 52s
+[WARN] [03:49:47] [parallel-indexer] parent event loop was blocked {"ms":1898,"stalledTotalMs":17900}
+[WARN] [03:49:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:52] [parallel-indexer] parent event loop was blocked {"ms":2333,"stalledTotalMs":20233}
+[WARN] [03:49:52] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:53] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:57] [parallel-indexer] parent event loop was blocked {"ms":3413,"stalledTotalMs":23646}
+[WARN] [03:49:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:49:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] a quarter of the way in
+[index] 25% 499/1,989 files elapsed=58s eta=2m 13s
+[WARN] [03:49:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:04] [parallel-indexer] parent event loop was blocked {"ms":4259,"stalledTotalMs":27905}
+[WARN] [03:50:04] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:04] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:04] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:07] [parallel-indexer] parent event loop was blocked {"ms":2025,"stalledTotalMs":29930}
+[WARN] [03:50:07] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 30% 602/1,989 files elapsed=1m 6s eta=2m 1s
+[WARN] [03:50:08] [parallel-indexer] parent event loop was blocked {"ms":1118,"stalledTotalMs":31048}
+[WARN] [03:50:08] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:08] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:08] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:09] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:09] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 35% 702/1,989 files elapsed=1m 8s eta=1m 43s
+[WARN] [03:50:10] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:10] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:12] [parallel-indexer] parent event loop was blocked {"ms":1766,"stalledTotalMs":32814}
+[WARN] [03:50:12] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:13] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:13] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 40% 804/1,989 files elapsed=1m 12s eta=1m 25s
+[WARN] [03:50:14] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:47] [parallel-indexer] parent event loop was blocked {"ms":32781,"stalledTotalMs":65595}
+[WARN] [03:50:47] [parallel-indexer] watchdog deferred — the host is oversubscribed by other indexers, the worker was not slow {"batchId":42,"currentFile":"<corpus-root>/bettercap/modules/ui/ui/assets/openlayers/ol.js","stallMs":32781,"deferrals":1,"loadAverage1m":19.64,"cpuCount":8}
+[index] 45% 904/1,989 files elapsed=1m 47s eta=2m 5s
+[WARN] [03:50:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:50:57] [parallel-indexer] parent event loop was blocked {"ms":8139,"stalledTotalMs":73734}
+[WARN] [03:50:57] [parallel-indexer] watchdog deferred — the host is oversubscribed by other indexers, the worker was not slow {"batchId":40,"currentFile":"<corpus-root>/bettercap/modules/ui/ui/scripts.js","stallMs":8139,"deferrals":1,"loadAverage1m":19.01,"cpuCount":8}
+[index] past the halfway mark
+[index] 50% 1,005/1,989 files elapsed=1m 56s eta=3m 2s
+[WARN] [03:50:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 55% 1,105/1,989 files elapsed=1m 57s eta=2m 10s
+[WARN] [03:50:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 60% 1,207/1,989 files elapsed=1m 58s eta=1m 38s
+[WARN] [03:50:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:09] [parallel-indexer] watchdog deferred — the host is oversubscribed by other indexers, the worker was not slow {"batchId":45,"currentFile":"<corpus-root>/bettercap/modules/ui/ui/assets/fontawesome/metadata/icons.yml","stallMs":8139,"deferrals":1,"loadAverage1m":17.17,"cpuCount":8}
+[WARN] [03:51:09] [parallel-indexer] parent event loop was blocked {"ms":9251,"stalledTotalMs":82985}
+[index] 65% 1,308/1,989 files elapsed=2m 8s eta=33s
+[WARN] [03:51:10] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 70% 1,407/1,989 files elapsed=2m 10s eta=26s
+[index] 75% 1,508/1,989 files elapsed=2m 11s eta=21s
+[WARN] [03:51:13] [parallel-indexer] parent event loop was blocked {"ms":1011,"stalledTotalMs":83996}
+[index] in the final stretch
+[index] 80% 1,603/1,989 files elapsed=2m 13s eta=16s
+[WARN] [03:51:15] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 85% 1,703/1,989 files elapsed=2m 35s eta=15s
+[WARN] [03:51:36] [parallel-indexer] parent event loop was blocked {"ms":19183,"stalledTotalMs":103179}
+[index] 90% 1,803/1,989 files elapsed=2m 36s eta=9s
+[WARN] [03:51:37] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] almost there — finishing up
+[index] 95% 1,908/1,989 files elapsed=2m 42s eta=4s
+[WARN] [03:51:43] [parallel-indexer] parent event loop was blocked {"ms":3814,"stalledTotalMs":106993}
+[WARN] [03:51:45] [parallel-indexer] parent event loop was blocked {"ms":1921,"stalledTotalMs":108914}
+[WARN] [03:51:46] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[index] 100% 1,990/1,989 files elapsed=2m 45s eta=finishing
+[INFO] [03:51:46] [parallel-indexer] worker pool complete {"files":1988,"workers":7,"workerKills":0,"watchdogDeferrals":3,"parentStalledMs":108914}
+[WARN] [03:51:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [03:51:47] [parallel-indexer] override companion (javascript): 113 owners, 0 file(s) re-analyzed, 0 reapplied, 0 confirmed, 0 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 0 unconfirmed id(s)
+[WARN] [03:51:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [03:51:50] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…  elapsed 2m 49s
+[WARN] [03:51:50] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
