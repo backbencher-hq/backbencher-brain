@@ -24,6 +24,10 @@
 //        internal-live     a script in `script/` or `src/` cites it, or it lives in a
 //                          directory a pass writes at runtime
 //        internal-uncited  cited by nothing — the input to consolidation (DOC-E)
+//        archived          under `docs/archive/` — a historical record that has been
+//                          consolidated away. NOT counted as uncited: it is deliberately
+//                          uncited, and counting it would make the consolidation work
+//                          invisible in this gate's own numbers.
 //
 //   2. FAILS when a `docs/...md` path is quoted from `script/`/`src/` that does not
 //      exist on disk — but only when it is NEW. The tree already carries pre-existing
@@ -154,7 +158,7 @@ const RUNTIME_WRITE_DIRS: ReadonlyArray<{
   },
 ]
 
-type DocClass = "generated" | "shipped" | "internal-live" | "internal-uncited"
+type DocClass = "generated" | "shipped" | "internal-live" | "internal-uncited" | "archived"
 
 interface SourceScan {
   /** repo-relative path, e.g. `script/m24/verify-docs.ts` */
@@ -347,13 +351,29 @@ function classify(docs: string[], sources: SourceScan[]): DocEntry[] {
     const name = basename(docPath)
     const directory = dirname(docPath)
 
-    // Precedence: generated > shipped > internal-live > internal-uncited.
+    // Precedence: generated > shipped > archived > internal-live > internal-uncited.
     if (GENERATED_PREFIXES.some((prefix) => docPath.startsWith(prefix)) || GENERATED_FILES.includes(docPath)) {
       entries.push({ path: docPath, cls: "generated", reasons: ["produced by script/verify-tool-docs.ts --write"], citedBy: [] })
       continue
     }
     if (isShipped.some((matches) => matches(docPath))) {
       entries.push({ path: docPath, cls: "shipped", reasons: ["reachable from package.json `files`"], citedBy: [] })
+      continue
+    }
+
+    // ARCHIVED IS DECIDED BY LOCATION, NOT BY CITATION.
+    //
+    // Consolidation moves a record into docs/archive/ and its citation set does not
+    // change, so classifying it by citation would keep it in the uncited list and make
+    // the consolidation invisible. A file under docs/archive/ is a record that has been
+    // deliberately superseded; that is a different fact from "nobody has looked at this".
+    if (docPath.startsWith("docs/archive/")) {
+      entries.push({
+        path: docPath,
+        cls: "archived",
+        reasons: ["under docs/archive/ — consolidated historical record, kept for provenance"],
+        citedBy: [],
+      })
       continue
     }
 
@@ -579,6 +599,7 @@ function main(): void {
     generated: entries.filter((entry) => entry.cls === "generated").length,
     "internal-live": entries.filter((entry) => entry.cls === "internal-live").length,
     "internal-uncited": entries.filter((entry) => entry.cls === "internal-uncited").length,
+    archived: entries.filter((entry) => entry.cls === "archived").length,
   }
   const uncited = entries.filter((entry) => entry.cls === "internal-uncited").map((entry) => entry.path)
   const uncitedByDirectory = groupUncitedByDirectory(entries)
@@ -656,6 +677,7 @@ function main(): void {
   console.log(`${line("generated", byClass.generated)}   produced by script/verify-tool-docs.ts --write — never hand-edit`)
   console.log(`${line("internal-live", byClass["internal-live"])}   cited by script/ or src/, or written by a pass`)
   console.log(`${line("internal-uncited", byClass["internal-uncited"])}   cited by nothing — input to consolidation`)
+  console.log(`${line("archived", byClass.archived)}   under docs/archive/ — consolidated record, not counted as uncited`)
   console.log("  " + "-".repeat(88))
   console.log(line("total", docs.length))
   console.log("")
