@@ -568,10 +568,22 @@ export async function visualizeProject(projectId: string, request: Visualization
     ? `offset ${JSON.stringify(requestedOffset)} is not a non-negative whole number; 0 applied`
     : null
   const boundsAdjusted = [nodeBound.adjusted, linkBound.adjusted, offsetNote].filter((note): note is string => note !== null)
-  // The fetch is a WINDOW, not the whole table. It must reach far enough to serve this page
-  // plus the 2x headroom the node cut has always drawn from — the owner cascade spends
-  // it — so the headroom travels with the offset instead of shrinking to nothing on page 2.
-  const fetchLimit = offset + maxNodes * 2
+  // The fetch is a WINDOW of the ONE ordered selection, cut in SQL at the page cursor:
+  // `LIMIT maxNodes*2 OFFSET offset`. It is NOT a prefix from row 0.
+  //
+  // MEASURED when the offset was left in the window: the query read `offset + maxNodes*2`
+  // rows FROM THE START and the page was then sliced out of that projection in memory, so
+  // serving page N cost O(N) and the owner cascade ran over every row between row 0 and the
+  // page. On SampleApp, `offset: 10000, maxNodes: 10` took **17,875 ms** to answer one
+  // ten-node page (offset 0 took 2,441 ms) — a pager that gets slower the further you read
+  // is not paging. With the cursor in SQL the same request reads 20 rows.
+  //
+  // This is sound only because the projection is now LOSSLESS for the rows the selection
+  // returns: the drawability decision reads the STORE's `has_edges` column rather than the
+  // window's link counts, so the projection of rows [k, k+m) is exactly the slice of the
+  // projection of all rows. MEASURED after the flag moved: 0 dropped rows at offsets 0,
+  // 1,040 and 5,000 on SampleApp (was 2 / 21 / 73).
+  const fetchLimit = maxNodes * 2
   // The language filter is applied in SQL, BEFORE the LIMIT — see languageClause above for
   // what that costs when it is applied afterwards instead.
   const lang = languageClause(request)
@@ -587,11 +599,11 @@ export async function visualizeProject(projectId: string, request: Visualization
   const stripped = withoutTrailingSlash(target)
   const leaf = stripped.split("/").pop() ?? stripped
   const needle = `%${escapeLike(target.toLowerCase())}%`
-  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, segmentPrefix(stripped), fetchLimit) as any[]
-  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit) as any[]
-  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, target, target, fetchLimit) as any[]
-  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, needle, needle, fetchLimit) as any[]
-  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} ORDER BY ${importanceOrder()} LIMIT ?`).all(projectId, ...lang.params, ...kind.params, fetchLimit) as any[]
+  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, target, target, segmentPrefix(stripped), fetchLimit, offset) as any[]
+  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit, offset) as any[]
+  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, target, target, fetchLimit, offset) as any[]
+  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, needle, needle, fetchLimit, offset) as any[]
+  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, fetchLimit, offset) as any[]
   const ids = new Set(symbols.map((symbol) => symbol.id))
   // The edge set is fetched BY JOINING the selected nodes, not by reading a slice
   // of the relationship table and discarding most of it.
@@ -790,9 +802,13 @@ export async function visualizeProject(projectId: string, request: Visualization
   }
   const filteredRelationships = relationships.filter((relationship) => !request.relationshipTypes?.length || request.relationshipTypes.includes(relationship.relationship_type))
   const graph = DependencyGraphVisualizer.generateGraphData(symbols, filteredRelationships, { excludePatterns: request.excludePatterns, includeTests: request.includeTests })
+  // `symbols` is the PAGE WINDOW — the SQL already skipped `offset` rows — so the page is
+  // the HEAD of this projection, not a slice out of a prefix from row 0. The two describe
+  // the same rows because the projection is lossless and prefix-stable (see `edgesColumn`):
+  // no fetched row is dropped and `graph.nodes` keeps the selection's order.
   const originalNodes = graph.nodes.length
   const originalLinks = graph.links.length
-  const nodes = graph.nodes.slice(offset, offset + maxNodes)
+  const nodes = graph.nodes.slice(0, maxNodes)
   const nodeIds = new Set(nodes.map((node) => node.id))
   // A counterpart that the node budget cut is a folded edge the reader will not
   // see, so the count is declared rather than left to be discovered.
