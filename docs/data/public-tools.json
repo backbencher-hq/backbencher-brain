@@ -623,7 +623,7 @@
           },
           "offset": {
             "type": "number",
-            "description": "how many symbols of the ranking to SKIP before this page starts (default 0; a whole number >= 0, refused rather than normalised). The order is the scope's own ranking with a final `s.id` tiebreaker, so page k+1 begins where page k ended and no symbol is repeated or lost. `considered.page` states the page number, the page count, the total matching the scope, and the next offset (null on the last page). Without this, a scope bigger than `maxNodes` had symbols that could not be asked for at all"
+            "description": "how many symbols of the ranking to SKIP before this page starts (default 0; a whole number >= 0, refused rather than normalised). The order is the scope's own ranking with a final `s.id` tiebreaker, so page k+1 begins where page k ended and no symbol is repeated or lost. `considered.page` states the total matching the scope, the next offset (null on the last page), and the page number ONLY WHEN IT IS DERIVABLE — `number` is null whenever the offset is not a whole multiple of the limit, which happens in normal use because the transport byte budget shortens pages and `nextOffset` then advances by the rows DELIVERED; `numberBasis` says which case the answer is in and why, and `pagesAtThisLimit` gives the scope's page count at that limit, so a wrong placement is never indistinguishable from a right one. Without this, a scope bigger than `maxNodes` had symbols that could not be asked for at all"
           },
           "relationshipTypes": {
             "type": "array",
