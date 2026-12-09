@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotations",
+  "sweep": "owner's independent sweep (§0.4)",
+  "generatedAt": "2026-12-09T23:51:48.114Z",
+  "checks": 14,
+  "passed": 14,
+  "failed": 0,
+  "findingsCount": 1,
+  "findings": [
+    {
+      "id": "S11",
+      "subject": "unicode normalisation is not applied to symbol spellings",
+      "observed": {
+        "nfc": "found",
+        "nfd": "missed"
+      },
+      "verdict": "OBSERVATION, not a defect: the store keys the literal spelling, so a caller must normalise its own input. Filed as a known property; changing it would make the write door's own 'recorded verbatim' contract false."
+    }
+  ],
+  "results": [
+    {
+      "id": "S1",
+      "subject": "a 2000-char body round-trips at the read door",
+      "ok": true,
+      "note": "2000"
+    },
+    {
+      "id": "S2",
+      "subject": "astral glyphs survive write and read byte-identically",
+      "ok": true,
+      "note": "\"😀😀😀 astral\""
+    },
+    {
+      "id": "S3",
+      "subject": "Foo.Bar and Foo_Bar are distinct locations with distinct ids and bodies",
+      "ok": true,
+      "note": "{\"dottedBodies\":[\"dotted\"],\"undersBodies\":[\"underscored\"],\"ids\":2}"
+    },
+    {
+      "id": "S4",
+      "subject": "a human note is returned with author_class 'human' intact",
+      "ok": true,
+      "note": "{\"id\":\"sweep-human-1796860308046\",\"symbol_name\":\"S4Symbol\",\"symbol_path\":null,\"author_class\":\"human\",\"tool_identity\":\"the-review-team\",\"body\":\"a human wrote this\",\"time_created\":1796860308046,\"time_updated\":1796860308046,\"symbolIndexed\":false}"
+    },
+    {
+      "id": "S5",
+      "subject": "a name that is both a simple and a qualified name returns a UNION with no duplicate rows",
+      "ok": true,
+      "note": "{\"names\":[\"Widget.render\",\"render\"],\"rows\":2,\"unique\":2}"
+    },
+    {
+      "id": "S6",
+      "subject": "aliases compose with `path` and `limit` identically to the canonical spelling",
+      "ok": true,
+      "note": "{\"canonical\":\"{\\\"count\\\":1,\\\"ids\\\":[\\\"bbann-a86949d697c6c80f5e9023f44ddd86871553128b2ac46cf1e325c73d876222ae\\\"]}\",\"target\":\"{\\\"count\\\":1,\\\"ids\\\":[\\\"bbann-a86949d697c6c80f5e9023f44ddd86871553128b2ac46cf1e325c73d876222ae\\\"]}\",\"query\":\"{\\\"count\\\":1,\\\"ids\\\":[\\\"bbann-a86949d697c6c80f5e9023f44ddd86871553128b2ac46cf1e325c73d876222ae\\\"]}\"}"
+    },
+    {
+      "id": "S7",
+      "subject": "a symbol with SQL metacharacters is treated as a literal and does not damage the store",
+      "ok": true,
+      "note": "{\"hostileCount\":0,\"storeIntact\":1}"
+    },
+    {
+      "id": "S7b",
+      "subject": "a % in a symbol name is a literal, not a wildcard",
+      "ok": true,
+      "note": "{\"count\":0,\"names\":[]}"
+    },
+    {
+      "id": "S8",
+      "subject": "`totalCountIfKnown` under a path filter is the FILTERED total, not the project total",
+      "ok": true,
+      "note": "{\"filtered\":1,\"all\":10,\"count\":1,\"truncated\":false}"
+    },
+    {
+      "id": "S9",
+      "subject": "concurrent reads each return their own correct answer",
+      "ok": true,
+      "note": "{\"a\":1,\"b\":1,\"c\":10,\"cTotal\":10}"
+    },
+    {
+      "id": "S10",
+      "subject": "a whitespace-only body is refused at the write, so the read never yields a blank note",
+      "ok": true,
+      "note": "{\"writeRefused\":true,\"readCount\":0}"
+    },
+    {
+      "id": "S11",
+      "subject": "NFC and NFD spellings are DISTINCT locations and each finds only its own note",
+      "ok": true,
+      "note": "{\"nfc\":1,\"nfd\":0,\"nfcBody\":\"NFC spelling\"}"
+    },
+    {
+      "id": "S12",
+      "subject": "the answer is valid JSON and stable across two identical reads",
+      "ok": true,
+      "note": "shape differs"
+    },
+    {
+      "id": "S13",
+      "subject": "a 200-row answer stays inside the shared payload budget",
+      "ok": true,
+      "note": "6291 bytes"
+    }
+  ],
+  "verdict": "CLEAN — no new defect"
+}
