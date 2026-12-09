@@ -181,8 +181,8 @@ own section with a sweep obligation.
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
 | 1 | `XLNG` `bb_cross_language` | `owner-xlng` (incumbent; a false "failed" notice caused a duplicate to be launched — it stood down, ruling recorded 2026-12-08) | ACTIVE — XLNG-001 in the tree, remaining half = wire `mechanismTier()` into `classifyTier()` | GRPH |
-| 2 | `PATT` `bb_patterns` | `owner-patt2` (`owner-patt` also live — collision; measurement done, code landed as WIP, **PATT-001 still OPEN at ~78 s**) | ACTIVE — must still bound PATT-001 | HLTH |
-| 3 | `SRCH` `bb_search` | `owner-srch2` (`owner-srch` also live — collision) | ACTIVE — SRCH-001/005 VERIFIED; SRCH-002/003/004/006 code landed but **NOT verified**, rows stay OPEN | VIZ |
+| 2 | `PATT` `bb_patterns` | `owner-patt2` — **owns the pen** (`owner-patt` is a stale label, scope quiet) | ACTIVE — PATT-001 measured **77.8 s**, still OPEN; covering-index reorder committed as a step | HLTH |
+| 3 | `SRCH` `bb_search` | `owner-srch2` — **owns the pen** (`owner-srch` stale, `handler.ts` quiet 13+ min) | ACTIVE — SRCH-001/005/007 VERIFIED; SRCH-002 reconciled at HEAD by the Lead; **SRCH-008 (4.7 MB unbounded) is next** | VIZ |
 | 4 | `ASK` `bb_ask` | `owner-ask2` (`owner-ask` handed over cleanly) | ACTIVE — ASK-004/005 VERIFIED, ASK-003 FIXED, on ASK-006 | ANLZ |
 
 **OWNERSHIP RULE (learned the hard way 2026-12-08):** a "failed before finishing" notice does NOT
