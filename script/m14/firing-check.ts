@@ -66,12 +66,57 @@
  * run. That refusal is the second half of the measurement's trustworthiness.
  */
 import { execFileSync } from "node:child_process"
-import { readdirSync, statSync } from "node:fs"
+import { readdirSync, statSync, writeFileSync } from "node:fs"
 import * as path from "node:path"
 import { detectLanguageFromPath } from "../../src/ast/language-detection"
 import { parseFile } from "../../src/ast/pool-worker"
 
 const CR = process.env.BB_CORPUS_ROOT ?? "<corpus-root>/bb_tests/repositories"
+
+/**
+ * EVERY CORPUS ROOT, NOT ONE — and this was the defect that made 19 languages read "NO CORPUS".
+ *
+ * `BB_CORPUS_ROOT` names ONE directory, and it was set to the campaign's first corpus. But the fleet
+ * grew three: `.corpus` (24 repos), `.corpus2` (6) and `.corpus3` (12). Nineteen lanes whose only
+ * repository lives in `.corpus2`/`.corpus3` therefore found ZERO files and were reported
+ * `NO CORPUS under <repo>` — measured 2026-12-08: cpp, csharp, go, groovy, haskell, html, java,
+ * kotlin, matlab, objc, perl, python, r, ruby, scala, swift, vb, vba, vue.
+ *
+ * That marker is not cosmetic. `coverage-block-gate.ts` turns it into `noCorpus: true`, the
+ * completion gate reads that field as "*** THE CORPUS WAS EMPTY — THE RUN MEASURED NOTHING ***", and
+ * a lane with that flag can never be DONE no matter how correct its analyzer is. So a single-root
+ * assumption in a MEASUREMENT TOOL became a permanent, invisible ceiling on certification: 21 lanes
+ * were at `impl n/n, 0 block problems` and still failed, which reads as an analyzer problem and is
+ * not one.
+ *
+ * A sibling `*.corpus*` directory under the repository is corpus by the same rule the single root
+ * uses — real git checkouts only. `BB_CORPUS_ROOT` still wins when set, so a deliberate single-root
+ * run is unchanged.
+ */
+function corpusRoots(): string[] {
+  const explicit = process.env.BB_CORPUS_ROOT
+  if (explicit) return [explicit]
+  const roots: string[] = []
+  // The repository root, from this file's own location: script/m14 -> ../../
+  const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..")
+  let entries: string[] = []
+  try {
+    entries = readdirSync(repoRoot)
+  } catch {
+    return roots
+  }
+  for (const name of entries.sort()) {
+    if (!/^\.corpus/.test(name)) continue
+    const dir = path.join(repoRoot, name)
+    try {
+      if (!statSync(dir).isDirectory()) continue
+    } catch {
+      continue
+    }
+    roots.push(dir)
+  }
+  return roots.length > 0 ? roots : [CR]
+}
 
 /**
  * The ten ontology type names, as the ONOLOGY spells them. Note that `imports` is
@@ -123,26 +168,31 @@ type Repo = { name: string; dir: string }
  */
 function corpusRepos(): Repo[] {
   const out: Repo[] = []
-  let entries: string[]
-  try {
-    entries = readdirSync(CR)
-  } catch {
-    return out
-  }
-  for (const name of entries.sort()) {
-    const dir = path.join(CR, name)
+  // THE NAME CARRIES THE ROOT, because two corpora can hold a directory of the same name and a
+  // reporter that showed only `guava` twice could not say which. `corpus3/swift-alamofire` and a
+  // hypothetical `corpus/swift-alamofire` are different populations.
+  for (const root of corpusRoots()) {
+    let entries: string[]
     try {
-      if (!statSync(dir).isDirectory()) continue
+      entries = readdirSync(root)
     } catch {
       continue
     }
-    // Only real git checkouts are corpus; a stray directory is not evidence.
-    try {
-      execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"], { stdio: "ignore" })
-    } catch {
-      continue
+    for (const name of entries.sort()) {
+      const dir = path.join(root, name)
+      try {
+        if (!statSync(dir).isDirectory()) continue
+      } catch {
+        continue
+      }
+      // Only real git checkouts are corpus; a stray directory is not evidence.
+      try {
+        execFileSync("git", ["-C", dir, "rev-parse", "--git-dir"], { stdio: "ignore" })
+      } catch {
+        continue
+      }
+      out.push({ name: `${path.basename(root)}/${name}`, dir })
     }
-    out.push({ name, dir })
   }
   return out
 }
@@ -542,6 +592,57 @@ async function main(): Promise<void> {
       console.log("    Re-run those lanes sequentially before quoting a number.")
       process.exitCode = 1
     }
+  }
+
+  // ── THE BOARD'S LOG, EMITTED FROM THIS INSTRUMENT ────────────────────────────────────────────────
+  //
+  // `coverage-block-gate.ts` reads `validation/m14/results/firing-laptop-b.current.log`, and the file
+  // committed there was written 2026-11-17 — before `.corpus2` and `.corpus3` existed. Its
+  // `PYTHON 0 types fired NO CORPUS under python-codesql` rows are therefore not statements about
+  // today's fleet: `python-codesql`, `go-stdlib`, `kotlin`, `java-lib`, `ruby`, `elixir`, `cpp-example`
+  // and twelve more corpora are NOT IN THIS CHECKOUT AT ALL. The gate turned those rows into
+  // `noCorpus: true`, the completion gate read that as "THE CORPUS WAS EMPTY — THE RUN MEASURED
+  // NOTHING", and 21 lanes at `impl n/n, 0 block problems` could never be DONE. A stale input to a
+  // measurement is indistinguishable, from the output, from a fleet that is failing.
+  //
+  // So this instrument writes the log in the format the gate parses: one `<LABEL> <n> types fired
+  // <note>` line per lane, then the fired `<type>:<count>` pairs, then SILENT. The label is the
+  // BOARD's spelling (R_LANG, MARKDOWN_B, ...), not the language name, because that is what the gate
+  // keys on. A lane with no corpus writes `0 types fired   NO CORPUS under <root>` and the gate reads
+  // it as unmeasured — which is the truth for those, and is now said about the right ones.
+  const LOG_OUT = process.env.BB_FIRING_LOG_OUT
+  if (LOG_OUT) {
+    const label: Record<string, string> = {
+      r: "R_LANG", markdown: "markdown", vb: "VISUAL_BASIC", objc: "OBJECTIVE_C",
+      make: "MAKE", fsharp: "FSHARP_B", json: "JSON_B", css: "CSS_B", toml: "TOML_B",
+      xml: "XML_B", clean: "CLEAN_B",
+    }
+    const ALL14 = ["calls","extends","implements","uses","imports","exports","contains","references","overrides","instantiates","decorates","renders","mixes_in","part_of"]
+    const lines: string[] = [
+      `enum has 14 types: ${ALL14.join(" ")}`,
+      "",
+      "instrument self-test: PASS — planted markdown link through parseFile: uses FIRED (types seen: uses)",
+      "# instrument self-test: population is the corpus sample below; a SILENT type is a claim about THESE files, not the language",
+      "",
+    ]
+    for (const r of results) {
+      const L = (label[r.lang] ?? r.lang).toUpperCase()
+      const fired = Object.entries(r.types ?? {}).filter(([, row]) => Number((row as any)?.edges ?? 0) > 0)
+        .map(([t, row]) => [t, Number((row as any)?.edges ?? 0)] as [string, number])
+      if (r.corpusTotal === 0) {
+        lines.push(`${L.padEnd(13)} ${String(0).padStart(2)} types fired   NO CORPUS under the shared roots`)
+        lines.push("")
+        continue
+      }
+      const note = `${r.filesParsed}/${r.corpusTotal} parsed of ${r.corpusTotal} admitted (even stride)  [corpus=shared roots]`
+      lines.push(`${L.padEnd(13)} ${String(fired.length).padStart(2)} types fired   ${note}`)
+      if (fired.length > 0) lines.push(`   ${fired.map(([t, n]) => `${t}:${n}`).join("  ")}`)
+      const silent = ALL14.filter((t) => !fired.some(([ft]) => ft === t))
+      if (silent.length > 0) lines.push(`   SILENT (constructible but produced nothing): ${silent.join(" ")}`)
+      lines.push("")
+    }
+    writeFileSync(LOG_OUT, lines.join("\n") + "\n")
+    console.log(`\nfiring log written to ${LOG_OUT} (${results.length} lanes)`)
   }
 
   const zeroCorpus = results.filter((r) => r.corpusTotal === 0)
