@@ -1,0 +1,75 @@
+
+Indexing 13 files — a moment — this is a tiny project
+
+  [1/10] resolving cross-file relationships…  elapsed 11s
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…  elapsed 11s
+  [3/10] computing gravity scores…  elapsed 11s
+  [4/10] analyzing taint flows & security…  elapsed 11s
+  [5/10] computing project health…  elapsed 11s
+  [6/10] integrity & freshness…  elapsed 11s
+  [7/10] vector blobs…  elapsed 11s
+  [8/10] resolving the import lane…  elapsed 11s
+  [9/10] content-search index (FTS5 trigram)…  elapsed 11s
+  [10/10] planner stats (ANALYZE)…  elapsed 11s
+stored files: 13 (A.cs:csharp, a.rs:rust, A.java:java, README.md:markdown, a.ts:typescript, a.tsx:tsx, a.c:c, a.cpp:cpp, a.dart:dart, a.go:go, a.kt:kotlin, a.py:python, a.rb:ruby)
+  ok  : typescript: file is STORED — language column=typescript
+  ok  : typescript: language column names the language (not unknown/binary) — got typescript
+  ok  : typescript: symbols are STORED, not an empty file row — symbols=["TsClass","tsFunc","tsMethod"]
+  ok  : typescript: every named declaration is present (tsFunc, TsClass, tsMethod) — missing=[] got=["TsClass","tsFunc","tsMethod"]
+  ok  : tsx: file is STORED — language column=tsx
+  ok  : tsx: language column names the language (not unknown/binary) — got tsx
+  ok  : tsx: symbols are STORED, not an empty file row — symbols=["useThing","TsxComponent"]
+  ok  : tsx: every named declaration is present (TsxComponent, useThing) — missing=[] got=["useThing","TsxComponent"]
+  ok  : python: file is STORED — language column=python
+  ok  : python: language column names the language (not unknown/binary) — got python
+  ok  : python: symbols are STORED, not an empty file row — symbols=["PyClass","a","py_func","py_method"]
+  ok  : python: every named declaration is present (py_func, PyClass, py_method) — missing=[] got=["PyClass","a","py_func","py_method"]
+  ok  : go: file is STORED — language column=go
+  ok  : go: language column names the language (not unknown/binary) — got go
+  ok  : go: symbols are STORED, not an empty file row — symbols=["main","GoStruct","GoFunc","GoMethod","N"]
+  ok  : go: every named declaration is present (GoFunc, GoStruct, GoMethod) — missing=[] got=["main","GoStruct","GoFunc","GoMethod","N"]
+  ok  : rust: file is STORED — language column=rust
+  ok  : rust: language column names the language (not unknown/binary) — got rust
+  ok  : rust: symbols are STORED, not an empty file row — symbols=["RustStruct","RustStruct::r#impl","rust_func","rust_method","n"]
+  ok  : rust: every named declaration is present (rust_func, RustStruct, rust_method) — missing=[] got=["RustStruct","RustStruct::r#impl","rust_func","rust_method","n"]
+  ok  : ruby: file is STORED — language column=ruby
+  ok  : ruby: language column names the language (not unknown/binary) — got ruby
+  ok  : ruby: symbols are STORED, not an empty file row — symbols=["RubyClass","ruby_func","ruby_method"]
+  ok  : ruby: every named declaration is present (ruby_func, RubyClass, ruby_method) — missing=[] got=["RubyClass","ruby_func","ruby_method"]
+  ok  : java: file is STORED — language column=java
+  ok  : java: language column names the language (not unknown/binary) — got java
+  ok  : java: symbols are STORED, not an empty file row — symbols=["JavaClass","javaMethod","javaStatic"]
+  ok  : java: every named declaration is present (JavaClass, javaMethod, javaStatic) — missing=[] got=["JavaClass","javaMethod","javaStatic"]
+  ok  : c: file is STORED — language column=c
+  ok  : c: language column names the language (not unknown/binary) — got c
+  ok  : c: symbols are STORED, not an empty file row — symbols=["CStruct","c_func","n"]
+  ok  : c: every named declaration is present (c_func, CStruct) — missing=[] got=["CStruct","c_func","n"]
+  ok  : cpp: file is STORED — language column=cpp
+  ok  : cpp: language column names the language (not unknown/binary) — got cpp
+  ok  : cpp: symbols are STORED, not an empty file row — symbols=["CppClass","cppMethod"]
+  ok  : cpp: every named declaration is present (CppClass, cppMethod) — missing=[] got=["CppClass","cppMethod"]
+  ok  : dart: file is STORED — language column=dart
+  ok  : dart: language column names the language (not unknown/binary) — got dart
+  ok  : dart: symbols are STORED, not an empty file row — symbols=["a","DartClass","dartFunc","dartMethod"]
+  ok  : dart: every named declaration is present (dartFunc, DartClass, dartMethod) — missing=[] got=["a","DartClass","dartFunc","dartMethod"]
+  ok  : kotlin: file is STORED — language column=kotlin
+  ok  : kotlin: language column names the language (not unknown/binary) — got kotlin
+  ok  : kotlin: symbols are STORED, not an empty file row — symbols=["KotlinClass","kotlinFunc","kotlinMethod"]
+  ok  : kotlin: every named declaration is present (kotlinFunc, KotlinClass) — missing=[] got=["KotlinClass","kotlinFunc","kotlinMethod"]
+  ok  : csharp: file is STORED — language column=csharp
+  ok  : csharp: language column names the language (not unknown/binary) — got csharp
+  ok  : csharp: symbols are STORED, not an empty file row — symbols=["CsClass","CsMethod"]
+  ok  : csharp: every named declaration is present (CsClass, CsMethod) — missing=[] got=["CsClass","CsMethod"]
+
+=== unsupported language must be DECLINED, not silently empty ===
+  ok  : an unsupported extension is NOT stored as a source file — stored as undefined
+  README.md stored as: markdown
+
+=== a DECLINED file is reported by the tool, not silently dropped ===
+  answer: {"mode":"file","path":"late.zzz","indexed":0,"deleted":0,"errors":0,"unchanged":0,"declined":1,"skipped":0,"outcome":"no-op","reason":"1 file(s) hold nothing the indexer extracts (the extension is not one this indexer parses)","walCheckpointed":false,"derived":{"pass":"deferred","phases":[],"repairedInEdges":0,"touchedSymbols":0}}
+  ok  : naming an unsupported file answers DECLINED, not indexed:1 — {"d":1,"i":0}
+  ok  : the declined answer is a no-op with a reason that says the file holds nothing extractable — {"o":"no-op","r":"1 file(s) hold nothing the indexer extracts (the extension is not one this indexer parses)"}
+
+final: files=13 symbols=41 relationships=47
+
+verdict: GREEN — 51/51 checks, failures: []
