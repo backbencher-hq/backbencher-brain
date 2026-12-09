@@ -222,6 +222,29 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         match: result.rootMatch ?? null,
     }
     const summary = {
+        // ── GRPH-007 (SYS-010): WHICH SYMBOL THIS ANSWER IS ABOUT ─────────────
+        //
+        // Every count below describes ONE stored symbol. Measured on the
+        // SampleApp index before this row: `{symbol:"dispose"}` answered
+        // `totalCallers: 242` for one of **222** stored symbols named `dispose`,
+        // with no field anywhere saying so — while `bb_impact` on the same index
+        // published `nameMatches: 222` and `bb_doc` said "union of 199 indexed
+        // symbols: their claims are not interchangeable".
+        //
+        // `rootMatch` uses `bb_impact`'s vocabulary (`requested`/`via`/
+        // `nameMatches`) rather than inventing a second one: two tools answering
+        // "which symbol did this name mean?" must answer in the same words. It
+        // adds `picked` (which copy, so the answer is auditable and re-askable
+        // with `file`) and `disambiguatedBy` (whether the request or the
+        // ranking made the choice).
+        //
+        // `scope` names the aggregation rule, so "242" is never read as the
+        // name's total. `crossCopy` gives the denominator across copies: the
+        // number the answer was silently a fraction of. Neither unions the other
+        // copies' edges into `callers`/`callees` — 222 unrelated `dispose`
+        // methods are not one dependent set, and summing them would present a
+        // symbol that does not exist.
+        rootMatch: result.rootResolution ?? null,
         // RETURNED counts; `truncated`, `edgeLimit` and `callersIfUncapped` are
         // what tell a reader whether they hold the whole set.
         totalCallers: result.summary?.totalCallers ?? result.callers.length,
@@ -287,7 +310,18 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           // The engine's RESOLVED list, not a copy of a default kept here.
           relationshipTypes: result.summary?.relationshipTypesUsed ?? [],
           includeCrossLanguage: crossLangArg !== false,
+          // GRPH-007: WHOSE edges these are, and how much of the name they cover.
+          // `aggregation` names the rule (`single-copy` = the picked root's own
+          // edge sets; the copies are counted, never unioned), and
+          // `ambiguousCrossCopies` says whether the name had more than one
+          // stored symbol. A reader that sees `true` knows every total here is
+          // one copy's before reading any of them.
+          aggregation: result.summary?.scope?.aggregation ?? "single-copy",
+          ambiguousCrossCopies: result.summary?.scope?.ambiguousCrossCopies === true,
         },
+        // The denominator: what the other copies hold, over the same kinds and
+        // the same depth-0 rule. A COUNT, never a union.
+        crossCopy: result.summary?.crossCopy ?? null,
       }
     // RETURNED counts are the rows this answer carries; the node table is the
     // deduped endpoint set. Both are declared in the summary so the representation

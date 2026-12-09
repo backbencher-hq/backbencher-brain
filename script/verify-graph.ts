@@ -493,6 +493,68 @@ try {
   let threw = false
   try { await graphTraversal(projectId, "no_such_symbol_xyz", {}) } catch { threw = true }
   check("unknown symbol throws", threw)
+
+  // ── GRPH-007: ONE OF N COPIES MUST NEVER READ AS THE WHOLE SET ────────────
+  //
+  // The fixture deliberately gains a SECOND `dupTarget` declaration (a symbol row
+  // that shares a name with a real one). A bare-name question resolves to one by
+  // gravity and, before GRPH-007, said nothing about the other — so "totalCallers"
+  // was a fraction of the truth presented as a fact. Assert the DECLARATION, in
+  // bb_impact's vocabulary, and that it is MEASURED rather than hardcoded.
+  const dupRaw = await BrainDatabase.getRawInstance(projectId)
+  // TWO copies from two real declarations, so the name is genuinely ambiguous in
+  // the fixture (one insert would make the assertion vacuous, which is the
+  // defect SYS-004 names).
+  for (const [basis, suffix] of [["gammaJ", "12"], ["betaJ", "13"]] as const) {
+    dupRaw
+      .prepare(
+        "INSERT INTO brain_symbol (id, project_id, file_id, name, symbol_type, line_start, line_end, complexity) " +
+          "SELECT ?, s.project_id, s.file_id, 'dupTarget', s.symbol_type, s.line_start, s.line_end, 0 " +
+          "FROM brain_symbol s WHERE s.project_id = ? AND s.name = ? LIMIT 1",
+      )
+      .run(`${projectId}:src/Chain.java:dupTarget:${suffix}`, projectId, basis)
+  }
+  const dupStoreCount = Number(
+    (dupRaw.prepare("SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ? AND name = 'dupTarget'").get(projectId) as any).c,
+  )
+  check("GRPH-007: the fixture really holds more than one copy (the assertion is not vacuous)", dupStoreCount > 1, `dupStoreCount=${dupStoreCount}`)
+  const dupAnswer = await door({ symbol: "dupTarget", direction: "callers" })
+  const dupSummary: any = dupAnswer.ok ? dupAnswer.json.summary : {}
+  check(
+    "GRPH-007: an ambiguous name publishes rootMatch in the shape bb_impact uses (requested/via/nameMatches)",
+    dupSummary?.rootMatch?.requested === "dupTarget" &&
+      typeof dupSummary?.rootMatch?.via === "string" &&
+      dupSummary?.rootMatch?.nameMatches === dupStoreCount,
+    JSON.stringify(dupSummary?.rootMatch),
+  )
+  check(
+    "GRPH-007: the payload names the PICKED copy, so the answer is auditable and re-askable",
+    typeof dupSummary?.rootMatch?.picked?.id === "string" && dupSummary.rootMatch.picked.id === dupSummary?.root?.id ||
+      (dupAnswer.ok && dupSummary?.rootMatch?.picked?.id === dupAnswer.json.root?.id),
+    JSON.stringify(dupSummary?.rootMatch?.picked),
+  )
+  check(
+    "GRPH-007: scope declares the aggregation rule and that the name is ambiguous",
+    dupSummary?.scope?.aggregation === "single-copy" && dupSummary?.scope?.ambiguousCrossCopies === true,
+    JSON.stringify(dupSummary?.scope),
+  )
+  check(
+    "GRPH-007: crossCopy publishes a denominator across copies (a count, never a silent union)",
+    dupSummary?.crossCopy?.nameMatches === dupStoreCount &&
+      typeof dupSummary?.crossCopy?.callersAcrossCopies === "number",
+    JSON.stringify(dupSummary?.crossCopy),
+  )
+  // A unique name must NOT cry wolf: the declaration has to be quiet when there
+  // is nothing to declare, or readers learn to ignore it.
+  const uniqueAnswer = await door({ symbol: "gammaJ", direction: "callers" })
+  const uniqueSummary: any = uniqueAnswer.ok ? uniqueAnswer.json.summary : {}
+  check(
+    "GRPH-007: a UNIQUE name declares nameMatches=1 and no cross-copy ambiguity",
+    uniqueSummary?.rootMatch?.nameMatches === 1 &&
+      uniqueSummary?.scope?.ambiguousCrossCopies === false &&
+      uniqueSummary?.rootMatch?.disambiguatedBy === null,
+    JSON.stringify({ rm: uniqueSummary?.rootMatch, scope: uniqueSummary?.scope }),
+  )
 } catch (error) {
   check("graph session", false, error instanceof Error ? (error.stack ?? error.message) : String(error))
 } finally {

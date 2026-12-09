@@ -455,12 +455,56 @@ export interface GraphTraversalOptions {
   timeBudgetMs?: number
 }
 
+/**
+ * HOW the requested name became the root this answer is about — and how many
+ * other stored symbols would have been equally good roots.
+ *
+ * GRPH-007. The shape is `bb_impact`'s (`requested`/`via`/`nameMatches`), not a
+ * second vocabulary: two tools answering "which symbol did this name mean?" must
+ * answer in the same words, or the campaign has two contracts for one fact.
+ *
+ * What went wrong without it: `{symbol: "dispose"}` on the SampleApp index
+ * resolved to one of **222** stored symbols named `dispose` and reported
+ * `totalCallers: 242` with nothing in the payload saying the answer was about
+ * ONE copy. The store held 397 `calls` rows targeting some `dispose`. A reader
+ * has no way to tell a complete answer from a sixth of one, and the tool that
+ * is most trusted for "who calls this" was the one saying nothing.
+ *
+ * `via` is the resolver's own step, renamed to the shared vocabulary:
+ * `exact` = the name was a traversable symbol's name; `exact-any-kind` = the
+ * name exists but its kind is outside the traversable set (a constant, a type
+ * alias); `fuzzy-containment` = the shipped near-miss fallback (`root.name`
+ * CONTAINS the request, or differs only in case). A containment match is not
+ * the symbol that was asked for and this field is how a reader knows.
+ */
+export interface GraphRootMatch {
+  /** The name exactly as it was asked for. */
+  requested: string
+  /** The resolver step that produced the root. */
+  via: "exact" | "exact-any-kind" | "fuzzy-containment"
+  /** How many stored symbols CARRY the requested name — one indexed equality,
+   *  independent of the resolver step. More than one means the name was
+   *  ambiguous even when the hit was exact. Deliberately the same measurement
+   *  `bb_impact` publishes under this name. */
+  nameMatches: number
+  /** WHERE the root is, so an answer about one of N copies is auditable: the
+   *  reader can see which copy was picked and re-ask with `file`. */
+  picked: { id: string; name: string; file: string; line: number }
+  /** `file` — the caller named the copy, so the ambiguity was resolved by the
+   *  request rather than by the ranking. `gravity` — nothing named the copy, so
+   *  the resolver's gravity ranking chose it. Null when the name was unique and
+   *  there was nothing to disambiguate. */
+  disambiguatedBy: "file" | "gravity" | null
+}
+
 export interface GraphTraversalResult {
   root: GraphNode
-  /** How many stored symbols the name resolved among. 1 means the name was
-   *  unique; more means the caller should confirm `root` is the one they meant
-   *  (measured: lodash holds eight symbols named `build`, cobra holds fifty
-   *  structural symbols named `code_block.go`). */
+  /** How many stored symbols the WINNING RESOLVER STEP chose between — the
+   *  containment step's predicate for a near miss. This is NOT the ambiguity
+   *  measure: read `rootMatch.nameMatches` for "how many symbols carry this
+   *  name" (`bb_impact` documents the same split). It is kept because a
+   *  containment match's candidate count is a different and useful fact and
+   *  removing a published field would break consumers. */
   rootCandidates: number
   /** How the root was found: `exact` (a structural symbol of that name),
    *  `exact-any-kind` (a symbol of that name the graph cannot traverse — a
@@ -473,8 +517,15 @@ export interface GraphTraversalResult {
    *  `found: true` rooted at `hub`, and `target: "_"` answered `found: true`
    *  rooted at `build_registry`, with nothing in the payload saying the name
    *  was not found at all. `found: true` alone means "a root was found", which
-   *  is a weaker claim than the one a reader assumes. */
+   *  is a weaker claim than the one a reader assumes.
+   *
+   *  Kept as the bare step name because existing consumers read it as a string;
+   *  `rootResolution` below is the same fact WITH the ambiguity count, and a
+   *  tool that publishes ambiguity should read that field. */
   rootMatch: "exact" | "exact-any-kind" | "containment"
+  /** GRPH-007: HOW the name became this root, and how many other stored symbols
+   *  would have been equally good roots. See `GraphRootMatch`. */
+  rootResolution: GraphRootMatch
   callers: GraphEdge[]
   callees: GraphEdge[]
   nodes: Record<string, GraphNode>
@@ -629,6 +680,69 @@ export interface GraphTraversalResult {
     dedupedAtToolLayer: {
       cascadeRepeatsCollapsed: number
       spellingVariantsCollapsed: number
+    }
+    /** GRPH-007 (SYS-010): WHOSE edges this answer is about.
+     *
+     *  The root is ONE stored symbol, so the edge sets above describe ONE copy
+     *  of the name even when the name is stored many times. That scope is a
+     *  fact about the answer, and before `rootMatch`/`crossCopy` existed here
+     *  nothing in the payload stated it: `{symbol:"dispose"}` answered
+     *  `totalCallers: 242` for one of 222 copies with no caveat, while
+     *  `bb_impact` and `bb_doc` both declared the ambiguity on the same index.
+     *
+     *  `aggregation` names the rule that produced the sets, so a reader never
+     *  has to infer whether the number is one copy's or a union:
+     *    `single-copy` — the sets are the picked root's, and `crossCopy` gives
+     *      the totals for the other copies so the number is readable as a
+     *      fraction of the name rather than as the whole of it.
+     *    `union-across-copies` — reserved for an explicit union request; not
+     *      produced by this engine today, declared so the vocabulary has the
+     *      other value and consumers do not invent a third.
+     *
+     *  A SILENT UNION would be its own lie: 222 unrelated `dispose` methods
+     *  are not one dependent set, and summing them would present
+     *  "these things call this" about a symbol that does not exist. */
+    scope: {
+      aggregation: "single-copy" | "union-across-copies"
+      /** TRUE when the requested name resolved to one of several stored copies.
+       *  FALSE when it was unique. Read it with `rootMatch.nameMatches`. */
+      ambiguousCrossCopies: boolean
+    }
+    /** GRPH-007: what the copies OTHER than the picked one hold, measured over
+     *  the SAME relationship kinds this traversal searched, so the two numbers
+     *  are comparable.
+     *
+     *  This is the denominator `totalCallers` was silently a fraction of. It is
+     *  a COUNT, not a union: no edge from another copy is ever mixed into the
+     *  answer's edge sets. Reading it as a union is the mistake it exists to
+     *  prevent.
+     *
+     *  Both numbers are stored rows (depth-0, direct children of their target),
+     *  not the returned edge count — the returned count is bounded by depth,
+     *  the fan-out budget and the byte budget, so comparing it with a raw store
+     *  count would compare an answer with a store. */
+    crossCopy: {
+      /** Symbols in the store whose name IS the requested name. 1 when unique. */
+      nameMatches: number
+      /** How many copies were actually measured. Bounded (see
+       *  `copiesMeasuredCapped`), because counting 222 copies one query at a
+       *  time on a multi-GB index is a cost the answer must not pay silently. */
+      copiesMeasured: number
+      /** TRUE when `nameMatches` exceeds the measured set: the two totals below
+       *  are FLOORS, not totals, and the field says so rather than reporting a
+       *  short number as complete. */
+      copiesMeasuredCapped: boolean
+      /** Depth-0 incoming rows (`calls` unless the caller filtered the kinds)
+       *  across every measured copy of the name — including the picked one. */
+      callersAcrossCopies: number
+      /** The same measurement for the cadence of the PICKED copy, so the
+       *  reader sees `242 of 397` rather than two numbers from two rules. */
+      pickedCallers: number
+      /** The picked copy's rank among its same-named siblings by that same
+       *  incoming-row count, 1 = the most-depended-on copy. A reader who asked
+       *  for the busiest `dispose` and got rank 14 can see it. `null` when the
+       *  name is unique (there is no ranking to give). */
+      pickedRank: number | null
     }
   }
   /** M28.A2 (D-6): the root symbol's agent/human annotations, author-labeled.

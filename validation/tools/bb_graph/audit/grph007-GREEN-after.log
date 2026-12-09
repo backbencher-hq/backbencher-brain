@@ -1,0 +1,18 @@
+project: <corpus-root>/SampleApp (7baab08fedaf7aa67a927f3908243a282e890c15)
+symbol: dispose
+store says nameMatches = 222
+
+ok   summary.rootMatch is emitted (GRPH-007: absent before the fix) :: {"requested":"dispose","via":"exact","nameMatches":222,"picked":{"id":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3000_visual_matrix.dart:dispose:167","name":"dispose","file":"_dev/m95_3000_visual_matrix.dart","line":167},"disambiguatedBy":"gravity"}
+ok   rootMatch.nameMatches equals the store's COUNT(*) for the name :: {"declared":222,"measured":222}
+ok   rootMatch names the requested name and the step that resolved it :: {"requested":"dispose","via":"exact","nameMatches":222,"picked":{"id":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3000_visual_matrix.dart:dispose:167","name":"dispose","file":"_dev/m95_3000_visual_matrix.dart","line":167},"disambiguatedBy":"gravity"}
+ok   rootMatch names the copy that was PICKED, so the answer is auditable :: {"id":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3000_visual_matrix.dart:dispose:167","name":"dispose","file":"_dev/m95_3000_visual_matrix.dart","line":167}
+ok   summary.scope.aggregation declares the rule that produced the edge set :: "single-copy"
+ok   an ambiguous name is DECLARED ambiguous (scope.ambiguousCrossCopies) :: {"nameMatches":222,"declared":true}
+ok   crossCopy publishes the total across copies beside the picked copy's :: {"nameMatches":222,"copiesMeasured":222,"copiesMeasuredCapped":false,"callersAcrossCopies":930,"pickedCallers":55,"pickedRank":1}
+ok   pickedCallers is within the across-copies total (comparable basis) :: {"picked":55,"across":930}
+ok   every copy of the name was measured (no silent cap at this size) :: {"measured":222,"true":222,"capped":false}
+ok   the `file` option resolves to the copy in that file (not the gravity winner) :: {"file":"_dev/m95_3001_attachment_visual_matrix.dart","want":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3001_attachment_visual_matrix.dart:dispose:289","got":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3001_attachment_visual_matrix.dart:dispose:289","gravityWinner":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3000_visual_matrix.dart:dispose:167"}
+ok   a file-scoped answer declares the REQUEST made the choice, and still counts the ambiguity :: {"requested":"dispose","via":"exact","nameMatches":222,"picked":{"id":"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m95_3001_attachment_visual_matrix.dart:dispose:289","name":"dispose","file":"_dev/m95_3001_attachment_visual_matrix.dart","line":289},"disambiguatedBy":"file"}
+ok   a name with ONE stored copy declares nameMatches=1, no ambiguity, no cross-copy claim :: {"symbol":"#adminIdentity","rootMatch":{"requested":"#adminIdentity","via":"exact","nameMatches":1,"picked":{"id":"7baab08fedaf7aa67a927f3908243a282e890c15:functions/services/mms/safety_service.js:#adminIdentity:377","name":"#adminIdentity","file":"functions/services/mms/safety_service.js","line":377},"disambiguatedBy":null},"scope":{"direction":"callers","relationshipTypes":["calls","extends","implements","uses","instantiates","overrides","contains","references","imports","exports","decorates","renders","mixes_in","part_of"],"includeCrossLanguage":true,"aggregation":"single-copy","ambiguousCrossCopies":false}}
+
+contradicting: 0

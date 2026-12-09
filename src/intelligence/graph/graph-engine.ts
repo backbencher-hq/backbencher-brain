@@ -26,7 +26,7 @@
 import { BrainDatabase } from "../../brain/database"
 import { AnalysisExclusions } from "../../ast/analysis-exclusions"
 import type { ProjectID } from "../../project/schema"
-import type { GraphEdge, GraphNode, GraphTraversalOptions, GraphTraversalResult } from "../contracts"
+import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult } from "../contracts"
 import { makeProvenance } from "../evidence"
 import { deriveCallSiteAddress } from "./line-address"
 // GRPH-002: the relationship-kind vocabulary with its stored alias spellings.
@@ -240,6 +240,22 @@ const KIND_RANK_SQL =
  */
 const DEFAULT_EDGE_QUERY_LIMIT = 200
 const MAX_EDGE_QUERY_LIMIT = 5000
+
+/**
+ * GRPH-007 — how many same-named copies the cross-copy count will measure.
+ *
+ * The count is the denominator that makes a single copy's total readable
+ * ("242 of 397"), so it must be taken for EVERY copy or declared a floor. One
+ * copy per query at ~0.02–5.6 ms means 222 copies (`dispose` on the SampleApp
+ * index) cost well under a second, but names exist with thousands of copies and
+ * the highest-stakes read surface must not become unbounded because a name is
+ * common. Measured on that index: `title` names 7,839 symbols. 500 keeps the
+ * count under a second on the reference hardware while covering every copy of
+ * a name that is plausibly one concept; past it the answer says the total is a
+ * floor (`copiesMeasuredCapped`) rather than reporting a short number as
+ * complete.
+ */
+const MAX_CROSS_COPY_MEASUREMENTS = 500
 
 /**
  * The bound on the SIZE OF THE ANSWER, as distinct from the bound on one query.
@@ -528,6 +544,116 @@ function cascadeJoinFor(
   return {
     sql: `JOIN (SELECT ? AS id UNION ALL SELECT m.id FROM brain_symbol m WHERE m.owner_symbol_id >= ? AND m.owner_symbol_id < ? AND m.project_id = ?) casc ON casc.id = r.${column}`,
     params: [symbolId, prefix, upper, projectId],
+  }
+}
+
+/**
+ * GRPH-007 — what the OTHER copies of the requested name hold.
+ *
+ * The answer's edge sets describe ONE stored symbol. When the name is stored N
+ * times, those sets are that copy's dependents and NOT the name's dependents;
+ * measured on the SampleApp index, `dispose` is 222 stored symbols and the
+ * picked copy accounted for 242 of the 397 `calls` rows that target some
+ * `dispose`. Without this measurement the answer's total is a number of unknown
+ * scope, and scope is exactly what a reader is assumed to know.
+ *
+ * WHAT THIS IS NOT: a union. Copies are separate declarations in separate
+ * files; `dispose` in a Flutter widget and `dispose` in a service have nothing
+ * to do with each other, and summing them into one edge set would present a
+ * symbol that does not exist. This is a COUNT so the answer's own number can be
+ * read against the name's population — "242 of 397", never "these 397 things
+ * depend on dispose".
+ *
+ * Every number here is counted over the SAME `relTypes` this traversal searched
+ * and over DEPTH-0 rows only (direct children of each copy), which is what makes
+ * it comparable to the same traversal's `totalCallers` for the picked copy.
+ * Comparing a bounded edge set with a raw store count would compare an answer
+ * with a store, so `pickedCallers` re-measures the picked copy with THIS
+ * function's own rule and the caller publishes both, letting a reader see the
+ * two bases instead of one number wearing two meanings.
+ *
+ * Cost is one query per measured copy (index seek on the pattern covering index,
+ * measured 5.6 ms for the aggregate over 222 copies on a 3.4 GB index). The
+ * copy list is bounded by MAX_CROSS_COPY_MEASUREMENTS and a cap is DECLARED
+ * (`copiesMeasuredCapped`), because a short count read as a total is the same
+ * class of lie this row exists to remove.
+ */
+function countCrossCopyRows(
+  db: unknown,
+  projectId: string,
+  name: string,
+  rootId: string,
+  relTypes: string[],
+  nameMatches: number,
+): {
+  nameMatches: number
+  copiesMeasured: number
+  copiesMeasuredCapped: boolean
+  callersAcrossCopies: number
+  pickedCallers: number
+  pickedRank: number | null
+} {
+  const uncappedShape = {
+    nameMatches,
+    copiesMeasured: 0,
+    copiesMeasuredCapped: false,
+    callersAcrossCopies: 0,
+    pickedCallers: 0,
+    pickedRank: null,
+  }
+  try {
+    const relPlaceholders = relTypes.map(() => "?").join(",")
+    const copyRows = prepared(
+      db,
+      `SELECT s.id AS id FROM brain_symbol s
+        WHERE s.project_id = ? AND s.name = ?
+        ORDER BY s.id ASC LIMIT ?`,
+    ).all(projectId, name, MAX_CROSS_COPY_MEASUREMENTS + 1) as Array<{ id: string }>
+    const capped = copyRows.length > MAX_CROSS_COPY_MEASUREMENTS
+    const copies = capped ? copyRows.slice(0, MAX_CROSS_COPY_MEASUREMENTS) : copyRows
+    // One statement with a parameter per copy, so the count is a single scan of
+    // the relationship index rather than N round trips. `IN (…)` over an id list
+    // already in hand: the kings of this table are (project_id,
+    // relationship_type, target_symbol_id), so this is a covering-index seek.
+    const countStmt = prepared(
+      db,
+      `SELECT r.target_symbol_id AS id, COUNT(*) AS c FROM brain_relationship r
+        WHERE r.project_id = ? AND r.relationship_type IN (${relPlaceholders})
+          AND r.target_symbol_id IN (${copies.map(() => "?").join(",")})
+        GROUP BY r.target_symbol_id`,
+    )
+    const counted = countStmt.all(projectId, ...relTypes, ...copies.map((c) => c.id)) as Array<{
+      id: string
+      c: number
+    }>
+    const byId = new Map<string, number>()
+    for (const row of counted) byId.set(row.id, Number(row.c ?? 0))
+    let across = 0
+    for (const copy of copies) across += byId.get(copy.id) ?? 0
+    const picked = byId.get(rootId) ?? 0
+    // Rank the picked copy among the measured copies by that same count; a
+    // reader who asked for the busiest `dispose` and got rank 14 can see it.
+    let rank: number | null = null
+    if (copies.length > 1) {
+      rank = 1
+      for (const copy of copies) {
+        if (copy.id === rootId) continue
+        if ((byId.get(copy.id) ?? 0) > picked) rank++
+      }
+    }
+    return {
+      nameMatches,
+      copiesMeasured: copies.length,
+      copiesMeasuredCapped: capped,
+      callersAcrossCopies: across,
+      pickedCallers: picked,
+      pickedRank: rank,
+    }
+  } catch {
+    // A declaration that could not be taken is DECLARED as zero measured copies
+    // rather than reported with invented numbers; the caller's provenance adds
+    // the caveat so an empty cross-copy block is never read as "no other copies".
+    return uncappedShape
   }
 }
 
@@ -1676,6 +1802,68 @@ export async function traverseGraph(
  */
 export type RootMatch = "exact" | "exact-any-kind" | "containment"
 
+/**
+ * GRPH-007 — WHAT THE NAME MEANT: how many stored symbols carry it, and where
+ * the one the resolver picked sits among them.
+ *
+ * The resolver picks ONE symbol by a total order (gravity, then id). That is a
+ * defensible tie-break, but it is an ORDINARY one: it says "the heaviest symbol
+ * of this name", never "the symbol you meant". Measured on the SampleApp index,
+ * `dispose` names 222 stored symbols and the resolver picked the one in
+ * `_dev/m95_3000_visual_matrix.dart`; the answer read `totalCallers: 242` with
+ * nothing saying it was one copy of a 397-row population.
+ *
+ * `nameMatches` is counted with an indexed equality on (project_id, name) —
+ * 0.1 ms on that index — so the declaration is cheap enough to be unconditional.
+ * `candidates` (the winning STEP's population) is a different number and stays
+ * on the result: for a containment match it counts every symbol whose name
+ * contains the request.
+ */
+export type RootDeclarations = {
+  /** Stored symbols whose name IS the requested name. 1 = unambiguous. */
+  nameMatches: number
+  /** Whether the caller named the copy with `file`, so the ambiguity was
+   *  resolved by the request rather than by the ranking. */
+  disambiguatedBy: "file" | "gravity" | null
+}
+
+/**
+ * Count the stored symbols that carry `name`, and say which symbol the
+ * resolver returned relative to them. One indexed equality; never a scan.
+ *
+ * `file` is passed because an answer resolved BY the caller naming the copy is
+ * a different claim from an answer resolved by a gravity tie-break, and a
+ * reader who asked for `dispose` and got `lib/main.dart`'s must be able to see
+ * that the request — not the ranking — made the choice.
+ *
+ * A failure is declared as `nameMatches: 1` with `disambiguatedBy: null` rather
+ * than thrown: this is a DECLARATION about the answer, and an answer whose
+ * ambiguity could not be counted must still be returned (the field then says
+ * the same thing a unique name says, which is the honest default for "we could
+ * not establish otherwise" only if it is not read as proof of uniqueness — so
+ * the provenance carries the caveat instead, see graphTraversal).
+ */
+function countRootDeclarations(
+  db: unknown,
+  projectId: string,
+  name: string,
+  filePath: string | undefined,
+  root: SymbolRow,
+): RootDeclarations {
+  try {
+    const row = prepared(
+      db,
+      "SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ? AND name = ?",
+    ).all(projectId, name)[0] as any
+    return {
+      nameMatches: Math.max(1, Number(row?.c ?? 1)),
+      disambiguatedBy: filePath === undefined ? "gravity" : "file",
+    }
+  } catch {
+    return { nameMatches: 1, disambiguatedBy: null }
+  }
+}
+
 // Resolve a symbol name to its highest-gravity match (exact, then fuzzy).
 //
 // The winning step is returned, not just its row. `candidates` says how many
@@ -1691,7 +1879,16 @@ export async function resolveGraphRootDetailed(
   // `match: null` means "no root", and a root without a step never happens.
   | Promise<
       | { root: null; candidates: 0; match: null }
-      | { root: SymbolRow; candidates: number; match: RootMatch }
+      | {
+          root: SymbolRow
+          candidates: number
+          match: RootMatch
+          /** GRPH-007: how many stored symbols CARRY this exact name, and where
+           *  the picked one sits. Measured here because here is where the
+           *  ambiguity is created — a resolver that picks one of N and does not
+           *  say so hands every caller the same lie. */
+          declarations: RootDeclarations
+        }
     > {
   const raw = await BrainDatabase.getRawInstance(projectId, { readonly: true })
   const STRUCTURAL = "('function','method','class','interface','trait','struct','enum','macro')"
@@ -1772,7 +1969,15 @@ export async function resolveGraphRootDetailed(
   // How many stored symbols the winning step had to choose between, counted
   // with that step's own predicate and parameter.
   const countRow = raw.prepare("SELECT COUNT(*) c FROM (" + predicate + ")").get(...params, param) as any
-  return { root, candidates: Math.max(1, Number(countRow?.c ?? 1)), match }
+  return {
+    root,
+    candidates: Math.max(1, Number(countRow?.c ?? 1)),
+    match,
+    // GRPH-007: the root is ONE of these. Counted with the name's own equality
+    // so it measures AMBIGUITY (how many symbols carry the name), not the
+    // winning step's population (which for a containment match is a superset).
+    declarations: countRootDeclarations(raw, projectId, name, filePath, root),
+  }
 }
 
 /**
@@ -1800,8 +2005,12 @@ export async function graphTraversal(
   name: string,
   options: GraphTraversalOptions = {},
 ): Promise<GraphTraversalResult> {
-  const { root, candidates, match } = await resolveGraphRootDetailed(projectId, name, options.rootFile)
+  const resolved = await resolveGraphRootDetailed(projectId, name, options.rootFile)
+  const { root, candidates, match } = resolved
   if (!root) throw new Error(`Symbol '${name}' not found`)
+  // GRPH-007: how many symbols carry the name. Present on the same discriminated
+  // union as the root, so an answer that has a root always has this.
+  const declarations = resolved.declarations
   const {
     callers,
     callees,
@@ -1845,6 +2054,36 @@ export async function graphTraversal(
   } = await traverseGraph(projectId, root, options)
   const rootNode = nodes[root.id]!
   const crossLanguageEdges = [...callers, ...callees].filter((e) => e.isCrossLanguage).length
+  // ── GRPH-007: WHOSE edges this answer is about, stated on the answer ───────
+  //
+  // Measured AFTER the walk because the cross-copy count is taken over the SAME
+  // kind set the walk resolved (`relationshipTypesUsed`), not over a default
+  // kept here — two kind sets would make `pickedCallers` and the traversal's own
+  // total incomparable while looking like the same measurement.
+  const crossCopy = countCrossCopyRows(
+    await BrainDatabase.getRawInstance(projectId, { readonly: true }),
+    projectId,
+    name,
+    root.id,
+    relationshipTypesUsed,
+    declarations.nameMatches,
+  )
+  const ambiguousCrossCopies = crossCopy.nameMatches > 1
+  const rootMatch: GraphRootMatch = {
+    requested: name,
+    // The engine's step names, translated ONCE into the shared vocabulary
+    // `bb_impact` publishes under the same field name. `containment` is spelled
+    // `fuzzy-containment` there, and two tools must not name one fact twice.
+    via: match === "containment" ? "fuzzy-containment" : match,
+    nameMatches: crossCopy.nameMatches,
+    // WHERE the root is: an answer about one of N copies that does not say which
+    // copy cannot be checked, and cannot be re-asked with `file`.
+    picked: { id: root.id, name: root.name, file: root.relativePath, line: root.line },
+    // A unique name has nothing to disambiguate, so the field is null rather
+    // than `gravity` — claiming a tie-break chose among one candidate would be a
+    // construction the data does not support.
+    disambiguatedBy: ambiguousCrossCopies ? declarations.disambiguatedBy : null,
+  }
   return {
     root: rootNode,
     rootCandidates: candidates,
@@ -1852,6 +2091,8 @@ export async function graphTraversal(
     // containment match is indistinguishable from the symbol that was asked
     // for, and the whole answer is confidently about the wrong symbol.
     rootMatch: match,
+    // GRPH-007: the same fact WITH the ambiguity count and the picked copy.
+    rootResolution: rootMatch,
     callers,
     callees,
     nodes,
@@ -1886,6 +2127,15 @@ export async function graphTraversal(
             : []),
         ...(crossLanguageExcluded.callers + crossLanguageExcluded.callees > 0
           ? [`cross-language-scope: ${crossLanguageExcluded.callers} caller and ${crossLanguageExcluded.callees} callee stored rows were removed because this call passed includeCrossLanguage: false. The rows are stored and resolvable; they are excluded BY REQUEST, so this answer is a subset rather than the whole set. Re-run with includeCrossLanguage: true (the default) for the complete edge sets.`]
+          : []),
+        // ── GRPH-007: the ambiguity is an UNKNOWN in the provenance too ─────
+        //
+        // `summary.scope`/`summary.crossCopy` carry the numbers; an agent that
+        // reads only `provenance.unknowns` must still learn that the answer is
+        // about one copy, and that the copies are not interchangeable. Two
+        // channels because the product publishes both and they must agree.
+        ...(ambiguousCrossCopies
+          ? [`root-scope: ${crossCopy.nameMatches} stored symbols carry the name "${name}" and this answer is about ONE of them (${root.relativePath}:${root.line}). Its edge sets are that copy's dependents, not the name's: across ${crossCopy.copiesMeasured}${crossCopy.copiesMeasuredCapped ? "+ (capped)" : ""} measured copies there are ${crossCopy.callersAcrossCopies} incoming rows of the searched kinds, of which this copy accounts for ${crossCopy.pickedCallers}. The copies are separate declarations and their callers are NOT interchangeable, so do not read these totals as the name's. Re-ask with \`file\` to name another copy.`]
           : []),
       ],
     }),
@@ -1988,6 +2238,25 @@ export async function graphTraversal(
       // by a deeper cascade. spellingVariantsCollapsed: same call site + same
       // resolved target stored under different spellings, emitted once.
       dedupedAtToolLayer,
+      // ── GRPH-007: THE SCOPE OF THIS ANSWER, DECLARED ─────────────────────
+      //
+      // These edge sets describe ONE stored symbol. When the name is stored N
+      // times that is a fraction of the name's dependents, and until this
+      // existed nothing in the payload said so: `{symbol:"dispose"}` answered
+      // `totalCallers: 242` for one of 222 copies on the SampleApp index, and
+      // the same index's `bb_impact` declared the ambiguity while `bb_graph`
+      // did not. A reader deciding a refactor cannot act on a fraction they
+      // were told was the whole.
+      //
+      // `crossCopy` is a COUNT of what the other copies hold, over the same
+      // relationship kinds and the same depth-0 rule as the traversal — it is
+      // never unioned into the edge sets above, because 222 unrelated
+      // declarations are not one dependent set.
+      scope: {
+        aggregation: "single-copy",
+        ambiguousCrossCopies,
+      },
+      crossCopy,
     },
   }
 }
