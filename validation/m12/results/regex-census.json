@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "milestone": "M12",
   "purpose": "ast_driven_regex_census_across_wired_analyzers",
-  "generatedAt": "2026-12-02T21:29:30.096Z",
+  "generatedAt": "2026-12-09T02:48:41.170Z",
   "describes": "HEAD blobs (git show HEAD:src/ast/...)",
   "parser": "tree-sitter-typescript (project WASM pipeline)",
   "methodology": "parse analyzer source with tree-sitter; walk for regex literal nodes and RegExp constructors; record location, operation, receiver category, and preliminary classification",
-  "totalRegexUsages": 38,
+  "totalRegexUsages": 39,
   "analyzersScanned": 50,
   "byClassification": {
-    "needs_review": 34,
+    "needs_review": 35,
     "normalization": 4
   },
   "byReceiverCategory": {
-    "other": 10,
-    "identifier": 24,
+    "other": 9,
+    "identifier": 26,
     "node_text": 4
   },
   "perFile": [
@@ -333,7 +333,7 @@
         },
         {
           "file": "real-swift-analyzer.ts",
-          "line": 2589,
+          "line": 2597,
           "column": 96,
           "source": "/\\s+/g",
           "operation": "replace",
@@ -344,7 +344,7 @@
         },
         {
           "file": "real-swift-analyzer.ts",
-          "line": 2591,
+          "line": 2599,
           "column": 64,
           "source": "/\\s+/g",
           "operation": "replace",
@@ -356,28 +356,39 @@
       ]
     },
     {
-      "file": "real-cpp-analyzer.ts",
-      "count": 2,
+      "file": "real-typescript-analyzer.ts",
+      "count": 3,
       "usages": [
         {
-          "file": "real-cpp-analyzer.ts",
-          "line": 1153,
-          "column": 23,
-          "source": "/_+$/",
+          "file": "real-typescript-analyzer.ts",
+          "line": 796,
+          "column": 25,
+          "source": "/\\r$/",
           "operation": "replace",
-          "receiver": "out",
+          "receiver": "raw",
           "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
         },
         {
-          "file": "real-cpp-analyzer.ts",
-          "line": 3496,
-          "column": 57,
-          "source": "/<.*$/",
+          "file": "real-typescript-analyzer.ts",
+          "line": 797,
+          "column": 19,
+          "source": "/^\\s*\\*\\s?/",
           "operation": "replace",
-          "receiver": "parts[parts.length - 2]",
-          "receiverCategory": "other",
+          "receiver": "l",
+          "receiverCategory": "identifier",
+          "classification": "needs_review",
+          "justification": ""
+        },
+        {
+          "file": "real-typescript-analyzer.ts",
+          "line": 798,
+          "column": 26,
+          "source": "/\\s+$/",
+          "operation": "replace",
+          "receiver": "l",
+          "receiverCategory": "identifier",
           "classification": "needs_review",
           "justification": ""
         }
@@ -434,7 +445,7 @@
       "usages": [
         {
           "file": "real-erlang-analyzer.ts",
-          "line": 877,
+          "line": 923,
           "column": 12,
           "source": "/^[a-zA-Z_][A-Za-z0-9_]*$/",
           "operation": "test",
@@ -451,7 +462,7 @@
       "usages": [
         {
           "file": "real-fsharp-analyzer.ts",
-          "line": 2932,
+          "line": 2948,
           "column": 33,
           "source": "/\\.|::|:/",
           "operation": "split",
@@ -463,16 +474,16 @@
       ]
     },
     {
-      "file": "real-javascript-analyzer.ts",
+      "file": "real-julia-analyzer.ts",
       "count": 1,
       "usages": [
         {
-          "file": "real-javascript-analyzer.ts",
-          "line": 4412,
-          "column": 145,
-          "source": "/^[\"'`]|[\"'`]$/g",
-          "operation": "replace",
-          "receiver": "String(idx.text ?? \"\")",
+          "file": "real-julia-analyzer.ts",
+          "line": 204,
+          "column": 34,
+          "source": "/^(?:Base|Core)\\.([A-Za-z_][A-Za-z0-9_]*!?)$/",
+          "operation": "other",
+          "receiver": "",
           "receiverCategory": "other",
           "classification": "needs_review",
           "justification": ""
@@ -485,7 +496,7 @@
       "usages": [
         {
           "file": "real-scala-analyzer.ts",
-          "line": 3133,
+          "line": 3141,
           "column": 34,
           "source": "/[.:]/",
           "operation": "test",
