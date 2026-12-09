@@ -239,6 +239,52 @@ export function applyI13ScopingRefusal(
     return s
   }
 
+  // ── THE BFS IS THE COST, AND MEMOISING IT IS THE FIX ────────────────────────────────────
+  //
+  // `reachesFile` closes a source file's imports over re-exporting barrels. It ran ONCE PER ROW,
+  // and it is not cheap: measured on the 7,866-file vscode store (162,767 import edges), **5.1 ms
+  // per call** over 500 sampled real pairs. With 91,228 i13 rows that is **7.8 minutes of BFS
+  // alone**, on top of a 132-second row query — a 10-minute module, which is what a dry run of it
+  // was timing out on.
+  //
+  // The fix is NOT to weaken the rule: it is to notice that the answer depends only on the SOURCE
+  // FILE, not on the row. Every row from the same file asks the same question of the same graph.
+  // So the reachable set is computed ONCE per source file and every row reads it.
+  //
+  // This is the same shape as the fix applied one function above (forEach -> map): both were
+  // per-row work that should have been per-file. The difference is scale — that one cost 15-32
+  // seconds, this one costs 7.8 minutes, and the measured ratio is what shows which mattered.
+  const reachCache = new Map<string, Set<string>>()
+  const reachableFrom = (sfileId: string): Set<string> => {
+    const hit = reachCache.get(sfileId)
+    if (hit) return hit
+    const out = new Set<string>()
+    const me = relByFile.get(sfileId)
+    if (me) {
+      const seen = new Set<string>([me])
+      const queue: string[] = [me]
+      while (queue.length) {
+        const cur = queue.pop()!
+        const curId = fileByRel.get(cur)
+        if (!curId) continue
+        for (const spec of importsOf.get(curId) ?? []) {
+          for (const t of specifierTargets(cur, spec)) {
+            // BOTH SPELLINGS UP FRONT. `isTarget` accepts a file when its path OR its stem
+            // matches, so the cached set stores both — otherwise reachesFile has to ITERATE the
+            // whole closure to apply the stem half, which is exactly the per-row cost the cache
+            // was supposed to remove. (First version of this cache did iterate; it made the module
+            // SLOWER, 8+ minutes of CPU, because a closure over this graph is large.)
+            out.add(t)
+            out.add(t.replace(/\.(ts|tsx|mts|cts)$/, ""))
+            if (!seen.has(t) && fileByRel.has(t)) { seen.add(t); queue.push(t) }
+          }
+        }
+      }
+    }
+    reachCache.set(sfileId, out)
+    return out
+  }
+
   /** Close the source file's imports over re-exporting barrels. */
   const reachesFile = (sfileId: string, targetRel: string): boolean => {
     const tStem = targetRel.replace(/\.(ts|tsx|mts|cts)$/, "")
@@ -247,30 +293,38 @@ export function applyI13ScopingRefusal(
     // for EVERY ROW. Measured: 32,508 rows x 7,866 files = 255,707,928 iterations, and it made a
     // read-only dry run of this module exceed 20 minutes on a 5,895-file store. The reverse map is
     // built once beside fileByRel; the loop is now O(1).
-    const me = relByFile.get(sfileId)
-    if (!me) return false
-    const seen = new Set<string>([me])
-    const queue: string[] = [me]
-    while (queue.length) {
-      const cur = queue.pop()!
-      const curId = fileByRel.get(cur)
-      if (!curId) continue
-      for (const spec of importsOf.get(curId) ?? []) {
-        for (const t of specifierTargets(cur, spec)) {
-          if (isTarget(t)) return true
-          if (!seen.has(t) && fileByRel.has(t)) { seen.add(t); queue.push(t) }
-        }
-      }
-    }
-    return false
+    if (!relByFile.get(sfileId)) return false
+    // TWO LOOKUPS, NO ITERATION. `reachableFrom` is memoised per source file and already carries
+    // both spellings of every reachable file, so the predicate is a constant-time test. The
+    // semantics are identical to the original traversal: reached when the closure contains the
+    // path, or a path with the same stem.
+    const reach = reachableFrom(sfileId)
+    return reach.has(targetRel) || reach.has(targetRel.replace(/\.(ts|tsx|mts|cts)$/, ""))
   }
 
   /** Modules a qualifier alias in this file can denote. */
+  // ── A PER-ROW `SELECT` IN THE HOT LOOP, WHICH NO PROFILER WAS POINTED AT ──────────────────
+  //
+  // `qualifierModules` issued `SELECT ... FROM brain_import WHERE file_id = ?` **once per row**, for
+  // every row that reaches ARM 1 with a qualifier. On 91,228 i13 rows that is tens of thousands of
+  // prepared-statement executions against a 5.7 GB database, and it dominated everything the two
+  // earlier repairs were chasing: the forEach->map fix saved 15-32 seconds and the BFS memoisation
+  // saved ~7.8 minutes of pure JS, while THIS was invisible in a code read because it looks like a
+  // helper rather than a query.
+  //
+  // And it was redundant: `importsOf` a few lines above already loads the same table.
+  const importRowsOf = new Map<string, Array<{ a: string; n: string; p: string }>>()
+  for (const r of rawDb.prepare(`SELECT file_id f, imported_as a, imported_name n, import_path p FROM brain_import WHERE project_id = ?`).all(projectId) as any[]) {
+    const f = String(r.f)
+    const arr = importRowsOf.get(f) ?? []
+    arr.push({ a: String(r.a ?? ""), n: String(r.n ?? ""), p: String(r.p ?? "") })
+    importRowsOf.set(f, arr)
+  }
   const qualifierModules = (sfileId: string, srel: string, qLeaf: string): string[] => {
     const out: string[] = []
-    for (const r of rawDb.prepare(`SELECT imported_as a, imported_name n, import_path p FROM brain_import WHERE file_id = ?`).all(sfileId) as any[]) {
-      if (String(r.a ?? "") !== qLeaf && String(r.n ?? "") !== qLeaf) continue
-      for (const t of specifierTargets(srel, String(r.p ?? ""))) if (fileByRel.has(t)) out.push(t)
+    for (const r of importRowsOf.get(sfileId) ?? []) {
+      if (r.a !== qLeaf && r.n !== qLeaf) continue
+      for (const t of specifierTargets(srel, r.p)) if (fileByRel.has(t)) out.push(t)
     }
     return out
   }
