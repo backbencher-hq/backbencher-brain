@@ -1799,7 +1799,20 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       totalFilesDiscovered: recordedTotal,
       indexShortfall: indexShortfall ? indexShortfall.missing : 0,
       runUnchangedFiles,
-      isIncomplete: indexShortfall !== null,
+      // HLTH-003: `isIncomplete` was `indexShortfall !== null` — the RAW gap,
+      // which ignores the deliberate-skip distinction derived 250 lines above.
+      // So a run that skipped one oversize file by rule (and recorded that skip)
+      // derived `derivedStatus: "complete"`, pushed only the warning-severity
+      // SKIPPED_FILES finding whose own text says "this is not a lost write",
+      // and then printed "INCOMPLETE" on the index: line beside it. Measured on
+      // a 10-file fixture: derivedStatus=complete, isIncomplete=true,
+      // shortfallCause=deliberate-skip, printsINCOMPLETE=true.
+      //
+      // The report already contains the answer — `completeness.derivedStatus` is
+      // computed from the UNEXPLAINED remainder, which is the only thing that can
+      // make the index's completeness claim false (see deriveIndexCompleteness's
+      // banner). This is now the same predicate, not a second opinion about it.
+      isIncomplete: completeness.derivedStatus === "incomplete",
       indexingVersion: status?.indexing_version ?? null,
       status: status?.status ?? null,
       derivedStatus: completeness.derivedStatus,

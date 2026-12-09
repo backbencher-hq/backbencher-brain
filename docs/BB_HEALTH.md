@@ -62,10 +62,19 @@ counters say `indexedFiles < totalFiles`. The report therefore prints a
 **derived** status computed from every completion cause:
 
 - `complete` — no discovered file is unexplained;
-- `incomplete` — a shortfall exists; the line additionally states whether it is a
-  deliberate skip ("force will not fix it") or a write/parse loss ("a rebuild can
-  fix it"), and shows `recordedStatus=...` when the stored field contradicts the
-  counters. A bare `status=complete` can never print beside an INCOMPLETE count.
+- `incomplete` — an **unexplained** shortfall remains; the line additionally states
+  whether it is a write/parse loss ("a rebuild can fix it") or **mixed** (some of
+  the gap is deliberate skips a rebuild will skip again), and shows
+  `recordedStatus=...` when the stored field contradicts the counters. A bare
+  `status=complete` can never print beside an INCOMPLETE count.
+- `partial` — the run recorded `status=partial` itself.
+
+`indexStatus.isIncomplete` is **the same predicate** — it is `derivedStatus ===
+"incomplete"`, not a second opinion computed from the raw gap (HLTH-003). A
+fully-explained skip (one oversize file, or files that were already indexed and
+unchanged) reports `isIncomplete: false` with `derivedStatus: "complete"`, while
+the raw gap stays visible as `indexShortfall`/`runSkippedFiles`/`shortfallCause`.
+Only the VERDICT ignores an explained gap; the numbers never hide it.
 - `unrecorded` — no `brain_index_status` row (absence is not a zero).
 
 Warnings follow the cause: `SKIPPED_FILES` (warning) for a deliberate skip — with

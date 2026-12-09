@@ -222,6 +222,49 @@ const drop = (root: string, pid: string) => {
     // named REMEDY it can act on — not one specific spelling of it.
     const incrMessage = incr.warnings.find((w) => w.code === "INCOMPLETE_INDEX")?.message ?? ""
     harness.check("and the message names an actionable remedy", /(refresh=true|bb index|force=true)/.test(incrMessage), `an unexplained shortfall must name what to run: ${incrMessage.slice(-140)}`)
+
+    // ── HLTH-003: isIncomplete must be the SAME predicate as derivedStatus ────
+    //
+    // `isIncomplete` was `indexShortfall !== null` — the RAW gap — while
+    // `derivedStatus` was computed from the UNEXPLAINED remainder 250 lines
+    // earlier. A run that skipped one oversize file BY RULE therefore reported
+    // `derivedStatus: "complete"` and `isIncomplete: true` at once, and the
+    // index: line printed "INCOMPLETE" directly beside the SKIPPED_FILES warning
+    // whose own text says "this is not a lost write". Two fields of one report,
+    // contradicting each other about the same fact.
+    //
+    // This asserts the INVARIANT (the two agree) rather than either value, so it
+    // holds for every shortfall cause: explained skips, unchanged files, mixed,
+    // write failure. It is also the assertion that cannot be satisfied by
+    // deleting the feature — with no shortfall at all both sides are false.
+    const assertAgreement = (label: string, rep: any) =>
+      harness.check(`HLTH-003: isIncomplete agrees with derivedStatus — ${label}`,
+        rep.indexStatus.isIncomplete === (rep.indexStatus.derivedStatus === "incomplete"),
+        `isIncomplete=${rep.indexStatus.isIncomplete} derivedStatus=${JSON.stringify(rep.indexStatus.derivedStatus)} cause=${rep.indexStatus.shortfallCause} unexplained=${rep.indexStatus.unexplainedShortfall} — one report must not say COMPLETE and INCOMPLETE about the same index`)
+    assertAgreement("unexplained shortfall", r)
+    assertAgreement("complete run", whole)
+    assertAgreement("incremental shortfall", incr)
+
+    // The cause that used to be wrong, asserted on its own because it is the one
+    // that shipped: a FULLY EXPLAINED skip is not an incomplete index.
+    raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=?, performance_stats=? WHERE project_id=?").run(
+      20, 19, "complete", JSON.stringify({ runs: [{ counts: { skippedFiles: 1, unchangedFiles: 0, errorFiles: 0 } }] }), pid)
+    const skipped = await getUnifiedHealth(pid, root, {})
+    harness.check("HLTH-003: a FULLY EXPLAINED skip is not an incomplete index",
+      skipped.indexStatus.shortfallCause === "deliberate-skip" && skipped.indexStatus.isIncomplete === false && skipped.indexStatus.derivedStatus === "complete",
+      `cause=${skipped.indexStatus.shortfallCause} isIncomplete=${skipped.indexStatus.isIncomplete} derivedStatus=${JSON.stringify(skipped.indexStatus.derivedStatus)} — the raw gap is 1 file, but the run EXPLAINED it`)
+    harness.negative("HLTH-003: and it does not print INCOMPLETE beside 'this is not a lost write'",
+      !/INCOMPLETE/.test(formatUnifiedHealth(skipped).split("\n").find((l) => l.startsWith("index:")) ?? ""),
+      formatUnifiedHealth(skipped).split("\n").find((l) => l.startsWith("index:"))?.slice(0, 150) ?? "")
+    // A PARTIAL stored status is neither "complete" nor an unexplained loss, and
+    // must not be silently promoted to complete by this predicate.
+    raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=?, performance_stats=? WHERE project_id=?").run(20, 20, "partial", JSON.stringify({ runs: [] }), pid)
+    const part = await getUnifiedHealth(pid, root, {})
+    assertAgreement("stored status=partial", part)
+    // ...and the raw numbers are still reported, so the fact is not hidden.
+    harness.negative("HLTH-003: the raw shortfall is still exposed as data (only the verdict changed)",
+      skipped.indexStatus.indexShortfall === 1 && skipped.indexStatus.runSkippedFiles === 1,
+      `indexShortfall=${skipped.indexStatus.indexShortfall} runSkippedFiles=${skipped.indexStatus.runSkippedFiles}`)
   } finally { drop(root, pid) }
 }
 

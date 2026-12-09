@@ -1,0 +1,40 @@
+[brain] preparing the parallel worker pool (10 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [02:20:30] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [02:20:30] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":10,"types":0}
+[INFO] [02:20:33] [parallel-indexer] worker pool complete {"files":10,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [02:20:34] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 55ms [plan=linear largest-intermediate=10]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [02:20:34] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"0bb67648","danglingSources":10,"totalRelationships":10}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 9ms
+        ⚠ 10 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 8ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [02:20:34] [project-health] project health computed {"projectId":"0bb676487706236c258f6c6528dbe788f92f9382","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(31ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 37ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 10 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 10 row(s) of 10 symbol(s) in 50ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+{"scenario":"deliberate-skip (fully explained)","derivedStatus":"complete","isIncomplete":false,"shortfallCause":"deliberate-skip","indexShortfall":1,"unexplainedShortfall":0,"WARNINGS":["warning:SKIPPED_FILES","warning:EMBEDDING_RUN_INCOMPLETE"],"printsINCOMPLETE":false,"indexLine":"index: version=v1.0.0 indexedFiles=9/10 status=complete errors=0","CONTRADICTION":false}
+{"scenario":"write-failure (unexplained)","derivedStatus":"incomplete","isIncomplete":true,"shortfallCause":"write-failure","indexShortfall":1,"unexplainedShortfall":1,"WARNINGS":["error:INCOMPLETE_INDEX","warning:EMBEDDING_RUN_INCOMPLETE"],"printsINCOMPLETE":true,"indexLine":"index: version=v1.0.0 indexedFiles=9/10 — INCOMPLETE, 1 file(s) found by the walk were never written (write/parse loss; a rebuild can fix it) status=incomplete (recordedStatus=complete contradicts the counts) errors=0","CONTRADICTION":false}
+{"scenario":"mixed","derivedStatus":"incomplete","isIncomplete":true,"shortfallCause":"mixed","indexShortfall":3,"unexplainedShortfall":2,"WARNINGS":["error:INCOMPLETE_INDEX","warning:EMBEDDING_RUN_INCOMPLETE"],"printsINCOMPLETE":true,"indexLine":"index: version=v1.0.0 indexedFiles=7/10 — INCOMPLETE, 3 file(s) found by the walk were never written (2 unexplained + deliberate skips) status=incomplete (recordedStatus=complete contradicts the counts) errors=0","CONTRADICTION":false}
+{"scenario":"unchanged files (also explained)","derivedStatus":"complete","isIncomplete":false,"shortfallCause":"deliberate-skip","indexShortfall":1,"unexplainedShortfall":0,"WARNINGS":["warning:SKIPPED_FILES","warning:EMBEDDING_RUN_INCOMPLETE"],"printsINCOMPLETE":false,"indexLine":"index: version=v1.0.0 indexedFiles=9/10 status=complete errors=0","CONTRADICTION":false}
