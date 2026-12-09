@@ -37,6 +37,17 @@ MUTANTS = {
         "from": 'if (row.file_hash && row.file_hash === contentHash) {',
         "to":   'if (row.file_hash && row.file_hash === contentHash && false) {',
     },
+    # M5: revert the IDX-009 fix — drop `derived` from the DIR-mode answer, so the
+    #     reporting asymmetry the row fixed comes back. Proves the gate catches it.
+    "M6-dir-no-derived": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        # The expression appears in BOTH modes, so the anchor is the comment that
+        # precedes only the dir-mode one plus the expression itself. Mutating the
+        # file-mode copy would prove nothing about this row.
+        "from": 'answers describe the same work in the same vocabulary.\n                    derived: r.derived ?? { pass: "deferred", phases: [], repairedInEdges: 0, touchedSymbols: 0 },',
+        "to":   'answers describe the same work in the same vocabulary.\n                    nothing: undefined,',
+    },
     # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
     "M4-noop-writes": {
         "file": "src/mcp/tools/bb_index/handler.ts",

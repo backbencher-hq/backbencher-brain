@@ -1,0 +1,93 @@
+
+
+fixture files: data.json, empty.ts, notes.zzz, real.ts, second.ts
+
+dir answer: {
+ "mode": "dir",
+ "path": "src",
+ "candidates": 4,
+ "processed": 4,
+ "deleted": 0,
+ "errors": 0,
+ "unchanged": 0,
+ "declined": 0,
+ "skipped": 0,
+ "outcome": "indexed",
+ "walCheckpointed": true,
+ "derived": {
+  "pass": "bounded",
+  "phases": [
+   {
+    "name": "relationships",
+    "ms": 9,
+    "outcome": "ok"
+   },
+   {
+    "name": "relationships",
+    "ms": 2,
+    "outcome": "ok"
+   },
+   {
+    "name": "relationships",
+    "ms": 19,
+    "outcome": "ok"
+   },
+   {
+    "name": "relationships",
+    "ms": 12,
+    "outcome": "ok"
+   },
+   {
+    "name": "enrichment",
+    "ms": 44,
+    "outcome": "ok"
+   },
+   {
+    "name": "crossLanguage",
+    "ms": 28,
+    "outcome": "ok"
+   },
+   {
+    "name": "gravity",
+    "ms": 8,
+    "outcome": "ok"
+   },
+   {
+    "name": "taint",
+    "ms": 0,
+    "outcome": "ok"
+   },
+   {
+    "name": "health",
+    "ms": 28,
+    "outcome": "ok"
+   },
+   {
+    "name": "integrity",
+    "ms": 12,
+    "outcome": "ok"
+   },
+   {
+    "name": "importLane",
+    "ms": 1,
+    "outcome": "ok"
+   }
+  ],
+  "repairedInEdges": 3,
+  "touchedSymbols": 4,
+  "resolvedStoredEdges": 2,
+  "stillUnresolvedInEdges": 0,
+  "healedZeroLines": 0,
+  "importResolvedInEdges": 0
+ }
+}
+  ok  : dir answer names candidates — candidates=4
+  ok  : EVERY candidate lands in a named bucket (no silent disappearance) — candidates=4 but processed+deleted+unchanged+declined+skipped=4 (processed=4 deleted=0 unchanged=0 declined=0 skipped=0)
+
+=== reporting symmetry: file mode publishes `derived`, dir mode does not ===
+  file-mode has derived: true  pass=bounded
+  dir-mode  has derived: true
+  ok  : file mode reports the bounded derived-pass outcome — "bounded"
+  ok  : dir mode ALSO runs that pass, so it should report it too (asymmetry) — dir-mode keys=mode,path,candidates,processed,deleted,errors,unchanged,declined,skipped,outcome,walCheckpointed,derived
+
+verdict: GREEN — 4/4 checks, failures: []

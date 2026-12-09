@@ -1,0 +1,22 @@
+load average: 14.94 17.00 18.52
+corpus: {"files":400,"symbols":3600,"rels":10000,"dbMB":28.5}
+project id (one-time, shared): 1.49ms -> 43306a266f12371db538adb7ebe1b4f8dad3ee97
+
+=== in-process no-op (the tool's own work, startup excluded) ===
+  dir  no-op  median=86.9ms  p95=93.7ms  runs=[356, 87, 66, 62, 94, 87, 71]
+  file no-op  median=7.1ms  runs=[36, 9, 6, 6, 7, 11, 7]
+  post        median=2576.6ms  runs=[4053, 2906, 2502, 2413, 2702, 2577, 2435]
+  corpus after: {"files":400,"symbols":3600,"rels":10000,"dbMB":28.5}
+
+=== in-process single-file edit ===
+  bounded: re-pointed 25 cross-file edge(s) into re-parsed files
+  bounded: resolved 26 relationship row(s) in changed files or their importers
+  bounded: re-pointed 25 cross-file edge(s) into re-parsed files
+  bounded: resolved 26 relationship row(s) in changed files or their importers
+  bounded: re-pointed 25 cross-file edge(s) into re-parsed files
+  bounded: resolved 26 relationship row(s) in changed files or their importers
+  bounded: re-pointed 25 cross-file edge(s) into re-parsed files
+  bounded: resolved 25 relationship row(s) in changed files or their importers
+  file edit+reindex median=6130ms runs=[6130, 5992, 6562]
+  final corpus: {"files":400,"symbols":3600,"rels":10000,"dbMB":28.5}
+load average (after): 13.80 16.38 18.23

@@ -187,6 +187,15 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
                     outcome,
                     ...(outcome === "no-op" ? { reason: "every candidate was already current in the index" } : {}),
                     walCheckpointed: r.walCheckpointed,
+                    // IDX-009: file mode published the bounded derived-pass outcome and
+                    // dir mode — which runs the SAME pass through the same
+                    // `reindexFilesParallel` call — dropped it. A caller using dir mode
+                    // therefore could not tell whether relationships were re-derived
+                    // ("bounded") or left to go stale ("deferred"), which is exactly the
+                    // distinction `mode:"post"` exists to remediate. Same shape as file
+                    // mode's field, including its declared "deferred" default, so the two
+                    // answers describe the same work in the same vocabulary.
+                    derived: r.derived ?? { pass: "deferred", phases: [], repairedInEdges: 0, touchedSymbols: 0 },
                 },
                 null,
                 2,

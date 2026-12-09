@@ -1,0 +1,10 @@
+  ok: MCP initialize handshake
+  ok: tools/list advertises exactly the registered public tools
+  ok: bb_search returns the symbol
+  ok: bb_search file mode returns source envelope
+  ok: bb_search rejects empty query at MCP boundary
+  ok: bb_health returns counts
+  ok: bb_search symbol mode extracts the symbol
+  ok: bb_analyze returns callees
+  ok: bb_ask returns an answer
+MCP VERIFY: ALL PASS
