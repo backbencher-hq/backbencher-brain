@@ -1,0 +1,81 @@
+  door src/mcp/tools/bb_analyze/handler.ts: the bb_analyze graph modes' door: their all-kinds default is DOCUMENTED (docs/tools/bb_analyze.md), the answer publishes its composition and the kinds searched, and a caller can pass relationshipTypes; mode `impact` walks the declared dependency kinds instead
+  door src/mcp/tools/shared.ts: the shared graph-walk helper behind the analyze modes: it forwards the caller's relationshipTypes unchanged and takes the engine default when none is given, which is the documented all-kinds policy of the modes that call it
+  door src/ast/graph.ts: legacy BFS helper: it does not default at all — it passes Object.values(RelationshipType) explicitly, so the full kind set is NAMED at the call site rather than inherited
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:39:34] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:39:34] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":3,"types":2}
+[INFO] [06:39:35] [parallel-indexer] worker pool complete {"files":3,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [06:39:35] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 2 contains + 0 structural
+  ✓ resolved in 67ms [plan=linear largest-intermediate=14]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:39:35] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"4540a800","danglingSources":6,"totalRelationships":16}
+  enriching done 100%
+  ✅ Enriched 10 relationships (0 patterns) in 32ms
+        ⚠ context 100% of 10 reachable rows (6 sources dangle), 6 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 7ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:39:35] [project-health] project health computed {"projectId":"4540a800174b29de4a18199e46ab3148706656f0","complexityScore":95,"maintainabilityScore":83,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(36ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 36ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 7 symbols are indexed.
+    ❌ Import Resolution: 1 of 1 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 100% (1 of 1), produced by a different pass over different rows. A 100-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 7 row(s) of 7 symbol(s) in 33ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+
+=== checks ===
+  PASS  A1-every-unscoped-call-site-is-a-declared-door
+        7 graph call site(s) in src/, 4 scoped; unscoped: src/ast/graph.ts:396, src/mcp/tools/bb_analyze/handler.ts:228, src/mcp/tools/shared.ts:445
+  PASS  A2-no-stale-door-declaration
+        all 3 declared door(s) still have an unscoped call site
+  PASS  A3-the-three-repaired-consumers-are-scoped
+        src/intelligence/testing/test-intel.ts: scoped · src/intelligence/testing/suggestions.ts: scoped · src/intelligence/analysis/impact.ts: scoped
+  PASS  A4-mutation-the-audit-reacts-when-a-filter-is-removed
+        with the filter line stripped from src/intelligence/testing/test-intel.ts, the audit reports 1 unscoped call site(s) — reverting a consumer's scoping turns A1/A3 red
+  PASS  P1-premises-test-file-flag-is-real
+        kind.test.ts is_test_file=1, target.test.ts is_test_file=1, prod.ts is_test_file=0
+  PASS  P2-premises-the-store-carries-a-DEPENDENCY-row-and-a-CONTAINMENT-row-into-each-target
+        nested: realTest-calls, TestHost-contains · target: consumer-calls, testTarget-calls, Host-contains — real analyzer output, nothing seeded
+  PASS  C1-the-default-still-covers-every-kind
+        default callers(nested) kinds=["calls","contains","instantiates","references"], summary.relationshipTypesUsed=14 kind(s) — the fix is at the consumers, NOT a narrowed engine
+  PASS  B1-differential-the-unscoped-walk-returns-BOTH-rows
+        unscoped callers(nested) = ["realTest","TestHost","realTest","realTest"] (distinct ["TestHost","realTest"]) — the containment row IS in the answer an unscoped consumer would receive
+  PASS  B2-differential-the-scoped-walk-keeps-the-dependency-row-only
+        relationshipTypes:[calls,instantiates,extends,implements] callers(nested) = ["realTest"]
+  FAIL  B3-testImpact-does-not-report-the-container-as-a-direct-test
+        directTests = [] — TestHost appears in the unscoped walk (B1) and NOT here, because that row is membership
+  FAIL  B4-every-entry-names-its-own-kind-and-tier
+        direct[0] = undefined (the walk sees only the kinds this engine can classify: ["calls","instantiates","references","uses","extends","implements","imports"])
+  PASS  B5-blastRadius-counts-dependents-not-rows
+        unscoped callers(target) = ["Host","consumer","testTarget"] (consumer and testTarget CALL it, Host CONTAINS it) while testSuggestions reports blastRadius=2
+  PASS  B6-affected-test-rows-carry-the-kind-and-tier
+        affectedExistingTests = ["testTarget:calls/direct_call"]
+  PASS  B7-mutation-removing-the-dependency-row-moves-the-number
+        after deleting the consumer->target `calls` row: blastRadius 2 -> 1 while the Host->target `contains` row is still stored (true) — the count follows dependents, and the containment row was never evidence
+  PASS  B8-mutation-restoring-the-row-restores-the-number
+        blastRadius back to 2 after re-inserting the row — the measurement is data, not a constant
+  PASS  S1-source-guards-for-every-repair
+        all 7 guards present — reverting any repair fails this gate
+  PASS  S2-the-documented-default-is-the-engine's-own-list
+        DEFAULT_REL_TYPES holds 14 kind(s); docs/GRAPH_ENGINE.md's `relationshipTypes` row names every one of them
+  PASS  S3-the-bb_analyze-page-discloses-the-kind-set-its-graph-modes-walk
+        docs/tools/bb_analyze.md carries the all-kinds disclosure and names the dependency rule mode `impact` walks (regenerated from script/verify-tool-docs.ts)
+
+FAILED (2) — see the checks above.

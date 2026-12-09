@@ -1,0 +1,15 @@
+<corpus-root>/mcp/backbencher-brain/src/mcp/tools/bb_analyze/descriptor.ts:44
+        throw new Error(
+              ^
+
+Error: bb_analyze descriptor: example for mode "impact" carries limit:50 but that mode takes no limit (it returns one fixed-shape report). The handler refuses this, so publishing it would contradict the tool — this is exactly ANLZ-001.
+    at <anonymous> (<corpus-root>/mcp/backbencher-brain/src/mcp/tools/bb_analyze/descriptor.ts:44:15)
+    at Array.map (<anonymous>)
+    at withLimits (<corpus-root>/mcp/backbencher-brain/src/mcp/tools/bb_analyze/descriptor.ts:36:19)
+    at <anonymous> (<corpus-root>/mcp/backbencher-brain/src/mcp/tools/bb_analyze/descriptor.ts:88:13)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async run (<corpus-root>/mcp/backbencher-brain/script/verify-tool-examples.ts:155:34)
+    at async <anonymous> (<corpus-root>/mcp/backbencher-brain/script/verify-tool-examples.ts:317:1)
+
+Node.js v22.22.1

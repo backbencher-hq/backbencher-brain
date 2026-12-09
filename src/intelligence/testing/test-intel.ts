@@ -1016,7 +1016,14 @@ export async function testImpact(
       affectedTestFiles: [],
       truncated: false,
       truncationReason: null,
-      summary: { returned: 0, total: 0, truncated: false, truncationReason: null, timeBudgetMs, timeBudgetExhausted: false, depthCap },
+      // ANLZ-006: the not-found answer must carry the SAME key set as a found
+      // one, or every consumer has to branch on presence before it can read a
+      // field — the handler's own stated rule. These two keys were present only
+      // when the walk ran, so "no such symbol" and "no tests found, here is how
+      // many links were rejected" were distinguishable only by probing. No walk
+      // ran, so nothing was rejected: 0 is the MEASURED value here (zero
+      // candidate links were examined), not a substituted one.
+      summary: { returned: 0, total: 0, truncated: false, truncationReason: null, timeBudgetMs, timeBudgetExhausted: false, depthCap, unvalidatedLinks: 0, unvalidatedByReason: {} },
       provenance: makeProvenance({ evidenceClass: "unknown", engine: "test-impact@intelligence", engineVersion: "m10.02", projectId, source: "graph-resolution", limitations: ["The target could not be resolved in the indexed graph."], unknowns: ["target-not-found"] }),
       runtimeCoverage: { available: false },
     }

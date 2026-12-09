@@ -30,7 +30,6 @@ import { TOOL_DESCRIPTORS } from "../../tool-registry"
 import { testQuality } from "../../../intelligence/testing/quality"
 import { executeEdit, type EditRequest } from "../../../intelligence/edit/edit-engine"
 import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/health/health-provider"
-import { getAnalysisHistory, executeAnalysis } from "../../../intelligence/analysis/run-history"
 import { generateDocumentation, formatDocumentation, type DocRequest } from "../../../intelligence/documentation/doc-engine"
 import { visualizeProject, formatVisualization, renderVisualizationStudio, type VisualizationRequest, type VisualizationScope, type VisualizationLayout } from "../../../intelligence/visualization/visualization-engine"
 import { generateMigrationPlans, formatMigrationPlans } from "../../../intelligence/migration/migration-engine"
@@ -68,7 +67,16 @@ import {
 
 export const handler: ToolHandler = async (args, { projectId }) => {
     const mode = String(args.mode ?? "")
-    const allowed = new Set(["mode", "target", "filePath", "limit"])
+    // ANLZ-005: `includeTests` was READ below but was absent from this set and
+    // from the schema, so validation rejected it before the handler could ever
+    // see it — the line was dead and the engine could never be told to include
+    // test files. Test sources are filtered out of `dependencies` BY DEFAULT
+    // (real coupling, but not blast radius) and each row publishes how many were
+    // removed in `testFilesExcluded`. A count of what was hidden, with no way to
+    // ask to see it, is an undisclosed filter; the parameter is now declared,
+    // validated and documented rather than deleted, because the engine already
+    // implements it and the exclusion is otherwise one-way.
+    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests"])
     // `limit` is ONE parameter with ONE meaning: the most items this answer
     // returns. For dependencies it is files, for the test-intel modes entries,
     // and for the graph modes EDGES PER DIRECTION — because a caller who
@@ -127,6 +135,17 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const fileModes = FILEPATH_MODES
     if (args.target && !targetModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: target`, true)
     if (args.filePath && !fileModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: filePath`, true)
+    // `includeTests` is meaningful on `dependencies` only: it is the one mode
+    // whose engine filters test sources and reports the count it removed.
+    if (args.includeTests !== undefined && mode !== "dependencies") {
+      return textResult(
+        `bb_analyze ${mode}: includeTests does not apply to this mode — it restores test-file dependencies on mode "dependencies", which filters them by default and publishes how many it removed (testFilesExcluded). The test-intel modes are ABOUT test files and take filePath instead. Refusing it rather than ignoring it.`,
+        true,
+      )
+    }
+    if (args.includeTests !== undefined && typeof args.includeTests !== "boolean") {
+      return textResult(`bb_analyze ${mode}: includeTests must be a boolean`, true)
+    }
     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
 
@@ -412,6 +431,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
             ),
             returnedInternalDependents: deps.reduce((n: number, d: any) => n + d.dependents.length, 0),
             pageLimit: Number(args.limit ?? 20),
+            // ANLZ-005: the filter's state belongs on the answer, not only in the
+            // per-file `testFilesExcluded` count. A caller must be able to see
+            // whether the rows they are reading are the filtered or the complete
+            // set without inferring it from a count.
+            includeTests: args.includeTests === true,
           },
         },
         rows,

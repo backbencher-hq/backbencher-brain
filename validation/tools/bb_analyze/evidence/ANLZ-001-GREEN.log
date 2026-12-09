@@ -1,0 +1,116 @@
+[brain] preparing the parallel worker pool (7 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [17:19:56] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [17:19:57] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":6,"types":2}
+[INFO] [17:19:57] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":1}
+[INFO] [17:20:00] [parallel-indexer] worker pool complete {"files":7,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [17:20:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [17:20:00] [parallel-indexer] override companion (python): 1 owners, 0 file(s) re-analyzed, 0 reapplied, 0 confirmed, 0 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 0 unconfirmed id(s)
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 6 contains + 0 structural
+  ✓ resolved in 58ms [plan=linear largest-intermediate=23]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [17:20:00] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"f549ce7b","danglingSources":15,"totalRelationships":30}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 15 relationships (1 patterns) in 17ms
+        patterns: observer 1
+        ⚠ context 100% of 15 reachable rows (15 sources dangle), 15 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [17:20:00] [project-health] project health computed {"projectId":"f549ce7b78dee66b95ced09e0a7becac1b029a33","complexityScore":94,"maintainabilityScore":88,"techDebtScore":100,"codeQualityScore":94,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(27ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 31ms
+  ⚠️  Index health: 68% — 6 warnings (run bb_health(integrity=true) for details)
+    ❌ Byte Bounds Coverage: 1 of 19 symbols have NULL byte bounds. Without byte bounds, bb_edit cannot safely mutate these symbols.
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 19 symbols are indexed.
+    ❌ Import Resolution: 4 of 4 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 100% (4 of 4), produced by a different pass over different rows. A 100-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 4 symbol(s), 0 package name(s) of 4 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 19 row(s) of 19 symbol(s) in 43ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 4ms
+[WARN] [17:20:01] [parallel-indexer] no files to index (all skipped or none found)
+[INFO] [17:20:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [17:20:02] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":6,"types":2}
+[INFO] [17:20:02] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":1}
+[INFO] [17:20:04] [parallel-indexer] worker pool complete {"files":7,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [17:20:04] [parallel-indexer] override companion (python): 1 owners, 0 file(s) re-analyzed, 0 reapplied, 0 confirmed, 0 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 0 unconfirmed id(s)
+[WARN] [17:20:04] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [17:20:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"f549ce7b","danglingSources":15,"totalRelationships":30}
+[INFO] [17:20:04] [project-health] project health computed {"projectId":"f549ce7b78dee66b95ced09e0a7becac1b029a33","complexityScore":94,"maintainabilityScore":88,"techDebtScore":100,"codeQualityScore":94,"languages":2,"bottlenecks":0}
+[INFO] [17:20:04] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [17:20:04] [dependency-graph-visualizer] ✅ Graph Data Generated: 1 nodes, 0 links
+[INFO] [17:20:04] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [17:20:04] [dependency-graph-visualizer] ✅ Graph Data Generated: 5 nodes, 3 links
+example execution — every published example must run
+
+  ok: bb_search {"mode":"symbols","query":"handleRequest","limit":5}
+  ok: bb_search {"mode":"content","query":"serialize cache entry"}
+  ok: bb_search {"mode":"symbol","symbolName":"handleRequest"}
+  ok: bb_search {"mode":"file","filePath":"src/app.ts"}
+  ok: bb_ask {"query":"how many functions are in this project"}
+  ok: bb_ask {"query":"where is request handling implemented"}
+  ok: bb_ask {"query":"handleRequest","limit":1}
+  ok: bb_health {"verbose":true}
+  ok: bb_health {"history":true,"limit":5}
+  ok: bb_health {"refresh":true,"wait":false}
+  ok: bb_health {"force":true}
+  ok: bb_health {"integrity":true}
+  ok: bb_health {"freshness":"complete"}
+  ok: bb_health {"includeAnalysisRuns":true}
+  ok: bb_health {"paths":["src/mcp/server.ts"]}
+  ok: bb_health {"checkUnindexed":true}
+  ok: bb_patterns {"scope":"orphaned"}
+  ok: bb_patterns {"confidenceThreshold":0.6}
+  ok: bb_patterns {"recordRun":true}
+  ok: bb_security {}
+  ok: bb_security {"recordRun":true}
+  ok: bb_security {"history":true}
+  ok: bb_visualize {"scope":"symbol","target":"handleRequest","format":"json"}
+  ok: bb_visualize {"scope":"module","target":"src/api","format":"html"}
+  ok: bb_migrate {"symbolName":"handleRequest","targetLanguage":"go"}
+  ok: bb_migrate {"symbolNames":["parse","handle"],"targetLanguage":"rust","format":"json"}
+  ok: bb_migrate {"paths":["src/api"],"targetLanguage":"go"}
+  skip: bb_migrate {"symbolIds":["<projectId>:src/api/handler.ts:handleRequest:12"],"targetLanguage":"go"} — example contains a template placeholder — not executable as written (declared, not a pass)
+  ok: bb_analyze {"mode":"callers","target":"handleRequest","limit":25}
+  ok: bb_analyze {"mode":"complexity","target":"src/api"}
+  ok: bb_analyze {"mode":"test_quality","limit":50}
+  ok: bb_analyze {"mode":"dependencies","filePath":"src/core","limit":20}
+  ok: bb_analyze {"mode":"impact","target":"handleRequest"}
+  ok: bb_doc {"mode":"symbol","target":"handleRequest"}
+  ok: bb_doc {"mode":"feature","target":"request handling","format":"json","detail":"deep"}
+  ok: bb_doc {"mode":"coverage","target":"src","audience":"maintainer"}
+  skip: bb_edit {"mode":"update","symbolName":"helper","newContent":"export function helper() { return 2 }"} — mutating tool — example not executed unattended (declared, not a pass)
+  skip: bb_edit {"mode":"insert","targetSymbolName":"main","position":"inside-top","newContent":"const started = true"} — mutating tool — example not executed unattended (declared, not a pass)
+  skip: bb_edit {"mode":"write","filePath":"src/new.ts","content":"export const value = 1"} — mutating tool — example not executed unattended (declared, not a pass)
+  skip: bb_index {"path":"src/new-file.ts"} — mutating tool — example not executed unattended (declared, not a pass)
+  skip: bb_index {"path":"src","mode":"dir"} — mutating tool — example not executed unattended (declared, not a pass)
+  skip: bb_index {"path":".","mode":"post"} — mutating tool — example not executed unattended (declared, not a pass)
+  ok: bb_graph {"symbol":"handleRequest"}
+  ok: bb_graph {"symbol":"handleRequest","maxDepth":8}
+  ok: bb_graph {"symbol":"handleRequest","direction":"callers"}
+  ok: bb_graph {"symbol":"Handler","relationshipTypes":["calls"]}
+  ok: bb_impact {"symbol":"handleRequest"}
+  ok: bb_cross_language {"symbol":"Warehouse"}
+  ok: bb_cross_language {"symbol":"Iterate"}
+  ok: bb_cross_language {"symbol":"invoke","limit":50}
+  skip: bb_annotate {"symbol":"handleRequest","body":"Legacy auth path — scheduled for removal in Q3."} — mutating tool — example not executed unattended (declared, not a pass)
+  ok: bb_annotations {"symbol":"handleRequest","path":"src/server.ts"}
+  ok: bb_annotations {"symbol":"Widget.render"}
+  ok: bb_annotations {"includeNameLevel":true,"path":"src/index.ts"}
+
+EXAMPLES: 46 passed, 0 failed, 8 declared-skipped
+
+GREEN — every published example executes and returns a non-empty answer.

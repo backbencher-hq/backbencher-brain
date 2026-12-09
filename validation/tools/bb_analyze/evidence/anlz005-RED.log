@@ -1,0 +1,14 @@
+  ok: ANLZ-006 test_impact declared-field set is identical found vs not-found
+  ok: ANLZ-006 not-found summary carries unvalidatedLinks
+  ok: ANLZ-006 not-found summary carries unvalidatedByReason as an object
+  FAIL: ANLZ-005 includeTests is accepted by validation (no irrelevant-option refusal) — bb_analyze dependencies: irrelevant options: includeTests
+  ok: ANLZ-005 summary states which set the rows are from (off)
+  FAIL: ANLZ-005 summary states which set the rows are from (on) — 
+        scoped to database: off edges=1 excluded=1; on edges=0 excluded=0
+  FAIL: ANLZ-005 includeTests CHANGES the answer (restores the filtered test edge) — off edges=1/excluded=1 on edges=0/excluded=0 — the parameter is echoed but changes nothing
+  FAIL: ANLZ-005 includeTests is REFUSED by name on a mode where it does not apply — bb_analyze stats: irrelevant options: includeTests
+  ok: ANLZ-005 includeTests rejects a non-boolean
+  FAIL: ANLZ-004 handler no longer imports the unused run-history symbols — 
+  FAIL: ANLZ-004 handler still imports NOTHING from run-history — 
+
+LOW ROWS: 6 FAILURE(S)
