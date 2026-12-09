@@ -11,26 +11,116 @@
   <a href="https://glama.ai/mcp/servers/backbencher-hq/backbencher-brain"><img src="https://glama.ai/mcp/servers/backbencher-hq/backbencher-brain/badges/score.svg" alt="Glama MCP server"></a>
 </p>
 
-**Evidence is the answer.** `bb` is local-first, runtime-agnostic code intelligence: it indexes a repository with
-**50 Tree-sitter language analyzers**, stores the result in a per-project SQLite database, and answers
-questions about it from a CLI, an **MCP server** for agent hosts, or a library. Node **and** Bun are
-supported. No telemetry, no server, no account required.
+## The problem: grep cannot tell you what a symbol is
 
+Ask an agent "what breaks if I change `priceWithTax`?" and it greps. Grep returns
+three lines: the declaration, the import, and the call. It cannot say which file
+*defines* the symbol, which file *calls* it, or what sits downstream, because
+those facts are not in the text. So the agent opens all three files and works it
+out by hand. On a real repository that hand-work is the cost: reconstructing a
+call graph that a parser could have stored once.
+
+## What bb does
+
+`bb` parses the repository with **Tree-sitter** (**50 language analyzers**), writes
+the result into one SQLite database per project, and answers from those stored
+facts instead of from text matching. A call is a stored edge with a call site, a
+relationship type and a confidence — not a line that happened to match. It is
+local-first and runtime-agnostic (Node and Bun), with no telemetry, no server and
+no account required.
+
+Every answer declares how much to trust it: `fresh`, `stale` or `missing`, checked
+against the files on disk. When the index cannot resolve an edge it says so
+(`declaredAbsent`, with a reason and a count of the unbound edges) rather than
+returning an empty set that reads as "nothing depends on this."
+
+## Who it is for
+
+**Agents.** `bb mcp` is an MCP server over stdio with **16 tools** — `bb_search`,
+`bb_graph`, `bb_impact`, `bb_ask`, `bb_edit`, `bb_index` and the rest. Your agent
+stops reading files to reconstruct structure. Works with any stdio MCP host:
+Claude Code, Claude Desktop, Cursor, VS Code, Zed, opencode.
+
+**IDE users.** The same index powers an LSP 3.18 server (`dist/lsp/server.js`,
+shipped in the npm package): hover with evidence tier and staleness,
+go-to-definition, references, document and workspace symbols, call hierarchy, and
+`bb/impact`. Integrations ship for the VS Code family (VS Code, Cursor,
+Antigravity), Zed, Helix and JetBrains via LSP4IJ. It is deliberately not a
+completion or diagnostics engine — navigation and evidence only.
+
+## Before and after: "what breaks if I change this?"
+
+Two files, indexed once:
+
+```bash
+mkdir demo && cd demo
+cat > shop.ts <<'TS'
+export function priceWithTax(n: number): number {
+  return n * 1.2
+}
+TS
+cat > cart.ts <<'TS'
+import { priceWithTax } from "./shop"
+export function cartTotal(xs: number[]): number {
+  return xs.reduce((sum, n) => sum + priceWithTax(n), 0)
+}
+TS
+bb index .
 ```
-source ──▶ AST index (SQLite) ──▶ graph / search / evidence ──▶ bb CLI · MCP · library
+
+**Before — grep.** Three lines, and the reader has to decide which are
+definitions, which are imports and which are calls:
+
+```console
+$ grep -rn priceWithTax .
+./shop.ts:1:export function priceWithTax(n: number): number {
+./cart.ts:1:import { priceWithTax } from "./shop"
+./cart.ts:3:  return xs.reduce((sum, n) => sum + priceWithTax(n), 0)
 ```
 
-The index stores symbols, relationships (including cross-language edges), complexity, framework and
-security-flow inputs, and optional embeddings. Every answer declares whether it is fresh or stale; a
-missing answer is reported as missing rather than guessed. Embeddings are model-labeled per row, and
-`bb_ask` never compares across vector spaces: rows written by a different model are not searched
-until `bb index --force` re-embeds them, and the answer says so instead of returning a mixed index
-as if it were one space.
+**After — one call to the index.** The dependent, its call site, the relationship
+and the evidence tier, with the answer's own completeness and freshness declared:
 
-- **Docs index:** [`docs/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/README.md)
-- **Indexing guide:** [`docs/indexing/README.md`](docs/indexing/README.md)
-- **Analyzers:** one canonical page per language — [`docs/analyzers/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/analyzers/README.md)
-- **Tools:** [`docs/tools/`](docs/tools/) (generated from the tool registry)
+```console
+$ bb tool bb_impact --args '{"symbol":"priceWithTax"}'
+{
+  "summary": {
+    "symbol": "priceWithTax",
+    "totalCountIfKnown": 1,
+    "directCount": 1,
+    "truncated": false,
+    "freshness": {
+      "fresh": 2,
+      "stale": 0,
+      "missing": 0,
+      "staleRatio": 0,
+      "mode": "complete",
+      "remediation": ""
+    }
+  },
+  "impact": [
+    {
+      "name": "cartTotal",
+      "file": "cart.ts",
+      "line": 3,
+      "relationshipType": "calls",
+      "confidence": 0.9,
+      "tier": "usage_contextual",
+      "isCrossLanguage": false,
+      "depth": 0,
+      "stale": false
+    }
+  ]
+}
+```
+
+(Output trimmed to the summary and the dependent rows; the full payload adds row
+ids and per-edge provenance.)
+
+Grep and `bb` are looking at the same two files. The difference is that `bb`
+already knows one line is a call site and one is a definition, it reports the
+freshness of both files, and it declares `truncated: false` so a reader can tell
+a complete answer from the first page of a budgeted one.
 
 ---
 
@@ -102,6 +192,25 @@ bun src/cli/index.ts --help
 `bb` is a foreground CLI and a stdio MCP server. There is no daemon, no systemd unit and no background
 service to install.
 
+How the pieces fit:
+
+```
+source ──▶ Tree-sitter AST index (SQLite, one db per project) ──▶ graph / search / evidence
+                                                                        │
+                                            bb CLI · MCP server · LSP server · library
+```
+
+The index stores symbols, relationships (including cross-language edges), complexity, framework and
+security-flow inputs, and optional embeddings. Embeddings are model-labeled per row, and `bb_ask`
+never compares across vector spaces: rows written by a different model are not searched until
+`bb index --force` re-embeds them, and the answer says so instead of returning a mixed index as if
+it were one space.
+
+- **Docs index:** [`docs/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/README.md)
+- **Indexing guide:** [`docs/indexing/README.md`](docs/indexing/README.md)
+- **Analyzers:** one canonical page per language — [`docs/analyzers/README.md`](https://github.com/backbencher-hq/backbencher-brain/blob/main/docs/analyzers/README.md)
+- **Tools:** [`docs/tools/`](docs/tools/) (generated from the tool registry)
+
 ---
 
 ## Quick start
@@ -117,10 +226,19 @@ bb search "calculateTotal" --dir ~/my-project
 bb stats ~/my-project
 bb health ~/my-project
 
-# 4. Optional: semantic retrieval over the index (local fallback works without a key)
-bb setup
-bb tool bb_ask --dir ~/my-project --args '{"query":"how does request authentication flow?"}' 
+# 4. Semantic retrieval is OPTIONAL and needs a provider.
+#    With no provider configured, no vectors are written and bb_ask answers from
+#    keyword search over the FTS index — a supported mode, clearly labelled.
+bb setup   # optional: configure an embedding provider
+bb tool bb_ask --dir ~/my-project --args '{"query":"how does request authentication flow?"}'
 ```
+
+No embedding provider is required to use `bb`. Without one, `bb index` writes no vectors and
+`bb_ask` answers from the full-text index with lexical matches, reporting `similarity` as `null`
+and naming the route as `keyword-fallback`. `bb doctor` prints the mode it is in and how to add a
+provider. There is no local embedding model in the product: the built-in 50-dimension word-vector
+fallback was removed because it covered 0.17% of the index while presenting itself as semantic
+search, so a keyword answer is now declared as a keyword answer instead.
 
 `bb index` reports what it actually did — files parsed, skipped and unchanged, symbols and relationships,
 how long each phase took, and the final index health. The first run on a large repository takes minutes;
@@ -354,8 +472,15 @@ for the per-request-ID claim levels.
 
 ## Embeddings (optional)
 
-The `bb_ask` tool (and semantic search) uses embeddings. Without a configured provider, `bb` falls back to local word
-vectors — weaker by design, and labelled as such. `bb setup` starts from your API key: it detects the
+The `bb_ask` tool (and semantic search) uses embeddings. With no provider configured, no vectors are
+written and `bb_ask` answers from the full-text index (`brain_symbol_content_fts`, built over every
+indexed symbol) with lexical matches, reporting `similarity` as `null` rather than a number. This is
+the supported **keyword-only** mode, not a degraded install: `bb doctor` reports it as
+`KEYWORD-ONLY mode`, and `bb health` reports the embedding coverage actually present. There is no
+local embedding fallback — the built-in 50-dimension word-vector space was removed because it
+covered 0.17% of symbols while presenting itself as semantic search.
+
+`bb setup` starts from your API key: it detects the
 provider from the key, lists the embedding models that key can actually use, lets you pick one (or type a
 model id by hand), and validates the selection with one live `/embeddings` call before saving the config
 `0600`. NVIDIA NIM's free, rate-limited tier is the built-in path; OpenRouter currently lists no embedding

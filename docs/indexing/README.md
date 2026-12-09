@@ -144,41 +144,46 @@ project parses nothing. When a re-run *does* parse something, it then pays for
 the **full** derived pass over the whole project, where `--changed` would have
 paid for a bounded one. That is the whole difference between the two modes.
 
-Measured, second bare run with nothing changed:
+Measured, second bare run with nothing changed (a 7-file fixture; `/tmp` paths and
+the health banner elided, everything else is the run's own bytes):
 
 ```
 ✓ nothing to index — already up to date (7 unchanged, 0 skipped, 0.3s)
   stats: {"totalFiles":7,"processed":7,"errors":0}
+  graph: 2 relationships explained
+  built         7 files · 9 symbols · 8 relationships · 0 imports
+  semantic      keyword-only (no key) — fully supported; run bb setup to add one
+  vectors       none stored — search answers lexically
+  time          discovery 61ms · parse 0ms · embeddings + checks 255ms · total 0s
+
   breakdown: 0 newly parsed | 7 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
-  parsed nothing — no files needed parsing, so no parse mode was used
+  run: discovery 61ms · parse 0ms · total 0.3s
   derived: skipped-unchanged (no files parsed, so no derived pass ran)
-  consistency: every internal relationship is attached to a symbol (external references are attached to an external identity, which is correct)
 ```
 
 Note the first line is not the `✓ indexed N files` form. A run that parsed nothing
 says so in words rather than printing a zero-file success
-(`src/cli/index.ts:298-304`).
+(`src/cli/index.ts:685`).
 
 Read those lines carefully; they are the run's own report on itself.
 
 - `breakdown:` — `newly parsed | unchanged | skipped | symbol-loss | errors |
   timeouts`, plus `| N cancelled` on an interrupted run
-  (`src/cli/index.ts:356`).
-- `parsed with the worker pool` / `parsed in-process …` — which parse path ran
-  (`src/cli/index.ts:376-384`). `in-process` means the run was **serial** and is
-  correspondingly slower, even though every other number on the line looks
-  pristine. A fourth value exists: `parsed nothing — no files needed parsing, so
-  no parse mode was used`, which is what a run that parsed nothing reports.
+  (`src/cli/index-progress.ts:921`).
 - `derived:` — one of `full`, `bounded`, `deferred`, `skipped-unchanged`,
-  `partial`, with its own note (`src/cli/index.ts:388-418`). **`deferred` means
-  the relationships/enrichment/gravity/taints/health data in your index is
+  `partial`, emitted verbatim (not through the padded table helper) at
+  `src/cli/index-progress.ts:960`. **`deferred` means the
+  relationships/enrichment/gravity/taints/health data in your index is
   stale.** Finish it with `bb index --post`.
-- `consistency:` — a measurement taken from the store after the run, not an
-  inference from the `derived:` label (`src/cli/index.ts:426-449`). At zero it
-  prints a sentence; **non-zero means some internal edges are counted in the
-  relationship total above and traversed by nothing**, and it names the
-  remediation. A third form, `not measured for this run`, means the run predates
-  the measurement — that is *not* an all-clear.
+- `run:` — worker count, language count, the per-phase timings and the wall time,
+  from the run's own accounting (`src/cli/index-progress.ts:933`). A field the
+  run did not measure is omitted, never zero-filled.
+- `⚠ N internal relationship(s) are attached to neither a symbol nor an external
+  reference …` — printed only when the count is **non-zero**
+  (`src/cli/index-progress.ts:962-965`); those edges are counted in the
+  relationship total above and traversed by nothing, so the line names
+  `bb index --post` as the remediation. Its absence is silent by design, and the
+  run does not print a `consistency:` row.
 
 ## `bb index --changed` — incremental
 
@@ -288,8 +293,9 @@ Exits 1 if any phase failed, and the index is marked `partial`
 `no index for project … — post-processing derives from indexed symbols; run bb
 index first` (`src/ast/parallel-indexer.ts:5539-5541`).
 
-**Use when:** `derived: deferred`, or `consistency:` reported unattached
-internal relationships. This is the documented remediation for both.
+**Use when:** `derived: deferred`, or the run's `⚠ N internal relationship(s) are
+attached to neither a symbol nor an external reference …` warning appeared. This
+is the documented remediation for both.
 
 **Does NOT:** parse, so it cannot fix a file whose symbols were never extracted.
 
@@ -394,7 +400,8 @@ need to delete it by hand.
 
 ## Related
 
-- `website/index-commands.md` — the user-facing command reference, same flags
+- [`docs/MCP_CLI_INDEXER_GUIDE.md`](../MCP_CLI_INDEXER_GUIDE.md) — the user-facing
+  MCP/CLI/indexer reference, including the `bb index` command table
 - [`docs/EMBEDDINGS.md`](../EMBEDDINGS.md) — what the vector layer is and is not
 - [`docs/TROUBLESHOOTING.md`](../TROUBLESHOOTING.md) — general `bb` troubleshooting
 ## Reading the output

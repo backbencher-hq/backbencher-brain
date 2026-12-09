@@ -18,34 +18,35 @@
 >
 > "Is it even using the workers?"
 
-Underneath all of those is one observable fact. Every index run prints a line
-saying which parse path it used (`src/cli/index.ts:376-384`):
+Underneath all of those is one observable fact: **which parse path the run used.**
+The run records it in `stats.summary.parseMode` as `"worker-pool"` or
+`"in-process"` (`src/ast/parallel-indexer.ts:775`, set at `:10196` and `:10481`),
+and `bb status` prints it back as `mode <worker-pool|in-process> | workers N | noop
+yes|no` for the last run (`src/cli/index.ts:1261`, reading
+`src/ast/index-status.ts:370`).
+
+> **The summary block does not print a `parsed:` line today.** Earlier revisions
+> of this page quoted four of them (`parsed with the worker pool`,
+> `parsed in-process …`, `parsed: mode not recorded …`, `parsed nothing — no
+> files needed parsing …`); none of those strings exists in `src/` any more, and
+> a run that parses files prints no such row. The field is still recorded and
+> still readable — it is just not on the summary — so read it from `bb status`
+> rather than from the closing block.
+>
+> What the summary DOES print, and what tells you the run was serial, is the
+> `run:` row: a worker count of `1` alongside a large `parse` time is the
+> observable form of "the pool was not used". A one-worker run on a many-core
+> machine is the symptom; `errors: 0`, `timeouts: 0` stay clean throughout,
+> because in-process parsing is *correct*, just slow.
 
 ```
-  parsed with the worker pool
+  run: 1 workers · 2 languages · discovery 41ms · parse 2.6s · derive 271ms · total 5.1s
 ```
 
-```
-  parsed in-process — the worker pool was unavailable, so this run was serial and is correspondingly slower
-```
-
-There is also a fourth possibility, and it means what it says:
-
-```
-  parsed: mode not recorded for this run (pre-dates the parseMode field)
-```
-
-and a fifth, for a run that parsed nothing at all:
-
-```
-  parsed nothing — no files needed parsing, so no parse mode was used
-```
-
-If you are seeing the middle line, the run lost its worker pool and fell back
-to **single-threaded** parsing. Every other number on the summary still reads
-perfectly — `errors: 0`, `timeouts: 0` — because in-process parsing is
-*correct*, just slow. This line is the only thing that reveals it, which is why
-it exists.
+For a run that parsed nothing at all, there is no parse path to report: the
+summary carries `derived: skipped-unchanged (no files parsed, so no derived pass
+ran)` (`src/cli/index-progress.ts:944`) and the run line omits the parse phase
+entirely rather than printing a zero.
 
 ## Diagnose it
 

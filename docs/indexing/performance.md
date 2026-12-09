@@ -52,7 +52,14 @@ wall times, one host:
 | elixir | Elixir + Erlang | 616 | 11,189 | 192.4s | `validation/m11/fp-known-limitations.md:38` |
 | zig | Zig | 2,950 | 164,506 | 211s | `validation/m11/systems-known-limitations.md:33` |
 | julia | Julia | 941 | 27,560 | 168–208s | `validation/m12/corpus-manifest.json` (the julia entry: 941 `*.jl` files, `corpusSymbols` 27,560) + `docs/analyzers/julia.md:2147` (the timing) |
-| grails | Groovy | 7,114 | 64,719 | 494.6s | `reviews/groovy/master-review-2026-09-29.md:436-441` |
+
+> A `grails | Groovy | 7,114 | 64,719 | 494.6s` row used to close this table,
+> citing a `reviews/groovy/` master-review document that does not exist in this
+> repository. That row is withdrawn. The corpus pin it rested on is withdrawn
+> too: `docs/analyzers/groovy.md:764` records that no checkout on this host
+> produces 7,114 tracked `.groovy` files — grails-core at its pinned revision
+> holds 6,564 (7,018 including `.gradle`). Do not reinstate the number without a
+> committed measurement.
 
 Note the shape: `cabal` has more files than `elixir` but takes **less** time;
 `elixir` has fewer files than `cargo` but takes **five times** as long. File
@@ -204,17 +211,17 @@ as large as the derived pass is.
 
 | Corpus | Files | Symbols | Wall | Evidence |
 | --- | ---: | ---: | ---: | --- |
-| rake | 57 | 779 | 1.93s | `validation/m19/results/S1.superseded-e7c9819f4.json:61-65` |
-| lodash | 36 | 1,048 | 3.41s | `validation/m19/results/S1.superseded-e7c9819f4.json:68-72` |
-| element-plus | 2,580 | 27,751 | 51.58s | `validation/m19/results/S1.superseded-e7c9819f4.json:75-79` |
+| rake | 57 | 779 | 1.93s | `validation/m19/results/B1.json:13-16` |
+| lodash | 36 | 1,048 | 3.41s | `validation/m19/results/B1.json:19-22` |
+| element-plus | 2,580 | 27,751 | 51.58s | `validation/m19/results/B1.json:25-28` |
 | paperclip | 676 | 8,054 | 100.9s | `validation/m19/results/S2-paperclip-timings.json:33` |
 
 **Do not read these as a scaling curve.** They are three points on three
 different codebases and the relationship is non-monotonic: lodash (36 files)
 took *longer* than rake (57 files). The evidence file says so itself
-(`validation/m19/results/S1.superseded-e7c9819f4.json:104`): *"Wall-time is
-hardware-bound (machine recorded); not portable"* and, for the second quote,
-`docs/m19/BENCHMARKS.md:14-16`.
+(`validation/m19/results/S1.json:26`): *"Wall-time is hardware-bound (machine
+recorded); not portable"*, and `docs/m19/BENCHMARKS.md:14-16` states the same
+limit for the anchor table.
 
 The full per-phase breakdown for one complete run, element-plus:
 
@@ -233,8 +240,7 @@ are not additive.)
 | Corpus | Indexed files | Symbols | Wall | Status |
 | --- | ---: | ---: | ---: | --- |
 | ASP.NET Core | 10,431 | 132,744 | 161s + 92s + 77s + 68s, four slices | verified, finalization deferred per slice (`validation/m19/results/S2-timings.json:55,109,163,217`) |
-| IntelliJ Community | 69,509 | 1,071,964 | **not claimed** | counts verified; a single fresh 1,000-file batch took 1,216.9s, so a complete cold run was outside the verification window (`validation/m19/results/S3.superseded-e7c9819f4.json:116-131`, `validation/m19/results/B1.json:42-43`) |
-| groovy (grails) | 7,114 | 64,719 | 494.6s | single process, all tracked files, 0 failures |
+| IntelliJ Community | 69,509 | 1,071,964 | **not claimed** | counts verified; a single fresh 1,000-file batch took 1,216.9s, so a complete cold run was outside the verification window (`validation/m19/results/S3-timings.json:21-27`, `validation/m19/results/B1.json:41-45`) |
 | ASP.NET Core | 12,177 | 196,030 | 2,207.7s | one cold run at this repository's HEAD, full derived pass: 898.8s of the 2,207.7s (41%) is post-processing — `taint` alone is 440.8s, larger than the 297.2s resolution phase (`validation/m60/results/index-scaling-curve.json`) |
 
 The last row is a different measurement from the four-slice row above it: a

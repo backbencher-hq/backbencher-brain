@@ -67,7 +67,7 @@ Answer a question about the codebase from the index, with the route and its limi
 ## Limitations
 
 - Semantic similarity discovers candidates; it does not prove behaviour, ownership or architecture, and the answer says so
-- There is NO local word-vector model. That 50-dimension space was REMOVED: it was invoked whenever a provider timed out, so a semantic answer could be produced from vectors that were not the configured model's, and it covered 0.17% of symbols (367 of 214,235) while presenting itself as semantic search. With no provider configured, retrieval answers from keyword search and says so
+- There is NO local word-vector model. That 50-dimension space was REMOVED: it was invoked whenever a provider timed out, so a semantic answer could be produced from vectors that were not the configured model's, and it covered 0.17% of symbols while presenting itself as semantic search. With no provider configured, retrieval answers from keyword search and says so
 - Coverage is per comparison space. On a mixed-model index the symbols comparable in the query model's space can be far fewer than the library-wide number; both numbers are reported and labelled
 - When the configured embedding provider does not answer within the tool's wait ceiling there is no fallback model to embed with, so the answer declares the timeout and yields to the keyword route — it never presents a lexical match as a similarity result. The ceiling is 2 s by default; an explicit `BB_EMBEDDING_TIMEOUT_MS` RAISES it (capped at 60 s `EMBEDDING_WAIT_HARD_MAX_MS`) so a slow provider can be given the time it needs
 - A verified aggregate is exact about the indexed snapshot, not the working tree: files changed after the last index write are not reflected, and the answer reports the snapshot time so the reader can judge the gap
@@ -80,7 +80,7 @@ Warm default-argument latency on the 3.6 GB reference index (6,452 files / 310,4
 
 ## Safety
 
-Read-only. Every index open is byte-read-only: the tool does not create a database, run migrations, heal indexes or promote embeddings, and it never writes source or rebuilds embeddings behind the caller's back. When embeddings are configured, the natural-language question itself is sent to that embedding provider to compute the query vector; with no provider configured the whole call stays offline and answers from keyword search.
+Read-only. Every index open is byte-read-only: the tool does not create a database, run migrations, heal indexes or promote embeddings, and it never writes source or rebuilds embeddings behind the caller's back. When embeddings are configured, the natural-language question itself is sent to that embedding provider to compute the query vector; with local word vectors the whole call stays offline.
 
 ## Evidence Semantics
 

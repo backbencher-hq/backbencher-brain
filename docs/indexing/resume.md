@@ -147,10 +147,16 @@ left to parse it takes the same no-op path a bare re-run does, and reports
 ```
 no in-progress checkpoint; running incremental (only missing/changed files)
 ✓ nothing to index — already up to date (7 unchanged, 0 skipped, 0.3s)
+  stats: {"totalFiles":7,"processed":7,"errors":0}
+  graph: 2 relationships explained
+  built         7 files · 9 symbols · 8 relationships · 0 imports
+  semantic      keyword-only (no key) — fully supported; run bb setup to add one
+  vectors       none stored — search answers lexically
+  time          discovery 61ms · parse 0ms · embeddings + checks 255ms · total 0s
+
   breakdown: 0 newly parsed | 7 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
-  parsed nothing — no files needed parsing, so no parse mode was used
+  run: discovery 61ms · parse 0ms · total 0.3s
   derived: skipped-unchanged (no files parsed, so no derived pass ran)
-  consistency: every internal relationship is attached to a symbol (external references are attached to an external identity, which is correct)
 ```
 
 When it *does* have files to parse, `bounded` is what it reports:
@@ -212,42 +218,37 @@ parenthetical in the real line; a doc that omits it is quoting from memory.
 with nothing left to parse runs no derived pass — and the previous run was
 cancelled *during* relationship resolution, so it left edges unresolved. The
 relationship **count** recovers to the clean value while a set of edges is
-still unattached, and every count on screen reads healthy. This exact sequence is
-described in the code at `src/cli/index.ts:389-405`.
+still unattached, and every count on screen reads healthy. The label is set at
+`src/cli/index-progress.ts:944`; the resume always runs incremental because
+mtime/size skip already-indexed files (`src/cli/index.ts:344-350`).
 
-### 3. The `consistency:` line
+### 3. Unattached internal relationships
+
+> **There is no `consistency:` row today.** Earlier revisions of this page
+> described three forms of it (an all-clear sentence, a non-zero count, and a
+> `not measured for this run` form). None of them is emitted by `src/` any more:
+> the only surviving occurrence of the all-clear string is a comment in
+> `src/cli/exit-guard.ts:6` that quotes a historical report. The check itself was
+> not dropped — it moved to a warning row that prints **only when the count is
+> non-zero** (`src/cli/index-progress.ts:962-965`):
 
 ```
-  consistency: every internal relationship is attached to a symbol (external references are attached to an external identity, which is correct)
+  ⚠ 16 internal relationship(s) are attached to neither a symbol nor an external reference — they are counted but read as edges by no traversal. Run: bb index --post
 ```
 
-Note the wording: the all-clear talks about **internal** relationships.
+The count comes from `measureUnresolvedRelationships`
+(`src/ast/parallel-indexer.ts:10185`, surfaced through
+`stats.summary.unresolvedRelationships` and read at `src/cli/index.ts:871-873`).
+The example count is illustrative, not a measurement.
+
 External references legitimately have no `target_symbol_id` — that is how an
-edge to something outside the project is represented — so counting them as
-failures would report thousands of phantom problems on a healthy large index.
+edge to something outside the project is represented — so they are not counted
+here; the row is about **internal** edges only. Counting externals as failures
+would report thousands of phantom problems on a healthy large index.
 
-This is a real measurement taken from the store after the run, not an inference
-from the pass label (`src/cli/index.ts:406-449`). If it is non-zero, you have
-the trap above. The code emits this shape
-(`src/cli/index.ts:440-442`; the example count is illustrative, not a
-measurement):
-
-```
-  consistency: 16 internal relationship(s) are attached to neither a symbol nor an external reference — they are counted above but read as edges by no traversal. Run: bb index --post
-```
-
-There is a third form worth knowing:
-
-```
-  consistency: not measured for this run (pre-dates the unresolved-relationship count)
-```
-
-That is **not** an all-clear. "No line" and "checked, nothing found" look
-identical on a terminal, so the code names the check as not run
-(`src/cli/index.ts:443-448`). If you see it, run `bb index --post` to get a real
-measurement.
-
-Fix it with:
+Never read absence of the row as an all-clear. "No row" and "checked, nothing found"
+look identical on a terminal, and the run deliberately keeps a clean run quiet.
+When you need the number measured anyway, run `bb index --post`:
 
 ```
 bb index --post
@@ -295,20 +296,23 @@ phase from zero. On the measured anchors:
 
 | Corpus | Files | Symbols | Full index wall time | Evidence |
 | --- | ---: | ---: | ---: | --- |
-| rake | 57 | 779 | 1.9s | `validation/m19/results/S1.superseded-e7c9819f4.json:61-65` |
-| lodash | 36 | 1,048 | 3.4s | `validation/m19/results/S1.superseded-e7c9819f4.json:68-72` |
-| element-plus | 2,580 | 27,751 | 51.6s | `validation/m19/results/S1.superseded-e7c9819f4.json:75-79` |
+| rake | 57 | 779 | 1.9s | `validation/m19/results/B1.json:13-16` |
+| lodash | 36 | 1,048 | 3.4s | `validation/m19/results/B1.json:19-22` |
+| element-plus | 2,580 | 27,751 | 51.6s | `validation/m19/results/B1.json:25-28` |
 | paperclip | 676 | 8,054 | 100.9s | `validation/m19/results/S2-paperclip-timings.json:33` |
-| grails (Groovy) | 7,114 | 64,719 | 494.6s | `reviews/groovy/master-review-2026-09-29.md:436-441` |
 
 All of these were measured on one Intel i7-8650U / 15.5 GiB Linux host. They are
 **that machine's** numbers, not yours and not a promise.
 
-> The S1 evidence file was superseded when a later run found the corpora absent on
-> its machine: `validation/m19/results/S1.json` now records empty anchors. The
-> measurement above is preserved verbatim in
-> `validation/m19/results/S1.superseded-e7c9819f4.json`, which is what the table
-> cites. See
+> The three anchor rows cite `validation/m19/results/B1.json`, whose
+> `anchorCurve` array is the committed copy of that curve (the M19 manifest at
+> `validation/m19/results/manifest.json` records the same values in its S1 note).
+> A separate grails/Groovy row used to sit here at 7,114 files / 64,719 symbols /
+> 494.6s, citing a `reviews/groovy/` master-review document that does not exist
+> in this repository. The row is **withdrawn** rather than re-pointed, because
+> the corpus pin it rested on is itself withdrawn: `docs/analyzers/groovy.md:764`
+> records that no checkout on this host produces 7,114 tracked `.groovy` files
+> (grails-core at its pinned revision holds 6,564). See
 [`performance.md`](performance.md).
 
 There is also a real functional cost: the wipe is in place, so a concurrent

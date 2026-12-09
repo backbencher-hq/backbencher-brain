@@ -20,7 +20,7 @@ in one place, instead of a README in every directory that can drift from the cod
 | `wasm/` | The pinned Tree-sitter WASM artifacts the engine loads; digest pins live in `src/ast/engine.ts`. |
 | `bin/` | The `bb` launcher; `dist/` is build output (ignored), and the compiled path is what npm/Node runs. |
 | `test/` | Harness suites and fixtures that are not part of the gate suite (CLI surface, indexing lifecycle, demo fixtures): [`../test/README.md`](../test/README.md). |
-| `benchmarks/` | The **agent-utility** dataset: pinned repositories, task definitions, the arm/manual contract, and the published results **with their run transcripts**, for measuring whether an agent with bb does more correct coding work than the same agent without it. Design of record: [`benchmarks/DESIGN.md`](./benchmarks/DESIGN.md); the verified harness recipe and its failure traps: [`benchmarks/HARNESS.md`](./benchmarks/HARNESS.md); observed environment and version pins: [`benchmarks/OBSERVED-ENVIRONMENT.md`](./benchmarks/OBSERVED-ENVIRONMENT.md); results: [`../benchmarks/results/`](../benchmarks/results/). Not to be confused with `script/`/`validation/`, which prove the *analyzers*, not the *agent benefit*. |
+| `benchmarks/` | The **agent-utility** dataset: pinned repositories, task definitions, the arm/manual contract, and the published results **with their run transcripts**, for measuring whether an agent with bb does more correct coding work than the same agent without it. Design of record: [`benchmarks/DESIGN.md`](./benchmarks/DESIGN.md); the verified harness recipe and its failure traps: [`benchmarks/HARNESS.md`](./benchmarks/HARNESS.md); observed environment and version pins: [`benchmarks/OBSERVED-ENVIRONMENT.md`](./benchmarks/OBSERVED-ENVIRONMENT.md); results: the committed runs under `benchmarks/results/` (tracked in git; if a working tree does not carry that directory, read it with `git show HEAD:benchmarks/results/AGENT-UTILITY.md`). Not to be confused with `script/`/`validation/`, which prove the *analyzers*, not the *agent benefit*. |
 | `plans/` | Small machine-readable plan inputs still read by milestone instruments (for example the M11 corpus plan). |
 
 `node_modules/`, `dist/`, local worktrees and other
@@ -123,6 +123,39 @@ these pages (JSON invocations validated against the live registry, mode lists, p
 fields against the behavioural corpus, mutability claims) and records the claims it cannot verify as declared
 unverifiable in `validation/m31/results/D2.json`.
 
+### Milestone records (`docs/m*/`)
+
+There are 44 `docs/mNN/` directories. They are **per-milestone gate ledgers and instruments** — the
+programme's own record of what was measured while that milestone was being built. They are not current
+documentation: a page in there may describe behaviour that has since changed, and the per-topic pages above
+are the contract.
+
+Whether a directory is load-bearing is **measurable**, not a judgement call. A directory is
+**load-bearing** when at least one script under `script/` or `src/` cites a path inside it — so moving or
+deleting a page breaks a gate. A **historical** directory is cited by nothing: it is evidence, kept so a
+shipped change stays explainable.
+
+| | count | meaning |
+| --- | ---: | --- |
+| **load-bearing** | 41 | a gate reads a page in it; do not move or delete without repointing the reference |
+| **historical** | 3 | cited by nothing; evidence only |
+
+Load-bearing: `m15`, `m19`, `m20`, `m21`, `m22`, `m23`, `m24`, `m25`, `m26`, `m27`, `m28`, `m29`, `m30`, `m31`, `m32`, `m33`, `m34`, `m35`, `m36`, `m40`, `m41`, `m42`, `m43`, `m44`, `m45`, `m48`, `m50`, `m51`, `m52`, `m53`, `m54`, `m55`, `m56`, `m57`, `m59`, `m60`, `m61`, `m62`, `m63`, `m65-cpp`, `m72-security-rebuild`
+
+Historical: `m16`, `m17`, `m18`
+
+Both counts are derived, and the derivation is re-runnable:
+
+```bash
+for d in docs/m*/; do
+  n=$(grep -rl "docs/$(basename "$d")/" script/ src/ --include=*.ts --include=*.mts 2>/dev/null | wc -l)
+  echo "$n $(basename "$d")"
+done | sort -rn     # 0 means historical; anything else means a gate depends on it
+```
+
+Neither class is a promise about today's behaviour. `npm run verify` is; 32 of these directories also have a
+gate wired directly into that chain.
+
 ### Historical documents at this level
 
 Milestone records are evidence of what was checked when, not current behaviour. That applies to `docs/m*/`
@@ -165,6 +198,29 @@ A page may keep its previous revision as `<name>.superseded-<commit>.md` next to
 while tracked evidence still cites the old content; the copy is evidence, not documentation, and it is
 removed from the live set once no gate or ledger references it. The current revision is always the unsuffixed
 file. Do not treat a superseded copy as the contract when both exist.
+
+## Documentation conventions
+
+Every markdown file under `docs/` belongs to exactly one class. The class decides who reads it, whether it
+ships, and whether it may be moved.
+
+| class | how to recognise it | may you edit it by hand? |
+| --- | --- | --- |
+| **shipped** | reachable from `package.json` `files`: `docs/tools/`, `docs/indexing/`, `docs/man/`, `docs/data/`, `README.md`, `EMBEDDINGS.md`, `CHANGELOG.md` | yes, except `docs/tools/` (generated) |
+| **generated** | `docs/tools/*.md` and `docs/data/public-tools.json`, written by `script/verify-tool-docs.ts --write` from `script/tool-docs/curation/*.ts` | **no** — edit the curation source and regenerate, or `verify-tool-docs` fails on drift |
+| **load-bearing internal** | cited by a path inside a script under `script/` or `src/`, or written at runtime by a pass (for example `docs/bb-bettercap-fix/evidence/`) | yes, but moving it means repointing the reference |
+| **historical internal** | cited by nothing — records of a shipped milestone or a closed campaign | yes; keep it as evidence rather than deleting it |
+
+Two rules follow from that table, and both are enforced rather than asked for:
+
+1. **A hand-edit to a generated page is a defect.** The generated pages have one source of truth in
+   `script/tool-docs/curation/`; editing the markdown makes the two disagree, and `verify-tool-docs.ts`
+   reports it as drift. This has already happened once and been reverted.
+2. **A doc that asserts behaviour the code does not implement is worse than no doc.** Each class above has a
+   gate that reads the code to check it; the gates are listed under [Verifying a doc](#verifying-a-doc).
+
+Where a page and the code disagree, the code is right and the page is the bug. Documentation is not allowed to
+lead the implementation.
 
 ## Verifying a doc
 
