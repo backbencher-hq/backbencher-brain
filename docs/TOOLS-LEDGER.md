@@ -1088,6 +1088,29 @@ recorded-but-not-fixed observability gap (ANNT-003, orphaned notes).
 | ANNT-004 | **medium** | **`path` was not trimmed while `symbol` was, so a padded spelling created a SECOND location for the same file — one live note and one invisible one.** `symbol` is `String(...).trim()`; `path` was `String(args.path)` after only a `trim() === ""` emptiness test. So `path: "  src/app.ts  "` was stored verbatim, matched no `brain_file` row (`editor:false`, honest), and occupied its own row in the unique location index — meaning the SAME file could hold two notes for the same symbol, and one of them would never render. This is the exact corruption class the lane exists to prevent: the author is told `stored:true` twice and sees one note. A path is a location, not a document, so surrounding whitespace is not meaningful | RED on pre-fix code: `verify-annotate-deep.ts` → **34 passed, 3 failed, exit 1**, `["src/app.ts","  src/app.ts  "]` (two rows). GREEN after the fix: **37 passed, 0 failed, exit 0**. Mutant re-planted (revert `? String(args.path).trim()` → `? String(args.path)`) → RED again, 3 failed, **exit 1** | FIXED | `handler.ts:75` now `.trim()`s the path by the same rule as `symbol`. RED→GREEN→RED through `npx tsx validation/tools/bb_annotate/verify-annotate-deep.ts` (D3b: 3 checks), exit codes 1/0/1 read directly. `tsc --noEmit` exit 0; `verify-annotation-store.ts` 50/50 7 mutants and `verify-annotation-ui.ts` 12/12 5 mutants still green |
 | ANNT-002 | — | Sweep obligation: `surfacing.editor` must be measured honestly — a note on a name indexed only in another file must report `editor:false` with the reason | unmeasured | INVESTIGATE | |
 
+**Answer-quality and isolation, measured (no row needed — the behaviour is correct):**
+- **A note survives a re-parse.** After a `--force` full reindex (`6 newly parsed`, 30 symbols), the
+  store held the same 4 notes before and after. The storage is a separate table, so a reindex
+  cannot collect it.
+- **An orphan is preserved, not silently deleted.** A note whose symbol is later removed from
+  source stays, and the per-symbol read declares `symbolIndexed:false` (ANNT-003 records that the
+  project-wide listing does not project that flag).
+- **A hostile body cannot inject a bullet.** Newlines/control characters collapse to one space and
+  are HTML-escaped by the renderer (`src/lsp/annotation_ui.ts:40-46`), so a body containing
+  `line2 **bold** ](/x)` renders as ONE author-labelled bullet, not a second line.
+- **Foreign-project isolation holds.** A write with `--dir <corpus-root>/SampleApp` while
+  `BB_DATA_DIR` points at this lane's fixture landed in the FIXTURE store, not SampleApp's real
+  index — verified by the real index's mtime (17:57:14) predating the call (18:00). No write to
+  `~/.bb` or to SampleApp was performed.
+- **The id-injectivity defect the store module documents is still fixed:** `Foo.Bar` and `Foo_Bar`
+  at the same path produce distinct sha256 ids and two live rows.
+- **Multi-language:** a note is written and reported `editor:true` for a TypeScript, Go, Java,
+  Rust and Python symbol (5/5), so the reachability query is not language-gated.
+- **Parameter matrix (every option and alias):** `symbol`, `body`, `path`, `toolIdentity` accepted
+  with their documented effect; `target` and `query` accepted as aliases (and a conflicting pair
+  refused); missing `symbol`/`body` refused; an unknown option refused with the accepted list
+  named. No option is accepted and silently ignored.
+
 ### 2.16 · `bb_annotations` — code `ANNS`
 
 Handler `src/mcp/tools/bb_annotations/handler.ts` · store `src/brain/annotation-store.ts` · docs
