@@ -216,7 +216,51 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       page,
       freshness: envelope,
     }
-    return boundedResult(summary, parsed as unknown as Record<string, unknown>)
+    // THE ENVELOPE MUST DESCRIBE THE PAYLOAD THAT IS ACTUALLY DELIVERED.
+    //
+    // MEASURED, this is the defect VIZ-004 names: a `maxNodes: 2000` answer on SampleApp
+    // carries a 256 KiB transport budget, so `boundedResult` cut the arrays — and
+    // `returnedNodes` still said **2000** while `data.nodes` held **64**, `returnedLinks`
+    // said 2494 while the payload held 81, and `nextOffset` said 2000, i.e. the cursor
+    // told the caller to resume AFTER THE 1,936 NODES THAT WERE NEVER DELIVERED. A reader
+    // who paged with that cursor would silently skip most of the scope, and the number
+    // that claimed otherwise was the one the envelope is there to make trustworthy.
+    //
+    // The hook restates the three counts from the DELIVERED arrays and pulls the cursor
+    // back to the last node actually handed over, so the next page RESUMES INSTEAD OF
+    // SKIPPING. `considered.page` is rebuilt from the same numbers for the same reason
+    // (it is the block a reader checks the cursor against). The pre-cut counts are not
+    // lost: `originalNodes`/`originalLinks` and `droppedByArray` still state them.
+    return boundedResult(summary, parsed as unknown as Record<string, unknown>, {
+      onTruncate: (data, dropped) => {
+        const keptNodes = Array.isArray(data.nodes) ? (data.nodes as unknown[]).length : 0
+        const keptLinks = Array.isArray(data.links) ? (data.links as unknown[]).length : 0
+        const nodesDropped = dropped.nodes ?? 0
+        // Resume where delivery stopped, never past an undelivered symbol.
+        const deliveredThrough = result.truncation.offset + keptNodes
+        const resumeAt = nodesDropped > 0
+          ? (deliveredThrough < result.totalNodesAvailable ? deliveredThrough : null)
+          : result.truncation.nextOffset
+        const deliveredPage = result.considered?.page
+          ? { ...result.considered.page, returned: keptNodes, nextOffset: resumeAt }
+          : null
+        const patchedData = result.considered && deliveredPage
+          ? { ...data, considered: { ...result.considered, page: deliveredPage } }
+          : data
+        return {
+          data: patchedData,
+          summary: {
+            returnedNodes: keptNodes,
+            returnedLinks: keptLinks,
+            nextOffset: resumeAt,
+            page: deliveredPage,
+            // Named separately from the byte cut so the two are not confused: the BYTE
+            // budget shortened this page, the OUTPUT budget shortened the scope.
+            deliveredLessThanPlanned: nodesDropped > 0 || (dropped.links ?? 0) > 0,
+          },
+        }
+      },
+    })
   }
   if (request.format === "html") {
     // The HTML payload carries the same freshness facts as the JSON envelope, so

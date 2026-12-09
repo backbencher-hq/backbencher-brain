@@ -1,0 +1,52 @@
+{
+ "pages": [
+  {
+   "offset": 0,
+   "delivered": 64,
+   "claimed": 2000,
+   "next": 2000,
+   "cut": true
+  },
+  {
+   "offset": 2000,
+   "delivered": 321,
+   "claimed": 2000,
+   "next": 4000,
+   "cut": true
+  },
+  {
+   "offset": 4000,
+   "delivered": 310,
+   "claimed": 2000,
+   "next": 6000,
+   "cut": true
+  },
+  {
+   "offset": 6000,
+   "delivered": 310,
+   "claimed": 2000,
+   "next": 8000,
+   "cut": true
+  },
+  {
+   "offset": 8000,
+   "delivered": 339,
+   "claimed": 2000,
+   "next": 10000,
+   "cut": true
+  },
+  {
+   "offset": 10000,
+   "delivered": 318,
+   "claimed": 2000,
+   "next": 12000,
+   "cut": true
+  }
+ ],
+ "totalDelivered": 1662,
+ "unique": 1662,
+ "repeats": 0,
+ "repeatSample": [],
+ "everyPageClaimsWhatItDelivers": false,
+ "verdict": "RED"
+}
