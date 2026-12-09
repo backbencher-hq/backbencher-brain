@@ -199,10 +199,10 @@ own section with a sweep obligation.
 
 | Slot | Tool | Owner agent | State | Next in queue if this frees |
 |---|---|---|---|---|
-| 1 | `GRPH` `bb_graph` | `deep-graph` | ACTIVE — **GRPH-007 VERIFIED** (name ambiguity: one of N copies now declares its scope; 222-copy `dispose` proven RED→GREEN through the real MCP door). Next: **GRPH-006** (evidenceTier null on 79/79), then GRPH-002/004/003 and the deep matrix | HLTH |
-| 2 | `HLTH` `bb_health` | `deep-health` | ACTIVE — HLTH-001 (conditional `healthy`), then the fixture matrix and DB cross-checks | PATT |
-| 3 | `PATT` `bb_patterns` | `deep-patterns` | ACTIVE — **precision audit** of the 5,784 candidates; PATT-001 at 13.9 s, PATT-007 budget overrun | ASK |
-| 4 | `ASK` `bb_ask` | `deep-ask` | ACTIVE — ASK-009 dead coverage floor, the embedding-coverage plan, and the grep hit-rate table | ANLZ |
+| 1 | `VIZ` `bb_visualize` | `viz1` (new) | **`bb_health` CLOSED 11/11** — slot refilled from §1.3 #3 | ANLZ |
+| 2 | `PATT` `bb_patterns` | `patterns3` | ACTIVE — 7 rows filed, PATT-010/013 FIXED; precision measured 57.7% false-positive; PATT-015/016 approved | ASK |
+| 3 | `GRPH` `bb_graph` | `graph3` | ACTIVE — 6/7 rows VERIFIED; deep matrix done; GRPH-008 batch rewrite approved | HLTH |
+| 4 | `ASK` `bb_ask` | `ask3` | ACTIVE — ASK-012 gate hardening; corpus inversion measured (app 0.6% embedded vs docs 86%) | IMP |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
 progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
