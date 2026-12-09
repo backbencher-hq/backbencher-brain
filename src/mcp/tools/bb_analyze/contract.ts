@@ -204,3 +204,15 @@ export const ANALYZE_MAX_DEPTH = 10
 export function depthRefusal(mode: string, provided: unknown): string {
   return `bb_analyze ${mode}: maxDepth must be an integer between ${ANALYZE_MIN_DEPTH} and ${ANALYZE_MAX_DEPTH} — got ${JSON.stringify(provided)}. It is refused rather than clamped so the declared depthCap on the answer always means the depth that was asked for.`
 }
+
+/**
+ * Modes that accept `file` — the copy disambiguator.
+ *
+ * SYS-010 / the graph engine's own remediation. When a name is stored many times
+ * the engine's `provenance.unknowns` says in so many words: "Re-ask with `file`
+ * to name another copy." `bb_graph` and `bb_impact` both accept that argument;
+ * `bb_analyze` did NOT, so the tool published an instruction it refused to
+ * honour — the worst shape of a remediation, because the caller follows it and
+ * gets "irrelevant options: file".
+ */
+export const FILE_DISAMBIGUATION_MODES: ReadonlySet<string> = new Set(["callers", "callees", "trace"])

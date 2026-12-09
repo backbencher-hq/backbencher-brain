@@ -1,0 +1,27 @@
+=== 1. the three doors speak one vocabulary on the SAME name ===
+  ok: dispose: rootMatch.requested is the name asked for at all three doors
+  ok: dispose: nameMatches agrees across the three doors
+  ok: dispose: via agrees across the three doors
+  ok: dispose: the copy answered about agrees (analyze vs graph)
+  ok: dispose: analyze publishes the cross-copy denominator
+  ok: dispose: the cross-copy denominator agrees with the other door's
+  ok: dispose: provenance.unknowns states the answer is about ONE copy
+  ok: build: rootMatch.requested is the name asked for at all three doors
+  ok: build: nameMatches agrees across the three doors
+  ok: build: via agrees across the three doors
+  ok: build: the copy answered about agrees (analyze vs graph)
+  ok: build: analyze publishes the cross-copy denominator
+  ok: build: the cross-copy denominator agrees with the other door's
+  ok: build: provenance.unknowns states the answer is about ONE copy
+
+=== 2. the remediation the tool prints must be HONOURABLE ===
+  ok: the ambiguity text recommends `file` (so the parameter must exist)
+  FAIL: bb_analyze ACCEPTS the `file` argument its own remediation names — bb_analyze callers: irrelevant options: file
+  FAIL: `file` selects the named copy — 
+  ok: a different `file` never silently answers about a copy other than the one named
+  ok: a `file` that holds no copy refuses BY NAME rather than falling back
+  FAIL:   …and the reason names the FILE, not a missing symbol — undefined / undefined
+  ok:   …and it does not accuse the caller of a misspelling
+  FAIL: `file` is REFUSED by name on a mode that does not walk — bb_analyze stats: irrelevant options: file
+
+SYS-010: 4 FAILURE(S)

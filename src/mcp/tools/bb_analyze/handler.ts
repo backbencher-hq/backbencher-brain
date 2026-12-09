@@ -63,6 +63,7 @@ import {
   TARGET_MODES,
   FILEPATH_MODES,
   TARGET_REQUIRED_MODES,
+  FILE_DISAMBIGUATION_MODES,
   DEPTH_MODES,
   ANALYZE_DEFAULT_MAX_DEPTH,
   ANALYZE_MIN_DEPTH,
@@ -81,7 +82,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // ask to see it, is an undisclosed filter; the parameter is now declared,
     // validated and documented rather than deleted, because the engine already
     // implements it and the exclusion is otherwise one-way.
-    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests", "maxDepth"])
+    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests", "maxDepth", "file"])
     // `limit` is ONE parameter with ONE meaning: the most items this answer
     // returns. For dependencies it is files, for the test-intel modes entries,
     // and for the graph modes EDGES PER DIRECTION — because a caller who
@@ -170,6 +171,20 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       }
     }
     const walkDepth = args.maxDepth !== undefined ? Number(args.maxDepth) : ANALYZE_DEFAULT_MAX_DEPTH
+    // SYS-010: `file` names WHICH copy of an ambiguous name to walk. Its absence
+    // was a contradiction — the graph engine's own unknowns text tells the caller
+    // to "Re-ask with `file` to name another copy", bb_graph and bb_impact both
+    // accept it, and bb_analyze refused it. A remediation a tool will not honour
+    // is worse than none, because the caller follows it and hits a refusal.
+    if (args.file !== undefined && !FILE_DISAMBIGUATION_MODES.has(mode)) {
+      return textResult(
+        `bb_analyze ${mode}: file does not apply to this mode — it disambiguates WHICH copy of a name to walk, on callers, callees and trace. Refusing it rather than ignoring it.`,
+        true,
+      )
+    }
+    if (args.file !== undefined && typeof args.file !== "string") {
+      return textResult(`bb_analyze ${mode}: file must be a string (a project-relative or absolute path)`, true)
+    }
     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
 
@@ -268,6 +283,9 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           // ANLZ-002: declared, parameterised, and defaulted to the same value
           // bb_graph uses so the two doors agree on a default question.
           maxDepth: walkDepth,
+          // The copy to walk, when the caller named one — the argument the
+          // engine's own ambiguity remediation tells them to pass.
+          ...(args.file !== undefined ? { rootFile: String(args.file) } : {}),
           timeBudgetMs: ANALYZE_GRAPH_WALK_CEILING_MS,
         })
       } catch {
@@ -276,8 +294,17 @@ export const handler: ToolHandler = async (args, { projectId }) => {
             mode,
             target: echo(target),
             found: false,
-            notFoundReason: "absent",
-            reason: `bb_analyze ${mode}: symbol '${echo(target)}' is not in the indexed graph — no caller or callee set exists for it (this is a declared absence, not an empty answer). Index the project (bb index), or check the spelling.`,
+            // The reason must name the ACTUAL cause. When a `file`
+            // disambiguator was supplied and no copy of the name lives in it,
+            // the symbol is not "absent from the index" — it is absent from
+            // THAT FILE, and there may be hundreds of copies elsewhere. Telling
+            // the caller to "check the spelling" of a name with 223 indexed
+            // copies sends them to fix a non-problem.
+            notFoundReason: args.file !== undefined ? "absent-in-file" : "absent",
+            reason:
+              args.file !== undefined
+                ? `bb_analyze ${mode}: no copy of '${echo(target)}' is stored in the file '${echo(String(args.file))}' — so there is nothing to walk there. This is NOT "the symbol does not exist": the name may be indexed in other files. Re-ask without \`file\` to see which copy a gravity tie-break picks, or name a file the symbol is actually declared in (the ambiguity text lists them).`
+                : `bb_analyze ${mode}: symbol '${echo(target)}' is not in the indexed graph — no caller or callee set exists for it (this is a declared absence, not an empty answer). Index the project (bb index), or check the spelling.`,
             root: null,
             rootCandidates: 0,
             // No root, so no step: null, not a guess.
