@@ -158,6 +158,46 @@ The declarations worth reading, in the order a careful reader checks them:
 { "symbol": "push", "maxDepth": 1, "maxEdges": 5 }
 ```
 
+## What `totalCallers` actually counts (read this before quoting a number)
+
+`totalCallers` counts **caller SYMBOLS that the indexer could BIND**, not call
+sites in the source text. Three measured facts follow, and each one will mislead a
+reader who does not know it:
+
+1. **Sites ≠ symbols.** In `bettercap`, `rg` finds **6** `NewModuleHandler(` sites
+   in `modules/net_recon/net_recon.go` and the store holds **1** edge — all six are
+   inside the single function `NewDiscovery`. The graph's `1` is right for "how many
+   things call this" and wrong for "how many call sites exist".
+2. **Most call rows name an external, not a symbol.** On clean Go indexes, **85%
+   (gqlgen) to 96% (bettercap)** of stored `calls` rows carry no resolved symbol
+   target. They are NOT dropped: the engine has an unresolved arm that emits them as
+   `ext:<name>` nodes with `targetBasis: "external"`. So a `callees` set is two
+   populations — `basis: "symbol"` (a symbol in this project) and
+   `basis: "external"` (a name, e.g. a standard-library function) — and they must not
+   be summed into one "calls" count without saying which is which.
+3. **Ambiguity can dwarf the answer.** On Dart, `constructor` names **3,753** stored
+   symbols; a bare-name answer covers ONE of them. Always read `crossCopy`.
+
+The measured graph-to-grep ratio per language (against
+`crossCopy.callersAcrossCopies`): **Dart 0.539** over 8 hubs, **Go 0.277** over 7.
+Go's low number is explained by facts 1 and 2 above rather than by a lost edge, but
+the practical advice is the same in both: quote the graph's number with the
+declaration beside it, or use `rg` for a site census.
+Full tables: `validation/tools/bb_graph/DEEP-MATRIX.md`.
+
+## Performance — ask for `["calls"]` unless you need the composition
+
+The default kind set includes `contains`, which is the parent→member edge and
+therefore expands the walk frontier fastest. Measured on a 1,989-file Go index at
+`maxDepth: 2` for ONE root: **the default 14-kind walk took 5,013ms, while
+`relationshipTypes: ["calls"]` took 113ms for a larger edge set** — a 72× difference
+on the same question. In the per-kind breakdown `contains` alone cost 3,151ms and
+contributed **zero** edges for that root (the walk is one bounded query per visited
+symbol, and membership edges balloon the visited set).
+
+That is correct-but-slow, and it is filed as **GRPH-008**. Until it is fixed: pass
+`relationshipTypes` for a census, and keep `maxDepth` small.
+
 ## Limits — where this answer is weaker than grep
 
 The graph's call resolution rate is language-dependent, and this tool will
