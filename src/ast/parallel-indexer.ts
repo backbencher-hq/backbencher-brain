@@ -14,6 +14,7 @@ import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refu
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
+import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
@@ -12472,6 +12473,32 @@ export async function runPostProcessing(
       // lodash 666->702 / 152->152; express 587->925 / 62->62). Its seeded falsification shows
       // the ambiguity guard bites (a second declaration blocks the rebind) and a control that
       // still rebinds the unique cases.
+      // ── THE IMPORT IS THE EVIDENCE, AND NOBODY READ IT ────────────────────────────────────────
+      //
+      // `applyJsImportProvableRebind` was built, gated and measured, and NEVER CALLED — the third
+      // guard today in that condition (see S-7). A file writes `import { get } from './get-set'` and
+      // later calls `get(...)`; `brain_import` records `imported_name='get'` WITH
+      // `resolved_symbol_id=<the exact symbol>`, and the `calls`/`uses` row for `get` sat unbound
+      // because the name pass never consults the file's own resolved import table.
+      //
+      // MEASURED on four corpora by the javascript lane: 18 moment + 18 express + 0 lodash rows in
+      // exactly this shape. Small — and it is evidence rather than inference, which is the point:
+      // the target is the exact symbol id the import resolver already recorded, not a name match.
+      //
+      // RUNS BEFORE `applyJsSameFilePreference`, DELIBERATELY, and the ordering is load-bearing:
+      // the two passes can both claim a row where a file imports a name AND declares it. Lexical
+      // scope says the LOCAL declaration wins, that case belongs to the same-file preference, and
+      // this pass refuses it itself (it will not bind when the name is shadowed by a local
+      // declaration). Running it first means the more specific import fact is applied before the
+      // same-file heuristic can pick a nearer file by rank.
+      try {
+        const jsImp = applyJsImportProvableRebind(rawDb as any, projectId)
+        if (jsImp.rebound > 0) {
+          _log.log(`        js import-provable rebind: rebound ${jsImp.rebound} of ${jsImp.scanned}`)
+        }
+      } catch (jsImpErr: any) {
+        log.warn("js import-provable rebind failed", { error: jsImpErr?.message })
+      }
       try {
         const jsSame = applyJsSameFilePreference(rawDb as any, projectId)
         if (jsSame.rebound > 0) {
