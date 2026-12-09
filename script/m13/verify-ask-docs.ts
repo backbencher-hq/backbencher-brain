@@ -87,7 +87,19 @@ harness.check("guide: docs/BB_ASK.md exists with the author header", guide.inclu
 const GUIDE_CLAIMS: Array<{ label: string; test: (text: string) => boolean }> = [
   { label: "page size 1..100 with default 5", test: (t) => /1\.\.100/.test(t) && /default \*\*5\*\*/.test(t) },
   { label: "local similarity floor 0.50 and model floor 0.35", test: (t) => t.includes("0.50") && t.includes("0.35") },
-  { label: "local vocabulary is 205 words at 50 dimensions", test: (t) => t.includes("205-word") && t.includes("50 dimensions") },
+  // ASK-005: this claim asserted the DELETED local word-vector space ("205-word vocabulary
+  // at 50 dimensions"). The space was removed in wave 2, so the assertion was green against
+  // a sentence that described code which no longer exists — a gate proving a lie. It now
+  // asserts the truth the guide states instead: there is no local fallback model, a timeout
+  // embeds nothing, and the question goes to the keyword/FTS path.
+  {
+    label: "the local word-vector space is gone and a timeout embeds nothing",
+    test: (t) =>
+      t.includes("no second, local model") &&
+      t.includes("nothing is embedded") &&
+      t.includes("keyword/FTS") &&
+      t.includes("local-embed.ts"),
+  },
   { label: "per-model coverage versus library coverage", test: (t) => t.includes("embeddingCoverage") && t.includes("libraryCoverage") },
   { label: "scan cap 20,000 and its declared truncation", test: (t) => t.includes("20,000") && t.includes("truncated=true") },
   // The ceiling is a DEFAULT that an explicit BB_EMBEDDING_TIMEOUT_MS RAISES. The

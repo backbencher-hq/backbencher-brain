@@ -138,10 +138,11 @@ a 20,000-row prefix, not the whole embedding table.
 
 ### Non-discriminative rankings
 
-The local model is a bag of words with no inverse-document-frequency weighting, and cosine
-normalises by length, so short bodies that contain a query word can outrank a long body
-that is actually about the question. When several candidates score within **0.05** of the
-best, the ranking is declared non-discriminative:
+Cosine compares providers' embeddings, and near-identical scores mean the vectors do not
+separate the candidates rather than that the candidates are equally relevant — typically
+because coverage in the compared model space is low, so the ranking is being decided by a
+thin set of embedded symbols. When several candidates score within **0.05** of the best, the
+ranking is declared non-discriminative:
 
 ```
 Note: this ranking does not distinguish its top results — 49 other symbol(s) scored within
@@ -153,11 +154,20 @@ In that case the handler prints `confidence: not a measurement (…)` instead of
 
 ### Provider timeout
 
-The ask-time query embedding is an HTTP call when a provider is configured. The provider's
-own bound defaults to 30 s (`BB_EMBEDDING_TIMEOUT_MS`), which is longer than this tool's
-budget, so the call is bounded at **min(2 s, BB_EMBEDDING_TIMEOUT_MS)**. When the bound
-fires, the question is embedded with the local word-vector model, the answer says so, and
-`[retrieval:]` carries `embeddingTimeout=2000ms (keyword fallback, no vectors)`.
+The ask-time query embedding is an HTTP call when a provider is configured. It is raced
+against a wall-clock bound: **2 s by default**, because a read tool that answers in about
+2 s must not block for the provider's 30 s default. An explicit `BB_EMBEDDING_TIMEOUT_MS`
+**RAISES** that bound — the caller has stated how long it will wait — up to a hard ceiling
+of **60 s**; an unusable value falls back to the default instead of propagating.
+
+When the bound fires, **nothing is embedded**. There is no second, local model to embed the
+question with: the 50-dimensional word-vector space was deleted in wave 2 (see
+`docs/indexing/embeddings.md` and `src/brain/semantic/local-embed.ts`, which is now only the
+shared tokenizer). The question is answered on the keyword/FTS path over the whole index,
+the answer says so, and `[retrieval:]` carries
+`embeddingTimeout=<bound>ms (fell back to keyword-fallback)` alongside
+`reason=embedding-timeout`. It is a degradation, declared — not a semantic ranking computed
+over almost nothing.
 
 ### Fallback
 
@@ -244,9 +254,10 @@ Two qualifications the table cannot show:
   embeddings configured, every measured question cleared the floor and used the vector
   path.
 - **Provider latency is the floor, not a constant.** Raw provider calls measured
-  0.23–2.38 s on the same machine; the tool bounds its ask-time wait at
-  min(2 s, `BB_EMBEDDING_TIMEOUT_MS`) and then degrades to the keyword path and says so,
-  so a slow provider cannot stretch a call by the provider's 30 s default. There is no
+  0.23–2.38 s on the same machine; the tool bounds its ask-time wait at **2 s by default**,
+  which an explicit `BB_EMBEDDING_TIMEOUT_MS` **RAISES** up to a 60 s hard ceiling. When the
+  bound fires it degrades to the keyword path and says so, so a slow provider cannot stretch
+  a default call by the provider's 30 s bound. There is no
   local vector fallback — it was removed in wave 2 (see `docs/indexing/embeddings.md`).
 
 On the shared live index while other processes were writing (4.1 MB of WAL frames present),
