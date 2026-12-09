@@ -617,10 +617,15 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
     return null
   }
   // `candidate` now means what its own doc says — a name-coincidence candidate.
-  // Every row that reaches this line carries a stored call site, so none of them
-  // is one; the expression is kept (rather than a literal `false`) because it is
-  // the same predicate the drop above uses, and a future rule that emits a
-  // candidate must change BOTH or the mutation suite catches the drift.
+  // NOTE ON REACHABILITY: the drop above returns null for exactly
+  // `isNameOnly && callSiteLine === null`, so every row reaching this line has
+  // `isNameOnly === false` — this fact's `candidate` is therefore always false,
+  // BY CONSTRUCTION, not by accident. That is the intended contract for THIS
+  // surface: the agent projection is a fact list, and a candidate is not a fact.
+  // The hover projection (`factsFromRows`) deliberately differs — it KEEPS the
+  // row and renders the `[candidate: …]` note, because a hover should say "this
+  // is only a name match" rather than show nothing. Same derivation, two
+  // policies, each stated where it is chosen.
   const candidate = isNameOnly && callSiteLine === null
   const fact: CrossLanguageAgentFact = {
     self,

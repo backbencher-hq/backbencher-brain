@@ -1,0 +1,4 @@
+
+MCP DOOR (bb_cross_language): 10/10 checks passed
+MCP DOOR: ALL PASS
+[exit=0]
