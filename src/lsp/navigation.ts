@@ -83,6 +83,9 @@ import type { CallSiteAddress } from "../intelligence/contracts";
 // M55.T3: the ONE relation vocabulary — a declaration row is never a usage,
 // and neither is a row that references the symbol from itself.
 import { isUsageSiteRow } from "./relations";
+// SYS-012: compute the binding quality inline instead of reading the generated
+// column, so an index written before `binding_quality` existed stays readable.
+import { bindingQualitySql } from "../brain/binding-quality";
 // The launch set from its SINGLE OWNER (src/lsp/launch_languages.ts).
 //
 // HISTORY (M24 lane 4, found by reading the handler path): this module
@@ -851,7 +854,7 @@ export function resolveReferences(
        LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
        LEFT JOIN brain_file tf ON tf.id = ts.file_id
        WHERE r.target_symbol_id = ?
-       ORDER BY r.binding_quality ASC,
+       ORDER BY (${bindingQualitySql("r.metadata")}) ASC,
                 r.confidence DESC,
                 r.id`,
     )

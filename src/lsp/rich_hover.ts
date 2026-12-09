@@ -83,6 +83,7 @@ import {
 } from "../intelligence/graph/line-address"
 import type { CallSiteAddress } from "../intelligence/contracts"
 import { enrichmentIsStale, hasDisplayableEnrichment, describeEnrichment, parseEnrichment, type Enrichment } from "./enrichment"
+import { bindingQualitySql } from "../brain/binding-quality"
 
 /** A resolved usage site: the OTHER end of an edge touching the hovered
  *  symbol, with the index-stored location (LSP coordinates via P1). */
@@ -762,7 +763,11 @@ export function richSitesForSymbol(raw: CoreDatabase, symbolId: string, omission
        LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
        LEFT JOIN brain_file tf ON tf.id = ts.file_id
        WHERE r.source_symbol_id = ? OR r.target_symbol_id = ?
-       ORDER BY r.binding_quality ASC,
+       -- SYS-012: compute the quality inline rather than reading the generated
+       -- column, so an index written before binding_quality existed is still
+       -- readable. The column is VIRTUAL GENERATED from metadata, so this is
+       -- the same expression the column would evaluate -- not a different rule.
+       ORDER BY (${bindingQualitySql("r.metadata")}) ASC,
                 r.confidence DESC,
                 r.id`,
     )

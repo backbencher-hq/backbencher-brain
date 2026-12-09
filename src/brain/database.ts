@@ -79,6 +79,28 @@ function resolveDbPath(projectId: string): string {
 // to their own owners: requiring them here would make a refusal the write-path
 // migrations cannot clear, i.e. an unfixable error, which is worse than the
 // original one.
+/**
+ * Generated (VIRTUAL) columns that a READER never needs to see by name.
+ *
+ * SYS-012 made these optional for a hard reason: the reference schema below is
+ * built by running `ensureSchema()` on a fresh in-memory database, so it holds
+ * every column the CURRENT code can create. Requiring all of them means every
+ * index written before a column was introduced is refused outright — and a read
+ * tool cannot migrate a read-only index, so the user's only remedy is a full
+ * reindex. Adding `binding_quality` that way made 1,073 of 1,074 indexed
+ * projects unreadable on this machine.
+ *
+ * A column belongs here ONLY when no read query selects it by name. Its value is
+ * derivable in SQL from data every version stores (`binding_quality` is a pure
+ * function of `metadata.bindingBasis`; see `bindingQualitySql`). Anything a
+ * reader still selects — `target_basis`, `evidence_class` — stays REQUIRED,
+ * because there the column's absence would produce a silently wrong answer
+ * rather than a computable one.
+ */
+const READ_OPTIONAL_GENERATED_COLUMNS = new Set<string>([
+  "brain_relationship.binding_quality",
+])
+
 const READ_SCHEMA_REQUIRED_TABLES = [
   "brain_file",
   "brain_symbol",
@@ -182,7 +204,10 @@ export function assertReadSchemaCompatible(raw: CoreDatabase, projectId: string,
       continue
     }
     const presentSet = new Set(present)
-    for (const column of requiredColumns) if (!presentSet.has(column)) missing.push(`${table}.${column}`)
+    for (const column of requiredColumns) {
+      if (READ_OPTIONAL_GENERATED_COLUMNS.has(`${table}.${column}`)) continue
+      if (!presentSet.has(column)) missing.push(`${table}.${column}`)
+    }
   }
   if (missing.length === 0) return
   const schema = detectedSchema(raw)
