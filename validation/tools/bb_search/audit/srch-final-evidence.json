@@ -1,0 +1,103 @@
+{
+  "note": "SRCH final end-to-end check at HEAD through the real MCP stdio door (SampleApp index, read-only, BB_NO_AUTO_REFRESH=1). The raw door capture echoed every returned row and is 13k+ lines; each call below keeps the tool's own declared fields plus the byte length the caller actually received.",
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+      "projectDir": "<corpus-root>/SampleApp"
+    },
+    {
+      "label": "final.default",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "title"
+      },
+      "isError": false,
+      "deliveredBytes": 9857,
+      "ms": 533,
+      "returned": 15,
+      "totalMatches": 7839,
+      "truncated": true,
+      "truncationReason": "page-limit",
+      "pageLimit": 15,
+      "pageLimitIsDefault": true,
+      "nextOffset": 15
+    },
+    {
+      "label": "final.offset100",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "title",
+        "offset": 100
+      },
+      "isError": false,
+      "deliveredBytes": 9972,
+      "ms": 216,
+      "returned": 15,
+      "totalMatches": 7839,
+      "truncated": true,
+      "truncationReason": "page-limit",
+      "pageLimit": 15,
+      "pageLimitIsDefault": true,
+      "nextOffset": 115
+    },
+    {
+      "label": "final.bigpage",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "title",
+        "limit": 2000
+      },
+      "isError": false,
+      "deliveredBytes": 508864,
+      "ms": 8060,
+      "returned": 845,
+      "totalMatches": 7839,
+      "truncated": true,
+      "truncationReason": "page-limit,payload-byte-cap",
+      "pageLimit": 2000,
+      "pageLimitIsDefault": false,
+      "nextOffset": 845,
+      "payloadChars": 511780,
+      "payloadMaxChars": 512000
+    },
+    {
+      "label": "final.rare",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "handleRequest"
+      },
+      "isError": false,
+      "deliveredBytes": 327,
+      "ms": 19,
+      "returned": 0,
+      "totalMatches": 0,
+      "truncated": false,
+      "pageLimit": 15,
+      "pageLimitIsDefault": true
+    },
+    {
+      "label": "final.filemode.bad",
+      "args": {
+        "mode": "file",
+        "filePath": "src/nope.ts"
+      },
+      "isError": true,
+      "deliveredBytes": 79,
+      "ms": 6,
+      "errorText": "bb_search mode=file: not found: src/nope.ts\n[project] <corpus-root>/SampleApp"
+    },
+    {
+      "label": "final.symbolmode.badscope",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "x",
+        "filePath": "src/nope.ts"
+      },
+      "isError": true,
+      "deliveredBytes": 269,
+      "ms": 13,
+      "errorText": "bb_search mode=symbol: filePath is not indexed: src/nope.ts — a symbol lookup cannot be scoped to a file the index does not contain. Check the path (project-relative), or index it "
+    }
+  ]
+}
