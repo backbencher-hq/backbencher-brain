@@ -1284,7 +1284,45 @@ async function cmdHealth(dir: string | undefined, opts: { refresh?: boolean; for
     verbose: opts.verboseConfig === true,
   })
   console.log(formatUnifiedHealth(report))
-  if (report.warnings.some((w) => w.severity === "error")) process.exitCode = 1
+  // HLTH-009: THE EXIT CODE READ A NARROWER POPULATION THAN THE ANSWER IT PRINTED.
+  //
+  // This was `warnings.some(w => w.severity === "error")`. That is the cheap
+  // path's finding list — a real signal, and the only one available when no
+  // battery ran. But `--integrity` runs the battery, and the battery's findings
+  // are CHECKS, not warnings. Measured on this repo's 7,773-file store:
+  //
+  //   bb health <dir> --integrity  -> prints "health: UNHEALTHY"
+  //                                   verdict=broken, 5 error-severity CHECKS
+  //                                   (Files Missing from Disk, Embedding
+  //                                   Coverage, Relationship Phase Outcome,
+  //                                   Import Resolution, Index Completeness)
+  //                                   zero error-severity WARNINGS
+  //                                -> EXITS 0
+  //
+  // So a script gating on the exit code of the tool whose whole job is "may I
+  // trust this index?" is told yes by a call that just printed UNHEALTHY. Same
+  // defect class as HLTH-001 — two channels never wired to one predicate — one
+  // layer up, in the CLI.
+  //
+  // The report already derives the answer, in all three states, so the exit code
+  // reads THAT instead of re-deriving a second opinion from a narrower list:
+  //
+  //   "unhealthy"    -> exit 1  (a verdict exists and it is bad, or a cheap-path
+  //                              error finding was measured — either way: not fit
+  //                              to answer questions)
+  //   "undetermined" -> exit 0  (nothing validated the store; the NUMBERS are
+  //                              still measured, so this is not a failure. The
+  //                              text says the verdict is absent and names the
+  //                              cost of resolving it. Exiting 1 here would make
+  //                              the default `bb health` fail on every machine
+  //                              that never passes --integrity.)
+  //   "healthy"      -> exit 0
+  //
+  // A warning-only store stays exit 0, which is what makes the signal useful: a
+  // stale file or an unparseable one is a fact about a FILE, not a fault in the
+  // index, and flipping the exit code for it would make the command noisy rather
+  // than honest.
+  if (report.healthStatus === "unhealthy") process.exitCode = 1
 }
 
 async function cmdTool(name: string, opts: { dir?: string; args?: string }): Promise<void> {

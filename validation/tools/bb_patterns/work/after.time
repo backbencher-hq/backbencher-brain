@@ -1,0 +1,12 @@
+error: No index found for <corpus-root>/SampleApp. Run: bb index "<corpus-root>/SampleApp" (or restart bb mcp after indexing).
+Command exited with non-zero status 1
+run1 wall=5.99 cpu=1.64+0.50
+error: No index found for <corpus-root>/SampleApp. Run: bb index "<corpus-root>/SampleApp" (or restart bb mcp after indexing).
+Command exited with non-zero status 1
+run2 wall=6.64 cpu=1.61+0.51
+error: No index found for <corpus-root>/SampleApp. Run: bb index "<corpus-root>/SampleApp" (or restart bb mcp after indexing).
+Command exited with non-zero status 1
+run3 wall=5.14 cpu=1.59+0.50
+run1 wall=301.36 cpu=40.14+30.84
+run2 wall=56.62 cpu=12.42+4.81
+run3 wall=47.69 cpu=16.10+2.90

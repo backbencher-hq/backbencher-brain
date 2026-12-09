@@ -1,84 +1,75 @@
-// Phase B profiler: times every SQL statement the pattern engines issue on one
-// tier, through a read-only handle (so the profile measures queries, not the
-// read-write open). Used to target the P-03 latency fix.
-//
-// Usage: BB_DATA_DIR=<tier data dir> npx tsx profile-sql.mts <projectDir> <out.json>
-
-import { writeFileSync } from "node:fs"
-import { getProjectId } from "../../../../src/util/project-id"
-import { BrainDatabase } from "../../../../src/brain/database"
-import { detectOrphans } from "../../../../src/intelligence/patterns/orphans"
-import { detectIndexRules } from "../../../../src/intelligence/patterns/rules"
-
-const projectDir = process.argv[2]
-const outPath = process.argv[3]
-if (!projectDir || !outPath) { console.error("usage: profile-sql.mts <projectDir> <out.json>"); process.exit(2) }
-const projectId = getProjectId(projectDir)
-
-const realGet = BrainDatabase.getRawInstance.bind(BrainDatabase)
-const statements: Array<{ sql: string; ms: number; rows: number; kind: string }> = []
-function wrap(raw: any, kind: string) {
-  const proxy: any = new Proxy(raw, {
-    get(target, prop, receiver) {
-      if (prop === "prepare") {
-        return (sql: string) => {
-          const stmt = target.prepare(sql)
-          return new Proxy(stmt, {
-            get(st, p) {
-              const value = (st as any)[p]
-              if (typeof value !== "function") return value
-              if (["all", "get", "run", "iterate"].includes(String(p))) {
-                return (...args: any[]) => {
-                  const t0 = performance.now()
-                  const result = value.apply(st, args)
-                  const ms = Math.round((performance.now() - t0) * 100) / 100
-                  let rows = -1
-                  if (Array.isArray(result)) rows = result.length
-                  statements.push({ sql: sql.replace(/\s+/g, " ").slice(0, 180), ms, rows, kind })
-                  return result
-                }
-              }
-              return value.bind(st)
-            },
-          })
-        }
-      }
-      return (target as any)[prop]
-    },
-  })
-  return proxy
+// Profile each statement orphans.ts runs, against a real index, byte read-only.
+import Database from "better-sqlite3"
+const db = new Database(process.argv[2], { readonly: true, fileMustExist: true })
+const projectId = process.argv[3]
+const times: Array<[string, number]> = []
+function timed<T>(label: string, fn: () => T): T {
+  const t0 = performance.now()
+  const r = fn()
+  times.push([label, performance.now() - t0])
+  return r
 }
-;(BrainDatabase as any).getRawInstance = async (pid: string, options: any = {}) => wrap(await realGet(pid, { ...options, readonly: true }), "query")
+const USAGE_TYPES = ["calls","instantiates","extends","implements","uses","references","imports","overrides","renders","decorates","mixes_in"]
+const MIN_EDGE_CONFIDENCE = 0.7
+const typeParams: Record<string,string> = {}
+const typeList = USAGE_TYPES.map((t,i)=>{typeParams[`t${i}`]=t; return `@t${i}`}).join(",")
+const usageFilter = `r.project_id = @projectId AND r.relationship_type IN (${typeList})`
+const GATE_SQL = `(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id = r.target_symbol_id THEN 'selfLoop' WHEN r.evidence_class = 'inferred' THEN 'inferred' WHEN r.confidence < @minConf THEN 'lowConfidence' ELSE NULL END)`
+const CLEAN_SQL = `${GATE_SQL} IS NULL`
+const BIND = { projectId, minConf: MIN_EDGE_CONFIDENCE, ...typeParams }
+const NOT_SELF_LOOP_SQL = `(r.target_symbol_id IS NOT NULL AND (r.source_symbol_id IS NULL OR r.source_symbol_id <> r.target_symbol_id))`
 
-const totalStart = performance.now()
-try {
-  const orphansStart = performance.now()
-  const report = await detectOrphans(projectId as any, { minConfidence: 0, maxResults: 100 })
-  const orphansMs = Math.round((performance.now() - orphansStart) * 100) / 100
-  const rulesStart = performance.now()
-  await detectIndexRules(projectId as any, { confidenceThreshold: 0, maxResults: 100, includeFramework: true, includeAntiPatterns: true })
-  const rulesMs = Math.round((performance.now() - rulesStart) * 100) / 100
-  const totalMs = Math.round((performance.now() - totalStart) * 100) / 100
-  const byKind: Record<string, number> = {}
-  for (const s of statements) byKind[s.kind] = Math.round(((byKind[s.kind] ?? 0) + s.ms) * 100) / 100
-  const reportOut = {
-    approach: "read-only handle; every statement the pattern engines issue is timed. Multiple calls to one SQL shape are separate rows because each executes.",
-    projectId,
-    dataDir: process.env.BB_DATA_DIR ?? null,
-    orphansMs,
-    rulesMs,
-    totalMs,
-    statementCount: statements.length,
-    totalsByEngine: { orphans: report.summary.candidatesTotal, scannedSymbols: report.summary.scannedSymbols, rules: null },
-    statements: statements.sort((a, b) => b.ms - a.ms),
-    generatedAt: new Date().toISOString(),
-  }
-  writeFileSync(outPath, JSON.stringify(reportOut, null, 2) + "\n")
-  console.log("orphansMs", orphansMs, "rulesMs", rulesMs, "totalMs", totalMs, "statements", statements.length)
-  for (const s of reportOut.statements.slice(0, 20)) console.log(String(s.ms).padStart(10), "rows=" + String(s.rows).padStart(7), "|", s.sql.slice(0, 130))
-} catch (error) {
-  console.error("FATAL", error)
-  process.exitCode = 1
-} finally {
-  BrainDatabase.closeAll()
+const files = timed("1-files", () => db.prepare("SELECT id, relative_path AS relativePath, language, line_count AS lineCount FROM brain_file WHERE project_id = ?").all(projectId) as any[])
+console.log("files:", files.length)
+const reported = ["function","method","class","interface","struct","enum"]
+const symbols = timed("2-symbols", () => db.prepare(
+  "SELECT s.id, s.name, s.symbol_type AS symbolType, s.visibility, COALESCE(s.line_start,0) AS line, COALESCE(s.line_end,0) AS lineEnd, f.relative_path AS file, f.id AS fileId, f.language AS language, f.line_count AS fileLineCount " +
+  "FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id WHERE s.project_id = ? AND s.symbol_type IN (" + reported.map(()=>"?").join(",") + ")",
+).all(projectId, ...reported) as any[])
+console.log("symbols:", symbols.length)
+{
+  const rows = timed("3-refusal-counters", () => db.prepare(
+    `SELECT r.relationship_type AS rt, ${GATE_SQL} AS reason, r.target_symbol_id AS id, COUNT(*) AS n FROM brain_relationship r WHERE ${usageFilter} AND ${GATE_SQL} IS NOT NULL GROUP BY r.relationship_type, reason, r.target_symbol_id`).all(BIND) as any[])
+  console.log("3 rows:", rows.length)
 }
+{
+  const rows = timed("4-used-incoming", () => db.prepare(
+    `SELECT r.target_symbol_id AS id, MAX(CASE WHEN ${CLEAN_SQL} AND r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS used, MAX(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id <> r.target_symbol_id THEN 1 ELSE 0 END) AS incoming FROM brain_relationship r WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL GROUP BY r.target_symbol_id`).all(BIND) as any[])
+  console.log("4 rows:", rows.length)
+}
+{
+  const rows = timed("5-externals", () => db.prepare(`SELECT DISTINCT r.target_external AS ext FROM brain_relationship r WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL`).all(BIND) as any[])
+  console.log("5 rows:", rows.length)
+}
+{
+  const rows = timed("6-names", () => db.prepare(`SELECT DISTINCT t.name AS name FROM brain_relationship r JOIN brain_symbol t ON t.id = r.target_symbol_id WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.source_symbol_id IS NULL`).all(BIND) as any[])
+  console.log("6 rows:", rows.length)
+}
+{
+  const rows = timed("7-fileIncomingUsage", () => db.prepare(`SELECT t.file_id AS f, COUNT(*) AS edges, COUNT(DISTINCT COALESCE(r.source_symbol_id, '?')) AS sources FROM brain_relationship r JOIN brain_symbol t ON t.id = r.target_symbol_id WHERE ${usageFilter} AND ${NOT_SELF_LOOP_SQL} AND t.file_id IS NOT NULL GROUP BY t.file_id`).all(BIND) as any[])
+  console.log("7 rows:", rows.length)
+}
+{
+  const rows = timed("8-referencedFiles", () => db.prepare(`SELECT DISTINCT t.file_id AS f FROM brain_relationship r JOIN brain_symbol s ON s.id = r.source_symbol_id JOIN brain_symbol t ON t.id = r.target_symbol_id WHERE ${usageFilter} AND ${CLEAN_SQL} AND s.file_id IS NOT NULL AND t.file_id IS NOT NULL AND s.file_id <> t.file_id`).all(BIND) as any[])
+  console.log("8 rows:", rows.length)
+}
+{
+  const rows = timed("9-importTargets", () => db.prepare("SELECT r.target_external AS ext, r.source_symbol_id AS src, s.file_id AS srcFile FROM brain_relationship r LEFT JOIN brain_symbol s ON s.id = r.source_symbol_id WHERE r.project_id = ? AND r.relationship_type = 'imports'").all(projectId) as any[])
+  console.log("9 rows:", rows.length)
+}
+{
+  const rows = timed("10-allDeclRows", () => db.prepare("SELECT id, name, file_id AS fileId FROM brain_symbol WHERE project_id = ?").all(projectId) as any[])
+  console.log("10 rows:", rows.length)
+}
+{
+  const rows = timed("11-qualifiedCalls", () => db.prepare("SELECT file_id AS fileId, qualified_calls AS calls FROM brain_symbol WHERE project_id = ? AND qualified_calls IS NOT NULL").all(projectId) as any[])
+  console.log("11 rows:", rows.length)
+}
+{
+  const rows = timed("12-brainImport", () => db.prepare("SELECT file_id AS fileId, import_path AS importPath FROM brain_import WHERE project_id = ?").all(projectId) as any[])
+  console.log("12 rows:", rows.length)
+}
+times.sort((a,b)=>b[1]-a[1])
+let total = 0
+for (const [l,ms] of times) { total += ms; console.log(ms.toFixed(0).padStart(7), "ms ", l) }
+console.log("TOTAL(ms):", total.toFixed(0))

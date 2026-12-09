@@ -1,0 +1,103 @@
+{
+ "removed": 127,
+ "external": 84,
+ "sameFileOnly": 43,
+ "suspicious": [
+  {
+   "symbol": "NearbySessionDiscovery",
+   "file": "lib/ui/widgets/connections/common/nearby_session_discovery.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/widgets/connections/common/nearby_session_discovery.dart"
+   }
+  },
+  {
+   "symbol": "_NearbySessionsDiscoveryScreen",
+   "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart"
+   }
+  },
+  {
+   "symbol": "ConnectionJoinScreen",
+   "file": "lib/ui/screens/user/connections/connection_join_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/screens/user/connections/connection_join_screen.dart"
+   }
+  },
+  {
+   "symbol": "_MyApplication",
+   "file": "linux/runner/my_application.cc",
+   "user": {
+    "sname": "my_application_activate",
+    "sfile": "linux/runner/my_application.cc"
+   }
+  },
+  {
+   "symbol": "SessionReportExporter",
+   "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+   "user": {
+    "sname": "_exportPdf",
+    "sfile": "lib/ui/screens/business/connections/session_history_detail_screen.dart"
+   }
+  },
+  {
+   "symbol": "_FilterChipsRow",
+   "file": "lib/ui/screens/ads/ad_discovery_screen.dart",
+   "user": {
+    "sname": "_showTrafficTierPicker",
+    "sfile": "lib/ui/screens/ads/ad_discovery_screen.dart"
+   }
+  },
+  {
+   "symbol": "_TransferFlowView",
+   "file": "lib/features/wallet/transfer/transfer_flow_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/features/wallet/transfer/transfer_flow_screen.dart"
+   }
+  },
+  {
+   "symbol": "_LanguageButton",
+   "file": "lib/ui/screens/onboarding/welcome_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/screens/onboarding/welcome_screen.dart"
+   }
+  },
+  {
+   "symbol": "_BankAccountsView",
+   "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/features/wallet/bank_account/bank_accounts_screen.dart"
+   }
+  },
+  {
+   "symbol": "_DiscoverySettingsView",
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/screens/ems/discovery_settings_screen.dart"
+   }
+  },
+  {
+   "symbol": "_WorkProfileView",
+   "file": "lib/ui/screens/ems/work_profile_screen.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/screens/ems/work_profile_screen.dart"
+   }
+  },
+  {
+   "symbol": "ScavengerHintCard",
+   "file": "lib/ui/widgets/connections/challenge/scavenger/scavenger_item_card.dart",
+   "user": {
+    "sname": "build",
+    "sfile": "lib/ui/widgets/connections/challenge/scavenger/scavenger_item_card.dart"
+   }
+  }
+ ]
+}

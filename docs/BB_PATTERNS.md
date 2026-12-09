@@ -98,6 +98,35 @@ how many symbols it declined for, and how much evidence it refused and why, in t
 - The referenced-file map is built over **all** symbol types: a module-level `const`, a
   class field or a type alias is still evidence that the file is used.
 - `contains` and `exports` are the indexer's own bookkeeping and are **not** usage.
+
+## The owner cascade (a class used through its members)
+
+A class can be consumed entirely through its **members**. `OrderColors.placed` stores a
+`uses` edge that targets the property `placed`, never the class `OrderColors`, so before
+this fold a class the repository demonstrably uses had zero incoming edges and was
+reported orphaned. The engine therefore folds a member's usage onto its owning class,
+using the same `contains` relation `bb_graph` and `bb_visualize` publish as
+`considered.ownerCascade`.
+
+Measured on the reference SampleApp index: **86 of 246 `orphaned_class` candidates (35%)
+were classes another file really used through a member**, and the fold clears **127**
+classes overall once the rule below is applied.
+
+The rule is deliberately narrow, because the obvious version over-clears:
+
+- A member's usage clears its owner **only when the consumer sits OUTSIDE the owner
+  family** (a different class, or a free function). A class whose own methods read its
+  own fields is consuming itself and proves nothing about whether anyone wants it — the
+  first version folded on "the member is used at all" and cleared **61** such classes.
+  That is the self-suppression bug the compound-reference fix had, one level up.
+- `contains` itself is still not usage. Only a CLEAN usage row can contribute.
+- The fold is declared in `summary.ownerCascade` (`foldedClasses`,
+  `membersWithAClassOwner`), so a class absent from the census is attributable to a
+  member edge rather than silently missing.
+- Proven red-before/green-after by `script/m13/verify-patterns-scale.ts` P4i (the fold
+  fires) and P4j (self-consumption must NOT clear a class), with a vacuity guard P4i0
+  so a filter that matches nothing cannot pass.
+
 - **Imports are resolved, not name-matched.** An `imports` row names the file that made
   it, so a specifier is joined onto the importer's own directory and matched against the
   real indexed path set: `./used` from `src/main.ts` clears `src/used.ts` and nothing

@@ -70,6 +70,40 @@ for (let m = 0; m < MODULES; m++) {
   lines.push(`export function deadB${pad(m)}(): number { return 2 }`)
   writeFileSync(path.join(root, "src", `m${pad(m)}.ts`), lines.join("\n") + "\n")
 }
+// PATT-013 fixture: the owner cascade, in Python.
+//
+// WHY PYTHON AND NOT TYPESCRIPT. The cascade only fires when a usage edge RESOLVES to
+// a member symbol rather than carrying a bare leaf. On this tree the TypeScript analyzer
+// emits `calls -> "stamp"` (target_external, target_symbol_id NULL), so the store never
+// attributes the row to the member and the fold has nothing to work with — a TS fixture
+// passed P4i with the cascade DISABLED, a false green. Python resolves `ColourSet.stamp()`
+// to the member symbol, which is the shape the reference index showed for
+// `OrderColors.placed` and the shape this gate must assert on.
+//
+// `ColourSet` is reached only through `.stamp()`; nothing imports or names the class.
+// `SelfThing` is reached only by its own method reading its own field, which proves
+// nothing and must stay reported.
+mkdirSync(path.join(root, "py"), { recursive: true })
+writeFileSync(
+  path.join(root, "py", "cascade.py"),
+  [
+    "class ColourSet:",
+    "    @staticmethod",
+    "    def stamp():",
+    "        return 1",
+    "",
+    "class SelfThing:",
+    "    def __init__(self):",
+    "        self.v = 1",
+    "",
+    "    def own(self):",
+    "        return self.v",
+    "",
+    "def paint():",
+    "    return ColourSet.stamp()",
+    "",
+  ].join("\n"),
+)
 writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "bb-patterns-scale", private: true }, null, 2))
 
 const projectId = (await import("../../src/cli/index")).getProjectId(root)
@@ -170,6 +204,44 @@ try {
     "P4h the unbudgeted census is reproducible across calls",
     !!tinyBack && Number(tinyBack[1]) === census,
     `first ${census}, later ${tinyBack?.[1] ?? "none"}`,
+  )
+
+  // --- 4. the owner cascade (PATT-013) ------------------------------------
+  //
+  // A class consumed ONLY through its members must not be reported orphaned, and a
+  // class that only consumes ITSELF must still be reported. Both directions matter:
+  // the first version of the cascade folded on "the member is used at all" and
+  // cleared 61 classes on the reference index whose only user was their own method.
+  const cascadeRun = await call({ scope: "orphaned", limit: 500, timeBudgetMs: 0 })
+  // Only the lines that are CLASS findings, so a mention in a symbol finding's name
+  // cannot answer this question by accident.
+  //
+  // The `orphaned` scope prints `orphaned_class <NAME> — file:line`; the `all` scope
+  // prints `[info] orphaned_class @ file:line`. The first version of this filter used
+  // the `all` spelling, matched nothing, and so P4i passed vacuously while P4j failed —
+  // a filter that silently selects the empty set looks exactly like a passing check.
+  const classPage = cascadeRun.text
+    .split("\n")
+    .filter((l) => /^\s*orphaned_class\s+\S/.test(l))
+    .join("\n")
+  harness.check(
+    "P4i0 the class page is non-empty (a filter that matches nothing cannot assert anything)",
+    /orphaned_class/.test(classPage),
+    classPage ? `${classPage.split("\n").length} class line(s)` : "EMPTY class page — the filter is wrong",
+  )
+  const usedClassOrphaned = classPage.includes("ColourSet")
+  harness.negative(
+    "P4i a class consumed only through its MEMBERS is not reported orphaned (the owner cascade)",
+    !usedClassOrphaned,
+    usedClassOrphaned ? "ColourSet reported as orphaned_class" : "ColourSet cleared (a member was used)",
+  )
+  // NEGATIVE, the other direction: self-consumption must NOT clear a class, or the
+  // cascade becomes the self-suppression bug PATT-010 fixed, one level up.
+  const selfThingStillReported = classPage.includes("SelfThing")
+  harness.check(
+    "P4j a class whose only member usage is ITSELF is still reported (no self-suppression)",
+    selfThingStillReported,
+    selfThingStillReported ? "SelfThing still reported (self-consumption is not usage)" : "SelfThing vanished — the cascade self-suppressed again",
   )
 } catch (error) {
   harness.check("patterns scale session", false, error instanceof Error ? (error.stack ?? error.message) : String(error))

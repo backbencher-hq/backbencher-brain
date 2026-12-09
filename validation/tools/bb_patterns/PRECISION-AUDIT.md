@@ -1,0 +1,177 @@
+# PRECISION AUDIT — measured, not asserted
+
+Reference index: SampleApp `7baab08f` (5,711 files / 262,728 reported symbols), census
+**5,727** (the PATT-010-corrected number). Each finding below is reproducible from a
+script in this directory.
+
+## Method
+
+1. **Sample** (`sample200.json`): stratified — 80 `orphaned_file`, 40 `orphaned_class`,
+   40 `orphaned_function`, drawn with a fixed seed from the corrected census.
+2. **Oracle** (`precision-audit.py`): word-boundary search of every code file in the repo
+   (`.dart .js .mjs .cjs .ts .tsx .jsx .py .go .rs .rb .java .kt .c .h .cc .cpp .hpp .cs
+   .php .swift .m .mm`), excluding comments and the symbol's own declaration.
+   The oracle is deliberately **generous** — any mention clears — so it can only
+   **under**-count false positives. A hit may be a *different* declaration sharing the
+   name; that is separated in step 3.
+3. **Uniqueness refinement** (`probe-fp-unique.mts`): a name the index declares exactly
+   once cannot be confused with another declaration, so a cross-file mention of it is a
+   reference the index failed to record.
+
+## Headline result
+
+```
+sample n = 160
+  FALSE-POSITIVE   70   43.8%
+  DEAD (genuine)   60   37.5%
+  UNJUDGEABLE      18   11.2%    (operator spellings, generic file stems)
+  REACHABLE        12    7.5%    (orphaned_file: a real importer names the file)
+```
+
+Of the **142 judgeable** findings: **82 false positives (57.7%)**, **60 genuinely dead
+(42.3%)**.
+
+By rule — the split is decisive and it is not the one the row text anticipated:
+
+| rule | n | false positive | genuinely dead |
+|---|---|---|---|
+| `orphaned_function` | 40 | **36 (90.0%)** | 4 |
+| `orphaned_class` | 40 | **34 (85.0%)** | 6 |
+| `orphaned_file` | 80 | 12 (15.0%) | 50 |
+
+**The symbol rules are the broken ones; the file rule is the sound one.** `orphaned_file`
+is 62.5% precise. `orphaned_function`/`orphaned_class` are 10%/15% precise on this sample.
+
+## Why — three distinct mechanisms, measured
+
+### FP-1 · Member edges are not folded onto the owning class (the largest class)
+
+An edge for `OrderColors.placed` targets the **property** `placed`
+(`lib/theme/theme_colors.dart:152`), never the owning **class** `OrderColors`
+(`:150`). `probe-target.mts`:
+
+```
+ext=OrderColors.placed     -> tgt=placed (property) @ lib/theme/theme_colors.dart:152
+ext=OrderColors.processing -> tgt=processing    (property) @ :155
+ext=OrderColors.shipped    -> tgt=shipped       (property) @ :158
+```
+
+Orphan detection has **no owner cascade** — `grep -n ownerCascade
+src/intelligence/patterns/orphans.ts` returns nothing, while
+`visualization-engine.ts:621` and `bb_graph` both implement one. So a class consumed
+exclusively through its members has zero incoming edges and is reported orphaned.
+
+`probe-memberfold-thorough.mts`, over all 246 `orphaned_class` candidates:
+
+```
+used from ANOTHER file via a MEMBER (over-report) : 86
+member use is same-file only (genuinely dead)     : 156
+no member usage at all (genuinely dead)           :   4
+```
+
+**86 of 246 (35%) of `orphaned_class` findings are classes the repository really uses**,
+at volume: `PhosphorIconsBold` (3,740 external member edges), `AppTheme` (328),
+`MoneyFormatter` (104), `OwnerHomeNavigator` (38), `WebsiteImageService` (28).
+
+**This is the single biggest precision defect in the tool and it is fixable in-lane**: the
+`contains` rows that map member → owner already exist and `bb_graph` already folds them.
+
+### FP-2 · The name channel matches a bare name with no scope
+
+`probe-missedref.mts` / `probe-rowshape.mts`: 29 of the 70 sampled false positives have a
+**unique** declaration name, so a cross-file mention is unambiguous. Examples:
+
+```
+OrderColors        decl lib/theme/theme_colors.dart:150  used lib/theme/app_theme.dart:92
+PhoneNumberHelper  decl lib/utils/phone_number_helper.dart:12 used .../business_registration_form_controller.dart:215
+CleanColors        decl lib/theme/theme_colors.dart:96   used lib/theme/app_theme.dart:45
+```
+
+In each case the using file **does** have relationship rows naming the symbol
+(`rowsFromUseFileNamingIt` = 1–4, `edgesFromUseFile` = 217–591) but **zero edges land on
+the declaration** (`incomingToDecl = 0`). The store bound the compound
+`OrderColors.placed` to the member and never recorded the class-level reference at all.
+
+So this is a **missing-edge** defect inherited from the resolver/analyzer, surfaced
+honestly by the tool. The tool cannot fix it in-lane, but it can **declare** it: the
+resolution rate that determines how much of the graph is trustworthy is not reported
+anywhere in the answer (the brief cites dart 49.4% / js 44.3% / python 32.3% /
+ts 13.9% / tsx 4.1% call resolution — none of those numbers appear in the output).
+
+### FP-3 · Framework entry points and framework lifecycle overrides
+
+28 of the 70 false positives are names a framework invokes and no repository code calls:
+Dart lifecycle (`build`, `dispose`, `createState`, `copyWith`, `initState`), Next.js
+conventions (`page.tsx`, `layout.tsx`, `error.tsx`, `opengraph-image.tsx`,
+`generateMetadata`), and test-group labels (`group('ENSReadStatus', …)`).
+This is PATT-011.
+
+A further 4 are test helpers referenced only from `test/`.
+
+## Multi-language verdict
+
+Fixture `ml-fixture/` (Go, Rust, Ruby, Java, C++, Python), one used and one genuinely
+dead symbol per language. Result — **the dead symbol is correctly found in all six
+languages**, which is the important half:
+
+```
+orphaned_function dead_fn        python/app.py:8      (40%)   CORRECT
+orphaned_function deadFunction   rust/main.rs:6       (40%)   CORRECT
+orphaned_function deadFunction   cpp/main.cpp:3       (40%)   CORRECT
+orphaned_function deadFunction   java/Main.java:3     (40%)   CORRECT
+orphaned_function DeadFunction   go/main.go:11        (70%)   CORRECT
+orphaned_function dead_method    ruby/app.rb:11       (70%)   CORRECT
+```
+
+And every false positive in the same run is one of the classes above:
+
+```
+orphaned_function used_method    ruby/app.rb:7        (70%)   FP — `puts used_method` at :15
+orphaned_class    Main           java/Main.java:1     (70%)   FP — the entry class, main() present
+orphaned_function CallUsed       go/caller.go:3       (70%)   FP — same package, uncalled but exported
+orphaned_file     go/caller.go   go/caller.go:1       (50%)   FP — package file, not an entry point
+```
+
+**Confidence is inverted where it matters least:** the Python/Rust/C++/Java dead findings
+carry 40% and the Go/Ruby ones 70%, which tracks import-row availability
+(`importRowsSeen`) rather than how much is actually known about the symbol. A 40% finding
+in a language with 32% call resolution is *not* more trustworthy than a 70% one.
+
+## Ranking / usefulness — the top 25
+
+`limit:25` on SampleApp. **What fraction is actionable?** Of the 25:
+
+- 5 are `_local/phosphor_flutter_patched/*` — a **vendored patched copy** of a third-party
+  icon package. Actionable: **no** (you do not delete vendored icons).
+- 5 are Next.js route files (`page.tsx`, `layout.tsx`, `opengraph-image.tsx`) and
+  `PlatformPage`/`RefundPage`… — framework entry points. Actionable: **no**.
+- 3 are `_dev/*.mjs` probe-script helpers. Actionable: **no** (throwaway experiment code).
+- 2 are `tools/brain/*` analysis scripts.
+- The rest (`DistributionPointsScreen`, `DisputeCubit`, `FmsWalletFeatures`,
+  `SessionOfflineBanner`, `MapBottomControls`, `CategoryFilter`, `NearbySessionDiscovery`,
+  `verifyCurrency`) are plausible.
+
+**Measured: 8 of the top 25 (32%) are actionable.** The top page leads with vendored
+code and framework entry points because ranking is `confidence DESC, linesOfCode DESC`,
+and the vendored `PhosphorIconsDuotone` is the largest file in the repo. **Ranking does
+not model "is this the thing a human should look at first"** — a generated 9,069-line
+icon file outranks a genuinely dead 60-line widget.
+
+## False-positive classes, with fix shape
+
+| class | measured | fix shape |
+|---|---|---|
+| FP-1 owner cascade absent | **86/246 classes (35%)** | fold `contains` member edges onto the owner before the incoming-edge test, exactly as `bb_graph`/`bb_visualize` already do. Owner-cascade counts declared in `summary`. |
+| FP-2 resolver misses class-level refs | 29/70 sampled FPs | cannot fix in-lane. **Declare the resolution rate** in the answer so the reader knows how much of the graph is missing, and lower confidence for low-resolution languages. |
+| FP-3 framework entry points / lifecycle | 28/70 sampled FPs | extend the existing `ENTRY_POINT_FILE_STEMS`/suffix machinery with lifecycle-name and route-convention rules for the top languages. |
+| test helpers | 4/70 sampled FPs | `includeTests:false` default is already there; the leak is test *labels* in non-test files and helpers in `test/` reached only by the test runner. |
+| vendored / generated | 5 of top 25 | `isMinifiedOrVendorAsset` covers minified assets but not `_local/` vendored source; rank them below live code. |
+
+## What this means for the row text
+
+The brief's framing — *"a dead-code detector listing 5,784 orphans where half are
+framework entry points"* — **understates the problem in one direction and overstates it in
+another**. Framework entry points are ~20% of the sample, not half. The dominant false
+positive is not framework code at all: it is **ordinary, genuinely-used classes whose
+consumers were recorded against their members**. That class is 35% of `orphaned_class`
+and it is fixable, so it is filed as the top priority below.

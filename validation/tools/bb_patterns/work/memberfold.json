@@ -1,0 +1,69 @@
+{
+ "total": 246,
+ "external": 86,
+ "internal": 156,
+ "noMemberUse": 4,
+ "unresolved": 0,
+ "samples": [
+  {
+   "symbol": "PhosphorIconsBold",
+   "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart",
+   "extEdges": 3740
+  },
+  {
+   "symbol": "WebsiteImageService",
+   "file": "lib/services/wms/website_image_service.dart",
+   "extEdges": 28
+  },
+  {
+   "symbol": "PhoneNumberHelper",
+   "file": "lib/utils/phone_number_helper.dart",
+   "extEdges": 8
+  },
+  {
+   "symbol": "ApiLogger",
+   "file": "lib/services/api/api_logger.dart",
+   "extEdges": 18
+  },
+  {
+   "symbol": "PdfReceiptGenerator",
+   "file": "lib/core/utils/pdf_receipt_generator.dart",
+   "extEdges": 2
+  },
+  {
+   "symbol": "OwnerHomeNavigator",
+   "file": "lib/ui/screens/business/owner_home/owner_home_navigator.dart",
+   "extEdges": 38
+  },
+  {
+   "symbol": "AppTheme",
+   "file": "lib/theme/app_theme.dart",
+   "extEdges": 328
+  },
+  {
+   "symbol": "ConnectionTypeInfo",
+   "file": "lib/ui/widgets/connections/common/connection_type_info.dart",
+   "extEdges": 6
+  },
+  {
+   "symbol": "ConnectionTutorialConfig",
+   "file": "lib/models/connections/connection_tutorial_config.dart",
+   "extEdges": 12
+  },
+  {
+   "symbol": "CsvMenuParser",
+   "file": "lib/services/content/csv_menu_parser.dart",
+   "extEdges": 26
+  },
+  {
+   "symbol": "MarkerGenerator",
+   "file": "lib/utils/marker_generator.dart",
+   "extEdges": 1
+  },
+  {
+   "symbol": "MoneyFormatter",
+   "file": "lib/core/utils/money_formatter.dart",
+   "extEdges": 104
+  }
+ ]
+}

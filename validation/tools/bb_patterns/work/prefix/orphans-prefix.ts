@@ -1,0 +1,1279 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Author: Muhammad Ishaq Khan
+//
+// WHAT THIS FILE IS — the canonical orphan-detection engine: it decides which
+// symbols and files have no recorded consumer, derives each finding's confidence
+// from the evidence classes it could actually consult, and accounts for every
+// candidate it suppressed and every usage row it refused to believe.
+// WHICH TOOL IT SERVES — bb_patterns (read, requiresIndex true, modes: orphaned, all);
+//   the `all` scope reaches it through PatternBrainTools.detectPatterns.
+// WHY IT IS SHAPED THIS WAY — the index is the evidence: a finding must name what
+//   the index does and does not record, so confidence is derived (never a per-rule
+//   constant), a rejected edge is counted rather than hidden, and the census is
+//   aggregated separately from the page so a bounded answer still reports the whole.
+//   It opens the database byte-read-only: a read tool must not mutate the index.
+// WHERE ITS EVIDENCE LIVES — docs/tools/bb_patterns.md, docs/BB_PATTERNS.md,
+//   validation/tools/bb_patterns/**; gates: `bun run script/verify-patterns.ts`,
+//   `bun run script/m13/verify-patterns-orphans.ts`,
+//   `bun run script/m64/verify-patterns-evidence-gate.ts`.
+// EDIT TOGETHER WHEN THIS FILE CHANGES — rules.ts (shares the non-code language
+//   exclusion), src/ast/tools.ts (the all-scope aggregator), the curated guide, and
+//   the gates named above.
+// CONTRACTS IT MUST NOT BREAK — byte-read-only reads, evidence-derived confidence in
+//   [0.30,0.70] for symbols and [0.30,0.55] for files, self-loop/inferred/low-confidence
+//   rows are never usage, every suppression counted in summary.suppressedByReason, and
+//   the census (candidatesTotal) is independent of the page (maxResults).
+//
+// THE IMPORT-EVIDENCE RULE (W14), stated once and in full:
+//
+//   A symbol declared in a file that is the target of a resolved-or-resolvable import
+//   from another file is NOT orphaned, when THAT importer also NAMES the declaration.
+//
+// It matters because a module import names a FILE, not a declaration. The engine's
+// file channel can only conclude "some other file imports this module", which proves
+// the module was reached and nothing about a named export: using it at symbol
+// granularity would suppress every export of every imported module. So the symbol
+// channel is separate and additive, and every one of its clauses REFUSES a weaker
+// claim (name declared once here, once project-wide, not also declared by the
+// importer, exactly one imported module may declare it, and it must be this file).
+// The maps come from `brain_import` — whose `file_id` is the importer on 33,047 of
+// 33,047 rows, where the relationship row's `source_symbol_id` is set on 91 — and
+// from ALL symbol types, not the six the report ranks, because a `const`, a class
+// field or a type alias is a legitimate import target.
+//
+// WHAT IT CANNOT DECIDE, and does not report as decided:
+//   · a symbol reached only through a DEFAULT or NAMESPACE binding
+//     (`import * as ns`, `const { X } = await import("./m")`) whose importer names an
+//     ALIAS: a NUL-keyed row carries the module PATH in `imported_name` (GAP1b), so no
+//     bound declaration name survives to match on. Those symbols stay candidates.
+//   · a symbol used only via dynamic dispatch, reflection, a string lookup, or a
+//     re-export that this engine's path-walk cannot reconstruct.
+//   · a name imported under an alias whose local spelling differs from the
+//     declaration, when the importer never names the declaration root.
+// The residual rate is MEASURED rather than assumed — see the probe below.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { BrainDatabase } from "../../brain/database"
+import { AnalysisExclusions, isNonCodeLanguage, NON_CODE_LANGUAGES } from "../../ast/analysis-exclusions"
+import type { ProjectID } from "../../project/schema"
+import type { OrphanOptions, PatternFinding, PatternReport } from "../contracts"
+import { makeProvenance } from "../evidence"
+import { isMinifiedOrVendorAsset } from "../../ast/analysis-exclusions"
+
+const ENGINE = "orphans@intelligence"
+
+// Relationship types that can express "somebody uses this symbol".
+//
+// Membership here is NECESSARY BUT NOT SUFFICIENT. A row of one of these types
+// is treated as evidence of a consumer only if it also passes the evidence
+// quality gate below. The previous revision decided on the type alone, which
+// meant an `overrides` row produced by a name guess was accepted as proof.
+//
+// Three kinds in this set have the depended-on symbol as their TARGET, because an
+// unlisted kind is not a conservative omission here — it manufactures dead code. `renders` targets the
+// rendered component, `decorates` targets the decorator (source is the decorated declaration), and
+// `mixes_in` targets the mixin; without them a component used only by JSX, a decorator used only by
+// decorators, and a mixin used only by a `with` clause all read as orphans. `part_of` is deliberately
+// NOT here: its target is a compilation unit named by a Dart directive, not a symbol somebody uses.
+const USAGE_TYPES = ["calls", "instantiates", "extends", "implements", "uses", "references", "imports", "overrides", "renders", "decorates", "mixes_in"]
+
+// ---- evidence quality gate ------------------------------------------------
+//
+// A resolved target is necessary but not sufficient. The index publishes an
+// evidence class and a confidence per edge, and a meaningful share of rows
+// assert something that is not evidence of a CONSUMER. Measured on real
+// corpora with the current analyzers, over every resolved edge:
+//
+//   type          edges   selfLoop   inferred   conf<0.7   all-clean
+//   calls         12182       2.8%       0.0%       0.0%      97.2%
+//   uses           3086       1.2%       0.0%       0.0%      98.8%
+//   references     2057       0.7%       0.1%       0.0%      99.2%
+//   instantiates    664       0.0%       0.0%       0.0%     100.0%
+//   extends           2       0.0%       0.0%       0.0%     100.0%
+//   implements      180       0.6%       0.0%       0.0%      99.4%
+//   overrides        48      87.5%     93.8%      93.8%       2.1%   <- rake
+//   overrides         1     100.0%    100.0%     100.0%       0.0%   <- ripgrep
+//
+// Three defects, all of which the old type-only test accepted:
+//
+//   1. SELF-LOOPS. source_symbol_id == target_symbol_id asserts that a symbol
+//      is a consumer of ITSELF. The concrete case on rake is `test_files=` and
+//      `ruby_version` in lib/rake/testtask.rb, each with an `overrides` edge
+//      to itself and metadata
+//        reasonCode "first-parent-guess", evidenceClass "inferred", confidence 0.5
+//      A self-edge cannot be a consumer of anything.
+//
+//   2. INFERENCES. evidenceClass "inferred" marks a heuristic tier. The
+//      upstream review (60eb13ef) measures that tier at 65.2% wrong on real
+//      Kotlin and records that it "has NO oracle", because a per-file oracle
+//      cannot adjudicate a guess that fires precisely when the declaring
+//      ancestor is out of file. Those rows are not explained; they are filed
+//      under a different counter, so they never surface as a failure.
+//
+//   3. LOW CONFIDENCE. Rows published below 0.7 are the guess tier for this
+//      index; 0.5 is the default the guess tier emits.
+//
+// The gate is stated once, on the row's own evidence, rather than as a
+// per-type exception list. That is deliberate: a list of types that "happen to
+// be sound" is the same shape of decision that produced a second, weaker copy
+// of the import-stem rule and the six-symbol-type file map, and both were
+// wrong. The gate is also self-correcting — an analyzer that starts publishing
+// sound `overrides` rows automatically contributes them again, with no change to
+// this file.
+//
+// What this costs: on rake, 2.1% of `overrides` rows survive, so a small number
+// of symbols that a guess suppressed become candidates again. That is the
+// correct direction of error. The exposure is counted and reported in
+// summary.suppressedByReason and in every affected finding's evidence, so the
+// number of candidates a guess is keeping out of the report is never invisible.
+const MIN_EDGE_CONFIDENCE = 0.7
+const SELF_LOOP_EXCLUDED = "selfLoop"
+const INFERRED_EXCLUDED = "inferred"
+const LOW_CONFIDENCE_EXCLUDED = "lowConfidence"
+
+// Explicitly NOT usage. `contains` is the indexer's own ownership bookkeeping
+// (a file or class contains a member) and `exports` is a module offering a
+// symbol; neither is a consumer. The previous oracle in the corpus probe
+// accidentally included both and reported that 86% of orphan candidates were
+// "provably still used", which is an artifact of counting the indexer's own
+// bookkeeping as a consumer — see the fixture corpus (bb_patterns/probes/probe-p9).
+const NON_USAGE_TYPES = ["contains", "exports"]
+
+// The symbol types the orphan rules report on. This set is the REPORTING scope
+// only. It is deliberately NOT the scope used to decide whether a file is
+// referenced — that decision needs every symbol type, because a module-level
+// `const` or a class field is a perfectly good cross-file usage edge and the
+// previous revision looked both endpoints of an edge up in a map built from
+// these six types alone, discarding 35,835 of 46,730 real edges (76.7%).
+const REPORTED_SYMBOL_TYPES = new Set(["function", "method", "class", "interface", "struct", "enum"])
+const CLASS_LIKE_TYPES = new Set(["class", "interface", "struct", "enum"])
+
+// Languages whose indexed "symbols" are structural keys, not executable
+// declarations, live in analysis-exclusions.NON_CODE_LANGUAGES and are shared
+// with the anti-pattern rules. This engine used to carry its own list while the
+// rules branch excluded none of these languages at all, and its top-ranked
+// god-class finding on a real index was a JSON file's members. One definition,
+// because a second, weaker copy of a language rule is exactly how the qualified
+// references and the import-stem collisions went missing in the first place.
+//
+// These files are NOT excluded from the index, from bb_search, or from
+// orphaned_file detection. Only their individual symbols stop being
+// code-rule candidates.
+
+// Project manifests and build manifests. These are read by tooling, not
+// imported by source, so a directory-aware import match cannot clear them and
+// they must never be offered as dead code. `package.json` is the concrete case:
+// it was previously "protected" only because some module imported
+// `../package.json`, which is the stem heuristic accidentally doing the right
+// thing for the wrong reason.
+const MANIFEST_FILENAMES = new Set([
+  "package.json", "package-lock.json", "tsconfig.json", "jsconfig.json", "composer.json",
+  "composer.lock", "gemfile", "gemfile.lock", "rakefile", "gemfile",
+  "cargo.toml", "cargo.lock", "go.mod", "go.sum", "requirements.txt", "pipfile",
+  "pyproject.toml", "setup.py", "setup.cfg", "pom.xml", "build.gradle",
+  "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "mix.exs",
+  "pubspec.yaml", "pubspec.lock", "cabal.project", "stack.yaml", "shard.yml",
+  "dune-project", "dune", "makefile", "justfile", "dockerfile", "cmakelists.txt",
+  "deno.json", "deno.jsonc", "bun.lockb", "pnpm-workspace.yaml",
+])
+
+// Common entry-point names. A symbol matching one of these is not reported as
+// orphaned even with zero incoming edges.
+const ENTRY_POINT_NAMES = new Set(["main", "__main__", "start", "run", "init", "setup", "handler", "default"])
+const ENTRY_POINT_SUFFIXES = ["Handler", "Controller", "Middleware", "Route", "Routes", "Command", "Plugin"]
+
+// File basenames that are entry points by convention.
+const ENTRY_POINT_FILE_STEMS = new Set(["index", "main", "app", "mod"])
+
+// --- string helpers. No regex anywhere in this file: every one of these is
+// index arithmetic, and a regex here would be a second, weaker copy of a rule
+// that the indexer already applied when it stored the row.
+
+/** "src/a/b.ts" -> "b". Extension removed by finding the last "." in the
+ *  basename only, so a dotted directory name cannot be mistaken for one. */
+function stemOf(relativePath: string): string {
+  const slash = relativePath.lastIndexOf("/")
+  const base = slash >= 0 ? relativePath.slice(slash + 1) : relativePath
+  const dot = base.lastIndexOf(".")
+  return dot > 0 ? base.slice(0, dot) : base
+}
+
+function baseNameOf(relativePath: string): string {
+  const slash = relativePath.lastIndexOf("/")
+  return slash >= 0 ? relativePath.slice(slash + 1) : relativePath
+}
+
+/**
+ * A two-segment path key: "src/lsp/hub_protocol" for "src/lsp/hub_protocol.ts".
+ *
+ * This replaces the previous global set of import *stems*, which compared a
+ * file against a bare name with no directory information at all. That matched
+ * `src/utils/foo.ts` with `src/other/foo.ts` because they share a stem, and it
+ * matched a local `node.ts` with Node's own `node:fs` built-in import — on a
+ * 45,018-symbol repository, 185 real files were suppressed by a collision like
+ * that, including Markdown docs "imported" because a same-named TypeScript file
+ * was. Requiring the last two segments to agree removes both classes.
+ *
+ * Returns "" for a single-segment path: `import "express"` and a file called
+ * `express.ts` share no path evidence, and pretending otherwise is the defect.
+ */
+function pathKey2(relativePathOrSpecifier: string): string {
+  const segments = relativePathOrSpecifier.split("/").filter((s) => s.length > 0)
+  if (segments.length < 2) return ""
+  const last = segments[segments.length - 1]
+  const dot = last.lastIndexOf(".")
+  const lastStem = dot > 0 ? last.slice(0, dot) : last
+  return segments[segments.length - 2] + "/" + lastStem
+}
+
+/**
+ * Is this symbol UNREFERENCABLE BY DESIGN?
+ *
+ * Reported on 0.1.9: "Orphan false positives remain for bundled JS/Makefile/polyfills."
+ * Each of these is real code that no in-code reference can ever point at:
+ *
+ *  · BUILD OUTPUT / VENDORED CODE — a bundle's identifiers are consumed by the loader,
+ *    not by an import in this project. `isMinifiedOrVendorAsset` already knows the
+ *    shapes (it is the same predicate the cross-language and dependency paths use, so
+ *    the three cannot drift apart).
+ *  · MAKEFILE / CMAKE / DOCKERFILE TARGETS — a target is invoked BY NAME from a shell,
+ *    a CI file or a human, and the language has no reference construct at all. Its
+ *    "symbols" are rules; none of them can have an incoming edge.
+ *  · POLYFILLS AND SHIMS — loaded for their SIDE EFFECT by the runtime or the bundler
+ *    entry, so nothing imports them.
+ *
+ * Suppressing them is the safe direction: a missed orphan leaves cleanup on the table,
+ * while a false one invites an agent to delete live build config.
+ */
+export function isUnreferencableByDesign(file: string | null | undefined, language: string | null | undefined): boolean {
+  const lang = (language ?? "").toLowerCase()
+  if (lang === "make" || lang === "makefile" || lang === "cmake" || lang === "dockerfile" || lang === "just") return true
+  if (!file) return false
+  if (isMinifiedOrVendorAsset(file)) return true
+  const p = file.toLowerCase()
+  // polyfill.js / polyfills/array.js / core-js/polyfill-entry.ts / shim.mjs
+  const base = p.split("/").pop() ?? p
+  if (/^(polyfills?|shims?)[.\-]/.test(base)) return true
+  if (/(^|\/)(polyfills?|shims?)\.(js|mjs|cjs|ts)$/.test(p)) return true
+  return false
+}
+
+function isEntryPointName(name: string): boolean {
+  if (ENTRY_POINT_NAMES.has(name)) return true
+  return ENTRY_POINT_SUFFIXES.some((s) => name.endsWith(s))
+}
+
+function isManifestFile(relativePath: string): boolean {
+  return MANIFEST_FILENAMES.has(baseNameOf(relativePath).toLowerCase())
+}
+
+/**
+ * Join a relative module specifier onto a directory the way a module resolver
+ * does, collapsing "." and "..".
+ *
+ * Written out rather than delegated to path.posix.join because this file has no
+ * filesystem import and the rule has to be byte-identical on every runtime the
+ * engine runs on (bun:sqlite under Bun, better-sqlite3 under Node). Segment
+ * arithmetic is also the whole rule: "." contributes nothing, ".." pops one
+ * segment, anything else is appended. No regex, and no dependence on the host
+ * platform's path separator.
+ */
+function posixJoin(dir: string, spec: string): string {
+  const out: string[] = []
+  for (const segment of ((dir === "" ? "" : dir + "/") + spec).split("/")) {
+    if (segment === "" || segment === ".") continue
+    if (segment === "..") {
+      if (out.length > 0) out.pop()
+      continue
+    }
+    out.push(segment)
+  }
+  return out.join("/")
+}
+
+function isNonCodeFile(language: string | null): boolean {
+  return isNonCodeLanguage(language)
+}
+
+function locFor(sym: { line: number; lineEnd: number }): number {
+  return sym.lineEnd > sym.line ? sym.lineEnd - sym.line : 0
+}
+
+type SymRow = {
+  id: string
+  name: string
+  symbolType: string
+  visibility: string | null
+  line: number
+  lineEnd: number
+  file: string
+  fileId: string
+  language: string | null
+  fileLineCount: number | null
+}
+
+type FileRow = { id: string; relativePath: string; language: string | null; lineCount: number | null }
+
+// Strict orphan detection.
+//
+// Correctness model. Every clause below is a measured fix; the numbers are from
+// a 9-repository corpus in the fixture corpus (bb_patterns/REVIEW-PLAN.md).
+//
+//   1. A symbol is "used" iff it is the target of a resolved USAGE edge, or an
+//      unambiguous name-matched cross-file reference. `contains` and `exports`
+//      are indexer bookkeeping and are NOT usage.
+//   2. Visibility is NOT a filter. Many analyzers mark everything public.
+//   3. Reported symbol types are the six below, but the file-referenced map is
+//      built from ALL symbol types, because a `const`, a property, a variable or
+//      a type alias is a legitimate cross-file usage edge.
+//   4. Entry points are excluded by explicit name/suffix rules, and the count
+//      suppressed that way is reported in summary.suppressedByRule so the
+//      silence is visible.
+//   5. Non-code files (markdown, yaml, json, ...) contribute no symbol
+//      candidates. Their keys have no callers by construction.
+//   6. A file is referenced if a resolved cross-file usage edge lands in it, or
+//      an import specifier agrees with it on the last two path segments.
+//
+// Confidence is DERIVED FROM EVIDENCE, not a per-rule constant. It used to be a
+// constant (0.6 for symbols, 0.5 for files), which made `minConfidence` a
+// two-valued switch, made the sort degenerate to alphabetical path order, and
+// meant the default of 0.6 silently deleted the entire orphaned_file
+// rule — a rule the documentation describes and no user could reach.
+export async function detectOrphans(projectId: ProjectID, options: OrphanOptions = {}): Promise<PatternReport> {
+  const raw = await BrainDatabase.getRawInstance(projectId, { readonly: true })
+  const minConfidence = options.minConfidence ?? 0
+  const maxResults = options.maxResults ?? 100
+  const rules = new Set(options.rules ?? ["orphaned_function", "orphaned_class", "orphaned_file"])
+  const includeTests = options.includeTests ?? false
+
+  // ---- file universe -------------------------------------------------------
+  // Loaded once and joined in JS rather than re-joined per statement. The
+  // previous revision selected brain_file twice and brain_symbol twice, and
+  // could not join a symbol to its file's language at all.
+  const files = raw.prepare(
+    "SELECT id, relative_path AS relativePath, language, line_count AS lineCount FROM brain_file WHERE project_id = ?",
+  ).all(projectId) as FileRow[]
+  const fileById = new Map(files.map((f) => [f.id, f]))
+
+  // ---- symbols -------------------------------------------------------------
+  // No id→file map is loaded: the file-referenced decision is answered by the
+  // relationship statements' own joins, so a 310k-row map would be context the
+  // scan never reads (it measured 7.1 s on the reference index for nothing).
+  // The six reportable types, joined to their file's language and line count.
+  const reportedTypes = [...REPORTED_SYMBOL_TYPES]
+  const symbols = raw.prepare(
+    "SELECT s.id, s.name, s.symbol_type AS symbolType, s.visibility, " +
+      "COALESCE(s.line_start,0) AS line, COALESCE(s.line_end,0) AS lineEnd, " +
+      "f.relative_path AS file, f.id AS fileId, f.language AS language, f.line_count AS fileLineCount " +
+      "FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
+      "WHERE s.project_id = ? AND s.symbol_type IN (" + reportedTypes.map(() => "?").join(",") + ")",
+  ).all(projectId, ...reportedTypes) as SymRow[]
+
+  // ---- the relationship table, reduced in SQL -----------------------------
+  //
+  // This used to be THREE statements over the same rows — the gate's input, the
+  // coverage-gap indicator's two inputs — which on a 56,738-symbol index cost
+  // 27.4s of a 27.5s scan. It was then ONE statement that read every usage
+  // row into JS, which on `move` (223,880 symbols, 898,806 relationships) read
+  // 710,671 rows and took 187s.
+  //
+  // The breakdown of that 187s, from probe-l4 on the same database:
+  //
+  //   COUNT(*) over the same filter, index-only        636ms
+  //   SQLite reading all three non-indexed columns     17,320ms
+  //   the same rows as JS objects                      65,969ms
+  //   the same rows via .iterate(), no array at all    35,552ms
+  //
+  // Four passes over one query took 73s / 52s / 51s / 55s, so this is not a cold
+  // cache. About 17s is SQLite and about 49s is better-sqlite3 materializing
+  // rows that the caller immediately collapses into sets.
+  //
+  // The observation that makes it cheap: EVERY quantity below is
+  // DISTINCT-reducible, and every bound is the SYMBOL count, not the
+  // RELATIONSHIP count.
+  //
+  //   usedIds                 distinct target ids, clean AND anchored   <= symbols
+  //   symbolsWithAnyIncoming  distinct target ids, non-self-loop        <= symbols
+  //   nameEvidence            distinct target_externals, plus names    <= names
+  //   fileIncomingUsage       per file: one COUNT(*), one COUNT(DISTINCT)  <= files
+  //   rejectedFor             distinct (target id, reason) pairs
+  //   the refusal counters    GROUP BY relationship_type, reason      <= 8 x 3
+  //   referencedFiles         distinct target files, clean cross-file  <= files
+  //
+  // On `move` that is about 5,700 files and 223,880 symbols of output instead of
+  // 710,671 rows, and none of it needs the wide `metadata` column, because the
+  // evidenceClass test becomes a CASE expression in SQL.
+  //
+  // The gate's three conditions, their ORDER, and the coverage rule are unchanged
+  // and are stated once, in GATE_SQL below, so that all six statements below
+  // cannot drift apart from each other. That is the whole risk of this shape: six
+  // copies of one rule is six chances to spell it differently. A rewrite here is
+  // only acceptable if behaviour is provably identical, which is checked by
+  // probe-fp-fingerprint — a hash over every finding's file, symbol, line, rule,
+  // confidence, evidence text, limitations and remediation, plus every summary
+  // counter, across nine real repositories.
+  //
+  // TWO CHANNELS, because "this name appears in the project" and "this symbol
+  // was consumed by another symbol" are different claims, and the share of edges
+  // that name no consumer is a property of the PROJECT, not of the type:
+  //
+  //   repo      calls  uses  imports  references   (share with a NULL source)
+  //   rake        2%    0%      5%        97%
+  //   ripgrep     2%    4%      0%         0%
+  //   rebar3      0%    0%      0%         0%
+  //   clojure     0%    3%      0%         0%
+  //   lodash     83%   31%     65%        61%
+  //   luarocks   17%   14%     83%        13%
+  //
+  // Treating lodash's 3,775 unanchored `calls` edges as proof that a specific
+  // symbol was consumed is the error the old code made: 95.1% of that corpus's
+  // reported orphans were then provably used. Treated as NAME evidence and gated
+  // on uniqueness, the same edges can only clear a candidate whose name nobody
+  // else claims — which is the claim they actually support.
+  //
+  // THE GATE, ONCE. Order matters and is load-bearing: a self-loop is counted as
+  // a self-loop even when the same row is also `inferred` and below the
+  // confidence floor, so the counters and the per-finding disclosure name the
+  // first applicable reason and no other. `evidence_class` is the table's
+  // VIRTUAL GENERATED column over `json_extract(metadata, '$.evidenceClass')`, so
+  // naming it reads the same value the expression would while letting the
+  // covering index answer the statement; a row with no evidenceClass yields NULL,
+  // which compares unequal to 'inferred' in SQL exactly as `null === "inferred"`
+  // is false in JS.
+  //
+  //   selfLoop       source_symbol_id = target_symbol_id. The symbol consumes
+  //                  itself. Rake publishes these for Ruby `override` keywords
+  //                  and they were the reason rake reported no candidates at all.
+  //   inferred       the heuristic tier, which the analyzer documentation
+  //                  discloses has no oracle.
+  //   lowConfidence  the guess tier, below MIN_EDGE_CONFIDENCE.
+  //
+  // NAMED PARAMETERS, not `?`. This is not a style preference. SQLite binds `?`
+  // in TEXTUAL order, and a `?` inside a SELECT-list expression binds BEFORE the
+  // WHERE clause's placeholders — so the statement below, which reads the gate in
+  // its SELECT list and repeats it in its WHERE, was written as
+  //
+  //   .all(projectId, ...USAGE_TYPES, MIN_EDGE_CONFIDENCE, MIN_EDGE_CONFIDENCE)
+  //
+  // and bound 0.7 to `r.project_id = ?`. The query matched nothing, statement (1)
+  // returned zero rows, `rejectedFor` stayed empty, and every "REFUSED EVIDENCE:
+  // N row(s) about this symbol" disclosure silently disappeared from the output
+  // on every corpus — with the finding COUNT unchanged, so nothing looked wrong.
+  // The fingerprint diff is what named it: coverage-gap text byte-identical,
+  // refusal text gone.
+  //
+  // Six copies of one rule with positional binding is six chances to order them
+  // wrong, and the failure is silent rather than an error. With names there is no
+  // order to get wrong, and a missing name is an error instead of a wrong answer.
+  const typeParams: Record<string, string> = {}
+  const typeList = USAGE_TYPES
+    .map((t, i) => {
+      typeParams[`t${i}`] = t
+      return `@t${i}`
+    })
+    .join(",")
+  const usageFilter = `r.project_id = @projectId AND r.relationship_type IN (${typeList})`
+  // A row the gate rejects. `CLEAN_SQL` is its exact complement.
+  const GATE_SQL =
+    `(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
+    `AND r.source_symbol_id = r.target_symbol_id THEN '${SELF_LOOP_EXCLUDED}' ` +
+    `WHEN r.evidence_class = 'inferred' THEN '${INFERRED_EXCLUDED}' ` +
+    `WHEN r.confidence < @minConf THEN '${LOW_CONFIDENCE_EXCLUDED}' ELSE NULL END)`
+  const CLEAN_SQL = `${GATE_SQL} IS NULL`
+  // The one object every statement below binds. Spelled out once so that adding a
+  // statement cannot forget a name.
+  const BIND = { projectId, minConf: MIN_EDGE_CONFIDENCE, ...typeParams }
+  // Coverage counts every non-bookkeeping row, gated or not, because it answers
+  // "did the analyzer REACH this file?", which is not the question the gate
+  // answers. `contains` and `exports` are excluded for the same reason they are
+  // excluded from usage everywhere else: they are the indexer's own bookkeeping,
+  // and counting `exports` made Rake::TestTask look referenced because its own
+  // module offers it — the definition of a declaration nobody called.
+  const NOT_SELF_LOOP_SQL =
+    `(r.target_symbol_id IS NOT NULL AND (r.source_symbol_id IS NULL OR r.source_symbol_id <> r.target_symbol_id))`
+
+  // Declared before the statements that fill them. `usedIds` sat below the loop
+  // that filled it in the first draft of the two-channel version, so every call
+  // that reached the loop body threw a TDZ ReferenceError. It was invisible for
+  // a while because a probe pointed at a wrong BB_DATA_DIR, better-sqlite3
+  // CREATED an empty database there, the loop never ran, and the tool reported a
+  // clean project. A crash and a clean result are indistinguishable if the corpus
+  // is not asserted real first.
+  const usedIds = new Set<string>()
+  const usedNames = new Set<string>()
+  const fileIncomingUsage = new Map<string, { edges: number; sources: number }>()
+  const symbolsWithAnyIncoming = new Set<string>()
+  // symbolId -> how many ROWS about it were refused, and for which REASONS.
+  //
+  // Two numbers, not one, and the distinction matters: `rows` is what the
+  // disclosure counts ("3 row(s) about this symbol were excluded") and
+  // `reasons` is what it itemises. Collapsing them into one array looks like a
+  // simplification and is a lie — a symbol with three refused self-loop rows and
+  // one refused low-confidence row has four rows and two reasons, and reporting
+  // either as the other misstates the index. The reason list is deduplicated for
+  // readability; the row count is not deduplicated at all, because it is a count.
+  const rejectedFor = new Map<string, { rows: number; reasons: string[] }>()
+  const edgeRejects = { [SELF_LOOP_EXCLUDED]: 0, [INFERRED_EXCLUDED]: 0, [LOW_CONFIDENCE_EXCLUDED]: 0 }
+  const edgeRejectsByType: Record<string, Record<string, number>> = {}
+
+  // (1) The refusal counters, and which symbols a guess was keeping out of the
+  //     report. This is worth recording even though it clears nothing: the
+  //     concrete case that motivates it is `listen` in
+  //     lib/Mojo/IOLoop/Server.pm, which has NO incoming call edge at all — the
+  //     index never recorded its callers — and the only thing standing between
+  //     it and a report was an `overrides` row that is simultaneously a
+  //     self-loop, `inferred`, and published at 0.5. Calling it dead is the
+  //     honest reading of the index; not telling the reader that a rejected
+  //     guess pointed here is not.
+  {
+    const rows = raw.prepare(
+      `SELECT r.relationship_type AS rt, ${GATE_SQL} AS reason, r.target_symbol_id AS id, COUNT(*) AS n ` +
+        `FROM brain_relationship r WHERE ${usageFilter} AND ${GATE_SQL} IS NOT NULL ` +
+        `GROUP BY r.relationship_type, reason, r.target_symbol_id`,
+    ).all(BIND) as Array<{
+      rt: string; reason: string; id: string | null; n: number
+    }>
+    for (const row of rows) {
+      edgeRejects[row.reason as keyof typeof edgeRejects] += row.n
+      const bucket = (edgeRejectsByType[row.rt] ??= {})
+      bucket[row.reason] = (bucket[row.reason] ?? 0) + row.n
+      if (row.id) {
+        // One GROUP BY row per (relationship type, reason, target), so `n` is how
+        // many rows of that kind were refused. The row total sums across reasons
+        // and types; the reason list is deduplicated and kept in the gate's own
+        // order, so the text is stable between runs.
+        const entry = rejectedFor.get(row.id) ?? { rows: 0, reasons: [] }
+        entry.rows += row.n
+        if (!entry.reasons.includes(row.reason)) entry.reasons.push(row.reason)
+        rejectedFor.set(row.id, entry)
+      }
+    }
+  }
+
+  // (2) The ID channel and (5) the per-symbol coverage channel are two flags over
+  //     the SAME relationship scan, so they share one GROUP BY instead of reading
+  //     the table twice:
+  //       used      an ANCHORED clean edge consumed this target (clears the candidate)
+  //       incoming  ANY anchored non-self-loop row points here (coverage, gated or not)
+  //     The two predicates are deliberately different and stay different; only the
+  //     scan is shared.
+  {
+    const rows = raw.prepare(
+      `SELECT r.target_symbol_id AS id, ` +
+        `MAX(CASE WHEN ${CLEAN_SQL} AND r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS used, ` +
+        `MAX(CASE WHEN r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
+        `AND r.source_symbol_id <> r.target_symbol_id THEN 1 ELSE 0 END) AS incoming ` +
+        `FROM brain_relationship r WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL ` +
+        `GROUP BY r.target_symbol_id`,
+    ).all(BIND) as Array<{ id: string; used: number; incoming: number }>
+    for (const row of rows) {
+      if (row.used) usedIds.add(row.id)
+      if (row.incoming) symbolsWithAnyIncoming.add(row.id)
+    }
+  }
+
+  // (3) The name channel, in two parts. An UNANCHORED clean row is ABOUT this
+  //     target but names no consumer, so it is a name match and only clears an
+  //     unambiguous name. The leaf of `target_external` is the name the edge is
+  //     about on either kind of row, so a qualified reference
+  //     ("com.example.Service", "Mod.fn") can still match a stored bare name.
+  {
+    /** The tail of a reference: after the last colon, then after the last dot. */
+    const leafName = (value: string): string => {
+      const afterColon = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value
+      const dot = afterColon.lastIndexOf(".")
+      return dot > 0 ? afterColon.slice(dot + 1) : afterColon
+    }
+    // A row the index publishes as a guess establishes NOTHING — not even that a
+    // name was used. The first version of the JS loop forwarded the rejected
+    // row's name into the name channel "so the identifier was not lost", and the
+    // effect was ZERO candidates on every corpus: once every rejected identifier
+    // became name evidence, `usedNames` covered nearly every symbol in the
+    // project and the ambiguity rule cleared them all. A guess is not a sighting.
+    const externals = raw.prepare(
+      `SELECT DISTINCT r.target_external AS ext FROM brain_relationship r ` +
+        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL`,
+    ).all(BIND) as Array<{ ext: string }>
+    for (const row of externals) usedNames.add(leafName(row.ext))
+
+    const names = raw.prepare(
+      `SELECT DISTINCT t.name AS name FROM brain_relationship r ` +
+        `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
+        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.source_symbol_id IS NULL`,
+    ).all(BIND) as Array<{ name: string }>
+    for (const row of names) usedNames.add(row.name)
+  }
+
+  // (4) Per-file coverage for the coverage-gap indicator: two aggregates per
+  //     file rather than one row per (file, source) pair, which was 319,201
+  //     rows on `move` before this was measured.
+  {
+    const rows = raw.prepare(
+      `SELECT t.file_id AS f, COUNT(*) AS edges, ` +
+        `COUNT(DISTINCT COALESCE(r.source_symbol_id, '?')) AS sources ` +
+        `FROM brain_relationship r JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
+        `WHERE ${usageFilter} AND ${NOT_SELF_LOOP_SQL} AND t.file_id IS NOT NULL GROUP BY t.file_id`,
+    ).all(BIND) as Array<{ f: string; edges: number; sources: number }>
+    for (const row of rows) fileIncomingUsage.set(row.f, { edges: row.edges, sources: row.sources })
+  }
+
+  // (5) Per-symbol coverage is now computed by the shared aggregate in (2): the
+  //     `incoming` flag there is exactly the ANCHORED non-self-loop test this block
+  //     used to run as a separate statement. The asymmetry with (4) is unchanged —
+  //     coverage counters include every target of an anchored row, while the file
+  //     aggregates include unanchored rows too.
+  // (6) Cross-file referenced files, for the symbol-level channel. Built from ALL
+  //     symbol types, with both endpoints resolvable to files, from the SAME
+  //     gated edge set the ID channel used. This replaces a map keyed on six
+  //     types that made a module-level `const`, a class field, or a type alias
+  //     invisible as evidence.
+  const referencedFiles = new Set<string>()
+  {
+    const rows = raw.prepare(
+      `SELECT DISTINCT t.file_id AS f FROM brain_relationship r ` +
+        `JOIN brain_symbol s ON s.id = r.source_symbol_id ` +
+        `JOIN brain_symbol t ON t.id = r.target_symbol_id ` +
+        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND s.file_id IS NOT NULL ` +
+        `AND t.file_id IS NOT NULL AND s.file_id <> t.file_id`,
+    ).all(BIND) as Array<{ f: string }>
+    for (const row of rows) referencedFiles.add(row.f)
+  }
+
+  // Ambiguity is computed over the REPORTING scope — the reported symbol types,
+  // exactly the rows already loaded into `symbols` from the same project and file
+  // join. Counting names there is the same decision the separate GROUP BY made, with
+  // one fewer scan of the symbol table.
+  const ambiguousNames = new Set<string>()
+  {
+    const nameCounts = new Map<string, number>()
+    for (const symbol of symbols) nameCounts.set(symbol.name, (nameCounts.get(symbol.name) ?? 0) + 1)
+    for (const [name, count] of nameCounts) if (count > 1) ambiguousNames.add(name)
+  }
+
+  // referencedFiles is built by statement (6) above, in SQL. The previous
+  // version walked the in-memory edge list and consulted a symbol→file map, which
+  // meant the edge list had to hold every clean row rather than a set of
+  // distinct files. Symbol-level attribution now comes from the statements' joins,
+  // where no aggregate can replace it.
+
+  // ---- import resolution ----------------------------------------------------
+  // An `imports` row now carries its SOURCE, so the specifier can be resolved
+  // the way a module resolver would: relative to the importing file's own
+  // directory, then matched against the real indexed path set. This replaces
+  // two rounds of name matching that could not express "some OTHER file imports
+  // this one":
+  //
+  //   flat stem set     `node:fs` cleared a local `node.ts`; src/utils/foo.ts
+  //                     cleared src/other/foo.ts; 185 real files suppressed.
+  //   two-segment key   correct, but could not resolve `./used`, because a
+  //                     relative specifier's leading `.` and `..` are
+  //                     navigation rather than identity and the importer was
+  //                     unknown.
+  //   resolve then match the importer is known, so `./used` from src/main.ts
+  //                     resolves to src/used.ts and nothing else.
+  //
+  // Bare specifiers ("express", "node:fs", "com.example.Service") are package
+  // or namespace references and are deliberately NOT resolved: they say nothing
+  // about which local file, if any, was meant. That is the exact mistake the
+  // flat stem set made.
+  //
+  // Where the index still cannot attribute an import to a file, the row is
+  // counted and the fallback stem rule is used ONLY for those rows, and only
+  // when the stem names exactly one file in the project. Measured provenance
+  // with the current analyzers: 96/96 attributable on ripgrep, 18/19 on rake,
+  // 0/3554 before the analyzer work — so the fallback is now a rare path
+  // rather than the main one, and the report says how often it was needed.
+  const importReferencedFiles = new Set<string>()
+  const importUnattributedStems = new Set<string>()
+  let importRowsSeen = 0
+  let importRowsResolved = 0
+  let importRowsUnattributed = 0
+  // W14 — THE HALF OF EACH IMPORT ROW THE FILE CHANNEL THROWS AWAY.
+  //
+  // A file-level `imports` row is NOT proof that every symbol the imported module
+  // declares is used. A module import names a FILE; only the imported BINDING names a
+  // DECLARATION. The engine had no way to say that, because it could not say which file
+  // made an import at all: it reads the importer from
+  // `brain_relationship.source_symbol_id`, set on 91 of 33,063 rows, where
+  // `brain_import.file_id` is the importer on 33,047 of 33,047. On the other 32,972 the
+  // read is `undefined`, the row falls into the stem fallback, and that fallback clears
+  // FILES and never a SYMBOL. `TaintAnalyzer` is imported AND instantiated at
+  // `src/ast/pool-worker.ts:1725-1726`, the store holds the row, and the symbol was
+  // still reported as this repository's #1 dead class.
+  //
+  // These four maps are built from `brain_import` and are PURELY ADDITIVE — they change
+  // no existing decision, and the file channel's inputs are left byte-identical:
+  //
+  //   importersOfFile          target file id -> { importer file ids }
+  //   rootsOfFile              importer file id -> { root identifier each
+  //                                                qualified_calls entry names: `a.b` -> `a` }
+  //   importTargetsByImporter  importer file id -> { target file ids } (the inverse, so
+  //                            unambiguous attribution needs no scan of every module)
+  //   declaredNamesByFile      file id -> name -> declaring symbol id, or `null` when the
+  //                            name is declared TWICE in that file: "which of these two
+  //                            did the import bind?" is unanswerable from the file alone,
+  //                            and answering it is the over-claim the project-wide
+  //                            ambiguity rule already refuses.
+  const importersOfFile = new Map<string, Set<string>>()
+  const rootsOfFile = new Map<string, Set<string>>()
+  const importTargetsByImporter = new Map<string, Set<string>>()
+  const declaredNamesByFile = new Map<string, Map<string, string | null>>()
+  {
+    const indexedPaths = new Set<string>()
+    const fileDirById = new Map<string, string>()
+    const fileIdByPath = new Map<string, string>()
+    for (const f of files) {
+      indexedPaths.add(f.relativePath)
+      fileIdByPath.set(f.relativePath, f.id)
+      const slash = f.relativePath.lastIndexOf("/")
+      fileDirById.set(f.id, slash > 0 ? f.relativePath.slice(0, slash) : "")
+    }
+    // Module paths a specifier may stand for, in resolution order: the bare
+    // path first (a specifier that already names the extension), then the
+    // common source extensions, then the per-language index forms.
+    const RESOLVABLE_SUFFIXES = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".rb", ".go", ".rs", ".lua", ".ex", ".exs", ".clj", ".java", ".kt", ".c", ".h", ".cpp", ".cs", ".php", ".pl", ".sh", ".erl", ".jl", ".swift", ".scala", ".json", ".yaml", ".yml", ".toml", ".md"]
+    const INDEX_STEMS = ["index", "mod", "init", "__init__"]
+    const resolveAgainst = (spec: string, importerDir: string): string | null => {
+      // Two bases, in order of authority:
+      //   relative ("../x")  — resolved against the IMPORTER's directory. This
+      //     is what a module resolver does and it is unambiguous now that the
+      //     importer is known.
+      //   root-relative ("rake/file_list", "src/lsp/hub") — resolved against the
+      //     project root. Ruby, Python, and JS-partial conventions all use it,
+      //     and it is safe precisely because it must name a path that EXISTS in
+      //     the index: a package specifier like "node" or "express" names no
+      //     indexed file and so matches nothing. That is the property the old
+      //     flat stem set lacked, which is why "node:fs" could clear a local
+      //     node.ts.
+      const bases = spec.startsWith(".") ? [importerDir] : [""]
+      for (const base of bases) {
+        const joined = posixJoin(base, spec)
+        for (const suffix of RESOLVABLE_SUFFIXES) {
+          const candidate = joined + suffix
+          if (indexedPaths.has(candidate)) return candidate
+        }
+        for (const stem of INDEX_STEMS) {
+          for (const suffix of RESOLVABLE_SUFFIXES) {
+            if (!suffix) continue
+            const candidate = joined + "/" + stem + suffix
+            if (indexedPaths.has(candidate)) return candidate
+          }
+        }
+      }
+      return null
+    }
+    const importTargets = raw.prepare(
+      "SELECT r.target_external AS ext, r.source_symbol_id AS src, s.file_id AS srcFile " +
+        "FROM brain_relationship r LEFT JOIN brain_symbol s ON s.id = r.source_symbol_id " +
+        "WHERE r.project_id = ? AND r.relationship_type = 'imports'",
+    ).all(projectId) as Array<{ ext: string | null; src: string | null; srcFile: string | null }>
+    for (const row of importTargets) {
+      if (!row.ext) continue
+      importRowsSeen++
+      const spec = row.ext.includes(":") ? row.ext.slice(0, row.ext.indexOf(":")) : row.ext
+      const importerDir = row.srcFile ? fileDirById.get(row.srcFile) : undefined
+      if (importerDir === undefined) {
+        // The index cannot say which file made this import. Fall back to a stem
+        // match, only where that stem is unambiguous, and count it.
+        importRowsUnattributed++
+        const stem = stemOf(spec)
+        if (stem) importUnattributedStems.add(stem)
+        continue
+      }
+      const resolved = resolveAgainst(spec, importerDir)
+      if (resolved === null) continue
+      importRowsResolved++
+      const resolvedId = fileIdByPath.get(resolved)
+      // "Some OTHER file imports this one" is now expressible, which the
+      // previous code's comment claimed and its query could not do.
+      if (resolvedId && resolvedId !== row.srcFile) importReferencedFiles.add(resolvedId)
+    }
+
+    // ---- W14: the importer half, read from brain_import ---------------------------
+    //
+    // `brain_import.file_id` is the importer on every row and `.import_path` is the
+    // CLEAN specifier. The relationship row's `target_external` instead packs
+    // `<importer>\x00<specifier>:<binding>`, so a FIRST-colon slice of it yields the
+    // importer's own directory rather than the specifier (GAP1b) — the resolving side
+    // therefore must not be that column. Above, `resolveAgainst` is the walk that agrees
+    // with the file channel; reusing it here is the point. Nothing in this block writes
+    // any variable the code above reads.
+    // OVER EVERY SYMBOL TYPE, not the six the report ranks. A module-level `const`, a
+    // class field or a type alias is a perfectly good import target, and a name declared
+    // as BOTH a `function` and a `property` in one file is ambiguous even though only the
+    // first is in the reporting scope: 467 (file name) pairs in this corpus hold a
+    // reported type beside a non-reported one, so a six-type map would call `read`
+    // unique and clear it on an importer that is naming the property.
+    const allDeclRows = raw.prepare(
+      "SELECT id, name, file_id AS fileId FROM brain_symbol WHERE project_id = ?",
+    ).all(projectId) as Array<{ id: string; name: string; fileId: string }>
+    for (const d of allDeclRows) {
+      const map = declaredNamesByFile.get(d.fileId) ?? new Map<string, string | null>()
+      map.set(d.name, map.has(d.name) ? null : d.id)
+      declaredNamesByFile.set(d.fileId, map)
+    }
+    {
+      const callRows = raw.prepare(
+        "SELECT file_id AS fileId, qualified_calls AS calls FROM brain_symbol " +
+          "WHERE project_id = ? AND qualified_calls IS NOT NULL",
+      ).all(projectId) as Array<{ fileId: string; calls: string | null }>
+      for (const c of callRows) {
+        if (!c.calls) continue
+        let parsed: unknown
+        try { parsed = JSON.parse(c.calls) } catch { continue }
+        if (!Array.isArray(parsed)) continue
+        const set = rootsOfFile.get(c.fileId) ?? new Set<string>()
+        for (const entry of parsed) {
+          if (typeof entry !== "string") continue
+          const head = entry.split("(", 1)[0]
+          const dot = head.indexOf(".")
+          if (head) set.add(dot > 0 ? head.slice(0, dot) : head)
+        }
+        rootsOfFile.set(c.fileId, set)
+      }
+    }
+    {
+      const imports = raw.prepare(
+        "SELECT file_id AS fileId, import_path AS importPath FROM brain_import WHERE project_id = ?",
+      ).all(projectId) as Array<{ fileId: string; importPath: string }>
+      for (const imp of imports) {
+        if (!imp.importPath) continue
+        // Only a RELATIVE specifier names a local module. A bare one ("express", "fs",
+        // "node:fs") is a package or namespace reference and says nothing about which
+        // local file, if any, was meant — the mistake the old flat stem set made.
+        const importerPath = fileById.get(imp.fileId)?.relativePath
+        if (importerPath === undefined) continue
+        const importerDir = fileDirById.get(imp.fileId)
+        if (importerDir === undefined) continue
+        const target = resolveAgainst(imp.importPath, importerDir)
+        if (target === null) continue
+        const targetId = fileIdByPath.get(target)
+        if (targetId === undefined || targetId === imp.fileId) continue
+        const back = importersOfFile.get(targetId) ?? new Set<string>()
+        back.add(imp.fileId)
+        importersOfFile.set(targetId, back)
+        const fwd = importTargetsByImporter.get(imp.fileId) ?? new Set<string>()
+        fwd.add(targetId)
+        importTargetsByImporter.set(imp.fileId, fwd)
+      }
+    }
+  }
+
+  /** Stems that name exactly one indexed file. A stem shared by two or more
+   *  files carries no information about which one was imported. */
+  const uniqueFileStems = new Set<string>()
+  {
+    const stemCounts = new Map<string, number>()
+    for (const f of files) {
+      const stem = stemOf(f.relativePath)
+      stemCounts.set(stem, (stemCounts.get(stem) ?? 0) + 1)
+    }
+    for (const [stem, count] of stemCounts) if (count === 1) uniqueFileStems.add(stem)
+  }
+
+  /** Does an import resolve to this file, or fall back to an unambiguous stem? */
+  const importedBySomething = (fileId: string, relativePath: string): boolean => {
+    if (importReferencedFiles.has(fileId)) return true
+    if (importUnattributedStems.size === 0) return false
+    const stem = stemOf(relativePath)
+    return uniqueFileStems.has(stem) && importUnattributedStems.has(stem)
+  }
+
+  // ---- the coverage-gap indicator, computed above -------------------------
+  //
+  // Both of its inputs are filled in the single relationship pass, and the
+  // reasoning for the indicator lives here so it is not lost with the code that
+  // used to fetch them.
+  //
+  // It covers a case the refused-evidence disclosure does not. That disclosure
+  // fires for a symbol that HAD rows and had all of them refused. It does not
+  // cover a symbol with no rows at all, refused or otherwise — which is exactly
+  // the case the rake corpus forced: Rake::TestTask,
+  // Rake::FileCreationTask and Rake::EarlyTime have no incoming relationship of
+  // any kind. They are used — lib/rake.rb:51 and :57 `require_relative` their
+  // files, and dsl_definition.rb:83 calls `Rake::FileCreationTask.define_task` —
+  // and the index records none of it.
+  //
+  // The signature is available and is precise:
+  //
+  //   lib/rake/testtask.rb             21 incoming rows, TestTask itself has 0
+  //   lib/rake/file_creation_task.rb     2 incoming rows, both `overrides`
+  //                                     SELF-LOOPS on needed?/timestamp;
+  //                                     FileCreationTask itself has 0
+  //   lib/rake/early_time.rb            0 from 0, and EarlyTime is genuinely
+  //                                     self-contained, so it is correctly
+  //                                     reported with NO disclaimer
+  //
+  // The analyzer reached the file, recorded its other members, and did not
+  // record this one. That is a coverage gap, and "no incoming edge" and "the
+  // index did not look here enough" are indistinguishable from inside the engine
+  // and very different to a reader. A finding in that state says so, and the
+  // probe in the fixture corpus asserts the disclosure does NOT fire where there is no
+  // asymmetry to report — a caveat that fires everywhere is read nowhere.
+  //
+  // `contains` and `exports` are excluded from both inputs, for the same reason
+  // they are excluded from usage everywhere else: they are the indexer's own
+  // bookkeeping. Counting `exports` made Rake::TestTask look referenced,
+  // because its own module offers it — which is the definition of a declaration
+  // nobody called.
+  //
+  // fileIncomingUsage counts unanchored rows too. This measures whether the
+  // analyzer PRODUCED ANY ROW about a symbol in the file, which is a coverage
+  // question; restricting it to anchored clean rows made FileCreationTask
+  // invisible to the disclosure even though its file has two incoming rows.
+
+
+  // ---- suppression accounting ---------------------------------------------
+  // Every skip below is counted. The previous revision silently dropped
+  // candidates for seven different reasons and reported none of them, so a
+  // project with 5,000 real orphans and 5,000 skipped entry points looked
+  // identical to a clean project.
+  const suppressed = {
+    testPath: 0,
+    hardNoise: 0,
+    noiseSymbolName: 0,
+    entryPointName: 0,
+    nonCodeFile: 0,
+    manifestFile: 0,
+    ruleNotRequested: 0,
+    belowMinConfidence: 0,
+    usageUnresolved: 0,
+    unreferencableByDesign: 0,
+  }
+
+  // Path predicates are pure functions of the path; the scan evaluated them
+  // once per symbol. Memoized by path.
+  const testPathMemo = new Map<string, boolean>()
+  const noisePathMemo = new Map<string, boolean>()
+  const isTestFile = (p: string): boolean => {
+    let v = testPathMemo.get(p)
+    if (v === undefined) { v = AnalysisExclusions.isTestPath(p); testPathMemo.set(p, v) }
+    return v
+  }
+  const isNoiseFile = (p: string): boolean => {
+    let v = noisePathMemo.get(p)
+    if (v === undefined) { v = AnalysisExclusions.isHardNoisePath(p); noisePathMemo.set(p, v) }
+    return v
+  }
+
+  type OrphanCandidate = { conf: number; file: string; loc: number; symbol?: SymRow; fileRow?: FileRow; rejected?: { rows: number; reasons: string[] }; fileUsage?: { edges: number; sources: number } }
+  const candidates: OrphanCandidate[] = []
+
+  const buildSymbolFinding = (sym: SymRow, confidence: number, fileReferenced: boolean, nameAmbiguous: boolean, rejected: { rows: number; reasons: string[] } | undefined, fileUsage: { edges: number; sources: number } | undefined): PatternFinding => {
+    const classLike = CLASS_LIKE_TYPES.has(sym.symbolType)
+    const rule = classLike ? "orphaned_class" : "orphaned_function"
+    return {
+      rule: rule as any,
+      engine: ENGINE,
+      severity: "info",
+      confidence,
+      location: { file: sym.file, line: sym.line, symbol: sym.name },
+      linesOfCode: locFor(sym),
+      description: `${classLike ? "Type" : "Function"} '${sym.name}' has no incoming ${USAGE_TYPES.join("/")} relationship.`,
+      remediation: "Verify it is not referenced dynamically, via reflection, framework registration, or build/test config before considering removal.",
+      evidence: [
+        { kind: "relationship", description: `No resolved incoming relationship of type ${USAGE_TYPES.join("/")} names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)` },
+        { kind: "reference", description: nameAmbiguous ? `No name-matched reference either, but '${sym.name}' is declared ${2}+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.` : `No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.` },
+        { kind: "heuristic", description: fileReferenced ? `Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.` : `Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).` },
+        ...(rejected !== undefined
+          ? [{
+              kind: "heuristic" as const,
+              description: `REFUSED EVIDENCE: ${rejected.rows} row(s) about this symbol were excluded as unverified (${rejected.reasons.join(", ")}). A row like that is not proof of a consumer — on rake an \`overrides\` row that is simultaneously a self-loop, evidenceClass "inferred" and published at 0.5 was the only thing standing between \`listen\` in lib/Mojo/IOLoop/Server.pm and this report, and that symbol has no recorded callers at all. If you believe the excluded row, the declaring ancestor or caller is outside the indexed files and the analyzer did not capture it; this finding is then a coverage gap, not dead code.`,
+            }]
+          : []),
+        ...(fileUsage ? [{
+            kind: "heuristic" as const,
+            description: `COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives ${fileUsage.edges} incoming usage edge(s) from ${fileUsage.sources} distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed.`,
+          }]
+          : []),
+      ],
+      limitations: [
+        "Name-only matching cannot see dynamic dispatch, reflection, or string-based lookups.",
+        ...(rejected !== undefined
+          ? [`${rejected.rows} relationship row(s) about this symbol were excluded as unverified. If the analyzer failed to capture a real caller, this finding is a coverage gap rather than dead code; the excluded rows are itemised in the evidence above.`]
+          : []),
+        ...(fileUsage
+          ? [`This symbol has no recorded incoming reference while its file has ${fileUsage.edges} from ${fileUsage.sources} source(s), so the absence of evidence here is probably the analyzer's, not the code's. Verify against the source before acting on it.`]
+          : []),
+        ...(nameAmbiguous ? [`The name '${sym.name}' is declared more than once; unresolved name-only references are treated as uncertain and do not suppress this candidate.`] : []),
+        "Framework entry points not matched by the built-in name/suffix rules may be false positives.",
+        "Build configs, plugin manifests (XML), and test conventions are not scanned.",
+      ],
+    }
+  }
+
+  const buildFileFinding = (row: FileRow, confidence: number): PatternFinding => {
+    const hasSymbols = symbols.some((s) => s.fileId === row.id)
+    return {
+      rule: "orphaned_file",
+      engine: ENGINE,
+      severity: "info",
+      confidence,
+      location: { file: row.relativePath, line: 1 },
+      linesOfCode: row.lineCount ?? 0,
+      description: `File '${row.relativePath}' has no incoming references from other files (no cross-file symbol usage, and no import specifier agreeing with its path).`,
+      remediation: "Confirm the file is not an entry point, dynamically loaded, or referenced by build/test tooling before removal.",
+      evidence: [
+        { kind: "relationship", description: "No resolved cross-file usage relationship lands in this file." },
+        { kind: "import", description: `No import specifier resolves to this file. The index attributed ${importRowsResolved} of ${importRowsSeen} import row(s) to a source file and resolved ${importReferencedFiles.size} target file(s); ${importRowsUnattributed} row(s) could not be attributed and fell back to a stem match, which applies only to a stem naming exactly one file in the project.` },
+        { kind: "heuristic", description: importRowsSeen > 0 ? `The import channel was available as evidence (${importRowsSeen} row(s), ${importRowsUnattributed} unattributable).` : `The index records NO import relationships, so the only evidence channel available was cross-file symbol usage.` },
+      ],
+      limitations: [
+        "Entry points and dynamically loaded files may appear orphaned.",
+        "Build systems and non-code manifests are not scanned.",
+        "An import cannot be attributed to the file that made it in this index, so a name collision inside a package cannot be used to clear a file.",
+        ...(hasSymbols ? [] : ["This file contributed no reportable symbols, so the cross-file symbol channel had nothing to match on."]),
+      ],
+    }
+  }
+
+  // ---- symbol candidates ---------------------------------------------------
+  /**
+   * Channel B (W14), stated once: did a file that IMPORTS this symbol's own module
+   * also NAME this symbol?
+   *
+   * Every clause refuses a weaker claim, in the order the weaker claim is made:
+   *
+   *  1. `fileIncomingUsage` is NOT consulted. A file-level edge proves the MODULE was
+   *     reached, not that this DECLARATION was used; counting it here would suppress
+   *     every export of every imported module — the over-clear this rule must not be.
+   *  2. The name must be declared exactly once in the reporting scope (the caller
+   *     checks `ambiguousNames`) and exactly once in this file. A shared name cannot be
+   *     attributed to either declaration, so it stays a candidate — the same rule
+   *     Channel A already applies.
+   *  3. The importer must not declare the name itself, or it is naming its OWN
+   *     declaration rather than the imported one. Real shape in this tree:
+   *     `src/ast/engine.ts` imports a module and also declares its own
+   *     `extractSfcScriptBlocks`.
+   *  4. Among the modules THAT importer imports, exactly ONE may declare the name, and
+   *     it must be this file. An importer importing two modules that both declare
+   *     `Foo` names one of them and the index cannot say which, so neither is cleared.
+   *
+   * What this still cannot decide, and must not pretend to:
+   *  · a symbol reached only through a DEFAULT or NAMESPACE binding
+   *    (`const { X } = await import("./m")`, `import * as ns`) where the importer's
+   *    root is an ALIAS, not the declaration. Those stay candidates.
+   *  · a symbol used only via dynamic dispatch, reflection or a string lookup, which
+   *    no channel in this file can see.
+   *  · a name imported under an alias whose local spelling differs from the
+   *    declaration, when the importer never names the declaration root.
+   */
+  const importedAndNamed = (sym: SymRow): boolean => {
+    const importerIds = importersOfFile.get(sym.fileId)
+    if (importerIds === undefined || importerIds.size === 0) return false
+    // Clause 2: this declaration must be the file's own single owner of the name.
+    if (declaredNamesByFile.get(sym.fileId)?.get(sym.name) !== sym.id) return false
+    for (const importerId of importerIds) {
+      // Clause 3: an importer naming its own declaration is not naming this one.
+      if (declaredNamesByFile.get(importerId)?.has(sym.name)) continue
+      const named = rootsOfFile.get(importerId)
+      if (named === undefined || !named.has(sym.name)) continue
+      // Clause 4: unambiguous attribution across the modules this importer imports.
+      const declaringModules: string[] = []
+      for (const targetId of importTargetsByImporter.get(importerId) ?? []) {
+        if (declaredNamesByFile.get(targetId)?.has(sym.name)) declaringModules.push(targetId)
+      }
+      if (declaringModules.length === 1 && declaringModules[0] === sym.fileId) return true
+    }
+    return false
+  }
+
+  for (const sym of symbols) {
+    if (!includeTests && isTestFile(sym.file)) { suppressed.testPath++; continue }
+    if (isNoiseFile(sym.file)) { suppressed.hardNoise++; continue }
+    if (AnalysisExclusions.isNoiseSymbolName(sym.name)) { suppressed.noiseSymbolName++; continue }
+    if (isEntryPointName(sym.name)) { suppressed.entryPointName++; continue }
+    if (isNonCodeFile(sym.language)) { suppressed.nonCodeFile++; continue }
+    if (isUnreferencableByDesign(sym.file, sym.language)) { suppressed.unreferencableByDesign++; continue }
+
+    const usedByResolvedOrName = usedIds.has(sym.id) || (usedNames.has(sym.name) && !ambiguousNames.has(sym.name))
+    // W14, the additive fourth channel: a file that IMPORTS this symbol's module also
+    // NAMES this declaration. `usedNames` above cannot see it, because a module import
+    // names a FILE and carries the module path as its binding (GAP1b), so no bound
+    // declaration name survives to match on. `importedAndNamed` carries the clauses and
+    // the residual unknowns; every clause is a refusal of a weaker claim.
+    const usedByImport = !usedByResolvedOrName && !ambiguousNames.has(sym.name) && importedAndNamed(sym)
+    const used = usedByResolvedOrName || usedByImport
+    if (used) continue
+
+    const rule = CLASS_LIKE_TYPES.has(sym.symbolType) ? "orphaned_class" : "orphaned_function"
+    if (!rules.has(rule as any)) { suppressed.ruleNotRequested++; continue }
+
+    const nameAmbiguous = ambiguousNames.has(sym.name)
+    const fileReferenced = referencedFiles.has(sym.fileId)
+
+    // Evidence-derived confidence. Every term is measured, not assumed: the
+    // false-positive rate below is from a 9-repository, 9-language corpus,
+    // scoring each reported candidate against "is something other than
+    // contains/exports pointing at this symbol, or unambiguously naming it".
+    //
+    //   name unique in the reporting scope : 2,581 candidates,  0.0% false positive
+    //   name ambiguous                      : 6,113 candidates, 14.4% false positive
+    //   file IS cross-file referenced       : 7,234 candidates, 11.4% false positive
+    //   file is NOT cross-file referenced   : 1,460 candidates,  3.7% false positive
+    //
+    // Name uniqueness is the strongest predictor available by a wide margin, and
+    // on the "unique" side the measured false-positive rate is zero in every
+    // one of the nine repositories, so it carries the most weight. The
+    // file-reachability term points the opposite way to intuition and the
+    // measurement is what settled it: a file that other files already reach is
+    // the file where an unrecorded reference is most likely, while a file with
+    // no cross-file edge at all is the one most likely to be genuinely dead.
+    //
+    // The range is [0.30, 0.70]. The ceiling is the cap this tool has always
+    // published (docs/BB_PATTERNS.md "capped at"), kept rather than raised:
+    // a candidate can now move within that band, but the band did not move, so
+    // the one number a downstream consumer could rely on still holds. Nothing
+    // in this rule can reach 1.0, because name matching cannot see dynamic
+    // dispatch, reflection, or string lookup, and that limit has not changed.
+    let confidence = 0.5
+    confidence += nameAmbiguous ? -0.15 : 0.15
+    confidence += fileReferenced ? -0.05 : 0.05
+    if (confidence < 0.3) confidence = 0.3
+    if (confidence > 0.7) confidence = 0.7
+
+    if (confidence < minConfidence) { suppressed.belowMinConfidence++; continue }
+    // A symbol with usage rows the gate REFUSED is not dead code — it is code whose
+    // usage this analyzer cannot resolve. Reporting it as an orphan is the dangerous
+    // direction: an agent told "this is unreferenced" deletes live code, while a
+    // missed orphan merely leaves work on the table. Measured on 0.1.8: 32,806 usage
+    // rows were refused (32,503 of them low-confidence) while 4,570 symbols were
+    // still published as candidates, and the list included `jsOnEventFunc`,
+    // `jsRunFunc` and `jsEnvFunc` — all live, all registered dynamically.
+    //
+    // They are suppressed here and COUNTED, so the gap is a declared number instead
+    // of a false accusation.
+    if (rejectedFor.has(sym.id)) { suppressed.usageUnresolved++; continue }
+    // The coverage-gap indicator: this symbol has NO incoming row of any kind,
+    // while its file has some. Computed from the raw table rather than from
+    // usedIds, because usedIds holds only what survived the gate — a symbol the
+    // gate rejected is exactly the one whose absence of evidence is in question.
+    const fileUsage = symbolsWithAnyIncoming.has(sym.id) ? undefined : fileIncomingUsage.get(sym.fileId)
+    candidates.push({ conf: confidence, file: sym.file, loc: locFor(sym), symbol: sym, rejected: rejectedFor.get(sym.id), fileUsage })
+  }
+
+  // ---- file candidates -----------------------------------------------------
+  // A file is scanned even when it contributed no reportable symbols, so
+  // summary.scannedFiles describes this branch's real scope. It used to count
+  // only files that happened to hold one of the six types (1,400) while this
+  // branch iterated all 1,654 rows.
+  const fileScope = new Set<string>()
+  if (rules.has("orphaned_file")) {
+    for (const file of files) {
+      if (!includeTests && isTestFile(file.relativePath)) continue
+      if (isNoiseFile(file.relativePath)) continue
+      if (isManifestFile(file.relativePath)) { suppressed.manifestFile++; continue }
+      // The SAME by-design rule that suppresses a symbol must suppress its FILE. Verification
+      // on the published 0.2.0 caught this: src/polyfills.ts was still reported as
+      // `orphaned_file` even though its symbols were correctly suppressed — a file that is
+      // loaded for its side effect has no referencing symbol AND no importing module, so the
+      // file rule fired with nothing left to contradict it.
+      if (isUnreferencableByDesign(file.relativePath, file.language)) {
+        suppressed.unreferencableByDesign++
+        continue
+      }
+      const stem = stemOf(file.relativePath)
+      if (ENTRY_POINT_FILE_STEMS.has(stem.toLowerCase())) continue
+      fileScope.add(file.id)
+
+      const referencedBySymbol = referencedFiles.has(file.id)
+      if (referencedBySymbol || importedBySomething(file.id, file.relativePath)) continue
+
+      // Evidence-derived. A file rule is only as trustworthy as the channels it
+      // could consult: when the index records no imports at all (Erlang, Rust,
+      // Clojure, Python, Mojo, Ruby in this corpus record zero), the file
+      // verdict rests on the symbol channel alone and must say so by scoring
+      // lower rather than by hiding.
+      let confidence = importRowsSeen > 0 ? 0.5 : 0.3
+      if (isNonCodeFile(file.language)) confidence += 0.05
+
+      if (confidence < minConfidence) { suppressed.belowMinConfidence++; continue }
+      candidates.push({ conf: confidence, file: file.relativePath, loc: file.lineCount ?? 0, fileRow: file })
+    }
+  } else {
+    for (const sym of symbols) if (!isTestFile(sym.file) && !isNoiseFile(sym.file)) fileScope.add(sym.fileId)
+  }
+
+  // ---- rank ----------------------------------------------------------------
+  // Confidence first, then size, then path. The previous comparator was
+  // confidence then path, and because every symbol candidate had the same
+  // confidence the page became an alphabetical prefix of the repository: on a
+  // 1,654-file index the default page was 59 rows of .github/workflows/*.yml,
+  // 39 of docs/*.md, and 0 under src/.
+  candidates.sort((a, b) => b.conf - a.conf || b.loc - a.loc || a.file.localeCompare(b.file))
+
+  const truncated = candidates.length > maxResults
+  const page = candidates.slice(0, maxResults).map((c) =>
+    c.symbol
+      ? buildSymbolFinding(c.symbol, c.conf, referencedFiles.has(c.symbol.fileId), ambiguousNames.has(c.symbol.name), c.rejected, c.fileUsage)
+      : buildFileFinding(c.fileRow!, c.conf),
+  )
+
+  const byRule: Record<string, number> = {}
+  for (const f of page) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1
+
+  const candidatesByRule: Record<string, number> = {}
+  let candidatesConfidenceSum = 0
+  for (const c of candidates) {
+    const rule = c.symbol ? (CLASS_LIKE_TYPES.has(c.symbol.symbolType) ? "orphaned_class" : "orphaned_function") : "orphaned_file"
+    candidatesByRule[rule] = (candidatesByRule[rule] ?? 0) + 1
+    candidatesConfidenceSum += c.conf
+  }
+
+  return {
+    findings: page,
+    provenance: makeProvenance({
+      evidenceClass: "static_finding",
+      engine: ENGINE,
+      engineVersion: "m10.03",
+      projectId,
+      source: "brain_symbol+brain_relationship+brain_file",
+      limitations: [
+        "Dynamic dispatch, reflection, string references, and external manifests are not fully observable.",
+        ...(ambiguousNames.size ? [`${ambiguousNames.size} duplicate symbol name(s) in the reporting scope were treated as ambiguous rather than globally resolved.`] : []),
+        ...(importRowsSeen === 0 ? ["The index records no import relationships, so file-level findings rest on the cross-file symbol channel alone."] : []),
+        ...(importRowsUnattributed > 0
+          ? [`${importRowsUnattributed} of ${importRowsSeen} import row(s) name no source file, so they could only be matched by stem; a stem shared by two or more files carries no path evidence and was ignored.`]
+          : []),
+        `Non-code files (${[...NON_CODE_LANGUAGES].slice(0, 6).join(", ")}, ...) contribute no symbol candidates; they are still indexed and still checked as whole files.`,
+      ],
+      truncated,
+    }),
+    summary: {
+      total: page.length,
+      byRule,
+      scannedSymbols: symbols.length,
+      scannedFiles: fileScope.size,
+      truncated,
+      candidatesTotal: candidates.length,
+      candidatesByRule,
+      candidatesAverageConfidence: candidates.length ? candidatesConfidenceSum / candidates.length : 0,
+      // New: why the candidate set is the size it is. Every number the scan
+      // discarded, so "the tool found nothing" is distinguishable from "the
+      // tool suppressed everything it saw".
+      suppressedByReason: suppressed,
+      // How much usage evidence the scan refused to believe, and why. The
+      // orphan page is the product of what is believed, so the volume that was
+      // NOT believed is part of the result and is reported with it. These rows
+      // are the index's own published confidence and evidence class, so the
+      // numbers are the analyzer's, not this tool's opinion of them.
+      unverifiedUsageEdges: {
+        total: edgeRejects[SELF_LOOP_EXCLUDED] + edgeRejects[INFERRED_EXCLUDED] + edgeRejects[LOW_CONFIDENCE_EXCLUDED],
+        byReason: {
+          [SELF_LOOP_EXCLUDED]: edgeRejects[SELF_LOOP_EXCLUDED],
+          [INFERRED_EXCLUDED]: edgeRejects[INFERRED_EXCLUDED],
+          [LOW_CONFIDENCE_EXCLUDED]: edgeRejects[LOW_CONFIDENCE_EXCLUDED],
+        },
+        byRelationshipType: edgeRejectsByType,
+        minimumConfidence: MIN_EDGE_CONFIDENCE,
+      },
+      importResolution: {
+        rowsSeen: importRowsSeen,
+        attributedToASourceFile: importRowsSeen - importRowsUnattributed,
+        unattributed: importRowsUnattributed,
+        resolvedToAFile: importRowsResolved,
+        filesClearedByImport: importReferencedFiles.size,
+      },
+    } as PatternReport["summary"],
+  }
+}

@@ -200,8 +200,26 @@ bb health [dir] --refresh --force    # wipe and full rebuild (destructive)
 bb health [dir] --refresh --no-wait  # detach the rebuild
 ```
 
-The CLI exits non-zero when the report contains an error-severity warning; the
-same condition sets `healthy: false` on the MCP result.
+The CLI exits non-zero when the report's `healthStatus` is `unhealthy`, and the
+MCP result's `healthy` is `false` in the same state — one predicate, two
+projections.
+
+It is NOT "an error-severity warning is present" (HLTH-009). That condition is a
+strict SUBSET: the integrity battery's findings are CHECKS, so a store can be
+`unhealthy` with zero error-severity warnings. Measured: `bb health --integrity`
+on a 7,773-file store printed `health: UNHEALTHY` (verdict `broken`, 5
+error-severity checks) and **exited 0**, so a script gating on the exit code was
+told yes by a call that had just printed UNHEALTHY.
+
+- `unhealthy` → exit **1**;
+- `undetermined` → exit **0** — nothing validated the store, but the counts are
+  still measured, so this is not a failure (exiting 1 here would make plain
+  `bb health` fail on every machine that never passes `--integrity`);
+- `healthy` → exit **0**.
+
+A warning-only store stays exit 0: a stale or unparseable file is a fact about a
+FILE, not a fault in the index, and flipping the exit code for it would make the
+signal noise rather than evidence.
 
 ## Measured latency
 

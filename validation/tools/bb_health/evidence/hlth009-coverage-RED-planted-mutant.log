@@ -1,0 +1,219 @@
+[brain] preparing the parallel worker pool (30 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:35:53] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:35:53] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":30,"types":0}
+[INFO] [03:35:55] [parallel-indexer] worker pool complete {"files":30,"workers":3,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 63ms [plan=linear largest-intermediate=30]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:35:55] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"a9cbe7e3","danglingSources":30,"totalRelationships":30}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 11ms
+        ⚠ 30 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:35:55] [project-health] project health computed {"projectId":"a9cbe7e3f9a4603a2aaf92288acca4c92341e845","complexityScore":95,"maintainabilityScore":90,"techDebtScore":100,"codeQualityScore":95,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(19ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 34ms
+  ⚠️  Index health: 89% — 2 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 30 row(s) of 30 symbol(s) in 25ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: with one model, distinct entities == rows (so the two agree) check=30 distinct=30 rows=30
+  ok: it no longer claims to count ROWS as symbols 30 of 30 embeddable symbols have vectors (100% of all 30 symbols; function=30). Counts DISTINCT enti
+  ok: and no longer asserts 'N of M symbols' [negative] 30 of 30 embeddable symbols have vectors (100% of all 30 symbols; function=30). Counts DISTINCT entities, not rows, so a
+  ok: it names the kinds it actually embedded (100% of all 30 symbols; function=30)
+  ok: and it still publishes the all-symbols share so nothing is hidden 100% of all 30 symbols
+  ok: extra models add ROWS, not entities rows 30->35, distinct 30->30
+  ok: and the coverage number does NOT move when only models are added value 30 -> 30 (pre-fix, COUNT(*) would have risen to 35 and reported 117% instead of 100%)
+  ok: a fully embedded index is `ok`, not permanently `warn` value=30 total=30 status=ok pct=100% (pre-fix a fully embedded 30-file index read 30 of 30 = 100% only because the fixture has one kind; on a mixed corpus it read <50% and warned forever)
+  ok: a symbol kind that is never attempted does not drag the verdict down targeted population still 30/30; a "variable" symbol was added and the verdict is unchanged (pre-fix the denominator would have grown and the share fallen below the warn line)
+  ok: a present-but-empty embedding table is an error, not a silent 0 status=error desc=The embedding table exists for this project but holds no vectors, so semantic se
+  ok: and it is distinct from the 'no table at all' branch [negative] the two states had no separate answer before
+[brain] preparing the parallel worker pool (20 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:35:55] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:35:55] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":20,"types":0}
+[INFO] [03:35:56] [parallel-indexer] worker pool complete {"files":20,"workers":2,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 47ms [plan=linear largest-intermediate=20]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:35:57] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"6b55eacb","danglingSources":20,"totalRelationships":20}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 5ms
+        ⚠ 20 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:35:57] [project-health] project health computed {"projectId":"6b55eacbc9b172bc78aff6fb54872e882a4f8514","complexityScore":95,"maintainabilityScore":85,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(7ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 8ms
+  ⚠️  Index health: 89% — 2 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 20 row(s) of 20 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: a partial index raises INCOMPLETE_INDEX the last index run recorded 20 of 50 files as indexed — 30 file(s) were found by the walk but never written and are NOT explained by a deliberate skip
+  ok: it is an error, not a warning error
+  ok: it names the shortfall the last index run recorded 20 of 50 files as indexed — 30 file(s) were found by the walk but never written and are NOT explained 
+  ok: it names the contradiction when the stored status contradicts the counters statusContradicted=true message=resh=true, wait=true (or bb index) to rebuild the unexplained file(s); the stored status field says "complete", which the counts contradict.
+  ok: the report exposes it as data, not only prose isIncomplete=true shortfall=30 discovered=50
+  ok: the index: line cannot be skimmed as a normal one index: version=v1.0.0 indexedFiles=20/50 — INCOMPLETE, 30 file(s) found by the walk were never written (write/parse loss; a rebuil
+  ok: counts are still measured, and still truthful files=20
+  ok: a finished run does NOT raise INCOMPLETE_INDEX [negative] warnings=[]
+  ok: and isIncomplete is false isIncomplete=false
+  ok: an incremental run (indexed < discovered) is reported as incomplete indexed=3 discovered=20 -> isIncomplete=true
+  ok: and the message names an actionable remedy an unexplained shortfall must name what to run: resh=true, wait=true (or bb index) to rebuild the unexplained file(s); the stored status field says "complete", which the counts contradict.
+  ok: HLTH-003: isIncomplete agrees with derivedStatus — unexplained shortfall isIncomplete=true derivedStatus="incomplete" cause=write-failure unexplained=30 — one report must not say COMPLETE and INCOMPLETE about the same index
+  ok: HLTH-003: isIncomplete agrees with derivedStatus — complete run isIncomplete=false derivedStatus="complete" cause=none unexplained=0 — one report must not say COMPLETE and INCOMPLETE about the same index
+  ok: HLTH-003: isIncomplete agrees with derivedStatus — incremental shortfall isIncomplete=true derivedStatus="incomplete" cause=write-failure unexplained=17 — one report must not say COMPLETE and INCOMPLETE about the same index
+  ok: HLTH-003: a FULLY EXPLAINED skip is not an incomplete index cause=deliberate-skip isIncomplete=false derivedStatus="complete" — the raw gap is 1 file, but the run EXPLAINED it
+  ok: HLTH-003: and it does not print INCOMPLETE beside 'this is not a lost write' [negative] index: version=v1.0.0 indexedFiles=19/20 status=complete errors=0
+  ok: HLTH-003: isIncomplete agrees with derivedStatus — stored status=partial isIncomplete=false derivedStatus="partial" cause=none unexplained=0 — one report must not say COMPLETE and INCOMPLETE about the same index
+  ok: HLTH-003: the raw shortfall is still exposed as data (only the verdict changed) [negative] indexShortfall=1 runSkippedFiles=1
+[brain] preparing the parallel worker pool (20 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:35:57] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:35:57] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":20,"types":0}
+[INFO] [03:35:58] [parallel-indexer] worker pool complete {"files":20,"workers":2,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 49ms [plan=linear largest-intermediate=20]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:35:58] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"50125352","danglingSources":20,"totalRelationships":20}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 4ms
+        ⚠ 20 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:35:59] [project-health] project health computed {"projectId":"5012535240714338c1306c406872075e214ee158","complexityScore":95,"maintainabilityScore":85,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(5ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 11ms
+  ⚠️  Index health: 89% — 2 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 20 row(s) of 20 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: two simultaneous detached refreshes both return without throwing a=false b=false
+  ok: both declare themselves pending, not complete
+[WARN] [03:35:59] [parallel-indexer] no files to index (all skipped or none found)
+[WARN] [03:35:59] [parallel-indexer] no files to index (all skipped or none found)
+  ok: the index SURVIVES two concurrent detached refreshes files=20 symbols=20 (an interleaved wipe would leave a partial index)
+  ok: and neither is reported as failed [negative] warnings=[]
+  ok: nor as an empty index [negative]
+[INFO] [03:36:00] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:36:00] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":20,"types":0}
+[INFO] [03:36:01] [parallel-indexer] worker pool complete {"files":20,"workers":2,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [03:36:01] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"50125352","danglingSources":20,"totalRelationships":20}
+[INFO] [03:36:01] [project-health] project health computed {"projectId":"5012535240714338c1306c406872075e214ee158","complexityScore":95,"maintainabilityScore":85,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+[WARN] [03:36:01] [parallel-indexer] no files to index (all skipped or none found)
+  ok: a waited refresh racing a detached one still completes refresh: completed force=false wait=true durationMs=2189 derived=skipped-unchanged (unchanged — derived data still consistent)
+  ok: and the index is whole afterwards files=20
+  ok: with no residual failure record [negative] warnings=["REFRESH_COMPLETED"]
+  ok: selection returns the requested count at 264k files 200 of 264000
+  ok: selection is not the bottleneck at 264k files 80ms to rank 264,000 ids (the first implementation of this same selection took 2,448ms here — it sorted the whole set; the warm-bb_health budget is 2,000ms)
+  selection cost: 1,000=8ms, 25,000=44ms, 100,000=26ms, 264,000=80ms
+  ok: cost per file does not grow with corpus size (no superlinear blow-up) ns/file: 8000.0, 1760.0, 260.0, 303.0
+  ok: the fast path selects EXACTLY the same files a stable sort would 0 mismatch(es) over 42 cases: n=0..50,000 x k=1..n+5, plus 3,000 rows sharing only 700 distinct ids (impossible for the real caller, where id is the PRIMARY KEY — included to prove the tie-break is defined rather than accidental)
+  ok: the result is returned in relative_path order regardless of hash order p/118.ts,p/1197.ts,p/1351.ts …
+  ok: requesting every file is O(n) sort only, not a hash rank 21ms for 50,000 files returned whole (a path sort, not a hash rank)
+[brain] preparing the parallel worker pool (20 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:36:04] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:36:04] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":20,"types":0}
+[INFO] [03:36:05] [parallel-indexer] worker pool complete {"files":20,"workers":2,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 37ms [plan=linear largest-intermediate=20]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:36:06] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"f13032ab","danglingSources":20,"totalRelationships":20}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 5ms
+        ⚠ 20 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:36:06] [project-health] project health computed {"projectId":"f13032ab50025c24108d9bbbf71607281a33ed65","complexityScore":95,"maintainabilityScore":85,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(6ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  ⚠️  Index health: 89% — 2 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 20 row(s) of 20 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: MCP: a healthy index is not an error result isError=undefined
+  ok: MCP: a default call reports UNDETERMINED, not a claimed pass healthy=null healthStatus="undetermined" — no battery ran, so no verdict exists
+  ok: MCP: integrity:true turns that into a REAL verdict on the same store healthy=true healthStatus="healthy"
+  ok: MCP: and a genuinely clean index is then reported healthy=true healthy=true healthStatus="healthy"
+  ok: MCP: no error-severity line is printed none
+  ok: MCP: a broken index is STILL not a tool failure (isError stays unset) isError=undefined — the tool did its job; the index is the finding
+  ok: MCP: but `healthy` is false healthy=false
+  ok: MCP: and the third state is reserved for 'not looked', not for 'broken' healthStatus="unhealthy" — a measured error is a verdict, so it must not read as undetermined
+  ok: MCP: and the error is legible in the text error: [INCOMPLETE_INDEX] the last index run recorded 20 of 50 files as indexed — 30 file(
+  ok: the CLI's exit-code decision and MCP's `healthy` are the SAME predicate cli.exit(1)=true mcp.healthy=false — both are now projections of ONE derived healthStatus, not two expressions that happened to line up
+  ok: so the two transports cannot disagree about a broken index
+  ok: HLTH-009: a warning-only store does NOT exit 1, under either predicate healthStatus="undetermined" errors=[] — this is what keeps the exit code meaningful
+  FAIL: HLTH-009: cmdHealth's exit decision reads healthStatus the exit code must follow the answer the command printed
+  FAIL: HLTH-009: and no longer reads ONLY the error-warning list [negative] that list excludes the battery's checks, which is how UNHEALTHY printed beside exit 0
+  FAIL: HLTH-009: the CLI and MCP read the SAME predicate two projections of one derived status, not two expressions that happen to line up
+  ok: an UNDETERMINED store is never certified, and a measured error is never called undetermined report.healthStatus="unhealthy" mcp.healthy=false — the tri-state must map (unhealthy -> false, undetermined -> null, healthy -> true) and never cross
+  ok: a WARNING-severity finding never produces healthy=true without a verdict healthy=null healthStatus="undetermined" with SYNTAX_ERRORS present — a warning is a fact about a FILE, and true is only reachable through a real verdict
+  ok: ONE unparseable file among many does not change a VALIDATED verdict with 1 syntax-error file="healthy" clean="healthy" — a warning is a fact about a FILE; deriveHealthy counts degraded as healthy
+  ok: and it is still not an error result
+  ok: and the warning is still visible in the text warning: [FLAGGED_WITHOUT_REPORT] 20 file(s) are flagged has_syntax_errors=1 but
+  ok: the history mode also carries `healthy` healthy=false on an INCOMPLETE index — round 2 returned a bare textResult here, so the one mode that answers in JSON had no channel
+  ok: and it is still not an error result isError=undefined
+  ok: the history payload is the documented JSON shape {\n  "health": {\n    "projectId": "f13032
+  ok: a clean-cheap-path store in history mode declines to certify without a battery healthy=null healthStatus="undetermined"
+  ok: and a DEFAULT call in history mode carries undetermined, not a claimed pass payload healthy=null healthStatus="undetermined" report="undetermined" — the JSON branch had no verdict and used to have no way to say so
+  ok: and the boolean is absent-as-null rather than dropped from the JSON keys=health,history,healthy,healthStatus — a dropped field reads as 'not applicable'; null reads as 'not determined'
+  ok: both output shapes flip on the SAME state change text=false history=false on one broken index
+  ok: both output shapes carry the SAME healthStatus, not just the same boolean text="unhealthy" history="unhealthy"
+  ok: the shape change is declared in the schema description return persisted analysis history (default false). CHANGES THE OUTPUT SHAPE: this mode answers with a JSON object { heal
+  ok: and the three-state contract is declared there too return persisted analysis history (default false). CHANGES THE OUTPUT SHAPE: this mode answers with a JSON object { health, history, healthy, healthStatus } ins
+H64b: KNOWN-GAP (70/73 passed, 9 negatives)

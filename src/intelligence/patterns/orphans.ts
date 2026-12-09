@@ -654,6 +654,20 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   const usedNames = new Set<string>()
   const fileIncomingUsage = new Map<string, { edges: number; sources: number }>()
   const symbolsWithAnyIncoming = new Set<string>()
+  // symbolId -> the OWNER of that member, from the `contains` rows. Filled by the
+  // owner-cascade statement below; see the block comment at its use site.
+  //
+  // `contains` is NOT usage (NON_USAGE_TYPES states why: it is the indexer's own
+  // ownership bookkeeping). But a usage edge that LANDS on a member is evidence
+  // about the member, and a class consumed only through its members currently has
+  // zero incoming edges and is reported orphaned. That is the owner cascade
+  // `bb_graph` and `bb_visualize` already implement; orphan detection did not.
+  // Measured on the reference index: **86 of 246 orphaned_class candidates (35%)
+  // are classes some other file really uses through a member**
+  // (`validation/tools/bb_patterns/work/probe-memberfold-thorough.mts`).
+  const memberOwner = new Map<string, string>()
+  /** How many class-like owners the owner cascade cleared. Reported in the summary. */
+  let ownerCascadeFolded = 0
   // symbolId -> how many ROWS about it were refused, and for which REASONS.
   //
   // Two numbers, not one, and the distinction matters: `rows` is what the
@@ -880,6 +894,88 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         `GROUP BY r.target_symbol_id`,
     ).all(BIND) as Array<{ id: string }>
     for (const row of incomingRows) symbolsWithAnyIncoming.add(row.id)
+
+    // ---- OWNER CASCADE -----------------------------------------------------
+    //
+    // A usage edge that lands on a MEMBER is evidence about that member. When the
+    // owner class has no incoming edge of its own, the class is reported orphaned
+    // even though the repository demonstrably uses it — `OrderColors.placed`
+    // targets the property `placed`, never the class `OrderColors`, so a class
+    // consumed only through static members had zero incoming edges.
+    //
+    // This is the SAME fold `bb_graph` and `bb_visualize` perform (their
+    // `considered.ownerCascade`: "a relationship stored on a member of a selected
+    // class-like symbol is attributed to that symbol"). Orphan detection lacked it.
+    // Measured on the reference index before this: **86 of 246 `orphaned_class`
+    // candidates (35%) were classes another FILE really used through a member**
+    // (`work/probe-memberfold-thorough.mts`).
+    //
+    // It reads `contains` rows to learn the member→owner relation; it does NOT treat
+    // `contains` as usage (NON_USAGE_TYPES is right about that). Only a member that
+    // a CLEAN usage row already counts as used can clear its owner, so this can only
+    // ever remove a class from the census by attributing evidence that exists.
+    phase("ownerCascade", () => {
+      // Only owners that are REPORTABLE class-like symbols can be the subject of an
+      // `orphaned_class` finding, so only those are worth folding onto. A member's
+      // `contains` parent can also be its FILE (a module-level function contains
+      // nothing a class finding is about), and folding onto a file id would add a
+      // non-symbol id to `usedIds`, which the candidate loop never reads — harmless
+      // but pointless. Restricting the map to class-like owners keeps the fold
+      // exactly as wide as the rule it serves.
+      const classLike = new Set(symbols.filter((s) => CLASS_LIKE_TYPES.has(s.symbolType)).map((s) => s.id))
+      // NOTE: NOT `usageFilter` here. That predicate is
+      // `relationship_type IN (USAGE_TYPES)`, and `contains` is deliberately absent
+      // from USAGE_TYPES (see NON_USAGE_TYPES), so combining the two matched NOTHING —
+      // the first version of this phase folded zero owners and the census did not move,
+      // which looked like "no owner cascade needed" rather than a broken predicate.
+      // This statement reads the ownership rows only; it never treats them as usage.
+      const containsRows = raw.prepare(
+        `SELECT r.source_symbol_id AS owner, r.target_symbol_id AS member ` +
+          `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+          `WHERE r.project_id = @projectId AND r.relationship_type = 'contains' ` +
+          `AND r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
+          `AND r.source_symbol_id <> r.target_symbol_id`,
+      ).all(BIND) as Array<{ owner: string; member: string }>
+      for (const row of containsRows) if (classLike.has(row.owner)) memberOwner.set(row.member, row.owner)
+      // WHO used each member, and did that user sit OUTSIDE the owner class?
+      //
+      // The first version of this phase folded on "the member is used at all", and
+      // that OVER-CLEARED for exactly the reason PATT-010 exists: a class's own
+      // methods reading its own fields count as usage of the member, so a class that
+      // only uses itself was cleared by its own internals. Measured: **61 of the 145
+      // classes that version cleared were used from their OWN FILE ONLY**
+      // (`work/probe-cascade-audit.mts`), e.g. `CategoryFilter` cleared because its
+      // own `build` reads its own fields.
+      //
+      // The fold is only sound when the user is a DIFFERENT symbol outside the owner
+      // family. `attribute()` maps a symbol to the class that owns it (a method to its
+      // class, a free function to itself), so "outside" is one comparison.
+      const attribute = (id: string): string => memberOwner.get(id) ?? id
+      const usagePairs = raw.prepare(
+        `SELECT r.target_symbol_id AS member, r.source_symbol_id AS src ` +
+          `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+          `WHERE r.project_id = @projectId AND r.relationship_type IN (${typeList}) AND ${CLEAN_SQL} ` +
+          `AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id IS NOT NULL ` +
+          `AND r.source_symbol_id <> r.target_symbol_id ` +
+          `GROUP BY r.target_symbol_id, r.source_symbol_id`,
+      ).all(BIND) as Array<{ member: string; src: string }>
+      let folded = 0
+      const cleared = new Set<string>()
+      for (const row of usagePairs) {
+        const owner = memberOwner.get(row.member)
+        if (owner === undefined || cleared.has(owner)) continue
+        // The consumer must live OUTSIDE the owner family, or this is the class
+        // consuming itself and proves nothing about whether anyone wants it.
+        if (attribute(row.src) === owner) continue
+        cleared.add(owner)
+        if (!usedIds.has(owner)) {
+          usedIds.add(owner)
+          folded++
+        }
+      }
+      ownerCascadeFolded = folded
+    }, undefined)
+    orderRefusalBuckets()
 
     /** Every external name a CLEAN row is about, anchored or not. */
     const externalRows = raw.prepare(
@@ -1686,6 +1782,17 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         unattributed: importRowsUnattributed,
         resolvedToAFile: importRowsResolved,
         filesClearedByImport: importReferencedFiles.size,
+      },
+      // The owner cascade, declared so a reader can see that a class absent from the
+      // census may be absent because a MEMBER was used rather than because the class
+      // itself had an incoming edge. Same fold bb_graph/bb_visualize publish.
+      ownerCascade: {
+        foldedClasses: ownerCascadeFolded,
+        membersWithAClassOwner: memberOwner.size,
+        relationshipType: "contains",
+        rule:
+          "a class-like symbol is cleared when a CLEAN usage row counts one of its members as used; " +
+          "`contains` itself is never treated as usage. Declared here so a cleared class is attributable",
       },
       // The bound itself, so a caller can tell a complete census from a sample
       // without parsing prose. `exhausted: true` means `candidatesTotal` is a

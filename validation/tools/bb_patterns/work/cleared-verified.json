@@ -1,0 +1,2235 @@
+{
+ "summary": {
+  "cleared": 177,
+  "verifiedRealCall": 91,
+  "unverified": 86,
+  "pct": 51.4
+ },
+ "out": [
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17b_design_audit.mjs",
+   "line": 66,
+   "symbol": "COLLECT",
+   "confidence": 0.7,
+   "loc": 275,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_design_audit.mjs",
+    "line": 380,
+    "text": "data = await page.evaluate(COLLECT)",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/platform/page.tsx",
+   "line": 44,
+   "symbol": "PlatformPage",
+   "confidence": 0.7,
+   "loc": 245,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/b/[slug]/layout.tsx",
+   "line": 152,
+   "symbol": "BusinessLayout",
+   "confidence": 0.7,
+   "loc": 243,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/fms/_components/fms-billing.tsx",
+   "line": 60,
+   "symbol": "FmsBillingInner",
+   "confidence": 0.7,
+   "loc": 192,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/fms/_components/fms-billing.tsx",
+    "line": 254,
+    "text": "export default FmsBillingInner",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/admin/login/page.tsx",
+   "line": 65,
+   "symbol": "AdminLoginPage",
+   "confidence": 0.7,
+   "loc": 187,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/content/inventory_routes.js",
+   "line": 622,
+   "symbol": "handleBulkImport",
+   "confidence": 0.7,
+   "loc": 163,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/content/inventory_routes.js",
+    "line": 615,
+    "text": "await handleBulkImport(req, res, pool, admin);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/errors/error_code_l10n.dart",
+   "line": 30,
+   "symbol": "localize",
+   "confidence": 0.7,
+   "loc": 157,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "tools/brain/mcp-server/index.js",
+   "line": 4721,
+   "symbol": "traceNode",
+   "confidence": 0.7,
+   "loc": 151,
+   "verified": true,
+   "site": {
+    "file": "tools/brain/mcp-server/index.js",
+    "line": 4876,
+    "text": "traceNode(",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/refund/page.tsx",
+   "line": 48,
+   "symbol": "RefundPage",
+   "confidence": 0.7,
+   "loc": 124,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/advertise/request/[targetBusinessId]/page.tsx",
+   "line": 75,
+   "symbol": "AdRequestPage",
+   "confidence": 0.7,
+   "loc": 100,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/fms/page.tsx",
+   "line": 44,
+   "symbol": "FmsPage",
+   "confidence": 0.7,
+   "loc": 99,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/support_routes.js",
+   "line": 54,
+   "symbol": "notifyUser",
+   "confidence": 0.7,
+   "loc": 90,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/support_routes.js",
+    "line": 401,
+    "text": "await notifyUser({",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/widgets/connections/common/connection_deep_link_handler.dart",
+   "line": 63,
+   "symbol": "showJoinConfirmation",
+   "confidence": 0.7,
+   "loc": 86,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/business/onboarding/refresh/page.tsx",
+   "line": 23,
+   "symbol": "OnboardingRefreshPage",
+   "confidence": 0.7,
+   "loc": 86,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_elevation.mjs",
+   "line": 136,
+   "symbol": "probeStructure",
+   "confidence": 0.7,
+   "loc": 78,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_elevation.mjs",
+    "line": 274,
+    "text": "const structure = await page.evaluate(probeStructure)",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/advertise/request/[targetBusinessId]/success/page.tsx",
+   "line": 28,
+   "symbol": "AdRequestSuccessPage",
+   "confidence": 0.7,
+   "loc": 75,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/dashboard/(authenticated)/ads/page.tsx",
+   "line": 122,
+   "symbol": "AdsDashboardPage",
+   "confidence": 0.7,
+   "loc": 55,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/b/[slug]/not-found.tsx",
+   "line": 24,
+   "symbol": "BusinessNotFound",
+   "confidence": 0.7,
+   "loc": 52,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/screen_routes.js",
+   "line": 269,
+   "symbol": "authenticateScreen",
+   "confidence": 0.7,
+   "loc": 39,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/screen_routes.js",
+    "line": 313,
+    "text": "app.get(\"/api/screens/kitchen/tasks\", authenticateScreen, async (req, res) => {",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/advertise/page.tsx",
+   "line": 125,
+   "symbol": "AdMarketplacePage",
+   "confidence": 0.7,
+   "loc": 39,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/not-found.tsx",
+   "line": 20,
+   "symbol": "NotFound",
+   "confidence": 0.7,
+   "loc": 37,
+   "verified": true,
+   "site": {
+    "file": "functions/services/mms/attachment_storage.js",
+    "line": 57,
+    "text": "const NOT_FOUND_CODES = Object.freeze([NOT_FOUND, 'ENOENT', 'NOT_FOUND', 'NotFound']);",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 120,
+   "symbol": "loadMoreDisputes",
+   "confidence": 0.7,
+   "loc": 35,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/stripe_routes.js",
+   "line": 450,
+   "symbol": "parseWebhookBodyForLogging",
+   "confidence": 0.7,
+   "loc": 31,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/stripe_routes.js",
+    "line": 653,
+    "text": "const parsed = parseWebhookBodyForLogging(req.rawBody || req.body);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/content/ai_description_service.dart",
+   "line": 19,
+   "symbol": "generateDescription",
+   "confidence": 0.7,
+   "loc": 30,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17b_3039_settle_probe.mjs",
+   "line": 39,
+   "symbol": "measurement",
+   "confidence": 0.7,
+   "loc": 27,
+   "verified": true,
+   "site": {
+    "file": "_dev/m14_2916_console_money_e2e.js",
+    "line": 445,
+    "text": "{ resolution: 'chargeback_accepted', notes: 'E2E 2916 measurement' }, state.freshAdminToken);",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17b_heading_probe.mjs",
+   "line": 35,
+   "symbol": "readHeadings",
+   "confidence": 0.7,
+   "loc": 27,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_heading_probe.mjs",
+    "line": 92,
+    "text": "const { headingFace, rows } = await page.evaluate(readHeadings)",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/b/[slug]/error.tsx",
+   "line": 29,
+   "symbol": "BusinessSiteError",
+   "confidence": 0.7,
+   "loc": 25,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/dashboard/(authenticated)/my-ads/page.tsx",
+   "line": 165,
+   "symbol": "MyAdsPage",
+   "confidence": 0.7,
+   "loc": 25,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m89_nms_real_user_matrix.js",
+   "line": 569,
+   "symbol": "runSegmentMatrix",
+   "confidence": 0.7,
+   "loc": 19,
+   "verified": true,
+   "site": {
+    "file": "_dev/m89_nms_real_user_matrix.js",
+    "line": 590,
+    "text": "const passA = await runSegmentMatrix('PASS A — derived_country exactly as real registration wrote it');",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3003_postgres_proof.js",
+   "line": 876,
+   "symbol": "mutantGrantStore",
+   "confidence": 0.7,
+   "loc": 19,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3003_postgres_proof.js",
+    "line": 901,
+    "text": "const mutantRole = await mutantGrantStore({dropLiveness: true})",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_2994_postgres_proof.js",
+   "line": 627,
+   "symbol": "mutantStore",
+   "confidence": 0.7,
+   "loc": 16,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_2994_postgres_proof.js",
+    "line": 667,
+    "text": "const ForeignStore = mutantStore(uidDenial, uidTolerance);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/business_routes.js",
+   "line": 2166,
+   "symbol": "buildCurrencyPreview",
+   "confidence": 0.7,
+   "loc": 16,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/business_routes.js",
+    "line": 2235,
+    "text": "const proposed = await buildCurrencyPreview(businessId, normalizedTarget, exchange_rate);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3003_postgres_proof.js",
+   "line": 919,
+   "symbol": "mutantConversationService",
+   "confidence": 0.7,
+   "loc": 14,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3003_postgres_proof.js",
+    "line": 935,
+    "text": "const MutantService = mutantConversationService();",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+   "line": 51,
+   "symbol": "showNearbySessionsDiscovery",
+   "confidence": 0.7,
+   "loc": 14,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/middleware/auth.js",
+   "line": 100,
+   "symbol": "optionalAuth",
+   "confidence": 0.7,
+   "loc": 12,
+   "verified": true,
+   "site": {
+    "file": "_dev/m24_2892_stripe_lifecycle.js",
+    "line": 113,
+    "text": "optionalAuth: (req, _res, next) => {",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_micro.mjs",
+   "line": 152,
+   "symbol": "hoverLanded",
+   "confidence": 0.7,
+   "loc": 11,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_micro.mjs",
+    "line": 226,
+    "text": "const land = await p.evaluate(hoverLanded, item.idx)",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "tools/brain/mcp-server/n_plus_one_detector_tool.js",
+   "line": 4,
+   "symbol": "detectNPlusOneQueries",
+   "confidence": 0.7,
+   "loc": 11,
+   "verified": true,
+   "site": {
+    "file": "tools/brain/mcp-server/n_plus_one_detector_tool.js",
+    "line": 17,
+    "text": "module.exports = { detectNPlusOneQueries };",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/stripe_routes.js",
+   "line": 4118,
+   "symbol": "disputeUrgency",
+   "confidence": 0.7,
+   "loc": 10,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/stripe_routes.js",
+    "line": 4168,
+    "text": "urgency: disputeUrgency(row.status, row.evidence_due_by, nowMs),",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "tools/brain/mcp-server/index.js",
+   "line": 2004,
+   "symbol": "filterDownstream",
+   "confidence": 0.7,
+   "loc": 10,
+   "verified": true,
+   "site": {
+    "file": "tools/brain/mcp-server/index.js",
+    "line": 2082,
+    "text": "var downstream = filterDownstream(qCalls);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 301,
+   "symbol": "clearCreatedDispute",
+   "confidence": 0.7,
+   "loc": 9,
+   "verified": true,
+   "site": {
+    "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+    "line": 241,
+    "text": "clearCreatedDispute: true,",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17b_heading_probe.mjs",
+   "line": 65,
+   "symbol": "scrollThrough",
+   "confidence": 0.7,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_3095_render_order.mjs",
+    "line": 254,
+    "text": "await scrollThrough()",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/business_routes.js",
+   "line": 2152,
+   "symbol": "getActiveCurrencyDraft",
+   "confidence": 0.7,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/business_routes.js",
+    "line": 2294,
+    "text": "const draft = await getActiveCurrencyDraft(businessId);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 210,
+   "symbol": "setStatusFilter",
+   "confidence": 0.7,
+   "loc": 7,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/admin/(console)/deletions/page.tsx",
+    "line": 124,
+    "text": "const [statusFilter, setStatusFilter] = useState<DeletionStatusFilter>('all')",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 203,
+   "symbol": "clearSelectedDispute",
+   "confidence": 0.7,
+   "loc": 4,
+   "verified": true,
+   "site": {
+    "file": "lib/features/wallet/dispute/cubit/dispute_state.dart",
+    "line": 130,
+    "text": "selectedDispute: clearSelectedDispute",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/middleware.ts",
+   "line": 10,
+   "symbol": "middleware",
+   "confidence": 0.7,
+   "loc": 2,
+   "verified": true,
+   "site": {
+    "file": "_dev/m24_2892_stripe_lifecycle.js",
+    "line": 103,
+    "text": "const authPath = require.resolve(path.join(FUNCTIONS, 'middleware', 'auth'));",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/sync_routes.js",
+   "line": 736,
+   "symbol": "handleBusinessSync",
+   "confidence": 0.6,
+   "loc": 346,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/sync_routes.js",
+    "line": 89,
+    "text": "const result = await handleBusinessSync(",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/business_deletion_service.js",
+   "line": 234,
+   "symbol": "hardCleanupBusinessData",
+   "confidence": 0.6,
+   "loc": 195,
+   "verified": true,
+   "site": {
+    "file": "functions/services/business_deletion_service.js",
+    "line": 678,
+    "text": "await hardCleanupBusinessData(client, businessId, ownerUid);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/wms_routes.js",
+   "line": 1153,
+   "symbol": "validateContentFields",
+   "confidence": 0.6,
+   "loc": 168,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/wms_routes.js",
+    "line": 1447,
+    "text": "const validation = validateContentFields(updates);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_class",
+   "file": "functions/public/js/viewability-beacon.js",
+   "line": 40,
+   "symbol": "AdViewabilityTracker",
+   "confidence": 0.6,
+   "loc": 160,
+   "verified": true,
+   "site": {
+    "file": "functions/public/js/viewability-beacon.js",
+    "line": 232,
+    "text": "element._sampleappTracker = new AdViewabilityTracker(",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/sync_routes.js",
+   "line": 1099,
+   "symbol": "handleContentSync",
+   "confidence": 0.6,
+   "loc": 104,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/sync_routes.js",
+    "line": 123,
+    "text": "const result = await handleContentSync(",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/business_deletion_service.js",
+   "line": 85,
+   "symbol": "_checkFinancialGates",
+   "confidence": 0.6,
+   "loc": 103,
+   "verified": true,
+   "site": {
+    "file": "functions/services/business_deletion_service.js",
+    "line": 642,
+    "text": "const gate = await _checkFinancialGates(client, businessId, stripeAccountId);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/admin_routes.js",
+   "line": 47,
+   "symbol": "notifyBusinessOwner",
+   "confidence": 0.6,
+   "loc": 96,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/admin_routes.js",
+    "line": 622,
+    "text": "await notifyBusinessOwner({",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 320,
+   "symbol": "DiscoveryTabPreview",
+   "confidence": 0.6,
+   "loc": 83,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 536,
+    "text": "{ id: 'discovery', key: 'discovery', icon: MapPin, color: 'text-primary', colorBg: 'bg-primary/10', preview: DiscoveryTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/performance/frame_monitor.dart",
+   "line": 365,
+   "symbol": "printFullReport",
+   "confidence": 0.6,
+   "loc": 78,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 243,
+   "symbol": "NotificationsTabPreview",
+   "confidence": 0.6,
+   "loc": 73,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 535,
+    "text": "{ id: 'notifications', key: 'notifications', icon: Bell, color: 'text-chart-3', colorBg: 'bg-chart-3/10', preview: NotificationsTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/utils/phone_number_helper.dart",
+   "line": 330,
+   "symbol": "parsePhoneNumber",
+   "confidence": 0.6,
+   "loc": 68,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 54,
+   "symbol": "WebsiteTabPreview",
+   "confidence": 0.6,
+   "loc": 60,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 532,
+    "text": "{ id: 'website', key: 'website', icon: Globe, color: 'text-chart-2', colorBg: 'bg-chart-2/10', preview: WebsiteTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 179,
+   "symbol": "PaymentsTabPreview",
+   "confidence": 0.6,
+   "loc": 60,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 534,
+    "text": "{ id: 'payments', key: 'payments', icon: CreditCard, color: 'text-chart-4', colorBg: 'bg-chart-4/10', preview: PaymentsTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_phase4_matrix.mjs",
+   "line": 160,
+   "symbol": "probeReflow",
+   "confidence": 0.6,
+   "loc": 58,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_phase4_matrix.mjs",
+    "line": 429,
+    "text": "Object.assign(row, await page.evaluate(probeReflow))",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_phase4_matrix.mjs",
+   "line": 221,
+   "symbol": "probeRtl",
+   "confidence": 0.6,
+   "loc": 57,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_phase4_matrix.mjs",
+    "line": 431,
+    "text": "Object.assign(row, await page.evaluate(probeRtl))",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/sync_routes.js",
+   "line": 1209,
+   "symbol": "logSyncOperationWithData",
+   "confidence": 0.6,
+   "loc": 57,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/sync_routes.js",
+    "line": 108,
+    "text": "await logSyncOperationWithData(",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 118,
+   "symbol": "OrdersTabPreview",
+   "confidence": 0.6,
+   "loc": 57,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 533,
+    "text": "{ id: 'orders', key: 'orders', icon: ShoppingBag, color: 'text-chart-1', colorBg: 'bg-chart-1/10', preview: OrdersTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/orders/cubit/order_cubit.dart",
+   "line": 571,
+   "symbol": "payWithWallet",
+   "confidence": 0.6,
+   "loc": 56,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/business/business_report_service.dart",
+   "line": 267,
+   "symbol": "sendReportEmail",
+   "confidence": 0.6,
+   "loc": 52,
+   "verified": true,
+   "site": {
+    "file": "functions/index.js",
+    "line": 1343,
+    "text": "exports.sendReportEmail = onRequest(",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 461,
+   "symbol": "AdsTabPreview",
+   "confidence": 0.6,
+   "loc": 52,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 538,
+    "text": "{ id: 'ads', key: 'ads', icon: Megaphone, color: 'text-chart-1', colorBg: 'bg-chart-1/10', preview: AdsTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 407,
+   "symbol": "EmployeesTabPreview",
+   "confidence": 0.6,
+   "loc": 50,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+    "line": 537,
+    "text": "{ id: 'employees', key: 'employees', icon: Users, color: 'text-chart-5', colorBg: 'bg-chart-5/10', preview: EmployeesTabPreview },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17b_3031_story_capture.mjs",
+   "line": 130,
+   "symbol": "storyRegionOf",
+   "confidence": 0.6,
+   "loc": 48,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_3031_story_capture.mjs",
+    "line": 182,
+    "text": "const storyRegion = await storyRegionOf(story)",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_phase4_matrix.mjs",
+   "line": 94,
+   "symbol": "probeReducedMotion",
+   "confidence": 0.6,
+   "loc": 46,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_phase4_matrix.mjs",
+    "line": 323,
+    "text": "const base = await page.evaluate(probeReducedMotion, { epsilon: MOVE_EPSILON, cap: HOVER_CAP })",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/proximity/proximity_models.dart",
+   "line": 494,
+   "symbol": "calculateProximityScore",
+   "confidence": 0.6,
+   "loc": 46,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 115,
+   "symbol": "_deriveAccountHold",
+   "confidence": 0.6,
+   "loc": 41,
+   "verified": true,
+   "site": {
+    "file": "functions/services/admin_deletion_ops_service.js",
+    "line": 228,
+    "text": "const hold = await _deriveAccountHold(row);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/connections/device_capability_service.dart",
+   "line": 166,
+   "symbol": "checkCapabilities",
+   "confidence": 0.6,
+   "loc": 39,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/orders/cubit/cart_cubit.dart",
+   "line": 455,
+   "symbol": "clearEmployeeDiscount",
+   "confidence": 0.6,
+   "loc": 37,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/refund/cubit/refund_cubit.dart",
+   "line": 112,
+   "symbol": "loadMoreRefunds",
+   "confidence": 0.6,
+   "loc": 36,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 763,
+   "symbol": "parityFor",
+   "confidence": 0.6,
+   "loc": 34,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 807,
+    "text": "await parityFor(`${label} (no blocks)`, party);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 129,
+   "symbol": "OrdersPreview",
+   "confidence": 0.6,
+   "loc": 34,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 384,
+    "text": "{ icon: ShoppingBag, key: 'orders', preview: OrdersPreview, styles: ACCENT_CHART_2 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/wms_routes.js",
+   "line": 1076,
+   "symbol": "checkGalleryAllowance",
+   "confidence": 0.6,
+   "loc": 33,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/wms_routes.js",
+    "line": 381,
+    "text": "const allowance = await checkGalleryAllowance(businessId, updates.gallery_images);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 94,
+   "symbol": "AnalyticsPreview",
+   "confidence": 0.6,
+   "loc": 32,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 386,
+    "text": "{ icon: BarChart3, key: 'analytics', preview: AnalyticsPreview, styles: ACCENT_CHART_3 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 232,
+   "symbol": "ThemePreview",
+   "confidence": 0.6,
+   "loc": 32,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 378,
+    "text": "{ icon: Palette, key: 'themes', preview: ThemePreview, styles: ACCENT_CHART_4 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3007_postgres_proof.js",
+   "line": 488,
+   "symbol": "diagnoseCommittedProbe",
+   "confidence": 0.6,
+   "loc": 27,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3007_postgres_proof.js",
+    "line": 519,
+    "text": "if (!green.ok) greenDetail += `\\n${await diagnoseCommittedProbe()}`;",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 1294,
+   "symbol": "getBusinessRefundRequests",
+   "confidence": 0.6,
+   "loc": 27,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 65,
+   "symbol": "MenuPreview",
+   "confidence": 0.6,
+   "loc": 26,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 377,
+    "text": "{ icon: UtensilsCrossed, key: 'menu', preview: MenuPreview, styles: ACCENT_CHART_1 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/business/business_models.dart",
+   "line": 252,
+   "symbol": "getNextOpeningTime",
+   "confidence": 0.6,
+   "loc": 25,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 267,
+   "symbol": "JobBoardPreview",
+   "confidence": 0.6,
+   "loc": 23,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 394,
+    "text": "{ icon: Briefcase, key: 'jobs', preview: JobBoardPreview, styles: ACCENT_CHART_1 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/public/js/viewability-beacon.js",
+   "line": 214,
+   "symbol": "initViewabilityTracking",
+   "confidence": 0.6,
+   "loc": 22,
+   "verified": true,
+   "site": {
+    "file": "functions/public/js/viewability-beacon.js",
+    "line": 245,
+    "text": "init: initViewabilityTracking,",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/exceptions/app_exception.dart",
+   "line": 381,
+   "symbol": "toAppException",
+   "confidence": 0.6,
+   "loc": 22,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/widgets/connections/common/session_feedback_sheet.dart",
+   "line": 36,
+   "symbol": "showFeedbackSheet",
+   "confidence": 0.6,
+   "loc": 21,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+   "line": 293,
+   "symbol": "AdRevenuePreview",
+   "confidence": 0.6,
+   "loc": 21,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/[locale]/(marketing)/_components/features-section.tsx",
+    "line": 393,
+    "text": "{ icon: Megaphone, key: 'adRevenue', preview: AdRevenuePreview, styles: ACCENT_CHART_5 },",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 162,
+   "symbol": "_countCustomerObligations",
+   "confidence": 0.6,
+   "loc": 20,
+   "verified": true,
+   "site": {
+    "file": "functions/services/wallet_obligations_service.js",
+    "line": 213,
+    "text": "_countCustomerObligations(firebaseUid, ownedBusinessIds, \"wallet_disputes\", OPEN_DISPUTE_STATUSES),",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/legal/terms_of_service.dart",
+   "line": 350,
+   "symbol": "getDocumentVersion",
+   "confidence": 0.6,
+   "loc": 20,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 1289,
+   "symbol": "mutantEnforcement",
+   "confidence": 0.6,
+   "loc": 19,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 1316,
+    "text": "const MutantLadder = mutantEnforcement();",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3007_postgres_proof.js",
+   "line": 458,
+   "symbol": "runCommittedProbe",
+   "confidence": 0.6,
+   "loc": 19,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3007_postgres_proof.js",
+    "line": 517,
+    "text": "const green = await runCommittedProbe();",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/orders/cubit/business_order_cubit.dart",
+   "line": 428,
+   "symbol": "startPreparing",
+   "confidence": 0.6,
+   "loc": 18,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 82,
+   "symbol": "_resolveWalletScope",
+   "confidence": 0.6,
+   "loc": 17,
+   "verified": true,
+   "site": {
+    "file": "functions/services/wallet_obligations_service.js",
+    "line": 201,
+    "text": "const { walletIds, ownedBusinessIds } = await _resolveWalletScope(firebaseUid);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 1058,
+   "symbol": "comparedColumn",
+   "confidence": 0.6,
+   "loc": 16,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3026_live_policy_audit.mjs",
+    "line": 1077,
+    "text": "const col = comparedColumn(row.tablename)",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/routes/wms_routes.js",
+   "line": 1112,
+   "symbol": "galleryLimitBody",
+   "confidence": 0.6,
+   "loc": 16,
+   "verified": true,
+   "site": {
+    "file": "functions/routes/wms_routes.js",
+    "line": 383,
+    "text": "return res.status(402).json(galleryLimitBody(businessId, updates.gallery_images, allowance));",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 109,
+   "symbol": "_countWalletObligations",
+   "confidence": 0.6,
+   "loc": 16,
+   "verified": true,
+   "site": {
+    "file": "functions/services/wallet_obligations_service.js",
+    "line": 210,
+    "text": "_countWalletObligations(walletIds, \"pending_withdrawals\", OPEN_WITHDRAWAL_STATUSES),",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/performance/frame_monitor.dart",
+   "line": 84,
+   "symbol": "stopMonitoring",
+   "confidence": 0.6,
+   "loc": 16,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/utils/relative_time_formatter.dart",
+   "line": 47,
+   "symbol": "formatRelativeDate",
+   "confidence": 0.6,
+   "loc": 16,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/business_deletion_service.js",
+   "line": 217,
+   "symbol": "_tryDelete",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": true,
+   "site": {
+    "file": "functions/services/business_deletion_service.js",
+    "line": 237,
+    "text": "await _tryDelete(client, \"content_translations\",",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/wallet_obligations_service.js",
+   "line": 135,
+   "symbol": "_countPendingPayments",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": true,
+   "site": {
+    "file": "functions/services/wallet_obligations_service.js",
+    "line": 212,
+    "text": "_countPendingPayments(walletIds),",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 142,
+   "symbol": "jsonDecodeSafe",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/ems/task_routing_service.dart",
+   "line": 257,
+   "symbol": "getOnShiftEmployeesForStation",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 1336,
+   "symbol": "getRefundRequestDetail",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/screens/user/connections/connection_preferences_screen.dart",
+   "line": 49,
+   "symbol": "showConnectionPreferences",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/widgets/connections/common/shared_business_control_layout.dart",
+   "line": 589,
+   "symbol": "sessionStatusColor",
+   "confidence": 0.6,
+   "loc": 15,
+   "verified": true,
+   "site": {
+    "file": "test/unit/ui/widgets/connections/common/shared_business_control_layout_test.dart",
+    "line": 478,
+    "text": "group('sessionStatusColor', () {",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 164,
+   "symbol": "_deriveBusinessHold",
+   "confidence": 0.6,
+   "loc": 14,
+   "verified": true,
+   "site": {
+    "file": "functions/services/admin_deletion_ops_service.js",
+    "line": 303,
+    "text": "..._deriveBusinessHold(row),",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_monitoring.dart",
+   "line": 93,
+   "symbol": "getErrorReport",
+   "confidence": 0.6,
+   "loc": 14,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/business/business_report_service.dart",
+   "line": 250,
+   "symbol": "groupByBusiness",
+   "confidence": 0.6,
+   "loc": 14,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 751,
+   "symbol": "getPayouts",
+   "confidence": 0.6,
+   "loc": 14,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/connections/user_connection_preferences.dart",
+   "line": 91,
+   "symbol": "resetTutorial",
+   "confidence": 0.6,
+   "loc": 13,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/proximity/proximity_models.dart",
+   "line": 469,
+   "symbol": "isMovingTowards",
+   "confidence": 0.6,
+   "loc": 13,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/connections/device_capability_service.dart",
+   "line": 80,
+   "symbol": "localizedReason",
+   "confidence": 0.6,
+   "loc": 13,
+   "verified": true,
+   "site": {
+    "file": "lib/features/wallet/withdraw/cubit/withdraw_cubit.dart",
+    "line": 318,
+    "text": "localizedReason: 'Verify your identity to withdraw funds',",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 783,
+   "symbol": "getOrCreateCustomer",
+   "confidence": 0.6,
+   "loc": 13,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 1450,
+   "symbol": "approveRefundRequest",
+   "confidence": 0.6,
+   "loc": 13,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 83,
+   "symbol": "safeJsonDecodeCast",
+   "confidence": 0.6,
+   "loc": 12,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/utils/pdf_receipt_generator.dart",
+   "line": 212,
+   "symbol": "printReceipt",
+   "confidence": 0.6,
+   "loc": 12,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 511,
+   "symbol": "getPaymentForOrder",
+   "confidence": 0.6,
+   "loc": 12,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/location/location_service.dart",
+   "line": 259,
+   "symbol": "getLocationStatus",
+   "confidence": 0.6,
+   "loc": 11,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/pms/stripe_service.dart",
+   "line": 1468,
+   "symbol": "rejectRefundRequest",
+   "confidence": 0.6,
+   "loc": 11,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+   "line": 63,
+   "symbol": "showUserSessionHistory",
+   "confidence": 0.6,
+   "loc": 11,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 751,
+   "symbol": "holdsSeat",
+   "confidence": 0.6,
+   "loc": 10,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 769,
+    "text": "if (!holdsSeat(party, conversation.id)) continue;",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 1078,
+   "symbol": "addAction",
+   "confidence": 0.6,
+   "loc": 10,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 1093,
+    "text": "await addAction({action: 'warning', reason: 'first warning'});",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 1217,
+   "symbol": "normalizeBody",
+   "confidence": 0.6,
+   "loc": 10,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3026_live_policy_audit.mjs",
+    "line": 1253,
+    "text": "`using=${normalizeBody(snapshotUsing, snapshotPolicy.table)}|` +",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/support/support_request_service.dart",
+   "line": 48,
+   "symbol": "getRejectionCount",
+   "confidence": 0.6,
+   "loc": 10,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/bloc/ads/ad_purchase_state.dart",
+   "line": 274,
+   "symbol": "getPriceForPlacement",
+   "confidence": 0.6,
+   "loc": 9,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/navigation/connections/connection_type_navigation.dart",
+   "line": 118,
+   "symbol": "businessControlRouteFromSession",
+   "confidence": 0.6,
+   "loc": 9,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 331,
+   "symbol": "normaliseDef",
+   "confidence": 0.6,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 1397,
+    "text": "const migrationDefs = fromMigration.map(normaliseDef).join('\\n---\\n');",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 878,
+   "symbol": "expectSqlState",
+   "confidence": 0.6,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 888,
+    "text": "await expectSqlState('chk_account_blocks_target: both targets set is refused',",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 78,
+   "symbol": "getBusinessService",
+   "confidence": 0.6,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "functions/services/admin_deletion_ops_service.js",
+    "line": 506,
+    "text": "const svc = getBusinessService();",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 93,
+   "symbol": "_resolveStatusFilter",
+   "confidence": 0.6,
+   "loc": 8,
+   "verified": true,
+   "site": {
+    "file": "functions/services/admin_deletion_ops_service.js",
+    "line": 192,
+    "text": "const statuses = _resolveStatusFilter(status, ACCOUNT_LIST_STATUSES);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/extensions/scroll_controller_extensions.dart",
+   "line": 33,
+   "symbol": "safeAnimateTo",
+   "confidence": 0.6,
+   "loc": 8,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3026_live_policy_audit.mjs",
+   "line": 855,
+   "symbol": "safe",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": true,
+   "site": {
+    "file": ".copilot-tools/find_row_violations.py",
+    "line": 19,
+    "text": "\"\"\"Analyze if a Row widget is safe from overflow.\"\"\"",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/extensions/rtl_extensions.dart",
+   "line": 33,
+   "symbol": "directional",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_wedge_review.cjs",
+    "line": 60,
+    "text": "['RTL', `20 captures — <code>dir=\"rtl\"</code> lands, 20/20 directional arrows mirrored, 0 overflow`],",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/utils/responsive_utils.dart",
+   "line": 116,
+   "symbol": "clampedWidth",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/support/support_request_service.dart",
+   "line": 93,
+   "symbol": "hasPendingRequest",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+   "line": 91,
+   "symbol": "announceParticipantJoined",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+   "line": 101,
+   "symbol": "announceParticipantLeft",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/widgets/location/location_controls.dart",
+   "line": 291,
+   "symbol": "fromFlags",
+   "confidence": 0.6,
+   "loc": 7,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/utils/responsive_utils.dart",
+   "line": 105,
+   "symbol": "spacing",
+   "confidence": 0.6,
+   "loc": 6,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_3095_review_sheet.mjs",
+    "line": 102,
+    "text": "letter-spacing: .08em; }",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/navigation/connections/connection_type_navigation.dart",
+   "line": 130,
+   "symbol": "userSessionRouteFromSession",
+   "confidence": 0.6,
+   "loc": 5,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/lib/admin-api.ts",
+   "line": 618,
+   "symbol": "getModerationAccess",
+   "confidence": 0.6,
+   "loc": 5,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/admin/(console)/moderation/__tests__/page.test.tsx",
+    "line": 22,
+    "text": "getModerationAccess: jest.fn(),",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m95_3005_postgres_proof.js",
+   "line": 799,
+   "symbol": "sameSet",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": true,
+   "site": {
+    "file": "_dev/m95_3005_postgres_proof.js",
+    "line": 793,
+    "text": "sameSet(listed, expected) && summary.unreadTotal === expectedUnread,",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_theme_contrast_sweep.mjs",
+   "line": 501,
+   "symbol": "setHidden",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": true,
+   "site": {
+    "file": "_dev/m96_theme_contrast_sweep.mjs",
+    "line": 675,
+    "text": "await setHidden(true)",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/admin_deletion_ops_service.js",
+   "line": 103,
+   "symbol": "_clampLimit",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": true,
+   "site": {
+    "file": "functions/services/admin_deletion_ops_service.js",
+    "line": 193,
+    "text": "const lim = _clampLimit(limit);",
+    "kind": "call"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/extensions/scroll_controller_extensions.dart",
+   "line": 45,
+   "symbol": "safeJumpTo",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_monitoring.dart",
+   "line": 149,
+   "symbol": "decodeMonitored",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/performance/widget_profiler.dart",
+   "line": 90,
+   "symbol": "getAverageBuildTime",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/repositories/discovery/approved_business_discovery_repository.dart",
+   "line": 500,
+   "symbol": "convertToLegacyBusinesses",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/location/location_service.dart",
+   "line": 203,
+   "symbol": "hasLocationPermission",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/performance/performance_monitor_widget.dart",
+   "line": 135,
+   "symbol": "toggleVisibility",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_class",
+   "file": "website/jest.setup.tsx",
+   "line": 97,
+   "symbol": "MockResizeObserver",
+   "confidence": 0.6,
+   "loc": 4,
+   "verified": true,
+   "site": {
+    "file": "website/jest.setup.tsx",
+    "line": 106,
+    "text": "value: MockResizeObserver,",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "functions/services/mms/safety_service.js",
+   "line": 667,
+   "symbol": "defaultTextId",
+   "confidence": 0.6,
+   "loc": 3,
+   "verified": true,
+   "site": {
+    "file": "functions/services/mms/safety_service.js",
+    "line": 83,
+    "text": "this.newTextId = newTextId || defaultTextId;",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/bloc/ads/ad_discovery_cubit.dart",
+   "line": 136,
+   "symbol": "setMaxDistance",
+   "confidence": 0.6,
+   "loc": 3,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/location/location_service.dart",
+   "line": 247,
+   "symbol": "getLocationWithFallback",
+   "confidence": 0.6,
+   "loc": 3,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 119,
+   "symbol": "decodeResponse",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 124,
+   "symbol": "decodeResponseMap",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 129,
+   "symbol": "decodeResponseList",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/json/json_decode_helpers.dart",
+   "line": 134,
+   "symbol": "decodeToSafeJson",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/logger.dart",
+   "line": 178,
+   "symbol": "frameJank",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/utils/money_formatter.dart",
+   "line": 202,
+   "symbol": "asSignedMoney",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/features/wallet/deposit/cubit/deposit_state.dart",
+   "line": 55,
+   "symbol": "calculateTotalCents",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/business/business_report_service.dart",
+   "line": 170,
+   "symbol": "getPendingCount",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/location/location_search_service.dart",
+   "line": 289,
+   "symbol": "formatCoordinates",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/location/location_search_service.dart",
+   "line": 294,
+   "symbol": "formatCoordinatesShort",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+   "line": 139,
+   "symbol": "announceSessionEvent",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+   "line": 159,
+   "symbol": "animDuration",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "website/src/components/admin/step-up-provider.tsx",
+   "line": 82,
+   "symbol": "withStepUp",
+   "confidence": 0.6,
+   "loc": 2,
+   "verified": true,
+   "site": {
+    "file": "website/src/app/admin/(console)/deletions/__tests__/page.test.tsx",
+    "line": 43,
+    "text": "withStepUp: (action: () => Promise<unknown>) => action(),",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/pms/pms_models.dart",
+   "line": 2491,
+   "symbol": "formatNet",
+   "confidence": 0.6,
+   "loc": 1,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/api/api_endpoints.dart",
+   "line": 743,
+   "symbol": "review",
+   "confidence": 0.6,
+   "loc": 1,
+   "verified": true,
+   "site": {
+    "file": "_dev/m17b_2903_review.mjs",
+    "line": 43,
+    "text": "log('# #2903 pixel review — every theme, light+dark, mobile+desktop')",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m17_verify.js",
+   "line": 6,
+   "symbol": "txt",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": true,
+   "site": {
+    "file": ".copilot-tools/fix_hardcoded_colors.py",
+    "line": 48,
+    "text": "with open('/tmp/hardcoded_color_files.txt') as f:",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "_dev/m96_theme_contrast_sweep.mjs",
+   "line": 737,
+   "symbol": "rgb",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": true,
+   "site": {
+    "file": "_dev/generate_icon.py",
+    "line": 250,
+    "text": "rgb = resized.convert(\"RGB\")",
+    "kind": "name"
+   }
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/core/exceptions/app_exception.dart",
+   "line": 248,
+   "symbol": "getFieldError",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/ens/ens_enums.dart",
+   "line": 341,
+   "symbol": "operator >",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/ens/ens_enums.dart",
+   "line": 344,
+   "symbol": "operator <",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/ens/ens_enums.dart",
+   "line": 347,
+   "symbol": "operator >=",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/models/ens/ens_enums.dart",
+   "line": 350,
+   "symbol": "operator <=",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": false,
+   "site": null
+  },
+  {
+   "rule": "orphaned_function",
+   "file": "lib/services/json/safe_json_parser.dart",
+   "line": 439,
+   "symbol": "operator []",
+   "confidence": 0.6,
+   "loc": 0,
+   "verified": true,
+   "site": {
+    "file": "linux/flutter/ephemeral/.plugin_symlinks/jni/lib/src/jarray.dart",
+    "line": 187,
+    "text": "E operator [](int index) {",
+    "kind": "call"
+   }
+  }
+ ]
+}

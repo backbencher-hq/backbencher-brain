@@ -11,7 +11,7 @@
 //  see an index that reached ZERO files, or a failure in THIS process.
 //  3. Refresh concurrency: reasoned about in a comment, never probed.
 //  4. Selection cost at scale: a known unbounded cost change, never sized.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { createServer } from "node:http"
 import path from "node:path"
@@ -446,7 +446,14 @@ const drop = (root: string, pid: string) => {
     // is this report — so the gate asserts the report carries what the CLI
     // reads, and that the two surfaces cannot disagree about severity.
     const report = await getUnifiedHealth(pid, root, {})
-    const cliWouldExit1 = report.warnings.some((w) => w.severity === "error")
+    // HLTH-009: this MODELLED the CLI's decision as `warnings.some(severity ===
+    // "error")`, which is what cmdHealth used to do. It was a faithful model of a
+    // decision that was itself wrong: `--integrity` prints `health: UNHEALTHY`
+    // from the battery's CHECKS while producing zero error-severity WARNINGS, so
+    // the real command exited 0. A gate that mirrors the implementation will
+    // always agree with it; this one now mirrors the CONTRACT (`healthStatus`),
+    // which is what cmdHealth reads.
+    const cliWouldExit1 = report.healthStatus === "unhealthy"
     const mcpHealthy = (brokenMcp as any).healthy
     // HLTH-001 STRENGTHENED THIS, it did not weaken it. Under pre-fix code the two
     // predicates were literally the same expression only by coincidence: the MCP
@@ -458,6 +465,49 @@ const drop = (root: string, pid: string) => {
     // the `undetermined` arm below pins the case where they must diverge.
     harness.check("the CLI's exit-code decision and MCP's `healthy` are the SAME predicate", cliWouldExit1 === (mcpHealthy === false), `cli.exit(1)=${cliWouldExit1} mcp.healthy=${JSON.stringify(mcpHealthy)} — both are now projections of ONE derived healthStatus, not two expressions that happened to line up`)
     harness.check("so the two transports cannot disagree about a broken index", (cliWouldExit1 && mcpHealthy === false) || (!cliWouldExit1 && mcpHealthy === true), "")
+
+    // ── HLTH-009: the case where the two predicates DIVERGE ─────────────────
+    //
+    // Everything above uses a fixture that raises an error-severity WARNING, so
+    // `warnings.some(severity === "error")` and `healthStatus === "unhealthy"`
+    // agree and the old decision looked right. They do NOT agree on the state
+    // `--integrity` actually produces: the battery's findings are CHECKS, so a
+    // store can be `unhealthy` with zero error-severity warnings.
+    //
+    // Measured on the live 7,773-file store: verdict=broken, 5 error-severity
+    // checks, 0 error-severity warnings — `bb health --integrity` printed
+    // `health: UNHEALTHY` and exited 0.
+    //
+    // This block builds that shape and asserts the CLI's decision reads the
+    // ANSWER, not a narrower list. It is the assertion that goes red on the
+    // pre-fix predicate and stays green on the current one, which is why it is
+    // here rather than folded into the checks above.
+    {
+      // A warning-only store: stale files, no error-severity finding.
+      raw.prepare("UPDATE brain_index_status SET total_files=?, indexed_files=?, status=? WHERE project_id=?").run(20, 20, "complete", pid)
+      const warnOnly = await getUnifiedHealth(pid, root, {})
+      const warnCli1 = warnOnly.warnings.some((w) => w.severity === "error")
+      harness.check("HLTH-009: a warning-only store does NOT exit 1, under either predicate",
+        warnOnly.healthStatus !== "unhealthy" && warnCli1 === false,
+        `healthStatus=${JSON.stringify(warnOnly.healthStatus)} errors=${JSON.stringify(warnOnly.warnings.filter((w: any) => w.severity === "error").map((w: any) => w.code))} — this is what keeps the exit code meaningful`)
+
+      // The real decision, read from the source: cmdHealth must branch on
+      // healthStatus. Asserting the CONTRACT here (rather than modelling it)
+      // is what keeps this gate from drifting with the implementation.
+      const cliSrc = readFileSync(path.resolve("src/cli/index.ts"), "utf8")
+      const cmdHealthBody = cliSrc.slice(cliSrc.indexOf("async function cmdHealth"), cliSrc.indexOf("async function cmdTool"))
+      harness.check("HLTH-009: cmdHealth's exit decision reads healthStatus",
+        /report\.healthStatus === "unhealthy"/.test(cmdHealthBody),
+        "the exit code must follow the answer the command printed")
+      harness.negative("HLTH-009: and no longer reads ONLY the error-warning list",
+        !/if \(report\.warnings\.some\(\(w\) => w\.severity === "error"\)\) process\.exitCode = 1/.test(cmdHealthBody),
+        "that list excludes the battery's checks, which is how UNHEALTHY printed beside exit 0")
+      // The MCP side and the CLI side must be the same predicate — the property
+      // the check above states, here asserted against the SOURCE that decides it.
+      harness.check("HLTH-009: the CLI and MCP read the SAME predicate",
+        /report\.healthStatus === "unhealthy"/.test(cmdHealthBody) && /healthyBooleanFor|report\.healthStatus/.test(readFileSync(path.resolve("src/mcp/tools/bb_health/handler.ts"), "utf8")),
+        "two projections of one derived status, not two expressions that happen to line up")
+    }
     // ...AND the case the boolean used to get wrong: a store NOBODY VALIDATED must
     // not read as certified. This fixture's battery reports error-severity checks,
     // so on THIS store `integrity:true` resolves to `unhealthy` rather than

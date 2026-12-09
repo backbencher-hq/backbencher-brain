@@ -965,6 +965,28 @@ export interface PatternReport {
      * suppressions omits it rather than reporting zeros it did not measure.
      */
     suppressedByReason?: Record<string, number>
+    /**
+     * PATT-013: how many class-like symbols the OWNER CASCADE cleared, and over how
+     * many member→owner pairs it ran.
+     *
+     * A class can be consumed entirely through its members (`OrderColors.placed`
+     * targets the property `placed`, not the class), so without this fold a class the
+     * repository demonstrably uses reads as an orphan. The fold is the same one
+     * `bb_graph`/`bb_visualize` publish as `considered.ownerCascade`. It is declared
+     * here so a class ABSENT from the census is attributable to a member edge rather
+     * than silently missing.
+     *
+     * `foldedClasses` counts only owners newly cleared by the fold. A member's usage
+     * clears its owner ONLY when the consumer sits outside the owner family — the
+     * class consuming its own fields proves nothing, and folding on that measured 61
+     * over-clears before the rule was tightened.
+     */
+    ownerCascade?: {
+      foldedClasses: number
+      membersWithAClassOwner: number
+      relationshipType: string
+      rule: string
+    }
   }
 }
 
