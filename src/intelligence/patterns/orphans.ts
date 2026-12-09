@@ -609,73 +609,75 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // exclusive by construction (self-loop first, then inferred, then low confidence),
   // which is the order GATE_SQL evaluates, so a row that is both a self-loop and
   // `inferred` is counted once, as a self-loop, exactly as before.
-  phase("refusalCounters", () => {
-    const SELF_LOOP_COND =
-      `(r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id = r.target_symbol_id)`
-    const INFERRED_COND = `(NOT ${SELF_LOOP_COND} AND r.evidence_class = 'inferred')`
-    const LOW_CONF_COND = `(NOT ${SELF_LOOP_COND} AND COALESCE(r.evidence_class = 'inferred', 0) = 0 AND r.confidence < @minConf)`
-    const rows = raw.prepare(
-      `SELECT r.relationship_type AS rt, r.target_symbol_id AS id, ` +
-        `SUM(CASE WHEN ${SELF_LOOP_COND} THEN 1 ELSE 0 END) AS nSelfLoop, ` +
-        `SUM(CASE WHEN ${INFERRED_COND} THEN 1 ELSE 0 END) AS nInferred, ` +
-        `SUM(CASE WHEN ${LOW_CONF_COND} THEN 1 ELSE 0 END) AS nLowConfidence ` +
-        `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
-        `WHERE ${usageFilter} ` +
-        `GROUP BY r.relationship_type, r.target_symbol_id`,
-    ).all(BIND) as Array<{
-      rt: string; id: string | null; nSelfLoop: number; nInferred: number; nLowConfidence: number
-    }>
-    for (const row of rows) {
-      // SORTED BY REASON NAME, not by the gate's precedence. The previous statement
-      // was `GROUP BY relationship_type, reason, target`, so SQLite emitted one
-      // group per (type, reason) in reason-name order and the per-type bucket was
-      // built in THAT order. The values are identical either way, but the published
-      // `byRelationshipType` object's key order is part of the answer a consumer
-      // may diff, so the fold reproduces the order the GROUP BY produced rather
-      // than the order the gate evaluates in.
-      const perReason: Array<[string, number]> = (
-        [
-          [SELF_LOOP_EXCLUDED, row.nSelfLoop],
-          [INFERRED_EXCLUDED, row.nInferred],
-          [LOW_CONFIDENCE_EXCLUDED, row.nLowConfidence],
-        ] as Array<[string, number]>
-      ).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
-      let total = 0
-      for (const [reason, n] of perReason) {
-        if (n <= 0) continue
-        total += n
-        edgeRejects[reason as keyof typeof edgeRejects] += n
-        const bucket = (edgeRejectsByType[row.rt] ??= {})
-        bucket[reason] = (bucket[reason] ?? 0) + n
-      }
-      if (total === 0 || row.id === null) continue
-      // One group per (relationship type, target), so `total` is how many rows about
-      // this target were refused. The row total sums across reasons and types; the
-      // reason list is deduplicated and kept in the gate's own order, so the text is
-      // stable between runs.
-      const entry = rejectedFor.get(row.id) ?? { rows: 0, reasons: [] }
-      entry.rows += total
-      // The per-FINDING reason list keeps the GATE's order (self-loop, inferred,
-      // low confidence), because its own contract is "the first applicable reason
-      // first" and that order is what the disclosure text has always shown.
-      for (const reason of [SELF_LOOP_EXCLUDED, INFERRED_EXCLUDED, LOW_CONFIDENCE_EXCLUDED]) {
-        const n = reason === SELF_LOOP_EXCLUDED ? row.nSelfLoop : reason === INFERRED_EXCLUDED ? row.nInferred : row.nLowConfidence
-        if (n > 0 && !entry.reasons.includes(reason)) entry.reasons.push(reason)
-      }
-      rejectedFor.set(row.id, entry)
+  // ---- the refusal gate's conditionals, and the one fold that consumes them -----
+  //
+  // The refusal counters and the `used` channel are two questions over ONE row set,
+  // so they are read by one statement (see the `used` scan below) and folded by
+  // these helpers. The gate's PRECEDENCE is load-bearing and is preserved exactly:
+  // a row that is simultaneously a self-loop, `inferred` and below the confidence
+  // floor is counted ONCE, as a self-loop, which is the order GATE_SQL evaluates.
+  const SELF_LOOP_COND_SQL =
+    `(r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL AND r.source_symbol_id = r.target_symbol_id)`
+  const INFERRED_COND_SQL = `(NOT ${SELF_LOOP_COND_SQL} AND r.evidence_class = 'inferred')`
+  const LOW_CONF_COND_SQL =
+    `(NOT ${SELF_LOOP_COND_SQL} AND COALESCE(r.evidence_class = 'inferred', 0) = 0 AND r.confidence < @minConf)`
+
+  /** Fold one grouped row's refusal sums into the counters and the per-symbol map. */
+  const foldRefusalRow = (row: {
+    rt: string; id: string | null; nSelfLoop: number; nInferred: number; nLowConfidence: number
+  }): void => {
+    // SORTED BY REASON NAME, not by the gate's precedence. The original statement
+    // was `GROUP BY relationship_type, reason, target`, so SQLite emitted one group
+    // per (type, reason) in reason-name order and the per-type bucket was built in
+    // THAT order. The values are identical either way, but the published
+    // `byRelationshipType` object's key order is part of the answer a consumer may
+    // diff, so the bucket is filled in the order the GROUP BY produced.
+    const perReason: Array<[string, number]> = (
+      [
+        [SELF_LOOP_EXCLUDED, row.nSelfLoop],
+        [INFERRED_EXCLUDED, row.nInferred],
+        [LOW_CONFIDENCE_EXCLUDED, row.nLowConfidence],
+      ] as Array<[string, number]>
+    ).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    let total = 0
+    for (const [reason, n] of perReason) {
+      if (n <= 0) continue
+      total += n
+      edgeRejects[reason as keyof typeof edgeRejects] += n
+      const bucket = (edgeRejectsByType[row.rt] ??= {})
+      bucket[reason] = (bucket[reason] ?? 0) + n
     }
-    // ORDER THE BUCKET'S KEYS, once, after the fold. A JS object remembers insertion
-    // order, so the per-type bucket's key order followed whichever reason the first
-    // contributing row happened to carry. The previous `GROUP BY relationship_type,
-    // reason, …` emitted the reasons in NAME order for every type, so the published
-    // object had a stable, sorted key order that a consumer can diff. Reproduce it
-    // here rather than letting the fold's own traversal decide.
+    if (total === 0 || row.id === null) return
+    // One group per (relationship type, target), so `total` is how many rows about
+    // this target were refused. The row total sums across reasons and types; the
+    // reason list is deduplicated and kept in the gate's own order, so the text is
+    // stable between runs.
+    const entry = rejectedFor.get(row.id) ?? { rows: 0, reasons: [] }
+    entry.rows += total
+    // The per-FINDING reason list keeps the GATE's order (self-loop, inferred, low
+    // confidence), because its own contract is "the first applicable reason first"
+    // and that order is what the disclosure text has always shown.
+    for (const reason of [SELF_LOOP_EXCLUDED, INFERRED_EXCLUDED, LOW_CONFIDENCE_EXCLUDED]) {
+      const n = reason === SELF_LOOP_EXCLUDED ? row.nSelfLoop : reason === INFERRED_EXCLUDED ? row.nInferred : row.nLowConfidence
+      if (n > 0 && !entry.reasons.includes(reason)) entry.reasons.push(reason)
+    }
+    rejectedFor.set(row.id, entry)
+  }
+
+  /**
+   * ORDER THE BUCKET'S KEYS, once, after the fold. A JS object remembers insertion
+   * order, so the per-type bucket's key order would follow whichever reason the
+   * first contributing row happened to carry. The original `GROUP BY
+   * relationship_type, reason, …` emitted the reasons in NAME order for every type,
+   * so the published object had a stable, sorted key order that a consumer can diff.
+   */
+  const orderRefusalBuckets = (): void => {
     for (const rt of Object.keys(edgeRejectsByType)) {
       const ordered: Record<string, number> = {}
       for (const reason of Object.keys(edgeRejectsByType[rt]).sort()) ordered[reason] = edgeRejectsByType[rt][reason]
       edgeRejectsByType[rt] = ordered
     }
-  }, undefined)
+  }
 
   // (2) The ID channel, the per-symbol coverage channel and the NAME channel's
   //     `target_external` half are three reductions over the SAME relationship
@@ -740,14 +742,46 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     // old per-row `row.id !== null` test did for an unanchored reference row: such a
     // row carries a NAME only, and the name channel reads it below.
 
-    /** A target consumed by at least one ANCHORED CLEAN edge. */
+    /**
+     * A target consumed by at least one ANCHORED CLEAN edge, AND the refusal
+     * counters, in ONE statement.
+     *
+     * These are not related questions — "an anchored clean edge consumed this
+     * target" versus "how many rows about it were refused, and why" — but they are
+     * reductions over the SAME ROWS with the SAME predicate, and reading that row
+     * set twice cost a median 6,172 ms against 3,172 ms for reading it once
+     * (`work/merge4.mts`, four interleaved rounds, medians). The previous shape ran
+     * `refusalCounters` as its own separate phase for exactly this reason.
+     *
+     * Folding them is only safe because the two group on the same key. The refusal
+     * counters were grouped `(relationship_type, target_symbol_id)`; the `used`
+     * channel needs `target_symbol_id` alone. Grouping on the finer key and letting
+     * the `used` fold ignore the type gives the same set — proved equal on the
+     * reference index: 33,897 ids both ways, 0 in either difference, and 0 refusal
+     * diffs (`work/merge3.mts`).
+     */
     const usedRows = raw.prepare(
-      `SELECT r.target_symbol_id AS id FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
-        `WHERE ${usageFilter} AND r.target_symbol_id IS NOT NULL AND ${CLEAN_SQL} ` +
-        `AND r.source_symbol_id IS NOT NULL ` +
-        `GROUP BY r.target_symbol_id`,
-    ).all(BIND) as Array<{ id: string }>
-    for (const row of usedRows) usedIds.add(row.id)
+      `SELECT r.relationship_type AS rt, r.target_symbol_id AS id, ` +
+        `SUM(CASE WHEN ${SELF_LOOP_COND_SQL} THEN 1 ELSE 0 END) AS nSelfLoop, ` +
+        `SUM(CASE WHEN ${INFERRED_COND_SQL} THEN 1 ELSE 0 END) AS nInferred, ` +
+        `SUM(CASE WHEN ${LOW_CONF_COND_SQL} THEN 1 ELSE 0 END) AS nLowConfidence, ` +
+        `MAX(CASE WHEN ${CLEAN_SQL} AND r.source_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS used ` +
+        `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+        `WHERE ${usageFilter} ` +
+        `GROUP BY r.relationship_type, r.target_symbol_id`,
+    ).all(BIND) as Array<{ rt: string; id: string | null; nSelfLoop: number; nInferred: number; nLowConfidence: number; used: number }>
+    for (const row of usedRows) {
+      // `id` is NULL on a row about no stored symbol. The refusal counters MUST see
+      // those rows — a rejected unanchored reference is exactly the evidence a
+      // reader needs — but the `used` channel must not, because "some row named no
+      // target" is not a consumer of anything. The original two statements had the
+      // `target_symbol_id IS NOT NULL` filter on the used scan only, and dropping it
+      // from the fused statement's WHERE to keep the counters whole is what makes
+      // this guard necessary here.
+      if (row.id !== null && row.used) usedIds.add(row.id)
+      foldRefusalRow(row)
+    }
+    orderRefusalBuckets()
 
     /** A target any ANCHORED NON-SELF-LOOP row points at — coverage, gated or not. */
     const incomingRows = raw.prepare(
