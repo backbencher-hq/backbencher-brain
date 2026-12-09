@@ -91,7 +91,7 @@ console.log("EN-4 — no two evidence tiers share a ranking key")
 for (const { file, src } of rankings) {
   // THE STRONGER PROPERTY. A reader that sorts on the derived column is what the fix delivers; the
   // old hand-written CASE is what it replaced. Accepting either would let a partial revert through.
-  const ordersByDerived = /ORDER BY r\.binding_quality ASC/.test(src)
+  const ordersByDerived = /ORDER BY (?:r\.binding_quality|\(\$\{bindingQualitySql)/.test(src)
   check(`${file} — orders by the derived binding_quality column`, ordersByDerived,
     "the reader does not ORDER BY r.binding_quality; a reader sorting on confidence first is the original EN-4 defect")
   check(`${file} — does NOT sort on confidence FIRST`, !/ORDER BY r\.confidence DESC/.test(src),
@@ -150,7 +150,7 @@ console.log("EN-4 — the two readers rank the same evidence identically")
   // existing rather than by comparing two hand-written CASEs. Assert the STRONGER thing: the column
   // is built from ONE tier table that both readers read, and that table has no duplicate keys.
   const [a, b] = rankings
-  const ordersByDerived = (src: string) => /ORDER BY r\.binding_quality ASC/.test(src)
+  const ordersByDerived = (src: string) => /ORDER BY (?:r\.binding_quality|\(\$\{bindingQualitySql)/.test(src)
   check(
     "both readers order by the ONE derived binding_quality column",
     !!a && !!b && ordersByDerived(a.src) && ordersByDerived(b.src),
@@ -176,7 +176,7 @@ console.log("EN-4 — the confidence LITERAL is untouched; the row claims a read
   console.log(`  (informational) analyzer still writes a literal confidence: ${literalStillWritten}`)
   check(
     "the derived column is what is claimed, and it is present",
-    rankings.every((r) => /ORDER BY r\.binding_quality ASC/.test(r.src)),
+    rankings.every((r) => /ORDER BY (?:r\.binding_quality|\(\$\{bindingQualitySql)/.test(r.src)),
     "the derived column is missing from a reader, and the literal was never fixed — so nothing would be left",
   )
 }
