@@ -16,7 +16,7 @@ Unified evidence-backed analysis over graph relationships, dependencies, project
 - Requires index: `true`
 - Modes: `callers`, `callees`, `trace`, `dependencies`, `stats`, `complexity`, `impact`, `test_mapping`, `test_gaps`, `test_impact`, `test_quality`
 - Planned modes (roadmap, not executable): (none)
-- Defaults: `{"limit":"25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)","target":"required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity","filePath":"optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality"}`
+- Defaults: `{"limit":"25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)","target":"required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity","filePath":"optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality","includeTests":"optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)","file":"optional path, callers/callees/trace only; names which copy of an ambiguous symbol to walk","maxDepth":"5 hops (callers/callees/trace); accepted range 1-10"}`
 
 ## Input Schema
 
@@ -49,9 +49,21 @@ Unified evidence-backed analysis over graph relationships, dependencies, project
       "type": "string",
       "description": "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`."
     },
+    "maxDepth": {
+      "type": "number",
+      "description": "How many hops the call-graph walk goes for callers, callees and trace. DEFAULT 5 — the same default bb_graph uses, because it is the same engine over the same index and two doors must not disagree on a default question (measured on SampleApp, `dispose` answers 195 callers at depth 3 and 238 at depth 5). Range 1-10, matching the engine; out of range is REFUSED rather than clamped so the `depthCap` on the answer always means the depth that was asked for. The answer publishes `depthCap`, `maxDepthReached` and `depthCapped`, so the depth a set was taken at is never inferred. Refused by name on every mode that does not walk. Deeper is NOT uniformly larger: the walk also has a 2,000 ms clock ceiling, so a depth-5 walk can hit the ceiling sooner and return fewer edges than depth 3 — `truncated`/`truncationReasons` say which bound fired."
+    },
+    "file": {
+      "type": "string",
+      "description": "Disambiguates WHICH copy of a name to walk, on callers, callees and trace: a project-relative or absolute path, and the name must match within that file. When a name is stored many times (measured on SampleApp: 223 copies of `dispose`, 1,384 of `build`, 7,839 of `title`) the answer is about ONE copy chosen by a gravity tie-break, and its callers are NOT the name's callers. The answer always declares this — `rootMatch.requested`/`via`/`nameMatches` plus `picked` (which copy it answered about) and `disambiguatedBy` — and `summary.crossCopy` gives the cross-copy denominator. Pass `file` to ask about another copy; this is the same argument and the same declaration shape `bb_graph` and `bb_impact` publish, so one vocabulary describes the ambiguity at every door. Refused by name on every other mode."
+    },
+    "includeTests": {
+      "type": "boolean",
+      "description": "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead."
+    },
     "limit": {
       "type": "number",
-      "description": "Maximum items returned: edges per direction for callers/callees/trace, files for dependencies, entries for test_mapping/test_gaps/test_quality. Defaults: 25 edges per direction, 20 files, 50 entries. Range 1-5000 (graph modes) or 1-2000 (the rest); 0 and anything above the ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned and whether that is the whole set. Refused on the modes it does not apply to."
+      "description": "Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: callers = edges per direction, callees = edges per direction, trace = edges per direction, dependencies = files, test_mapping = entries, test_gaps = entries, test_quality = files. Defaults: 25 edges per direction (callers); 25 edges per direction (callees); 25 edges per direction (trace); 20 files (dependencies); 50 entries (test_mapping); 50 entries (test_gaps); 50 files (test_quality). Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on stats, complexity, impact, test_impact — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect."
     }
   },
   "required": [
@@ -68,15 +80,15 @@ Unified evidence-backed analysis over graph relationships, dependencies, project
 
 ## Examples
 
-`{"mode":"callers","target":"handleRequest"}`
+`{"mode":"callers","target":"handleRequest","limit":25}`
 
 `{"mode":"complexity","target":"src/api"}`
 
-`{"mode":"test_quality"}`
+`{"mode":"test_quality","limit":50}`
 
-`{"mode":"dependencies","filePath":"src/core"}`
+`{"mode":"dependencies","filePath":"src/core","limit":20}`
 
-`{"mode":"impact","target":"handleRequest","limit":50}`
+`{"mode":"impact","target":"handleRequest"}`
 
 ## Errors
 
