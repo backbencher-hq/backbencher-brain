@@ -397,7 +397,13 @@ export function selectSinkArguments(sink: SecuritySinkMatch): FlowCandidate[] {
   }
   if (sink.argumentSelector === "last") {
     const last = sink.arguments[sink.arguments.length - 1]
-    return last ? [asCandidate("argument", last.index, last)] : []
+    if (last) return [asCandidate("argument", last.index, last)]
+    // An ATTRIBUTE-WRITE sink has no argument list at all: `res.location = url`
+    // is an assignment, not a call. Falling through to `[]` made the second arm
+    // of the open-redirect pattern DEAD — the same defect class SEC-011 exists
+    // to fix. The matcher supplies a `trailing` span for exactly this shape, so
+    // `last` uses it rather than returning nothing.
+    return sink.trailing ? [asCandidate("trailing", 0, sink.trailing)] : []
   }
   if (sink.argumentSelector === "argv") {
     // `exec`/`execSync` take (SHELL_STRING, options) — argument 1 is ALWAYS the

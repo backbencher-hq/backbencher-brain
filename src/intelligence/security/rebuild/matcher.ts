@@ -631,7 +631,7 @@ function makeSinkMatch(
         })
       }
       trailing = spanFrom(source, masked, Math.max(raw.charEnd, openAt + 1), callEnd, textLimit)
-      if (!trailing && rule.argument === "any") {
+      if (!trailing && (rule.argument === "any" || rule.argument === "last")) {
         trailing = spanFrom(source, masked, raw.charEnd, findStatementTail(masked, raw.charEnd), textLimit)
       }
     } else {
@@ -640,7 +640,11 @@ function makeSinkMatch(
   }
   // `argument: "any"` on a sink that is not a call (attribute writes such as
   // `.innerHTML = userInput`): inspect the rest of the statement.
-  if (!trailing && rule.argument === "any") {
+  // `last` joins `any` here: an ATTRIBUTE-WRITE sink (`res.location = url`,
+  // `.innerHTML = userInput`) has no argument list, so its only candidate is the
+  // statement tail. Without this the second arm of the open-redirect pattern is
+  // dead code — the defect SEC-011 exists to remove.
+  if (!trailing && (rule.argument === "any" || rule.argument === "last")) {
     trailing = spanFrom(source, masked, raw.charEnd, findStatementTail(masked, raw.charEnd), textLimit)
   }
   const callMasked = masked.slice(callStart, Math.max(callEnd, raw.charEnd))
