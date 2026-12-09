@@ -22,6 +22,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, statSync } from "node:fs"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -54,6 +55,54 @@ const harness = new Harness({
 })
 
 const textOf = (result: any) => (result?.content ?? []).map((c: any) => c.text ?? "").join("\n")
+
+// ── A LOOPBACK EMBEDDING PROVIDER (ASK-008) ──────────────────────────────────
+// This gate asserts things about the VECTOR path — that a similarity is a real
+// number, that an identical-body fixture is non-discriminative, that a capped
+// page says so. Every one of those is unreachable without embeddings, and the
+// gate used to build its fixture and hope: with no provider the route is
+// `keyword-fallback / no-query-vector`, so six assertions could never pass and
+// the gate sat at 23/30 with no way to go green. A check that cannot pass in any
+// state is as useless as one that cannot fail.
+//
+// So the gate now SUPPLIES the provider it needs: a local, deterministic,
+// OpenAI-compatible /embeddings endpoint (the same fixture `script/verify-embed.ts`
+// uses). Nothing leaves the machine and no key is required.
+function stubVector(text: string): number[] {
+  const v = new Array(8).fill(0.1)
+  for (const ch of text.toLowerCase()) v[ch.charCodeAt(0) % 8] += 1
+  const norm = Math.sqrt(v.reduce((a, b) => a + b * b, 0))
+  return v.map((x) => x / norm)
+}
+const embeddingServer = createServer((req, res) => {
+  if (req.url === "/embeddings" && req.method === "POST") {
+    let raw = ""
+    req.on("data", (chunk) => (raw += chunk))
+    req.on("end", () => {
+      try {
+        const body = JSON.parse(raw)
+        const inputs = Array.isArray(body.input) ? body.input : [body.input]
+        const data = { model: body.model, data: inputs.map((t: string) => ({ embedding: stubVector(String(t)), index: 0 })), usage: { total_tokens: inputs.length } }
+        res.writeHead(200, { "Content-Type": "application/json" })
+        res.end(JSON.stringify(data))
+      } catch (e: any) {
+        res.writeHead(400)
+        res.end(JSON.stringify({ error: e?.message ?? "bad request" }))
+      }
+    })
+    return
+  }
+  res.writeHead(404)
+  res.end("not found")
+})
+await new Promise<void>((resolve) => embeddingServer.listen(0, "127.0.0.1", resolve))
+const stubPort = (embeddingServer.address() as any).port
+// The stub must be configured BEFORE the index run, or the rows are written with
+// no model and the "vector path" is still unreachable.
+process.env.BB_EMBEDDING_BASE_URL = `http://127.0.0.1:${stubPort}`
+process.env.BB_EMBEDDING_API_KEY = "ask-honesty-stub"
+process.env.BB_EMBEDDING_MODEL = "ask-honesty-stub-8d"
+delete process.env.BB_EMBEDDING_DISABLED
 
 // ── Fixture: identical bodies guarantee identical cosines (deterministic ranking) ──
 const root = mkdtempSync(path.join(tmpdir(), "bb-ask-honesty-"))
@@ -114,21 +163,54 @@ const unchanged = (before: ReturnType<typeof files>, after: ReturnType<typeof fi
   const mixedRoot = mkdtempSync(path.join(tmpdir(), "bb-ask-mixed-model-"))
   const mixedId = getProjectId(mixedRoot)
   mkdirSync(path.join(mixedRoot, "src"), { recursive: true })
-  writeFileSync(path.join(mixedRoot, "src", "one.ts"), identical)
-  writeFileSync(path.join(mixedRoot, "src", "two.ts"), identical)
-  writeFileSync(path.join(mixedRoot, "src", "three.ts"), identical)
+  // DISTINCT bodies, deliberately. `identical` on all three was deduped by content
+  // hash into a SINGLE embedding row, so `embedded.slice(1)` had nothing to move,
+  // the foreign model never gained a row, and the check asserted `library >
+  // comparable` against 1 > 1 — unreachable by construction. The property under
+  // test is a MIXED-model index, so the fixture must actually be mixed.
+  const bodies = [
+    "export function requestHandler(request: string): string { return request + \"handled\" }\n",
+    "export function parseRequest(raw: string): string[] { return raw.split(\"&\") }\n",
+    "export function logRequest(path: string): void { console.log(path) }\n",
+  ]
+  writeFileSync(path.join(mixedRoot, "src", "one.ts"), bodies[0])
+  writeFileSync(path.join(mixedRoot, "src", "two.ts"), bodies[1])
+  writeFileSync(path.join(mixedRoot, "src", "three.ts"), bodies[2])
   await indexProjectParallel(mixedId, mixedRoot, {})
   await flushBackgroundEmbeddings()
   const raw = await BrainDatabase.getRawInstance(mixedId)
   const embedded = raw.prepare("SELECT entity_id AS entityId FROM brain_semantic_embedding WHERE project_id = ? ORDER BY entity_id").all(mixedId) as Array<{ entityId: string }>
   const now = Date.now()
+  // `embedding_blob` IS PART OF THE FIXTURE. The coverage counters count a row as
+  // readable only when `embedding_blob IS NOT NULL` (SEM-2: a JSON-only row is a
+  // legacy/tfidf entry no dense read path can use). This insert omitted the column,
+  // so the foreign rows it created were invisible to `libraryEmbeddings` — the
+  // fixture was not mixed at all and `library > comparable` could never hold. A
+  // foreign-model row must be a REAL readable row, or the property under test is
+  // not being tested.
   const insert = raw.prepare(
-    "INSERT OR REPLACE INTO brain_semantic_embedding (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    "INSERT OR REPLACE INTO brain_semantic_embedding (id, project_id, entity_id, entity_type, embedding_model, embedding_vector, embedding_blob, vector_dimension, content_hash, semantic_context, similarity_threshold, last_updated, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
   )
   const moved = embedded.slice(1)
   for (const row of moved) {
     raw.prepare("DELETE FROM brain_semantic_embedding WHERE project_id = ? AND entity_id = ?").run(mixedId, row.entityId)
-    insert.run(`foreign:${row.entityId}`, mixedId, row.entityId, "symbol", "foreign-model-x", JSON.stringify(new Array(2048).fill(0.01)), 2048, "hash", "{}", 0.7, now, now, now)
+    const foreignVec = new Array(2048).fill(0.01)
+    insert.run(
+      `foreign:${row.entityId}`,
+      mixedId,
+      row.entityId,
+      "symbol",
+      "foreign-model-x",
+      JSON.stringify(foreignVec),
+      new Uint8Array(Float32Array.from(foreignVec).buffer),
+      2048,
+      "hash",
+      "{}",
+      0.7,
+      now,
+      now,
+      now,
+    )
   }
   const res = await semanticVectorSearch(mixedId, "request handler")
   harness.check("coverage: comparable count ignores foreign-model rows", res.comparison.comparableEmbeddings <= res.scan.scannedRows, `comparable=${res.comparison.comparableEmbeddings} scanned=${res.scan.scannedRows}`)

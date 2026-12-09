@@ -1,0 +1,32 @@
+{
+  "symbolCount": 262865,
+  "configuredModel": "nvidia/nemotron-3.5-embed-8b",
+  "spaces": [
+    {
+      "model": "nvidia/nemotron-3.5-embed-8b:free",
+      "entities": 6584
+    },
+    {
+      "model": "nvidia/nemotron-3.5-embed-8b",
+      "entities": 146
+    }
+  ],
+  "rawCounts": [
+    {
+      "m": "nvidia/nemotron-3.5-embed-8b",
+      "c": 146
+    },
+    {
+      "m": "nvidia/nemotron-3.5-embed-8b:free",
+      "c": 6584
+    }
+  ],
+  "plan": {
+    "compareModel": null,
+    "fallbackDeclared": false,
+    "fallbackReason": "configured-model-space-under-covered",
+    "configuredCoverage": 0.000555418180434824,
+    "pendingBackfill": true
+  },
+  "floorSays": "blocked (compareModel=null)"
+}

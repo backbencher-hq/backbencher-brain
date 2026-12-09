@@ -1,0 +1,17 @@
+{
+  "floor": {
+    "compareModel": null,
+    "fallbackDeclared": false,
+    "configuredCoverage": 0.000555418180434824
+  },
+  "scan": {
+    "method": "keyword-fallback",
+    "queryModel": "nvidia/nemotron-3.5-embed-8b",
+    "dimension": 4096,
+    "scannedRows": 146,
+    "scanCap": 20000,
+    "measured": true,
+    "fallbackReason": "no-vector-above-threshold"
+  },
+  "contradiction": true
+}

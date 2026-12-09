@@ -1,0 +1,91 @@
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 92ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 22ms
+        ⚠ 4 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 37ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(3ms) + health(89ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 178ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 4 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 31ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4 row(s) of 4 symbol(s) in 164ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+  ok: vector: every similarity is finite, never NaN [negative] [null,null,null]
+  FAIL: vector: results carry real numbers on the vector path [null,null,null]
+  FAIL: ranking: the identical-body fixture is non-discriminative discriminative=undefined competitors=undefined
+  FAIL: confidence: capped and kind-labelled as non-discriminative 0.2/declared-floor
+  FAIL: answer: says the ranking does not distinguish its top results Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem
+  FAIL: wire: no numeric confidence is printed beside the non-discriminative notice [negative] confidence: 0.2 (declared floor; no score was computed on that path)
+  FAIL: wire: the confidence line says it is not a measurement
+  ok: bounds: a page smaller than the match set is declared truncated {"returned":1,"totalMatches":3,"truncated":true,"truncationReason":"limit 1 of 3 keyword matches"}
+  ok: bounds: the truncation reason names the page size limit 1 of 3 keyword matches
+  ok: bounds: totalMatches reports the match set, not the page {"returned":1,"totalMatches":3,"truncated":true,"truncationReason":"limit 1 of 3 keyword matches"}
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 131ms [plan=linear largest-intermediate=3]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 36ms
+        ⚠ context 100% of 1 reachable rows (3 sources dangle), 3 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 31ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(2ms) + health(27ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 62ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 3 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 15ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 67ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 16ms
+  ok: coverage: comparable count ignores foreign-model rows comparable=0 scanned=0
+  FAIL: coverage: library coverage is larger than the compared space on a mixed-model index [negative] library=0 comparable=0
+  ok: coverage: comparable count equals scanned rows when the scan is not capped comparable=0 scanned=0 capped=false
+  ok: coverage: the compared model is named on the comparison facts none vs none
+  ok: read-only: a vector answer leaves brain.db and its WAL unchanged [negative] before={"db":{"size":4096,"mtimeMs":1796790820447},"wal":{"size":1742792,"mtimeMs":1796790835893}} after={"db":{"size":4096,"mtimeMs":1796790820447},"wal":{"size":1742792,"mtimeMs":1796790835893}}
+  ok: read-only: an aggregate answer leaves brain.db and its WAL unchanged [negative] before={"db":{"size":4096,"mtimeMs":1796790820447},"wal":{"size":1742792,"mtimeMs":1796790835893}} after={"db":{"size":4096,"mtimeMs":1796790820447},"wal":{"size":1742792,"mtimeMs":1796790835893}}
+  ok: read-only: asking about an unindexed project creates no database [negative] <corpus-root>/mcp/backbencher-brain/validation/tools/bb_ask/bbdata/projects/bb-ask-honesty-missing-1796790847360/brain.db
+  ok: bounds: aggregate answer declares returned/totalMatches/truncated [bounds: returned=0, totalMatches=unknown, truncated=false]
+  ok: bounds: retrieval answer declares returned/totalMatches/truncated [bounds: returned=3, totalMatches=3, truncated=false]
+  ok: bounds: exact-name answer declares returned/totalMatches/truncated [bounds: returned=1, totalMatches=1, truncated=false]
+  ok: bounds: no-match answer declares returned/totalMatches/truncated [bounds: returned=0, totalMatches=0, truncated=false]
+  ok: page size 0: handler refuses with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered), and above 100 the
+  ok: page size 0: engine refuses with the page-size sentence and does no retrieval [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: page size 101: handler refuses with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered), and above 100 the
+  ok: page size 101: engine refuses with the page-size sentence and does no retrieval [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: lexical: fallback similarity is null, not 0 [null,null,null]
+  ok: lexical: fallback names its reason no-query-vector
+  ok: lexical: the wire answer prints no similarity number [negative] [retrieval: method=keyword-fallback, queryModel=none, indexModel=none, embeddingCoverage=not-applicable (no vector comparison ran), libraryCoverage=0% (0/4 across all models), reason=no-query-vector, scanned=0/20000, keywordMatches=3, candidates=0]
+  ok: read-only: the bb_ask engines open the index read-only [negative]
+  ok: read-only: the lexical-fallback answer leaves brain.db and its WAL frames unchanged
+A7: KNOWN-GAP (23/30 passed, 12 negatives)
