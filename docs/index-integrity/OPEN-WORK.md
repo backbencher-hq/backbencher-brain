@@ -736,3 +736,33 @@ how an audit stops being trusted — the tool must be wrong quietly or not at al
 
 **All three guards now log their counters unconditionally**, so a future disconnect reads `0 of 0`
 rather than as silence. That is the pattern `S-7` requires.
+
+### `S-8` (NEW, STRUCTURAL) — THE REBUILD IS A DEPENDENCY OF EVERY MEASUREMENT
+Found by the java lane: my wiring landed at 18:05 while `dist/index.js` was 08:31, so
+`applyJavaStaticReceiverRebind` existed in `src/` and in **no chunk**. A `bb index` at that moment
+would have reported `bound = 0` — indistinguishable from a corpus with nothing to bind.
+
+**This is `S-7` in the build layer.** A guard that is wired but not BUILT looks exactly like a guard
+with nothing to do, and so does a guard that is built but not wired. Both are silent.
+
+**Rule now: after any change to `src/`, `dist` is stale and every measurement is provisional until a
+rebuild.** The rebuild is safe only with zero indexers alive — verified with
+`ps -eo args | grep -E "bb index|tsup"` returning 0, not assumed.
+
+### `S-7` LESSON APPLIED, AND I REPEATED IT WHILE FIXING IT
+Wiring four things at once meant four separate chances to be silently wrong. I broke BOTH java guards
+by binding the marker to a shared constant and stripping the SQL quotes around `${...}`:
+```
+java override self-edge failed  {"error":"no such column: refused"}
+java override rebind failed     {"error":"no such column: refused"}
+```
+Both **threw and caught**, so the index completed and the log carried a warning — a clean-looking run.
+Caught only by running the rebuilt binary against a one-file fixture. `tsc` was clean throughout.
+
+**Verified end to end after the fix, through `./bin/bb`, not through any assertion:**
+```
+override self-edge: withdrew 1 of 1 (impossible: a method cannot override itself)
+kotlin receiver recorded:  super|super.greet    this|this.greet
+```
+All four fixes are present in `dist/` and firing: override self-edge · java static-receiver rebind ·
+js import-provable rebind · kotlin receiver evidence.
