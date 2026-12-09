@@ -1,0 +1,54 @@
+{
+  "project": "<corpus-root>/SampleApp",
+  "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "pairs": [
+    {
+      "symbol": "_onSubmit",
+      "maxDepth2": {
+        "edges": 25,
+        "truncated": false,
+        "reasons": []
+      },
+      "maxDepth3": {
+        "edges": 25,
+        "truncated": false,
+        "reasons": []
+      },
+      "sameEdgeSet": true,
+      "sameTruncatedFlag": true,
+      "defect": false,
+      "depthCappedPublished": true
+    },
+    {
+      "symbol": "_processPayment",
+      "maxDepth2": {
+        "edges": 41,
+        "truncated": false,
+        "reasons": []
+      },
+      "maxDepth3": {
+        "edges": 41,
+        "truncated": false,
+        "reasons": []
+      },
+      "sameEdgeSet": false,
+      "sameTruncatedFlag": true,
+      "defect": false,
+      "depthCappedPublished": true
+    }
+  ],
+  "contradicting": 0,
+  "realCutStillTruncated": {
+    "edges": 1,
+    "truncated": true,
+    "reasons": [
+      "total-edge-limit"
+    ],
+    "ok": true
+  },
+  "depthCappedField": {
+    "present": true,
+    "value": true
+  },
+  "verdict": "GREEN"
+}

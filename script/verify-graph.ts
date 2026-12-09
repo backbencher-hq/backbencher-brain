@@ -260,6 +260,55 @@ try {
   // Truncation metadata present and false on a tiny graph.
   check("truncated flag present and false for small graph", betaGraph.summary.truncated === false)
 
+  // ── GRPH-001 — a DEPTH CAP is not a truncation, and this gate now tests
+  // `maxDepth:1`, which is the gap that let the defect ship. The old assertion
+  // above only asked `truncated === false` on ONE depth of ONE small symbol, so
+  // the cap branch (reached only when `maxDepth` cuts a still-expanding
+  // frontier) was never executed by any assertion.
+  //
+  // The rule, stated so it can fail: two depths that return the IDENTICAL edge
+  // set cannot both have withheld evidence inside the shallower scope, so
+  // NEITHER may declare truncation. The second check is the mirror that stops
+  // this being satisfied by "make truncated false everywhere": a real bound
+  // (`maxEdges: 1`) must STILL declare truncation.
+  {
+    const shallow = await graphTraversal(projectId, "alpha", { direction: "callees", maxDepth: 1, timeBudgetMs: 0 })
+    const deeper = await graphTraversal(projectId, "alpha", { direction: "callees", maxDepth: 2, timeBudgetMs: 0 })
+    const ids = (r: Awaited<ReturnType<typeof graphTraversal>>) =>
+      JSON.stringify(r.callees.map((e) => `${e.rowId ?? ""}|${e.from}->${e.to}`).sort())
+    // The fixture chain is alpha -> beta -> gamma, so maxDepth:1 reaches beta
+    // and maxDepth:2 also reaches gamma: the two sets must DIFFER, proving this
+    // fixture can actually exercise the cap rather than passing vacuously.
+    check(
+      "GRPH-001 setup: the fixture chain is deeper than maxDepth:1 (so the cap branch is reachable)",
+      ids(shallow) !== ids(deeper),
+      `maxDepth:1 edges=${shallow.callees.length} maxDepth:2 edges=${deeper.callees.length}`,
+    )
+    // On a 3-node chain maxDepth:2 already exhausts the store, so the deeper
+    // run must be complete: nothing is left to cut.
+    check(
+      "GRPH-001: a walk that reached the end of the store declares NO truncation",
+      deeper.summary.truncated === false && (deeper.summary.truncationReasons ?? []).length === 0,
+      `truncated=${deeper.summary.truncated} reasons=${JSON.stringify(deeper.summary.truncationReasons)}`,
+    )
+    // THE DEFECT ITSELF: the depth cap that only declines to expand OUT-OF-SCOPE
+    // children must publish `depthCapped` and must NOT publish truncation.
+    check(
+      "GRPH-001: the depth cap is published as `depthCapped`, not as a truncation",
+      shallow.summary.depthCapped === true &&
+        shallow.summary.truncated === false &&
+        !(shallow.summary.truncationReasons ?? []).some((r) => r.includes("depth-cap-reached")),
+      `depthCapped=${shallow.summary.depthCapped} truncated=${shallow.summary.truncated} reasons=${JSON.stringify(shallow.summary.truncationReasons)}`,
+    )
+    // Mirror: a bound that DOES withhold in-scope evidence still declares it.
+    const cut = await graphTraversal(projectId, "alpha", { direction: "callees", maxDepth: 3, maxEdges: 1, timeBudgetMs: 0 })
+    check(
+      "GRPH-001 mirror: a real bound still declares truncation (the fix is not 'always false')",
+      cut.summary.truncated === true,
+      `maxEdges=1 truncated=${cut.summary.truncated} edges=${cut.callees.length}`,
+    )
+  }
+
   // ── D5 (bb_graph review) — a FILTER is not a BOUND.
   //
   // `relationshipTypes` is a subset the CALLER asked for, so it must not set

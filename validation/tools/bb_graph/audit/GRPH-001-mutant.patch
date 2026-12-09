@@ -1,0 +1,16 @@
+# GRPH-001 planted pre-fix mutant — apply with:
+#   python3 validation/tools/bb_graph/audit/apply-mutant.py apply
+# and revert with:
+#   python3 validation/tools/bb_graph/audit/apply-mutant.py revert
+#
+# It restores the shipped behaviour EXACTLY: the depth cap publishes a
+# truncation reason again. Both arms are patched; either one alone reproduces
+# the defect on its own direction.
+--- a/src/intelligence/graph/graph-engine.ts
++++ b/src/intelligence/graph/graph-engine.ts
+@@ caller arm
+-        if (children.some((c) => !visitedCallers.has(c))) depthCapped = true
++        if (children.some((c) => !visitedCallers.has(c))) noteReason("caller-depth-cap-reached")
+@@ callee arm
+-        if (children.some((c) => !visitedCallees.has(c.id))) depthCapped = true
++        if (children.some((c) => !visitedCallees.has(c.id))) noteReason("callee-depth-cap-reached")

@@ -488,9 +488,21 @@ export interface GraphTraversalResult {
     totalCallees: number
     maxDepthReached: number
     /** The depth cap in force for this traversal. Paired with
-     *  `maxDepthReached` it is what a UI renders, and `truncated: true` with a
-     *  depth reason is what tells a reader the answer is a prefix. */
+     *  `maxDepthReached` it is what a UI renders. */
     maxDepth: number
+    /** GRPH-001. TRUE when the walk met a node it would have expanded but did
+     *  not, because that node sits at `maxDepth` — one hop past the depth asked
+     *  for. This is a property of the QUESTION, not a truncation: the walk
+     *  withheld no evidence inside the requested scope, so it never sets
+     *  `truncated`. Read it as "raise maxDepth for more", never as "this answer
+     *  is short".
+     *
+     *  Before this field existed the same condition was published as
+     *  `truncationReason: "caller-depth-cap-reached"`, which fired on every
+     *  bounded answer whose last frontier still had children — measured:
+     *  `_onSubmit` callers returned the SAME 25 edges at maxDepth 2 and 3 with
+     *  `truncated: true` on both. */
+    depthCapped: boolean
     /** The wall-clock budget this walk ran under, and whether it stopped on
      *  it. A node is not a unit of work: the per-node caller query is priced by
      *  the reproducible ORDER BY, which sorts before the LIMIT, so a symbol

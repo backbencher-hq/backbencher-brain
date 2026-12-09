@@ -698,6 +698,20 @@ export async function traverseGraph(
   /** The depth cap this run enforced. Paired with `maxDepthReached` it is the
    *  only way a reader can tell "the walk finished" from "the walk stopped". */
   maxDepth: number
+  /** GRPH-001. The walk met a node it would have expanded but did not, because
+   *  that node sits at `maxDepth` — one hop past the depth asked for.
+   *
+   *  This is a property of the QUESTION, not of the answer: the walk withheld
+   *  NO evidence inside the requested scope, so it is not a truncation and does
+   *  not set `truncated`. Before this field existed the same condition was
+   *  published as `truncationReason: "caller-depth-cap-reached"` — a bound
+   *  named while nothing in scope had been cut. Measured: `_onSubmit` callers
+   *  returned the SAME 25 edges at maxDepth:2 and maxDepth:3 with
+   *  `truncated:true` on both, and `_processPayment` callers answered 2 edges
+   *  at maxDepth:1 declaring truncation.
+   *
+   *  Read it as "raise maxDepth for more", never as "this answer is short". */
+  depthCapped: boolean
   /** The wall-clock budget this walk ran under, and whether it stopped on it.
    *  A node is not a unit of work — see DEFAULT_WALK_TIME_BUDGET_MS — so the
    *  time bound is the one that actually bounds a pathological target, and it
@@ -901,6 +915,14 @@ export async function traverseGraph(
   // `filterNarrowed` + `filterReason` say it once, in the channel that means it.
   const filterReason = callerFiltered ? relationshipFilterReason(relTypes) : null
   let maxDepthReached = 0
+  // GRPH-001. TRUE when the walk met a node it WOULD have expanded and did not,
+  // because that node sits at `maxDepth` — one hop past the depth that was
+  // asked for. It is a property of the QUESTION ("the store is deeper than you
+  // asked"), not of the answer's completeness, so it is deliberately NOT a
+  // truncation reason: the walk withheld no evidence inside the requested
+  // scope. Published beside `maxDepth`/`maxDepthReached` for the same reason
+  // `filterNarrowed` sits outside `truncated` — one field to mean one thing.
+  let depthCapped = false
   let cappedQueries = 0
   let totalCallersIfKnown: number | null = null
   let totalCalleesIfKnown: number | null = null
@@ -1254,12 +1276,33 @@ export async function traverseGraph(
         break
       }
       if (depth >= maxDepth - 1) {
-        // A bound that fires with work still queued is a truncation. The depth
-        // cap used to break out silently, so a 14-hop chain answered with the
-        // first 3 hops and `truncated: false` — a 23% sample presented as the
-        // whole set, which is the same lie as the budget directly above and
-        // exactly what this field exists to prevent.
-        if (children.some((c) => !visitedCallers.has(c))) noteReason("caller-depth-cap-reached")
+        // GRPH-001 — the depth cap is an EXPANSION cap, not a truncation.
+        //
+        // This branch is reached at `depth = maxDepth - 1`, so every child here
+        // sits at depth `maxDepth` — OUTSIDE the depth the caller asked for. The
+        // walk therefore withholds nothing that belongs in the answer, and the
+        // edge set is the whole set WITHIN the requested depth. Declaring
+        // `truncated` from here said the opposite: because `children` is
+        // non-empty whenever the cap is in force at all, the reason fired on
+        // every bounded answer whose last frontier still had nodes, including
+        // answers where the next depth returned the IDENTICAL edge set.
+        //
+        // Measured on the reference index before this fix: `_onSubmit` callers
+        // returned 25 edges at BOTH maxDepth:2 and maxDepth:3 with
+        // `truncated:true` both times; `_processPayment` callers returned 2
+        // edges at maxDepth:1 with `truncated:true` and `truncationReason`
+        // "caller-depth-cap-reached" (sanctioned by the ledger as a false
+        // truncation). A bound that cuts only what is out of scope is not a cut.
+        //
+        // The FACT this branch does establish — "the store continues past the
+        // depth you asked for" — is real and must not be deleted with the
+        // sentence (§0.8b). It is published in its own channel (`depthCapped`,
+        // beside `maxDepth`/`maxDepthReached`), which is the same treatment
+        // `filterNarrowed` gets: a property of the QUESTION, not of the answer's
+        // completeness. `depthCapped` and `truncated` can never be conflated,
+        // because only `truncated` means "evidence inside the requested scope
+        // was withheld".
+        if (children.some((c) => !visitedCallers.has(c))) depthCapped = true
         break
       }
       callerBudget--
@@ -1481,7 +1524,11 @@ export async function traverseGraph(
         break
       }
       if (depth >= maxDepth - 1) {
-        if (children.some((c) => !visitedCallees.has(c.id))) noteReason("callee-depth-cap-reached")
+        // GRPH-001, callee arm — identical reasoning to the caller arm above: a
+        // child here is at depth `maxDepth`, outside the scope that was asked
+        // for, so the cap removed nothing from the answer. The fact that the
+        // store continues past the cap is carried by `depthCapped`.
+        if (children.some((c) => !visitedCallees.has(c.id))) depthCapped = true
         break
       }
       calleeBudget--
@@ -1520,6 +1567,8 @@ export async function traverseGraph(
     filterReason,
     maxDepthReached,
     maxDepth,
+    // GRPH-001: a QUESTION property, deliberately outside `truncated`.
+    depthCapped,
     timeBudgetMs,
     timeBudgetExhausted,
     noiseFiltered: { callers: noiseFilteredCallers, callees: noiseFilteredCallees },
@@ -1726,6 +1775,8 @@ export async function graphTraversal(
     filterReason,
     maxDepthReached,
     maxDepth,
+    // GRPH-001: a QUESTION property, deliberately outside `truncated`.
+    depthCapped,
     timeBudgetMs,
     timeBudgetExhausted,
     noiseFiltered,
@@ -1814,6 +1865,9 @@ export async function graphTraversal(
       totalCallees: exactCallees + cascadedCallees + deeperCallees,
       maxDepthReached,
       maxDepth,
+      // GRPH-001: the store continues past the requested depth. A question
+      // property, so it never sets `truncated`.
+      depthCapped,
       timeBudgetMs,
       timeBudgetExhausted,
       // How many stored rows the vendored/generated/fixture/noise policy removed
