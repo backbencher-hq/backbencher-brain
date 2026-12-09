@@ -1,0 +1,94 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  bounded: re-pointed 2 cross-file edge(s) into re-parsed files
+  bounded: resolved 2 relationship row(s) in changed files or their importers
+
+WINDOW SWEEP:
+    0ms  applied        disk=tool
+    6ms  applied        disk=tool
+   12ms  applied        disk=tool
+   18ms  applied        disk=interloper
+   24ms  refused-guard  disk=interloper
+   30ms  refused-guard  disk=interloper
+   36ms  applied        disk=interloper
+   42ms  applied        disk=interloper
+   48ms  applied        disk=interloper
+   54ms  applied        disk=interloper
+   60ms  applied        disk=interloper
+   66ms  applied        disk=interloper
+   72ms  applied        disk=interloper
+   78ms  applied        disk=interloper
+   84ms  applied        disk=interloper
+   90ms  applied        disk=interloper
+{
+  "title": "GUARD-1 stale-bounds pre-image guard",
+  "verdict": "GREEN",
+  "passed": 18,
+  "checks": 18,
+  "failures": []
+}
+EXIT:0

@@ -1,0 +1,8 @@
+{
+  "title": "AT-1 batch atomicity",
+  "verdict": "GREEN",
+  "passed": 27,
+  "checks": 27,
+  "failures": []
+}
+EXIT:0
