@@ -245,7 +245,7 @@ own section with a sweep obligation.
 | 1 | `IDX` `bb_index` | `idx1` (new) | ACTIVE — **first deep lane ever** for the write tool every other tool's freshness depends on | MIG |
 | 2 | `ANNS` `bb_annotations` | `anns1` (new) | **`bb_doc` CLOSED 12/12** — slot refilled from §1.3 #2; read side of the annotation pair | — |
 | 3 | `ANLZ` `bb_analyze` | `anlz2` (new) | ACTIVE — 6 open rows; ANLZ-001 keeps the example gate RED | ANNS |
-| 4 | `ASK` `bb_ask` | `ask4` (new) | **slot reassigned** — `bb_migrate` closed; ANNT continues on `bb_annotate`. FLAGSHIP: 0/8 hit rate, ASK-013/014 | — |
+| 4 | `ANNT` `bb_annotate` | `annt1` | **DEEP LANE — decisive property PROVEN.** Bounds are exact refusals (4 mutants RED→GREEN); ANNT-002 verified by measuring the real hover+graph badge; ANNT-004 + ANNT-005 found and fixed (a path-trim location split, and a silent author take-over); ANNT-003/006 OPEN with recorded rulings | — |
 
 **THE OWNER'S STANDARD (2026-12-09), which overrides any "done" claim:** two lanes closed is not
 progress if the answers underneath are thin. This campaign is **not** defect-triage — it is deep
