@@ -30,6 +30,13 @@ marked `owner-reported` in **Evidence** and must be re-proved before being close
 
 ### 0.1 · Slots — exactly four, always filled
 
+> **BREACH RECORDED 2026-12-08.** The one-owner rule held as policy but was VIOLATED three times in
+> one hour, by the Lead: unreliable "failed" notices caused replacements to be launched while the
+> incumbent was still writing (`bb_search`, `bb_patterns`, `bb_cross_language`). Consequences: one
+> file stopped compiling under two writers, one commit swept in another lane's unverified work
+> (`15cf0b568`), and the §1.2 slot table was rewritten to declare a live owner stale. No work was
+> lost, but this was avoidable. The rule below is the enforcement: verify death before relaunching.
+
 There are **sixteen** tools. There are **four** slots.
 
 - One slot = one open **tool lane** = one permanent owner agent working one tool.
@@ -194,7 +201,7 @@ own section with a sweep obligation.
 |---|---|---|---|---|
 | 1 | `XLNG` `bb_cross_language` | `owner-xlng3` (reopened: `owner-xlng` went inactive after `49618e5ac`; the previous stand-down owner handed off cleanly) | ACTIVE — XLNG-001/002-mechanism landed; **XLNG-008 (self-contradictory candidate label) is next**, then XLNG-003 latency | GRPH |
 | 2 | `PATT` `bb_patterns` | `owner-patt2` — **owns the pen** (`owner-patt` is a stale label, scope quiet) | ACTIVE — PATT-001 measured **77.8 s**, still OPEN; covering-index reorder committed as a step | HLTH |
-| 3 | `SRCH` `bb_search` | `owner-srch` | **ROW-COMPLETE — all 9 rows VERIFIED, SRCH-007 WONTFIX with a recorded ruling; §2.1 has no open row. Remaining done-criteria: matrix/Docs-truth/Latency re-confirmation at HEAD** | VIZ |
+| 3 | `GRPH` `bb_graph` | `owner-grph` (new) | **`bb_search` CLOSED 9/9 and its slot refilled from the top of §1.3.** ACTIVE on GRPH-001 (false truncation) | HLTH |
 | 4 | `ASK` `bb_ask` | `owner-ask2` (`owner-ask` handed over cleanly) | ACTIVE — ASK-003/004/005/006 VERIFIED; on ASK-008 (the gate that asserts the defect) and ASK-009 | ANLZ |
 
 **OWNERSHIP RULE (learned the hard way 2026-12-08):** a "failed before finishing" notice does NOT
@@ -240,7 +247,13 @@ Column meanings: **Sev** = critical/high/medium/low · **Evidence** = the comman
 it or the `file:line` that holds it · **Fixed** = status per §0.8 · **Verified by** = the check
 that proves the fix (§0.3).
 
-### 2.1 · `bb_search` — code `SRCH`
+### 2.1 · `bb_search` — code `SRCH` — **LANE CLOSED 2026-12-08**
+
+All nine rows are terminal (8 VERIFIED + SRCH-007 WONTFIX with a recorded ruling). Independently
+confirmed by the Lead at HEAD: `npx tsc --noEmit` exit 0; `symbol` mode bounded (4,718,956 →
+**9,816** bytes default, `limit:5` → 3,206); `content` mode declares its page cut
+(`truncated:true, pageCut:true, nextOffset:1`); `bb_ask`'s lexical bound unregressed
+(`totalMatches=5553`).
 
 Handler `src/mcp/tools/bb_search/handler.ts` · engine `src/intelligence/search/` · docs
 `docs/BB_SEARCH.md` · evidence `validation/tools/bb_search/`
