@@ -199,6 +199,29 @@ try {
     )
   }
 
+  // --- 2b. PATT-007: the budget bounds WORK, not only phase starts ----------
+  //
+  // The row's defect was structural: the import-resolution walk ran in a bare block
+  // OUTSIDE every `phase()` guard, so a 1,500 ms ceiling returned after ~14.5 s
+  // because the ungated block was paid in full before the next check could fire.
+  // The assertion is the RATIO between a tiny ceiling and the unbudgeted run: if the
+  // ungated work comes back, a 1 ms call again costs whatever that work costs and
+  // this ratio explodes.
+  const tinyBudget = await call({ scope: "orphaned", limit: 2, timeBudgetMs: 1 })
+  harness.negative(
+    "P4k a 1 ms ceiling costs a small fraction of the unbudgeted scan (no ungated block)",
+    tinyBudget.ms < Math.max(50, tiny.ms * 0.5),
+    `1 ms ceiling ${tinyBudget.ms.toFixed(0)} ms vs unbudgeted ${tiny.ms.toFixed(0)} ms (${(tinyBudget.ms / Math.max(1, tiny.ms) * 100).toFixed(0)}%)`,
+  )
+  // NEGATIVE: and it must name EVERY clearing channel it did not run, including the
+  // import walk. A partial import map under-clears files and would INFLATE the census,
+  // so the channel has to appear in the skip list rather than be silently absent.
+  harness.check(
+    "P4l the budgeted answer names importResolution among the channels it did not run",
+    /Did NOT run:[^\n]*importResolution/.test(tinyBudget.text),
+    (tinyBudget.text.split("\n").find((l) => l.includes("Did NOT run")) ?? "(no skip list)").slice(0, 200),
+  )
+
   const tinyBack = tiny.text.match(/\[scan: (\d+)/)
   harness.check(
     "P4h the unbudgeted census is reproducible across calls",

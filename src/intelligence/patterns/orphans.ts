@@ -1134,7 +1134,27 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   const rootsOfFile = new Map<string, Set<string>>()
   const importTargetsByImporter = new Map<string, Set<string>>()
   const declaredNamesByFile = new Map<string, Map<string, string | null>>()
-  {
+  // PATT-007: THIS BLOCK IS A BUDGETED PHASE.
+  //
+  // It was a bare `{ … }` block, so the two import-resolution walks inside it ran
+  // OUTSIDE every `phase()` guard. The deadline is checked when a phase STARTS, so
+  // whatever this block cost was paid in full BEFORE the next check could fire. A
+  // 1,500 ms budget therefore returned after ~14.5 s — the budget bounded the phases
+  // it knew about and nothing else.
+  //
+  // It is now wrapped in `phase("importResolution")`, and both of its per-row loops
+  // check the deadline themselves (see the `if (outOfTime()) break` in each). That is
+  // still not a hard interruption — a single SQLite statement cannot be interrupted
+  // from here — but it bounds the WORK between row batches instead of only the work
+  // between phases, which is what the row asked for.
+  //
+  // When the budget fires mid-walk the maps are PARTIAL, and a partial import map
+  // under-clears files, which would INFLATE the candidate set (the PATT-002
+  // fabrication bug). `importResolutionComplete` records that, and the clearing
+  // channels treat an incomplete import walk as a skipped channel so no candidate
+  // set is produced at all.
+  let importResolutionComplete = true
+  phase("importResolution", () => {
     const indexedPaths = new Set<string>()
     const fileDirById = new Map<string, string>()
     const fileIdByPath = new Map<string, string>()
@@ -1211,7 +1231,12 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         "FROM brain_relationship r LEFT JOIN brain_symbol s ON s.id = r.source_symbol_id " +
         "WHERE r.project_id = ? AND r.relationship_type = 'imports'",
     ).all(projectId) as Array<{ ext: string | null; src: string | null; srcFile: string | null }>
+    // Checked every 512 rows, not every row: `Date.now()` per row would cost more
+    // than the walk it bounds on a 25k-row channel, and 512 rows is far below the
+    // granularity a caller can observe.
+    let importRowCount = 0
     for (const row of importTargets) {
+      if ((++importRowCount & 0x1ff) === 0 && outOfTime()) { importResolutionComplete = false; break }
       if (!row.ext) continue
       importRowsSeen++
       const spec = row.ext.includes(":") ? row.ext.slice(0, row.ext.indexOf(":")) : row.ext
@@ -1262,7 +1287,9 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     // lookup for a file outside it already missed on an empty map.
     const importInvolvedFiles = new Set<string>()
     for (const fileId of importReferencedFiles) importInvolvedFiles.add(fileId)
+    let w14RowCount = 0
     for (const [targetId, importerIds] of importersOfFile) {
+      if ((++w14RowCount & 0x1ff) === 0 && outOfTime()) { importResolutionComplete = false; break }
       importInvolvedFiles.add(targetId)
       for (const importerId of importerIds) importInvolvedFiles.add(importerId)
     }
@@ -1327,7 +1354,8 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         importTargetsByImporter.set(imp.fileId, fwd)
       }
     }
-  }
+    if (outOfTime()) importResolutionComplete = false
+  }, undefined)
 
   /** Stems that name exactly one indexed file. A stem shared by two or more
    *  files carries no information about which one was imported. */
@@ -1551,8 +1579,15 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // and the report says the candidate set was not attempted rather than reporting a
   // truncated-but-unqualified page. The channels that remain honest without the rest
   // are the suppression counters, which still describe what the scan saw.
-  const clearingChannels = ["usageChannels", "nameChannel", "referencedFiles", "fileCoverage"]
-  const clearingComplete = clearingChannels.every((name) => !phasesSkipped.includes(name))
+  // `importResolution` belongs here, and not only as a phase name: the import walk can
+  // finish INSIDE its phase and still be incomplete, because PATT-007's per-row
+  // deadline check can break out of either loop. A partial import map under-clears
+  // files, which would INFLATE the candidate set — the exact fabrication the skipped-
+  // channel rule exists to prevent — so an incomplete walk must count as a missing
+  // clearing channel, not merely as a slow one.
+  const clearingChannels = ["usageChannels", "nameChannel", "referencedFiles", "fileCoverage", "importResolution"]
+  const clearingComplete =
+    clearingChannels.every((name) => !phasesSkipped.includes(name)) && importResolutionComplete
   if (!clearingComplete) {
     suppressed.usageUnresolved = 0
   }
