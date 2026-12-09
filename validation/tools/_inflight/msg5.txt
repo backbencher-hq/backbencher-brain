@@ -1,0 +1,21 @@
+security: SEC-012 — two m72 gates are red for reasons older than this lane
+
+Neither is caused by SEC-004..SEC-011 and neither is hidden by them.
+
+verify-security-phase0.ts asserts a wire format the registry no longer prints:
+it expects `tiers: 0 scan / N leads / M unsupported` while the registry says
+`tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier
+analyzers / 14 unsupported`. The gate's own comment says tier counts are
+registry-derived "not typed here", and the assertion right below still types
+them by hand. Same class as SEC-010.
+
+verify-security-fixtures.ts needs validation/m72/fixtures/<language>/ for 39
+languages. That tree is not on disk and not in git, so dirs=0.
+
+Proved not-mine three ways: the registry printed "lead-tier analyzers" before
+this lane's first commit, the fixture tree has never been tracked, and no SEC
+commit touches either gate.
+
+Recorded rather than repaired: editing another milestone's gate so this lane
+reads green is the self-certification the charter forbids. The lane's own seven
+security gates are all green.

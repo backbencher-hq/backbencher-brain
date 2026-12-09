@@ -1,0 +1,21 @@
+ok   bettercap session (cyclic): A1 topological order valid (34 placed, 283 edges)
+ok   bettercap session (cyclic): A2 all 54 absent name(s) declared (was: UNDECLARED)
+ok   bettercap session (cyclic): A2b every omitted entry carries a typed reason
+ok   bettercap session (cyclic): A4 orderStatement states the real coverage
+ok   bettercap session (cyclic): B1 100 wave label(s) for 100 plan(s) — one each
+ok   bettercap session (cyclic): B2 waves[] and cohort.wavePlan[] agree on every wave
+ok   SampleApp currency (dart): A1 topological order valid (50 placed, 151 edges)
+ok   SampleApp currency (dart): A2 all 9 absent name(s) declared (was: UNDECLARED)
+ok   SampleApp currency (dart): A2b every omitted entry carries a typed reason
+ok   SampleApp currency (dart): A4 orderStatement states the real coverage
+ok   SampleApp currency (dart): B1 73 wave label(s) for 73 plan(s) — one each
+ok   SampleApp currency (dart): B2 waves[] and cohort.wavePlan[] agree on every wave
+ok   bettercap single file: A1 topological order valid (0 placed, 0 edges)
+ok   bettercap single file: A2 all 0 absent name(s) declared (was: n/a)
+ok   bettercap single file: A2b every omitted entry carries a typed reason
+ok   bettercap single file: A3 acyclic cohort declares an empty omitted list (not vacuous)
+ok   bettercap single file: A4 orderStatement states the real coverage
+ok   bettercap single file: B1 0 wave label(s) for 0 plan(s) — one each
+ok   bettercap single file: B2 waves[] and cohort.wavePlan[] agree on every wave
+
+MIG ORDER COVERAGE: GREEN

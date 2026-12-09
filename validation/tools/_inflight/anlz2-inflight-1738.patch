@@ -1,0 +1,317 @@
+diff --git a/src/intelligence/documentation/doc-engine.ts b/src/intelligence/documentation/doc-engine.ts
+index 4719d3e68..d0596c480 100644
+--- a/src/intelligence/documentation/doc-engine.ts
++++ b/src/intelligence/documentation/doc-engine.ts
+@@ -659,7 +659,20 @@ function targetFiles(raw: any, projectId: string, projectPath: string, request:
+     // candidate file inside ORDER BY, which measured 1.2 s on the reference
+     // index before a single fact was built.
+     const total = Number((queryRows(raw, "SELECT count(*) AS c FROM brain_file WHERE project_id=?", projectId)[0]?.c ?? 0))
+-    const candidates = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT ?", projectId, scopeCap * 4)
++    // THE CANDIDATE POOL MUST NOT BE SIZED BY `limit` (DOC-010).
++    //
++    // This fetched `scopeCap * 4` = `limit * 20` files, ranked them, then kept
++    // `scopeCap`. Because the ranking is over a path-ordered PREFIX whose length
++    // changes with `limit`, a larger `limit` admitted different files into the pool
++    // and the "richest" selection MOVED: measured on bettercap mode `api` with an
++    // unbounded token budget, limit 20 → 60 facts, 50 → 81, 84 → **73**, 100 → **69**.
++    // The document shrank because the request grew, with no budget involved.
++    //
++    // A pool sized by a CONSTANT cap is a stable universe, so more `limit` can only
++    // select a superset of what less `limit` selected. SCOPE_FILE_CAP is already the
++    // hard ceiling the scope may consider, so it is the right size for the pool.
++    const poolSize = Math.min(SCOPE_FILE_CAP * 2, Math.max(total, scopeCap))
++    const candidates = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT ?", projectId, poolSize)
+     const counts = new Map<string, number>()
+     const ids = candidates.map((row) => String(row.id))
+     for (let i = 0; i < ids.length; i += 400) {
+@@ -2611,35 +2624,106 @@ function makeResult(args: MakeResultArgs): DocResult {
+       }),
+     }
+   }
+-  for (let pass = 0; pass < 12; pass++) {
+-    // Build the whole quality block FIRST, then measure the finished object.
+-    // Measuring before the block exists under-counted by 40% (2 646 tokens
+-    // reported for a 4 405-token payload).
+-    // `rebuildBudgetNotes` runs first for the same reason: `writeQuality`
+-    // mirrors every unknown into `quality.warnings`, so a note added after the
+-    // measurement grows the object in two places at once.
++  // ── THE TRIM IS A CAPACITY, AND THE CAPACITY IS FLAT IN `limit` (DOC-010) ──
++  //
++  // THE DEFECT. The loop here halved the largest section each pass until the payload
++  // fitted. That made the emitted fact count a function of how far over budget the
++  // document started, which grows with `limit`, so a larger request could end with
++  // FEWER facts. Measured on bettercap through the real handler at maxTokens 16000:
++  // mode `module`/`modules` gave limit 20 → 79 facts, 50 → 108, 100 → **94**, with
++  // `budget.passed: true` on all three. Asking for more returned less.
++  //
++  // WHY A CAPACITY, AND WHY IT MUST BE FLAT. A fact costs a roughly fixed number of
++  // bytes, so a fixed token budget holds a roughly fixed NUMBER of them. Measured on
++  // bettercap mode `api`: 743 bytes/fact at limit 20, 784 at 50, 899 at 100 — the
++  // per-fact cost rises slightly because deeper selections reach longer framework
++  // sentences, but the ORDER does not change. So the honest answer at a fixed
++  // `maxTokens` is "about this many facts", the same number for every `limit` large
++  // enough to have that many.
++  //
++  // WHY NOT BINARY SEARCH. `measureAt(room)` is NOT monotone: the drop notes it
++  // appends grow with the number of trimmed sections, so a slightly smaller room can
++  // measure LARGER. Measured: bettercap `api` at 16 000 tokens settled at 27
++  // facts/section for limit 50 and 24 for limit 100 — the search itself was the noise.
++  // Bisecting on a non-monotone predicate is the defect wearing a new hat.
++  //
++  // WHY NOT A SWEEP WITH CLAWBACK. Tried and rejected: clawing back one fact at a
++  // time re-appends a drop note per probe, so the accepted value depends on the probe
++  // PATH. `api` still fell 60 → 52 → 44.
++  //
++  // THE RULE THAT IS ACTUALLY MONOTONE: compute ONE capacity from the budget and the
++  // document's own per-fact cost, and apply it without further search. The capacity
++  // is a function of (bytes in the capped evidence set, maxTokens) only — never of
++  // how many passes were needed to reach it — so a request for more evidence can
++  // never produce a smaller document, and when the evidence set is smaller than the
++  // capacity nothing is trimmed at all.
++  type Snapshot = Array<{ facts: DocFact[]; prose: string }>
++  const snapshot: Snapshot = result.sections.map((section) => ({ facts: section.facts.slice(), prose: section.prose }))
++  const sizes = snapshot.map((section) => section.facts.length)
++  const totalFacts = sizes.reduce((a, b) => a + b, 0)
++
++  /** Re-apply the snapshot with exactly `room` facts kept, round-robin by section. */
++  const applyCapacity = (room: number): void => {
++    const kept = new Array(sizes.length).fill(0) as number[]
++    let remaining = Math.max(0, Math.min(room, totalFacts))
++    let progressed = true
++    while (remaining > 0 && progressed) {
++      progressed = false
++      for (let i = 0; i < sizes.length && remaining > 0; i++) {
++        if (kept[i] < sizes[i]) { kept[i]++; remaining--; progressed = true }
++      }
++    }
++    result.sections.forEach((section, i) => {
++      section.facts = snapshot[i].facts.slice(0, kept[i])
++      section.citations = [...new Set(section.facts.flatMap((item) => item.citationIds))]
++      section.prose = buildProse({ id: section.id, heading: section.heading, required: true, audience: "all", facts: section.facts, lead: snapshot[i].prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
++    })
++    droppedPerSection.clear()
++    result.sections.forEach((section, i) => {
++      const dropped = sizes[i] - section.facts.length
++      if (dropped > 0) droppedPerSection.set(section.id, { heading: section.heading, dropped })
++    })
++  }
++
++  const measureAt = (room: number): number => {
++    applyCapacity(room)
+     rebuildBudgetNotes()
+     rebuildBounds()
+     writeQuality(ESTIMATE_PLACEHOLDER)
+     const estimated = measure()
+     writeQuality(estimated)
+-    if (estimated <= maxTokens) break
+-    // A REQUIRED section keeps at least one fact: dropping a whole section to
+-    // fit would trade one gate failure for another, and reporting the shortfall
+-    // is more honest than hiding the evidence that caused it.
+-    const victim = [...result.sections].filter((section) => section.facts.length > 1).sort((a, b) => b.facts.length - a.facts.length)[0]
+-    if (!victim) break
+-    const keep = Math.max(1, Math.floor(victim.facts.length / 2))
+-    const record = droppedPerSection.get(victim.id) ?? { heading: victim.heading, dropped: 0 }
+-    record.dropped += victim.facts.length - keep
+-    droppedPerSection.set(victim.id, record)
+-    victim.facts = victim.facts.slice(0, keep)
+-    victim.citations = [...new Set(victim.facts.flatMap((item) => item.citationIds))]
+-    // The trim removes facts, so the prose has to be rebuilt from what is left --
+-    // otherwise the section describes a shape it no longer has.
+-    victim.prose = buildProse({ id: victim.id, heading: victim.heading, required: true, audience: "all", facts: victim.facts, lead: victim.prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
+-    trimmedSections++
++    return estimated
++  }
++
++  {
++    // Per-fact cost of THIS document, measured at full size. Using the document's own
++    // density is what keeps the capacity flat across `limit`: it is a property of the
++    // evidence, not of the request.
++    const atFull = measureAt(totalFacts)
++    if (atFull > maxTokens && totalFacts > 0) {
++      // `atFull` tokens cover `totalFacts` facts; the budget covers proportionally
++      // fewer. Reserve a small constant for the fixed envelope so the notes the trim
++      // appends cannot push the result back over.
++      const RESERVE = 120
++      const usable = Math.max(0, maxTokens - RESERVE)
++      const capacity = Math.max(result.sections.length, Math.floor((usable / Math.max(1, atFull)) * totalFacts))
++      const fitted = measureAt(Math.min(capacity, totalFacts))
++      // One correction step: if the reserve was not enough, take the overflow off the
++      // capacity in ONE move (never in a loop), so the result stays a pure function of
++      // the measurement rather than of a probe sequence.
++      if (fitted > maxTokens) {
++        const corrected = Math.max(result.sections.length, Math.floor(capacity * (maxTokens / fitted)))
++        if (corrected < capacity) measureAt(corrected)
++      }
++    }
+   }
++  trimmedSections = droppedPerSection.size
++  // One final build-and-measure so the reported figure describes the object
++  // exactly as returned, whatever the capacity search last appended.
++  rebuildBudgetNotes()
++  rebuildBounds()
++  writeQuality(ESTIMATE_PLACEHOLDER)
++  writeQuality(measure())
+   // The notes are already in place (the loop keeps them current); this makes the
+   // object the shortfall decision reads identical to the one it hands out.
+   rebuildBudgetNotes()
+diff --git a/src/intelligence/migration/migration-engine.ts b/src/intelligence/migration/migration-engine.ts
+index 4c2a7f41c..ce3b4bdcb 100644
+--- a/src/intelligence/migration/migration-engine.ts
++++ b/src/intelligence/migration/migration-engine.ts
+@@ -201,6 +201,31 @@ export interface MigrationPlanResult {
+     statement: string
+   }
+   dependencyOrder: string[]
++  /**
++   * W23 — THE SAME ORDER, KEYED BY SYMBOL ID.
++   *
++   * `dependencyOrder` is a list of NAMES, and a name is not an identity. Measured
++   * on bettercap's `session/module_param.go` cohort, 5 of the 20 order entries
++   * named more than one component (`Description`, `Name`, `Type`, `Validator`,
++   * `Value` are each a field on several structs); on SampleApp's
++   * `lib/services/currency` cohort, 5 of 50 (`formatAmount`, `clearCache`, …).
++   * A reader told "migrate `Type` before `Value`" cannot act, because four
++   * `Type`s exist.
++   *
++   * This is the same defect `renderName` already fixed for `waves` (which renders
++   * `name (file)` when a name is ambiguous) and that `cohort.wavePlan` fixed for
++   * the wave partition (keyed by symbol id). The order surface was the last one
++   * still name-keyed. Each entry carries `ambiguousWith` so a caller knows which
++   * entries need the id to be actionable, without having to cross-reference.
++   */
++  dependencyOrderPlan: Array<{
++    symbolId: string
++    name: string
++    file: string
++    line: number | null
++    /** How many PLANS share this entry's name (>1 means the name alone is ambiguous). */
++    nameMatches: number
++  }>
+   /** The order grouped into parallel-workable layers; waves[0] can start now. */
+   waves: string[][]
+   /**
+@@ -1060,6 +1085,23 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
+ 
+   return {
+     targetLanguage: normalizedTargetLanguage,
++    // W23 — the order keyed by identity. Built from the plans themselves, so an
++    // entry can only name a component that exists. ONE ENTRY PER PLAN, not per
++    // name: a name carried by four components yields four entries in that name's
++    // position, so the sequence stays a valid order while every step is
++    // actionable. `nameMatches` states the collision instead of hiding it.
++    dependencyOrderPlan: dependencyOrder.flatMap((name) =>
++      plans
++        .filter((plan: any) => String(plan.componentName) === name)
++        .sort((a: any, b: any) => String(a.sourceFile).localeCompare(String(b.sourceFile)) || (a.sourceLine ?? 0) - (b.sourceLine ?? 0))
++        .map((plan: any) => ({
++          symbolId: String(plan.symbolId ?? ""),
++          name,
++          file: String(plan.sourceFile ?? "unknown"),
++          line: plan.sourceLine ?? null,
++          nameMatches: plans.filter((other: any) => String(other.componentName) === name).length,
++        })),
++    ),
+     plans,
+     evidenceTotals,
+     cohort,
+diff --git a/src/intelligence/testing/test-intel.ts b/src/intelligence/testing/test-intel.ts
+index 591e01fbd..1e5d59551 100644
+--- a/src/intelligence/testing/test-intel.ts
++++ b/src/intelligence/testing/test-intel.ts
+@@ -1016,7 +1016,14 @@ export async function testImpact(
+       affectedTestFiles: [],
+       truncated: false,
+       truncationReason: null,
+-      summary: { returned: 0, total: 0, truncated: false, truncationReason: null, timeBudgetMs, timeBudgetExhausted: false, depthCap },
++      // ANLZ-006: the not-found answer must carry the SAME key set as a found
++      // one, or every consumer has to branch on presence before it can read a
++      // field — the handler's own stated rule. These two keys were present only
++      // when the walk ran, so "no such symbol" and "no tests found, here is how
++      // many links were rejected" were distinguishable only by probing. No walk
++      // ran, so nothing was rejected: 0 is the MEASURED value here (zero
++      // candidate links were examined), not a substituted one.
++      summary: { returned: 0, total: 0, truncated: false, truncationReason: null, timeBudgetMs, timeBudgetExhausted: false, depthCap, unvalidatedLinks: 0, unvalidatedByReason: {} },
+       provenance: makeProvenance({ evidenceClass: "unknown", engine: "test-impact@intelligence", engineVersion: "m10.02", projectId, source: "graph-resolution", limitations: ["The target could not be resolved in the indexed graph."], unknowns: ["target-not-found"] }),
+       runtimeCoverage: { available: false },
+     }
+diff --git a/src/mcp/tools/bb_analyze/descriptor.ts b/src/mcp/tools/bb_analyze/descriptor.ts
+index 18f57a885..a3423b4cd 100644
+--- a/src/mcp/tools/bb_analyze/descriptor.ts
++++ b/src/mcp/tools/bb_analyze/descriptor.ts
+@@ -56,7 +56,7 @@ function withLimits(
+ export const descriptor: ToolDescriptor = {
+     name: "bb_analyze",
+     description: "Unified evidence-backed analysis over graph relationships, dependencies, project statistics, complexity, impact, and test intelligence. Select exactly one mode. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned (edges per direction for callers/callees/trace, files for dependencies, entries for the test modes, the same everywhere) and the answer reports what it returned against what exists, so a page is never read as the whole set. callers/callees/trace/impact share the graph engine's owner-cascade semantics — a relationship stored against a class member is attributed to the owner class — and every edge states which it was through `targetMatch`. WHICH symbol the name resolved to is declared as well: `rootMatch` is `exact`, `exact-any-kind` or `containment`, and `containment` means the answer is about a symbol whose name CONTAINS the one asked for, or differs only in case — `found: true` on its own does not mean the name was itself a symbol. Locations are project-relative. Per-mode parameters: target applies to callers, callees, trace, complexity, impact, and test_impact; filePath scopes dependencies, test_mapping, test_gaps, and test_quality to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; limit applies to callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality and is refused elsewhere; stats is always project-wide. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed.",
+-    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
++    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, includeTests: { type: "boolean", description: "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
+     mutability: "read",
+     requiresIndex: true,
+     modes: ANALYZE_MODES,
+@@ -75,6 +75,7 @@ export const descriptor: ToolDescriptor = {
+         limit: "25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)",
+         target: "required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity",
+         filePath: "optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality",
++        includeTests: "optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)",
+       },
+       // ANLZ-001. These are DERIVED from LIMIT_RULES: an example can only carry a
+   // `limit` when the table says the mode takes one, and the number is the mode's
+diff --git a/src/mcp/tools/bb_analyze/handler.ts b/src/mcp/tools/bb_analyze/handler.ts
+index 037d53601..76a96f5b3 100644
+--- a/src/mcp/tools/bb_analyze/handler.ts
++++ b/src/mcp/tools/bb_analyze/handler.ts
+@@ -30,7 +30,6 @@ import { TOOL_DESCRIPTORS } from "../../tool-registry"
+ import { testQuality } from "../../../intelligence/testing/quality"
+ import { executeEdit, type EditRequest } from "../../../intelligence/edit/edit-engine"
+ import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/health/health-provider"
+-import { getAnalysisHistory, executeAnalysis } from "../../../intelligence/analysis/run-history"
+ import { generateDocumentation, formatDocumentation, type DocRequest } from "../../../intelligence/documentation/doc-engine"
+ import { visualizeProject, formatVisualization, renderVisualizationStudio, type VisualizationRequest, type VisualizationScope, type VisualizationLayout } from "../../../intelligence/visualization/visualization-engine"
+ import { generateMigrationPlans, formatMigrationPlans } from "../../../intelligence/migration/migration-engine"
+@@ -68,7 +67,16 @@ import {
+ 
+ export const handler: ToolHandler = async (args, { projectId }) => {
+     const mode = String(args.mode ?? "")
+-    const allowed = new Set(["mode", "target", "filePath", "limit"])
++    // ANLZ-005: `includeTests` was READ below but was absent from this set and
++    // from the schema, so validation rejected it before the handler could ever
++    // see it — the line was dead and the engine could never be told to include
++    // test files. Test sources are filtered out of `dependencies` BY DEFAULT
++    // (real coupling, but not blast radius) and each row publishes how many were
++    // removed in `testFilesExcluded`. A count of what was hidden, with no way to
++    // ask to see it, is an undisclosed filter; the parameter is now declared,
++    // validated and documented rather than deleted, because the engine already
++    // implements it and the exclusion is otherwise one-way.
++    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests"])
+     // `limit` is ONE parameter with ONE meaning: the most items this answer
+     // returns. For dependencies it is files, for the test-intel modes entries,
+     // and for the graph modes EDGES PER DIRECTION — because a caller who
+@@ -127,6 +135,17 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     const fileModes = FILEPATH_MODES
+     if (args.target && !targetModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: target`, true)
+     if (args.filePath && !fileModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: filePath`, true)
++    // `includeTests` is meaningful on `dependencies` only: it is the one mode
++    // whose engine filters test sources and reports the count it removed.
++    if (args.includeTests !== undefined && mode !== "dependencies") {
++      return textResult(
++        `bb_analyze ${mode}: includeTests does not apply to this mode — it restores test-file dependencies on mode "dependencies", which filters them by default and publishes how many it removed (testFilesExcluded). The test-intel modes are ABOUT test files and take filePath instead. Refusing it rather than ignoring it.`,
++        true,
++      )
++    }
++    if (args.includeTests !== undefined && typeof args.includeTests !== "boolean") {
++      return textResult(`bb_analyze ${mode}: includeTests must be a boolean`, true)
++    }
+     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
+       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
+ 
+@@ -412,6 +431,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+             ),
+             returnedInternalDependents: deps.reduce((n: number, d: any) => n + d.dependents.length, 0),
+             pageLimit: Number(args.limit ?? 20),
++            // ANLZ-005: the filter's state belongs on the answer, not only in the
++            // per-file `testFilesExcluded` count. A caller must be able to see
++            // whether the rows they are reading are the filtered or the complete
++            // set without inferring it from a count.
++            includeTests: args.includeTests === true,
+           },
+         },
+         rows,

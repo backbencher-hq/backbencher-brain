@@ -1,0 +1,24 @@
+security: the cross-fix regressions, and the final census — 42 leads to 10
+
+SEC-008's containment filter broke SEC-005 and SEC-007, and the earlier probes
+caught it. All three are fixed properly rather than by loosening the test.
+
+spawn("ls", [req.query.dir]): an argv-selected sink CONSUMES its array, so a
+source nested in it is exactly the data reaching the process. Containment must
+not apply there, the mirror of the command-substitution case.
+
+out=$(curl -s http://constant/x) was asserted as a lead by SEC-007's control.
+That was wrong: the only "source" is the word curl, which is the command being
+run, and the URL is constant. SEC-008 is right and the control was corrected.
+
+SEC-004's two negative controls nested the read inside the query call, where
+SEC-008 legitimately fires first. They now assign first so SEC-004's own guard
+is what decides.
+
+Final census on the real fixture, 42 before:
+  10 leads — 8 _dev/, 2 database/, 0 functions/
+The product surface has stayed clean since SEC-006.
+
+All 8 lane probes exit 0, the seven security gates are green, MCP VERIFY: ALL
+PASS. SEC-004's own share of the census is still unmoved because its call site
+is outside this lane's scope, and the row says so.

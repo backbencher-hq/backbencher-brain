@@ -1,0 +1,23 @@
+security: SEC-001 and SEC-002 resolved, SEC-013 filed, and the section header tells the truth
+
+SEC-001: the unsupported-language claim is true and now measured. All 8 listed
+languages yield 0 leads on the exact shape that leads under JavaScript, and all
+6 lead-tier languages resolve a spec. The full parameter matrix and all six
+refusals were exercised, and recordRun -> history round-trips 26 findings.
+
+SEC-002: the evidence tree is measurement records plus an indexed fixture index,
+not a source dump, and the m15 precision gate reads it. The caveat that a new
+reader cannot tell the fixture index is regenerable is recorded.
+
+SEC-013 (new, high): 3,242 indexed files sit in a language the answer calls
+`leads` and produced zero leads — dart 2,326, tsx 455, typescript 305,
+python 156 — while the answer says only that those languages are "present". The
+specs are alive (5/5 fire on synthetic shapes), so the zero is a pipeline fact
+and the answer cannot distinguish "scanned and clean" from "never analysed".
+Recorded rather than fixed: the repair is new reported answer behaviour and the
+cause may be the shared pool-worker byte-range contract, both outside this
+lane's write rule or scope.
+
+The section header now states the standing plainly: product surface clean,
+26 leads of which 22 are _dev/ scaffolding, so the tool is not yet usable —
+without weakening the declaration to match.

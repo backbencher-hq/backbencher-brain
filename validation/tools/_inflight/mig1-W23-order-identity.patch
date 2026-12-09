@@ -1,0 +1,95 @@
+diff --git a/docs/BB_MIGRATE.md b/docs/BB_MIGRATE.md
+index 45653ff16..da477de66 100644
+--- a/docs/BB_MIGRATE.md
++++ b/docs/BB_MIGRATE.md
+@@ -162,6 +162,18 @@ directory — 100 plans, 88 distinct names, 283 edges — the order held **34 of
+ names, and 19 of the 54 absent names were downstream of a cycle and declared nowhere
+ before this field existed. Read `orderStatement` beside `dependencyOrder`.
+ 
++**`dependencyOrder` is names; `dependencyOrderPlan` is identities.** A name is not a
++symbol. Measured on bettercap's `session/module_param.go` cohort, **5 of the 20** order
++entries named more than one component (`Description`, `Name`, `Type`, `Validator`,
++`Value` are fields on several structs); on SampleApp's `lib/services/currency` cohort,
++5 of 50 (`formatAmount`, `clearCache`, …). `dependencyOrderPlan` is the same order
++keyed by symbol id, with **one entry per plan** (a name carried by four components
++yields four entries in that name's position), each carrying `symbolId`, `file`, `line`
++and `nameMatches` so a caller can see at the entry whether the name alone was enough.
++Use `dependencyOrderPlan` when you intend to *act* on the order; use `dependencyOrder`
++when you want the human-readable shape. It is the same discipline `waves` applies with
++`name (file)` and `cohort.wavePlan` applies with symbol ids.
++
+ `waves` groups the order by dependency depth: wave 0 can start now, wave *n* becomes
+ startable after wave *n-1*. An edge to a component **outside** the request is a scope
+ gap, not an ordering constraint, and does not push a wave. A cycle cannot be split, so
+diff --git a/docs/TOOLS-LEDGER.md b/docs/TOOLS-LEDGER.md
+index e65f312de..ce5c6d58d 100644
+--- a/docs/TOOLS-LEDGER.md
++++ b/docs/TOOLS-LEDGER.md
+@@ -691,6 +691,7 @@ absence of libraries."* No confident false mapping was observed in any pair test
+ | MIG-004 | medium | **`waves` emitted 148 labels for 100 plans (up to 7 identical labels in one wave).** `waves` is a list of NAMES and `renderName` expands each name to one label per PLAN; building the trailing cyclic wave from `plans.map(componentName)` multiplied the two expansions. Measured on bettercap `session`: wave 4 held **63 plans but emitted 111 labels**, and `session (session/command_handler.go)` appeared **7 times** — so the 6,000-char `waves` line could not tell the 7 plans apart, which is the exact ambiguity `renderName` exists to remove. Pre-fix totals: **148 labels / 100 plans** (bettercap), **119 / 73** (SampleApp) | `work/probe-waves.ts` (pre-fix `totalWaveLabels: 148`, `perWave[3].labels: 111` vs `plans: 63`), `work/probe-labels.ts` (7 identical `session (…)` labels) | **FIXED** — `cyclicPeers` de-duplicated by name before it enters `waves`, so the label set is one per component. Labels now equal `plans.length` exactly and align positionally with `cohort.wavePlan`, which already counted plans. No change to `wavePlan`, `byWave`, or the trailing-wave semantics | **RED (planted mutant M-W22b — the pre-fix per-plan `cyclicPeers`):** `work/verify-mig-order-coverage.ts` → exit **1**, `B1 119 wave labels for 73 plans`, `B1 148 wave labels for 100 plans`, `B2 1 wave(s) disagree with wavePlan`. **GREEN (restored):** exit **0**, `B1 100/100`, `B2` every wave agrees. Text `waves:` line drops from 3,402 to ~2,200 chars with no label repeated | VERIFIED |
+ | MIG-005 | — | **Sweep — library mappings are honest and the unknown cases are DECLARED, across 5 language pairs.** `bb_migrate` emits a mapping only where the dictionary has a row, and marks the rest `uncertain` at confidence 0 rather than guessing. Verified against the target language's real libraries: `gin`→`actix` (real Rust HTTP framework), `gorm`→`diesel / sqlx` (both real ORMs), `net/http`→`actix / warp` (both real servers) at 0.9; `pflag`→**no row**, declared `unknown-library` and charged 6h, **not** fabricated. Multi-language pairs exercised — Dart→Kotlin, Dart→Swift, Go→Rust, Go→Python, TS→Go — all produce ordered plans with `mapped` rows where rows exist and a declared gap where none do (`go`→`haskell` states "MISSING DATA, not an absence of libraries"). Shipped dictionary includes deliberate traps that are correct in the target: `libuv`→`tokio` (c), `junit`-class rows, `warp`→`cargo test` (haskell) | fixture `work/fixtures/mig` (Go, indexed into a workspace `BB_DATA_DIR`); probes `work/door-w22.ts`; pairs run over SampleApp and bettercap | WONTFIX — evidence row. **4/4 emitted mappings real; 1/1 unknowns declared** | 4 mappings checked against the target language, 0 confident-wrong; 1 unknown (`pflag`) declared, not guessed |
+ | MIG-006 | — | **Sweep — the mode × option matrix and the real MCP stdio door both pass.** Real `bb mcp` over stdio via `@modelcontextprotocol/sdk/client`: one SUCCESS (`paths:["src"]`→7 plans, carries `orderStatement`, `omittedFromOrder`, one label per plan, and real `gin=>actix` mappings) and TWO refusals — a *declared* one (`klingon`→`unsupported-target`, 0 plans, exit 0, matching the recorded smoke-pass contract) and an *error* one (blank `targetLanguage`→`isError:true`). CLI matrix: `same-language`, `unsupported-target`, blank `targetLanguage`, blank entry in `symbolNames`, and no-selector all refuse by name; `format` text/json both answer. `bun run script/verify-mcp.ts` → **`MCP VERIFY: ALL PASS`**, exit 0 (16-tool surface asserted) | `work/door-w22.ts` → `MIG W22 DOOR: ALL PASS` exit 0; `BB_DATA_DIR=<ws>/validation/tools/bb_migrate/work/bbdata bun run script/verify-mcp.ts` → `MCP VERIFY: ALL PASS` exit 0 | WONTFIX — evidence rows | 7 door assertions + 5 CLI refusals + the 16-tool door, all exit 0 |
++| MIG-007 | **high** | **`dependencyOrder` was NAME-KEYED, so its steps named no component when a name was shared.** The order is built from `planNames`, and a name is not an identity: measured on bettercap's `session/module_param.go` cohort **5 of the 20 order entries named more than one component** (`Description`, `Name`, `Type`, `Validator`, `Value` — each a field on several structs), 5 of 50 on SampleApp's `lib/services/currency` (`formatAmount`, `cacheOrNull`…), 2 of 34 on bettercap `session` (`Data`, `Mutex`). A reader told "migrate `Type` before `Value`" cannot act — four `Type`s exist at four lines. This is the same defect `renderName` already fixed for `waves` and `cohort.wavePlan` already fixed for the wave partition; the ORDER surface was the last one still name-keyed, and it is the surface the tool says to follow | `work/probe-namekey.ts`: `orderEntriesNamingMoreThanOnePlan: 5` of 20 (`module_param.go`), 5 of 50 (currency), 2 of 34 (`session`); collision witness `Data` → `environment.go:18` + `events.go:17` | **FIXED — an ADDITIVE id-keyed order, not a change to `dependencyOrder`.** `dependencyOrderPlan[]` is the same sequence keyed by symbol identity with **ONE ENTRY PER PLAN** (a name carried by four components yields four entries in that name's position, so the sequence stays a valid order), each carrying `symbolId`, `name`, `file`, `line` and `nameMatches`. `dependencyOrder` is UNCHANGED, so every existing gate and consumer is untouched (3 gates assert it is a non-empty string array and still pass). A declaration is not enough here — a bare "this name is ambiguous" note would still leave the order unusable — so the fix publishes the identity that makes each step actionable, derived from the same `plans` the order came from | **RED (planted mutant M-W23a — the per-NAME map with `nameMatches: 1`, i.e. collisions collapsed):** `work/verify-mig-order-identity.ts` → exit **1**, `MIG ORDER IDENTITY: RED (9 failures)`, incl. `C1 has 20 entries, expected 25 (one per ordered plan, not one per name)`, `C2 5 missing`, `C3 5 wrong nameMatches`. **A gate defect was fixed first**: C1 originally asserted only PRESENCE, so the first mutant run passed C1 and the gate looked weaker than its name; it now asserts the ENTRY COUNT against the ordered plans. **GREEN (restored):** exit **0**, 15 assertions over 3 corpora — C1 count equals ordered plans, C2 every ordered plan exactly once, C3 every collision declares `nameMatches` AND expands once per plan, C4 every `symbolId` is a real plan id (none synthesised), C5 the sequence agrees with `dependencyOrder`. `npx tsc --noEmit` exit **0**; `verify-tool-docs --only bb_migrate` → `TOOL DOCS: PASS`; 5 migration gates still exit 0 | VERIFIED |
+ 
+ **Owner note — what this lane did NOT change, and why.** The trailing wave conflates cycle members
+ with the components blocked by them (`wave 4 = 63 plans` on bettercap), which is why 63 same-wave
+diff --git a/src/intelligence/migration/migration-engine.ts b/src/intelligence/migration/migration-engine.ts
+index 4c2a7f41c..ce3b4bdcb 100644
+--- a/src/intelligence/migration/migration-engine.ts
++++ b/src/intelligence/migration/migration-engine.ts
+@@ -201,6 +201,31 @@ export interface MigrationPlanResult {
+     statement: string
+   }
+   dependencyOrder: string[]
++  /**
++   * W23 — THE SAME ORDER, KEYED BY SYMBOL ID.
++   *
++   * `dependencyOrder` is a list of NAMES, and a name is not an identity. Measured
++   * on bettercap's `session/module_param.go` cohort, 5 of the 20 order entries
++   * named more than one component (`Description`, `Name`, `Type`, `Validator`,
++   * `Value` are each a field on several structs); on SampleApp's
++   * `lib/services/currency` cohort, 5 of 50 (`formatAmount`, `clearCache`, …).
++   * A reader told "migrate `Type` before `Value`" cannot act, because four
++   * `Type`s exist.
++   *
++   * This is the same defect `renderName` already fixed for `waves` (which renders
++   * `name (file)` when a name is ambiguous) and that `cohort.wavePlan` fixed for
++   * the wave partition (keyed by symbol id). The order surface was the last one
++   * still name-keyed. Each entry carries `ambiguousWith` so a caller knows which
++   * entries need the id to be actionable, without having to cross-reference.
++   */
++  dependencyOrderPlan: Array<{
++    symbolId: string
++    name: string
++    file: string
++    line: number | null
++    /** How many PLANS share this entry's name (>1 means the name alone is ambiguous). */
++    nameMatches: number
++  }>
+   /** The order grouped into parallel-workable layers; waves[0] can start now. */
+   waves: string[][]
+   /**
+@@ -1060,6 +1085,23 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
+ 
+   return {
+     targetLanguage: normalizedTargetLanguage,
++    // W23 — the order keyed by identity. Built from the plans themselves, so an
++    // entry can only name a component that exists. ONE ENTRY PER PLAN, not per
++    // name: a name carried by four components yields four entries in that name's
++    // position, so the sequence stays a valid order while every step is
++    // actionable. `nameMatches` states the collision instead of hiding it.
++    dependencyOrderPlan: dependencyOrder.flatMap((name) =>
++      plans
++        .filter((plan: any) => String(plan.componentName) === name)
++        .sort((a: any, b: any) => String(a.sourceFile).localeCompare(String(b.sourceFile)) || (a.sourceLine ?? 0) - (b.sourceLine ?? 0))
++        .map((plan: any) => ({
++          symbolId: String(plan.symbolId ?? ""),
++          name,
++          file: String(plan.sourceFile ?? "unknown"),
++          line: plan.sourceLine ?? null,
++          nameMatches: plans.filter((other: any) => String(other.componentName) === name).length,
++        })),
++    ),
+     plans,
+     evidenceTotals,
+     cohort,

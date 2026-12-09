@@ -1,0 +1,307 @@
+diff --git a/src/intelligence/security/rebuild/flow.ts b/src/intelligence/security/rebuild/flow.ts
+index 04294b6d7..df60ddcd5 100644
+--- a/src/intelligence/security/rebuild/flow.ts
++++ b/src/intelligence/security/rebuild/flow.ts
+@@ -297,6 +297,12 @@ function asCandidate(kind: FlowCandidate["kind"], index: number, span: SinkSpan
+  * Selector semantics from the frozen contract:
+  *   first — argument 0 only
+  *   all   — every top-level argument is an independent candidate
++ *   argv  — arguments 0 and 1 only: the COMMAND program and its argv (SEC-005).
++ *           A process-spawn call's third argument is the options object
++ *           (`{ cwd, env, stdio }`), and no field of it is executed, so `all`
++ *           reported `env: process.env` as command injection on every spawn in
++ *           the corpus. Fewer candidates can only remove a false positive; a
++ *           genuinely tainted program or argv still yields a lead.
+  *   any   — the call text after the callee (arguments + chained calls, or the
+  *           statement tail for non-call sinks such as attribute writes)
+  */
+@@ -305,6 +311,11 @@ export function selectSinkArguments(sink: SecuritySinkMatch): FlowCandidate[] {
+     const first = sink.arguments[0]
+     return first ? [asCandidate("argument", 0, first)] : []
+   }
++  if (sink.argumentSelector === "argv") {
++    return sink.arguments
++      .filter((argument) => argument.index <= 1)
++      .map((argument) => asCandidate("argument", argument.index, argument))
++  }
+   if (sink.argumentSelector === "all") {
+     return sink.arguments.map((argument) => asCandidate("argument", argument.index, argument))
+   }
+diff --git a/src/intelligence/security/rebuild/ruleset-fingerprint.ts b/src/intelligence/security/rebuild/ruleset-fingerprint.ts
+new file mode 100644
+index 000000000..3f1b9e964
+--- /dev/null
++++ b/src/intelligence/security/rebuild/ruleset-fingerprint.ts
+@@ -0,0 +1,65 @@
++// The RULESET FINGERPRINT (SEC-009).
++//
++// `ENGINE_VERSION` is a hand-maintained string: it only changes when somebody
++// remembers to bump it, so it cannot answer "was this stored lead produced by the
++// rules I am running now?". That is the question a reader actually has after
++// editing a rule. This derives the answer from the rules themselves, so a change
++// to ANY source, sink, sanitizer or limit changes the fingerprint without anyone
++// having to remember.
++//
++// Deliberately hashes the DECLARATION (ids, patterns, selectors, severities,
++// tier) and not the implementation: a refactor that does not change what is
++// matched must not invalidate every stored row.
++//
++// A cheap 32-bit FNV-1a is enough here — this is a change DETECTOR, not a
++// security primitive. Collisions only mean a stale row is not flagged, never
++// that a fresh row is.
++import type { LanguageSecuritySpec } from "./spec-types"
++import { ALL_LANGUAGE_SPECS } from "./specs/index"
++
++/** Bump the PREFIX when the fingerprint's own input format changes. */
++const FINGERPRINT_PREFIX = "m72-rules/v1"
++
++function fnv1a(text: string): string {
++  let hash = 0x811c9dc5
++  for (let i = 0; i < text.length; i++) {
++    hash ^= text.charCodeAt(i)
++    // hash *= 16777619, in 32-bit arithmetic
++    hash = (hash + ((hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24))) >>> 0
++  }
++  return hash.toString(16).padStart(8, "0")
++}
++
++/** The canonical text of one spec's BEHAVIOUR: everything that decides a lead. */
++function specFingerprintText(spec: LanguageSecuritySpec): string {
++  const parts: string[] = [spec.language, spec.tier]
++  for (const source of spec.sources ?? []) parts.push(`s:${source.id}:${source.pattern?.source ?? ""}`)
++  for (const sink of spec.sinks ?? []) {
++    parts.push(
++      `k:${sink.id}:${sink.pattern?.source ?? ""}:${sink.argument}:${sink.vulnerability}:${sink.severity}`,
++    )
++  }
++  for (const sanitizer of spec.sanitizers ?? []) {
++    // A structural sanitizer has no pattern to hash, so its IDENTITY is what
++    // changes when its behaviour changes.
++    const shape = typeof sanitizer.argumentTest === "function" ? `test:${sanitizer.id}` : `pat:${sanitizer.pattern?.source ?? ""}`
++    parts.push(`z:${sanitizer.id}:${sanitizer.vulnerability}:${shape}`)
++  }
++  return parts.join("\u0000")
++}
++
++/** Fingerprint of one spec, stable across a non-behavioural refactor. */
++export function specFingerprint(spec: LanguageSecuritySpec): string {
++  return fnv1a(specFingerprintText(spec))
++}
++
++/**
++ * Fingerprint of EVERY registered spec, sorted by language so the value does not
++ * depend on module load order.
++ */
++export function rulesetFingerprint(specs: readonly LanguageSecuritySpec[] = ALL_LANGUAGE_SPECS): string {
++  const perLanguage = [...specs]
++    .sort((a, b) => a.language.localeCompare(b.language))
++    .map((spec) => `${spec.language}=${specFingerprint(spec)}`)
++  return `${FINGERPRINT_PREFIX}:${fnv1a(perLanguage.join("\u0001"))}`
++}
+diff --git a/src/intelligence/security/rebuild/spec-types.ts b/src/intelligence/security/rebuild/spec-types.ts
+index d1dc8552b..86c66a643 100644
+--- a/src/intelligence/security/rebuild/spec-types.ts
++++ b/src/intelligence/security/rebuild/spec-types.ts
+@@ -85,9 +85,16 @@ export interface SinkRule {
+   /**
+    * Which argument must be dynamic for the sink to be a lead.
+    * `first` = first argument expression, `all` = any argument, `any` = any part
+-   * of the call text after the callee (conservative).
++   * of the call text after the callee (conservative), `argv` = the COMMAND
++   * program and its argv only (arguments 0 and 1).
++   *
++   * `argv` exists because `all` is the wrong selector for a process spawn
++   * (SEC-005): `spawn(cmd, args, { cwd, env, stdio })` has a THIRD argument
++   * that is an options object, and `env: process.env` inside it is not a
++   * command. Measured on SampleApp, that selector alone produced 10 of 40 false
++   * positives — 25% — while `env`/`cwd`/`stdio` can never be executed.
+    */
+-  argument: "first" | "all" | "any"
++  argument: "first" | "all" | "any" | "argv"
+   /** When true (default), a sink whose selected argument is a constant is not a lead. */
+   requiresDynamicArgument?: boolean
+   /** Engine label for the dangerous operation, used in evidence. */
+diff --git a/src/intelligence/security/rebuild/store.ts b/src/intelligence/security/rebuild/store.ts
+index b3aad7125..0055f2669 100644
+--- a/src/intelligence/security/rebuild/store.ts
++++ b/src/intelligence/security/rebuild/store.ts
+@@ -30,6 +30,7 @@
+ 
+ import { SECURITY_FLOW_DDL, ensureSecurityFlowTable } from "../../../brain/schema-ddl"
+ import { specForLanguage } from "./specs/index"
++import { rulesetFingerprint } from "./ruleset-fingerprint"
+ import type { SecurityLead, SecurityTier, SecurityVulnerability } from "./spec-types"
+ 
+ /** The exact message a reader reports when the table has not been created yet. */
+@@ -53,6 +54,21 @@ export function securityLegacyEnabled(env: NodeJS.ProcessEnv = process.env): boo
+ /** The table this module owns. Kept as a constant so no caller re-spells it. */
+ export const SECURITY_FLOW_TABLE = "brain_security_flow"
+ 
++/**
++ * The engine identity stamped into every stored row's evidence (SEC-009).
++ *
++ * `ENGINE_VERSION` is hand-maintained, so on its own it cannot tell a reader
++ * whether a stored lead came from the rules they are running now. `ruleset` is
++ * DERIVED from the specs, so editing any source/sink/sanitizer rule changes it
++ * with nobody having to remember to bump a constant.
++ *
++ * Both are captured at module load: the fingerprint is a pure function of the
++ * imported specs, so this is stable for the life of the process and costs one
++ * pass over ~50 specs rather than one per row.
++ */
++export const SECURITY_ROWS_ENGINE_VERSION = "m72-security-engine/1"
++export const SECURITY_ROWS_RULESET_FINGERPRINT = rulesetFingerprint()
++
+ /** Lead lifecycle states persisted by Phase 1 (no `mitigated` row is emitted yet). */
+ export type SecurityFlowState = "lead" | "candidate" | "mitigated"
+ 
+@@ -245,6 +261,17 @@ export function securityLeadToRow(
+       symbolStartLine: context.symbolStartLine,
+       sourceLine,
+       sinkLine,
++      // SEC-009: WHICH RULE SET produced this row.
++      //
++      // The answer's freshness block measures the FILE, so a row written by a
++      // rule set that has since changed still reads as current — measured on
++      // SampleApp: rows 16 days old reported `fileFreshness=fresh`, so a caller
++      // who fixed a rule and re-ran the tool saw no change and concluded the
++      // fix had failed. There is no column for this and a read-only open cannot
++      // migrate one, so the version rides the evidence JSON the row already
++      // stores, and the reader compares it against the version it is running.
++      engineVersion: SECURITY_ROWS_ENGINE_VERSION,
++      ruleset: SECURITY_ROWS_RULESET_FINGERPRINT,
+     },
+   }
+ 
+@@ -357,6 +384,15 @@ export interface SecurityFlowView {
+   /** Parsed evidence object, or null when the column is not valid JSON. */
+   evidence: unknown
+   timeCreated: number
++  /**
++   * The ruleset fingerprint that produced this row (SEC-009), or null when the
++   * row predates the stamp or its evidence is unreadable.
++   *
++   * This is what lets a reader tell "the rules I am running found this" from
++   * "an older rule set found this and the file has not changed since". The
++   * answer compares it against `SECURITY_ROWS_RULESET_FINGERPRINT`.
++   */
++  ruleset: string | null
+ }
+ 
+ export interface SecurityFlowReadOptions {
+@@ -443,7 +479,9 @@ export function readSecurityFlows(
+ 
+     return {
+       initialized: true,
+-      rows: rows.map((row: any) => ({
++      rows: rows.map((row: any) => {
++        const parsedEvidence = parseEvidence(row.evidence)
++        return {
+         id: String(row.id),
+         projectId: String(row.project_id),
+         file: row.rel_path ?? null,
+@@ -459,9 +497,11 @@ export function readSecurityFlows(
+         ruleId: row.rule_id,
+         sourceLine: row.source_line ?? null,
+         sinkLine: row.sink_line ?? null,
+-        evidence: parseEvidence(row.evidence),
++        evidence: parsedEvidence,
+         timeCreated: Number(row.time_created ?? 0),
+-      })),
++        ruleset: readRulesetFingerprint(parsedEvidence),
++        }
++      }),
+       total,
+       limit,
+       offset,
+@@ -482,6 +522,19 @@ export function readSecurityFlows(
+   }
+ }
+ 
++/**
++ * The ruleset fingerprint a stored row carries inside its evidence JSON, or null.
++ * Null is a real answer: a row written before SEC-009 has no stamp, and a
++ * reader must be told the row's rule identity is UNKNOWN rather than current.
++ */
++function readRulesetFingerprint(evidence: unknown): string | null {
++  if (!evidence || typeof evidence !== "object") return null
++  const store = (evidence as { store?: unknown }).store
++  if (!store || typeof store !== "object") return null
++  const value = (store as { ruleset?: unknown }).ruleset
++  return typeof value === "string" && value.length > 0 ? value : null
++}
++
+ function parseEvidence(value: unknown): unknown {
+   if (typeof value !== "string" || value.length === 0) return null
+   try {
+diff --git a/src/mcp/tools/bb_security/handler.ts b/src/mcp/tools/bb_security/handler.ts
+index 79de90c2a..6f4fb8263 100644
+--- a/src/mcp/tools/bb_security/handler.ts
++++ b/src/mcp/tools/bb_security/handler.ts
+@@ -52,7 +52,7 @@ import { executeAnalysis } from "../../../intelligence/analysis/run-history"
+ import { resolveRowsFreshnessDetailed, type FreshnessSummary } from "../../../brain/freshness"
+ import type { AnalysisFindingInput } from "../../../intelligence/contracts"
+ import { formatSecurityTierDeclaration, securityEntryFor } from "../../../intelligence/security/rebuild/registry"
+-import { readSecurityFlows } from "../../../intelligence/security/rebuild/store"
++import { readSecurityFlows, SECURITY_ROWS_RULESET_FINGERPRINT } from "../../../intelligence/security/rebuild/store"
+ 
+ /** History is a page: at most this many persisted findings are rendered. */
+ const SECURITY_HISTORY_FINDINGS_CAP = 200
+@@ -245,6 +245,44 @@ function taintCoverageDeclaration(raw: any, projectId: string): string {
+   return `\n[data-flow input: ${flows} taint flow(s) indexed]`
+ }
+ 
++/**
++ * SEC-009: the RULE-IDENTITY declaration, on every read.
++ *
++ * The answer's freshness block measures the FILES, so a lead written by an older
++ * rule set still reads as current as long as the file has not changed — measured
++ * on SampleApp: stored rows 16 days old reported `fileFreshness=fresh` after a
++ * rule fix, so a caller who fixed a rule and re-ran the tool saw no change and
++ * concluded the fix had failed.
++ *
++ * This line is the missing fact, stated where a reader will see it. It counts how
++ * many of the rows on THIS PAGE were produced by the ruleset now running, and it
++ * says what to do when they were not.
++ */
++function rulesetDeclaration(rows: Array<{ ruleset?: string | null }>): string {
++  const current = SECURITY_ROWS_RULESET_FINGERPRINT
++  if (rows.length === 0) return ""
++  let stamped = 0
++  let same = 0
++  for (const row of rows) {
++    if (!row.ruleset) continue
++    stamped++
++    if (row.ruleset === current) same++
++  }
++  const unstamped = rows.length - stamped
++  if (same === rows.length) {
++    return `\n[rule identity: all ${rows.length} lead(s) on this page were produced by the rule set now running (${current})]`
++  }
++  const parts: string[] = []
++  if (same > 0) parts.push(`${same} by the current rule set`)
++  if (stamped - same > 0) parts.push(`${stamped - same} by an EARLIER rule set`)
++  if (unstamped > 0) parts.push(`${unstamped} with no rule stamp (written before rule identity was recorded)`)
++  return (
++    `\n[rule identity: ${parts.join(", ")} of ${rows.length} lead(s) on this page — ` +
++    `rules were changed since these leads were stored, so this page does NOT reflect the current detection rules. ` +
++    `Re-derive them: bb index --changed (or fetch a fresh page after the derived phases run)]`
++  )
++}
++
+ function projectLanguageDeclaration(raw: any, projectId: string): string {
+   let languages: string[] = []
+   try {
+@@ -342,7 +380,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     const offset = Math.max(0, Number.isFinite(Number(args.offset)) ? Math.floor(Number(args.offset)) : 0)
+     const page = readSecurityFlows(raw, projectId, { limit, offset, tier: "leads" })
+     const banner = "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\n"
+-    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId) + taintCoverageDeclaration(raw, projectId)
++    const tierNote =
++      formatSecurityTierDeclaration() +
++      projectLanguageDeclaration(raw, projectId) +
++      taintCoverageDeclaration(raw, projectId) +
++      rulesetDeclaration(page.rows)
+     const gradeLabel = (severity: string): string =>
+       severity === "critical" ? "exec" : severity === "high" ? "high" : severity === "medium" ? "medium" : severity === "low" ? "low" : "unknown"
+     const leadLabel = (type: string): string => String(type ?? "unknown").replace(/_/g, " ")

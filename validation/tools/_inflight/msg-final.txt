@@ -1,0 +1,23 @@
+security: SEC-003's precision re-earned by hand-audit — 22.2%, product surface 100%
+
+The row was open on the measurement, not the mechanism, so it closes on the
+measurement. All nine survivors hand-verified against source, full census:
+
+  7 still false — every one of them SEC-004's local-fixture-file class
+  2 true-by-rule with no impact — a CLI argument reaching a path, which is the
+    designed interface of a dev script
+
+By rule: file-path 2/2 = 100%, sql-client 0/7 = 0%.
+
+Where they live is the answer that decides how the tool is documented: ZERO are
+in functions/ (product code) and all nine are dev tooling — 8 in _dev/ proof
+scripts, 1 in database/ tooling. So the tool is clean on the surface that
+matters and noisy on dev scaffolding, which is worth writing down rather than
+tuning further.
+
+The percentage is small-sample and the header says so. The durable claim is that
+six unfixed false-positive classes became one, and that one's fix is
+engine-complete with its last step outside this lane's scope.
+
+FINAL-VERIFICATION.md carries the full reproduction recipe, every command, and
+what is explicitly NOT claimed.

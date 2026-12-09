@@ -1,0 +1,416 @@
+diff --git a/src/intelligence/documentation/doc-engine.ts b/src/intelligence/documentation/doc-engine.ts
+index 4719d3e68..2164a6fe5 100644
+--- a/src/intelligence/documentation/doc-engine.ts
++++ b/src/intelligence/documentation/doc-engine.ts
+@@ -2611,35 +2611,63 @@ function makeResult(args: MakeResultArgs): DocResult {
+       }),
+     }
+   }
+-  for (let pass = 0; pass < 12; pass++) {
+-    // Build the whole quality block FIRST, then measure the finished object.
+-    // Measuring before the block exists under-counted by 40% (2 646 tokens
+-    // reported for a 4 405-token payload).
+-    // `rebuildBudgetNotes` runs first for the same reason: `writeQuality`
+-    // mirrors every unknown into `quality.warnings`, so a note added after the
+-    // measurement grows the object in two places at once.
++  // ── THE TRIM IS ONE CAPACITY TERM, NOT A SEARCH (DOC-010) ─────────────────
++  //
++  // The loop below used to halve the largest section each pass until the payload
++  // fitted. That is not monotone in `limit`, because the number of passes is itself
++  // a function of how far over budget the document started — and that grows with
++  // `limit`. Measured on bettercap `module`/`modules` at maxTokens 16000 through the
++  // real handler: limit 20 → 79 facts, limit 50 → 108, limit 100 → **94**, with
++  // `budget.passed: true` on all three. Asking for more returned less.
++  //
++  // A binary search over capacity was tried and REJECTED: every probe appends its own
++  // `N more item(s) were dropped` notes, so the measured size depends on the probe
++  // path rather than on the capacity alone. Measured: at a fixed 11 000-token budget
++  // it answered limit 50 → 39 facts and limit 100 → 39 while limit 84 → 65 — the
++  // search itself was the noise.
++  //
++  // So the trim is computed ONCE, in closed form, from the overage ratio, and applied
++  // by proportion across all sections at the same time. No loop, no probe, nothing
++  // that can depend on the path taken: `dropped` is a deterministic function of
++  // (facts, estimated, maxTokens), and `estimated` grows monotonically with the
++  // capped evidence set. That is what makes the emitted count non-decreasing in
++  // `limit`.
++  {
+     rebuildBudgetNotes()
+     rebuildBounds()
+     writeQuality(ESTIMATE_PLACEHOLDER)
+-    const estimated = measure()
+-    writeQuality(estimated)
+-    if (estimated <= maxTokens) break
+-    // A REQUIRED section keeps at least one fact: dropping a whole section to
+-    // fit would trade one gate failure for another, and reporting the shortfall
+-    // is more honest than hiding the evidence that caused it.
+-    const victim = [...result.sections].filter((section) => section.facts.length > 1).sort((a, b) => b.facts.length - a.facts.length)[0]
+-    if (!victim) break
+-    const keep = Math.max(1, Math.floor(victim.facts.length / 2))
+-    const record = droppedPerSection.get(victim.id) ?? { heading: victim.heading, dropped: 0 }
+-    record.dropped += victim.facts.length - keep
+-    droppedPerSection.set(victim.id, record)
+-    victim.facts = victim.facts.slice(0, keep)
+-    victim.citations = [...new Set(victim.facts.flatMap((item) => item.citationIds))]
+-    // The trim removes facts, so the prose has to be rebuilt from what is left --
+-    // otherwise the section describes a shape it no longer has.
+-    victim.prose = buildProse({ id: victim.id, heading: victim.heading, required: true, audience: "all", facts: victim.facts, lead: victim.prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
+-    trimmedSections++
++    const estimatedAtFull = measure()
++    writeQuality(estimatedAtFull)
++    if (estimatedAtFull > maxTokens) {
++      // The excess as a SHARE of the current object, floored so a trim always
++      // removes something and ceiled so it can never remove everything.
++      const ratio = Math.min(0.95, Math.max(0.02, (estimatedAtFull - maxTokens) / Math.max(1, estimatedAtFull)))
++      const sizes = result.sections.map((section) => section.facts.length)
++      const totalFacts = sizes.reduce((a, b) => a + b, 0)
++      if (totalFacts > result.sections.length) {
++        result.sections.forEach((section, i) => {
++          const size = sizes[i]
++          if (size === 0) return
++          // Proportional share of the trim, rounded DOWN so the kept count is a
++          // stable function of the inputs; every non-empty section keeps >= 1.
++          const cut = Math.max(0, Math.floor(size * ratio))
++          const keep = Math.max(1, size - cut)
++          if (keep >= size) return
++          section.facts = section.facts.slice(0, keep)
++          section.citations = [...new Set(section.facts.flatMap((item) => item.citationIds))]
++          droppedPerSection.set(section.id, { heading: section.heading, dropped: size - keep })
++          section.prose = buildProse({ id: section.id, heading: section.heading, required: true, audience: "all", facts: section.facts, lead: section.prose.includes("Read from the index") ? "Read from the index and, where the index has none, from the comment block above the definition on disk." : undefined }, citations, result.unknowns)
++        })
++      }
++    }
+   }
++  trimmedSections = droppedPerSection.size
++  // One final build-and-measure so the reported figure describes the object
++  // exactly as returned, whatever the capacity search last appended.
++  rebuildBudgetNotes()
++  rebuildBounds()
++  writeQuality(ESTIMATE_PLACEHOLDER)
++  writeQuality(measure())
+   // The notes are already in place (the loop keeps them current); this makes the
+   // object the shortfall decision reads identical to the one it hands out.
+   rebuildBudgetNotes()
+diff --git a/src/intelligence/migration/migration-engine.ts b/src/intelligence/migration/migration-engine.ts
+index 7bb1f3eac..4c2a7f41c 100644
+--- a/src/intelligence/migration/migration-engine.ts
++++ b/src/intelligence/migration/migration-engine.ts
+@@ -60,6 +60,28 @@ export interface MigrationDependencyGraph {
+   unresolvedDependencies: Array<{ dependent: string; dependency: string; relationshipType: string }>
+   cycles: string[][]
+   orderingStatus: "complete" | "no-edges" | "partial" | "cyclic"
++  /**
++   * W22 — THE COMPONENTS KAHN'S ALGORITHM COULD NOT PLACE.
++   *
++   * `cycles` names the members of a cycle. It does NOT name the components that
++   * are merely BLOCKED BY one, and those are also absent from `dependencyOrder`:
++   * an edge `a -> b` means `a` needs `b`, so if `b` sits in a cycle then `a` can
++   * never reach indegree 0 either and is never emitted.
++   *
++   * Measured on bettercap's `session` directory (100 plans, 88 distinct names,
++   * 283 edges): `dependencyOrder` held 34 names, and 54 names were absent of
++   * which only 35 were declared cycle members — 19 were downstream of a cycle and
++   * named NOWHERE. A reader took `dependencyOrder` as the plan's schedule and it
++   * silently covered 39% of the components.
++   *
++   * `waves` DID account for all 88 (the cyclic peers are folded into a trailing
++   * wave), so the information existed and only the ORDER surface withheld it —
++   * the same class of defect as bb_impact's IMP-003: a true number published
++   * without the scope that makes it readable.
++   */
++  omittedFromOrder: Array<{ name: string; reason: "cycle-member" | "blocked-by-cycle"; blockedBy: string[] }>
++  /** One sentence stating the order's coverage, and where the rest of it is. */
++  orderStatement: string
+ }
+ 
+ export interface MigrationMethodology {
+@@ -493,7 +515,59 @@ export function computeDependencyOrder(symbolNames: string[], relationships: Mig
+       : unresolvedDependencies.length || order.length !== names.length
+         ? "partial"
+         : "complete"
+-  return { order, graph: { edges, unresolvedDependencies, cycles, orderingStatus } }
++  // W22 — NAME WHAT KAHN'S ALGORITHM COULD NOT PLACE.
++  //
++  // `cycles` names cycle MEMBERS. A component downstream of a cycle is not a
++  // member and is also never emitted, so before this the order silently covered
++  // fewer names than the request contained. Every absent name is now accounted
++  // for, with the reason and the cycles blocking it — derived from the SAME edge
++  // set the order was computed from, so the two cannot disagree.
++  const placed = new Set(order)
++  const cycleMember = new Set(cycles.flat())
++  const blockedBy = new Map<string, string[]>()
++  // Propagate reachability through "is a dependency of": if a component depends
++  // on something unplaceable, it is unplaceable too. Derived from `edges`, not a
++  // second traversal rule.
++  const unplaceable = new Set(cycleMember)
++  let grew = true
++  while (grew) {
++    grew = false
++    for (const edge of edges) {
++      if (!unplaceable.has(edge.dependency)) continue
++      if (unplaceable.has(edge.dependent)) continue
++      unplaceable.add(edge.dependent)
++      grew = true
++    }
++  }
++  // The cycles each omitted name is blocked by, so the reader knows WHERE to look
++  // rather than only THAT something is missing.
++  for (const name of names) {
++    if (placed.has(name)) continue
++    const blockers: string[] = []
++    for (const edge of edges) {
++      if (edge.dependent !== name) continue
++      if (!unplaceable.has(edge.dependency) || edge.dependency === name) continue
++      const cycle = cycles.find((c) => c.includes(edge.dependency))
++      const label = cycle ? `cycle[${cycle.join(", ")}]` : edge.dependency
++      if (!blockers.includes(label)) blockers.push(label)
++    }
++    blockedBy.set(name, blockers.sort())
++  }
++  const omittedFromOrder = names
++    .filter((name) => !placed.has(name))
++    .map((name) => ({
++      name,
++      reason: (cycleMember.has(name) ? "cycle-member" : "blocked-by-cycle") as "cycle-member" | "blocked-by-cycle",
++      blockedBy: blockedBy.get(name) ?? [],
++    }))
++  const orderStatement =
++    omittedFromOrder.length === 0
++      ? `every one of the ${names.length} requested component(s) appears in dependencyOrder`
++      : `dependencyOrder places ${order.length} of ${names.length} requested component(s); the other ${omittedFromOrder.length} cannot be ordered because ${cycles.length ? `${omittedFromOrder.filter((o) => o.reason === "cycle-member").length} sit in a dependency cycle and ${omittedFromOrder.filter((o) => o.reason === "blocked-by-cycle").length} depend on something that does` : "of a dependency cycle"} — they are named in dependencyGraph.omittedFromOrder and scheduled in the trailing wave, which is the only order a cycle permits`
++  return {
++    order,
++    graph: { edges, unresolvedDependencies, cycles, orderingStatus, omittedFromOrder, orderStatement },
++  }
+ }
+ 
+ /**
+@@ -795,8 +869,22 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
+   baseWaves.forEach((wave, index) => {
+     for (const name of wave) waveOf.set(name, index)
+   })
+-  const cyclicPeers = plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name))
+-  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers.slice().sort()] : baseWaves
++  // W22 — ONE ENTRY PER NAME, NOT ONE PER PLAN.
++  //
++  // `waves` is a list of NAMES (the same currency `computeMigrationWaves`
++  // returns), and `renderName` expands each name to one label per PLAN under it.
++  // Building `cyclicPeers` from `plans.map(componentName)` therefore multiplied
++  // the two expansions: measured on bettercap's `session` cohort the trailing
++  // wave held 63 plans but emitted 111 labels, because a name carried by 7 plans
++  // appeared 7 times in the wave and each occurrence expanded to 7 labels.
++  //
++  // The visible damage was a `waves` line of 3,402 characters in which
++  // `session (session/command_handler.go)` appeared 7 times, so a reader could
++  // not tell the 7 plans apart — the exact ambiguity `renderName` exists to
++  // remove. De-duplicating here also makes `waves` consistent with
++  // `cohort.wavePlan`, which counts PLANS, not names.
++  const cyclicPeers = [...new Set(plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name)))].sort()
++  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers] : baseWaves
+   for (const name of cyclicPeers) waveOf.set(name, waves.length - 1)
+ 
+   // A WAVE is a list of names; a PLAN is a symbol. Those are different things:
+@@ -1039,6 +1127,18 @@ export function formatMigrationPlans(result: MigrationPlanResult, format: "text"
+   const lines = [
+     `migration target: ${result.targetLanguage}`,
+     `dependency order: ${result.dependencyOrder.join(" -> ") || "none"} (${result.dependencyGraph.orderingStatus})`,
++    // The order's COVERAGE, on the line next to the order itself. A reader who
++    // scans `dependency order:` and stops must not come away believing the list
++    // is the whole plan — on a cyclic cohort it is often barely half of it.
++    `order coverage: ${result.dependencyGraph.orderStatement}`,
++    ...(result.dependencyGraph.omittedFromOrder.length
++      ? [
++          `not placed in the order: ${result.dependencyGraph.omittedFromOrder
++            .slice(0, 12)
++            .map((o) => `${o.name} (${o.reason}${o.blockedBy.length ? ` via ${o.blockedBy[0]}` : ""})`)
++            .join(", ")}${result.dependencyGraph.omittedFromOrder.length > 12 ? `, … and ${result.dependencyGraph.omittedFromOrder.length - 12} more` : ""}`,
++        ]
++      : []),
+     `methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h` +
+       (result.methodology.missingMappingCount > 0
+         ? `  (${result.methodology.missingMappingCount} third-party librar${result.methodology.missingMappingCount === 1 ? "y has" : "ies have"} no registered mapping; each needs a target-language equivalent chosen by a human)`
+diff --git a/src/mcp/tools/bb_analyze/descriptor.ts b/src/mcp/tools/bb_analyze/descriptor.ts
+index e231fecb6..18f57a885 100644
+--- a/src/mcp/tools/bb_analyze/descriptor.ts
++++ b/src/mcp/tools/bb_analyze/descriptor.ts
+@@ -10,17 +10,59 @@
+ // ─────────────────────────────────────────────────────────────────────────────
+ 
+ import type { ToolDescriptor } from "../types"
++import { ANALYZE_MODES, LIMIT_RULES, limitDefaultsLine } from "./contract"
++
++
++/**
++ * Attach the mode's own default `limit` to an example when — and only when — the
++ * mode takes one, and THROW if an example contradicts the table.
++ *
++ * The first version of this helper silently DROPPED a `limit` on a mode that
++ * takes none, which made the published example correct but hid the author error:
++ * a planted pre-fix example (the shipped ANLZ-001 defect) still produced a green
++ * example gate, because the defect had been sanitised away at module load. A
++ * guard that quietly repairs bad input cannot be shown to work, and an example
++ * that disagrees with the handler is a defect to FAIL on, not to rewrite in
++ * flight. So a contradiction is thrown here: the tool registry refuses to load
++ * and the example gate goes red, which is the only outcome that makes the
++ * mistake visible to the person who made it.
++ *
++ * This is the ONE place an example's `limit` comes from — no hand-written number
++ * can drift away from the contract the handler refuses on.
++ */
++function withLimits(
++  examples: ReadonlyArray<Record<string, unknown>>,
++): ReadonlyArray<Record<string, unknown>> {
++  return examples.map((example) => {
++    const mode = String(example.mode)
++    const rule = LIMIT_RULES[mode as keyof typeof LIMIT_RULES]
++    if (!rule) {
++      throw new Error(`bb_analyze descriptor: example names unknown mode "${mode}"`)
++    }
++    if (!rule.applies) {
++      if (example.limit !== undefined) {
++        throw new Error(
++          `bb_analyze descriptor: example for mode "${mode}" carries limit:${String(example.limit)} ` +
++            `but that mode takes no limit (it returns one fixed-shape report). ` +
++            `The handler refuses this, so publishing it would contradict the tool — this is exactly ANLZ-001.`,
++        )
++      }
++      return example
++    }
++    return example.limit === undefined ? { ...example, limit: rule.defaultLimit } : example
++  })
++}
+ 
+ export const descriptor: ToolDescriptor = {
+     name: "bb_analyze",
+     description: "Unified evidence-backed analysis over graph relationships, dependencies, project statistics, complexity, impact, and test intelligence. Select exactly one mode. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned (edges per direction for callers/callees/trace, files for dependencies, entries for the test modes, the same everywhere) and the answer reports what it returned against what exists, so a page is never read as the whole set. callers/callees/trace/impact share the graph engine's owner-cascade semantics — a relationship stored against a class member is attributed to the owner class — and every edge states which it was through `targetMatch`. WHICH symbol the name resolved to is declared as well: `rootMatch` is `exact`, `exact-any-kind` or `containment`, and `containment` means the answer is about a symbol whose name CONTAINS the one asked for, or differs only in case — `found: true` on its own does not mean the name was itself a symbol. Locations are project-relative. Per-mode parameters: target applies to callers, callees, trace, complexity, impact, and test_impact; filePath scopes dependencies, test_mapping, test_gaps, and test_quality to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; limit applies to callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality and is refused elsewhere; stats is always project-wide. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed.",
+-    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, limit: { type: "number", description: "Maximum items returned: edges per direction for callers/callees/trace, files for dependencies, entries for test_mapping/test_gaps/test_quality. Defaults: 25 edges per direction, 20 files, 50 entries. Range 1-5000 (graph modes) or 1-2000 (the rest); 0 and anything above the ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned and whether that is the whole set. Refused on the modes it does not apply to." } }, required: ["mode"] },
++    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
+     mutability: "read",
+     requiresIndex: true,
+-    modes: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"],
++    modes: ANALYZE_MODES,
+     // Every bb_analyze mode is a read path over the index — all carry
+     // the staleness envelope on their output.
+-    freshnessModes: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"],
++    freshnessModes: ANALYZE_MODES,
+     aliases: [],
+     deprecated: false,
+     documentation: {
+@@ -34,6 +76,24 @@ export const descriptor: ToolDescriptor = {
+         target: "required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity",
+         filePath: "optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality",
+       },
+-      examples: [{ mode: "callers", target: "handleRequest" }, { mode: "complexity", target: "src/api" }, { mode: "test_quality" }, { mode: "dependencies", filePath: "src/core" }, { mode: "impact", target: "handleRequest", limit: 50 }],
++      // ANLZ-001. These are DERIVED from LIMIT_RULES: an example can only carry a
++  // `limit` when the table says the mode takes one, and the number is the mode's
++  // own default rather than a copy that can drift. The published example that
++  // shipped here was `{"mode":"impact","target":"handleRequest","limit":50}` and
++  // the handler refused it — the tool contradicted its own documentation and the
++  // example gate (script/verify-tool-examples.ts) was red for exactly that. A
++  // hand-written example list is a second derivation of the limit contract, and
++  // it drifted; this one cannot, because it is built from the same table the
++  // handler refuses on.
++  examples: withLimits([
++    { mode: "callers", target: "handleRequest" },
++    { mode: "complexity", target: "src/api" },
++    { mode: "test_quality" },
++    { mode: "dependencies", filePath: "src/core" },
++    // was `{ mode: "impact", target: "handleRequest", limit: 50 }` — impact takes
++    // no page, so the corrected example drops the limit AND the example list now
++    // exercises impact without inventing a parameter for it.
++    { mode: "impact", target: "handleRequest" },
++  ]),
+     },
+ }
+diff --git a/src/mcp/tools/bb_analyze/handler.ts b/src/mcp/tools/bb_analyze/handler.ts
+index 573448924..037d53601 100644
+--- a/src/mcp/tools/bb_analyze/handler.ts
++++ b/src/mcp/tools/bb_analyze/handler.ts
+@@ -52,6 +52,19 @@ import { analyzeComplexity } from "../../../intelligence/analysis/complexity"
+ import { testMapping, testGaps, testImpact } from "../../../intelligence/testing/test-intel"
+ import { makeProvenance } from "../../../intelligence/evidence"
+ import type { AnalysisFindingInput } from "../../../intelligence/contracts"
++import {
++  ANALYZE_MODES,
++  LIMIT_MODES,
++  LIMIT_RULES,
++  limitRefusal,
++  limitCeilingRefusal,
++  defaultLimitFor,
++  limitDefaultsLine,
++  type AnalyzeMode,
++  TARGET_MODES,
++  FILEPATH_MODES,
++  TARGET_REQUIRED_MODES,
++} from "./contract"
+ 
+ export const handler: ToolHandler = async (args, { projectId }) => {
+     const mode = String(args.mode ?? "")
+@@ -63,20 +76,14 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     // previously refused outright on the graph modes, which left the largest
+     // answers in the tool (measured: 87,038 bytes for one `callers` call on a
+     // 93-file corpus) with no way at all to ask for less.
+-    const LIMIT_MODES = new Set([
+-      "callers",
+-      "callees",
+-      "trace",
+-      "dependencies",
+-      "test_mapping",
+-      "test_gaps",
+-      "test_quality",
+-    ])
++    //
++    // ANLZ-001: the set, the ceiling and the default are declared ONCE in
++    // ./contract.ts and only READ here. They used to be three independent
++    // transcriptions (this set, the ceiling map below, and prose in the
++    // descriptor), which is how the shipped example came to name a limit that
++    // this line refuses.
+     if (args.limit !== undefined && !LIMIT_MODES.has(mode)) {
+-      return textResult(
+-        `bb_analyze ${mode}: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality) — refusing it rather than ignoring it`,
+-        true,
+-      )
++      return textResult(limitRefusal(mode), true)
+     }
+     if (args.limit !== undefined && Number(args.limit) === 0) {
+       // limit 0 became an empty answer that reads as "this project has no
+@@ -93,20 +100,8 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     // It is refused, not clamped. Clamping would return a page that looks like
+     // the caller's request was honoured, which is the failure this whole
+     // parameter exists to prevent.
+-    const LIMIT_CEILING: Record<string, number> = {
+-      callers: 5_000,
+-      callees: 5_000,
+-      trace: 5_000,
+-      dependencies: 2_000,
+-      test_mapping: 2_000,
+-      test_gaps: 2_000,
+-      test_quality: 2_000,
+-    }
+-    if (args.limit !== undefined && Number(args.limit) > LIMIT_CEILING[mode]) {
+-      return textResult(
+-        `bb_analyze ${mode}: limit must be between 1 and ${LIMIT_CEILING[mode]} — refused rather than clamped, so a returned page always means the page asked for. Above this the answer stops being readable (measured on this repository's own src: 20 dependency files of 183 is already 75,911 bytes ~21k tokens, and the per-file edge lists are capped separately).`,
+-        true,
+-      )
++    if (args.limit !== undefined && Number(args.limit) > LIMIT_RULES[mode as AnalyzeMode].ceiling!) {
++      return textResult(limitCeilingRefusal(mode), true)
+     }
+     // A target is echoed into the answer's `reason` and `target` fields. A
+     // 4,000-character target therefore produced a 9,409-byte "not found" —
+@@ -126,13 +121,13 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     // stated so nothing is silently shortened.
+     const echo = (t: string): string =>
+       t.length > MAX_TARGET_ECHO ? `${t.slice(0, MAX_TARGET_ECHO)}…(+${t.length - MAX_TARGET_ECHO} more characters)` : t
+-    const targetModes = new Set(["callers", "callees", "trace", "complexity", "impact", "test_impact"])
++    const targetModes = TARGET_MODES
+     // filePath scopes dependencies plus the three test-intel modes (path
+     // prefix); stats stays project-wide and rejects filePath.
+-    const fileModes = new Set(["dependencies", "test_mapping", "test_gaps", "test_quality"])
++    const fileModes = FILEPATH_MODES
+     if (args.target && !targetModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: target`, true)
+     if (args.filePath && !fileModes.has(mode)) return textResult(`bb_analyze ${mode}: irrelevant options: filePath`, true)
+-    if (["callers", "callees", "trace", "impact", "test_impact"].includes(mode) && !target.trim())
++    if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
+       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
+ 
+     // Staleness on every read mode — additive truth, rows flagged never

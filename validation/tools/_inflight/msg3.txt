@@ -1,0 +1,19 @@
+security: SEC-010 — two gates hardcoded the counts their subject derives
+
+Both security gates required the literal `0 scan / 36 leads / 17 unsupported`
+while the registry has long published `39 lead-tier analyzers / 14 unsupported`.
+So the handler gate reported a KNOWN-GAP against a correct doc, and the
+adversarial gate went red while its own failure message printed the correct
+answer text. A KNOWN-GAP is not a failure, so nothing ever told anyone to look.
+
+The counts are now stated in exactly one place, the registry: the handler gate
+compares the doc against formatSecurityTierDeclaration()'s own line, and the
+adversarial gate uses one declaredTierLine() prefix predicate for all three of
+its assertions.
+
+Before: Sec2 KNOWN-GAP 67/68, Sec3 KNOWN-GAP 64/69.
+After:  Sec2 VERIFIED 68/68, Sec3 VERIFIED 69/69.
+
+Proved able to fail by mutating the ANSWER (5 checks red) and the DOC (red).
+Two vacuous mutants are recorded in the row: changing the counts in one of three
+doc copies, and forcing the predicate true, both stayed green.

@@ -1,0 +1,192 @@
+diff --git a/src/intelligence/health/health-provider.ts b/src/intelligence/health/health-provider.ts
+index a160affce..ff9e15402 100644
+--- a/src/intelligence/health/health-provider.ts
++++ b/src/intelligence/health/health-provider.ts
+@@ -100,6 +100,18 @@ export interface UnifiedHealthReport {
+     declaredDialectParseWarnings: number
+     /** Recorded failures suppressed from `syntaxErrors` for a reason OTHER than a declared dialect. Must be 0; non-zero is an indexer inconsistency and is reported as an ERROR warning, not silently folded in. */
+     unexplainedParseFailures: number
++    /**
++     * HLTH-005: the full path list behind `syntaxErrors`, as data.
++     *
++     * The default text report names at most 8 of them (a 7,773-file store with
++     * 121 syntax-error files produced a single 4,755-byte `warning:` line), so
++     * the text line points HERE for the rest. Without this field that pointer
++     * would name a place the list did not exist, which is worse than no pointer.
++     *
++     * Sorted by relative path. Always present (empty when there are none) so a
++     * consumer never has to distinguish "no syntax errors" from "not measured".
++     */
++    syntaxErrorFiles: string[]
+   }
+   /**
+    * `recordPresent` exists because every field below it can be null for
+@@ -715,7 +727,7 @@ function emptyIndexReport(
+   timing.totalMs = Date.now() - startedCall
+   const zeroReasons = { "metadata-fast-path": 0, "hash-match": 0, "hash-differs": 0, "file-gone": 0, unreadable: 0, "no-row": 0 }
+   return {
+-    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0 },
++    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0, syntaxErrorFiles: [] },
+     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
+     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
+     // No index at all: cross-language evidence cannot have been computed, and
+@@ -913,6 +925,9 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
+     )
+     .all(projectId) as Array<{ relative_path: string; language: string | null; flagged: number; recorded: number }>
+   const syntaxErrorRows = parseFailureRows.filter((r) => Number(r.flagged) === 1)
++  // HLTH-005: the path list the text report now caps and the JSON carries whole.
++  // `parseFailureRows` is already ordered by relative_path, so this is stable.
++  const syntaxErrorFiles = syntaxErrorRows.map((r) => r.relative_path)
+   const recordedRows = parseFailureRows.filter((r) => Number(r.recorded) === 1)
+   const syntaxErrors = syntaxErrorRows.length
+   const recordedParseFailures = recordedRows.length
+@@ -1486,9 +1501,26 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
+       .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : 1))
+       .map(([label, count]) => `${label}: ${count}`)
+       .join(", ")
+-    const named = parseFailureRows.filter((r) => Number(r.flagged) === 1).map((r) => r.relative_path)
++    const named = syntaxErrorFiles
+     if (syntaxErrors > 0) {
+-      const shown = named.length === syntaxErrors ? named.join(", ") : `${named.slice(0, 8).join(", ")}${named.length > 8 ? ", …" : ""}`
++      // HLTH-005: this was the ONE unbounded line in the default report, and the
++      // cap it did have was INVERTED. It read
++      //
++      //   named.length === syntaxErrors ? named.join(", ") : named.slice(0, 8)…
++      //
++      // so the complete list — the common case, since `named` is built from the
++      // same filter that produces `syntaxErrors` — was joined in FULL, and only
++      // the (impossible-in-practice) partial case was capped at 8. Measured on
++      // this repo's 7,773-file store: 121 paths, a single 4,755-byte `warning:`
++      // line, while stale and missing lists are capped at 20 by renderFileList.
++      //
++      // The cap now applies to the count, not to a condition about the count, and
++      // it names the escape hatch that actually exists for THIS population: the
++      // JSON carries the full list under `counts.syntaxErrorFiles`.
++      const SYNTAX_SHOWN = 8
++      const shown = named.length <= SYNTAX_SHOWN
++        ? named.join(", ")
++        : `${named.slice(0, SYNTAX_SHOWN).join(", ")} … +${named.length - SYNTAX_SHOWN} more (full list: counts.syntaxErrorFiles in the JSON, or run with verbose=true)`
+       warnings.push({
+         code: "SYNTAX_ERRORS",
+         message: `${syntaxErrors} indexed files have syntax errors (${attribution})${shown ? `: ${shown}` : ""}`,
+@@ -1837,7 +1869,7 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
+ 
+   return {
+     projectId, projectPath, timestamp: Date.now(),
+-    counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures },
++    counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures, syntaxErrorFiles },
+     indexStatus: {
+       lastFullIndex: status?.last_full_index ?? null,
+       lastIncrementalIndex: status?.last_incremental_index ?? null,
+@@ -2351,6 +2383,13 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
+     // counted and capped instead of one unbounded line.
+     lines.push(renderFileList("stale files", report.freshness.staleFiles))
+     lines.push(renderFileList("missing files", report.freshness.missingFiles))
++    // HLTH-005: the SYNTAX_ERRORS warning names at most 8 paths and points here
++    // for the rest — so this line has to exist, or the warning points at a place
++    // the list is not. `renderFileList`'s own cap (20) applies; the JSON carries
++    // `counts.syntaxErrorFiles` in full.
++    if (report.counts.syntaxErrorFiles.length) {
++      lines.push(renderFileList("syntax-error files", report.counts.syntaxErrorFiles))
++    }
+   }
+   for (const warning of report.warnings) lines.push(`${warning.severity}: [${warning.code}] ${warning.message}`)
+   return [...pre, ...lines].join("\n")
+diff --git a/src/intelligence/patterns/orphans.ts b/src/intelligence/patterns/orphans.ts
+index 498c491dd..f0eaedef7 100644
+--- a/src/intelligence/patterns/orphans.ts
++++ b/src/intelligence/patterns/orphans.ts
+@@ -654,6 +654,20 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
+   const usedNames = new Set<string>()
+   const fileIncomingUsage = new Map<string, { edges: number; sources: number }>()
+   const symbolsWithAnyIncoming = new Set<string>()
++  // symbolId -> the OWNER of that member, from the `contains` rows. Filled by the
++  // owner-cascade statement below; see the block comment at its use site.
++  //
++  // `contains` is NOT usage (NON_USAGE_TYPES states why: it is the indexer's own
++  // ownership bookkeeping). But a usage edge that LANDS on a member is evidence
++  // about the member, and a class consumed only through its members currently has
++  // zero incoming edges and is reported orphaned. That is the owner cascade
++  // `bb_graph` and `bb_visualize` already implement; orphan detection did not.
++  // Measured on the reference index: **86 of 246 orphaned_class candidates (35%)
++  // are classes some other file really uses through a member**
++  // (`validation/tools/bb_patterns/work/probe-memberfold-thorough.mts`).
++  const memberOwner = new Map<string, string>()
++  /** How many class-like owners the owner cascade cleared. Reported in the summary. */
++  let ownerCascadeFolded = 0
+   // symbolId -> how many ROWS about it were refused, and for which REASONS.
+   //
+   // Two numbers, not one, and the distinction matters: `rows` is what the
+@@ -881,6 +895,54 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
+     ).all(BIND) as Array<{ id: string }>
+     for (const row of incomingRows) symbolsWithAnyIncoming.add(row.id)
+ 
++    // ---- OWNER CASCADE -----------------------------------------------------
++    //
++    // A usage edge that lands on a MEMBER is evidence about that member. When the
++    // owner class has no incoming edge of its own, the class is reported orphaned
++    // even though the repository demonstrably uses it — `OrderColors.placed`
++    // targets the property `placed`, never the class `OrderColors`, so a class
++    // consumed only through static members had zero incoming edges.
++    //
++    // This is the SAME fold `bb_graph` and `bb_visualize` perform (their
++    // `considered.ownerCascade`: "a relationship stored on a member of a selected
++    // class-like symbol is attributed to that symbol"). Orphan detection lacked it.
++    // Measured on the reference index before this: **86 of 246 `orphaned_class`
++    // candidates (35%) were classes another FILE really used through a member**
++    // (`work/probe-memberfold-thorough.mts`).
++    //
++    // It reads `contains` rows to learn the member→owner relation; it does NOT treat
++    // `contains` as usage (NON_USAGE_TYPES is right about that). Only a member that
++    // a CLEAN usage row already counts as used can clear its owner, so this can only
++    // ever remove a class from the census by attributing evidence that exists.
++    phase("ownerCascade", () => {
++      // Only owners that are REPORTABLE class-like symbols can be the subject of an
++      // `orphaned_class` finding, so only those are worth folding onto. A member's
++      // `contains` parent can also be its FILE (a module-level function contains
++      // nothing a class finding is about), and folding onto a file id would add a
++      // non-symbol id to `usedIds`, which the candidate loop never reads — harmless
++      // but pointless. Restricting the map to class-like owners keeps the fold
++      // exactly as wide as the rule it serves.
++      const classLike = new Set(symbols.filter((s) => CLASS_LIKE_TYPES.has(s.symbolType)).map((s) => s.id))
++      const containsRows = raw.prepare(
++        `SELECT r.source_symbol_id AS owner, r.target_symbol_id AS member ` +
++          `FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
++          `WHERE ${usageFilter} AND r.relationship_type = 'contains' ` +
++          `AND r.source_symbol_id IS NOT NULL AND r.target_symbol_id IS NOT NULL ` +
++          `AND r.source_symbol_id <> r.target_symbol_id`,
++      ).all(BIND) as Array<{ owner: string; member: string }>
++      for (const row of containsRows) if (classLike.has(row.owner)) memberOwner.set(row.member, row.owner)
++      let folded = 0
++      for (const member of [...usedIds]) {
++        const owner = memberOwner.get(member)
++        if (owner !== undefined && !usedIds.has(owner)) {
++          usedIds.add(owner)
++          folded++
++        }
++      }
++      ownerCascadeFolded = folded
++    }, undefined)
++    orderRefusalBuckets()
++
+     /** Every external name a CLEAN row is about, anchored or not. */
+     const externalRows = raw.prepare(
+       `SELECT r.target_external AS ext FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
+@@ -1687,6 +1749,17 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
+         resolvedToAFile: importRowsResolved,
+         filesClearedByImport: importReferencedFiles.size,
+       },
++      // The owner cascade, declared so a reader can see that a class absent from the
++      // census may be absent because a MEMBER was used rather than because the class
++      // itself had an incoming edge. Same fold bb_graph/bb_visualize publish.
++      ownerCascade: {
++        foldedClasses: ownerCascadeFolded,
++        membersWithAClassOwner: memberOwner.size,
++        relationshipType: "contains",
++        rule:
++          "a class-like symbol is cleared when a CLEAN usage row counts one of its members as used; " +
++          "`contains` itself is never treated as usage. Declared here so a cleared class is attributable",
++      },
+       // The bound itself, so a caller can tell a complete census from a sample
+       // without parsing prose. `exhausted: true` means `candidatesTotal` is a
+       // lower bound over the phases that ran, never a set size.

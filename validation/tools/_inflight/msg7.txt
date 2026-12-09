@@ -1,0 +1,18 @@
+security: SEC-007 — $(( is arithmetic, not command substitution
+
+bash.sink.command_substitution matched /$\\(/, which is also the first two
+characters of $(( — bash ARITHMETIC expansion, where nothing can execute. Two of
+the audit's 40 false positives were `sleep $((attempt * 2))` and
+`attempt=$((attempt + 1))`.
+
+The distinguishing character is the one AFTER the match, which a text pattern
+cannot see without a negative lookahead. SinkRule gains an optional matchGuard
+that is handed the window around the sighting instead. A guard that throws keeps
+the sighting, so a broken guard can never drop a lead.
+
+Census 26 -> 22 and the run_money_verification.sh arithmetic leads are gone.
+
+The probe corrected itself twice and both are in the row: its first controls used
+"$(cat ...)", which the bash masker blanks by design, and its first arithmetic
+case contained no source, so it passed with the guard removed. Both were caught
+by planting the mutant.

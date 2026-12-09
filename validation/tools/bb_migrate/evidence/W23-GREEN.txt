@@ -1,0 +1,17 @@
+ok   bettercap module_param (5/20 ambiguous): C1 dependencyOrderPlan present, 25 entries = one per ordered plan
+ok   bettercap module_param (5/20 ambiguous): C2 25 entries, every ordered plan exactly once
+ok   bettercap module_param (5/20 ambiguous): C3 10 collision entry(ies) declare nameMatches; 5 collided name(s) each expanded once per plan
+ok   bettercap module_param (5/20 ambiguous): C4 every entry's symbolId is a real plan id
+ok   bettercap module_param (5/20 ambiguous): C5 sequence order matches dependencyOrder
+ok   SampleApp currency (5/50 ambiguous): C1 dependencyOrderPlan present, 56 entries = one per ordered plan
+ok   SampleApp currency (5/50 ambiguous): C2 56 entries, every ordered plan exactly once
+ok   SampleApp currency (5/50 ambiguous): C3 11 collision entry(ies) declare nameMatches; 5 collided name(s) each expanded once per plan
+ok   SampleApp currency (5/50 ambiguous): C4 every entry's symbolId is a real plan id
+ok   SampleApp currency (5/50 ambiguous): C5 sequence order matches dependencyOrder
+ok   bettercap session: C1 dependencyOrderPlan present, 37 entries = one per ordered plan
+ok   bettercap session: C2 37 entries, every ordered plan exactly once
+ok   bettercap session: C3 5 collision entry(ies) declare nameMatches; 2 collided name(s) each expanded once per plan
+ok   bettercap session: C4 every entry's symbolId is a real plan id
+ok   bettercap session: C5 sequence order matches dependencyOrder
+
+MIG ORDER IDENTITY: GREEN

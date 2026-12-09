@@ -1,0 +1,25 @@
+security: SEC-005, SEC-004, SEC-009 — and the census is the acceptance test
+
+SEC-005 (25% of false positives): a process spawn's third argument is the
+OPTIONS object, and nothing in it is executed. argument:"all" made
+`env: process.env` an independent candidate. SinkRule.argument gains `argv` —
+program and argv only — applied to the JS and TS child_process rules. The TS
+rule had the opposite defect (`first` could never see a tainted argv entry).
+
+SEC-004 (42.5%, the largest class): a file read whose path is repository data is
+not untrusted input. This is a structural guard on the SOURCE (`valueTest`),
+plus a module-level `const` resolver, because the corpus paths live outside
+every symbol body. The capability is proved at the engine door — 2 leads -> 0
+on a real corpus file — but the census has NOT moved, because the one call site
+that must pass the whole-file text is src/ast/pool-worker.ts, outside this
+lane's write scope. The row says so instead of claiming the fix.
+
+SEC-009: the answer reported stored findings with no rule identity, so a rule
+fix looked like it did nothing. Every row now carries a DERIVED ruleset
+fingerprint and every read declares whether the page reflects the rules now
+running.
+
+The acceptance test for all three is the census, not the mechanism. On one
+fixture with nothing else changed: 42 leads (30 dev / 7 functions / 5 database)
+-> 26 leads (22 dev / 0 functions / 4 database). The 7 product-code false
+positives are gone.

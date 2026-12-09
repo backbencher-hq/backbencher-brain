@@ -1,0 +1,22 @@
+security: SEC-003's precision is re-earned — 4.8% to 22.2%, and the product surface to 100%
+
+The row was open on the measurement, not the mechanism, so it closes on the
+measurement. All nine survivors hand-verified against source, full census:
+
+  7 still false — every one of them SEC-004's local-fixture-file class
+  2 true-by-rule with no impact — a CLI argument reaching a path, which is the
+    designed interface of a dev script
+
+By rule: file-path 2/2 = 100%, sql-client 0/7 = 0%.
+
+That is a real gain and the row says why without overselling it: there were six
+false-positive classes before and none were fixed; now there is one, its fix is
+engine-complete and proved, and the remaining work is a one-line call site in a
+file this lane does not own. The product surface went from 7 false leads to 0.
+
+SEC-009 also gained the age of the oldest row on the page, because rule identity
+alone does not say the rows are recent. Both directions verified on the fixture.
+
+The generated fixture index is removed and MANIFEST.md now states how to
+regenerate it, so the census figures stay reproducible without carrying 19 MB of
+derived data in git.

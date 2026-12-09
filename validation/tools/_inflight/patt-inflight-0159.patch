@@ -1,0 +1,144 @@
+diff --git a/src/intelligence/contracts.ts b/src/intelligence/contracts.ts
+index ab55638a5..514c2bae6 100644
+--- a/src/intelligence/contracts.ts
++++ b/src/intelligence/contracts.ts
+@@ -413,6 +413,19 @@ export interface GraphEdge {
+     callSiteStartIndex?: number
+     evidenceClass?: string
+     method?: "regex"
++    /** P0-2: the STORED binding basis. `"name-only"` means the enrichment pass
++     *  attached the target by a project-wide name match with no import/FFI/
++     *  generated evidence — a name-coincidence CANDIDATE, not an edge — and
++     *  `classifyTier` floors such a row to `inferred` whatever its kind or
++     *  confidence says.
++     *
++     *  Parsed here, at the ONE place stored metadata becomes an edge, because a
++     *  reader surface that had to re-parse it would be the second derivation of
++     *  one fact (§0.8b) — and GRPH-006 was exactly that: the door derived a tier
++     *  from kind/confidence/evidenceClass only, so a cross-language row carrying
++     *  `bindingBasis: "name-only"` was presented with the same tier here as a
++     *  structurally bound call, while `bb_cross_language` floored it. */
++    bindingBasis?: string
+     enrichment?: {
+       role?: string
+       pattern?: string
+diff --git a/src/intelligence/patterns/orphans.ts b/src/intelligence/patterns/orphans.ts
+index eefd50645..d2d19b9b3 100644
+--- a/src/intelligence/patterns/orphans.ts
++++ b/src/intelligence/patterns/orphans.ts
+@@ -77,6 +77,15 @@ const ENGINE = "orphans@intelligence"
+ // NOT here: its target is a compilation unit named by a Dart directive, not a symbol somebody uses.
+ const USAGE_TYPES = ["calls", "instantiates", "extends", "implements", "uses", "references", "imports", "overrides", "renders", "decorates", "mixes_in"]
+ 
++/**
++ * The separator several analyzers use to join a BINDING CHAIN into one
++ * `target_external`. U+0000 is the project's binding separator (see
++ * `ast/types.ts` `BINDING_SEP` and the long rationale in `real-dart-analyzer.ts`:
++ * a local read spells as `<callable>\u0000<name>`), so a compound reference is a
++ * documented row shape, not a malformed value. See `referenceSegments`.
++ */
++const BINDING_SEPARATOR = "\u0000"
++
+ // ---- evidence quality gate ------------------------------------------------
+ //
+ // A resolved target is necessary but not sufficient. The index publishes an
+@@ -216,6 +225,50 @@ function leafName(value: string): string {
+   return dot > 0 ? afterColon.slice(dot + 1) : afterColon
+ }
+ 
++/**
++ * THE COMPOUND-REFERENCE SEPARATOR, and why the name channel has to split on it.
++ *
++ * A `target_external` is not always a single name. Several analyzers store a
++ * BINDING CHAIN, joined with U+0000: the Dart analyzer's local-read spelling is
++ * `<callable>\u0000<binding>` (documented at length in `real-dart-analyzer.ts`,
++ * where the callable is the enclosing function and the binding is the name read
++ * inside it), and closure captures and JS destructuring produce the same shape.
++ * Measured on the reference SampleApp index: **56,068 distinct `target_external`
++ * values (and 122,620 rows) contain the separator** — 48.9% of the 114,637
++ * distinct values the usage channel reads.
++ *
++ * `leafName` splits on ":" and "." only, so for a compound value it returns the
++ * ENTIRE string: `finalizeBusinessDeletion\u0000_checkFinancialGates` yields
++ * `finalizeBusinessDeletion\u0000_checkFinancialGates`, which matches no declaration
++ * name. Those rows therefore contributed NOTHING to `usedNames`, and a symbol that
++ * is really referenced only through a compound row was reported as an orphan.
++ *
++ * The measured cost of that, on the reference index: of the 553 unambiguous-named
++ * candidates the engine publishes, **167 are cleared once the compound is split**
++ * — and 166 of those 167 were verified by word-boundary search to be real
++ * identifiers on an executable line of another file (the 167th is the C++
++ * operator spelling `operator []`, which no plain name search finds either way).
++ *
++ * WHY SPLITTING IS SOUND HERE, stated as the refusal it is. `usedNames` is already
++ * gated by the same `CLEAN_SQL` predicate and by the ambiguity rule, and this
++ * function only ENLARGES the set of names that rule considers — it never clears a
++ * symbol on a compound row's behalf without that name existing as a declaration
++ * that is unique in the reporting scope. A segment of a binding chain IS the name
++ * the chain is about; the enclosing callable is the OTHER end of the same row.
++ *
++ * Returns the segments, each reduced by `leafName`, with empties dropped. A
++ * non-compound value returns itself as a single segment, so the caller replaces
++ * `leafName(ext)` with `referenceSegments(ext)` rather than special-casing.
++ */
++function referenceSegments(value: string): string[] {
++  const out: string[] = []
++  for (const part of value.split(BINDING_SEPARATOR)) {
++    const leaf = leafName(part)
++    if (leaf.length > 0) out.push(leaf)
++  }
++  return out
++}
++
+ /**
+  * A two-segment path key: "src/lsp/hub_protocol" for "src/lsp/hub_protocol.ts".
+  *
+@@ -810,7 +863,11 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
+         `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL ` +
+         `GROUP BY r.target_external`,
+     ).all(BIND) as Array<{ ext: string }>
+-    for (const row of externalRows) usedNames.add(leafName(row.ext))
++    // Every name a clean row is ABOUT — all segments of a compound binding chain,
++    // not just the whole string. Before this, a `target_external` of
++    // `<callable>\u0000<name>` reduced to itself and matched no declaration, so the
++    // name channel silently cleared nothing for 56,068 distinct values.
++    for (const row of externalRows) for (const name of referenceSegments(row.ext)) usedNames.add(name)
+   }, undefined)
+ 
+   // (3) The name channel's other half: the TARGET SYMBOL's own name on an
+diff --git a/src/mcp/tools/shared.ts b/src/mcp/tools/shared.ts
+index 2691d9be5..6cf134537 100644
+--- a/src/mcp/tools/shared.ts
++++ b/src/mcp/tools/shared.ts
+@@ -126,7 +126,8 @@ export type ToolResult = {
+   isError?: boolean
+   /**
+    * For tools that REPORT a condition rather than failing at it.
+-   * `false` means the answer contains error-severity findings.
++   * `false` means the answer contains error-severity findings; `null` means
++   * NOTHING VALIDATED THE STORE, so there is no verdict to give.
+    *
+    * bb_health is the first user. It answers "is the index healthy?" — a broken
+    * index is the ANSWER, not a tool failure, so it must not set isError (see
+@@ -134,8 +135,20 @@ export type ToolResult = {
+    * a caller could only learn the index is broken by parsing prose, and the
+    * MCP surface had no way to say it at all. `isError` means "the tool could
+    * not do its job"; this means "the job succeeded and here is what it found".
++   *
++   * HLTH-001 widened this from `boolean` to `boolean | null`. The integrity
++   * battery — the only thing that computes a verdict — is opt-in, so on every
++   * DEFAULT call there is no verdict. A boolean then has only two dishonest
++   * options: `true` ("we did not look" printed as "it is fine", which is what
++   * shipped and was measured on the live store) or `false` ("a fault exists"
++   * that nobody measured). `null` is the third state and it is a MEASUREMENT
++   * too: it says the battery did not run. Callers that want the word instead of
++   * the projection read `healthStatus` on the result
++   * ("healthy" | "unhealthy" | "undetermined"), which is always present.
+    */
+-  healthy?: boolean
++  healthy?: boolean | null
++  /** HLTH-001: the three-state form of `healthy`, always present on bb_health. */
++  healthStatus?: "healthy" | "unhealthy" | "undetermined"
+ }
+ export type ToolHandler = (args: ToolArguments, context: ToolContext) => Promise<ToolResult>
+ 

@@ -1,0 +1,21 @@
+security: SEC-011 — open redirect was unreachable in JavaScript and mis-indexed everywhere
+
+The descriptor has always advertised open redirect. Two defects in one family.
+
+The javascript spec had no redirect sink at all, so res.redirect(req.query.next)
+yields nothing under javascript while the identical string yields open_redirect
+under typescript. JavaScript is 940 of the corpus's files against TypeScript's
+305.
+
+And the selector was wrong wherever the rule did exist: Express's res.redirect
+takes an optional status code first, so res.redirect(302, url) puts the URL in
+argument 1. argument:"first" inspected the literal 302 and skipped every
+production redirect that carries a status — which is all three of SampleApp's.
+
+SinkRule.argument gains `last` (the redirect target is always last), and the JS
+spec gains the sink. The canonical probe now reports 0 of 4 declared families
+dead, was 1 of 4.
+
+Census stays at 26 because all three real redirect sites read their URL from the
+database. That is the correct answer: the fix turns a silent miss into a
+proven-correct absence, which the tool previously could not distinguish.

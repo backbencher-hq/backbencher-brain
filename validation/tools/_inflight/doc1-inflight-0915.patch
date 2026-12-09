@@ -1,0 +1,69 @@
+diff --git a/src/intelligence/documentation/doc-engine.ts b/src/intelligence/documentation/doc-engine.ts
+index 622b8ab5f..e899cb4ad 100644
+--- a/src/intelligence/documentation/doc-engine.ts
++++ b/src/intelligence/documentation/doc-engine.ts
+@@ -1325,9 +1325,18 @@ function addPublicSymbolFacts(raw: any, resolver: FreshnessResolver, symbols: Ro
+     if (!exported) continue
+     const rel = String(symbol.relative_path ?? "")
+     const start = Number(symbol.line_start ?? 0)
++    // The ID and the structured fields are two derivations of ONE fact, and they
++    // disagreed: the id encoded `${start}-${end}` while the citation carried only
++    // lineStart. The rendered markdown link is built from the fields, so the
++    // document deep-linked a single line while its own citation id claimed the
++    // whole declaration — measured on bettercap/Go, 20 citations across module and
++    // file modes (`ArpUpdate:20-60` rendered `network/arp.go#L20`). Publish the same
++    // span the id encodes so the two cannot drift (§0.8b).
++    const end = Number(symbol.line_end ?? start)
+     const id = addCitation(citations, {
+-      kind: "symbol", idParts: [rel, symbol.name, `${start}-${Number(symbol.line_end ?? start)}`], relPath: rel,
++      kind: "symbol", idParts: [rel, symbol.name, `${start}-${end}`], relPath: rel,
+       symbol: String(symbol.name ?? ""), lineStart: start || undefined,
++      lineEnd: end && end !== start ? end : undefined,
+       evidence: `Public ${symbol.symbol_type} ${symbol.name}`, fileId: String(symbol.source_file_id ?? ""),
+     }, resolver)
+     facts.push(fact("extracted", `${symbol.symbol_type} ${quote(symbol.name)} is public in ${rel} at line ${start}.`, [id], citations))
+@@ -1406,8 +1415,44 @@ function addRelationshipFacts(raw: any, resolver: FreshnessResolver, symbols: Ro
+       // The call site is in the SOURCE symbol's file for either direction, so the
+       // citation names that file and that line — never the neighbour's file with
+       // a line number from somewhere else.
++      //
++      // THE LINE NUMBER IS ONLY MEANINGFUL BESIDE ITS OWN FILE. When the source end
++      // is an EXTERNAL symbol the index holds no row for (`source_symbol_id` NULL),
++      // the join leaves `source_path` NULL and this fell back to
++      // `symbol.relative_path` — the DOCUMENTED symbol's file — while keeping the
++      // line number from the source. The document then cited a line in a file that
++      // the edge has nothing to do with. Measured on SampleApp: a `uses` edge from
++      // `_dev/m17b_2903_contacts.cjs` line 11 (a real `resolve(ROOT, ...)` call) was
++      // cited as `.copilot-tools/fix_l10n_todos.py#L11`, which is a BLANK LINE —
++      // a citation that resolves, points at nothing, and reads as verified.
++      //
++      // So an edge whose source file cannot be NAMED is published as a fact WITHOUT
++      // a false citation, classified `inferred` (the edge is real; its call site is
++      // not citable). 213,665 of SampleApp's 980,753 edges are source-less, and every
++      // one of them carries `source_external`, so nothing becomes unaccountable —
++      // the statement still names both ends.
+       const callSiteRel = String(relationship.source_path ?? symbol.relative_path ?? "")
+       const line = Number(relationship.line_number ?? 0)
++      // `source_path` is non-null ONLY when the source end resolves to a stored
++      // symbol in a known file. That is the whole test: a NULL `source_symbol_id`
++      // is precisely the external-source case whose line number belongs to a file
++      // this citation cannot name.
++      const callSiteKnown = Boolean(relationship.source_path)
++      if (!callSiteKnown) {
++        // The edge is REAL and the store holds it; only its file:line is unusable.
++        // Cite the stored row (index-scoped: current by construction, exactly like
++        // a total) instead of a file the edge does not touch. The fact stays cited,
++        // so `factuality.passed` is not bought with a false claim, and the reader
++        // can still see both ends named and the edge type.
++        const id = addCitation(citations, {
++          kind: "relationship",
++          idParts: [type, line, subject, other],
++          evidence: `${type} edge between ${subject} and ${other}; the index holds no symbol row for its source end (${String(relationship.source_external ?? "unnamed")}), so it has no citable call site`,
++          indexScoped: true,
++        }, resolver)
++        facts.push(fact("inferred", statement, [id], citations))
++        continue
++      }
+       let edgeFileId = String(symbol.source_file_id ?? "")
+       if (!outbound) {
+         const cached = fileIdByPath.get(callSiteRel)

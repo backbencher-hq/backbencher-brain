@@ -201,6 +201,31 @@ export interface MigrationPlanResult {
     statement: string
   }
   dependencyOrder: string[]
+  /**
+   * W23 — THE SAME ORDER, KEYED BY SYMBOL ID.
+   *
+   * `dependencyOrder` is a list of NAMES, and a name is not an identity. Measured
+   * on bettercap's `session/module_param.go` cohort, 5 of the 20 order entries
+   * named more than one component (`Description`, `Name`, `Type`, `Validator`,
+   * `Value` are each a field on several structs); on SampleApp's
+   * `lib/services/currency` cohort, 5 of 50 (`formatAmount`, `clearCache`, …).
+   * A reader told "migrate `Type` before `Value`" cannot act, because four
+   * `Type`s exist.
+   *
+   * This is the same defect `renderName` already fixed for `waves` (which renders
+   * `name (file)` when a name is ambiguous) and that `cohort.wavePlan` fixed for
+   * the wave partition (keyed by symbol id). The order surface was the last one
+   * still name-keyed. Each entry carries `ambiguousWith` so a caller knows which
+   * entries need the id to be actionable, without having to cross-reference.
+   */
+  dependencyOrderPlan: Array<{
+    symbolId: string
+    name: string
+    file: string
+    line: number | null
+    /** How many PLANS share this entry's name (>1 means the name alone is ambiguous). */
+    nameMatches: number
+  }>
   /** The order grouped into parallel-workable layers; waves[0] can start now. */
   waves: string[][]
   /**
@@ -1060,6 +1085,23 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
 
   return {
     targetLanguage: normalizedTargetLanguage,
+    // W23 — the order keyed by identity. Built from the plans themselves, so an
+    // entry can only name a component that exists. ONE ENTRY PER PLAN, not per
+    // name: a name carried by four components yields four entries in that name's
+    // position, so the sequence stays a valid order while every step is
+    // actionable. `nameMatches` states the collision instead of hiding it.
+    dependencyOrderPlan: dependencyOrder.flatMap((name) =>
+      plans
+        .filter((plan: any) => String(plan.componentName) === name)
+        .sort((a: any, b: any) => String(a.sourceFile).localeCompare(String(b.sourceFile)) || (a.sourceLine ?? 0) - (b.sourceLine ?? 0))
+        .map((plan: any) => ({
+          symbolId: String(plan.symbolId ?? ""),
+          name,
+          file: String(plan.sourceFile ?? "unknown"),
+          line: plan.sourceLine ?? null,
+          nameMatches: plans.filter((other: any) => String(other.componentName) === name).length,
+        })),
+    ),
     plans,
     evidenceTotals,
     cohort,

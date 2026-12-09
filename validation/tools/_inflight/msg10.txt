@@ -1,0 +1,15 @@
+security: the final sweep's own find, and 42 leads down to 9
+
+Sweeping the nine survivors by hand turned up one more false positive: exec and
+execSync take (shell string, options), so argument 1 is ALWAYS the options
+object — execSync(cmd, { cwd, env }) was reporting that object as the command
+because it happened to be index 1, which `argv` allowed. spawn and execFile do
+take a real argv array at index 1, so the maximum carrier index now depends on
+the callee name.
+
+The first attempt at that test was anchored at the END of callText, which
+includes the arguments, so it never matched and the branch was silently dead —
+caught because the behaviour did not change.
+
+Final census on the real fixture: 42 leads -> 9, with functions/ still 0 since
+SEC-006. Probe suite 9/9.

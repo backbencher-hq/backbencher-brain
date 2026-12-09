@@ -1,0 +1,21 @@
+security: SEC-008 — a source inside the sink's argument is the operand, not a flow
+
+isSelfPair asks whether a source token and the sink's callee are the same token.
+It cannot see a source nested inside the sink's ARGUMENT, which is a different
+question: pool.query(fs.readFileSync(...)) passes the READ as the statement, and
+H=$(curl ... -w '%{http_code}') captures a status code, not a command.
+
+isSourceInsideSinkArgument asks that second question. "Inside" does not simply
+mean "false": a sink whose argument is DATA disqualifies a nested read, because
+the read is the operand — but a command substitution EXECUTES its body, so
+o=$(cat $1) must still lead. Within a substitution the discriminator is whether
+the source is the command word producing the captured stdout or an argument the
+command consumes.
+
+Census 22 -> 9. All 13 removals hand-checked: 11 are query(fs.readFileSync(x)),
+2 are curl in command position. The two SURVIVING SQL leads are the ones where
+the read is assigned first, which is a real flow.
+
+A false negative was introduced mid-implementation and caught by the probe's own
+control — the first draft spared command substitution wholesale and dropped
+o=$(cat $1).

@@ -1,0 +1,247 @@
+diff --git a/docs/BB_MIGRATE.md b/docs/BB_MIGRATE.md
+index a38bd8791..45653ff16 100644
+--- a/docs/BB_MIGRATE.md
++++ b/docs/BB_MIGRATE.md
+@@ -151,12 +151,26 @@ graph's `orderingStatus` distinguishes:
+ | `cyclic` | the resolved graph has a cycle; members are named in `cycles` |
+ | `no-edges` | the requested components have no relationships at all |
+ 
++**`dependencyOrder` is not always the whole request, and the payload says so.**
++Kahn's algorithm never emits a component that sits in a cycle, and it also never emits
++a component that merely *depends on* something in a cycle. `cycles` names the members;
++it does not name the components blocked by them. `dependencyGraph.orderStatement` gives
++the coverage in one sentence, and `dependencyGraph.omittedFromOrder` names every
++component the order could not place, with `reason` (`cycle-member` or
++`blocked-by-cycle`) and the `blockedBy` cycles. Measured on bettercap's `session`
++directory — 100 plans, 88 distinct names, 283 edges — the order held **34 of 88**
++names, and 19 of the 54 absent names were downstream of a cycle and declared nowhere
++before this field existed. Read `orderStatement` beside `dependencyOrder`.
++
+ `waves` groups the order by dependency depth: wave 0 can start now, wave *n* becomes
+ startable after wave *n-1*. An edge to a component **outside** the request is a scope
+ gap, not an ordering constraint, and does not push a wave. A cycle cannot be split, so
+-its members are collected into one trailing wave; `cohort.wavePlan` lists every plan
+-exactly once by symbol id, and `waves` renders `name (file)` when two components share
+-a name.
++its members — and everything blocked by them — are collected into one trailing wave;
++`cohort.wavePlan` lists every plan exactly once by symbol id, and `waves` renders
++`name (file)` when two components share a name. `waves` carries **exactly one label per
++plan** (a name shared by several components is expanded once per component), so its
++length matches `plans.length` and it can be read positionally against
++`cohort.wavePlan`.
+ 
+ ## Scope completeness
+ 
+diff --git a/docs/TOOLS-LEDGER.md b/docs/TOOLS-LEDGER.md
+index edab58283..78f1fff5d 100644
+--- a/docs/TOOLS-LEDGER.md
++++ b/docs/TOOLS-LEDGER.md
+@@ -645,19 +645,60 @@ Handler `src/mcp/tools/bb_visualize/handler.ts` · engine
+ | VIZ-009 | high | **`totalNodesAvailable` is counted with MIS-ORDERED bind parameters whenever a SCOPE is combined with a language or kind filter** — the SQL concatenates `${where}${lang.where}${kind.where}` (SCOPE first) but bound `...lang.params, ...kind.params, ...params` (scope LAST), so every value landed in another predicate's slot. **MEASURED on SampleApp, seven scope+filter combinations: FIVE declared `totalNodesAvailable: 0` while the SAME call returned 50 nodes** — a page larger than the total it declared, which no reader can reconcile and which contradicts the tool's central promise that the page is a prefix of the declared scope. `scope: symbol, target: build, symbolKinds: [method]` declared **0** and returned **50**; `scope: file, target: pubspec.yaml, languages: [yaml]` declared **0** and returned **50**. The control cases (scope with NO filter) were correct, which is why the parameter matrix and every existing gate missed it: the defect needs a scope AND a filter together. **The over-subscribed parameter list did not throw** — SQLite ignores extra bound parameters — so there was no error to notice. **FIXED by binding in placeholder order** (`...params, ...lang.params, ...kind.params`), with the SQL text and the argument list now readable against each other | `countAvailableSymbols` (the `needsFile` branch) | **RED (planted mutant — the pre-fix bind order restored):** `work/viz009-bind.mts` → exit **1**, `verdict: RED`, **5 violations**, each declaring total 0 while returning 10-50 nodes — `validation/tools/bb_visualize/evidence/VIZ009-RED-mutant.json`. **GREEN (fix restored):** exit **0**, `verdict: GREEN`, **0 violations** — `file+symbolKinds` 10/10, `file+languages` 107/50, `module+symbolKinds` 155/50, `symbol+symbolKinds` 1379/50, and the controls unchanged at 1240/50. `pubspec.yaml` + `symbolKinds:[class]` now declares **10**, which equals the SQL ground truth for that file's class rows exactly — `…/evidence/VIZ009-GREEN.json`. `npx tsc --noEmit` clean for this tool's files. **Found by the independent sweep (§0.4), not by the ledger or the matrix** | VERIFIED |
+ | VIZ-007 | — | Confirmed clean: read-only (db+WAL sha256 identical), `[INFO]` on stderr only, HTML fully self-contained (0 external refs), absent targets declared with `absenceNote`. **RE-EXAMINED AND DEEPENED this lane** — the original was a one-line observation, so it is replaced by a 58-check artifact audit (`work/html-audit.mts`) that DECODES the studio shell and checks the inner map document a browser actually receives: no external http(s) URL, no CDN/font host, no `<script src>`, no stylesheet link, no `@import`; the embedded `declared` payload compared FIELD BY FIELD against the JSON answer (10 counts + the page block + the scope + the rule, and both row arrays); every returned node id present exactly once; `data-bb-layout` equal to the REQUESTED layout in BOTH layouts; and the published region links proven to come from the same `lastBundles` list the canvas strokes, with `force` correctly claiming no region links. **Result: 58/58 PASS, exit 0** (`validation/tools/bb_visualize/evidence/html-audit.json`). The first version of the audit reported the payload MISSING and was WRONG — the handler wraps the map in a shell carrying it as a JSON-escaped string, so a regex over the outer file cannot see it; an audit that cannot find the thing is not evidence about it. **MULTI-LANGUAGE PROOF (also this lane):** real read-only indices — bettercap (1,988 files, Go+JS) and SampleApp (Dart/JS/TS/Python/YAML/SQL/Bash) — group SENSIBLY per language: Go → `modules`/`session`/`network`, Dart → `lib`, Python → `tools`, YAML → `.github`; every `languages:[x]` slice returns only language x (`onlyThatLanguage: true` throughout). Workspace-indexed fixtures (BB_DATA_DIR under the workspace, `~/.bb` untouched) prove Rust (9 syms, struct/method/function/impl), Ruby (5), Java (7, class/constructor), C (5, function/constant), C++ (7, class/constructor/method) all draw with their own symbols and regions. Evidence `validation/tools/bb_visualize/evidence/{multilang.json,multilang-fixtures.json}` | — | WONTFIX | n/a — don't re-litigate |
+ 
+-### 2.7 · `bb_migrate` — code `MIG`
+-
+-Handler `src/mcp/tools/bb_migrate/handler.ts` · engine `src/intelligence/migration/` · docs
+-`docs/BB_MIGRATE.md`
+-
+-**Smoke pass:** an unknown target language is refused **honestly** (`unsupported-target`,
+-`NO PLANS WERE PRODUCED`, exit 0) — verified, not a defect. Effort methodology is labelled
+-uncalibrated. **Deep review not yet run.**
++### 2.7 · `bb_migrate` — code `MIG` — **LANE ACTIVE (owner `mig1`, opened 2026-12-09)**
++
++Handler `src/mcp/tools/bb_migrate/handler.ts` · engine `src/intelligence/migration/` · planner +
++dictionary `src/ast/cross-language-migration-assistant.ts` · docs `docs/BB_MIGRATE.md`,
++`docs/tools/bb_migrate.md` · evidence `validation/tools/bb_migrate/`
++
++**REFERENCE CORPORA (SYS-014 — both are LIVE, so counts are printed beside every figure):**
++SampleApp `<corpus-root>/SampleApp`, project `7baab08fedaf7aa67a927f3908243a282e890c15`,
++**263,102 symbols / 5,728 files** (Dart/TS/JS/Python); bettercap `<corpus-root>/bettercap`,
++project `4c7590f1cba319aac298a50453c0ec440f2dc857`, **55,829 symbols / 1,981 files** (Go).
++All reads ran with `BB_NO_AUTO_REFRESH=1`; the write-only fixture store is
++`validation/tools/bb_migrate/work/bbdata`.
++
++**THE DECISIVE TEST — IS THE DEPENDENCY ORDER A VALID TOPOLOGICAL ORDER? YES, AND THAT IS NOT ENOUGH.**
++On bettercap `paths:["session"]` (100 plans, 88 distinct names, 283 edges) the emitted
++`dependencyOrder` has **0 ordering violations** — no component appears before something it depends
++on — and all **33 declared cycles are genuine** (0 false claims, verified by transitive reachability
++over the emitted edge set). The tool declares the cycle instead of emitting a silently invalid
++order. **The defect is the other half of the same surface: the order covered only 34 of 88 names and
++said nothing about the other 54.** Kahn's algorithm never emits a cycle member *or anything blocked
++by one*; `cycles` names the 35 members, so **19 downstream names were absent from the order and
++declared nowhere** — a reader who took `dependencyOrder` as the schedule got 39% of the request.
++Fixed as a DECLARATION (MIG-003), not a wider walk.
++
++**Effort methodology — REAL ARITHMETIC, reproduced by hand.** `4h base + 2h/charged edge +
++6h/unmapped library`, with the three rates published as data (`methodology.rates`). Reproduced
++**73/73 plans exactly** and the batch total **808h = 73×4 + 243×2 + 5×6** on SampleApp
++`lib/services/currency`; `relationshipByKind` sums to `relationshipCount` and to
++`relationshipHours`, and shares sum to 1. MIG-001 discharged — not a defect.
++
++**Library mappings — honest, and the unknown cases are DECLARED.** Fixture
++`work/fixtures/mig` (Go: gin, gorm, pflag, net/http, fmt) → rust emits **`gin`→actix**,
++**`gorm`→diesel/sqlx**, **`net/http`→actix/warp** at confidence 0.9 (`supported`), and
++**`pflag`→no row, `status:"uncertain"`, confidence 0, `unknownLibrary`, charged 6h** — never guessed.
++A pair with no dictionary rows (`go`→`haskell`) produces a full plan and states in the payload
++*"This tool registers no library-equivalence data for go → haskell… That is MISSING DATA, not an
++absence of libraries."* No confident false mapping was observed in any pair tested.
+ 
+ | ID | Sev | Issue | Evidence | Fixed | Verified by |
+ |---|---|---|---|---|---|
+-| MIG-001 | — | Sweep obligation: verify the effort figures against the charged-edge counts, and that `paths`/`symbolIds`/`symbolNames` union rather than replace (the descriptor claims union) | unmeasured | INVESTIGATE | |
+-| MIG-002 | — | Sweep obligation: an ambiguous symbol name must be refused with candidate ids, never silently resolved to one copy | unmeasured | INVESTIGATE | |
++| MIG-001 | — | **Sweep obligation discharged — NOT A DEFECT.** Verify the effort figures against the charged-edge counts, and that `paths`/`symbolIds`/`symbolNames` union rather than replace. **Effort reproduced by hand from the published rates:** 73/73 plans match `4 + 2×charged + 6×unmapped` exactly; batch total 808h = 73×4 + 243×2 + 5×6 (charge 243 edges = the kind-sum, so the two views cannot drift); `relationshipByKind.hours` sums to `relationshipHours` and the shares to 1.0. **Union proved:** `paths`-only 73 plans, `symbolIds`-only 1, both together **74** — union, not replacement; `truncation.pathSymbols` stays 73 (provenance tracked separately from the union). A fabricated id is refused by name (`missing-symbol`) rather than absorbed | probe `work/probe-effort.ts` (73 plans, 0 formula mismatches), `work/probe-union.ts` (73+1=74); runs against SampleApp | WONTFIX — measured exact; do not "fix" the arithmetic | 73/73 per-plan and the batch total reproduced by hand from `methodology.rates`; union 73+1=74 |
++| MIG-002 | — | **Sweep obligation discharged — NOT A DEFECT.** An ambiguous name must be refused with candidate ids, never silently resolved. **Measured:** `symbolNames:["session"]` on bettercap matches **34 indexed symbols** and is REFUSED (`ambiguous-symbol`, `NO PLANS WERE PRODUCED`) with all 34 candidate `(name, language, file)` tuples listed and the remediation *"pass symbolIds with the id you mean, or restrict the request to one file with paths"*. `["get"]` on SampleApp matches 18 and refuses identically. The refusal names the count, the files, and the two working alternatives — it does not pick a copy | `bb_migrate --args '{"symbolNames":["session"],"targetLanguage":"rust"}'` on bettercap; `{"symbolNames":["get"],...}` on SampleApp; probe `work/probe-union.ts` | WONTFIX — measured correct | 34/34 candidates listed and refused (bettercap), 18/18 (SampleApp); 0 silent resolutions |
++| MIG-003 | **high** | **`dependencyOrder` silently covered 39% of the request, and the names it omitted were declared NOWHERE.** `cycles` names cycle MEMBERS; Kahn's algorithm also cannot emit a component that merely *depends on* a cycle member. So a reader taking `dependencyOrder` as the plan's schedule saw a valid order of the wrong size. Measured on bettercap `paths:["session"]` (100 plans / 88 distinct names / 283 edges): order held **34** names, **54 absent**, of which **35 declared cycle members and 19 (35%) declared nowhere**. `waves` DID account for all 88 (cyclic peers fold into a trailing wave), so the fact existed and only the order surface withheld it — the same class as IMP-003 (a true number published without the scope that makes it readable) and the mirror of §0.8b | `work/probe-order2.ts` (pre-fix: `absentUndeclared: 19`), `work/probe-order3.ts` (all 54 explained by cycle-or-downstream, 0 unexplained — so the fix is a declaration, not a graph change); witness `session`, `NewCommandHandler`, `NewEnvironment` | **FIXED — a DECLARATION, not a wider walk** (the graph is correct; its coverage was undisclosed). `dependencyGraph.omittedFromOrder[{name, reason: "cycle-member" \| "blocked-by-cycle", blockedBy[]}]` derived from the SAME edge set the order was computed from, plus `dependencyGraph.orderStatement` — one sentence naming the placed count, the two omission causes and where the rest is scheduled. Both surfaces print it: text gets an `order coverage:` line directly under `dependency order:` (a disclosure after the reader has quoted the order is honest and useless), and the JSON carries the array. `null`-equivalent (empty array) on an acyclic cohort, so it cannot cry wolf | **RED (planted mutant M-W22a — the pre-fix `omittedFromOrder = []`):** `work/verify-mig-order-coverage.ts` → exit **1**, `MIG ORDER COVERAGE: RED (8 failures)`, incl. `A2 54 absent name(s) declared NOWHERE` and `A2 9 absent name(s)` on SampleApp. **GREEN (restored):** exit **0**, 19 assertions over 3 corpora — A1 order still 0 violations, A2 every absent name declared with a typed reason, A3 an acyclic cohort declares NOTHING (negative control), A4 the statement names the real count. `npx tsc --noEmit` exit 0; 3 existing gates still exit 0; `verify-tool-docs --only bb_migrate` → `TOOL DOCS: PASS` | VERIFIED |
++| MIG-004 | medium | **`waves` emitted 148 labels for 100 plans (up to 7 identical labels in one wave).** `waves` is a list of NAMES and `renderName` expands each name to one label per PLAN; building the trailing cyclic wave from `plans.map(componentName)` multiplied the two expansions. Measured on bettercap `session`: wave 4 held **63 plans but emitted 111 labels**, and `session (session/command_handler.go)` appeared **7 times** — so the 6,000-char `waves` line could not tell the 7 plans apart, which is the exact ambiguity `renderName` exists to remove. Pre-fix totals: **148 labels / 100 plans** (bettercap), **119 / 73** (SampleApp) | `work/probe-waves.ts` (pre-fix `totalWaveLabels: 148`, `perWave[3].labels: 111` vs `plans: 63`), `work/probe-labels.ts` (7 identical `session (…)` labels) | **FIXED** — `cyclicPeers` de-duplicated by name before it enters `waves`, so the label set is one per component. Labels now equal `plans.length` exactly and align positionally with `cohort.wavePlan`, which already counted plans. No change to `wavePlan`, `byWave`, or the trailing-wave semantics | **RED (planted mutant M-W22b — the pre-fix per-plan `cyclicPeers`):** `work/verify-mig-order-coverage.ts` → exit **1**, `B1 119 wave labels for 73 plans`, `B1 148 wave labels for 100 plans`, `B2 1 wave(s) disagree with wavePlan`. **GREEN (restored):** exit **0**, `B1 100/100`, `B2` every wave agrees. Text `waves:` line drops from 3,402 to ~2,200 chars with no label repeated | VERIFIED |
++| MIG-005 | — | **Sweep — library mappings are honest and the unknown cases are DECLARED, across 5 language pairs.** `bb_migrate` emits a mapping only where the dictionary has a row, and marks the rest `uncertain` at confidence 0 rather than guessing. Verified against the target language's real libraries: `gin`→`actix` (real Rust HTTP framework), `gorm`→`diesel / sqlx` (both real ORMs), `net/http`→`actix / warp` (both real servers) at 0.9; `pflag`→**no row**, declared `unknown-library` and charged 6h, **not** fabricated. Multi-language pairs exercised — Dart→Kotlin, Dart→Swift, Go→Rust, Go→Python, TS→Go — all produce ordered plans with `mapped` rows where rows exist and a declared gap where none do (`go`→`haskell` states "MISSING DATA, not an absence of libraries"). Shipped dictionary includes deliberate traps that are correct in the target: `libuv`→`tokio` (c), `junit`-class rows, `warp`→`cargo test` (haskell) | fixture `work/fixtures/mig` (Go, indexed into a workspace `BB_DATA_DIR`); probes `work/door-w22.ts`; pairs run over SampleApp and bettercap | WONTFIX — evidence row. **4/4 emitted mappings real; 1/1 unknowns declared** | 4 mappings checked against the target language, 0 confident-wrong; 1 unknown (`pflag`) declared, not guessed |
++| MIG-006 | — | **Sweep — the mode × option matrix and the real MCP stdio door both pass.** Real `bb mcp` over stdio via `@modelcontextprotocol/sdk/client`: one SUCCESS (`paths:["src"]`→7 plans, carries `orderStatement`, `omittedFromOrder`, one label per plan, and real `gin=>actix` mappings) and TWO refusals — a *declared* one (`klingon`→`unsupported-target`, 0 plans, exit 0, matching the recorded smoke-pass contract) and an *error* one (blank `targetLanguage`→`isError:true`). CLI matrix: `same-language`, `unsupported-target`, blank `targetLanguage`, blank entry in `symbolNames`, and no-selector all refuse by name; `format` text/json both answer. `bun run script/verify-mcp.ts` → **`MCP VERIFY: ALL PASS`**, exit 0 (16-tool surface asserted) | `work/door-w22.ts` → `MIG W22 DOOR: ALL PASS` exit 0; `BB_DATA_DIR=<ws>/validation/tools/bb_migrate/work/bbdata bun run script/verify-mcp.ts` → `MCP VERIFY: ALL PASS` exit 0 | WONTFIX — evidence rows | 7 door assertions + 5 CLI refusals + the 16-tool door, all exit 0 |
++
++**Owner note — what this lane did NOT change, and why.** The trailing wave conflates cycle members
++with the components blocked by them (`wave 4 = 63 plans` on bettercap), which is why 63 same-wave
++"violations" appear if the wave schedule is checked as a topological order. That is the documented
++cycle semantic ("a cycle cannot be split, so its members are collected into one trailing wave"):
++the wave is a *declaration that these cannot be scheduled*, not a claim that they can proceed in
++parallel, and MIG-003 now names each one. Splitting the trailing wave by blocking-depth would be a
++new scheduling claim the tool cannot support — routed to the Lead as a proposal, not applied.
+ 
+ ### 2.8 · `bb_analyze` — code `ANLZ`
+ 
+diff --git a/src/intelligence/migration/migration-engine.ts b/src/intelligence/migration/migration-engine.ts
+index 7bb1f3eac..4c2a7f41c 100644
+--- a/src/intelligence/migration/migration-engine.ts
++++ b/src/intelligence/migration/migration-engine.ts
+@@ -60,6 +60,28 @@ export interface MigrationDependencyGraph {
+   unresolvedDependencies: Array<{ dependent: string; dependency: string; relationshipType: string }>
+   cycles: string[][]
+   orderingStatus: "complete" | "no-edges" | "partial" | "cyclic"
++  /**
++   * W22 — THE COMPONENTS KAHN'S ALGORITHM COULD NOT PLACE.
++   *
++   * `cycles` names the members of a cycle. It does NOT name the components that
++   * are merely BLOCKED BY one, and those are also absent from `dependencyOrder`:
++   * an edge `a -> b` means `a` needs `b`, so if `b` sits in a cycle then `a` can
++   * never reach indegree 0 either and is never emitted.
++   *
++   * Measured on bettercap's `session` directory (100 plans, 88 distinct names,
++   * 283 edges): `dependencyOrder` held 34 names, and 54 names were absent of
++   * which only 35 were declared cycle members — 19 were downstream of a cycle and
++   * named NOWHERE. A reader took `dependencyOrder` as the plan's schedule and it
++   * silently covered 39% of the components.
++   *
++   * `waves` DID account for all 88 (the cyclic peers are folded into a trailing
++   * wave), so the information existed and only the ORDER surface withheld it —
++   * the same class of defect as bb_impact's IMP-003: a true number published
++   * without the scope that makes it readable.
++   */
++  omittedFromOrder: Array<{ name: string; reason: "cycle-member" | "blocked-by-cycle"; blockedBy: string[] }>
++  /** One sentence stating the order's coverage, and where the rest of it is. */
++  orderStatement: string
+ }
+ 
+ export interface MigrationMethodology {
+@@ -493,7 +515,59 @@ export function computeDependencyOrder(symbolNames: string[], relationships: Mig
+       : unresolvedDependencies.length || order.length !== names.length
+         ? "partial"
+         : "complete"
+-  return { order, graph: { edges, unresolvedDependencies, cycles, orderingStatus } }
++  // W22 — NAME WHAT KAHN'S ALGORITHM COULD NOT PLACE.
++  //
++  // `cycles` names cycle MEMBERS. A component downstream of a cycle is not a
++  // member and is also never emitted, so before this the order silently covered
++  // fewer names than the request contained. Every absent name is now accounted
++  // for, with the reason and the cycles blocking it — derived from the SAME edge
++  // set the order was computed from, so the two cannot disagree.
++  const placed = new Set(order)
++  const cycleMember = new Set(cycles.flat())
++  const blockedBy = new Map<string, string[]>()
++  // Propagate reachability through "is a dependency of": if a component depends
++  // on something unplaceable, it is unplaceable too. Derived from `edges`, not a
++  // second traversal rule.
++  const unplaceable = new Set(cycleMember)
++  let grew = true
++  while (grew) {
++    grew = false
++    for (const edge of edges) {
++      if (!unplaceable.has(edge.dependency)) continue
++      if (unplaceable.has(edge.dependent)) continue
++      unplaceable.add(edge.dependent)
++      grew = true
++    }
++  }
++  // The cycles each omitted name is blocked by, so the reader knows WHERE to look
++  // rather than only THAT something is missing.
++  for (const name of names) {
++    if (placed.has(name)) continue
++    const blockers: string[] = []
++    for (const edge of edges) {
++      if (edge.dependent !== name) continue
++      if (!unplaceable.has(edge.dependency) || edge.dependency === name) continue
++      const cycle = cycles.find((c) => c.includes(edge.dependency))
++      const label = cycle ? `cycle[${cycle.join(", ")}]` : edge.dependency
++      if (!blockers.includes(label)) blockers.push(label)
++    }
++    blockedBy.set(name, blockers.sort())
++  }
++  const omittedFromOrder = names
++    .filter((name) => !placed.has(name))
++    .map((name) => ({
++      name,
++      reason: (cycleMember.has(name) ? "cycle-member" : "blocked-by-cycle") as "cycle-member" | "blocked-by-cycle",
++      blockedBy: blockedBy.get(name) ?? [],
++    }))
++  const orderStatement =
++    omittedFromOrder.length === 0
++      ? `every one of the ${names.length} requested component(s) appears in dependencyOrder`
++      : `dependencyOrder places ${order.length} of ${names.length} requested component(s); the other ${omittedFromOrder.length} cannot be ordered because ${cycles.length ? `${omittedFromOrder.filter((o) => o.reason === "cycle-member").length} sit in a dependency cycle and ${omittedFromOrder.filter((o) => o.reason === "blocked-by-cycle").length} depend on something that does` : "of a dependency cycle"} — they are named in dependencyGraph.omittedFromOrder and scheduled in the trailing wave, which is the only order a cycle permits`
++  return {
++    order,
++    graph: { edges, unresolvedDependencies, cycles, orderingStatus, omittedFromOrder, orderStatement },
++  }
+ }
+ 
+ /**
+@@ -795,8 +869,22 @@ export async function generateMigrationPlans(projectId: string, request: Migrati
+   baseWaves.forEach((wave, index) => {
+     for (const name of wave) waveOf.set(name, index)
+   })
+-  const cyclicPeers = plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name))
+-  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers.slice().sort()] : baseWaves
++  // W22 — ONE ENTRY PER NAME, NOT ONE PER PLAN.
++  //
++  // `waves` is a list of NAMES (the same currency `computeMigrationWaves`
++  // returns), and `renderName` expands each name to one label per PLAN under it.
++  // Building `cyclicPeers` from `plans.map(componentName)` therefore multiplied
++  // the two expansions: measured on bettercap's `session` cohort the trailing
++  // wave held 63 plans but emitted 111 labels, because a name carried by 7 plans
++  // appeared 7 times in the wave and each occurrence expanded to 7 labels.
++  //
++  // The visible damage was a `waves` line of 3,402 characters in which
++  // `session (session/command_handler.go)` appeared 7 times, so a reader could
++  // not tell the 7 plans apart — the exact ambiguity `renderName` exists to
++  // remove. De-duplicating here also makes `waves` consistent with
++  // `cohort.wavePlan`, which counts PLANS, not names.
++  const cyclicPeers = [...new Set(plans.map((p) => String(p.componentName)).filter((name) => !waveOf.has(name)))].sort()
++  const waves = cyclicPeers.length ? [...baseWaves, cyclicPeers] : baseWaves
+   for (const name of cyclicPeers) waveOf.set(name, waves.length - 1)
+ 
+   // A WAVE is a list of names; a PLAN is a symbol. Those are different things:
+@@ -1039,6 +1127,18 @@ export function formatMigrationPlans(result: MigrationPlanResult, format: "text"
+   const lines = [
+     `migration target: ${result.targetLanguage}`,
+     `dependency order: ${result.dependencyOrder.join(" -> ") || "none"} (${result.dependencyGraph.orderingStatus})`,
++    // The order's COVERAGE, on the line next to the order itself. A reader who
++    // scans `dependency order:` and stops must not come away believing the list
++    // is the whole plan — on a cyclic cohort it is often barely half of it.
++    `order coverage: ${result.dependencyGraph.orderStatement}`,
++    ...(result.dependencyGraph.omittedFromOrder.length
++      ? [
++          `not placed in the order: ${result.dependencyGraph.omittedFromOrder
++            .slice(0, 12)
++            .map((o) => `${o.name} (${o.reason}${o.blockedBy.length ? ` via ${o.blockedBy[0]}` : ""})`)
++            .join(", ")}${result.dependencyGraph.omittedFromOrder.length > 12 ? `, … and ${result.dependencyGraph.omittedFromOrder.length - 12} more` : ""}`,
++        ]
++      : []),
+     `methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h` +
+       (result.methodology.missingMappingCount > 0
+         ? `  (${result.methodology.missingMappingCount} third-party librar${result.methodology.missingMappingCount === 1 ? "y has" : "ies have"} no registered mapping; each needs a target-language equivalent chosen by a human)`

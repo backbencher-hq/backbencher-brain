@@ -162,6 +162,18 @@ directory — 100 plans, 88 distinct names, 283 edges — the order held **34 of
 names, and 19 of the 54 absent names were downstream of a cycle and declared nowhere
 before this field existed. Read `orderStatement` beside `dependencyOrder`.
 
+**`dependencyOrder` is names; `dependencyOrderPlan` is identities.** A name is not a
+symbol. Measured on bettercap's `session/module_param.go` cohort, **5 of the 20** order
+entries named more than one component (`Description`, `Name`, `Type`, `Validator`,
+`Value` are fields on several structs); on SampleApp's `lib/services/currency` cohort,
+5 of 50 (`formatAmount`, `clearCache`, …). `dependencyOrderPlan` is the same order
+keyed by symbol id, with **one entry per plan** (a name carried by four components
+yields four entries in that name's position), each carrying `symbolId`, `file`, `line`
+and `nameMatches` so a caller can see at the entry whether the name alone was enough.
+Use `dependencyOrderPlan` when you intend to *act* on the order; use `dependencyOrder`
+when you want the human-readable shape. It is the same discipline `waves` applies with
+`name (file)` and `cohort.wavePlan` applies with symbol ids.
+
 `waves` groups the order by dependency depth: wave 0 can start now, wave *n* becomes
 startable after wave *n-1*. An edge to a component **outside** the request is a scope
 gap, not an ordering constraint, and does not push a wave. A cycle cannot be split, so
