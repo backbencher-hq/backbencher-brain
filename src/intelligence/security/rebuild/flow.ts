@@ -330,7 +330,24 @@ export function isSourceInsideSinkArgument(source: SecuritySourceMatch, sink: Se
     }
     return false
   }
-  return true
+
+  // A DATA-OPERATION source nested in a sink argument is not a flow when it
+  // PRODUCES that argument wholesale: `db.query(fs.readFileSync("./m.sql"))`
+  // passes the read as the statement, so nothing flows INTO it. But a source
+  // nested deeper IS a flow — `db.query(buildSql(req.body.q))` passes data
+  // through a builder — and an INPUT-FIELD source is a VALUE the argument
+  // consumes even at its head, which is why `child_process.exec(req.body.cmd)`
+  // stays a critical command injection (the engine's own fixtures assert both).
+  //
+  // So the discriminator is the source RULE's kind, not the offsets: a
+  // file-read-style source is an operation; an input-field source is a value.
+  if (source.sourceType === "file") {
+    for (const argument of sink.arguments ?? []) {
+      if (source.charStart < argument.charStart || source.charEnd > argument.charEnd) continue
+      return source.charStart <= argument.charStart
+    }
+  }
+  return false
 }
 
 /**
