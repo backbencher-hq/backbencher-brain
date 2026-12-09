@@ -242,8 +242,20 @@ export interface VisualizationResult {
        *  be short of `limit` while `total` still counts them. Stated rather than left to be
        *  discovered by dividing. */
       totalBasis: string
-      /** 1-based page number, so `offset:0` is page 1 and not page 0. */
-      number: number
+      /** 1-based page number, so `offset:0` is page 1 and not page 0 — or `null` when
+       *  it cannot be DERIVED from this answer, which is whenever the offset is not a
+       *  whole multiple of the page limit. That happens in normal use: the transport
+       *  byte budget shortens pages, so a caller following `nextOffset` advances by the
+       *  rows DELIVERED and the offset stops being a multiple of `limit`. MEASURED: five
+       *  consecutive pages at offsets 0 / 64 / 216 / 410 / 651 all reported page 1.
+       *  `numberBasis` states which case this answer is in and why. */
+      number: number | null
+      /** Why `number` is what it is: the exact arithmetic, or the reason it is not
+       *  derivable. Published so a reader can tell "page 1" from "cannot say". */
+      numberBasis: string
+      /** How many pages the scope divides into AT THIS LIMIT. Exact for a uniform walk;
+       *  the walk needs more when the byte budget shortens a page. */
+      pagesAtThisLimit: number | null
       /** Where the next page starts, or null when this one reached the end.
        *
        *  Computed from whether the FETCH ran out of rows, not from `total`: the arithmetic must
@@ -966,13 +978,38 @@ export async function visualizeProject(projectId: string, request: Visualization
     }
     return { notes, nodes: hitNodes.size, notesOnOtherPaths, items, capped: notes > items.length, rule: empty.rule }
   })()
+  // ── the page number, and when it is a LIE ──────────────────────────────────
+  // `Math.floor(offset/maxNodes)+1` is arithmetic on the CURSOR, not a measurement of
+  // where the answer sits. It is only true when every page before it held exactly
+  // `maxNodes` rows — and this tool has two ways to break that:
+  //   • the transport BYTE BUDGET shortens a page (VIZ-004: pages of 64, 152, 194, 241,
+  //     257 rows on SampleApp), so a caller walking with `nextOffset` advances by the
+  //     DELIVERED count and the offset stops being a multiple of `maxNodes`. MEASURED:
+  //     five consecutive pages at offsets 0 / 64 / 216 / 410 / 651 ALL reported
+  //     `page.number: 1` — every one of them calling itself the first page.
+  //   • a caller may simply pass an unaligned `offset` (105 with limit 10 is the middle
+  //     of a page, not the start of page 11).
+  // So the number is published only when it is DERIVABLE, and its basis is stated. A
+  // number nobody can check is worse than no number: the report exists so a reader can
+  // place the answer, and a wrong placement is indistinguishable from a right one.
+  const alignedToPage = maxNodes > 0 && offset % maxNodes === 0
+  const pageNumberDerivable = alignedToPage
+  const pagesTotal = maxNodes > 0 ? Math.ceil(totalNodesAvailable / maxNodes) : null
   const page = {
     offset,
     limit: maxNodes,
     returned: nodes.length,
     total: totalNodesAvailable,
     totalBasis: "symbols matching this scope and these filters, counted before the noise filter and every output bound; pages are cut from the projection order, so a page can be shorter than `limit` and the numbers need not divide",
-    number: maxNodes > 0 ? Math.floor(offset / maxNodes) + 1 : 1,
+    /** The 1-based page number, or `null` when it cannot be derived from this answer
+     *  alone. See `numberBasis` for which it is and why. */
+    number: pageNumberDerivable ? Math.floor(offset / maxNodes) + 1 : null,
+    numberBasis: pageNumberDerivable
+      ? `exact: the offset ${offset} is a whole multiple of the page limit ${maxNodes}, so the pages before this one each held exactly ${maxNodes} rows`
+      : `NOT DERIVABLE from this answer alone: offset ${offset} is not a multiple of the page limit ${maxNodes}, which is what happens when an earlier page was shortened (the transport byte budget cuts pages, so nextOffset advances by the rows DELIVERED, not by the limit) \u2014 a page number computed from the offset would be wrong, and measured five such pages all claimed to be page 1`,
+    /** How many pages this scope divides into AT THIS LIMIT. Exact for a uniform walk;
+     *  more pages are needed in practice whenever the byte budget shortens one. */
+    pagesAtThisLimit: pagesTotal,
     nextOffset,
     rule: `the same total order the ranking uses — ${nodeSelectionNote}${offset > 0 ? `, after the first ${offset}` : ", from the first"}`,
   }
@@ -1036,7 +1073,7 @@ export function formatVisualization(result: VisualizationResult): string {
     const p = result.considered.page
     lines.push(
       p.returned > 0
-        ? `page: symbols ${p.offset + 1}-${p.offset + p.returned} (offset ${p.offset}, limit ${p.limit}, page ${p.number}; ${p.total} symbol(s) match this scope)${p.nextOffset != null ? ` — next page: offset=${p.nextOffset}` : " — this is the LAST page"}`
+        ? `page: symbols ${p.offset + 1}-${p.offset + p.returned} (offset ${p.offset}, limit ${p.limit}, ${p.number == null ? "page number not derivable — an earlier page was shortened, so follow nextOffset" : `page ${p.number} of ~${p.pagesAtThisLimit}`}; ${p.total} symbol(s) match this scope)${p.nextOffset != null ? ` — next page: offset=${p.nextOffset}` : " — this is the LAST page"}`
         : `page: offset ${p.offset} holds no drawable symbol — ${p.total} symbol(s) match this scope, so this is an empty PAGE, not an empty project`,
     )
   }

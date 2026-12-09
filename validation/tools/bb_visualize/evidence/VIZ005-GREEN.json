@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "offset": 0,
+   "delivered": 64,
+   "pageNumber": 1,
+   "pageReturned": 64
+  },
+  {
+   "offset": 64,
+   "delivered": 151,
+   "pageNumber": null,
+   "pageReturned": 151
+  },
+  {
+   "offset": 215,
+   "delivered": 193,
+   "pageNumber": null,
+   "pageReturned": 193
+  },
+  {
+   "offset": 408,
+   "delivered": 240,
+   "pageNumber": null,
+   "pageReturned": 240
+  },
+  {
+   "offset": 648,
+   "delivered": 263,
+   "pageNumber": null,
+   "pageReturned": 263
+  }
+ ],
+ "pageNumbers": [
+  1,
+  null,
+  null,
+  null,
+  null
+ ],
+ "collidesWithFirst": 0,
+ "monotone": false,
+ "verdict": "GREEN"
+}
