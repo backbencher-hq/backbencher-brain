@@ -20,7 +20,7 @@ const REAL: Array<{ language: string; root: string; symbol: string; hint: string
   { language: "go", root: "<corpus-root>/bettercap", symbol: "NewArpSpoofer", hint: "arp_spoof.go" },
   { language: "dart", root: "<corpus-root>/SampleApp", symbol: "formatAmount", hint: "" },
   { language: "typescript", root: "<corpus-root>/SampleApp", symbol: "createSession", hint: "" },
-  { language: "python", root: "<corpus-root>/SampleApp", symbol: "fix_l10n_todos", hint: "" },
+  { language: "python", root: "<corpus-root>/SampleApp", symbol: "enhance_systemtieredindex_with_ranking", hint: "context_ranker" },
 ]
 
 for (const spec of REAL) {
