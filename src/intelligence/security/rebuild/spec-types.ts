@@ -134,7 +134,38 @@ export interface SinkRule {
   requiresDynamicArgument?: boolean
   /** Engine label for the dangerous operation, used in evidence. */
   description: string
+  /**
+   * Optional STRUCTURAL rejection of a matched sighting (SEC-007).
+   *
+   * Some "sinks" are only sinks in a specific syntactic context that a text
+   * pattern cannot see, because the distinguishing character is the one AFTER
+   * the match: bash `$(` is command substitution, while `$((` is ARITHMETIC
+   * expansion and cannot execute anything. A pattern that tried to express that
+   * would need a negative lookahead over the following character — a new
+   * false-positive source — so the rule is asked about the actual sighting.
+   *
+   * Returns true when the match IS a real sink. A rule without this hook is
+   * unaffected.
+   */
+  matchGuard?: SinkMatchGuard
 }
+
+/**
+ * What a sink match guard is given: the character window around the sighting.
+ * `atEnd` is the text starting AT the match end, so "what follows" is a plain
+ * string operation and never a lookahead.
+ */
+export interface SinkMatchGuardContext {
+  /** The matched text itself. */
+  text: string
+  /** Source text from the match END onward, bounded to a few characters. */
+  atEnd: string
+  /** Source text immediately BEFORE the match start, bounded. */
+  before: string
+}
+
+/** True when this sighting really is the dangerous operation. */
+export type SinkMatchGuard = (context: SinkMatchGuardContext) => boolean
 
 /** A sanitizer/parameterization rule: when present, the sink is not a lead (or is mitigated). */
 export interface SanitizerRule {

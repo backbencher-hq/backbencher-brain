@@ -722,6 +722,24 @@ export function matchSymbol(
   for (const rule of spec?.sinks ?? []) {
     if (!rule || !(rule.pattern instanceof RegExp)) continue
     for (const raw of runRule(rule.pattern, masked, perRule)) {
+      // A rule may reject a sighting structurally (SEC-007): a text pattern
+      // cannot see the character that FOLLOWS the match, and that is what
+      // distinguishes bash command substitution `$(` from arithmetic `$((`.
+      if (typeof rule.matchGuard === "function") {
+        let keep = true
+        try {
+          keep = rule.matchGuard({
+            text: masked.slice(raw.charStart, raw.charEnd),
+            atEnd: masked.slice(raw.charEnd, raw.charEnd + 8),
+            before: masked.slice(Math.max(0, raw.charStart - 8), raw.charStart),
+          })
+        } catch {
+          // A broken guard must not DROP a lead: it can only ever narrow on a
+          // positive decision, so a throw keeps the sighting.
+          keep = true
+        }
+        if (!keep) continue
+      }
       sinks.push(makeSinkMatch(rule, raw, source, masked, index, textLimit))
     }
   }

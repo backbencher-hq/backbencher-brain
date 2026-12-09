@@ -80,6 +80,12 @@ export const spec: LanguageSecuritySpec = {
       severity: "high",
       argument: "all",
       description: "command substitution executes its contents as a shell command",
+      // SEC-007: `$((` is ARITHMETIC expansion, not command substitution, and
+      // nothing inside it can execute. Measured on SampleApp: 2 of 40 false
+      // positives were `sleep $((attempt * 2))` and `attempt=$((attempt + 1))`,
+      // reported as command injection. The distinguishing character is the one
+      // AFTER the match, which a pattern cannot see without a lookahead.
+      matchGuard: ({ atEnd }) => !atEnd.startsWith("("),
     },
     {
       id: "bash.sink.exec",
