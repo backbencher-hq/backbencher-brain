@@ -1,0 +1,5434 @@
+[
+ {
+  "rule": "orphaned_function",
+  "file": "database/migrations/20260306_create_theme_purchases.sql",
+  "line": 60,
+  "symbol": "set_theme_purchases_updated_at",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/reports_against_me_screen.dart",
+  "line": 170,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/settings/role_switcher_screen.dart",
+  "line": 84,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "android/gradlew",
+  "line": 154,
+  "symbol": "splitJvmOpts",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/type_defaults/type_default_config_sheet.dart",
+  "line": 438,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/notifications/business_notifications_screen.dart",
+  "line": 61,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/nms/user_segment.dart",
+  "line": 126,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/queue/queue_service_impl.dart",
+  "line": 254,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 470,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/disc/business_detail/widgets/content_sections.dart",
+  "line": 1236,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/pms/stripe_service.dart",
+  "line": 783,
+  "symbol": "getOrCreateCustomer",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 1145,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/fms/fms_models.dart",
+  "line": 166,
+  "symbol": "toJson",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 129,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/distribution_point.freezed.dart",
+  "line": 137,
+  "symbol": "maybeMap",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/orders/cubit/business_order_cubit.freezed.dart",
+   "line": 108,
+   "text": "@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BusinessOrderState value)?  $de"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/services/brand_service.dart",
+  "line": 501,
+  "symbol": "getCampaigns",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/brand/repositories/brand_repository.dart",
+   "line": 116,
+   "text": "Future<List<BrandCampaign>> getCampaigns(String brandId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/countdown_control_screen.dart",
+  "line": 415,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/api/api_error.dart",
+  "line": 533,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/connection_sentry_service.dart",
+  "line": 59,
+  "symbol": "configureScope",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 1105,
+   "text": "Sentry.configureScope((scope) {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/archive/2026/20260131_pms_audit_logging_system.sql",
+  "line": 523,
+  "symbol": "prevent_audit_modification",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/content/content_helpers.js",
+  "line": 94,
+  "symbol": "verifyBusinessOwnership",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 294,
+   "text": "verifyBusinessOwnership(pool, id, uid) are excluded."
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/nms/notification_cubit.dart",
+  "line": 982,
+  "symbol": "muteEntity",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/notification_repository.dart",
+   "line": 167,
+   "text": "Future<void> muteEntity({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/public_website_screen.dart",
+  "line": 83,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/mms/mms_repository_impl.dart",
+  "line": 477,
+  "symbol": "fileReport",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 487,
+   "text": "return _api.fileReport(scope, subject: subject, reason: reason, details: details);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/settings/export_result_screen.dart",
+  "line": 335,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/archive/2026/20260201_stripe_payments.sql",
+  "line": 300,
+  "symbol": "stripe_refunds_updated_at",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2871_jobs_live.mjs",
+  "line": 84,
+  "symbol": "idTokenFor",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "_dev/m17b_2928_identity_live.mjs",
+   "line": 74,
+   "text": "async function idTokenFor(uid) {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/oms/order_service.dart",
+  "line": 114,
+  "symbol": "verifyLocation",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/oms/order_repository.dart",
+   "line": 61,
+   "text": "Future<LocationVerificationResult> verifyLocation("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/proximity/proximity_models.dart",
+  "line": 335,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/fms/fms_billing_history_widget.dart",
+  "line": 15,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/migrations/20260820_business_status_audit_append_only.sql",
+  "line": 70,
+  "symbol": "require_business_status_audit_actor_on_insert",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/security/audit_log_immutability.test.js",
+   "line": 219,
+   "text": "/CREATE TRIGGER require_business_status_audit_actor_on_insert\\s+BEFORE INSERT ON business_status_audit/s,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m24_2896_upgrade_probe.js",
+  "line": 40,
+  "symbol": "loadEnv",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/scripts/e2e_reports_seed.js",
+   "line": 23,
+   "text": "function loadEnv() {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/received_invitations_screen.dart",
+  "line": 541,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3000_visual_matrix.dart",
+  "line": 144,
+  "symbol": "pendingSends",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 336,
+   "text": "Future<List<MmsPendingSend>> pendingSends(MmsPartyScope scope) =>"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/shift_repository_impl.dart",
+  "line": 261,
+  "symbol": "getShiftsForEmployees",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/shift_repository.dart",
+   "line": 133,
+   "text": "Future<Map<String, List<EmployeeShift>>> getShiftsForEmployees({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/l10n/pashto_material_localizations.dart",
+  "line": 41,
+  "symbol": "isSupported",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/cubit/withdraw_cubit.dart",
+   "line": 199,
+   "text": "final isSupported = await _localAuth.isDeviceSupported();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/migrations/20260826_m14_deploy_missing_tables.sql",
+  "line": 198,
+  "symbol": "prevent_exchange_rate_history_update_delete",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/rls_m14_money_policy.test.js",
+   "line": 89,
+   "text": "expect(verification).toContain(\"prevent_exchange_rate_history_update_delete\");"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/disc/business_detail/widgets/hero_carousel.dart",
+  "line": 136,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/stripe_service.js",
+  "line": 655,
+  "symbol": "cancelPaymentIntent",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/stripe_e2e.test.js",
+   "line": 335,
+   "text": "async cancelPaymentIntent(piId) {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/routes/admin_wallet_routes.js",
+  "line": 237,
+  "symbol": "validateBody",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 73,
+   "text": "'verifyOwnership', 'validateBody', 'validateParams', 'verifyAdmin',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/owner_home/widgets/owner_home_top_sellers.dart",
+  "line": 72,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/migrations/20260820_deletion_audit_append_only.sql",
+  "line": 48,
+  "symbol": "prevent_deletion_audit_update_delete",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/security/audit_log_immutability.test.js",
+   "line": 156,
+   "text": "/CREATE TRIGGER prevent_deletion_audit_update_delete\\s+BEFORE UPDATE OR DELETE ON deletion_audit/s,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m24_2953_proration_mechanism.js",
+  "line": 70,
+  "symbol": "cleanup",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 632,
+   "text": "print('\u274c English source files not found, skipping cleanup');"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/mirror/webrtc_service.dart",
+  "line": 88,
+  "symbol": "createPeerConnection",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/mirror/mirror_cubit.dart",
+   "line": 376,
+   "text": "final pc = await _webRtcService.createPeerConnection();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/manager_reports_screen.dart",
+  "line": 411,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/discount_repository_impl.dart",
+  "line": 404,
+  "symbol": "getEmployeePrice",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/discount_repository.dart",
+   "line": 162,
+   "text": "Future<int?> getEmployeePrice(String contentId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 738,
+  "symbol": "hours",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/cve_scanner.py",
+   "line": 58,
+   "text": "if now - last_checked < timedelta(hours=24):"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/connections/vote_screen.dart",
+  "line": 309,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/registration/location_pin_confirm_sheet.dart",
+  "line": 75,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3055_mutation_proofs.py",
+  "line": 105,
+  "symbol": "run_jest",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "_dev/m17b_3055_mutation_proofs.py",
+   "line": 125,
+   "text": "pristine_unit = run_jest()"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/orders/ui/widgets/business_order_card.dart",
+  "line": 129,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/connections/reactions_business_screen.dart",
+  "line": 212,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/type_defaults/type_specific_config_fields.dart",
+  "line": 379,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3071_midpoint.mjs",
+  "line": 45,
+  "symbol": "hsl",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/__tests__/components/shared/theme-ssr-styles.test.tsx",
+   "line": 82,
+   "text": "expect(light['--primary']).toBe(`hsl(${theme.colors.light.primary})`)"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/schema.sql",
+  "line": 4499,
+  "symbol": "prevent_wallet_security_audit_update_delete",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/security/audit_log_immutability.test.js",
+   "line": 267,
+   "text": "/CREATE TRIGGER prevent_wallet_security_audit_update_delete\\s+BEFORE UPDATE OR DELETE ON wallet_security_audit"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ads/ad_management_screen.dart",
+  "line": 373,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/oms/cart_service.dart",
+  "line": 323,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+  "line": 453,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/app/[locale]/(marketing)/fms/page.tsx",
+  "line": 44,
+  "symbol": "FmsPage",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": "nextjs-route-file"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/analytics/business_analytics_service.dart",
+  "line": 21,
+  "symbol": "getAnalytics",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/notification_repository.dart",
+   "line": 228,
+   "text": "Future<NotificationAnalytics> getAnalytics(String notificationId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/migrations/20260306_add_rich_website_content.sql",
+  "line": 245,
+  "symbol": "set_updated_at",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/wms_business_website_config_updated_at.test.js",
+   "line": 50,
+   "text": "/DROP\\s+TRIGGER\\s+IF\\s+EXISTS\\s+set_updated_at\\s+ON\\s+business_website_config/"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 120,
+  "symbol": "loadMoreDisputes",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+  "line": 400,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/distribution_point.freezed.dart",
+  "line": 159,
+  "symbol": "map",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 974,
+   "text": "final enKeysSet = allEnKeys.map((e) => e.key).toSet();"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/orders/cubit/business_order_cubit.freezed.dart",
+  "line": 278,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/favorites/favorites_screen.dart",
+  "line": 264,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/pms/pms_transaction_history_screen.dart",
+  "line": 569,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+  "line": 461,
+  "symbol": "AdsTabPreview",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/src/app/[locale]/(marketing)/_components/platform-section.tsx",
+   "line": 538,
+   "text": "{ id: 'ads', key: 'ads', icon: Megaphone, color: 'text-chart-1', colorBg: 'bg-chart-1/10', preview: AdsTabPrev"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/employee_repository_impl.dart",
+  "line": 222,
+  "symbol": "getMyEmployments",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/employee_repository.dart",
+   "line": 93,
+   "text": "Future<List<BusinessEmployee>> getMyEmployments();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/mirror/video_controls.dart",
+  "line": 96,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/shift_repository_impl.dart",
+  "line": 499,
+  "symbol": "copyWeek",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/shift_repository.dart",
+   "line": 231,
+   "text": "Future<List<EmployeeShift>> copyWeek({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m96_micro.mjs",
+  "line": 80,
+  "symbol": "collect",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/memory_guard.py",
+   "line": 14,
+   "text": "4. Provides check_rss() for hot loops \u2014 triggers gc.collect() at 1GB"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ens/ens_repository_impl.dart",
+  "line": 262,
+  "symbol": "deleteNotification",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ens/ens_repository.dart",
+   "line": 104,
+   "text": "Future<bool> deleteNotification(String notificationId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3004_visual_matrix.dart",
+  "line": 195,
+  "symbol": "myReports",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 491,
+   "text": "Future<List<MmsReport>> myReports(MmsPartyScope scope) {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260820150001_pms_audit_log_append_only.sql",
+  "line": 22,
+  "symbol": "prevent_pms_audit_log_update_delete",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/security/audit_log_immutability.test.js",
+   "line": 256,
+   "text": "/CREATE TRIGGER prevent_pms_audit_log_update_delete\\s+BEFORE UPDATE OR DELETE ON pms_audit_log/s,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/synchronizer/slideshow_view.dart",
+  "line": 20,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/settings/subscription/subscription_management_screen.dart",
+  "line": 698,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 462,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "windows/runner/win32_window.h",
+  "line": 82,
+  "symbol": "WndProc",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "windows/runner/win32_window.cpp",
+   "line": 102,
+   "text": "window_class.lpfnWndProc = Win32Window::WndProc;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/nms/notification_cubit.dart",
+  "line": 862,
+  "symbol": "updatePreferences",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/notification_repository.dart",
+   "line": 151,
+   "text": "Future<NotificationPreferences> updatePreferences({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/widgets/brand_status_banner.dart",
+  "line": 62,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 490,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/ui/dropdown-menu.tsx",
+  "line": 196,
+  "symbol": "DropdownMenuSubContent",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/src/components/ui/dropdown-menu.tsx",
+   "line": 227,
+   "text": "DropdownMenuSubContent,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/brand_profile.freezed.dart",
+  "line": 314,
+  "symbol": "toJson",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/glow/glow_service.dart",
+  "line": 121,
+  "symbol": "getGlowsReceived",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/connections/glow/glow_repository.dart",
+   "line": 15,
+   "text": "Future<List<GlowEvent>> getGlowsReceived(String userUid);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/website/website_repository_impl.dart",
+  "line": 384,
+  "symbol": "watchConfig",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/website/website_repository.dart",
+   "line": 60,
+   "text": "Stream<WebsiteConfig?> watchConfig(String businessId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/task_repository_impl.dart",
+  "line": 462,
+  "symbol": "updateTaskStatus",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/task_repository.dart",
+   "line": 215,
+   "text": "Future<OrderTask> updateTaskStatus(String taskId, OrderTaskStatus status);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/location/location_service.dart",
+  "line": 54,
+  "symbol": "requestPermission",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/business/registration/business_registration_bloc.dart",
+   "line": 299,
+   "text": "permission = await Geolocator.requestPermission();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 388,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/utils/responsive_utils.dart",
+  "line": 116,
+  "symbol": "clampedWidth",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/glow/glow_type_picker.dart",
+  "line": 18,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/schema.sql",
+  "line": 4269,
+  "symbol": "prevent_pms_audit_log_update_delete",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/security/audit_log_immutability.test.js",
+   "line": 256,
+   "text": "/CREATE TRIGGER prevent_pms_audit_log_update_delete\\s+BEFORE UPDATE OR DELETE ON pms_audit_log/s,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m22_2917_schedule_seed.js",
+  "line": 149,
+  "symbol": "cleanup",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 632,
+   "text": "print('\u274c English source files not found, skipping cleanup');"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/mms/safety_store.js",
+  "line": 261,
+  "symbol": "listAccessForReport",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/routes/mms/safety_routes.js",
+   "line": 151,
+   "text": "const result = await service.listAccessForReport({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/common/wizard_navigation_bar.dart",
+  "line": 55,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/settings/pc_haptics_toggle.dart",
+  "line": 22,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/currency/currency_service.dart",
+  "line": 113,
+  "symbol": "getSupportedCurrencies",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/settings/currency/cubit/currency_cubit.dart",
+   "line": 127,
+   "text": "final supported = _service.getSupportedCurrencies();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/watcher.py",
+  "line": 92,
+  "symbol": "__init__",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/ultimate_brutal_stress_test_cross_system.py",
+   "line": 31,
+   "text": "def __init__(self):"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/two_factor/screens/widgets/verify_recovery_step.dart",
+  "line": 35,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3000_visual_matrix.dart",
+  "line": 101,
+  "symbol": "revokeInboxAccess",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 295,
+   "text": "Future<void> revokeInboxAccess(String businessId, String userUid) =>"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/work_profile_screen.dart",
+  "line": 390,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/wms/website_content.dart",
+  "line": 384,
+  "symbol": "copyWith",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 101,
+   "text": "OR f.name LIKE '%.copyWith'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/connections/connection_join_screen.dart",
+  "line": 141,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/ui/popover.tsx",
+  "line": 52,
+  "symbol": "PopoverTitle",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/src/components/ui/popover.tsx",
+   "line": 72,
+   "text": "PopoverTitle,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/user/favorites_bloc.dart",
+  "line": 74,
+  "symbol": "isFavorite",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/user/favorites_bloc.dart",
+   "line": 104,
+   "text": "final bool isFavorite;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/pms/stripe_service.dart",
+  "line": 691,
+  "symbol": "getExpressDashboardLink",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/pms/payouts_cubit.dart",
+   "line": 337,
+   "text": "final link = await _stripeService.getExpressDashboardLink("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/synchronizer/canvas_sync_service.dart",
+  "line": 15,
+  "symbol": "resizeCanvas",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/m24_claims_ledger.js",
+  "line": 137,
+  "symbol": "apiReq",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "database/m24_claims_ledger.js",
+   "line": 183,
+   "text": "const r = await apiReq('POST', `${API}/api/fms/subscribe`, {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/transfer/widgets/transfer_amount_step.dart",
+  "line": 450,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/content/inventory_category_repository_impl.dart",
+  "line": 31,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/nms/notification_repository_impl.dart",
+  "line": 105,
+  "symbol": "createNotification",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/notification_repository.dart",
+   "line": 68,
+   "text": "Future<BusinessNotification> createNotification({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/ems/live_ops_service.dart",
+  "line": 118,
+  "symbol": "loadDashboard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/ems/live_ops_cubit.dart",
+   "line": 209,
+   "text": "Future<void> loadDashboard() async {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/queue_control_screen.dart",
+  "line": 55,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/fms/fms_remaining_widget.dart",
+  "line": 27,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/synchronizer/canvas_view.dart",
+  "line": 34,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/mms/mms_refund_decision.dart",
+  "line": 79,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/notifications/muted_brand_list.dart",
+  "line": 33,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/mms/mms_repository_impl.dart",
+  "line": 498,
+  "symbol": "attachmentReadUrl",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 502,
+   "text": "}) => _api.attachmentReadUrl(scope, attachmentId, variant: variant);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/performance/performance_overlay.dart",
+  "line": 86,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_deploy_probe.js",
+  "line": 54,
+  "symbol": "loadEnv",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/scripts/e2e_reports_seed.js",
+   "line": 23,
+   "text": "function loadEnv() {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/disc/discovery/discovery_business_callout.dart",
+  "line": 27,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_theme_targets.mjs",
+  "line": 49,
+  "symbol": "collect",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/memory_guard.py",
+   "line": 14,
+   "text": "4. Provides check_rss() for hot loops \u2014 triggers gc.collect() at 1GB"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/connection_hub_screen.dart",
+  "line": 1429,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/owner_home/widgets/owner_home_header.dart",
+  "line": 437,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/business/business_api_service.dart",
+  "line": 41,
+  "symbol": "getBusinessById",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ad_discovery_repository.dart",
+   "line": 162,
+   "text": "Future<AdDiscoveryBusiness?> getBusinessById(String businessId) async {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/scheduled_sessions_screen.dart",
+  "line": 43,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/type_defaults/type_specific_config_fields.dart",
+  "line": 526,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2928_write_path_control.mjs",
+  "line": 17,
+  "symbol": "pick",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/mms/composer_cubit.dart",
+   "line": 169,
+   "text": "final outcome = await picker.pick(source: source);"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/distribution_point.freezed.dart",
+  "line": 222,
+  "symbol": "when",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 535,
+   "text": "'when',"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/ems/discovery_service.dart",
+  "line": 371,
+  "symbol": "getOpenPostingsForBusiness",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/discovery_repository_impl.dart",
+   "line": 356,
+   "text": "Future<List<JobPosting>> getOpenPostingsForBusiness({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/type_defaults/type_specific_config_fields.dart",
+  "line": 595,
+  "symbol": "dispose",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/ci/check_async_safety.dart",
+   "line": 52,
+   "text": "reason: 'Timer should be stored for cancellation in dispose()',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/app/[locale]/(marketing)/advertise/page.tsx",
+  "line": 33,
+  "symbol": "generateMetadata",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/__tests__/app/b/[slug]/metadata-lookup-safety.test.ts",
+   "line": 43,
+   "text": "if (line.includes('generateMetadata')) current = [line]"
+  },
+  "fw": "nextjs-route-file"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/registration/steps/documents_step_widget.dart",
+  "line": 108,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/two_factor/cubit/two_factor_cubit.dart",
+  "line": 1022,
+  "symbol": "reset",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/n_plus_one_detector.py",
+   "line": 77,
+   "text": "in_loop = False # reset to avoid duplicate flags for the same loop block"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/archive/2025/003_connection_management_system.sql",
+  "line": 368,
+  "symbol": "tr_set_session_code",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/verify_mvp_routes_live.js",
+  "line": 100,
+  "symbol": "probe",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/__tests__/lib/theme/app-handoff-probe.test.ts",
+   "line": 11,
+   "text": "import { createHandoffProbe, type HandoffProbeTimer } from '@/lib/theme/app-handoff-probe'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/seed_m17b_ideal_showcase.js",
+  "line": 95,
+  "symbol": "arg",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/sentinel.py",
+   "line": 2350,
+   "text": "for arg in sys.argv[2:]:"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m89_2967_payment_push.js",
+  "line": 28,
+  "symbol": "loadEnv",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/scripts/e2e_reports_seed.js",
+   "line": 23,
+   "text": "function loadEnv() {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/verify_m95_2988_conversation_core.sql",
+  "line": 99,
+  "symbol": "_m95_try_as",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/production_telemetry.py",
+  "line": 102,
+  "symbol": "_auto_sync_worker",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/production_telemetry.py",
+   "line": 126,
+   "text": "thread = threading.Thread(target=_auto_sync_worker, daemon=True)"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/notifications/create_notification_screen.dart",
+  "line": 159,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/launch/launch_control_dialog.dart",
+  "line": 55,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2980_gallery_limit_proof.sql",
+  "line": 70,
+  "symbol": "gallery",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/__tests__/components/shared/image-lightbox.test.tsx",
+   "line": 36,
+   "text": "import { GallerySection } from '@/components/shared/gallery-section'"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 235,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/oms/cart_item.dart",
+  "line": 287,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/settings/pc_haptics_toggle.dart",
+  "line": 17,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/settings/pc_logout_tile.dart",
+  "line": 26,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 980,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/screens/campaign_detail_screen.dart",
+  "line": 103,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+  "line": 81,
+  "symbol": "announceSessionResumed",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_ws7_dryrun.js",
+  "line": 21,
+  "symbol": "loadEnv",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/scripts/e2e_reports_seed.js",
+   "line": 23,
+   "text": "function loadEnv() {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+  "line": 601,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/type_defaults/type_default_config_sheet.dart",
+  "line": 34,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2873_role_fixture.mjs",
+  "line": 147,
+  "symbol": "teardown",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/smart_test_generation_engine.py",
+   "line": 723,
+   "text": "\"\"\"Generate teardown code for tests\"\"\""
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/wallet/wallet.dart",
+  "line": 338,
+  "symbol": "toJson",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/wms/website_content.dart",
+  "line": 673,
+  "symbol": "toJson",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/content/content_validation_service.dart",
+  "line": 39,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m89_nms_real_user_matrix.js",
+  "line": 55,
+  "symbol": "loadEnv",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/scripts/e2e_reports_seed.js",
+   "line": 23,
+   "text": "function loadEnv() {"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/connections/icebreaker_screen.dart",
+  "line": 38,
+  "symbol": "route",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 6,
+   "text": "Covers Node.js backend route handlers and Flutter form entry points."
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/task_card.dart",
+  "line": 486,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 718,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/shoutout/shoutout_composer.dart",
+  "line": 17,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 529,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/common/session_qr_scanner.dart",
+  "line": 39,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/sdk/python/brain_sdk.py",
+  "line": 637,
+  "symbol": "query",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 89,
+   "text": "const query = `"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260904020000_m21_apply_pms_2fa_system.sql",
+  "line": 112,
+  "symbol": "trg_wallet_2fa_updated",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/pms/stripe_service.dart",
+  "line": 1128,
+  "symbol": "getBusinessAnalytics",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/__tests__/lib/analytics/stats.test.ts",
+   "line": 17,
+   "text": "import { getBusinessAnalytics, getMonthlyVisitors } from '@/lib/analytics/stats'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 782,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 830,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/nms/segmentation_repository_impl.dart",
+  "line": 47,
+  "symbol": "updateDeviceInfo",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/segmentation_repository.dart",
+   "line": 118,
+   "text": "Future<DeviceInfoResult> updateDeviceInfo({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 1136,
+  "symbol": "operator ==",
+  "verdict": "UNJUDGEABLE",
+  "why": "operator spelling",
+  "site": null,
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/inbox/inbox_shell_screen.dart",
+  "line": 540,
+  "symbol": "initState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/ci/check_async_safety.dart",
+   "line": 133,
+   "text": "'Async in field initializer - WILL crash. Move to initState().',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/ems/order_task.dart",
+  "line": 343,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260904020000_m21_apply_pms_2fa_system.sql",
+  "line": 656,
+  "symbol": "create_2fa_token",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/two_factor_service_expansion.test.js",
+   "line": 755,
+   "text": "expect(sb.rpc).toHaveBeenCalledWith('create_2fa_token', {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/pms/refund_request_cubit.dart",
+  "line": 184,
+  "symbol": "copyWith",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 101,
+   "text": "OR f.name LIKE '%.copyWith'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/brand_analytics.freezed.dart",
+  "line": 240,
+  "symbol": "toJson",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 1071,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/performance/frame_metrics.dart",
+  "line": 181,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/multimodal_indexer.py",
+  "line": 8,
+  "symbol": "__init__",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/ultimate_brutal_stress_test_cross_system.py",
+   "line": 31,
+   "text": "def __init__(self):"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/queue/now_playing_card.dart",
+  "line": 75,
+  "symbol": "createState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/business/reports/business_report_submission_cubit.dart",
+  "line": 67,
+  "symbol": "reset",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/n_plus_one_detector.py",
+   "line": 77,
+   "text": "in_loop = False # reset to avoid duplicate flags for the same loop block"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/shift_repository_impl.dart",
+  "line": 214,
+  "symbol": "getShiftsForEmployee",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/shift_repository.dart",
+   "line": 115,
+   "text": "Future<List<EmployeeShift>> getShiftsForEmployee("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/connections/challenge/challenge_repository_impl.dart",
+  "line": 220,
+  "symbol": "recordAnswer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/connections/challenge/challenge_repository.dart",
+   "line": 12,
+   "text": "Future<void> recordAnswer(String challengeId, String uid, dynamic answer);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/pms/earnings_dashboard_screen.dart",
+  "line": 714,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/app/api/ads/click/route.ts",
+  "line": 37,
+  "symbol": "POST",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/api_validator.py",
+   "line": 420,
+   "text": "if 'body:' in code_block or method in ['POST', 'PUT', 'PATCH']:"
+  },
+  "fw": "nextjs-route-handler"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/core/di/connection_factories/vote_screen_factory.dart",
+  "line": 44,
+  "symbol": "buildUserScreen",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/core/di/connection_factories/reactions_screen_factory.dart",
+   "line": 37,
+   "text": "Widget buildUserScreen({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/common/session_invite_card.dart",
+  "line": 63,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/ui/dropdown-menu.tsx",
+  "line": 72,
+  "symbol": "DropdownMenuCheckboxItem",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/src/components/ui/dropdown-menu.tsx",
+   "line": 220,
+   "text": "DropdownMenuCheckboxItem,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/employee_repository_impl.dart",
+  "line": 342,
+  "symbol": "updateHourlyRate",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/ems/employee_repository.dart",
+   "line": 145,
+   "text": "Future<BusinessEmployee> updateHourlyRate("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20261127000100_b_bms_business_profiles_write_guard.sql",
+  "line": 119,
+  "symbol": "trg_business_profiles_status_guard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/rls_business_profiles_write_guard.test.js",
+   "line": 75,
+   "text": "expect(sql).toContain(\"trg_business_profiles_status_guard\");"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/pms/stripe_service.dart",
+  "line": 1183,
+  "symbol": "createRefundRequest",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/pms/refund_request_cubit.dart",
+   "line": 425,
+   "text": "final request = await _stripeService.createRefundRequest("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3071_midpoint.mjs",
+  "line": 65,
+  "symbol": "hex",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/sentinel.py",
+   "line": 109,
+   "text": "'msg': 'Hardcoded hex color \u2014 use context.pcExt',"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_2997_postgres_proof.js",
+  "line": 913,
+  "symbol": "proveRls",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "_dev/m95_2997_postgres_proof.js",
+   "line": 1330,
+   "text": "await proveRls(pool);"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/brand_analytics.freezed.dart",
+  "line": 381,
+  "symbol": "maybeMap",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/orders/cubit/business_order_cubit.freezed.dart",
+   "line": 108,
+   "text": "@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BusinessOrderState value)?  $de"
+  },
+  "fw": "generated"
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/oms/order.dart",
+  "line": 709,
+  "symbol": "toString",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260904020000_m21_apply_pms_2fa_system.sql",
+  "line": 581,
+  "symbol": "generate_recovery_codes",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/test/two_factor_service.test.js",
+   "line": 507,
+   "text": "return Promise.resolve({ data: null, error: null }); // generate_recovery_codes, create_2fa_token"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/connections/vote/vote_repository_impl.dart",
+  "line": 20,
+  "symbol": "createPoll",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/connections/vote/vote_repository.dart",
+   "line": 10,
+   "text": "Future<VotePoll> createPoll(VotePoll poll);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/connections/reactions_user_screen.dart",
+  "line": 31,
+  "symbol": "build",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/oms/order_service.dart",
+  "line": 412,
+  "symbol": "updateOrderStatus",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/oms/order_repository.dart",
+   "line": 208,
+   "text": "Future<Order> updateOrderStatus("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3055_mutation_proofs.py",
+  "line": 89,
+  "symbol": "wait_for_recompile",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "_dev/m17b_3055_mutation_proofs.py",
+   "line": 121,
+   "text": "pristine_html = wait_for_recompile(None)"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wms/cubit/website_publish_cubit.dart",
+  "line": 88,
+  "symbol": "WmsPublishCodes",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wms/cubit/website_publish_cubit.dart",
+   "line": 201,
+   "text": "error: WmsPublishCodes.websiteNotFound,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 419,
+  "symbol": "_NoMatches",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/mms/inbox_screen.dart",
+   "line": 363,
+   "text": "if (state.hasNoMatches) return const _NoMatches();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/connections/common/nearby_session_discovery.dart",
+  "line": 22,
+  "symbol": "NearbySessionDiscovery",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/dashboard_grid_shimmer.dart",
+  "line": 201,
+  "symbol": "_ShimmerRow",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/dashboard_grid_shimmer.dart",
+   "line": 175,
+   "text": "const _ShimmerRow(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/brand/screens/distribution_points_screen.dart",
+  "line": 85,
+  "symbol": "DistributionPointsScreen",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ens/notification_inbox_screen.dart",
+  "line": 131,
+  "symbol": "_LoadingWidget",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ens/notification_inbox_screen.dart",
+   "line": 69,
+   "text": "ENSInitial() || ENSLoading() => const _LoadingWidget(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/connection_tutorial_config.dart",
+  "line": 42,
+  "symbol": "ConnectionTutorialConfig",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/connections/common/connection_tutorial_overlay.dart",
+   "line": 69,
+   "text": "_steps = ConnectionTutorialConfig.stepsFor(widget.connectionType);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/connection_deep_link_service.dart",
+  "line": 24,
+  "symbol": "ConnectionDeepLinkService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/connections/common/session_share_sheet.dart",
+   "line": 75,
+   "text": "ConnectionDeepLinkService.generateSessionLink(sessionId).toString();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+  "line": 157,
+  "symbol": "TransactionShimmerItem",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/orders/ui/widgets/business_cart_header.dart",
+  "line": 183,
+  "symbol": "_LoadingHeader",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/orders/ui/widgets/business_cart_header.dart",
+   "line": 76,
+   "text": "return const _LoadingHeader();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/ml_model_service.js",
+  "line": 28,
+  "symbol": "string",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/business_card.dart",
+  "line": 14,
+  "symbol": "_BusinessCardConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_card.dart",
+   "line": 110,
+   "text": "width: _BusinessCardConstants.categoryIconSize,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/business_hours_widget.dart",
+  "line": 18,
+  "symbol": "_BusinessHoursWidgetConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_hours_widget.dart",
+   "line": 223,
+   "text": "current.hour * _BusinessHoursWidgetConstants.minutesPerHour +"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/transaction_limit_service.js",
+  "line": 32,
+  "symbol": "string",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/business_category_filter.dart",
+  "line": 11,
+  "symbol": "_CategoryFilterConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_category_filter.dart",
+   "line": 53,
+   "text": "height: _CategoryFilterConstants.containerHeight,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/mirror_screen.dart",
+  "line": 456,
+  "symbol": "_EncryptionShield",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/mirror_screen.dart",
+   "line": 336,
+   "text": "const _EncryptionShield(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wms/utils/dashboard_launcher.dart",
+  "line": 99,
+  "symbol": "DashboardLauncher",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/website_settings_screen.dart",
+   "line": 744,
+   "text": "await DashboardLauncher.openHome(context);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsBold",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/ads/ad_purchase_state.dart",
+  "line": 369,
+  "symbol": "AdPurchasePaymentRequired",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+  "line": 13,
+  "symbol": "DiscoveryFilterInfo",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+   "line": 19,
+   "text": "const DiscoveryFilterInfo({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/user_dashboard.dart",
+  "line": 144,
+  "symbol": "_PendingInvitationBanner",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/user_dashboard.dart",
+   "line": 110,
+   "text": "const _PendingInvitationBanner(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/backend_sync_service.dart",
+  "line": 85,
+  "symbol": "_BackendSyncConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/backend_sync_service.dart",
+   "line": 102,
+   "text": "_BackendSyncConstants._(); // Private constructor"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 38,
+  "symbol": "DisputeCubit",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 43,
+   "text": "DisputeCubit({required IDisputeService service})"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/logger.dart",
+  "line": 35,
+  "symbol": "AppLogger",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 37,
+   "text": "'AppLogger.info':     ('pii_leak',      'high'),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/connections/session/connection_session_event.dart",
+  "line": 178,
+  "symbol": "ReconnectAndSync",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/session/connection_session_bloc.dart",
+   "line": 86,
+   "text": "on<ReconnectAndSync>(_onReconnectAndSync);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/proximity/proximity_models.dart",
+  "line": 437,
+  "symbol": "ProximityCalculator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/models/proximity/proximity_models_test.dart",
+   "line": 781,
+   "text": "group('ProximityCalculator.getProximityZone', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/analytics/analytics_mixins.dart",
+  "line": 138,
+  "symbol": "TimedAction",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/services/analytics/analytics_mixins_test.dart",
+   "line": 255,
+   "text": "group('TimedAction', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/countdown/countdown_preset.dart",
+  "line": 40,
+  "symbol": "CountdownPresets",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/connections/countdown/preset_picker.dart",
+   "line": 30,
+   "text": "children: CountdownPresets.defaults.map((preset) {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/connections/glow/glow_sender_state.dart",
+  "line": 30,
+  "symbol": "GlowSenderRateLimited",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/l10n/l10n_provider.dart",
+  "line": 10,
+  "symbol": "L10nProvider",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/notification/fcm_notification_service.dart",
+   "line": 471,
+   "text": "return _channelLocalizationsCache ??= L10nProvider.current;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/app_theme.dart",
+  "line": 25,
+  "symbol": "AppTheme",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 1214,
+   "text": "theme: AppTheme.getTheme("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icon.dart",
+  "line": 6,
+  "symbol": "PhosphorIcon",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+  "line": 818,
+  "symbol": "_EmptyState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/widgets/withdraw_bank_step.dart",
+   "line": 133,
+   "text": "return _EmptyState();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/content/content_event.dart",
+  "line": 93,
+  "symbol": "ValidateContent",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/content/content_bloc.dart",
+   "line": 54,
+   "text": "on<ValidateContent>(_onValidateContent);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+  "line": 251,
+  "symbol": "_LoadingView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+   "line": 215,
+   "text": "StripeOnboardingInitial() => const _LoadingView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/dashboard_grid_shimmer.dart",
+  "line": 232,
+  "symbol": "_ShimmerBox",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_card_shimmer.dart",
+   "line": 74,
+   "text": "_ShimmerBox.disk(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/deposit/deposit_flow_screen.dart",
+  "line": 245,
+  "symbol": "_ProcessingStep",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/deposit/deposit_flow_screen.dart",
+   "line": 237,
+   "text": "return const _ProcessingStep(key: ValueKey('processing'));"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_discovery_screen.dart",
+  "line": 316,
+  "symbol": "_LoadingIndicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/location/location_map_view.dart",
+  "line": 756,
+  "symbol": "MapBottomControls",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/location/location_map_view.dart",
+   "line": 764,
+   "text": "const MapBottomControls({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/wallet/two_factor_service.dart",
+  "line": 84,
+  "symbol": "TwoFactorRequiredForOperationException",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/wallet/two_factor_service.dart",
+   "line": 88,
+   "text": "TwoFactorRequiredForOperationException({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/location/location_models.dart",
+  "line": 31,
+  "symbol": "BusinessInfoUI",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/models/location/location_models.dart",
+   "line": 45,
+   "text": "BusinessInfoUI({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+  "line": 68,
+  "symbol": "_DateHeaderShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+   "line": 54,
+   "text": "const _DateHeaderShimmer(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/photo_gallery.dart",
+  "line": 23,
+  "symbol": "_PhotoGalleryConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/photo_gallery.dart",
+   "line": 180,
+   "text": "crossAxisCount: _PhotoGalleryConstants.gridCrossAxisCount,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/queue_screen.dart",
+  "line": 365,
+  "symbol": "_EmptyQueueView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/queue_screen.dart",
+   "line": 285,
+   "text": "? const _EmptyQueueView()"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/src/lib/theme/purchase.ts",
+  "line": 21,
+  "symbol": "ThemePurchaseStatus",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/mms/attachment_tile.dart",
+  "line": 288,
+  "symbol": "_ShimmerFill",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 228,
+   "text": "progress == null ? child : const _ShimmerFill(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/constants/spacing.dart",
+  "line": 23,
+  "symbol": "Spacing",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+   "line": 31,
+   "text": "horizontal: Spacing.lg,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/repositories/discovery/discovery_repository.dart",
+  "line": 24,
+  "symbol": "_Defaults",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/discovery/discovery_repository.dart",
+   "line": 39,
+   "text": "now.difference(timestamp) > _Defaults.cacheTTL;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/session_state_machine.dart",
+  "line": 26,
+  "symbol": "SessionStateMachine",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/session/connection_session_bloc.dart",
+   "line": 357,
+   "text": "!SessionStateMachine.canTransition("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+  "line": 433,
+  "symbol": "SemanticStatusBadge",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+   "line": 447,
+   "text": "const SemanticStatusBadge({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/utils/content_language_resolver.dart",
+  "line": 29,
+  "symbol": "ContentLanguageResolver",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/disc/business_detail/widgets/content_sections.dart",
+   "line": 91,
+   "text": "(c) => ContentLanguageResolver.resolve("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/mms/mms_refund_card.dart",
+  "line": 187,
+  "symbol": "MmsRefundFailureReason",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/mms/refund_decision_cubit.dart",
+   "line": 77,
+   "text": "reason: MmsRefundFailureReason.reasonTooShort,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_fill.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsFill",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+  "line": 952,
+  "symbol": "_LoadingShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/currency/currency_converter.dart",
+  "line": 10,
+  "symbol": "CurrencyConverter",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_content_detail_sheet.dart",
+   "line": 104,
+   "text": "? CurrencyConverter.formatPriceRange("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/utils/money_formatter.dart",
+  "line": 43,
+  "symbol": "MoneyFormatter",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/core/utils/money_formatter.dart",
+   "line": 189,
+   "text": "return MoneyFormatter.format(this, service);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/brand_service.js",
+  "line": 89,
+  "symbol": "BrandService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/qualify_calls.py",
+   "line": 9,
+   "text": "`BrandService.getUserBrands`. The variables table misses constructor-injected"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/currency/currency_format.dart",
+  "line": 13,
+  "symbol": "CurrencyFormat",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/disc/business_detail/widgets/content_sections.dart",
+   "line": 366,
+   "text": "CurrencyFormat.formatPriceRange("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/config/feature_flags.dart",
+  "line": 25,
+  "symbol": "FeatureFlags",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/system_interaction_analyzer.py",
+   "line": 195,
+   "text": "'description': 'Payments (Stripe live \u00b7 Wallet hidden behind FeatureFlags.enablePmsWallet)',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/common/perf_profile.dart",
+  "line": 4,
+  "symbol": "PerfProfile",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/common/perf_profile.dart",
+   "line": 8,
+   "text": "const PerfProfile({super.key, required this.name, required this.child});"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/connection_hub_screen.dart",
+  "line": 1425,
+  "symbol": "_EmptyState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/widgets/withdraw_bank_step.dart",
+   "line": 133,
+   "text": "return _EmptyState();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+  "line": 187,
+  "symbol": "_LoadingBody",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+   "line": 102,
+   "text": "BankAccountLoading() => const _LoadingBody(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/theme_colors.dart",
+  "line": 105,
+  "symbol": "StatusColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 79,
+   "text": "statusLive: StatusColors.live,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/content/content_event.dart",
+  "line": 29,
+  "symbol": "LoadContentById",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/content/content_bloc.dart",
+   "line": 48,
+   "text": "on<LoadContentById>(_onLoadContentById);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/connection_join_screen.dart",
+  "line": 35,
+  "symbol": "ConnectionJoinScreen",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/connection_join_screen.dart",
+   "line": 42,
+   "text": "const ConnectionJoinScreen({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "linux/runner/my_application.cc",
+  "line": 10,
+  "symbol": "_MyApplication",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/ems/fraud_detection_service.dart",
+  "line": 42,
+  "symbol": "FraudThresholds",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/ems/fraud_detection_service.dart",
+   "line": 67,
+   "text": "FraudThresholds._();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/wms/website_image_service.dart",
+  "line": 97,
+  "symbol": "WebsiteImageService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/wms/website_image_service.dart",
+   "line": 101,
+   "text": "WebsiteImageService({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/content/ai_description_service.dart",
+  "line": 13,
+  "symbol": "AIDescriptionService",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/validation/business_settings_validation.dart",
+  "line": 5,
+  "symbol": "BusinessSettingsValidation",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/business_settings/business_settings_cubit.dart",
+   "line": 345,
+   "text": "!BusinessSettingsValidation.isValidDayHours("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_access_screen.dart",
+  "line": 624,
+  "symbol": "_AccessSkeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/mms/inbox_access_screen.dart",
+   "line": 111,
+   "text": "? const _AccessSkeleton()"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/mms/report_sheet.dart",
+  "line": 667,
+  "symbol": "_SkeletonBar",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/fms/fms_translation_usage_meter.dart",
+   "line": 78,
+   "text": "_SkeletonBar(width: 140, height: 12, color: onSurface),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/firebase_options.dart",
+  "line": 19,
+  "symbol": "DefaultFirebaseOptions",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/firebase_options.dart",
+   "line": 35,
+   "text": "'DefaultFirebaseOptions have not been configured for linux - '"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/connections/challenge/scavenger/scavenger_item_card.dart",
+  "line": 105,
+  "symbol": "ScavengerHintCard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/connections/challenge/scavenger/scavenger_item_card.dart",
+   "line": 108,
+   "text": "const ScavengerHintCard({super.key, required this.imageUrl});"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/work_profile_screen.dart",
+  "line": 196,
+  "symbol": "_LoadingIndicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/notifications/offers_inbox_screen.dart",
+  "line": 558,
+  "symbol": "PcOffersSnackBar",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/notifications/offers_inbox_screen.dart",
+   "line": 303,
+   "text": "PcOffersSnackBar.showBusinessUnavailable(context);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/reports_against_me_screen.dart",
+  "line": 405,
+  "symbol": "_EmptyView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/business_invitations_screen.dart",
+   "line": 214,
+   "text": "return _EmptyView("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/discovery/business_deduplicator.dart",
+  "line": 7,
+  "symbol": "BusinessDeduplicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/discovery/user_business_discovery_service.dart",
+   "line": 141,
+   "text": "final combinedBusinesses = BusinessDeduplicator.mergeAndDeduplicate("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_duotone.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsDuotone",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/bulk_action.dart",
+  "line": 11,
+  "symbol": "BulkActionType",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/connections/connection_repository.dart",
+   "line": 208,
+   "text": "required BulkActionType action,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 806,
+  "symbol": "_LoadingShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/mms/report_sheet.dart",
+  "line": 693,
+  "symbol": "_ButtonSpinner",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/mms/report_sheet.dart",
+   "line": 288,
+   "text": "? const _ButtonSpinner()"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/utils/registration_utils.dart",
+  "line": 6,
+  "symbol": "AddressFormatter",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/business/registration/business_registration_bloc.dart",
+   "line": 673,
+   "text": "final addressString = AddressFormatter.build("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+  "line": 101,
+  "symbol": "_EarningsDashboardView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+   "line": 76,
+   "text": "child: const _EarningsDashboardView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/coms/fms_coms_features.dart",
+  "line": 5,
+  "symbol": "FmsComsFeatures",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 659,
+   "text": "FmsRegistry.instance.registerAll(FmsComsFeatures.all);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/synchronizer/canvas_sync_service.dart",
+  "line": 4,
+  "symbol": "CanvasSyncService",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/performance/frame_timing_service.dart",
+  "line": 42,
+  "symbol": "FrameThresholds",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/performance/frame_timing_service.dart",
+   "line": 138,
+   "text": "bool get isSlow => buildTime > FrameThresholds.warning;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_regular.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsRegular",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/content/menu_badge_service.dart",
+  "line": 9,
+  "symbol": "MenuBadgeService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/ci/check_layer_violations.dart",
+   "line": 74,
+   "text": "'smart_menu_import_screen.dart', // (b) MenuBadgeService.badgesForCategory"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/cms/fms_cms_features.dart",
+  "line": 19,
+  "symbol": "FmsCmsFeatures",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 657,
+   "text": "FmsRegistry.instance.registerAll(FmsCmsFeatures.all);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/discovery/business_filter_utils.dart",
+  "line": 7,
+  "symbol": "BusinessFilterUtils",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/discovery/user_business_discovery_service.dart",
+   "line": 128,
+   "text": "approvedBusinesses = BusinessFilterUtils.applyFilters("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/supabase_config.dart",
+  "line": 25,
+  "symbol": "SupabaseConfig",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 312,
+   "text": "await SupabaseConfig.initialize();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 384,
+  "symbol": "_DownloadButtonSection",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/statement/statement_download_screen.dart",
+   "line": 90,
+   "text": "bottomNavigationBar: const _DownloadButtonSection(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/work_profile_screen.dart",
+  "line": 90,
+  "symbol": "_WorkProfileView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/work_profile_screen.dart",
+   "line": 67,
+   "text": "child: const _WorkProfileView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+  "line": 613,
+  "symbol": "_EmptyState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/widgets/withdraw_bank_step.dart",
+   "line": 133,
+   "text": "return _EmptyState();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/business_settings_section.dart",
+  "line": 15,
+  "symbol": "BusinessSettingsSection",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/business_management_screen.dart",
+   "line": 144,
+   "text": "final BusinessSettingsSection? initialSettingsSection;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/website_analytics_screen.dart",
+  "line": 610,
+  "symbol": "_AnalyticsSkeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/website_analytics_screen.dart",
+   "line": 140,
+   "text": "return const _AnalyticsSkeleton();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/connection_join_screen.dart",
+  "line": 382,
+  "symbol": "_EmptyState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/widgets/withdraw_bank_step.dart",
+   "line": 133,
+   "text": "return _EmptyState();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/connection_sentry_service.dart",
+  "line": 52,
+  "symbol": "_ProdSentryBridge",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/connections/connection_sentry_service.dart",
+   "line": 78,
+   "text": "static SentryBridge _bridge = const _ProdSentryBridge();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/dashboard_grid_shimmer.dart",
+  "line": 81,
+  "symbol": "DashboardGridShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/dashboard_grid_shimmer.dart",
+   "line": 88,
+   "text": "const DashboardGridShimmer({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "tools/brain/brutal_stress_test_context_ranker.py",
+  "line": 34,
+  "symbol": "BrutalStressTester",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/brutal_stress_test.py",
+   "line": 46,
+   "text": "class BrutalStressTester:"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/jest.setup.tsx",
+  "line": 84,
+  "symbol": "MockIntersectionObserver",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "website/jest.setup.tsx",
+   "line": 93,
+   "text": "value: MockIntersectionObserver,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+  "line": 86,
+  "symbol": "_DiscoverySettingsView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 65,
+   "text": "child: const _DiscoverySettingsView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/queue_screen.dart",
+  "line": 214,
+  "symbol": "_NoSessionView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/queue_screen.dart",
+   "line": 176,
+   "text": "QueueNoSession() => const _NoSessionView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/exceptions/app_exception.dart",
+  "line": 300,
+  "symbol": "FileException",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/core/exceptions/app_exception.dart",
+   "line": 304,
+   "text": "const FileException("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+  "line": 966,
+  "symbol": "_ShimmerCard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+   "line": 961,
+   "text": "itemBuilder: (a, b) => const _ShimmerCard(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/session_preview_screen.dart",
+  "line": 414,
+  "symbol": "_LoadingIndicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/analytics/user_analytics_service.dart",
+  "line": 846,
+  "symbol": "Funnels",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/services/analytics/user_analytics_service_test.dart",
+   "line": 1826,
+   "text": "group('Funnels', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 37,
+  "symbol": "_StatementDownloadView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/statement/statement_download_screen.dart",
+   "line": 27,
+   "text": "child: const _StatementDownloadView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+  "line": 395,
+  "symbol": "_LoadingIndicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/theme_colors.dart",
+  "line": 96,
+  "symbol": "CleanColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 45,
+   "text": "pmsColor: isClean ? CleanColors.unified : IdentityColors.pms,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 979,
+  "symbol": "_EmptyThread",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/mms/thread_screen.dart",
+   "line": 671,
+   "text": "return const _EmptyThread();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/src/types/database.ts",
+  "line": 839,
+  "symbol": "JobPosting",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/cross_system_understanding_engine.py",
+   "line": 196,
+   "text": "key_entities=['Website', 'Page', 'Template', 'JobPosting'],"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/favorites/favorites_screen.dart",
+  "line": 260,
+  "symbol": "_FavoritesSkeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/favorites/favorites_screen.dart",
+   "line": 165,
+   "text": "return const _FavoritesSkeleton();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/order_service.js",
+  "line": 56,
+  "symbol": "OrderService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 857,
+   "text": "RepositoryProvider<OrderService>("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "macos/Runner/MainFlutterWindow.swift",
+  "line": 4,
+  "symbol": "MainFlutterWindow",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/shoutout/shoutout.dart",
+  "line": 187,
+  "symbol": "ShoutoutStyles",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/shoutout/shoutout_composer_cubit.dart",
+   "line": 37,
+   "text": "ShoutoutStyle style = ShoutoutStyles.subtle,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/stripe_service.js",
+  "line": 160,
+  "symbol": "StripeService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/test_smart_test_generation_engine.py",
+   "line": 101,
+   "text": "'[\"StripeService.charge\", \"WalletService.debit\", \"NotificationService.send\"]', NULL, 'method')"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/session_notification_service.dart",
+  "line": 15,
+  "symbol": "SessionNotificationService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/connections/session_notification_service.dart",
+   "line": 99,
+   "text": "bool get isInvite => type == SessionNotificationService.typeInvite;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/onboarding/welcome_screen.dart",
+  "line": 657,
+  "symbol": "_LanguageButton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/onboarding/welcome_screen.dart",
+   "line": 243,
+   "text": "child: const _LanguageButton(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/analytics/user_analytics_service.dart",
+  "line": 865,
+  "symbol": "AnalyticsActions",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/analytics/analytics_mixins.dart",
+   "line": 278,
+   "text": "AnalyticsActions.tap,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+  "line": 215,
+  "symbol": "_MutationOverlay",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+   "line": 110,
+   "text": "const _MutationOverlay(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/transfer/transfer_flow_screen.dart",
+  "line": 76,
+  "symbol": "_TransferFlowView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/transfer/transfer_flow_screen.dart",
+   "line": 71,
+   "text": "child: const _TransferFlowView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 31,
+  "symbol": "ApiStatusCodes",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/api/api_error.dart",
+   "line": 111,
+   "text": "statusCode: ApiStatusCodes.unauthorized,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+  "line": 208,
+  "symbol": "_LoadingIndicator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/api/api_response.dart",
+  "line": 27,
+  "symbol": "_ApiResponseConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/api/api_response.dart",
+   "line": 73,
+   "text": "statusCode: statusCode ?? _ApiResponseConstants.defaultSuccessStatusCode,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/multi_business_registration_tab.dart",
+  "line": 38,
+  "symbol": "_BusinessCardConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/business_card.dart",
+   "line": 15,
+   "text": "class _BusinessCardConstants {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "ios/Runner/GeneratedPluginRegistrant.h",
+  "line": 14,
+  "symbol": "GeneratedPluginRegistrant",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "ios/Runner/AppDelegate.swift",
+   "line": 10,
+   "text": "GeneratedPluginRegistrant.register(with: self)"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 1185,
+  "symbol": "_LoadingShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/content/csv_menu_parser.dart",
+  "line": 5,
+  "symbol": "CsvMenuParser",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/ci/check_layer_violations.dart",
+   "line": 76,
+   "text": "'csv_menu_import_screen.dart', // (b) CsvMenuParser.{canonicalColumns,parse,\u2026}"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/ads/fms_ads_features.dart",
+  "line": 22,
+  "symbol": "FmsAdsFeatures",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 658,
+   "text": "FmsRegistry.instance.registerAll(FmsAdsFeatures.all);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wms/fms_wms_features.dart",
+  "line": 6,
+  "symbol": "FmsWmsFeatures",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 656,
+   "text": "FmsRegistry.instance.registerAll(FmsWmsFeatures.all);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/app_theme.dart",
+  "line": 485,
+  "symbol": "AppColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 503,
+   "text": "class AppColors {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "tools/brain/similarity_analyzer.py",
+  "line": 8,
+  "symbol": "SimilarityAnalyzer",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 820,
+  "symbol": "_ShimmerCard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+   "line": 961,
+   "text": "itemBuilder: (a, b) => const _ShimmerCard(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/payment_providers/base.js",
+  "line": 61,
+  "symbol": "PaymentProvider",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/models/wallet/payment_provider.dart",
+   "line": 57,
+   "text": "class PaymentProvider extends Equatable {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/theme_colors.dart",
+  "line": 150,
+  "symbol": "OrderColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 92,
+   "text": "orderPlaced: OrderColors.placed,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/performance/widget_profiler.dart",
+  "line": 235,
+  "symbol": "ProfiledWidget",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/core/performance/widget_profiler.dart",
+   "line": 239,
+   "text": "const ProfiledWidget({super.key, required this.name, required this.child});"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/two_factor_service.js",
+  "line": 216,
+  "symbol": "TwoFactorService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/two_factor/screens/two_factor_verify_screen.dart",
+   "line": 89,
+   "text": "service: TwoFactorService("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/utils/haptic_utils.dart",
+  "line": 9,
+  "symbol": "Haptics",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/core/haptics/haptics_manager.dart",
+   "line": 126,
+   "text": "Future<void> selection() => _safeHaptic(Haptics.selection);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/vote_control_screen.dart",
+  "line": 49,
+  "symbol": "_VoteControlView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/vote_control_screen.dart",
+   "line": 45,
+   "text": "return const _VoteControlView();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/utils/marker_generator.dart",
+  "line": 10,
+  "symbol": "MarkerGenerator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/disc/discovery/discovery_markers.dart",
+   "line": 88,
+   "text": "final imageBytes = await MarkerGenerator.createBusinessMarker("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "tools/brain/indexer.py",
+  "line": 1797,
+  "symbol": "SampleAppBrain",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/indexer.py",
+   "line": 2551,
+   "text": "brain = SampleAppBrain()"
+  },
+  "fw": "dev-tool-script"
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/vote_control_screen.dart",
+  "line": 97,
+  "symbol": "_CreatePollView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/vote_control_screen.dart",
+   "line": 60,
+   "text": "VoteControlInitial() => const _CreatePollView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 1067,
+  "symbol": "_LoadOlder",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/mms/thread_screen.dart",
+   "line": 681,
+   "text": "if (index == rows.length) return const _LoadOlder();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 71,
+  "symbol": "_NearbySessionsDiscoveryScreen",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+   "line": 61,
+   "text": "child: const _NearbySessionsDiscoveryScreen(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/rate_limiting_service.js",
+  "line": 45,
+  "symbol": "string",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/cache/business_cache_service.dart",
+  "line": 23,
+  "symbol": "_BusinessCacheConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/cache/business_cache_service.dart",
+   "line": 50,
+   "text": "minutes: _BusinessCacheConstants.memoryTTLMinutes,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/navigation/app_navigator.dart",
+  "line": 36,
+  "symbol": "BaseDashboard",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/navigation/app_navigator.dart",
+   "line": 39,
+   "text": "const BaseDashboard({super.key, required this.session});"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+  "line": 684,
+  "symbol": "_DisabledSection",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+   "line": 313,
+   "text": "const _DisabledSection(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/business_registration_screen.dart",
+  "line": 1526,
+  "symbol": "_RegistrationFormSkeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/business_registration_screen.dart",
+   "line": 1413,
+   "text": "? const _RegistrationFormSkeleton()"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/user_segmentation_service.js",
+  "line": 30,
+  "symbol": "string",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 1118,
+  "symbol": "_ContentCardsGrid",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/website_settings_screen.dart",
+   "line": 384,
+   "text": "const _ContentCardsGrid(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 483,
+  "symbol": "_Skeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 148,
+   "text": "return _Skeleton(media: media, maxEdge: widget.maxEdge);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+  "line": 209,
+  "symbol": "SemanticImage",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+   "line": 237,
+   "text": "const SemanticImage.network({"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/connection_preferences_screen.dart",
+  "line": 635,
+  "symbol": "_LoadingShimmer",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/utils/phone_number_helper.dart",
+  "line": 12,
+  "symbol": "PhoneNumberHelper",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/registration/business_registration_form_controller.dart",
+   "line": 215,
+   "text": "'contact_phone': PhoneNumberHelper.buildFullPhoneNumber("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/ads/ad_purchase_state.dart",
+  "line": 385,
+  "symbol": "AdPurchasePaymentProcessing",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/theme_colors.dart",
+  "line": 168,
+  "symbol": "NotificationColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 97,
+   "text": "notificationInfo: NotificationColors.info,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ads/ad_discovery_screen.dart",
+  "line": 666,
+  "symbol": "_FilterChipsRow",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ads/ad_discovery_screen.dart",
+   "line": 170,
+   "text": "const _FilterChipsRow(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/owner_home/owner_home_navigator.dart",
+  "line": 43,
+  "symbol": "OwnerHomeNavigator",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/business_management_screen.dart",
+   "line": 857,
+   "text": "? () => OwnerHomeNavigator.openNotifications("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "android/app/src/main/kotlin/com/sampleapp/app/MainActivity.kt",
+  "line": 5,
+  "symbol": "MainActivity",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 198,
+  "symbol": "_DatePresets",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/statement/statement_download_screen.dart",
+   "line": 192,
+   "text": "const _DatePresets(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/ads/ad_duration.dart",
+  "line": 26,
+  "symbol": "AdDuration",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/ads/ad_purchase_state.dart",
+   "line": 158,
+   "text": "int get durationDays => AdDuration.daysInclusive(startDate, endDate);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/config/mapbox_config.dart",
+  "line": 22,
+  "symbol": "MapboxConfig",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 368,
+   "text": "await MapboxConfig.initialize();"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/theme/theme_colors.dart",
+  "line": 129,
+  "symbol": "PaymentColors",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/theme/app_theme.dart",
+   "line": 86,
+   "text": "paymentSuccess: PaymentColors.success,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/location_trust_service.js",
+  "line": 60,
+  "symbol": "LocationTrustService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 848,
+   "text": "RepositoryProvider<LocationTrustService>("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/connections/common/connection_type_info.dart",
+  "line": 13,
+  "symbol": "ConnectionTypeInfo",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/connections/common/favorite_connection_types.dart",
+   "line": 126,
+   "text": "final displayName = ConnectionTypeInfo.nameForValue(type, l10n);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/withdraw/withdraw_flow_screen.dart",
+  "line": 205,
+  "symbol": "_ProcessingView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/wallet/withdraw/withdraw_flow_screen.dart",
+   "line": 197,
+   "text": "return const _ProcessingView(key: ValueKey('processing'));"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/connections/session/connection_session_event.dart",
+  "line": 381,
+  "symbol": "SessionDisconnected",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/session/connection_session_event.dart",
+   "line": 384,
+   "text": "const SessionDisconnected(this.sessionId);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 1291,
+  "symbol": "SessionReportExporter",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+   "line": 1137,
+   "text": "SessionReportExporter.export(context);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/nms/notification_service.dart",
+  "line": 889,
+  "symbol": "InteractionType",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/repositories/nms/notification_repository.dart",
+   "line": 213,
+   "text": "Future<void> recordInteraction(String notificationId, InteractionType type);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/utils/geo_math.dart",
+  "line": 7,
+  "symbol": "GeoMath",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/disc/discovery/discovery_cubit.dart",
+   "line": 282,
+   "text": "final moved = GeoMath.haversineMeters(lastLat, lastLng, latitude, longitude);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/api/api_error.dart",
+  "line": 17,
+  "symbol": "_ApiErrorConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/api/api_error.dart",
+   "line": 326,
+   "text": "if (statusCode >= _ApiErrorConstants.clientErrorThreshold &&"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/utils/logger.js",
+  "line": 17,
+  "symbol": "AppLogger",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 37,
+   "text": "'AppLogger.info':     ('pii_leak',      'high'),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/synchronizer/sync_conflict_resolver.dart",
+  "line": 2,
+  "symbol": "SyncConflictResolver",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/connections/synchronizer/sync_service_impl.dart",
+   "line": 126,
+   "text": "final newState = SyncConflictResolver.mergeState("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/utils/responsive_utils.dart",
+  "line": 12,
+  "symbol": "ResponsiveUtils",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/core/utils/responsive_utils_test.dart",
+   "line": 26,
+   "text": "group('ResponsiveUtils - Constants', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/device_capability_service.dart",
+  "line": 127,
+  "symbol": "DeviceCapabilityService",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/services/connections/device_capability_service_test.dart",
+   "line": 12,
+   "text": "group('DeviceCapabilityService', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/common/pc_snackbar.dart",
+  "line": 17,
+  "symbol": "PcSnackBar",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/features/orders/ui/screens/cart_screen.dart",
+   "line": 448,
+   "text": "PcSnackBar.show("
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/two_factor_service.js",
+  "line": 115,
+  "symbol": "TwoFactorRequiredError",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "functions/routes/two_factor_routes.js",
+   "line": 54,
+   "text": "TwoFactorRequiredError,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/fms_wallet_features.dart",
+  "line": 14,
+  "symbol": "FmsWalletFeatures",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/oms/fms_oms_features.dart",
+  "line": 6,
+  "symbol": "FmsOmsFeatures",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 661,
+   "text": "FmsRegistry.instance.registerAll(FmsOmsFeatures.all);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/amenities_grid.dart",
+  "line": 11,
+  "symbol": "_AmenitiesGridConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/business/amenities_grid.dart",
+   "line": 81,
+   "text": "padding: const EdgeInsets.all(_AmenitiesGridConstants.paddingXLarge),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/analytics/user_analytics_service.dart",
+  "line": 855,
+  "symbol": "Features",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "tools/brain/system_tiered_index.py",
+   "line": 138,
+   "text": "name='Extended Features',"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "windows/runner/flutter_window.h",
+  "line": 12,
+  "symbol": "FlutterWindow",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "windows/runner/main.cpp",
+   "line": 27,
+   "text": "FlutterWindow window(project);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ads/ad_management_screen.dart",
+  "line": 52,
+  "symbol": "_AdManagementView",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ads/ad_management_screen.dart",
+   "line": 40,
+   "text": "child: const _AdManagementView(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/auth/forgot_password_screen.dart",
+  "line": 494,
+  "symbol": "_AnimatedBackground",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/auth/forgot_password_screen.dart",
+   "line": 134,
+   "text": "const _AnimatedBackground(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 551,
+  "symbol": "_Skeleton",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 148,
+   "text": "return _Skeleton(media: media, maxEdge: widget.maxEdge);"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/glow/glow_styles.dart",
+  "line": 20,
+  "symbol": "GlowStyles",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/bloc/connections/glow/glow_cubit.dart",
+   "line": 58,
+   "text": "final style = GlowStyles.styles[glow.glowType] ?? GlowStyles.defaultStyle;"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/onboarding/welcome_screen.dart",
+  "line": 308,
+  "symbol": "_WelcomeHeader",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/onboarding/welcome_screen.dart",
+   "line": 128,
+   "text": "const _WelcomeHeader(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "ios/Runner/AppDelegate.swift",
+  "line": 5,
+  "symbol": "AppDelegate",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "macos/Runner/AppDelegate.swift",
+   "line": 5,
+   "text": "class AppDelegate: FlutterAppDelegate {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/business/business_registration_service.dart",
+  "line": 52,
+  "symbol": "_BusinessRegistrationConstants",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/services/business/business_registration_service.dart",
+   "line": 114,
+   "text": "seconds: _BusinessRegistrationConstants.submitTimeoutSeconds,"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "ios/Runner/GeneratedPluginRegistrant.m",
+  "line": 219,
+  "symbol": "GeneratedPluginRegistrant",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "ios/Runner/AppDelegate.swift",
+   "line": 10,
+   "text": "GeneratedPluginRegistrant.register(with: self)"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/synchronizer/meditation_sync_service.dart",
+  "line": 4,
+  "symbol": "MeditationSyncService",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/business/loading_shimmer.dart",
+  "line": 4,
+  "symbol": "LoadingShimmer",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/type_defaults_screen.dart",
+  "line": 165,
+  "symbol": "_LoadingState",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+   "line": 158,
+   "text": "EmployeePaymentsStatus.loading => const _LoadingState(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_light.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsLight",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+  "line": 753,
+  "symbol": "_InfoSection",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "lib/ui/screens/pms/stripe_onboarding_screen.dart",
+   "line": 319,
+   "text": "const _InfoSection(),"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/connections/reactions/reaction_emojis.dart",
+  "line": 4,
+  "symbol": "ReactionEmojis",
+  "verdict": "FALSE-POSITIVE",
+  "why": "mentioned in code",
+  "site": {
+   "file": "test/unit/models/connections/reactions/reaction_emojis_test.dart",
+   "line": 11,
+   "text": "group('ReactionEmojis', () {"
+  },
+  "fw": null
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "database/migrations/20260910010000_m22_ml1_ml_signal_health_view.sql",
+  "line": 25,
+  "symbol": "ml_signal_health",
+  "verdict": "DEAD",
+  "why": "no executable mention",
+  "site": null,
+  "fw": null
+ }
+]

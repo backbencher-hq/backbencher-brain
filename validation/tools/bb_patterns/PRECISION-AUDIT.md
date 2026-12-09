@@ -225,3 +225,68 @@ function):
 `Everything.a` (line 15), which IS called at line 29, is **not** flagged — the owner
 cascade from PATT-013 is doing its job here too. The anti-pattern half of `scope:"all"` is
 sound on this sample; the false-positive problem is entirely in the orphan half.
+
+# Re-measurement after PATT-013 (the owner cascade) — requested by the Lead
+
+The Lead asked for the `orphaned_function` / `orphaned_class` precision numbers to be
+re-measured after the cascade fix, and for the before/after delta to go in the row.
+
+## Method (matched, and stated because the first attempt was not)
+
+Sampling both populations with the SAME seed (9001), 200 per rule, `orphaned_function` and
+`orphaned_class` only, then the identical oracle and the identical classifier. Result
+recorded in `work/precision-big-pre013.json` and `work/precision-big-current.json`.
+
+The first attempt used 60 per rule and TWO different classifiers across the pair; it
+produced a "regression" that was an artefact of both. The numbers above are the
+matched run; the smaller run is discarded and not quoted.
+
+## Result
+
+| population | n | genuinely dead | precision (95% CI, Wilson) |
+|---|---|---|---|
+| **BEFORE** PATT-013 | 394 | 36 | **9.1%** [6.7–12.4%] |
+| **AFTER** PATT-013 + PATT-015 | 318 | 34 | **10.7%** [7.8–14.6%] |
+
+By rule:
+
+| rule | before | after | change |
+|---|---|---|---|
+| `orphaned_function` | 6.5% (13/200) | 6.0% (12/200) | −0.5pp — flat |
+| `orphaned_class` | 11.5% (23/200) | **18.2%** (22/121) | **+6.7pp** |
+
+## What this does and does not prove — stated precisely
+
+**The `orphaned_class` delta is the direction the fix predicts but is NOT statistically
+significant at this sample size** (two-proportion z = 1.67, p = 0.095). Reporting it as a
+proven improvement would be exactly the kind of claim this lane has been refusing.
+
+**What IS exact, and is the stronger evidence:** the cascade's effect on the population it
+touched, measured over the whole census rather than a sample — **145 classes removed, and
+127/127 verified cleared by a consumer OUTSIDE the owner family, 0 over-clears**
+(`work/probe-cascade-audit2.mts`). Every class the cascade removed was genuinely used. That
+is a census-level result with no sampling error in it, and it is the proof the fix worked.
+
+**The `orphaned_function` number is the important bad news, and it did not move.** Only
+6% of function findings are genuinely dead. The noise is dominated by:
+- **generic-name collisions** (36 of 105 false positives in the matched sample):
+  `build`, `dispose`, `toString`, `copyWith`, `initialize`, `map` — a Flutter widget's
+  `build` is "mentioned" by every Python tool that greps for the word, and a `toString`
+  matches a string conversion in another language entirely.
+- **missed consumers** (30 of 105): real cross-file references the index never recorded —
+  `watchCountdown` declared in `countdown_repository_impl.dart:131` and called from
+  `countdown_repository.dart:13`. This is an ANALYZER defect, PATT-012's larger relative.
+- **same-file consumers** (29 of 105): the index saw a use but attributed it elsewhere.
+
+So the honest headline for the tool is unchanged and unwelcome: **its symbol findings are
+~10% precise, its file findings are ~85% precise, and the owner cascade improved the class
+rule without moving the function rule at all.** Function findings should not be presented
+to a reader as dead code without that number beside them.
+
+## Measurement caveat found while doing this
+
+The SampleApp index was reindexed by another lane mid-measurement (4.9 GB, mtime 06:45), so
+census figures taken either side of that are not comparable: an earlier post-PATT-015 run
+read **4,811** and the same tree now reads **5,466** stably across runs. Both are correct for
+their index; only figures from the same index may be compared. Every number in this section
+is from the 06:45 index.
