@@ -988,6 +988,26 @@ export namespace ASTEngine {
     return parsers.get(language)
   }
 
+  /**
+   * PRIME the synchronous cache with a parser the CALLER already owns.
+   *
+   * `getCachedParser` answers `undefined` when this process did not load the grammar itself, and the
+   * M14 fixture runner is exactly such a caller: it parses with its own `web-tree-sitter` instance
+   * and then calls `analyze()` directly, so an analyzer that reads a SIBLING file (the ruby lane's
+   * Gemfile manifest) found an empty cache and published no claim.
+   *
+   * The alternative was a text fallback for the manifest, and the yaml lane already ruled on that
+   * shape: a fallback is how the regex survives the rule that forbade it. Priming is the honest fix —
+   * it hands the analyzer the SAME parser the harness used, so the sibling is read by the real
+   * grammar rather than by a pattern.
+   *
+   * It does not create a parser, so it cannot become a second loading path: the caller must already
+   * hold one.
+   */
+  export function primeCachedParser(language: SupportedLanguage, parser: Parser): void {
+    parsers.set(language, parser)
+  }
+
   // Get parser for a specific language
   export async function getParser(language: SupportedLanguage): Promise<Parser> {
     await ensureWasmRegistry()
@@ -3010,6 +3030,7 @@ export const parseFile = ASTEngine.parseFile
 export const getParser = ASTEngine.getParser
 /** Synchronous companion to `getParser`: the parser already in the cache, or undefined. */
 export const getCachedParser = ASTEngine.getCachedParser
+export const primeCachedParser = ASTEngine.primeCachedParser
 
 /**
  * FLOW-ANNOTATED `.js` — RETRY WITH THE TYPESCRIPT GRAMMAR (then TSX).

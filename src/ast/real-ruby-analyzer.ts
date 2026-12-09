@@ -43,6 +43,7 @@
 import type { Node } from "web-tree-sitter"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import * as path from "node:path"
+import { stripLeadingScopeOperator, stripTrailingSlash, stripExtension, normalisePathSeparators } from "./lexical-name-normalisation"
 import { ASTEngine } from "./engine"
 import { fileClaimForTarget, FILE_CLAIM_MAX_BYTES } from "./file-claim"
 
@@ -510,6 +511,102 @@ const RUBY_TEST_DSL_BY_NAME: ReadonlyMap<string, (typeof RUBY_TEST_DSL)[number]>
  * An absent Gemfile yields an EMPTY set, and every claim that needs it then fires nowhere — the
  * claim never assumes a gem is available.
  */
+/**
+ * Walk a parsed Gemfile and report every gem it declares.
+ *
+ * THE SHAPE. `gem 'name'` and `gem('name')` are both a `call` node whose `method` field is the
+ * identifier `gem` and whose first argument is a string literal. The old line regex required the
+ * call to start the line and the name to be quoted on the SAME line; this reads the syntax, so an
+ * indented call, a parenthesised call, and a call carrying options all read the same way — and a
+ * `gem` inside a comment is not a node at all, which is the bug that motivated this.
+ *
+ * `group :development do ... end` needs no special handling: the calls inside it are still calls,
+ * and this function reports the declared NAME only. Which group a gem sits in is a fact the
+ * dependency-membership claim does not ask about.
+ */
+function collectGemfileDeclarations(root: any, add: (name: string) => void): void {
+  const stack: any[] = [root]
+  while (stack.length > 0) {
+    const node = stack.pop()
+    if (!node) continue
+    if (node.type === "call") {
+      const method = node.childForFieldName("method")
+      if (method && method.type === "identifier" && method.text === "gem") {
+        const first = firstStringArgumentOf(node)
+        if (first !== null) add(first)
+      }
+    }
+    const n = node.namedChildCount ?? 0
+    for (let i = 0; i < n; i++) stack.push(node.namedChild(i))
+  }
+}
+
+/**
+ * Walk a parsed `.gemspec` and report every declared dependency.
+ *
+ * THE THREE FORMS ARE ONE NODE SHAPE. `add_dependency`, `add_runtime_dependency` and
+ * `add_development_dependency` are all `call` nodes distinguished only by the method name, which is
+ * why the old regex had to spell the alternation `add_(?:runtime_|development_)?dependency`. Here
+ * the method name is read and matched against a closed set, so a made-up `add_optional_dependency`
+ * cannot slip through a pattern that happens to be loose.
+ */
+const GEMSPEC_DEPENDENCY_METHODS = new Set([
+  "add_dependency",
+  "add_runtime_dependency",
+  "add_development_dependency",
+])
+
+function collectGemspecDeclarations(root: any, add: (name: string) => void): void {
+  const stack: any[] = [root]
+  while (stack.length > 0) {
+    const node = stack.pop()
+    if (!node) continue
+    if (node.type === "call") {
+      const method = node.childForFieldName("method")
+      if (method && method.type === "identifier" && GEMSPEC_DEPENDENCY_METHODS.has(method.text)) {
+        const first = firstStringArgumentOf(node)
+        if (first !== null) add(first)
+      }
+    }
+    const n = node.namedChildCount ?? 0
+    for (let i = 0; i < n; i++) stack.push(node.namedChild(i))
+  }
+}
+
+/**
+ * The text of a call's FIRST argument, when that argument is a string literal — the gem name in
+ * `gem "rack"` and in `add_dependency "rack", "~> 3.0"`.
+ *
+ * A symbol or an interpolated string is not a name this claim can use, so those return null rather
+ * than a guessed spelling. The Ruby grammar spells a string as `string` with `string_content`
+ * children; the quotes are not part of the node's content text, which is why no de-quoting is
+ * needed here.
+ */
+function firstStringArgumentOf(callNode: any): string | null {
+  let list: any = callNode.childForFieldName("arguments")
+  if (!list) {
+    const n = callNode.namedChildCount ?? 0
+    for (let i = 0; i < n; i++) {
+      const c = callNode.namedChild(i)
+      if (c && c.type === "argument_list") { list = c; break }
+    }
+  }
+  if (!list) return null
+  const count = list.namedChildCount ?? 0
+  for (let i = 0; i < count; i++) {
+    const arg = list.namedChild(i)
+    if (!arg) continue
+    if (arg.type === "string") {
+      const content = arg.text
+      const inner = content.length >= 2 ? content.slice(1, -1) : ""
+      if (inner.length === 0 || inner.includes("#{")) return null
+      return inner
+    }
+    return null
+  }
+  return null
+}
+
 const RUBY_GEMFILE_CACHE = new Map<string, Set<string>>()
 export function rubyDeclaredGems(projectRoot: string | undefined): Set<string> {
   const empty = new Set<string>()
@@ -519,18 +616,43 @@ export function rubyDeclaredGems(projectRoot: string | undefined): Set<string> {
   const gems = new Set<string>()
   const add = (n: string): void => { if (n.length > 0) gems.add(n) }
   try {
-    const manifest = path.join(projectRoot, "Gemfile")
-    if (existsSync(manifest)) {
-      const text = readFileSync(manifest, "utf8")
-      for (const line of text.split(/\r?\n/)) {
-        const m = /^\s*gem\s*[( ]\s*['"]([^'"]+)['"]/.exec(line)
-        if (m) add(m[1])
-      }
+    // THE MANIFEST IS RUBY SOURCE, SO IT IS PARSED AS RUBY.
+    //
+    // This block used to be three regular expressions over the manifest's LINES, and the no-regex
+    // rule is not a style preference: `gem 'x'` inside a comment, or the string "gem 'x'" inside a
+    // description, both matched, and a `gem` call split across lines did not. A Gemfile is a Ruby
+    // program whose DSL is method calls, and the grammar already knows that.
+    //
+    // `analyze()` is synchronous, so this reads the parser the engine has ALREADY loaded to parse
+    // the .rb file being analyzed (`getCachedParser`, the precedent the yaml lane set). No cached
+    // parser means no manifest claim — an unresolved sibling, never a text fallback.
+    const parser = ASTEngine.getCachedParser("ruby" as any)
+    if (!parser) {
+      // NO CACHED PARSER IS AN UNRESOLVED SIBLING, exactly as the yaml lane ruled — never a text
+      // match. The one caller that reaches this state is a harness that parses with its OWN
+      // tree-sitter instance and calls `analyze()` directly (the M14 fixture runner does), so the
+      // engine's cache is empty even though a parser exists in the process. The claim then fires
+      // nowhere and the fixture's expectations say so loudly, which is the correct failure.
+      RUBY_GEMFILE_CACHE.set(projectRoot, gems)
+      return gems
     }
-    for (const entry of readdirSync(projectRoot)) {
-      if (!entry.endsWith(".gemspec")) continue
-      const text = readFileSync(path.join(projectRoot, entry), "utf8")
-      for (const m of text.matchAll(/add_(?:runtime_|development_)?dependency\s*\(?\s*['"]([^'"]+)['"]/g)) add(m[1])
+    {
+      const manifest = path.join(projectRoot, "Gemfile")
+      if (existsSync(manifest)) {
+        try {
+          const tree: any = parser.parse(readFileSync(manifest, "utf8"))
+          try { if (tree?.rootNode) collectGemfileDeclarations(tree.rootNode, add) } catch { /* a tree we cannot read is not a claim */ }
+          finally { try { tree?.delete?.() } catch { /* leak the arm pays for */ } }
+        } catch { /* unreadable manifest, no claim */ }
+      }
+      for (const entry of readdirSync(projectRoot)) {
+        if (!entry.endsWith(".gemspec")) continue
+        try {
+          const tree: any = parser.parse(readFileSync(path.join(projectRoot, entry), "utf8"))
+          try { if (tree?.rootNode) collectGemspecDeclarations(tree.rootNode, add) } catch { /* skip */ }
+          finally { try { tree?.delete?.() } catch { /* leak paid for */ } }
+        } catch { /* unreadable gemspec, no claim */ }
+      }
     }
   } catch { /* no manifest, no claim */ }
   RUBY_GEMFILE_CACHE.set(projectRoot, gems)
@@ -883,7 +1005,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         // `qualifiedName` and carried onto the body frames so a nested declaration can build
         // its own. `rawName` may itself be qualified (`class Inner::Deep`), which resolves
         // RELATIVE to the enclosing scope exactly as `rubyReopenIdentity` does.
-        const classFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + rawName.replace(/^::/, "")
+        const classFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + stripLeadingScopeOperator(rawName)
 
         const superClass = this.extractSuperclass(node)
         const isRailsModel = this.isRailsModelName(superClass)
@@ -1056,7 +1178,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
         const rawName = nameNode.text
         const { name, owner: effOwner } = rubyReopenIdentity(rawName, owner)
         const sepIdx = rawName.lastIndexOf("::")
-        const moduleFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + rawName.replace(/^::/, "")
+        const moduleFq = (scopePath !== undefined && scopePath.length > 0 ? `${scopePath}::` : "") + stripLeadingScopeOperator(rawName)
 
         const sym: ASTEngine.UniversalSymbol = {
           ...(effOwner !== undefined && effOwner.length > 0 ? { qualifiedName: moduleFq } : {}),
@@ -2133,7 +2255,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       const parentScope = parentScopes.values().next().value
       const qualifiedPath = parentScope ? `${parentScope}::${leaf}` : leaf
       return (written.includes("::")
-        ? written.replace(/^::/, "") === qualifiedPath
+        ? stripLeadingScopeOperator(written) === qualifiedPath
         : parentScope === "" || parentScope === scopes.values().next().value) ? leaf : undefined
     }
     for (const s of symbols) {
@@ -2144,7 +2266,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
       const leaf = this.leafName(writtenBase)
       const baseNamespaces = namespacesByLeaf.get(leaf)
       const qualified = writtenBase.includes("::")
-      const candidate = writtenBase.replace(/^::/, "")
+      const candidate = stripLeadingScopeOperator(writtenBase)
       const localBase = localParent(s.ownerName, writtenBase) !== undefined
       // Self-collision guard (master-review 2026-09, RUBD14): a namespaced
       // reopen like `class Rake::TestCase < Test::Unit::TestCase` leaf-
@@ -3646,7 +3768,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // -> 645,690). The leaf is what the store can answer; the written path is kept in
     // `ownerWritten` so nothing the source said is discarded.
     const writtenOwner = writtenReceiverType !== undefined
-      ? writtenReceiverType.replace(/^::/, "")
+      ? stripLeadingScopeOperator(writtenReceiverType)
       : selfReceiver && owner ? owner : undefined
     const ownerKey = writtenOwner !== undefined ? this.leafName(writtenOwner) : undefined
     // A MEMBER CALL ON A CLASS THE INTERPRETER DEFINES CITES THE LANGUAGE (ruby lane, 2026-11-29).
@@ -3718,7 +3840,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
   private rubyTestDslClaim(name: string): Record<string, unknown> {
     const family = RUBY_TEST_DSL_BY_NAME.get(name)
     if (family === undefined) return {}
-    const filePath = String(this.claimFilePath ?? "").replace(/\\/g, "/")
+    const filePath = normalisePathSeparators(String(this.claimFilePath ?? ""))
     const testCode = filePath.includes("/spec/") || filePath.includes("/test/") ||
       filePath.endsWith("_spec.rb") || filePath.endsWith("_test.rb")
     if (!testCode) return {}
@@ -3737,7 +3859,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
    */
   private rubyGemModuleClaim(writtenReceiver: string | undefined, name: string): Record<string, unknown> {
     if (writtenReceiver === undefined) return {}
-    const root = writtenReceiver.replace(/^::/, "").split("::")[0]?.trim() ?? ""
+    const root = stripLeadingScopeOperator(writtenReceiver).split("::")[0]?.trim() ?? ""
     if (root.length === 0) return {}
     const declared = rubyDeclaredGems(this.claimProjectRoot)
     const lower = root.toLowerCase()
@@ -3878,7 +4000,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     const projectRoot = this.claimProjectRoot
     const filePath = this.claimFilePath
     if (projectRoot === undefined || filePath === undefined) return null
-    const bare = written.replace(/\/$/, "")
+    const bare = stripTrailingSlash(written)
     if (bare.length === 0) return null
     // THE GUARD IS THE ONE THAT FOLDS, so every spelling is handed to it as WRITTEN
     // and comes back joined and normalised — never pre-joined here. MEASURED while this
@@ -3933,7 +4055,7 @@ export class RealRubyAnalyzer implements ASTEngine.LanguageAnalyzer {
     // extension, no project escape and the admission cap, so an ancestor with no such file
     // contributes nothing.
     {
-      const relDir = path.relative(projectRoot, path.dirname(filePath)).replace(/\\/g, "/")
+      const relDir = normalisePathSeparators(path.relative(projectRoot, path.dirname(filePath)))
       if (!relDir.startsWith("..") && relDir !== ".") {
         const parts = relDir.split("/").filter((x) => x.length > 0 && x !== ".")
         for (let i = parts.length; i > 0; i--) {
@@ -4430,7 +4552,7 @@ private rubyNameFromLiteral(node: Node): string | undefined {
     if (process.env.BB_RUBY_INDEX_CONSUME !== "1") return undefined
     const index = (context as any)?.projectIndex as import("./project-index").ProjectIndex | undefined
     if (!index || index.complete !== true) return undefined
-    const indexKey = (name: string): string => name.replace(/^::/, "")
+    const indexKey = (name: string): string => stripLeadingScopeOperator(name)
     const hasType = (name: string): boolean => index.typeKinds.has(indexKey(name))
     const membersOf = (name: string): Set<string> | undefined =>
       index.typeMembers.get(indexKey(name))
@@ -4634,7 +4756,7 @@ private rubyNameFromLiteral(node: Node): string | undefined {
   private stdlibRequireClaim(written: string): Record<string, unknown> {
     const name = written.trim()
     if (name.length === 0 || name.includes("..") || name.startsWith("/")) return {}
-    const bare = name.replace(/\.rb$/, "")
+    const bare = stripExtension(name, ".rb")
     if (!RUBY_STDLIB_REQUIRES.has(bare)) return {}
     return { languageNamespace: [name, "stdlib"], languageNamespacePolicy: "strict-absent" }
   }
@@ -4655,7 +4777,7 @@ private rubyNameFromLiteral(node: Node): string | undefined {
       if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") continue
       out += ch
     }
-    return out.replace(/^::/, "")
+    return stripLeadingScopeOperator(out)
   }
 
   /**
@@ -4671,7 +4793,7 @@ private rubyNameFromLiteral(node: Node): string | undefined {
    * makes.
    */
   private coreClassClaim(leaf: string): Record<string, unknown> {
-    const name = leaf.replace(/^::/, "")
+    const name = stripLeadingScopeOperator(leaf)
     if (name.includes("::") || name.includes(".")) return {}
     const namespace = RUBY_CORE_CLASSES.has(name)
       ? "Core"
@@ -4784,7 +4906,7 @@ private rubyNameFromLiteral(node: Node): string | undefined {
     if (written.length === 0 || !this.isStaticSuperclassName(written)) return undefined
     const leaf = this.leafName(written)
     if (leaf.length === 0) return undefined
-    const bare = written.replace(/^::/, "")
+    const bare = stripLeadingScopeOperator(written)
     return bare === leaf ? [leaf] : [bare, leaf]
   }
 
