@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotations",
+  "measurement": "answer quality with a denominator (precision/recall vs a declared ground truth)",
+  "generatedAt": "2026-12-09T23:48:12.542Z",
+  "fixture": "<corpus-root>/mcp/backbencher-brain/validation/tools/bb_annotations/fixtures/deep",
+  "projectId": "fb2c2486ee36f6185c8fa5492b2fc8eb99960af5",
+  "method": "The intended note set is computed from the WRITTEN DECLARATION, never by re-running the handler's query; scoring compares location identity (symbol_name, symbol_path).",
+  "aggregate": {
+    "queries": 12,
+    "precision": 1,
+    "recall": 1,
+    "truePositives": 31,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "rowsIntended": 31,
+    "rowsReturned": 31,
+    "exactSetMatches": 12,
+    "boundHonest": 12
+  },
+  "ordering": {
+    "identicalAcrossReads": true,
+    "newestFirst": true,
+    "noDuplicates": true,
+    "idsTiebreakWithinTimestamp": true
+  },
+  "perQuery": [
+    {
+      "symbol": "Widget.render",
+      "label": "symbol: qualified Widget.render",
+      "intended": 2,
+      "returned": 2,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 2,
+        "total": 2,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "render",
+      "label": "symbol: simple render",
+      "intended": 3,
+      "returned": 3,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 3,
+        "total": 3,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "Container.run",
+      "label": "symbol: member Container.run (unannotated)",
+      "intended": 0,
+      "returned": 0,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 0,
+        "total": 0,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "duplicate",
+      "path": "src/alpha.ts",
+      "label": "symbol+path: duplicate in alpha",
+      "intended": 1,
+      "returned": 1,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 1,
+        "total": 1,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "duplicate",
+      "path": "src/beta.ts",
+      "label": "symbol+path: duplicate in beta",
+      "intended": 1,
+      "returned": 1,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 1,
+        "total": 1,
+        "truncated": false
+      }
+    },
+    {
+      "path": "src/alpha.ts",
+      "label": "path only: src/alpha.ts (scoped)",
+      "intended": 3,
+      "returned": 3,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 3,
+        "total": 3,
+        "truncated": false
+      }
+    },
+    {
+      "path": "src/alpha.ts",
+      "includeNameLevel": true,
+      "label": "path only: src/alpha.ts (widened)",
+      "intended": 6,
+      "returned": 6,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 6,
+        "total": 6,
+        "truncated": false
+      }
+    },
+    {
+      "path": "src/gamma.ts",
+      "label": "path only: src/gamma.ts (scoped)",
+      "intended": 1,
+      "returned": 1,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 1,
+        "total": 1,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "ComputeTotal",
+      "label": "symbol: Go ComputeTotal",
+      "intended": 1,
+      "returned": 1,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 1,
+        "total": 1,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "compute_total",
+      "label": "symbol: Python/Rust compute_total (2 files, one name)",
+      "intended": 2,
+      "returned": 2,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 2,
+        "total": 2,
+        "truncated": false
+      }
+    },
+    {
+      "limit": 200,
+      "label": "project-wide (limit 200)",
+      "intended": 11,
+      "returned": 11,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 11,
+        "total": 11,
+        "truncated": false
+      }
+    },
+    {
+      "symbol": "NothingLikeThisExists",
+      "label": "absent symbol (negative control)",
+      "intended": 0,
+      "returned": 0,
+      "precision": 1,
+      "recall": 1,
+      "exactSetMatch": true,
+      "boundHonest": true,
+      "falsePositives": [],
+      "falseNegatives": [],
+      "declared": {
+        "count": 0,
+        "total": 0,
+        "truncated": false
+      }
+    }
+  ],
+  "status": "verified"
+}
