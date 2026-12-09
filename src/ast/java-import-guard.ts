@@ -197,7 +197,7 @@ export function applyJavaOverrideSelfEdgeRefusal(
     `UPDATE brain_relationship
         SET target_symbol_id = NULL, is_cross_file = 0,
             metadata = json_set(COALESCE(metadata, '{}'),
-              '$.bindingPolicy', ${OVERRIDE_SELF_EDGE_POLICY},
+              '$.bindingPolicy', '${OVERRIDE_SELF_EDGE_POLICY}',
               '$.reasonCode', 'an-override-edge-must-name-the-overridden-member-in-an-ancestor-and-this-row-named-its-own-declaration',
               '$.refusedOverrideDeclaringType', json_extract(COALESCE(metadata, '{}'), '$.declaringType'))
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
@@ -628,7 +628,7 @@ export function applyJavaOverrideDeclaringTypeRebind(
           AND r.relationship_type = 'overrides'
           AND r.target_symbol_id IS NULL
           AND f.language = 'java'
-          AND json_extract(r.metadata, '$.bindingPolicy') = ${OVERRIDE_SELF_EDGE_POLICY}`,
+          AND json_extract(r.metadata, '$.bindingPolicy') = '${OVERRIDE_SELF_EDGE_POLICY}'`,
     )
     .all(projectId) as { id: string; memberName: string; ownerName: string | null; declaringType: string | null }[]
 
