@@ -1,0 +1,181 @@
+{
+ "actionable": 11,
+ "total": 25,
+ "rows": [
+  [
+   "orphaned_class",
+   "PhosphorIconsDuotone",
+   "_local/phosphor_flutter_patched",
+   "no",
+   "vendored"
+  ],
+  [
+   "orphaned_class",
+   "PhosphorIconsRegular",
+   "_local/phosphor_flutter_patched",
+   "no",
+   "vendored"
+  ],
+  [
+   "orphaned_class",
+   "PhosphorIconsLight",
+   "_local/phosphor_flutter_patched",
+   "no",
+   "vendored"
+  ],
+  [
+   "orphaned_class",
+   "PhosphorIconsFill",
+   "_local/phosphor_flutter_patched",
+   "no",
+   "vendored"
+  ],
+  [
+   "orphaned_class",
+   "PhosphorIconsThin",
+   "_local/phosphor_flutter_patched",
+   "no",
+   "vendored"
+  ],
+  [
+   "orphaned_class",
+   "DistributionPointsScreen",
+   "lib/features/brand",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_class",
+   "DisputeCubit",
+   "lib/features/wallet",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "COLLECT",
+   "_dev",
+   "no",
+   "throwaway probe"
+  ],
+  [
+   "orphaned_function",
+   "PlatformPage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_function",
+   "BusinessLayout",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_function",
+   "FmsBillingInner",
+   "website/src/app",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "AdminLoginPage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_class",
+   "FmsWalletFeatures",
+   "lib/features/wallet",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "localize",
+   "lib/core/errors",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "BusinessOpenGraphImage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_function",
+   "OpenGraphImage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_class",
+   "SessionOfflineBanner",
+   "lib/widgets",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_class",
+   "MapBottomControls",
+   "lib/ui/widgets",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "RefundPage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_class",
+   "CategoryFilter",
+   "lib/ui/widgets",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "AdRequestPage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_function",
+   "FmsPage",
+   "website/src/app",
+   "no",
+   "framework entry"
+  ],
+  [
+   "orphaned_class",
+   "SimilarityAnalyzer",
+   "tools/brain",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_class",
+   "NearbySessionDiscovery",
+   "lib/ui/widgets",
+   "yes",
+   "live code"
+  ],
+  [
+   "orphaned_function",
+   "verifyCurrency",
+   "functions/scripts",
+   "yes",
+   "live code"
+  ]
+ ]
+}

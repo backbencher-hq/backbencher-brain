@@ -151,11 +151,15 @@ in a language with 32% call resolution is *not* more trustworthy than a 70% one.
   `SessionOfflineBanner`, `MapBottomControls`, `CategoryFilter`, `NearbySessionDiscovery`,
   `verifyCurrency`) are plausible.
 
-**Measured: 8 of the top 25 (32%) are actionable.** The top page leads with vendored
-code and framework entry points because ranking is `confidence DESC, linesOfCode DESC`,
-and the vendored `PhosphorIconsDuotone` is the largest file in the repo. **Ranking does
-not model "is this the thing a human should look at first"** — a generated 9,069-line
-icon file outranks a genuinely dead 60-line widget.
+**Measured: 11 of the top 25 (44%) are actionable**, recorded row by row in
+`work/ranking-measured.json`. The 14 that are not: **5 vendored** (`_local/phosphor_flutter_patched`),
+**8 framework entry points** (`page.tsx`/`layout.tsx`/`opengraph-image.tsx`), **1 throwaway
+probe** (`_dev/*.mjs`).
+
+The top page leads with vendored code and framework entry points because ranking is
+`confidence DESC, linesOfCode DESC`, and the vendored `PhosphorIconsDuotone` is a 9,069-line
+file — the largest in the repo. **Ranking does not model "is this the thing a human should
+look at first"**: a generated 9,069-line icon file outranks a genuinely dead 60-line widget.
 
 ## False-positive classes, with fix shape
 
@@ -175,3 +179,49 @@ another**. Framework entry points are ~20% of the sample, not half. The dominant
 positive is not framework code at all: it is **ordinary, genuinely-used classes whose
 consumers were recorded against their members**. That class is 35% of `orphaned_class`
 and it is fixable, so it is filed as the top priority below.
+
+## A fourth mechanism, found while measuring `scope:"all"`: the import channel can be 0%
+
+On a **freshly indexed** TypeScript project (201 files / 2,400 functions, built by this
+build), the tool reports **1,400 of 2,400 functions orphaned (58%)** for a codebase where
+every file imports and calls its neighbour. The tool's own answer line explains it and
+contradicts itself in one sentence:
+
+```
+imports: 200 row(s), 0 attributed to a file, 0 resolved by THIS ENGINE'S path-walk,
+         0 file(s) cleared; store: 200 of 200 import edge(s) carry a bound target_symbol_id
+```
+
+Measured cause (`work/probe-nullsrc.mts`): **all 200 `imports` relationship rows carry
+`source_symbol_id = NULL`**, so the engine's path-walk has no importer to resolve from. The
+second channel it already reads — `brain_import.file_id` — is populated on **200 of 200**
+rows, which is why the store looks fine and the engine does not.
+
+The tool **does** print both numbers and tells the reader they are not meant to agree,
+which is honest. What it does not say is that a 0% engine-side attribution makes the whole
+file-clearing channel inert and the census meaningless for that project. That is PATT-015.
+
+### Why this matters for the "low-resolution language" question in the brief
+
+The brief asks the tool to *say* when a low-resolution language produces garbage orphans
+(dart 49.4%, js 44.3%, python 32.3%, ts 13.9%, tsx 4.1% call resolution). It does not. The
+nearest thing is the `importResolution` block, which reports the **import** channel's
+attribution rate, not the **call** resolution rate — and as this fixture shows, those
+diverge completely (imports: 100% store-resolved; in-engine: 0%; call resolution: unknown
+and unreported). A per-language call-resolution figure would let a reader discount a
+14%-resolved TSX page instead of trusting it.
+
+## `scope:"all"` — the anti-pattern rules are true
+
+Verified on a purpose-built fixture (`work/allscope/anti.py`, 12-method class, 8-parameter
+function):
+
+```
+[warning] god-class @ anti.py:14 (80%)              CORRECT — Everything has 12 methods
+[warning] long-parameter-list @ anti.py:1 (70%)     CORRECT — over_parameterised takes 8
+[info]    orphaned_function @ anti.py:28 (70%)      CORRECT — used() is never called
+```
+
+`Everything.a` (line 15), which IS called at line 29, is **not** flagged — the owner
+cascade from PATT-013 is doing its job here too. The anti-pattern half of `scope:"all"` is
+sound on this sample; the false-positive problem is entirely in the orphan half.
