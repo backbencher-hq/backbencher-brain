@@ -14,6 +14,15 @@ const CASES = [
     src: `function h(req) {\n  const cmd = req.query.cmd;\n  return exec(cmd);\n}\n` },
   { id: "NEG tainted-argv-entry", expectLead: true,
     src: `function h(req) {\n  return execFile("ls", [req.query.dir]);\n}\n` },
+  // exec/execSync take (SHELL_STRING, options); argument 1 is ALWAYS the options
+  // object and never an argv array, so it cannot carry a command. Found as a
+  // RESIDUAL false positive in the corpus AFTER the first SEC-005 fix.
+  { id: "execSync-options-only", expectLead: false,
+    src: `function sh(cmd) {\n  return execSync(\`\${cmd} 2>&1\`, { cwd: ROOT, env: { ...process.env } });\n}\n` },
+  { id: "exec-options-only", expectLead: false,
+    src: `function sh(cmd) {\n  return exec(cmd, { env: { ...process.env } });\n}\n` },
+  { id: "NEG exec-tainted-shell", expectLead: true,
+    src: `function h(req) {\n  const c = req.query.cmd;\n  return exec(c);\n}\n` },
   { id: "NEG tainted-shell-string", expectLead: true,
     src: `function h(req) {\n  const dir = req.query.dir;\n  return spawn("sh", ["-c", "ls " + dir]);\n}\n` },
 ]

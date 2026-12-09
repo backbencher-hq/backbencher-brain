@@ -383,8 +383,23 @@ export function selectSinkArguments(sink: SecuritySinkMatch): FlowCandidate[] {
     return last ? [asCandidate("argument", last.index, last)] : []
   }
   if (sink.argumentSelector === "argv") {
+    // `exec`/`execSync` take (SHELL_STRING, options) — argument 1 is ALWAYS the
+    // options object, never an argv array, so it is not a command carrier. A
+    // residual measured false positive: `execSync(`${cmd} 2>&1`, { cwd, env })`
+    // reported the options object as the command because it happened to be
+    // index 1.
+    //
+    // `spawn`/`execFile`/`fork` take (PROGRAM, ARGV_ARRAY, options), so for them
+    // index 1 IS argv and must be kept.
+    // The callee is the text BEFORE the opening paren, so anchor at the START:
+    // an end-anchored test never matches (callText includes the arguments) and
+    // would silently leave this branch dead.
+    const callee = sink.callText.trim().slice(0, Math.max(0, sink.callText.trim().indexOf("(")))
+    const calleeName = callee.slice(callee.lastIndexOf(".") + 1)
+    const shellOnly = calleeName === "exec" || calleeName === "execSync"
+    const maxIndex = shellOnly ? 0 : 1
     return sink.arguments
-      .filter((argument) => argument.index <= 1)
+      .filter((argument) => argument.index <= maxIndex)
       .map((argument) => asCandidate("argument", argument.index, argument))
   }
   if (sink.argumentSelector === "all") {

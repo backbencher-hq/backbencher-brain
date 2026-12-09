@@ -408,10 +408,10 @@ deliberate.** The census is the acceptance test and it moved:
 
 | | before | after | delta |
 |---|---|---|---|
-| **all leads** | **42** | **10** | −32 (−76%) |
+| **all leads** | **42** | **9** | −33 (−79%) |
 | `functions/` (product) | **7** | **0** | −7 |
 | `_dev/` | 30 | 8 | −22 |
-| `database/` | 5 | 2 | −3 |
+| `database/` | 5 | 1 | −4 |
 | measured precision (hand-audited) | 4.8% | — | not yet re-earned |
 
 **Every class the audit measured is closed except SEC-004's corpus wiring:** SEC-005
@@ -427,10 +427,12 @@ so that row says PARTIALLY FIXED and its share of the census has not moved.** SE
 SEC-003 re-measured, SEC-013 filed (3,242 files in `leads`-tier languages produce zero leads and
 the answer cannot say why), SEC-012 filed (two `m72` gates red for reasons older than this lane).
 
-**What the remaining 10 are:** 8 in `_dev/` proof scripts and 2 in `database/` tooling, i.e. ordinary
+**What the remaining 9 are:** 8 in `_dev/` proof scripts and 1 in `database/` tooling, i.e. ordinary
 CLI-argument and committed-fixture shapes in developer scaffolding. The tool no longer cries wolf
-about product code — but 10 leads over 21 lead-producing files is still not a surface worth a
-reviewer's morning, and **the declaration is not being weakened to match that**.
+about product code — but 9 leads over 21 lead-producing files is still not a surface worth a
+reviewer's morning, and **the declaration is not being weakened to match that**. A final independent
+sweep of the surviving 9 found ONE residual false positive (`exec(cmd, {env})` reporting its options
+object) which is now fixed and gated, and the other 8 were re-read against source and stand.
 
 **The lane's own seven security gates are all green** (`verify-security-contract` 28/28,
 `verify-security-handler` 68/68, `verify-security-adversarial` 69/69, `verify-security-docs` 25/25,
