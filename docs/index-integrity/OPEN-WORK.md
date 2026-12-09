@@ -209,3 +209,94 @@ Against the 4,229 qualified-receiver wrong rows:
 `Foo.bar()` is a type name the SOURCE ALREADY WROTE; resolving it is not inference, it is refusing to
 discard a fact. The other half needs return-type inference — a type checker this campaign does not
 have — and becomes a **declared limit**, not a hole.
+
+---
+
+## 10. Closed since this ledger was written (2026-12-09, second pass)
+
+### `OW-1` / `OW-2` GO — CLOSED by re-measurement, not by editing a claim
+The committed closure named **51 slice files that do not exist on disk**; its 50,589 population had no
+backing artifact. The 51 surviving logs were a different, per-repository arm covering 9 of 27 repos.
+
+Re-run over the real root (`<corpus-root>/bb_tests/repositories`, 49,915 admitted) as **34
+contiguous `--offset` chunks of 1,500** over the sorted admitted list:
+```
+CLOSURE EXACT: 5,978,848 = 5,978,848 over 34 slices covering 0..49,915
+resolved 3,113,187 + amb(decl) 1,531,004 + unresolved 969,100 + extOK 365,557
+14 types · unclassed 0 · 2,500,104 walls in 10 cause rulings
+```
+A SECOND generator defect surfaced: `go-declaration.ts` hard-coded `SLICES = .tmp-go/slices` — the
+original arm's directory — so it read one run's evidence and another run's totals. Now
+`BB_GO_SLICES`, falling back to what the closure names. **A generator that reads one run's totals and
+another run's evidence cannot produce a declaration.**
+Commit `17fb696e0`. **Completion gate: 50 of 50 DONE.**
+
+### `OW-3` EN-4 — CLOSED
+`binding_quality` exists as a VIRTUAL generated column from ONE tier table
+(`src/brain/binding-quality.ts`, 18 bases / 18 distinct keys). Both readers now
+`ORDER BY r.binding_quality ASC`. Proven on the real lodash store: the strongest binding
+(`r1-qualified-name`, tier 40) was ranked THIRD under the old order, behind two unclassified rows,
+because `confidence` tied at 0.9; it is first now. Commits `639d6b2cb`, `8f21795f0`.
+
+**AND A DEFECT IN THE FIX ITSELF, caught by auditing rather than trusting:** the column was added
+only through the ALTER that runs on EXISTING stores, so a fresh database had no such column —
+`pragma_table_xinfo` returned 0 on a new 5-file store and every reader would have failed with
+"no such column". The fix worked on old stores and broke new ones, precisely backwards. Now declared
+in the CREATE TABLE too, with the expression substituted from the one tier table rather than typed
+twice.
+
+### `B-13` THE r1 SCOPING GUARD COULD NOT SEE THE IMPORT THAT CONTRADICTED IT — CLOSED
+A reporter described it; it reproduced on the first try:
+```
+pkg/util.py: def helper()      other/util.py: def helper()
+app.py: from pkg.util import helper ; helper()   -> bound to other/util.py
+```
+Four defects in sequence, each hiding the next:
+1. **The reachability test accepted a BASENAME as a module identity** — an import of `pkg.util`
+   "reached" `other/util`, so the guard left the wrong row.
+2. **The rebind ran after the withdrawal in the wrong order**, and its UPDATE is guarded on
+   `target_symbol_id IS NULL`, so it could never fire.
+3. **The import lookup joined `source_symbol_id` to `brain_file`** — a SYMBOL id used as a FILE id,
+   the same confusion recorded four times in this ledger.
+4. **The guard's row SELECT never fetched `target_external`**, so the leaf arrived as `""` and the
+   lookup searched for a specifier ending in `:`. This is what "rebound 0, withdrew 1" reported for
+   four attempts.
+
+Verified on the fixture: `calls | helper | pkg/util.py | import-rebound`, log
+`r1 scoping: withdrew 0, rebound 1`. Commit `cf6c0d998`.
+
+### `S-4` THE OVERRIDE SELF-EDGE — portable rule BUILT, awaiting wiring
+`src/ast/override-self-edge-refusal.ts`, language-agnostic, proven read-only on three stores:
+```
+kotlin  2,685 -> 0      withdrawn 2,685   kept 17
+scala     248 -> 94     withdrawn   154   kept 94
+java      871 -> 871    withdrawn     0   (idempotence: already fixed)
+```
+Four mutants all RED; the reverted guard restores the self-edges. **Scope is `overrides` only and
+that was checked, not assumed:** `implements` has zero self-edges in all three stores, and Scala's
+4 `extends` self-edges are self-type annotations (`trait X { self: Y => }`), a different construct.
+**The non-obvious requirement:** `applyJavaOverrideDeclaringTypeRebind` selects its population by the
+literal string `refused-override-self-edge`, so a portable guard inventing its own marker would have
+silently disarmed the 45-row java rebind. The marker is now an exported constant.
+
+### `B-12` JAVA `Foo.bar()` — measured and shipped, and the earlier number was mislabelled
+Store-wide it is **9,820 rows, not 1,492** — the 1,492 was over the 2.21% ORACLE SAMPLE. The
+condition that matters is P2: scoping the type lookup to the source's own reactor. Guava declares
+`RegularImmutableMap` twice; a project-wide lookup collapses 9,820 to **20**.
+```
+resolved 289,019 -> 283,174 (-5,845 refused on overload ambiguity)
+oracle OK 1,923 -> 2,374 (+451)     oracle WRONG 4,460 -> 3,598 (-862)
+wrong rate 69.87% -> 60.25% (-9.62 pts)
+```
+
+### `B-7` TYPESCRIPT — freeze granted, store still `partial`
+Six attempts, every kill the same mechanism (another lane's `tsup` invalidating a chunk hash). The
+lane refuses to restate 802 / 0.21% from a partial store — correct. Staging is fixed and verified.
+Its own correction stands: the 702 "missing" files are the `generated` segment excluded by
+`analysis-exclusions.ts:12`; 8,568 − 702 = 7,866 is exactly what the store holds.
+
+### STILL OPEN
+`B-1` dart · `B-2..B-6` kotlin/swift/ruby/elixir/clojure first wrong-rates · `B-8a` C's impossible
+0.06% · `B-11` stale re-measures · `OW-6` sql's two populations · `OW-4/5` backfill coverage ·
+`S-1..S-3` lane splits and dependency briefings · `S-4` wiring · `A-1` the gate's correctness hole ·
+`B-10` java oracle coverage.
