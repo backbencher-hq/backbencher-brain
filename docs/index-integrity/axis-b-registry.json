@@ -76,14 +76,14 @@
       "note": "Measured before the strict-absent restore and the refusal passes landed. Needs re-measurement at HEAD."
     },
     "ruby": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "sinatra",
-      "instrument": null,
+      "wrongRate": 0.0,
+      "wrong": 0,
+      "resolved": 295,
+      "corpus": "ruby-sinatra",
+      "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "storeStatus": "complete",
-      "state": "NEVER-MEASURED",
-      "note": "Store is COMPLETE (17,877 rows) \u2014 this is the cheapest lane to settle. Its state doc has a '3 wrong edges' figure for one defect, which is a DEFECT COUNT, not a rate."
+      "state": "QUOTABLE",
+      "note": "FIRST measurement for this lane. 300-row deterministic sample of 8,834 checkable resolved rows (every Nth in id order): OK 295, WRONG 0, UNVERIFIABLE 0, 5 NON-RUBY targets excluded. Store: 17,877 edges, 9,281 resolved, status complete.\n\nA 0.00% IS THE DANGEROUS CASE, so the control was run twice. First run reported 2 wrong rows and BOTH were non-Ruby targets - a markdown heading referencing itself and a YAML key inside its own file - where the checker applied ruby_declares() to a file that has no ruby declarations. Excluding them gave 0.00%.\n\nTHE FIRST TWO CONTROLS TESTED NOTHING, and both were caught: (a) the planted symbol inherited a file_id inside '.github/workflows/release.yml', so the non-ruby filter excluded every planted row and the control reported 0 while looking like success; (b) before that, 20 rows were planted at the head of the table when the sampler takes every Nth row, so almost none were sampled. The working control plants 30 wrong bindings AT SAMPLED POSITIONS in a real .rb file: 30 planted, 30 detected, 10.03%. Only then is 0.00% worth believing.\n\nLIMIT that bounds this number's meaning: ruby reopens classes, so one file declares the same method name in several classes and this check cannot tell which the row meant. A receiver-typed defect (`obj.foo` bound to the wrong class's `foo`) lands in OK if the name exists anywhere in the target file. So 0.00% says 'no row points at a file that lacks the name', NOT 'every receiver is correctly typed'. That is a floor on defects, not a clean bill."
     },
     "python": {
       "wrongRate": null,
