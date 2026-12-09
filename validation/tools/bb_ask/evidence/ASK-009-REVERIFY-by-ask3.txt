@@ -1,0 +1,24 @@
+=== ASK-009 re-verification by ask3 (independent of the committing lane) ===
+date: 2026-12-09T03:13:51-05:00
+
+--- 1. green baseline: gate on HEAD ---
+  command: BB_NO_AUTO_REFRESH=1 BB_DATA_DIR=validation/tools/bb_ask/bbdata npx tsx script/m13/verify-ask-009-floor-enforced.ts
+  exit: 0   -> 16/16 passed, ASK-009: PASS
+
+--- 2. RED: behavioral mutant (enforcement condition neutered, substring kept) ---
+  patch: 'if (spacePlan && spacePlan.compareModel === null) {'
+      -> 'if (false && spacePlan && spacePlan.compareModel === null) {  // PLANTED MUTANT'
+  live answer on SampleApp, embeddingCoverage=3% (8746/262907) which is UNDER the 5% floor:
+    [retrieval: method=vector, ... embeddingCoverage=3% (8746/262907 ...), scanned=8746/20000, filtered=8746, candidates=8]
+  => the vector route RAN on a space the floor refused. The shipped defect, reproduced.
+  exit of the gate in this state: 0  (16/16) -- GATE DID NOT GO RED. See finding ASK-012.
+
+--- 3. GREEN: original restored (md5 c6a2e581f6d215be955679e8526b7e6a) ---
+  command: BB_NO_AUTO_REFRESH=1 BB_EMBEDDING_TIMEOUT_MS=60000 npx tsx src/cli/index.ts tool bb_ask --dir <corpus-root>/SampleApp --args '{"query":"where is payment verified"}'
+  answer line: [retrieval: method=keyword-fallback, ... reason=configured-space-under-covered, scanned=0/20000, candidates=0]
+  prose: 'the vector route could only compare 9,396 of 262,907 ... Run the embedding backfill'
+  => the floor now decides BEFORE the scan; scanned=0 proves no embedding row was read.
+
+NOTE ON COVERAGE DRIFT: the SampleApp space measured 146/262,865 at commit time and
+9,396/262,907 now -- the store was still being backfilled by another lane. The ratio is
+3.574%, still under the 5% floor, so the ASK-009 route is the one still taken.

@@ -1,0 +1,23 @@
+=== COVERAGE tag split — measured 2026-12-09T03:30:12-05:00 ===
+database: ~/.bb/projects/7baab08fedaf7aa67a927f3908243a282e890c15/brain.db (READ-ONLY)
+
+--- rows by model tag x dimension ---
+nvidia/nemotron-3.5-embed-8b|4096|16288
+nvidia/nemotron-3.5-embed-8b:free|4096|691
+
+--- :free rows that ALSO exist under the bare tag (duplication) ---
+0
+
+--- :free-only entities (no bare-tag counterpart) ---
+691
+
+--- embeddable denominator (13 target kinds) ---
+262839
+--- total symbols ---
+262907
+--- symbol kinds NEVER embedded (no target) ---
+extension|50
+mixin|18
+
+CONCLUSION: 0 duplication. The two tags hold DISJOINT entity sets, same model,
+same 4096 dimensions. Reconciliation is an UPDATE, not a re-embed.

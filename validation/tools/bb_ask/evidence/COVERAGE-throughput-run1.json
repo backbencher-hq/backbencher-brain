@@ -1,0 +1,72 @@
+{
+  "provider": {
+    "base": "https://integrate.api.nvidia.com/v1",
+    "model": "nvidia/nemotron-3.5-embed-8b"
+  },
+  "targetSymbols": 262907,
+  "requestsPerSize": 2,
+  "rows": [
+    {
+      "batch": 1,
+      "requests": 2,
+      "vectors": 2,
+      "ms": 11758,
+      "perSecond": 0.17,
+      "perVectorMs": 5879.1,
+      "projectedHoursForTarget": 429.35,
+      "errors": 0
+    },
+    {
+      "batch": 8,
+      "requests": 2,
+      "vectors": 16,
+      "ms": 12426,
+      "perSecond": 1.29,
+      "perVectorMs": 776.6,
+      "projectedHoursForTarget": 56.71,
+      "errors": 0
+    },
+    {
+      "batch": 32,
+      "requests": 2,
+      "vectors": 64,
+      "ms": 7758,
+      "perSecond": 8.25,
+      "perVectorMs": 121.2,
+      "projectedHoursForTarget": 8.85,
+      "errors": 0
+    },
+    {
+      "batch": 64,
+      "requests": 2,
+      "vectors": 128,
+      "ms": 22466,
+      "perSecond": 5.7,
+      "perVectorMs": 175.5,
+      "projectedHoursForTarget": 12.82,
+      "errors": 0
+    },
+    {
+      "batch": 100,
+      "requests": 2,
+      "vectors": 200,
+      "ms": 14898,
+      "perSecond": 13.42,
+      "perVectorMs": 74.5,
+      "projectedHoursForTarget": 5.44,
+      "errors": 0
+    }
+  ],
+  "best": {
+    "batch": 100,
+    "vectorsPerSecond": 13.42,
+    "projectedHoursForTarget": 5.44,
+    "projectedHoursNote": "single-connection sequential; the real indexer also writes each row"
+  },
+  "referenceStore": {
+    "symbols": 262907,
+    "embeddedUnderOldTag": 6477,
+    "embeddedUnderNewTag": 146,
+    "missing": 256284
+  }
+}
