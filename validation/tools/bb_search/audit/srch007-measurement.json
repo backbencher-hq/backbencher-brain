@@ -1,0 +1,60 @@
+{
+  "note": "SRCH-007 measurement on the SampleApp index (read-only, BB_NO_AUTO_REFRESH=1). textBytes is the MCP payload the caller received.",
+  "calls": [
+    {
+      "label": "__init__",
+      "projectId": "7baab08fedaf7aa67a927f3908243a282e890c15",
+      "projectDir": "<corpus-root>/SampleApp"
+    },
+    {
+      "label": "srch007.symbol.common",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "title"
+      },
+      "isError": false,
+      "ms": 15433.24,
+      "textBytes": 4656772,
+      "textMB": 4.44,
+      "parsed": {
+        "totalMatches": 7839,
+        "returned": 7839,
+        "truncated": false,
+        "found": true
+      },
+      "textHead": "{\n  \"matches\": [\n    {\n      \"id\": \"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m17b_3067_file_issues.py:title:428\",\n      \"absolutePath\": \"<corpus-root>/SampleApp/_dev/m17b_3067_file_issues.py\",\n"
+    },
+    {
+      "label": "srch007.symbol.common.limit5",
+      "args": {
+        "mode": "symbol",
+        "symbolName": "title",
+        "limit": 5
+      },
+      "isError": false,
+      "ms": 260.04,
+      "textBytes": 3198,
+      "textMB": 0,
+      "parsed": {
+        "totalMatches": 7839,
+        "returned": 5,
+        "truncated": true,
+        "found": true
+      },
+      "textHead": "{\n  \"matches\": [\n    {\n      \"id\": \"7baab08fedaf7aa67a927f3908243a282e890c15:_dev/m17b_3067_file_issues.py:title:428\",\n      \"absolutePath\": \"<corpus-root>/SampleApp/_dev/m17b_3067_file_issues.py\",\n"
+    },
+    {
+      "label": "srch007.symbols.common",
+      "args": {
+        "query": "title",
+        "limit": 5
+      },
+      "isError": false,
+      "ms": 1826.18,
+      "textBytes": 537,
+      "textMB": 0,
+      "parsed": {},
+      "textHead": "TITLE [variable] .copilot-tools/git_wrapper.sh:16 (bash)\nTITLE [variable] _dev/m17b_2897_proof.sh:81 (bash)\nTITLE [variable] _dev/m17b_3064_file_issue.py:13 (python)\nTITLE [variable] _dev/m17b_3065_fi"
+    }
+  ]
+}

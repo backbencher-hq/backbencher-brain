@@ -1,0 +1,5 @@
+[
+ {"label":"srch007.symbol.common","args":{"mode":"symbol","symbolName":"title"}},
+ {"label":"srch007.symbol.common.limit5","args":{"mode":"symbol","symbolName":"title","limit":5}},
+ {"label":"srch007.symbols.common","args":{"query":"title","limit":5}}
+]
