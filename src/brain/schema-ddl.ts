@@ -2,6 +2,8 @@
 // Schema for the standalone ~/.bb brain databases. Matches the opencode
 // index schema (brain_file/symbol/relationship/import + pattern/cache/health).
 
+import { bindingQualitySql } from "./binding-quality"
+
 const DDL = `
 CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL, migration_name TEXT NOT NULL);
 -- ================================================================
@@ -955,6 +957,26 @@ export function ensureRelationshipTargetBasisColumn(raw: any): void {
       raw.prepare("SELECT target_basis FROM brain_relationship LIMIT 1").get()
       return // column already usable (a build whose xinfo hides it): do not ALTER twice
     } catch { /* genuinely absent: add it below */ }
+    // EN-4: `binding_quality` — the column the two answer-readers actually needed.
+    //
+    // `confidence` is an EDGE-ROLE literal authored by the analyzers (235 sites, 104 exactly 0.9)
+    // and inserted verbatim, so `ORDER BY confidence DESC` sorts on a near-constant and a stronger
+    // binding strategy scores LOWER than a weaker one (r1-qualified-name at 0.8 vs r2-bare-name at
+    // 1.0). Both readers had a hand-written CASE as a tiebreak, duplicated in two files, which
+    // already disagreed once.
+    //
+    // This is a VIRTUAL generated column, following target_basis immediately below for the same
+    // reason: a written column must be maintained by every resolution site and by any future one
+    // that forgets, and THAT is the bug shape that cost this campaign four reindexes. SQLite derives
+    // it on read from metadata.bindingBasis, the field resolution already maintains.
+    //
+    // LOWER IS STRONGER. The tier table lives in src/brain/binding-quality.ts so the column and the
+    // TypeScript constant cannot disagree; regenerate this DDL if that table changes.
+    if (!hidden.some((c) => c.name === "binding_quality")) {
+      try {
+        raw.exec(`ALTER TABLE brain_relationship ADD COLUMN binding_quality INTEGER GENERATED ALWAYS AS (${bindingQualitySql()}) VIRTUAL`)
+      } catch { /* already present or an older SQLite without VIRTUAL support: readers fall back */ }
+    }
     raw.exec(`ALTER TABLE brain_relationship ADD COLUMN target_basis TEXT GENERATED ALWAYS AS (
       CASE
         WHEN target_symbol_id IS NOT NULL THEN 'symbol'
