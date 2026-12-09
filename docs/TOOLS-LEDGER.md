@@ -28,7 +28,29 @@ marked `owner-reported` in **Evidence** and must be re-proved before being close
 
 ## 0 · Standing rules (read this first)
 
-### 0.1 · Slots — exactly four, always filled
+
+### 0.0 · THE BASELINE — RE-MEASURED 2026-12-09 17:20
+
+**The goal's original baseline is OBSOLETE. Quote these numbers, not those.** The resolution and
+embedding figures moved because of a **parallel resolution effort in this same checkout**, not this
+campaign (SYS-016).
+
+| Metric | Goal baseline | Measured now |
+|---|---|---|
+| call edges resolving to a symbol | 32.0% | **60.0%** (164,090 / 273,609) |
+| TSX call resolution | 4.1% | **23.2%** (1,894 / 8,162) |
+| semantic embedding coverage | 2.6% | **99.8%** (262,557 / 263,102) |
+| per-language calls | — | dart 64.5 · javascript 61.9 · python 57.0 · typescript 44.1 · bash 64.4 |
+
+**AND THE PREMISE COLLAPSED WITH THEM.** Embedding coverage went to 99.8% and `bb_ask`'s accuracy
+went DOWN: the prior report card measured **26.3% top-3** at 2.6% coverage, and the re-measured rate
+is **0 of 8** against the same known-good answer key. See **ASK-013/ASK-014** — 71.4% of the vector
+space is not code, and the cause is one unfiltered SQL query (`src/ast/parallel-indexer.ts:3579-3586`).
+
+Lesson for every lane: **coverage is not quality.** Filling a corpus with the wrong material made
+the flagship worse, and the prior report card mistook an inverted corpus for the whole problem.
+
+## 0.1 · Slots — exactly four, always filled
 
 > **BREACH RECORDED 2026-12-08.** The one-owner rule held as policy but was VIOLATED three times in
 > one hour, by the Lead: unreliable "failed" notices caused replacements to be launched while the
