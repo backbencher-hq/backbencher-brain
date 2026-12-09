@@ -1,0 +1,26 @@
+XLNG-007 RED capture — drop rule reverted to its pre-XLNG-008 form, 2026-12-09
+==============================================================================
+The XLNG-007 defect had two halves. Half (a) — the call site is stored at
+`metadata.bridgeEvidence.line`, which the reader never checked — was fixed in
+49618e5ac. Half (b) — the drop rule classifies on `bindingBasis` alone, so a
+row whose stored record NAMES a bridge is still dropped as a "spelling
+collision" — was STILL RED at HEAD, and only XLNG-008 closes it.
+
+Reproduction: restore
+  const isNameOnly = bindingBasis === "name-only" || row.bridge_mechanism === "name-resolution"
+in cross_language_hover.ts (the pre-XLNG-008 line), then:
+
+  npx tsx validation/tools/bb_cross_language/work/xlng007-drop-note.ts
+
+  FAIL: D1: a row with a stored import-path mechanism is NOT dropped as a
+        name-only candidate — facts=r-be-line
+        (the `import-path` + `name-only` row `r-mech-nosite` is ABSENT)
+  FAIL: D2: and `nameOnlyCandidateCount` does NOT count it
+        — nameOnlyCandidateCount=2 (1 = only the genuine collision)
+  FAIL: D4: and that fact is not labelled a candidate — candidate=undefined
+  FAIL: D5: and its tier is import_based, agreeing with the mechanism — tier=undefined
+  XLNG-007 drop-note: 4/8 checks passed
+  XLNG-007: RED — 4 failing check(s)
+  [exit=1]
+
+With `isCandidateRow()` restored: 8/8, exit 0 (audit/xlng007-GREEN-after.txt).

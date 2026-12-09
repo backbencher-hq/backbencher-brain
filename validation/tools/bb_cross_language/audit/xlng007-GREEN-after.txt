@@ -1,0 +1,4 @@
+
+XLNG-007 drop-note: 8/8 checks passed
+XLNG-007: GREEN
+[exit=0]
