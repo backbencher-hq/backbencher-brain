@@ -96,6 +96,21 @@ export interface AnalyzeSymbolOptions {
   textLimit?: number
   /** Matches kept per rule per symbol (default 64). */
   maxMatchesPerRule?: number
+  /**
+   * The WHOLE FILE text, when the caller has it (SEC-004).
+   *
+   * `source` is a symbol body, so a module-level constant
+   * (`const MIGRATION = path.join(REPO_ROOT, "…")`) is invisible to the flow
+   * engine — and on SampleApp that is exactly where 17 of 40 false positives
+   * lived: a migration runner replaying its own committed SQL. Given the file
+   * text, a structural source guard can resolve a path through the file's own
+   * top-level constants and stop treating repository data as untrusted input.
+   *
+   * Independent assignments are still resolved from `source`. Offsets in the
+   * file text are never reported, so a caller that omits this keeps exactly the
+   * behaviour it has today.
+   */
+  fileScope?: string
 }
 
 /** Result of one symbol analysis for a caller that wants the tier too. */
@@ -215,7 +230,10 @@ function analyzeSymbolInternal(input: AnalyzeSymbolInput, options: AnalyzeSymbol
   const seen = new Set<string>()
 
   for (const sink of match.sinks) {
-    const decision = evaluateSinkFlow(spec, match, sink, assignments, { maxReachDepth: options.maxReachDepth })
+    const decision = evaluateSinkFlow(spec, match, sink, assignments, {
+      maxReachDepth: options.maxReachDepth,
+      fileScope: options.fileScope,
+    })
     if (!decision.accepted || !decision.source || !decision.severity) continue
     const identity = `${sink.ruleId}:${sink.byteStart}:${sink.byteEnd}:${decision.source.byteStart}`
     if (seen.has(identity)) continue

@@ -55,7 +55,7 @@ import type {
   SinkCallArgument,
   SinkSpan,
 } from "./matcher"
-import { lineAt } from "./matcher"
+import { firstCallArgument, lineAt } from "./matcher"
 
 /** Maximum assignment hops followed while proving reachability. */
 export const DEFAULT_MAX_REACH_DEPTH = 3
@@ -108,6 +108,8 @@ export interface FlowCandidate {
 export interface FlowOptions {
   /** Maximum assignment hops followed while proving reachability. */
   maxReachDepth?: number
+  /** Whole-file text, so a source guard can resolve MODULE-LEVEL constants (SEC-004). */
+  fileScope?: string
 }
 
 /** The complete flow decision for one sink match. */
@@ -297,6 +299,12 @@ function asCandidate(kind: FlowCandidate["kind"], index: number, span: SinkSpan 
  * Selector semantics from the frozen contract:
  *   first — argument 0 only
  *   all   — every top-level argument is an independent candidate
+ *   argv  — arguments 0 and 1 only: the COMMAND program and its argv (SEC-005).
+ *           A process-spawn call's third argument is the options object
+ *           (`{ cwd, env, stdio }`), and no field of it is executed, so `all`
+ *           reported `env: process.env` as command injection on every spawn in
+ *           the corpus. Fewer candidates can only remove a false positive; a
+ *           genuinely tainted program or argv still yields a lead.
  *   any   — the call text after the callee (arguments + chained calls, or the
  *           statement tail for non-call sinks such as attribute writes)
  */
@@ -304,6 +312,11 @@ export function selectSinkArguments(sink: SecuritySinkMatch): FlowCandidate[] {
   if (sink.argumentSelector === "first") {
     const first = sink.arguments[0]
     return first ? [asCandidate("argument", 0, first)] : []
+  }
+  if (sink.argumentSelector === "argv") {
+    return sink.arguments
+      .filter((argument) => argument.index <= 1)
+      .map((argument) => asCandidate("argument", argument.index, argument))
   }
   if (sink.argumentSelector === "all") {
     return sink.arguments.map((argument) => asCandidate("argument", argument.index, argument))
@@ -624,6 +637,112 @@ function simpleIdentifier(text: string): string | null {
  * hop, simple names only, and it returns the MASKED text so a decision can
  * never depend on a string literal's contents.
  */
+/**
+ * Find a MODULE-LEVEL `const NAME = <expression>` in the whole file text (SEC-004).
+ *
+ * Deliberately narrow, and scanned from the start of the file:
+ *   - the declaration must be at column 0 (a top-level statement), so a local
+ *     `const MIGRATION` inside another function is never mistaken for it;
+ *   - the expression ends at the first `;` outside brackets, bounded;
+ *   - the LAST such declaration wins, matching JavaScript's own last-assignment
+ *     behaviour for a `const` re-declared in different top-level guards.
+ *
+ * Returns null when there is no such declaration, which leaves the caller's
+ * decision unchanged. No regex: the scan is character-level over the file text.
+ */
+export function resolveModuleLevelExpression(fileText: string, name: string): string | null {
+  if (typeof fileText !== "string" || fileText.length === 0) return null
+  const needle = `const ${name}`
+  let found: string | null = null
+  let from = 0
+  while (from < fileText.length) {
+    const at = fileText.indexOf(needle, from)
+    if (at < 0) break
+    from = at + needle.length
+    // Must be at the start of a line (top level) and followed by `=`/whitespace.
+    const lineStart = at === 0 || fileText[at - 1] === "\n"
+    if (!lineStart) continue
+    let cursor = at + needle.length
+    while (cursor < fileText.length && (fileText[cursor] === " " || fileText[cursor] === "\t")) cursor += 1
+    if (fileText[cursor] !== "=") continue
+    // `==` / `=>` are not this declaration's assignment.
+    if (fileText[cursor + 1] === "=" || fileText[cursor + 1] === ">") continue
+    cursor += 1
+    while (cursor < fileText.length && isWhitespaceCode(fileText.charCodeAt(cursor))) cursor += 1
+    let depth = 0
+    let end = cursor
+    const limit = Math.min(fileText.length, cursor + 2000)
+    for (; end < limit; end++) {
+      const char = fileText[end]
+      if (char === "(" || char === "[" || char === "{") depth += 1
+      else if (char === ")" || char === "]" || char === "}") depth = Math.max(0, depth - 1)
+      else if (char === ";" && depth === 0) break
+      else if (char === "\n" && depth === 0) {
+        // A declaration without a semicolon: end at the first blank-ish line.
+        const rest = fileText.slice(end + 1).trimStart()
+        if (rest.length > 0 && fileText[end + 1] !== undefined) {
+          const nextChar = rest[0]!
+          if (!isWhitespaceCode(nextChar.charCodeAt(0)) && nextChar !== "?") {
+            const trimmed = fileText.slice(cursor, end).trim()
+            if (trimmed.length > 0 && !trimmed.endsWith(",") && !trimmed.endsWith("+")) break
+          }
+        }
+      }
+    }
+    const expression = fileText.slice(cursor, end).trim()
+    if (expression.length > 0) found = expression
+  }
+  return found
+}
+
+/**
+ * Does this matched source really count as untrusted input? (SEC-004)
+ *
+ * A rule without `valueTest` is accepted unchanged, so this can only REMOVE a
+ * false positive and never invent one. A rule with a `valueTest` is asked, and a
+ * throw is treated as "not a source" — a broken guard must not manufacture a
+ * lead, because the lead is the thing that costs a human time.
+ */
+function sourcePassesValueTest(
+  spec: LanguageSecuritySpec,
+  match: MatchSymbolResult,
+  source: SecuritySourceMatch,
+  assignments: AssignmentNode[],
+  fileScope?: string,
+): boolean {
+  const rule = (spec.sources ?? []).find((candidate) => candidate.id === source.ruleId)
+  if (!rule || typeof rule.valueTest !== "function") return true
+  try {
+    const firstArgument = firstCallArgument(
+      match.masked ?? "",
+      match.source ?? "",
+      source.charStart,
+      source.charEnd,
+    )
+    return rule.valueTest({
+      firstArgument,
+      resolveIdentifier: (name: string) => {
+        const wanted = simpleIdentifier(name)
+        if (!wanted) return null
+        let found: AssignmentNode | null = null
+        for (const assignment of assignments) {
+          if (assignment.variable !== wanted) continue
+          if (assignment.expressionStart > source.charStart) break
+          found = assignment
+        }
+        if (found) return found.maskedExpression
+        // SEC-004: fall back to the FILE's own top-level declarations. A proof
+        // script defines `const MIGRATION_3004 = path.join(REPO_ROOT, …)` at
+        // module scope, outside every symbol body, so the symbol-scoped
+        // assignments above can never see it.
+        return fileScope ? resolveModuleLevelExpression(fileScope, wanted) : null
+      },
+    }) === true
+  } catch {
+    return false
+  }
+}
+
 function sanitizerStructure(
   sink: SecuritySinkMatch,
   assignments: AssignmentNode[],
@@ -749,7 +868,15 @@ export function evaluateSinkFlow(
   // A source that covers the sink token is the same token, not a flow. This is
   // checked before argument selection: the self-pair is a property of the match,
   // not of the call shape.
-  const reachableSources = (match.sources ?? []).filter((source) => !isSelfPair(source, sink))
+  //
+  // A source rule may also declare a structural `valueTest` (SEC-004): some
+  // "sources" are only attacker-influenced when their ARGUMENT is. A file read
+  // whose path is a repository literal is data the repo owns, not untrusted
+  // input, and no text pattern can draw that line.
+  const reachableSources = (match.sources ?? []).filter(
+    (source) =>
+      !isSelfPair(source, sink) && sourcePassesValueTest(spec, match, source, assignments, options.fileScope),
+  )
   const candidates = selectSinkArguments(sink)
   if ((match.sources ?? []).length > 0 && reachableSources.length === 0) {
     return rejection("self_pair", candidates[0] ?? null, isDynamicExpression(candidates[0]?.masked ?? ""))

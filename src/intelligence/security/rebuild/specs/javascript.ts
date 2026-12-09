@@ -11,6 +11,107 @@
 import type { LanguageSecuritySpec } from "../spec-types"
 
 /**
+ * Is this file path OWNED by the repository, so reading it is not untrusted
+ * input? (SEC-004)
+ *
+ * The three accepted shapes, and nothing else:
+ *   1. a string LITERAL — `readFileSync("./migrations/01.sql")`;
+ *   2. a simple identifier whose last assignment in the symbol is one of those
+ *      shapes — `const MIGRATION = path.join(ROOT, "01.sql")`;
+ *   3. a `path.join(...)`/`path.resolve(...)` whose FIRST argument is a
+ *      repo-root anchor (`__dirname`, `ROOT`, `__filename`, `process.cwd()`)
+ *      and whose remaining arguments are literals or resolvable names.
+ *
+ * Conservatism is the point: every shape NOT recognised here keeps its lead, so
+ * a missed case costs a false positive while an over-eager case would hide a real
+ * one. `req.query.path`, a function call's result, a database value and a
+ * template literal with an interpolation are all deliberately NOT owned.
+ */
+function isRepositoryOwnedPath(
+  masked: string,
+  resolve: (name: string) => string | null,
+  depth = 0,
+  original?: string,
+): boolean {
+  if (depth > 3) return false
+  const trimmed = masked.trim()
+  if (trimmed.length === 0) return false
+
+  // 1. A string literal. The matcher blanks a literal's CONTENTS but keeps its
+  // quotes, so "starts and ends with a quote" is the literal test.
+  const first = trimmed.charCodeAt(0)
+  const last = trimmed.charCodeAt(trimmed.length - 1)
+  const isQuote = (code: number) => code === 34 || code === 39 || code === 96
+  if (isQuote(first) && isQuote(last) && trimmed.length >= 2) {
+    // A template literal with an interpolation is NOT owned: its content can
+    // vary at runtime. The MASKED text has the interpolation blanked, so the
+    // test must read the ORIGINAL — this is the shape that nearly slipped
+    // through as a false negative and was caught by probe-sec004's control.
+    const originalTrimmed = (original ?? "").trim()
+    if (originalTrimmed.includes("${")) return false
+    return !trimmed.includes("${")
+  }
+
+  // 2. A simple identifier: follow one hop.
+  if (isSimpleName(trimmed)) {
+    const resolved = resolve(trimmed)
+    if (!resolved) return false
+    return isRepositoryOwnedPath(resolved, resolve, depth + 1)
+  }
+
+  // 3. A repo-anchored path.join/resolve.
+  const call = trimmed.match(/^(?:path\.)?(?:join|resolve)\s*\(([\s\S]*)\)$/)
+  if (call) {
+    const inner = call[1] ?? ""
+    const parts = splitTopLevel(inner)
+    if (parts.length === 0) return false
+    const anchorText = (parts[0] ?? "").trim()
+    const anchors = ["__dirname", "__filename", "process.cwd()", "ROOT", "ROOT_DIR", "PROJECT_ROOT"]
+    const anchorResolved = isSimpleName(anchorText) ? (resolve(anchorText) ?? "") : ""
+    const isAnchor = anchors.some((a) => anchorText === a) || anchorResolved.includes("__dirname")
+    if (!isAnchor) return false
+    for (const part of parts.slice(1)) {
+      if (!isRepositoryOwnedPath(part, resolve, depth + 1)) return false
+    }
+    return true
+  }
+
+  return false
+}
+
+/** A bare identifier: no dots, brackets or call. */
+function isSimpleName(text: string): boolean {
+  if (text.length === 0) return false
+  const first = text.charCodeAt(0)
+  const isStart = first === 95 || first === 36 || (first >= 65 && first <= 90) || (first >= 97 && first <= 122)
+  if (!isStart) return false
+  for (let i = 1; i < text.length; i++) {
+    const code = text.charCodeAt(i)
+    const ok = code === 95 || code === 36 || (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+    if (!ok) return false
+  }
+  return true
+}
+
+/** Split on top-level commas, respecting brackets and (masked) string quotes. */
+function splitTopLevel(text: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (char === "(" || char === "[" || char === "{") depth += 1
+    else if (char === ")" || char === "]" || char === "}") depth = Math.max(0, depth - 1)
+    else if (char === "," && depth === 0) {
+      parts.push(text.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(text.slice(start))
+  return parts
+}
+
+/**
  * Is this masked expression a BOUND-VALUES array? (SEC-006)
  *
  * True for an array literal (`[a, b]`) and for a conditional whose BOTH branches
@@ -113,6 +214,21 @@ export const spec: LanguageSecuritySpec = {
       pattern: /\bfs\.(?:readFile|readFileSync|createReadStream)\s*\(/,
       sourceType: "file",
       description: "fs read — file content is untrusted relative to the process",
+      // SEC-004: a file read is only UNTRUSTED INPUT when its PATH can be
+      // attacker-influenced. Measured on SampleApp: 17 of 40 false positives
+      // (42.5%, the largest class) were a migration runner doing
+      // `pool.query(fs.readFileSync(MIGRATION, 'utf8'))` — it replays its own
+      // committed SQL. No text pattern can separate that from a request-driven
+      // path; the difference is the argument's provenance.
+      //
+      // Accept the read as a source when the path is NOT statically owned by the
+      // repository. The decision is deliberately conservative in the direction
+      // that KEEPS leads: only a literal, a known-repo constant, or a
+      // `path.join(__dirname|ROOT, …)` shape is treated as owned.
+      valueTest: ({ firstArgument, resolveIdentifier }) => {
+        if (!firstArgument) return true
+        return !isRepositoryOwnedPath(firstArgument.masked, resolveIdentifier, 0, firstArgument.text)
+      },
     },
     {
       id: "javascript.source.fetch",
@@ -128,7 +244,12 @@ export const spec: LanguageSecuritySpec = {
       vulnerability: "command_injection",
       sinkType: "process_exec",
       severity: "high",
-      argument: "all",
+      // SEC-005: `argv`, not `all`. The third argument of a spawn is the
+      // OPTIONS object — `{ cwd, env, stdio }` — and no field of it is
+      // executed, but `all` made `env: process.env` an independent candidate.
+      // Measured: 10 of 40 false positives on SampleApp (25%) were exactly
+      // this shape. A tainted program (arg 0) or argv entry (arg 1) still leads.
+      argument: "argv",
       description: "child_process exec/spawn family runs an external command",
     },
     {

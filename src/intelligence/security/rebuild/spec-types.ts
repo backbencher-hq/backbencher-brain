@@ -69,7 +69,36 @@ export interface SourceRule {
   description: string
   /** When true, the engine records the receiver/variable name from the match. */
   captureVariable?: boolean
+  /**
+   * Optional STRUCTURAL guard (SEC-004): the matched expression is only treated
+   * as untrusted input when this returns true.
+   *
+   * Some "sources" are only attacker-influenced when their ARGUMENT is: reading
+   * a file is untrusted input if the path came from a request, and data the
+   * repository owns if the path is a literal. A text pattern cannot express
+   * that — the difference is in the argument's provenance, not its spelling —
+   * and a pattern that tried to would fire on every `readFileSync` in the tree.
+   *
+   * Measured on SampleApp: 17 of 40 false positives (42.5%) were a migration
+   * runner replaying its own committed SQL file, matched as "file input
+   * reaching a query".
+   */
+  valueTest?: SourceValueTest
 }
+
+/** What a structural source guard is given. */
+export interface SourceValueTestContext {
+  /** The matched call's first argument (trimmed original + masked text), or null. */
+  firstArgument: { text: string; masked: string } | null
+  /**
+   * Resolve a simple identifier to the source text of its last assignment in the
+   * symbol, or null when it is not a simple local.
+   */
+  resolveIdentifier: (name: string) => string | null
+}
+
+/** True when this match really is untrusted input. */
+export type SourceValueTest = (context: SourceValueTestContext) => boolean
 
 /** A sink rule: a dangerous API and how its argument is selected. */
 export interface SinkRule {
@@ -85,9 +114,16 @@ export interface SinkRule {
   /**
    * Which argument must be dynamic for the sink to be a lead.
    * `first` = first argument expression, `all` = any argument, `any` = any part
-   * of the call text after the callee (conservative).
+   * of the call text after the callee (conservative), `argv` = the COMMAND
+   * program and its argv only (arguments 0 and 1).
+   *
+   * `argv` exists because `all` is the wrong selector for a process spawn
+   * (SEC-005): `spawn(cmd, args, { cwd, env, stdio })` has a THIRD argument
+   * that is an options object, and `env: process.env` inside it is not a
+   * command. Measured on SampleApp, that selector alone produced 10 of 40 false
+   * positives — 25% — while `env`/`cwd`/`stdio` can never be executed.
    */
-  argument: "first" | "all" | "any"
+  argument: "first" | "all" | "any" | "argv"
   /** When true (default), a sink whose selected argument is a constant is not a lead. */
   requiresDynamicArgument?: boolean
   /** Engine label for the dangerous operation, used in evidence. */

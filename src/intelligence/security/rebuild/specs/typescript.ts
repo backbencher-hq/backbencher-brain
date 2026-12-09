@@ -70,7 +70,10 @@ export const spec: LanguageSecuritySpec = {
       vulnerability: "command_injection",
       sinkType: "process_exec",
       severity: "critical",
-      argument: "first",
+      // SEC-005: `first` missed a tainted ARGV entry (`spawn("ls", [userInput])`),
+      // while `all` was never right either (the options object is not a command).
+      // `argv` is both: program and argv only.
+      argument: "argv",
       description: "child_process execution with a caller-influenced command",
     },
     {

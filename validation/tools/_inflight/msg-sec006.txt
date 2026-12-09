@@ -1,0 +1,16 @@
+security: SEC-006 — a bound-values array is a property of the CALL, not of a line
+
+The parameterized-query false positive was 17.5% of all false positives and
+100% of the product-code leads. A real sanitizer existed, but its text pattern
+required the opening bracket on the same line, so a multi-line values array
+defeated it.
+
+The decision now comes from the sink call's own balanced argument list, which
+the matcher already produced: argument 1 is a bound-values array when it is an
+array literal, resolves to one through a simple local, or is a conditional
+whose both branches are arrays. No pattern was widened — every relaxation only
+removes a false positive, and a second argument that does not resolve to an
+array literal still yields a lead.
+
+Measured on 21 verbatim SampleApp files indexed under their own BB_DATA_DIR:
+census 42 -> 35, product-code leads 7 -> 0.

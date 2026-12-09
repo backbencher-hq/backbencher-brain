@@ -52,7 +52,7 @@ import { executeAnalysis } from "../../../intelligence/analysis/run-history"
 import { resolveRowsFreshnessDetailed, type FreshnessSummary } from "../../../brain/freshness"
 import type { AnalysisFindingInput } from "../../../intelligence/contracts"
 import { formatSecurityTierDeclaration, securityEntryFor } from "../../../intelligence/security/rebuild/registry"
-import { readSecurityFlows } from "../../../intelligence/security/rebuild/store"
+import { readSecurityFlows, SECURITY_ROWS_RULESET_FINGERPRINT } from "../../../intelligence/security/rebuild/store"
 
 /** History is a page: at most this many persisted findings are rendered. */
 const SECURITY_HISTORY_FINDINGS_CAP = 200
@@ -245,6 +245,44 @@ function taintCoverageDeclaration(raw: any, projectId: string): string {
   return `\n[data-flow input: ${flows} taint flow(s) indexed]`
 }
 
+/**
+ * SEC-009: the RULE-IDENTITY declaration, on every read.
+ *
+ * The answer's freshness block measures the FILES, so a lead written by an older
+ * rule set still reads as current as long as the file has not changed — measured
+ * on SampleApp: stored rows 16 days old reported `fileFreshness=fresh` after a
+ * rule fix, so a caller who fixed a rule and re-ran the tool saw no change and
+ * concluded the fix had failed.
+ *
+ * This line is the missing fact, stated where a reader will see it. It counts how
+ * many of the rows on THIS PAGE were produced by the ruleset now running, and it
+ * says what to do when they were not.
+ */
+function rulesetDeclaration(rows: Array<{ ruleset?: string | null }>): string {
+  const current = SECURITY_ROWS_RULESET_FINGERPRINT
+  if (rows.length === 0) return ""
+  let stamped = 0
+  let same = 0
+  for (const row of rows) {
+    if (!row.ruleset) continue
+    stamped++
+    if (row.ruleset === current) same++
+  }
+  const unstamped = rows.length - stamped
+  if (same === rows.length) {
+    return `\n[rule identity: all ${rows.length} lead(s) on this page were produced by the rule set now running (${current})]`
+  }
+  const parts: string[] = []
+  if (same > 0) parts.push(`${same} by the current rule set`)
+  if (stamped - same > 0) parts.push(`${stamped - same} by an EARLIER rule set`)
+  if (unstamped > 0) parts.push(`${unstamped} with no rule stamp (written before rule identity was recorded)`)
+  return (
+    `\n[rule identity: ${parts.join(", ")} of ${rows.length} lead(s) on this page — ` +
+    `rules were changed since these leads were stored, so this page does NOT reflect the current detection rules. ` +
+    `Re-derive them: bb index --changed (or fetch a fresh page after the derived phases run)]`
+  )
+}
+
 function projectLanguageDeclaration(raw: any, projectId: string): string {
   let languages: string[] = []
   try {
@@ -342,7 +380,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const offset = Math.max(0, Number.isFinite(Number(args.offset)) ? Math.floor(Number(args.offset)) : 0)
     const page = readSecurityFlows(raw, projectId, { limit, offset, tier: "leads" })
     const banner = "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\n"
-    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId) + taintCoverageDeclaration(raw, projectId)
+    const tierNote =
+      formatSecurityTierDeclaration() +
+      projectLanguageDeclaration(raw, projectId) +
+      taintCoverageDeclaration(raw, projectId) +
+      rulesetDeclaration(page.rows)
     const gradeLabel = (severity: string): string =>
       severity === "critical" ? "exec" : severity === "high" ? "high" : severity === "medium" ? "medium" : severity === "low" ? "low" : "unknown"
     const leadLabel = (type: string): string => String(type ?? "unknown").replace(/_/g, " ")

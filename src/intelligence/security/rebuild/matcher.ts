@@ -507,6 +507,34 @@ function findBalancedEnd(masked: string, openAt: number): number {
   return -1
 }
 
+/**
+ * The FIRST argument of a call that starts at `charStart`, with original and
+ * masked text — the shape a structural source guard needs (SEC-004).
+ *
+ * Returns null when the match is not a call or the argument list is empty. This
+ * reuses this module's own balanced-paren and top-level-comma scanning, so a
+ * source guard and a sink's argument list can never disagree about where an
+ * argument ends.
+ */
+export function firstCallArgument(
+  masked: string,
+  original: string,
+  charStart: number,
+  charEnd: number,
+): { text: string; masked: string } | null {
+  const openAt = findCallOpen(masked, charStart, charEnd)
+  if (openAt < 0) return null
+  const callEnd = findBalancedEnd(masked, openAt)
+  if (callEnd < 0) return null
+  const spans = splitArguments(masked, openAt + 1, callEnd - 1)
+  const first = spans[0]
+  if (!first) return null
+  return {
+    text: original.slice(first.start, first.end).trim(),
+    masked: masked.slice(first.start, first.end).trim(),
+  }
+}
+
 /** Split a call's argument region on top-level commas. */
 function splitArguments(masked: string, from: number, to: number): Array<{ start: number; end: number }> {
   const spans: Array<{ start: number; end: number }> = []

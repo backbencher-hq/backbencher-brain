@@ -30,6 +30,7 @@
 
 import { SECURITY_FLOW_DDL, ensureSecurityFlowTable } from "../../../brain/schema-ddl"
 import { specForLanguage } from "./specs/index"
+import { rulesetFingerprint } from "./ruleset-fingerprint"
 import type { SecurityLead, SecurityTier, SecurityVulnerability } from "./spec-types"
 
 /** The exact message a reader reports when the table has not been created yet. */
@@ -52,6 +53,21 @@ export function securityLegacyEnabled(env: NodeJS.ProcessEnv = process.env): boo
 
 /** The table this module owns. Kept as a constant so no caller re-spells it. */
 export const SECURITY_FLOW_TABLE = "brain_security_flow"
+
+/**
+ * The engine identity stamped into every stored row's evidence (SEC-009).
+ *
+ * `ENGINE_VERSION` is hand-maintained, so on its own it cannot tell a reader
+ * whether a stored lead came from the rules they are running now. `ruleset` is
+ * DERIVED from the specs, so editing any source/sink/sanitizer rule changes it
+ * with nobody having to remember to bump a constant.
+ *
+ * Both are captured at module load: the fingerprint is a pure function of the
+ * imported specs, so this is stable for the life of the process and costs one
+ * pass over ~50 specs rather than one per row.
+ */
+export const SECURITY_ROWS_ENGINE_VERSION = "m72-security-engine/1"
+export const SECURITY_ROWS_RULESET_FINGERPRINT = rulesetFingerprint()
 
 /** Lead lifecycle states persisted by Phase 1 (no `mitigated` row is emitted yet). */
 export type SecurityFlowState = "lead" | "candidate" | "mitigated"
@@ -245,6 +261,17 @@ export function securityLeadToRow(
       symbolStartLine: context.symbolStartLine,
       sourceLine,
       sinkLine,
+      // SEC-009: WHICH RULE SET produced this row.
+      //
+      // The answer's freshness block measures the FILE, so a row written by a
+      // rule set that has since changed still reads as current — measured on
+      // SampleApp: rows 16 days old reported `fileFreshness=fresh`, so a caller
+      // who fixed a rule and re-ran the tool saw no change and concluded the
+      // fix had failed. There is no column for this and a read-only open cannot
+      // migrate one, so the version rides the evidence JSON the row already
+      // stores, and the reader compares it against the version it is running.
+      engineVersion: SECURITY_ROWS_ENGINE_VERSION,
+      ruleset: SECURITY_ROWS_RULESET_FINGERPRINT,
     },
   }
 
@@ -357,6 +384,15 @@ export interface SecurityFlowView {
   /** Parsed evidence object, or null when the column is not valid JSON. */
   evidence: unknown
   timeCreated: number
+  /**
+   * The ruleset fingerprint that produced this row (SEC-009), or null when the
+   * row predates the stamp or its evidence is unreadable.
+   *
+   * This is what lets a reader tell "the rules I am running found this" from
+   * "an older rule set found this and the file has not changed since". The
+   * answer compares it against `SECURITY_ROWS_RULESET_FINGERPRINT`.
+   */
+  ruleset: string | null
 }
 
 export interface SecurityFlowReadOptions {
@@ -443,7 +479,9 @@ export function readSecurityFlows(
 
     return {
       initialized: true,
-      rows: rows.map((row: any) => ({
+      rows: rows.map((row: any) => {
+        const parsedEvidence = parseEvidence(row.evidence)
+        return {
         id: String(row.id),
         projectId: String(row.project_id),
         file: row.rel_path ?? null,
@@ -459,9 +497,11 @@ export function readSecurityFlows(
         ruleId: row.rule_id,
         sourceLine: row.source_line ?? null,
         sinkLine: row.sink_line ?? null,
-        evidence: parseEvidence(row.evidence),
+        evidence: parsedEvidence,
         timeCreated: Number(row.time_created ?? 0),
-      })),
+        ruleset: readRulesetFingerprint(parsedEvidence),
+        }
+      }),
       total,
       limit,
       offset,
@@ -480,6 +520,19 @@ export function readSecurityFlows(
       truncated: false,
     }
   }
+}
+
+/**
+ * The ruleset fingerprint a stored row carries inside its evidence JSON, or null.
+ * Null is a real answer: a row written before SEC-009 has no stamp, and a
+ * reader must be told the row's rule identity is UNKNOWN rather than current.
+ */
+function readRulesetFingerprint(evidence: unknown): string | null {
+  if (!evidence || typeof evidence !== "object") return null
+  const store = (evidence as { store?: unknown }).store
+  if (!store || typeof store !== "object") return null
+  const value = (store as { ruleset?: unknown }).ruleset
+  return typeof value === "string" && value.length > 0 ? value : null
 }
 
 function parseEvidence(value: unknown): unknown {
