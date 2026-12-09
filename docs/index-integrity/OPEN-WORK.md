@@ -681,3 +681,39 @@ class, 63 genuine**) and the override self-edge guard now wired both have **noth
 information exists in the source and is discarded one line after it is read. Fix lands in the kotlin
 lane before any wrong rate is measured, because a store built by the receiver-throwing code cannot
 answer the question.
+
+### `B-12` CLOSED — the static-receiver rebind was built, measured, and NEVER CALLED (2026-12-09, 18:10)
+
+The second guard today found in this condition, and the condition itself is now `S-7` below.
+
+`src/ast/java-static-receiver-rebind.ts` had its own gate, its own tests and a measured result, and
+**nothing invoked it**. Its entire benefit lived in store copies; the pipeline never applied it.
+
+**VERIFIED ON A REAL STORE, then spot-checked at source** — guava, 3,309 files:
+```
+bound 3,975 of 32,472 scanned   (47.4 s)
+overload refused 5,845 · receiver not a type 2,494 · receiver ambiguous 479
+RemovalNotificationTest.java:34-37  RemovalNotification.create(...)  ->  RemovalNotification.create
+RemovalNotification.java:48         public static <K,V> RemovalNotification<K,V> create(
+```
+The 3,975 reproduces the lane's measurement exactly, and the receiver in the source IS the declaring
+type. Correct.
+
+**A CORRECTION TO MY OWN CORRECTION.** I told the lane its `69.87% → 60.25%` "stands as shipped" after
+finding `applyJavaOverrideDeclaringTypeRebind` wired. It then distinguished the two similarly-named
+guards and was right: the override rebind is wired (line 12380, before today), the **static receiver**
+rebind was not. So the 60.25% came from a store copy and must not be quoted as a pipeline result. An
+over-scrupulous correction is a better failure than the opposite, but this one was correct in its second
+form and I should have caught the distinction myself before contradicting it.
+
+### `S-7` (NEW, STRUCTURAL) — NOTHING LOGS WHAT A MISSING GUARD DID NOT DO
+Two guards in one day — `override-self-edge-refusal.ts` and `java-static-receiver-rebind.ts` — were
+built, proven read-only, and never called. Both were invisible, because **a guard that does not run
+looks exactly like a store with nothing to refuse.** There is no counter, no line, no warning.
+
+The pattern that fixes it: **every guard logs its own counters unconditionally**, not only when it
+withdraws something. `bound 3,975 of 32,472 scanned (overload refused 5,845, ...)` is a line that goes
+to `0 of 0` when the guard is disconnected. Silence becomes visible.
+
+**Audit still owed:** list every `apply*` export under `src/ast/` and check each for a call site outside
+its own module. Two were found by accident today; nobody has enumerated the set.
