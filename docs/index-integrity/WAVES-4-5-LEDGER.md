@@ -251,6 +251,30 @@ Lane task-32 at `HEAD 940d49824`. Method: parsed `package.json` scripts and walk
 every entry point. **Reachable verifier scripts: 371. Verifier scripts on disk: 740. Declared in
 `script/m61/orphan-baseline.json`: 248.**
 
+**Per-id roster.** The lane summary above carries the conclusions; this table keeps every id
+addressable, because an id that exists only inside an archived page cannot be cited by a later
+review. States were re-checked at `HEAD 9e41dc69f` where the claim was mechanically testable;
+"see original" means the row's detail lives in the archived page and was not re-measured.
+
+| id | finding (abbreviated) | state at `9e41dc69f` |
+| --- | --- | --- |
+| G-T1 | the lint gate is RED and sits 348th in a 379-segment chain, so 30 later gates never run in `verify` | see original (chain position moved; re-measure) |
+| G-T2 | `verify:fast` is not a subset of `verify` — 2 security gates run in CI's fast tier and in NO other chain | **REAL, RE-VERIFIED**: `script/m15/verify-security-precision.ts` and `verify-security-regressions.ts` appear in `verify:fast` and in neither `verify` nor any other chain |
+| G-T3 | a `verify-embed-scan` check reads a payload field the producer never publishes, so it is skipped and the gate still reports its count | see original |
+| G-T4 | `verify-freshness`'s "deleted file's rows flagged" passes on an EMPTY row set | **REAL, RE-VERIFIED**: `script/verify-freshness.ts:69` reads `gammaRows.length === 0 \|\| gammaRows.every(...)` — zero rows still passes |
+| G-T5 | `m48/verify-p1-impact-unity` owner-cascade check passes when the fixture produced zero member rows | see original |
+| G-T6 | `m13/verify-visualize-options` asserted `links.length >= 0`, true for every array | **FIXED**: the current source records the `>= 0` conjunct as removed (the G-3/T7 note at `:217`) |
+| G-T7 | `m55/verify-relations` R2 account-closure check had a vacuous `servedIds.has(r.id)` leg | see original |
+| G-T8 | the `check(..., true)` sites from a static sweep are NOT gate defects — deliberate recorded skips or pass-branches | **NOT A DEFECT** (the lane's own verdict) |
+| G-T9 | the orphan-gate meta-gate is sound on all four classes it was asked to hunt | **NOT A DEFECT** (the lane's own verdict) |
+| G-T10 | the `verify:m55` C6 fix did not make the lint green; 9 real failures remained | see original |
+| H-T3 | one `bb_health` call prints two different values for the SAME quantity (the configured embedding space's coverage), because the summary line and the backfill warning disagree | see original |
+
+Two of these were re-verified as still real at this HEAD (G-T2, G-T4) and one as fixed (G-T6). That
+split matters: a ledger that only carries the fixed ones reads as if the whole lane closed, and G-T2
+in particular is a live invariant violation — two security gates run in the fast CI tier and nowhere
+else.
+
 **G-T10 is the measurement caveat worth carrying forward:** the `verify:m55` C6 satisfiability fix did
 NOT make the lint green — `verify:m55` now exists, but the lint had 5 other G5/G1 failures keeping the
 whole chain RED. `npx tsx script/m61/verify-lint.ts` at the same HEAD → `M61.V4: KNOWN-GAP (23/32)`,

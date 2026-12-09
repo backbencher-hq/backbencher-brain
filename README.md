@@ -114,8 +114,9 @@ $ bb tool bb_impact --args '{"symbol":"priceWithTax"}'
 }
 ```
 
-(Output trimmed to the summary and the dependent rows; the full payload adds row
-ids and per-edge provenance.)
+(Rows are elided here for width, not flattened: the real response carries them at
+`data.impact[]`, and each row adds `id`, `rowId`, `callSite` and the per-edge
+provenance. The `summary` block is reproduced verbatim.)
 
 Grep and `bb` are looking at the same two files. The difference is that `bb`
 already knows one line is a call site and one is a definition, it reports the
