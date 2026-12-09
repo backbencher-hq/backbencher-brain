@@ -1,0 +1,27 @@
+XLNG-003 RED capture — PRE-FIX code, 2026-12-09
+================================================
+The pre-fix handler ran a project-wide scan to answer a question about ONE name.
+
+1. The plan (EXPLAIN QUERY PLAN, bound params, reference store):
+   SCAN r | SEARCH ss … | BLOOM FILTER ON sf | SEARCH sf … | SEARCH ts … | SEARCH tf
+   The FIRST step is `SCAN r` over all 980,916 brain_relationship rows.
+
+2. Raw statement cost, old SQL, on the reference store:
+   AnalyticsDashboard : 10.5 s (answer 9)
+   main               : 43.4 s (82,203 source rows; answer 0)
+   zzzNoSuchSymbolXyz : 49.5 s (answer 0)  <-- the WORST case: paying a full scan to say zero
+
+3. End-to-end handler latency with the PRE-FIX query
+   (BB_NO_AUTO_REFRESH=1, in-process createToolHandlers, reference store):
+   AnalyticsDashboard : ms=6716
+   main               : ms=9313
+   build              : ms=7348
+   These are lower than the Lead's 91-120 s wall measurements because those
+   included process start, project open and the rest of the answer; the point
+   of this capture is the RELATIVE cost of the statement, which the after-run
+   measures on the same machine as 1-2 ms.
+
+4. Gate state with the pre-fix statement restored:
+   npx tsx validation/tools/bb_cross_language/work/xlng003-latency.ts
+   -> FAIL: the symbol-scoped statement is not in handler.ts — cannot certify it
+   -> [exit=1]

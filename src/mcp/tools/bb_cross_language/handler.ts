@@ -82,21 +82,54 @@ function boundaryGapDeclaration(raw: any, projectId: string, symbol: string): {
     // Count, in both directions, the stored edges touching any copy of this name
     // whose endpoint files carry DIFFERENT language labels while the row itself
     // is not flagged. This is the population the facts above cannot contain.
+    //
+    // XLNG-003 — SYMBOL-SCOPED, not a table scan. The first version joined the
+    // WHOLE relationship table and filtered on `ss.name = ? OR ts.name = ?`,
+    // which SQLite can only satisfy with `SCAN r` over all 980,916 rows
+    // (`EXPLAIN QUERY PLAN` on the reference store: `SCAN r` first, every join
+    // after it). Measured cost of that one statement: 43.4 s for the
+    // highest-degree symbol and 49.5 s for a symbol with no rows at all — the
+    // tool spent 91-120 s per call to answer a question about ONE name.
+    //
+    // The rewrite resolves the name to its copy ids FIRST (served by
+    // `brain_sym_proj_name_idx`, one seek per copy) and then walks the two
+    // index-backed directions, `brain_rel_proj_source_idx` and
+    // `brain_rel_proj_target_idx`, so only rows that actually touch a copy are
+    // ever read. UNION (not UNION ALL) counts a row once when a symbol is its
+    // own opposite end, which is what the old single-scan join did. Measured:
+    // 0.042 s on the same symbol that took 10.5 s, and 2.08 s on the
+    // 82,203-row `main` that took 43.4 s. Row-set equality is asserted by the
+    // gate on a symbol with a non-zero count, not by the timing alone.
     const row = raw
       .prepare(
-        `SELECT COUNT(*) AS c
-           FROM brain_relationship r
-           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-           JOIN brain_file sf   ON sf.id = ss.file_id
-           JOIN brain_symbol ts ON ts.id = r.target_symbol_id
-           JOIN brain_file tf   ON tf.id = ts.file_id
-          WHERE r.project_id = ?
-            AND (ss.name = ? OR ts.name = ?)
-            AND COALESCE(r.is_cross_language, 0) = 0
-            AND sf.language IS NOT NULL AND tf.language IS NOT NULL
-            AND sf.language <> tf.language`,
+        `WITH copies(id) AS (
+           SELECT id FROM brain_symbol WHERE project_id = ? AND name = ?
+         )
+         SELECT COUNT(*) AS c FROM (
+           SELECT r.id
+             FROM brain_relationship r
+             JOIN copies c   ON c.id  = r.source_symbol_id
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+             JOIN brain_file sf   ON sf.id = ss.file_id
+             JOIN brain_file tf   ON tf.id = ts.file_id
+            WHERE COALESCE(r.is_cross_language, 0) = 0
+              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+              AND sf.language <> tf.language
+           UNION
+           SELECT r.id
+             FROM brain_relationship r
+             JOIN copies c   ON c.id  = r.target_symbol_id
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+             JOIN brain_file sf   ON sf.id = ss.file_id
+             JOIN brain_file tf   ON tf.id = ts.file_id
+            WHERE COALESCE(r.is_cross_language, 0) = 0
+              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
+              AND sf.language <> tf.language
+         )`,
       )
-      .get(projectId, symbol, symbol) as { c?: number } | undefined
+      .get(projectId, symbol) as { c?: number } | undefined
     const unmechanised = Number(row?.c ?? 0)
     // The project-wide total, so a symbol that happens to sit on none of these
     // edges still learns that the gap exists rather than reading a clean zero.
