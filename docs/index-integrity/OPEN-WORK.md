@@ -1,0 +1,115 @@
+# OPEN WORK — the durable ledger
+
+**Purpose.** Every open issue in the resolution campaign, with its description and request id. The
+chat transcript is an action log and is expected to be lost; this file is the record. Nothing is
+removed from this ledger except by being FIXED and marked so with its commit.
+
+**Revised 2026-12-09** after the owner's correction: the campaign reports TWO AXES and never
+conflates them.
+
+- **AXIS A — INSTRUMENT COMPLETENESS.** `script/m14/completion-gate.ts`, six conditions. A lane
+  "DONE" on this gate has a *well-formed instrument*. It says nothing about whether a single row is
+  correctly bound. The gate's own `resolved` condition checks only that five buckets sum to the edge
+  count — arithmetic.
+- **AXIS B — CORRECTNESS.** Per-row verification against source or an oracle; `OK` / `WRONG` /
+  `UNVERIFIABLE`, with a wrong rate and its denominator. **This is the axis the owner asked for.**
+
+Rule: a statement is tagged `[A]` or `[B]`. A `[A]` result is never presented as progress on `[B]`.
+
+---
+
+## 0. The definition, stated once so it stops being asked
+
+`target_symbol_id IS NOT NULL` is the entire definition of "resolved" in this codebase. It means
+**an ID was written**, not that the ID is right. A row can be `resolved` and point at an unrelated
+same-named declaration — measured, verified at source:
+
+```
+Joiner.java:208   ((List<?>) parts).size()
+javac says        java.util.List.size
+store says        Joiner.size            <- resolved, and WRONG
+```
+
+"Correctly resolved" is a different, expensive property. It needs per-row verification.
+
+---
+
+## 1. PRIORITY — owed work (finish before new languages)
+
+| id | item | axis | state |
+|---|---|---|---|
+| `OW-1` | **Go whole-population re-measure.** The committed closure names 51 slice files that do not exist on disk; its 50,589 population is not reproducible. Re-running the arm over the real root (`<corpus-root>/bb_tests/repositories`, 49,915 admitted) with `--offset` chunks of 1,500. | A | **RUNNING** — `.tmp-go2/slices/`, 34 chunks |
+| `OW-2` | Go declaration population mismatch: `meta` says 50,589, rulings say `parsed=4000/50589 · BOUNDED`. The gate correctly refuses. I edited the strings to force a pass and **reverted it** — that was fabrication. Must be re-derived after `OW-1`. | A | blocked on `OW-1` |
+| `OW-3` | **`binding_confidence` does not exist.** EN-4's real fix: a column derived from basis tier, written in the same resolution UPDATEs, so readers have an honest binding-quality signal. `grep -rn "binding_confidence" src/` → 0 hits. | A | not started |
+| `OW-4` | `bindingBasis` is sparse in every pre-backfill store — java store: **156,246 of 311,632 resolved rows (50.1%) carry no basis.** My backfill fixes only a fresh index. | A | not started |
+| `OW-5` | Readers still `ORDER BY r.confidence DESC` (`rich_hover.ts:765`, `navigation.ts:854`) on an edge-role column. The basis tiebreak helps; the primary key is still a near-constant. | A | partly fixed |
+| `OW-6` | **`sql` declaration carries two populations** (2,125 vs 1,981). Same shape as Go's. | A | not started |
+| `OW-7` | TypeScript store is `partial` (7,866 files, 65.1% resolved). Needs a ~50-minute `dist/` freeze window. Its lane refused to re-assert 0.21% from a partial store — correct refusal. | B | blocked on freeze |
+
+## 2. PRIORITY — AXIS B, first real numbers (the campaign's original ask)
+
+| id | language | corpus | state |
+|---|---|---|---|
+| `B-1` | **dart** | dart-sdk / flutter | **NO REPORT IN WEEKS — owner priority.** Flutter matters; do not miss it. Analyzer is 7,384 lines. |
+| `B-2` | kotlin | kotlin-exposed + more | never measured; store `partial` |
+| `B-3` | swift | swift-alamofire | never measured; store `partial` |
+| `B-4` | ruby | ruby-sinatra | never measured; store `complete` (17,877) |
+| `B-5` | elixir | elixir-plug | never measured; store `complete` (5,561) |
+| `B-6` | clojure | clojure-clojurescript | never measured; store `complete` (44,730) |
+| `B-7` | typescript | vscode-complete | 0.21% **retracted** by its own lane (3 instrument bugs found) |
+| `B-8` | **c — CONFLICT** | redis | `0.06%` (archive) vs `0.31%` (consolidated). Must be resolved before either is quoted. |
+| `B-9` | **python — CONFLICT** | pygments+rich | `0.04%` (archive) vs `4.25%` (consolidated). Same. |
+| `B-10` | java | guava | `69.87%` wrong on **2.21% coverage** — a sample, not a rate. Needs oracle coverage raised. |
+| `B-11` | rust / csharp / scala / r / lua / markdown / bash | — | rates exist but are **pre-guard, stale**. Re-measure at HEAD. |
+
+## 3. PRIORITY — lane structure (owner standing rule, repeated three times)
+
+| id | item | state |
+|---|---|---|
+| `S-1` | **Split `lane-c-family`** (c, cpp, csharp, objc → one lane each). Violates "one language, one lane". | not started |
+| `S-2` | **Split `lane-small-langs`** (ruby, dart, swift, kotlin, elixir, clojure, solidity, scala, r, lua, rust → one each). | not started |
+| `S-3` | **Dependency briefings.** Dependent lanes must be TOLD what they inherit: vue/svelte ← typescript/javascript; groovy/scala/kotlin ← java. Each lane needs its dependency named in its brief. | not started |
+
+## 4. AXIS A — the gate itself has a correctness hole
+
+| id | item |
+|---|---|
+| `A-1` | **The completion gate's `resolved` condition checks arithmetic, not correctness.** `partitionOk` = buckets sum to edges. A 100%-wrong lane passes. This is a *gate* defect: it lets a lane be certified with no correctness evidence. Proposal: add a seventh condition requiring a wrong-rate from a named instrument, or rename the existing one to `bucket-partition` so it stops reading as correctness. |
+
+## 5. Known-fixed, kept for the record (do not regress)
+
+- `F-1` EN-4 basis tiebreak was inert for 6 bases this campaign created (93.8% clojure, 91.1% solidity, 69.4% requests collapsed to `ELSE`). Fixed `67614fbd8`.
+- `F-2` Elixir resolved rows 2,115 no-basis → **0** via two-site instrumentation + backfill `a11751649`.
+- `F-3` Java `super.X()` binding to the calling class's own owner — impossible by the language. 1,165 withdrawn, `9e41dc69f`.
+- `F-4` Go third arm (`bare-callee-outside-its-package`) was computed and thrown away. 5,156 + 5,384 withdrawn, verifiedOK delta **0**. `164754866`.
+- `F-5` Concurrency: 2 indexers × 7 workers on 8 cores killed each other's workers; each kill lost a file. `2a39f7878` (two-sided: divisor + loaded-host watchdog arm).
+- `F-6` Regex policy 47 → **0** fleet-wide. `0d0aecd3c`, `05cfc5c45`, `4b9149c02`.
+- `F-7` Firing log was **3 weeks stale** and read one corpus root → 19 lanes reported NO CORPUS while at `impl n/n`. `901523259`. This is what moved the gate 27 → 38, and it was a meter repair, not correctness work.
+- `F-8` Lane key vs detected language (`objc` vs `objective-c`) made two lanes read 0 files with their corpora on disk. `3cd68fe6d`.
+- `F-9` Bash W6 deleted function-local declarations instead of re-homing them; 7 fixtures were asserting correct behaviour. `8d5553a34`.
+- `F-10` Markdown fixtures carried the pre-W1 off-by-one and a pin on a visibility value SC-16 had withdrawn as fabrication. `8d5553a34`.
+
+## 6. Verified-negative results — do NOT re-attempt without new evidence
+
+- `N-1` Solidity "643 wrong bindings" — falsified 3×. `length(deque)` → `DoubleEndedQueue.length` is CORRECT.
+- `N-2` "NUL byte defect" (29,326 rows) — **not a defect.** `BINDING_SEP = "\u0000"`, deliberate unmatchable spelling for function-scope claims; every such row carries `localBinding: 1`.
+- `N-3` The "shared defect" across rust/r/scala — **Clojure-only.** rust has 7,702 strict-absent rows and r 2,718, but ZERO are refused by `refused-external-claim` (that refusal selects `isExternalTarget = 1`). A shared mechanism is not a shared population.
+- `N-4` r1 fall-through rule — refused. Would create **~2,654 false bindings** (scala's 990 rows name `String`/`Boolean`/`Int` against swagger *values*; rust's name `Ok`/`Some` against an enum member).
+- `N-5` JS `vendor/` exclusion — refused. 0.58 wrong removed per correct destroyed; firebug holds 92 wrong AND 156 correct rows.
+- `N-6` Withdrawing `markdown-file-identity` — refused. 1 wrong of 5, not 5 of 5. I verified all five at source.
+
+## 7. VBA / MATLAB — checked, nothing lost
+
+The owner asked whether work was lost. **No.** Whole-history `git log --numstat`:
+`+1,093 / -2` for both files combined; no file was ever deleted. VBA is 544 lines and MATLAB 547
+because they were **written** that size — never "reduced from thousands". The apparent size in
+memory is the lane *reports* (`docs/analyzers/vba.md` 391 lines, `matlab.md` 369), not the analyzers.
+
+---
+
+## Rules this ledger is held to
+
+1. A row moves to §5 only with a commit id and a falsifier that goes red on revert.
+2. A number without its population and its instrument is not recorded here.
+3. `[A]` never implies `[B]`.
+4. Nothing is deleted to make a number improve.
