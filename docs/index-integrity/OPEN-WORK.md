@@ -637,3 +637,47 @@ RECORDED.** Plant known-wrong bindings at sampled positions in a store copy and 
 detected. Python's control failed on its first run (28/30) and that failure found a real hole — an
 `imports` row naming a different identifier REFUTES a binding but was being degraded to UNVERIFIABLE,
 which is exactly how a planted wrong row survives.
+
+### `B-10` ANSWERED — java oracle coverage rises 2.21% → **4.92%**, and the 2.2× was the instrument
+The lane's oracle keyed each `.class` by its OWN fqn, so `Outer$Inner.class` was never consulted for a
+row whose source file fqn is `Outer` — and Guava is almost entirely nested classes. Merging `Outer$*`
+tables into `Outer`, with **no new compilation**: coverage **1.51% → 4.92%**.
+
+Soundness checked, not assumed: of the 4,361 rows both instruments decide, the merge changes the verdict
+on **zero**.
+
+Keying also corrected to `(reactor, fqn)`: the old fqn-only key conflated `guava/src` and
+`android/guava/src`, two bytecode trees declaring the SAME names — which is the entire premise of
+guard 3.
+
+**Ceiling, and the asterisk comes off:** `javac -XD` and per-file invocation do NOT help, and the
+reason is compiler arithmetic rather than a missing technique — no compiler mode makes a DECLARATION
+line emit bytecode, and declaration lines are where most of the 82% no-line loss lives. A fuller
+classpath is real but expensive: `android/guava-tests` (82,031 rows) plus `android/guava-testlib`
+(21,093) at 2–4 hours for maybe +3–4 points, still discounted by the line-match loss.
+
+> **Published coverage 4.92%; documented ceiling ~9%; absolute ceiling 46.5%. The remaining gap is
+> compiler and corpus arithmetic. The wrong rate must be recomputed on the 4.92% base before
+> publication — a rate against the old 2.21% denominator would describe a sample that no longer exists.**
+
+### `S-4` and `B-12` BOTH WIRED — and a correction to a self-correction
+The lane withdrew its B-12 "shipped" claim, believing the rebind was unwired. **It is wired**, with its
+own log line, verified at `parallel-indexer.ts:12380`:
+```ts
+const jr = applyJavaOverrideDeclaringTypeRebind(rawDb as any, projectId)
+if (jr.bound > 0) _log.log(`java override rebind: bound ${jr.bound} ...`)
+```
+So `69.87% → 60.25%` stands as shipped, and the pending check is available from any fresh java index:
+grep `java override rebind: bound`. An over-scrupulous correction is a better failure than the opposite,
+but it would have cost real work to redo.
+
+### KOTLIN'S BLOCKING PREREQUISITE (`B-14`, new)
+`real-kotlin-analyzer.ts:767` does `targetName.split(".").pop()` — it builds the receiver-inclusive path
+and then throws the receiver away. Measured on `.corpus3/kotlin-exposed`: the store holds **13
+`callExpression` rows total, all `this(...)` constructor delegation**.
+
+Consequence: the `super.` population the java lane proved (**365 rows, 302 bound to the caller's own
+class, 63 genuine**) and the override self-edge guard now wired both have **nothing to act on**. The
+information exists in the source and is discarded one line after it is read. Fix lands in the kotlin
+lane before any wrong rate is measured, because a store built by the receiver-throwing code cannot
+answer the question.
