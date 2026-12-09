@@ -1,0 +1,54 @@
+ASK-009/012: the coverage floor is an ENFORCED gate, proved by BEHAVIOUR
+
+  ok: the plan refuses the under-covered space (compareModel === null)
+  ok: it measures the coverage it refused on
+  ok: it declares a pending backfill
+  ok: the floor is 5% as documented
+  ok: [negative control] a space AT/ABOVE the floor is still compared in
+[brain] preparing the parallel worker pool (40 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [04:08:50] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [04:08:50] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":40,"types":0}
+[INFO] [04:08:53] [parallel-indexer] worker pool complete {"files":40,"workers":4,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 73ms [plan=linear largest-intermediate=80]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [04:08:54] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"941f8291","danglingSources":80,"totalRelationships":80}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 8ms
+        ⚠ 80 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [04:08:54] [project-health] project health computed {"projectId":"941f82919a4820c69da0d0030164f069a19a02d0","complexityScore":95,"maintainabilityScore":85,"techDebtScore":100,"codeQualityScore":93,"languages":1,"bottlenecks":0}
+  ✓ taint(0ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 64ms
+  ⚠️  Index health: 89% — 2 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 80 row(s) of 80 symbol(s) in 29ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 5ms
+  ok: BEHAVIOUR: an under-covered configured space answers under its OWN reason
+  ok: BEHAVIOUR: no embedding row was read (the verdict decides BEFORE the scan)
+  ok: the answer states the configured space is under-covered
+  ok: the answer says the vector route was NOT run
+  ok: the answer does not claim the query found no close match
+  ok: the answer names the remedy as a backfill
+  ok: witness: the search path consults `compareModel` before the scan
+  ok: witness: the refusal precedes the embedding-row query
+  ok: no-vector-above-threshold still means a comparison happened
+  ok: the reason is reachable from the answer engine's cause table
+
+15/15 passed
+ASK-009: PASS
