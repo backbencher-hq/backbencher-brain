@@ -74,6 +74,49 @@ function irrelevantOptionRefusal(args: Record<string, unknown>): string | null {
       return 'bb_health: sampleSize must be a whole number >= 1 — 0 would mean checking no files, which this tool reports as a clean result; use freshness="complete" to check every indexed file'
     }
   }
+  // HLTH-010: the `paths` CONTRACT was enforced at the MCP validator only.
+  //
+  // tool-validation.ts refuses an empty list, a duplicate, a blank entry, a bare
+  // string and more than 50 entries — and the descriptor documents all five. The
+  // handler forwarded `args.paths` with a bare Array.isArray() check, so a
+  // DIRECT caller (gates, the CLI `tool` path, in-process callers) skipped every
+  // one of those rules. Measured through createToolHandlers():
+  //
+  //   paths: ["a.ts","a.ts"]  -> ACCEPTED, and the answer says
+  //                              "SCOPED ANSWER for 2 path(s) you named" while
+  //                              checking one file — a count that overstates the
+  //                              work done, which is the exact defect class this
+  //                              lane exists to close
+  //   paths: ["   "]          -> ACCEPTED as "SCOPED ANSWER for 0 path(s)"
+  //   paths: []               -> ACCEPTED and silently ignored: the report is a
+  //                              plain project report with no hint the scope was
+  //                              dropped
+  //   paths: "src/a.ts"       -> ACCEPTED and silently ignored (not an array)
+  //   paths: [51 entries]     -> ACCEPTED, above the documented 50 ceiling
+  //
+  // The wording matches the validator's, and is duplicated here for the same
+  // reason as sampleSize: the handler must not depend on the assembly layer.
+  if (args.paths !== undefined && args.paths !== null) {
+    if (!Array.isArray(args.paths)) {
+      return "bb_health: paths must be an array of project-relative file paths"
+    }
+    if (args.paths.length === 0) {
+      return "bb_health paths must name at least one file — an empty list would check nothing while looking like a scoped answer"
+    }
+    if (args.paths.length > 50) {
+      return `bb_health paths accepts at most 50 files (got ${args.paths.length}) — for a whole-project census use freshness="complete"`
+    }
+    for (const entry of args.paths) {
+      if (typeof entry !== "string" || entry.trim().length === 0) {
+        return "bb_health paths entries must be non-empty strings"
+      }
+    }
+    const trimmed = args.paths.map((p: unknown) => (p as string).trim())
+    if (new Set(trimmed).size !== trimmed.length) {
+      const dupes = trimmed.filter((p: string, i: number) => trimmed.indexOf(p) !== i)
+      return `bb_health paths contains duplicate entries: ${[...new Set(dupes)].join(", ")} — each file is checked once, and a duplicate would report it twice`
+    }
+  }
   if (history && Number(args.limit) === 0) {
     return "bb_health: limit must be at least 1 when history=true — 0 returns an empty history page that is indistinguishable from a project with no runs; omit limit for the default 20"
   }

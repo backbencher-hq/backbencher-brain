@@ -1,0 +1,178 @@
+[
+ {
+  "args": {
+   "verbose": true
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "hasLanguages": true,
+  "hasSearchable": true,
+  "hasSyntaxList": false
+ },
+ {
+  "args": {
+   "history": true,
+   "limit": 5
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "isJson": true,
+  "keys": [
+   "health",
+   "healthStatus",
+   "healthy",
+   "history"
+  ]
+ },
+ {
+  "args": {
+   "limit": 5
+  },
+  "isError": true,
+  "refused": true,
+  "namesRule": true
+ },
+ {
+  "args": {
+   "wait": false
+  },
+  "isError": true,
+  "refused": true,
+  "namesRule": true
+ },
+ {
+  "args": {
+   "sampleSize": 7,
+   "freshness": "complete"
+  },
+  "isError": true,
+  "refused": true,
+  "namesRule": true
+ },
+ {
+  "args": {
+   "sampleSize": 7
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "freshnessLine": "freshness: 7 fresh / 0 of 7 sampled stale (0%; 95% CI 0–35.5% ≈ 0–11 of 30) / 0 missing (7/30 checked, sampled"
+ },
+ {
+  "args": {
+   "freshness": "complete"
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "completeness": "freshness: 30 fresh / 0 of 30 stale / 0 missing (30/30 checked, complete)",
+  "hasInterval": false
+ },
+ {
+  "args": {
+   "integrity": true
+  },
+  "isError": false,
+  "healthStatus": "unhealthy",
+  "hasIntegrity": true,
+  "statusResolved": true
+ },
+ {
+  "args": {
+   "includeAnalysisRuns": true
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "hasAnalysisLine": true
+ },
+ {
+  "args": {
+   "paths": [
+    "src/f000.ts"
+   ]
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "hasPathsBlock": true,
+  "noProjectDrift": true
+ },
+ {
+  "args": {
+   "checkUnindexed": true
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "hasUnindexedLine": true
+ },
+ {
+  "args": {
+   "paths": []
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "refused": false,
+  "firstLine": "project: /tmp/bb-params-Kq2iMV"
+ },
+ {
+  "args": {
+   "paths": [
+    "a.ts",
+    "a.ts"
+   ]
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "refused": false,
+  "firstLine": "SCOPED ANSWER for 2 path(s) you named — everything below this block is PROJECT-WIDE:"
+ },
+ {
+  "args": {
+   "paths": [
+    "   "
+   ]
+  },
+  "isError": false,
+  "healthStatus": "unhealthy",
+  "refused": false,
+  "firstLine": "SCOPED ANSWER for 0 path(s) you named — everything below this block is PROJECT-WIDE:"
+ },
+ {
+  "args": {
+   "paths": "../escape.ts"
+  },
+  "isError": false,
+  "healthStatus": "undetermined",
+  "refused": false,
+  "firstLine": "project: /tmp/bb-params-Kq2iMV"
+ },
+ {
+  "args": {
+   "sampleSize": 0
+  },
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health: sampleSize must be a whole number >= 1 — 0 would mean checking no files, which this tool "
+ },
+ {
+  "args": {
+   "history": true,
+   "limit": 0
+  },
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health: limit must be at least 1 when history=true — 0 returns an empty history page that is indi"
+ },
+ {
+  "args": {
+   "wait": true
+  },
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health: wait only applies to a refresh — pass refresh=true (or force=true), or omit wait"
+ },
+ {
+  "args": {},
+  "isError": false,
+  "healthStatus": "undetermined",
+  "healthy": null,
+  "isDefaultUndetermined": true
+ }
+]
