@@ -113,3 +113,45 @@ memory is the lane *reports* (`docs/analyzers/vba.md` 391 lines, `matlab.md` 369
 2. A number without its population and its instrument is not recorded here.
 3. `[A]` never implies `[B]`.
 4. Nothing is deleted to make a number improve.
+
+---
+
+## 8. Arithmetic audit of the archived rate table (2026-12-09)
+
+The owner asked whether two rates conflict. Auditing them found a **third defect: a rate whose
+arithmetic does not close**. Recorded here because a published percentage that no numerator and
+denominator can produce is worse than a conflict — a conflict is visible, this is not.
+
+### `B-8` C — RESOLVED, both numbers are right, different in time
+```
+consolidated table : 290 / 93,358 resolved  = 0.3106%   <- BEFORE the linkage guard
+campaign state     : 290 -> 6,  cited 0.06%             <- AFTER the guard
+```
+Both are correct measurements of two points in the lane's history. **The conflict was in my
+reporting, not in the numbers** — I quoted the pre-guard 0.31% and the post-guard figure in the same
+table without dating either. Correct current statement: **C is 6 wrong; state it with its
+denominator at the time of reading, not a percentage copied across two different populations.**
+
+### `B-8a` C — the post-guard PERCENTAGE is arithmetically impossible
+`6 / 93,358 = 0.0064%`, not `0.06%`. The cited `0.06%` requires a denominator near **10,000**, which
+no artifact states. Two readings are defensible and neither is `0.06%`:
+- `6 / 93,358 = 0.0064%` if the resolved count did not move — implausible, since withdrawing 284 rows
+  changes the numerator without changing the denominator by 84,000.
+- some post-guard denominator around 10,000 — **unverified**, and I will not assert it.
+
+**Action:** C must be re-measured at HEAD with its own denominator stated. Until then no percentage
+for C is quotable; only "290 wrong before the guard, 6 after" with the store named.
+
+### `B-9` python — NOT a conflict, two different corpora and two different states
+```
+consolidated : pygments+rich   1,204 / 28,317 = 4.25%   (pre-fix corpus)
+campaign     : sampleapp/flask/requests/pygments, 0.04% (re-measured on current code)
+```
+`1,204 / 28,317 = 4.2453%` — the consolidated figure's arithmetic is correct. The `0.04%` figure is a
+different population measured later on fixed code. **These are not two answers to one question**, so
+listing them as a conflict (as I did) was itself an error. Action: python needs one re-measurement
+naming its corpus and date, not a reconciliation of these two.
+
+**Lesson recorded:** before calling two numbers a conflict, check (a) same corpus, (b) same commit,
+(c) same denominator, (d) the arithmetic closes. In both of these cases the numbers were fine and my
+comparison was wrong — except `0.06%`, which is genuinely impossible.
