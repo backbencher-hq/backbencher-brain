@@ -442,8 +442,20 @@ export function validateTestLink(input: TestLinkValidationInput): TestLinkValida
   const isDirect = input.relationshipType === "calls" || input.relationshipType === "instantiates"
   const callExpression = String((meta.callExpression ?? meta.selectorExpression ?? "") || "")
   const sameDirectory = posixDir(input.testFile) === posixDir(input.targetFile)
+  // SAME FILE is the strongest reachability there is, in EVERY language: a
+  // declaration in the test file is in the test file's own module scope, so no
+  // import can be (or needs to be) asked for. This arm was missing and it made
+  // the validator reject the most obvious test link there is — measured on
+  // SampleApp: 10,436 same-file links rejected as `cross-package-unreachable`,
+  // 6,817 of them direct calls. A test file that declares a class and calls it
+  // two lines later was reported as "no test exercises this", which is the
+  // mode's worst failure (it tells a developer their change is safe).
+  const sameFile = input.testFile === input.targetFile
+  // `reachableByImport` must be computed BEFORE `reachable` uses it — the same
+  // TDZ shape that broke bb_graph on direction:callees (declaration moved below
+  // its first consumer). Kept adjacent so the ordering cannot drift again.
   const reachableByImport = input.testImports.some((spec) => importReachesTarget(spec, input.testFile, input.targetFile, language))
-  const reachable = (sameDirectory && PACKAGE_DIRECTORY_LANGUAGES.has(language)) || reachableByImport
+  const reachable = sameFile || (sameDirectory && PACKAGE_DIRECTORY_LANGUAGES.has(language)) || reachableByImport
 
   // The row itself states the callee is an external/stdlib package member: the
   // stored target id cannot be that callee's declaration. (This is the precise
