@@ -1340,3 +1340,53 @@ free the RAM or leave `temp_store=FILE` and accept the wall-clock.
 **And the instrument lesson is now recorded twice over, because both observers hit it:** WAL file size is
 not a progress proxy — a checkpointed WAL is static by design. **Sample the resolved-row count over
 time; a momentary drop is the `DELETE`-then-re-resolve cycle, not lost work.**
+
+## TS-T16 — EIGHT RUNS, PHASE 1 NEVER COMPLETED. WHAT IS PROVEN AND WHAT IS NOT.
+
+### Proven (committed, do not re-derive)
+
+**1. My own O(rows x files) scan — fixed, and it was real (`36f441f8f`).**
+`reachesFile` in `typescript-i13-scoping-refusal.ts` resolved a file id to its path with
+`fileByRel.forEach(...)`, a full pass over every file **per row**: 32,508 rows x 7,866 files =
+**255,707,928 iterations**. A read-only dry run of that one module exceeded 20 minutes. Now O(1) via a
+reverse map built once. This is a genuine defect in my module and it was worth fixing regardless.
+
+**2. The SQLite tuning is opt-in and OFF by default** (verified at source, both adapters:
+`db.bun.ts:73-78`, `db.node.ts:36-40`). Measured defaults with no env var:
+`temp_store=0` (FILE), `cache_size=-2000` (~2 MB).
+
+**3. `temp_store=MEMORY` relocates the bottleneck, it does not remove it.**
+Measured twice: with `temp_store=FILE` the run wrote 96 GB to `/tmp/etilqs_*` and never committed; with
+`temp_store=MEMORY` on a box at ~574 MB free it produced **2.2 GB/s swap-out** (574 MB free, 8,987 MB
+swap used) and still never committed. Both stalls look identical from the table.
+
+**4. The 338 i13 withdrawals / 0 false positives verdict stands independent of this.**
+That verification ran through the same `reachesFile` path fixed in (1); the fix changes its **speed**,
+not its verdicts. Re-validated against the corrected resolver: **338 proposed, 338 confirmed WRONG,
+0 affirmed bindings removed.**
+
+### NOT proven, and it must not be written as proven
+**Phase 1 completed on this corpus in none of eight attempts.** The O(1) fix in (1) did **not** resolve
+the plateau: with it built (`dist` 08:31) and both env vars set, phase 1 again ran **74 minutes** with the
+resolved count sat at **1,118,808 -> 1,040,860** and no write from 09:31. Every attempt, fixed or not,
+stalls in `resolveRelationships` with the count pinned near the same value.
+
+**Therefore `resolveRelationships` itself — or a pass wired beside it in phase 1 — still contains a
+defect this lane has not located.** The evidence for that is subtractive and worth stating plainly:
+- my module's O(n*m) is gone and the stall is unchanged;
+- the refusal passes queued beside it (`applyMultiLangTypeRefusals`, the java guards, solidity, c-family,
+  bash) do not read the filesystem per row, and the store's resolved rows are 100% TypeScript, so none of
+  them sees work worth 74 minutes;
+- the resolver's own TEMP-table build is O(n log n) over 345,489 rows and cannot consume 74 minutes at
+  2.2 GB/s of IO even when spilling.
+
+**The open question for whoever takes this next:** the plateau value is near-constant across attempts
+(1,118,808 on four runs, 1,040,860 on two), which suggests a **deterministic** milestone rather than a
+performance wall — something completes, then a step after it does not. Instrumenting
+`resolveRelationships` directly (per-statement timing, not whole-phase) is the next move; whole-phase
+timing has now cost eight attempts.
+
+### What is NOT delivered
+The post-fix correctness table, and therefore any restatement of **802 / 0.21%**. It remains labelled
+"last number from a complete store, measured with the corrected instrument, awaiting confirmation". It is
+not refuted and it is not confirmed.
