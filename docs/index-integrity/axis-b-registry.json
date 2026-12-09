@@ -1,162 +1,164 @@
 {
-  "_doc": "AXIS B REGISTRY \u2014 the wrong-rate of each lane, written down rather than remembered.",
-  "_why": "The owner asked why '14 of 15 done' came with no number for most languages. The honest answer is that DONE measures instrument completeness, not correctness. But the second problem was worse: which lanes HAVE a wrong-rate could only be answered from memory. This file is the answer on disk. Every entry names its corpus, its denominator, its instrument and its store status, because a rate without those four is not quotable \u2014 C's archived 0.06% is the standing counter-example (6/93,358 is 0.0064%).",
-  "_rule": "An entry is QUOTABLE only when: storeStatus is 'complete', corpus is named, denominator > 0, and instrument is a file that exists. Anything else is recorded but flagged. Do not add an entry you cannot defend line by line.",
-  "_checkedAt": "2026-12-09",
-  "languages": {
-    "typescript": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "vscode-complete",
-      "instrument": null,
-      "storeStatus": "partial",
-      "state": "NOT-QUOTABLE",
-      "note": "0.21% (802 wrong) came from a COMPLETE store with a corrected instrument, but that instrument had three bugs found later and the post-fix re-stage has never completed. The lane refuses to restate it from a partial store, which is the correct call. Re-staging under a build freeze; phase 1 of 10 exceeded 70 minutes on the first uncontended attempt in seven."
-    },
-    "javascript": {
-      "wrongRate": 0.0461,
-      "wrong": 108,
-      "resolved": 2341,
-      "corpus": "lodash",
-      "instrument": "validation/js-lane/verify_resolved.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%."
-    },
-    "java": {
-      "wrongRate": 0.6025,
-      "wrong": 3598,
-      "resolved": 5972,
-      "corpus": "guava",
-      "instrument": "validation/java-lane/ORACLE-COVERAGE-RAISED.md",
-      "storeStatus": "complete",
-      "state": "SAMPLE-NOT-RATE",
-      "note": "A SAMPLE, not a rate: the compiler oracle decides only 2.21% of rows, so 3598/4460 describes 2.21% of the store, not the store. Improved from 69.87% by resolving `Foo.bar()` against the source's own reactor (9,820 rows, of which 3,975 bound). Store-wide resolved 289,019 -> 283,174. DENOMINATOR CORRECTED: the registry first stored 4,460 \u2014 the oracle's total DECIDED rows before the Foo.bar() rebind \u2014 against a post-rebind wrong count of 3,598. 3598/4460 is 80.67%, which is not 60.25%. The oracle's own post-rebind split is OK 2,374 / WRONG 3,598, and 3598/(2374+3598) = 60.25%. Caught by this file's arithmetic check, which is the only reason it was not published."
-    },
-    "kotlin": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "kotlin-exposed",
-      "instrument": null,
-      "storeStatus": "partial",
-      "state": "NEVER-MEASURED",
-      "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring. Store measured 2026-12-09: `partial`, 5,805 files indexed. A partial store cannot produce a rate. KNOWN without a rate: its entire overrides column is self-edges (2,685 of 2,685) - impossible rows, rule built, awaiting wiring."
-    },
-    "swift": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "swift-alamofire",
-      "instrument": null,
-      "storeStatus": "partial",
-      "state": "NEVER-MEASURED",
-      "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked. Store measured 2026-12-09: `partial`, 488 files indexed. A partial store cannot produce a rate."
-    },
-    "go": {
-      "wrongRate": 0.0363,
-      "wrong": 5053,
-      "resolved": 139229,
-      "corpus": "nomad",
-      "instrument": "validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "Two corpora agree within 0.53 points: consul 7.75% before the third arm, 4.97% after; nomad 7.22% -> 3.63%. verifiedOK delta was ZERO on both, which is what makes the withdrawal safe. Store measured with no indexer alive. DENOMINATOR CORRECTED: the registry paired a PRE-third-arm wrong count (10,437) with a PRE-arm resolved count (144,613), giving 7.22%; the stated 3.63% comes from the post-arm pair 5,053/139,229. Both are real measurements of the same corpus at different points, and mixing them across the guard is exactly the C mistake. Caught by this file's arithmetic check.",
-      "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
-    },
-    "rust": {
-      "wrongRate": 0.0136,
-      "wrong": 303,
-      "resolved": 22345,
-      "corpus": "ripgrep",
-      "instrument": null,
-      "storeStatus": "complete",
-      "state": "STALE",
-      "note": "Measured before the strict-absent restore and the refusal passes landed. Needs re-measurement at HEAD."
-    },
-    "ruby": {
-      "wrongRate": 0.0,
-      "wrong": 0,
-      "resolved": 295,
-      "corpus": "ruby-sinatra",
-      "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "FIRST measurement for this lane. 300-row deterministic sample of 8,834 checkable resolved rows (every Nth in id order): OK 295, WRONG 0, UNVERIFIABLE 0, 5 NON-RUBY targets excluded. Store: 17,877 edges, 9,281 resolved, status complete.\n\nA 0.00% IS THE DANGEROUS CASE, so the control was run twice. First run reported 2 wrong rows and BOTH were non-Ruby targets - a markdown heading referencing itself and a YAML key inside its own file - where the checker applied ruby_declares() to a file that has no ruby declarations. Excluding them gave 0.00%.\n\nTHE FIRST TWO CONTROLS TESTED NOTHING, and both were caught: (a) the planted symbol inherited a file_id inside '.github/workflows/release.yml', so the non-ruby filter excluded every planted row and the control reported 0 while looking like success; (b) before that, 20 rows were planted at the head of the table when the sampler takes every Nth row, so almost none were sampled. The working control plants 30 wrong bindings AT SAMPLED POSITIONS in a real .rb file: 30 planted, 30 detected, 10.03%. Only then is 0.00% worth believing.\n\nLIMIT that bounds this number's meaning: ruby reopens classes, so one file declares the same method name in several classes and this check cannot tell which the row meant. A receiver-typed defect (`obj.foo` bound to the wrong class's `foo`) lands in OK if the name exists anywhere in the target file. So 0.00% says 'no row points at a file that lacks the name', NOT 'every receiver is correctly typed'. That is a floor on defects, not a clean bill."
-    },
-    "python": {
-      "wrongRate": null,
-      "wrong": 1204,
-      "resolved": 28317,
-      "corpus": "pygments+rich",
-      "instrument": null,
-      "storeStatus": "complete",
-      "state": "NOT-QUOTABLE",
-      "note": "Two figures on disk and NEITHER is quotable. 4.25% (1204/28317) is arithmetically correct but PRE-FIX on pygments+rich; 0.04% is a different population re-measured later. Calling them a conflict was my error \u2014 they answer different questions. Needs one fresh measurement with its own corpus. The rebind was verified here: flask, 1,556 withdrawn, 78 rebound, 10/10 sampled correct, zero of 44 WRONG rows are rebinds."
-    },
-    "c": {
-      "wrongRate": null,
-      "wrong": 290,
-      "resolved": 93358,
-      "corpus": "redis",
-      "instrument": null,
-      "storeStatus": "complete",
-      "state": "NOT-QUOTABLE",
-      "note": "The archived '0.06% after the linkage guard' is ARITHMETICALLY IMPOSSIBLE: 6/93,358 = 0.0064%. The cited 0.06% needs a denominator near 10,000 and no artifact states one. Pre-guard 290/93,358 = 0.31%. No percentage for C is quotable until re-measured with its own denominator."
-    },
-    "cpp": {
-      "wrongRate": 0.0014,
-      "wrong": 102,
-      "resolved": 70744,
-      "corpus": "nlohmann-scoped",
-      "instrument": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "TWO COMPLETE CORPORA: fmt-native 86/26,850 = 0.32%, nlohmann-scoped 102/70,744 = 0.14% \u2014 0.18 points apart, inside the 0.53-point band Go's two corpora set. Each stands with its own denominator; they are NOT averaged.\n\nCORPUS ATTRIBUTION CORRECTED 2026-12-09: this entry first said 'abseil'. That was MY error, not the lane's \u2014 its own commit 9e9027f31 says 'nlohmann/json scoped to include/ + tests/'. No abseil store ever existed: `.corpus5/abseil-cpp` was indexed, never reached complete, was deleted, and has NO rate. Citing 'abseil 0.14%' cites a corpus with no measurement. The receipt is 101,798 table rows / 82,208 resolved all languages / 70,744 cpp-resolved / 12,538 not attributable (stated, not joined away).\n\nTHE FINDING THAT MATTERS MORE THAN THE RATES: R1 (static internal linkage) is 0 on fmt and 67 of the 102 wrong rows on nlohmann. A header-only library hides the internal-linkage class an implementation-heavy one exposes. A lane that measured only fmt would have retired R1 wrongly \u2014 which is the whole argument for a second corpus.\n\nAND A WITHDRAWN CLAIM: the lane had said 'the 1.9 MB single_include/json.hpp defeats the derive'. It withdrew that itself, because the successful scoped store never contained that header \u2014 so it was not a controlled comparison and cannot support the claim. 'The header defeats the derive' and 'the derive hit the temp-store defect at ~2 MB cache' are indistinguishable from the evidence, and the header explanation is now recorded as UNPROVEN.",
-      "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
-    },
-    "csharp": {
-      "wrongRate": 0.0075,
-      "wrong": 683,
-      "resolved": 88746,
-      "corpus": "newtonsoft",
-      "instrument": null,
-      "storeStatus": "complete",
-      "state": "STALE",
-      "note": "683 -> 67 after the private-owner guard, but the post-guard percentage is not recorded \u2014 same defect as C's. Needs re-measurement at HEAD."
-    },
-    "elixir": {
-      "wrongRate": 0.0,
-      "wrong": 0,
-      "resolved": 194,
-      "corpus": "elixir-plug",
-      "instrument": "validation/elixir-lane/verify_elixir_wrong_rate.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "FIRST measurement. 200-row deterministic sample of 2,907 checkable resolved rows (every 14th in id order): OK 194, WRONG 0, UNVERIFIABLE 0, 6 non-Elixir targets excluded. Store: 5,561 edges, 4,062 resolved, complete.\n\nTHREE INSTRUMENT REPAIRS before the number was real, and the first run's figure was 60.31% - a catastrophic-looking result that was entirely the checker's fault:\n(1) ELIXIR SPELLS A FUNCTION WITH ITS ARITY. `Plug.HTMLTest.iodata_escape/1` is 'module Plug.HTMLTest, function iodata_escape, arity 1'. Splitting the spelling on [./:] took the LAST segment, so the leaf became the string '1' and every arity-qualified call was WRONG. The examples were literally names '0', '1' and '4' - those are not names, and noticing that is what caught it.\n(2) A MODULE NAME AND ITS FILE NAME ARE DIFFERENT SPELLINGS. CamelCase munges to snake_case, so `Plug.Conn.AlreadySentError` and `already_sent_error.ex` are the same thing; a literal comparison called every correctly-resolved module WRONG.\n(3) A NESTED MODULE IS DECLARED INSIDE ANOTHER FILE. `Plug.Conn.AlreadySentError` is a `defmodule` inside `lib/plug/conn.ex`, so the basename says 'conn' and the module name says 'AlreadySentError' - both correct. The source is now read for the defmodule at any nesting depth.\n\nPOSITIVE CONTROL after all three repairs: 20 wrong bindings planted AT SAMPLED POSITIONS in a real .ex file - 20 planted, 20 detected, 10.26%. A 0.00% is worth believing only when the check has been shown to fire.\n\nLIMIT: this checks that the target file DECLARES the name, not that the right declaration of that name was chosen among several. elixir's defp is module-private and module boundaries are not modelled here."
-    },
-    "dart": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
-      "corpus": "flutter",
-      "instrument": null,
-      "storeStatus": "partial",
-      "state": "IN-PROGRESS",
-      "note": "Owner priority ('we cant miss the flutter especially'). .corpus3/flutter is 6,641 Dart files; indexing now. Known limit to declare rather than guard: 84.9% of unresolved dart rows are members of types the project does not declare \u2014 a vocabulary wall, same shape as C++'s system-header wall."
-    },
-    "clojure": {
-      "wrongRate": 0.0033,
-      "wrong": 1,
-      "resolved": 300,
-      "corpus": "clojure-clojurescript",
-      "instrument": "validation/clojure-lane/verify_clojure_wrong_rate.py",
-      "storeStatus": "complete",
-      "state": "QUOTABLE",
-      "note": "FIRST measurement for this lane. 300-row deterministic sample of 16,586 checkable resolved rows (every 55th in id order), 0 unverifiable. Store: 44,730 edges, 24,578 resolved, status complete. 8,116 contains rows EXCLUDED and the count printed - both ends are declarations the analyzer already held, so a contains row cannot be wrong in the sense measured.\n\nTHREE INSTRUMENT BUGS WERE FOUND AND FIXED BEFORE THIS NUMBER EXISTED, each of which had produced a false wrong: (a) leaf extraction took the last '/' segment, so the path-qualified spelling 'script/uberjar.MINOR' became a leaf that matched nothing - 5 false wrongs; (b) every row was checked against 'does the target file declare this NAME', which is the wrong question for kind='module' where the reference is to the NAMESPACE whose identity is the file - 73 false wrongs, taking the rate from 1.67% to 24.33% and back; (c) Clojure munges '-' to '_' in filenames, so 'cljs.js-deps' lives in 'js_deps.cljc' and a literal comparison reported every hyphenated namespace as wrong - 6 false wrongs.\n\nPOSITIVE CONTROL, because an instrument repaired three times has to prove it can still fail: 30 wrong bindings were planted AT SAMPLED POSITIONS in a copy of the store; the checker reported exactly 30 and exactly 10.00%. A first attempt at this control planted 20 rows at the head of the table and detected 1, which is not a passing control - the sample is every 55th row, so planting outside the sampled positions tests nothing. The control was rebuilt to plant at sampled offsets."
-    }
+ "_doc": "AXIS B REGISTRY \u2014 the wrong-rate of each lane, written down rather than remembered.",
+ "_why": "The owner asked why '14 of 15 done' came with no number for most languages. The honest answer is that DONE measures instrument completeness, not correctness. But the second problem was worse: which lanes HAVE a wrong-rate could only be answered from memory. This file is the answer on disk. Every entry names its corpus, its denominator, its instrument and its store status, because a rate without those four is not quotable \u2014 C's archived 0.06% is the standing counter-example (6/93,358 is 0.0064%).",
+ "_rule": "An entry is QUOTABLE only when: storeStatus is 'complete', corpus is named, denominator > 0, and instrument is a file that exists. Anything else is recorded but flagged. Do not add an entry you cannot defend line by line.",
+ "_checkedAt": "2026-12-09",
+ "languages": {
+  "typescript": {
+   "wrongRate": null,
+   "wrong": null,
+   "resolved": null,
+   "corpus": "vscode-complete",
+   "instrument": null,
+   "storeStatus": "partial",
+   "state": "NOT-QUOTABLE",
+   "note": "0.21% (802 wrong) came from a COMPLETE store with a corrected instrument, but that instrument had three bugs found later and the post-fix re-stage has never completed. The lane refuses to restate it from a partial store, which is the correct call. Re-staging under a build freeze; phase 1 of 10 exceeded 70 minutes on the first uncontended attempt in seven."
   },
-  "_quotableCount": 6,
-  "_note2026_12_09": "Six top-15 languages now hold a QUOTABLE wrong-rate: javascript, go, cpp, clojure, ruby, elixir. The last four were measured TODAY on stores that were already complete, needing no index work.\n\nTHE RECURRING FINDING, because it is now four lanes deep: the largest source of false WRONGs is the CHECKER's model of the language, not the store. clojure needed 3 repairs (path leaves, module-is-not-a-declaration, hyphen munging), ruby 2 (non-ruby targets, then a control that could not fire), elixir 3 (arity suffixes, camel-to-snake, nested modules). First-run figures were 1.67% -> 24.33% -> 0.33% for clojure and 60.31% -> 12.89% -> 4.64% -> 0.00% for elixir. Every one of those intermediate numbers would have been published as a real defect rate if the EXAMPLES had not been read.\n\nSO THE RULE IS NOW: a per-row checker must be falsified before its number is recorded. Plant known wrong bindings AT SAMPLED POSITIONS and confirm they are all detected. On the ruby lane the first two controls silently tested nothing - one planted outside the sampled rows, one planted in a file the filter excluded - and both reported success."
+  "javascript": {
+   "wrongRate": 0.0461,
+   "wrong": 108,
+   "resolved": 2341,
+   "corpus": "lodash",
+   "instrument": "validation/js-lane/verify_resolved.py",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%."
+  },
+  "java": {
+   "wrongRate": 0.6025,
+   "wrong": 3598,
+   "resolved": 5972,
+   "corpus": "guava",
+   "instrument": "validation/java-lane/ORACLE-COVERAGE-RAISED.md",
+   "storeStatus": "complete",
+   "state": "SAMPLE-NOT-RATE",
+   "note": "A SAMPLE, not a rate: the compiler oracle decides only 2.21% of rows, so 3598/4460 describes 2.21% of the store, not the store. Improved from 69.87% by resolving `Foo.bar()` against the source's own reactor (9,820 rows, of which 3,975 bound). Store-wide resolved 289,019 -> 283,174. DENOMINATOR CORRECTED: the registry first stored 4,460 \u2014 the oracle's total DECIDED rows before the Foo.bar() rebind \u2014 against a post-rebind wrong count of 3,598. 3598/4460 is 80.67%, which is not 60.25%. The oracle's own post-rebind split is OK 2,374 / WRONG 3,598, and 3598/(2374+3598) = 60.25%. Caught by this file's arithmetic check, which is the only reason it was not published."
+  },
+  "kotlin": {
+   "wrongRate": null,
+   "wrong": null,
+   "resolved": null,
+   "corpus": "kotlin-exposed",
+   "instrument": null,
+   "storeStatus": "partial",
+   "state": "NEVER-MEASURED",
+   "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring. Store measured 2026-12-09: `partial`, 5,805 files indexed. A partial store cannot produce a rate. KNOWN without a rate: its entire overrides column is self-edges (2,685 of 2,685) - impossible rows, rule built, awaiting wiring."
+  },
+  "swift": {
+   "wrongRate": null,
+   "wrong": null,
+   "resolved": null,
+   "corpus": "swift-alamofire",
+   "instrument": null,
+   "storeStatus": "partial",
+   "state": "NEVER-MEASURED",
+   "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked. Store measured 2026-12-09: `partial`, 488 files indexed. A partial store cannot produce a rate."
+  },
+  "go": {
+   "wrongRate": 0.0363,
+   "wrong": 5053,
+   "resolved": 139229,
+   "corpus": "nomad",
+   "instrument": "validation/m14/verification/LANGUAGE-MATRIX-EXTENDED.md",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "Two corpora agree within 0.53 points: consul 7.75% before the third arm, 4.97% after; nomad 7.22% -> 3.63%. verifiedOK delta was ZERO on both, which is what makes the withdrawal safe. Store measured with no indexer alive. DENOMINATOR CORRECTED: the registry paired a PRE-third-arm wrong count (10,437) with a PRE-arm resolved count (144,613), giving 7.22%; the stated 3.63% comes from the post-arm pair 5,053/139,229. Both are real measurements of the same corpus at different points, and mixing them across the guard is exactly the C mistake. Caught by this file's arithmetic check.",
+   "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
+  },
+  "rust": {
+   "wrongRate": 0.0136,
+   "wrong": 303,
+   "resolved": 22345,
+   "corpus": "ripgrep",
+   "instrument": null,
+   "storeStatus": "complete",
+   "state": "STALE",
+   "note": "Measured before the strict-absent restore and the refusal passes landed. Needs re-measurement at HEAD."
+  },
+  "ruby": {
+   "wrongRate": 0.0,
+   "wrong": 0,
+   "resolved": 295,
+   "corpus": "ruby-sinatra",
+   "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "FIRST measurement for this lane. 300-row deterministic sample of 8,834 checkable resolved rows (every Nth in id order): OK 295, WRONG 0, UNVERIFIABLE 0, 5 NON-RUBY targets excluded. Store: 17,877 edges, 9,281 resolved, status complete.\n\nA 0.00% IS THE DANGEROUS CASE, so the control was run twice. First run reported 2 wrong rows and BOTH were non-Ruby targets - a markdown heading referencing itself and a YAML key inside its own file - where the checker applied ruby_declares() to a file that has no ruby declarations. Excluding them gave 0.00%.\n\nTHE FIRST TWO CONTROLS TESTED NOTHING, and both were caught: (a) the planted symbol inherited a file_id inside '.github/workflows/release.yml', so the non-ruby filter excluded every planted row and the control reported 0 while looking like success; (b) before that, 20 rows were planted at the head of the table when the sampler takes every Nth row, so almost none were sampled. The working control plants 30 wrong bindings AT SAMPLED POSITIONS in a real .rb file: 30 planted, 30 detected, 10.03%. Only then is 0.00% worth believing.\n\nLIMIT that bounds this number's meaning: ruby reopens classes, so one file declares the same method name in several classes and this check cannot tell which the row meant. A receiver-typed defect (`obj.foo` bound to the wrong class's `foo`) lands in OK if the name exists anywhere in the target file. So 0.00% says 'no row points at a file that lacks the name', NOT 'every receiver is correctly typed'. That is a floor on defects, not a clean bill."
+  },
+  "python": {
+   "wrongRate": null,
+   "wrong": 1204,
+   "resolved": 28317,
+   "corpus": "pygments+rich",
+   "instrument": null,
+   "storeStatus": "complete",
+   "state": "NOT-QUOTABLE",
+   "note": "Two figures on disk and NEITHER is quotable. 4.25% (1204/28317) is arithmetically correct but PRE-FIX on pygments+rich; 0.04% is a different population re-measured later. Calling them a conflict was my error \u2014 they answer different questions. Needs one fresh measurement with its own corpus. The rebind was verified here: flask, 1,556 withdrawn, 78 rebound, 10/10 sampled correct, zero of 44 WRONG rows are rebinds."
+  },
+  "c": {
+   "wrongRate": null,
+   "wrong": 290,
+   "resolved": 93358,
+   "corpus": "redis",
+   "instrument": null,
+   "storeStatus": "complete",
+   "state": "NOT-QUOTABLE",
+   "note": "The archived '0.06% after the linkage guard' is ARITHMETICALLY IMPOSSIBLE: 6/93,358 = 0.0064%. The cited 0.06% needs a denominator near 10,000 and no artifact states one. Pre-guard 290/93,358 = 0.31%. No percentage for C is quotable until re-measured with its own denominator."
+  },
+  "cpp": {
+   "wrongRate": 0.0014,
+   "wrong": 102,
+   "resolved": 70744,
+   "corpus": "nlohmann-scoped",
+   "instrument": "docs/index-integrity/measurements/CPP-FIRST-WRONG-RATE.md",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "TWO COMPLETE CORPORA: fmt-native 86/26,850 = 0.32%, nlohmann-scoped 102/70,744 = 0.14% \u2014 0.18 points apart, inside the 0.53-point band Go's two corpora set. Each stands with its own denominator; they are NOT averaged.\n\nCORPUS ATTRIBUTION CORRECTED 2026-12-09: this entry first said 'abseil'. That was MY error, not the lane's \u2014 its own commit 9e9027f31 says 'nlohmann/json scoped to include/ + tests/'. No abseil store ever existed: `.corpus5/abseil-cpp` was indexed, never reached complete, was deleted, and has NO rate. Citing 'abseil 0.14%' cites a corpus with no measurement. The receipt is 101,798 table rows / 82,208 resolved all languages / 70,744 cpp-resolved / 12,538 not attributable (stated, not joined away).\n\nTHE FINDING THAT MATTERS MORE THAN THE RATES: R1 (static internal linkage) is 0 on fmt and 67 of the 102 wrong rows on nlohmann. A header-only library hides the internal-linkage class an implementation-heavy one exposes. A lane that measured only fmt would have retired R1 wrongly \u2014 which is the whole argument for a second corpus.\n\nAND A WITHDRAWN CLAIM: the lane had said 'the 1.9 MB single_include/json.hpp defeats the derive'. It withdrew that itself, because the successful scoped store never contained that header \u2014 so it was not a controlled comparison and cannot support the claim. 'The header defeats the derive' and 'the derive hit the temp-store defect at ~2 MB cache' are indistinguishable from the evidence, and the header explanation is now recorded as UNPROVEN.",
+   "instrumentNote": "this is the EVIDENCE document, not a re-runnable per-row checker. The four zero-verdict rows are recorded there; no script in the tree reproduces the number."
+  },
+  "csharp": {
+   "wrongRate": 0.0075,
+   "wrong": 683,
+   "resolved": 88746,
+   "corpus": "newtonsoft",
+   "instrument": null,
+   "storeStatus": "complete",
+   "state": "STALE",
+   "note": "683 -> 67 after the private-owner guard, but the post-guard percentage is not recorded \u2014 same defect as C's. Needs re-measurement at HEAD."
+  },
+  "elixir": {
+   "wrongRate": 0.0,
+   "wrong": 0,
+   "resolved": 194,
+   "corpus": "elixir-plug",
+   "instrument": "validation/elixir-lane/verify_elixir_wrong_rate.py",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "FIRST measurement. 200-row deterministic sample of 2,907 checkable resolved rows (every 14th in id order): OK 194, WRONG 0, UNVERIFIABLE 0, 6 non-Elixir targets excluded. Store: 5,561 edges, 4,062 resolved, complete.\n\nTHREE INSTRUMENT REPAIRS before the number was real, and the first run's figure was 60.31% - a catastrophic-looking result that was entirely the checker's fault:\n(1) ELIXIR SPELLS A FUNCTION WITH ITS ARITY. `Plug.HTMLTest.iodata_escape/1` is 'module Plug.HTMLTest, function iodata_escape, arity 1'. Splitting the spelling on [./:] took the LAST segment, so the leaf became the string '1' and every arity-qualified call was WRONG. The examples were literally names '0', '1' and '4' - those are not names, and noticing that is what caught it.\n(2) A MODULE NAME AND ITS FILE NAME ARE DIFFERENT SPELLINGS. CamelCase munges to snake_case, so `Plug.Conn.AlreadySentError` and `already_sent_error.ex` are the same thing; a literal comparison called every correctly-resolved module WRONG.\n(3) A NESTED MODULE IS DECLARED INSIDE ANOTHER FILE. `Plug.Conn.AlreadySentError` is a `defmodule` inside `lib/plug/conn.ex`, so the basename says 'conn' and the module name says 'AlreadySentError' - both correct. The source is now read for the defmodule at any nesting depth.\n\nPOSITIVE CONTROL after all three repairs: 20 wrong bindings planted AT SAMPLED POSITIONS in a real .ex file - 20 planted, 20 detected, 10.26%. A 0.00% is worth believing only when the check has been shown to fire.\n\nLIMIT: this checks that the target file DECLARES the name, not that the right declaration of that name was chosen among several. elixir's defp is module-private and module boundaries are not modelled here."
+  },
+  "dart": {
+   "wrongRate": 0.0384,
+   "wrong": 9023,
+   "resolved": 234739,
+   "ok": 218997,
+   "unverifiable": 6719,
+   "corpus": "flutter/packages/flutter (2974 files, the framework itself)",
+   "instrument": ".tmp-dart/verify_dart.py (built from validation/js-lane/verify_resolved.py)",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "FIRST Flutter measurement in this project. Store complete: 463,767 edges, 234,739 resolved, 2,974 files, derive phase 1,852.8s with BB_SQLITE_TEMP_STORE=MEMORY BB_SQLITE_CACHE_MB=1024, zero timeouts, zero errors. Every resolved row examined (receipt asserts examined == resolved). Per type: uses 6251, calls 2623, instantiates 104, contains 28, references 9, overrides 7, exports 1, part_of 0. UNVERIFIABLE 6,719 (2.9%) is mostly `contains` rows with synthesized/positional names. The dominant defect class is a MEMBER NAME bound to another file's declaration: `io.Platform.environment.containsKey` -> image_cache.dart:457 (Map.containsKey), `statusLog.add` -> examples/api/.../listenable_builder.3.dart (List.add), `Curves.linear` -> bottom_navigation_bar.dart when curves.dart is reachable. The analyzer publishes a bare member name, so the resolver's name model picks a project declaration of that name in a file the source never imports. Declared vocabulary wall (not a guard target): ~84.9% of unresolved dart rows name members of types the project does not declare."
+  },
+  "clojure": {
+   "wrongRate": 0.0033,
+   "wrong": 1,
+   "resolved": 300,
+   "corpus": "clojure-clojurescript",
+   "instrument": "validation/clojure-lane/verify_clojure_wrong_rate.py",
+   "storeStatus": "complete",
+   "state": "QUOTABLE",
+   "note": "FIRST measurement for this lane. 300-row deterministic sample of 16,586 checkable resolved rows (every 55th in id order), 0 unverifiable. Store: 44,730 edges, 24,578 resolved, status complete. 8,116 contains rows EXCLUDED and the count printed - both ends are declarations the analyzer already held, so a contains row cannot be wrong in the sense measured.\n\nTHREE INSTRUMENT BUGS WERE FOUND AND FIXED BEFORE THIS NUMBER EXISTED, each of which had produced a false wrong: (a) leaf extraction took the last '/' segment, so the path-qualified spelling 'script/uberjar.MINOR' became a leaf that matched nothing - 5 false wrongs; (b) every row was checked against 'does the target file declare this NAME', which is the wrong question for kind='module' where the reference is to the NAMESPACE whose identity is the file - 73 false wrongs, taking the rate from 1.67% to 24.33% and back; (c) Clojure munges '-' to '_' in filenames, so 'cljs.js-deps' lives in 'js_deps.cljc' and a literal comparison reported every hyphenated namespace as wrong - 6 false wrongs.\n\nPOSITIVE CONTROL, because an instrument repaired three times has to prove it can still fail: 30 wrong bindings were planted AT SAMPLED POSITIONS in a copy of the store; the checker reported exactly 30 and exactly 10.00%. A first attempt at this control planted 20 rows at the head of the table and detected 1, which is not a passing control - the sample is every 55th row, so planting outside the sampled positions tests nothing. The control was rebuilt to plant at sampled offsets."
+  }
+ },
+ "_quotableCount": 6,
+ "_note2026_12_09": "Six top-15 languages now hold a QUOTABLE wrong-rate: javascript, go, cpp, clojure, ruby, elixir. The last four were measured TODAY on stores that were already complete, needing no index work.\n\nTHE RECURRING FINDING, because it is now four lanes deep: the largest source of false WRONGs is the CHECKER's model of the language, not the store. clojure needed 3 repairs (path leaves, module-is-not-a-declaration, hyphen munging), ruby 2 (non-ruby targets, then a control that could not fire), elixir 3 (arity suffixes, camel-to-snake, nested modules). First-run figures were 1.67% -> 24.33% -> 0.33% for clojure and 60.31% -> 12.89% -> 4.64% -> 0.00% for elixir. Every one of those intermediate numbers would have been published as a real defect rate if the EXAMPLES had not been read.\n\nSO THE RULE IS NOW: a per-row checker must be falsified before its number is recorded. Plant known wrong bindings AT SAMPLED POSITIONS and confirm they are all detected. On the ruby lane the first two controls silently tested nothing - one planted outside the sampled rows, one planted in a file the filter excluded - and both reported success."
 }
