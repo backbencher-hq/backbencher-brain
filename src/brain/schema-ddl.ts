@@ -4,7 +4,7 @@
 
 import { bindingQualitySql } from "./binding-quality"
 
-const DDL = `
+const DDL_TEMPLATE = `
 CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL, migration_name TEXT NOT NULL);
 -- ================================================================
       -- UNIVERSAL PROJECT BRAIN DATABASE FOUNDATION
@@ -147,6 +147,18 @@ CREATE TABLE IF NOT EXISTS brain_schema_version (version INTEGER PRIMARY KEY, ap
         -- that rate made a 3.6 GB default scan 100+ s. A covering index over the
         -- narrow computed column lets the scan run inside the index.
         evidence_class TEXT GENERATED ALWAYS AS (json_extract(metadata, '$.evidenceClass')) VIRTUAL,
+        -- EN-4: how strong is this binding? LOWER IS STRONGER. The confidence column is an
+        -- EDGE-ROLE literal authored by the analyzers, not a binding score, so a reader sorting
+        -- on it sorts on a near-constant. Same generated-column rule as target_basis, and derived
+        -- from the ONE tier table in src/brain/binding-quality.ts so the two cannot disagree.
+        --
+        -- THIS MUST BE HERE AS WELL AS IN ensureRelationshipBindingQualityColumn. The ALTER there
+        -- only reaches stores that ALREADY exist; a fresh database is built from this DDL and
+        -- would otherwise have no such column at all. Measured on a fresh 5-file store: the
+        -- reader's ORDER BY would have failed with "no such column" - the column existed only in
+        -- stores that PREDATED the fix, which is precisely backwards. (No backticks in this
+        -- comment: it lives inside a template literal, and a stray one ends the string.)
+        binding_quality INTEGER GENERATED ALWAYS AS (__BINDING_QUALITY_SQL__) VIRTUAL,
         relationship_type TEXT NOT NULL,
         confidence REAL NOT NULL,
         context TEXT,
@@ -496,6 +508,14 @@ CREATE INDEX IF NOT EXISTS brain_embed_hash_idx ON brain_semantic_embedding(cont
 CREATE INDEX IF NOT EXISTS brain_embed_health_idx ON brain_semantic_embedding(project_id, embedding_model, entity_id, vector_dimension);
 
       `
+
+/**
+ * The executable DDL. The placeholder is filled from the ONE tier table so the column and
+ * `src/brain/binding-quality.ts` cannot disagree — the same rule `bindingQualitySql` exists for.
+ * A giant template literal cannot call a function at an inner position, so the substitution happens
+ * once, here, rather than the expression being typed a second time by hand.
+ */
+const DDL = DDL_TEMPLATE.replace("__BINDING_QUALITY_SQL__", bindingQualitySql())
 
 /** Current schema version — every freshly ensured brain database records this row. */
 export const SCHEMA_VERSION = 1
