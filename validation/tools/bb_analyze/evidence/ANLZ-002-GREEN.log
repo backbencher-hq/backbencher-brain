@@ -1,0 +1,17 @@
+  ok: default callers answer declares depthCap
+  ok: default depthCap is 5 (bb_graph's default, so the doors agree)
+  ok: default answer publishes maxDepthReached
+  ok: default answer publishes depthCapped
+  ok: maxDepth:3 is accepted
+  ok: maxDepth:3 changes the declared cap to 3
+  ok: maxDepth:5 changes the declared cap to 5
+  ok: maxDepth CHANGES the declared total (depth is not just echoed)
+        measured: depth 3 -> totalCallers 195, depth 5 -> totalCallers 238 (both pages are 25-edge prefixes)
+  ok: bb_analyze depth-5 totalCallers equals bb_graph depth-5 totalCallers
+  ok: maxDepth above the engine ceiling is REFUSED by name
+  ok: maxDepth:0 is REFUSED rather than silently defaulted
+  ok: a fractional maxDepth is REFUSED (the engine floors it silently otherwise)
+  ok: maxDepth is REFUSED by name on a mode that does not walk
+  ok: not-found answer declares the depth that was asked for (4), not 0
+
+ANLZ-002: PASS

@@ -1,0 +1,27 @@
+  ok: dependencies: unscoped answer declares scope null (not absent)
+  ok: dependencies: scoped answer ECHOES the scope it used
+  ok: dependencies: scope is echoed even when it matches nothing
+  ok: dependencies: an empty scoped answer DECLARES scopeEmpty
+  ok: dependencies: scopeEmpty agrees with the returned row count
+  ok: dependencies: a trailing-slash scope normalizes to the same echoed value
+  ok: test_mapping: unscoped answer declares scope null (not absent)
+  ok: test_mapping: scoped answer ECHOES the scope it used
+  ok: test_mapping: scope is echoed even when it matches nothing
+  ok: test_mapping: an empty scoped answer DECLARES scopeEmpty
+  ok: test_mapping: scopeEmpty agrees with the returned row count
+  ok: test_mapping: a trailing-slash scope normalizes to the same echoed value
+  ok: test_gaps: unscoped answer declares scope null (not absent)
+  ok: test_gaps: scoped answer ECHOES the scope it used
+  ok: test_gaps: scope is echoed even when it matches nothing
+  ok: test_gaps: an empty scoped answer DECLARES scopeEmpty
+  ok: test_gaps: scopeEmpty agrees with the returned row count
+  ok: test_gaps: a trailing-slash scope normalizes to the same echoed value
+  FAIL: test_quality: unscoped answer declares scope null (not absent) — 
+  FAIL: test_quality: scoped answer ECHOES the scope it used — 
+  FAIL: test_quality: scope is echoed even when it matches nothing — 
+  FAIL: test_quality: an empty scoped answer DECLARES scopeEmpty — 
+  FAIL: test_quality: scopeEmpty agrees with the returned row count — scopeEmpty=undefined rows=0
+  FAIL: test_quality: a trailing-slash scope normalizes to the same echoed value — 
+  ok: ANLZ-003 'nothing under this path' and 'no tests anywhere' are no longer the same payload
+
+ANLZ-003: 6 FAILURE(S)

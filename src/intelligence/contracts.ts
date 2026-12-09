@@ -1174,6 +1174,14 @@ export interface TestMappingReport {
     testFiles: number
     scannedTestSymbols: number
     evidenceLinks: number
+    /** The path scope this report was computed over, normalized, or `null` for
+     *  the whole project. ANLZ-003 fixed this for `test_quality`; the same gap
+     *  existed on this mode, which echoed nothing — so a call scoped to a path
+     *  that matches nothing answered an empty page indistinguishable from a
+     *  project with no tests. */
+    scope?: string | null
+    /** True when a scope was applied and matched nothing. */
+    scopeEmpty?: boolean
   }
 }
 
@@ -1217,6 +1225,11 @@ export interface TestGapReport {
     /** How many gap rows this answer returned, against `total`. */
     returned: number
     truncated: boolean
+    /** The path scope this report was computed over, normalized, or `null` for
+     *  the whole project — see the note on `TestMappingReport.summary.scope`. */
+    scope?: string | null
+    /** True when a scope was applied and matched nothing. */
+    scopeEmpty?: boolean
     byCategory: Record<string, number>
     highRisk: number
   }
@@ -1346,6 +1359,27 @@ export interface TestQualityReport {
     returned?: number
     totalFiles?: number
     truncated?: boolean
+    /**
+     * The path scope this report was computed over, normalized (trailing
+     * slashes stripped), or `null` for the whole project.
+     *
+     * ANLZ-003: a scoped call answered `totalFiles: 0` and echoed nothing,
+     * which is byte-identical to "this project has no test files" — the report
+     * could not be told apart from the empty one it shielded. `dependencies`
+     * already publishes `summary.scope`; the test-intel modes did not, so the
+     * same question got a different answer shape from two modes of one tool.
+     * The scope is published whether the scope matched files or not, because
+     * "no test files UNDER lib/bloc" and "no test files ANYWHERE" are
+     * different facts and only the scope tells them apart.
+     */
+    scope?: string | null
+    /**
+     * True when a scope was applied and it matched nothing. Distinguished from
+     * an unscoped project with zero test files so a caller can tell a wrong
+     * path from a project with no tests — the two cases the pre-fix answer
+     * conflated.
+     */
+    scopeEmpty?: boolean
   }
 }
 

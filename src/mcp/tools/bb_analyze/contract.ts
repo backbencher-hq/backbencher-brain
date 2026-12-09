@@ -165,3 +165,42 @@ export function limitDefaultsLine(): string {
     .map((m) => `${LIMIT_RULES[m].defaultLimit} ${LIMIT_RULES[m].unit} (${m})`)
     .join("; ")
 }
+
+/**
+ * The walk depth for callers/callees/trace, and the ONE default both doors use.
+ *
+ * ANLZ-002: the depth was hardcoded `maxDepth: 3` at the call site and declared
+ * nowhere — not in the schema, not in `defaults`, not on the answer's own
+ * contract — while `bb_graph` defaults to 5 on the same engine and index. The
+ * two doors therefore answered `dispose` differently on the same corpus:
+ * **195 callers at depth 3, 238 at depth 5.** Neither number was wrong; the
+ * defect was that a caller could not tell WHICH depth they had, could not ask
+ * for another, and could not know the other door differed.
+ *
+ * The default is 5, not 3, so `bb_analyze callers` and `bb_graph` agree on a
+ * default question — one engine, one index, one default (§0.8b: never let two
+ * consumers re-derive one fact). It is also DECLARED: `depthCap`,
+ * `maxDepthReached` and `depthCapped` are computed by the engine itself and
+ * published on the answer, and the not-found branch declares the same fields.
+ *
+ * Depth 5 does not cost more payload: `limit` bounds the returned edges, and the
+ * engine's own clock ceiling bounds the walk. Measured on SampleApp, the walk at
+ * depth 5 is not slower than at depth 3 (the 2,000 ms ceiling samples both, and
+ * the depth-5 walk returned fewer nodes on hub `title`: 267 callers at 5 vs 398
+ * at 3 — deeper walks hit the ceiling sooner, so depth is not monotone in the
+ * returned count. That is the engine's declared sampling behaviour and it is
+ * why `depthCap`/`truncated` are published rather than inferred).
+ */
+export const ANALYZE_DEFAULT_MAX_DEPTH = 5
+
+/** Modes that walk the graph and therefore take `maxDepth`. */
+export const DEPTH_MODES: ReadonlySet<string> = new Set(["callers", "callees", "trace"])
+
+/** `maxDepth` bounds, matching the engine's own `Math.max(1, Math.min(…, 10))`. */
+export const ANALYZE_MIN_DEPTH = 1
+export const ANALYZE_MAX_DEPTH = 10
+
+/** Refusal text for an out-of-range `maxDepth`, naming the range and why. */
+export function depthRefusal(mode: string, provided: unknown): string {
+  return `bb_analyze ${mode}: maxDepth must be an integer between ${ANALYZE_MIN_DEPTH} and ${ANALYZE_MAX_DEPTH} — got ${JSON.stringify(provided)}. It is refused rather than clamped so the declared depthCap on the answer always means the depth that was asked for.`
+}

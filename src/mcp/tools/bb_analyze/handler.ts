@@ -63,6 +63,11 @@ import {
   TARGET_MODES,
   FILEPATH_MODES,
   TARGET_REQUIRED_MODES,
+  DEPTH_MODES,
+  ANALYZE_DEFAULT_MAX_DEPTH,
+  ANALYZE_MIN_DEPTH,
+  ANALYZE_MAX_DEPTH,
+  depthRefusal,
 } from "./contract"
 
 export const handler: ToolHandler = async (args, { projectId }) => {
@@ -76,7 +81,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // ask to see it, is an undisclosed filter; the parameter is now declared,
     // validated and documented rather than deleted, because the engine already
     // implements it and the exclusion is otherwise one-way.
-    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests"])
+    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests", "maxDepth"])
     // `limit` is ONE parameter with ONE meaning: the most items this answer
     // returns. For dependencies it is files, for the test-intel modes entries,
     // and for the graph modes EDGES PER DIRECTION — because a caller who
@@ -146,6 +151,25 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     if (args.includeTests !== undefined && typeof args.includeTests !== "boolean") {
       return textResult(`bb_analyze ${mode}: includeTests must be a boolean`, true)
     }
+    // ANLZ-002: the walk depth was hardcoded 3 and declared nowhere, while
+    // bb_graph defaults to 5 on the same engine and index — so the two doors
+    // answered the same name differently and a caller could not see which depth
+    // they had or ask for another. It is a declared parameter now, bounded to
+    // the range the engine itself accepts, and refused rather than clamped so
+    // the `depthCap` on the answer always means the depth that was asked for.
+    if (args.maxDepth !== undefined && !DEPTH_MODES.has(mode)) {
+      return textResult(
+        `bb_analyze ${mode}: maxDepth does not apply to this mode — the graph walk runs for callers, callees and trace only (mode impact publishes its own depthCap from the canonical impact walk). Refusing it rather than ignoring it.`,
+        true,
+      )
+    }
+    if (args.maxDepth !== undefined) {
+      const requested = Number(args.maxDepth)
+      if (!Number.isInteger(requested) || requested < ANALYZE_MIN_DEPTH || requested > ANALYZE_MAX_DEPTH) {
+        return textResult(depthRefusal(mode, args.maxDepth), true)
+      }
+    }
+    const walkDepth = args.maxDepth !== undefined ? Number(args.maxDepth) : ANALYZE_DEFAULT_MAX_DEPTH
     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
 
@@ -241,7 +265,9 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // so the sample is declared rather than silent.
         result = await graphTraversal(projectId as any, target, {
           direction: mode === "trace" ? "both" : mode,
-          maxDepth: 3,
+          // ANLZ-002: declared, parameterised, and defaulted to the same value
+          // bb_graph uses so the two doors agree on a default question.
+          maxDepth: walkDepth,
           timeBudgetMs: ANALYZE_GRAPH_WALK_CEILING_MS,
         })
       } catch {
@@ -265,7 +291,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
               totalCallers: 0,
               totalCallees: 0,
               maxDepthReached: 0,
-              maxDepth: 0,
+              // ANLZ-002: the declared depth CAP is the depth that was ASKED
+              // for, even when the walk never ran, so a not-found answer states
+              // the same bound a found answer does. It used to be 0, which is
+              // not a bound anyone requested — it read as "depth zero" rather
+              // than "no walk happened at depth 3".
+              maxDepth: walkDepth,
               crossLanguageEdges: 0,
               truncated: false,
               edgeLimit: 0,
@@ -422,6 +453,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
             returned: deps.length,
             totalFiles,
             scope: scopePath,
+            // ANLZ-003 (class fix): the same declaration the test-intel modes
+            // now carry. `scope` alone says WHICH path was searched; this says
+            // whether it matched anything, so a caller can tell a wrong path
+            // from a project with no dependencies without cross-checking the
+            // denominator.
+            scopeEmpty: !!scopePath && deps.length === 0,
             truncated: deps.length < totalFiles,
             // Counted over the RETURNED page, and named as such: these are not
             // project totals.

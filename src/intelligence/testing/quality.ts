@@ -43,6 +43,7 @@ import type {
   TestQualityReport,
 } from "../contracts"
 import { makeProvenance } from "../evidence"
+import { normalizeScopePath } from "../analysis/dependencies"
 import { codeTestClause, nonCodeUnknown, noEvidenceUnknown } from "./test-intel"
 
 export interface QualityOptions {
@@ -582,6 +583,13 @@ export async function testQuality(projectId: ProjectID, options: QualityOptions 
   const scope = testFileScope(options.filePath)
   const scopeSql = scope.sql
   const scopeParams: string[] = scope.params
+  // The scope as PUBLISHED. Normalization is NOT re-derived here: the predicate
+  // above strips trailing slashes with its own loop, and `normalizeScopePath` is
+  // the one function `dependencies` uses for the same job. Re-deriving it with a
+  // regex would be a third copy of one rule (and new regex debt under §0.7), so
+  // the shared helper is used and the two cannot disagree about which path was
+  // searched.
+  const normalizedScope = options.filePath ? normalizeScopePath(options.filePath) || null : null
 
   const raw = await BrainDatabase.getRawInstance(projectId)
 
@@ -715,6 +723,13 @@ export async function testQuality(projectId: ProjectID, options: QualityOptions 
       returned: report.length,
       totalFiles: files.length,
       truncated: files.length > maxFiles,
+      // ANLZ-003: the scope must be ECHOED. Without it a scoped call that
+      // matched nothing is indistinguishable from a project with no tests.
+      // Normalization uses the SHARED helper rather than a second copy of the
+      // trailing-slash rule, and the value is null for an unscoped call, so the
+      // field is always present and its absence never has to be inferred.
+      scope: normalizedScope,
+      scopeEmpty: normalizedScope !== null && files.length === 0,
     },
   }
 }

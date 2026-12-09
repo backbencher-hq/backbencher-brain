@@ -27,6 +27,7 @@ import type {
   TestMappingReport,
 } from "../contracts"
 import { makeProvenance } from "../evidence"
+import { normalizeScopePath } from "../analysis/dependencies"
 // M57.T5 (#793): ONE non-code vocabulary, shared with the indexer's classifier
 // (src/ast/test-classification.ts). The private copy this module used to own is
 // exactly the drift the canonical definition exists to prevent.
@@ -852,6 +853,12 @@ export async function testMapping(projectId: ProjectID, options: TestIntelOption
       unvalidatedLinks: rejectedTotal,
       consolidatedLinks,
       unvalidatedByReason: rejectedLinks,
+      // ANLZ-003 (class fix): the scope must be ECHOED on every filePath-scoped
+      // mode, not only on the one it was reported against. An empty page under a
+      // path that matches nothing is otherwise byte-identical to a project with
+      // no tests — two different facts about two different questions.
+      scope: options.filePath ? normalizeScopePath(options.filePath) : null,
+      scopeEmpty: !!options.filePath && entries.length === 0,
     },
   } as TestMappingReport & { summary: TestMappingReport["summary"] & { unvalidatedLinks: number; unvalidatedByReason: Partial<Record<TestLinkRejection, number>> } }
 }
@@ -963,6 +970,9 @@ export async function testGaps(projectId: ProjectID, options: TestIntelOptions =
       returned: gaps.length,
       truncated: candidates.length > gaps.length,
       byCategory,
+      // ANLZ-003 (class fix): same scope echo as test_mapping — see the note there.
+      scope: options.filePath ? normalizeScopePath(options.filePath) : null,
+      scopeEmpty: !!options.filePath && gaps.length === 0,
       highRisk,
     },
   }
