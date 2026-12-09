@@ -568,4 +568,97 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+
+// ══ 13. HLTH-005: the ONE unbounded line in the default report ════════════
+//
+// THE DEFECT, and it is worse than an uncapped list: the cap was INVERTED.
+//
+//   named.length === syntaxErrors ? named.join(", ") : named.slice(0, 8)…
+//
+// `named` is built from the SAME filter that produces `syntaxErrors`, so the two
+// are equal by construction and the FULL list was joined every time. The `slice`
+// arm was unreachable. Measured on this repo's 7,773-file store: 121 syntax-error
+// paths on one `warning:` line — 4,755 bytes — while stale and missing lists are
+// capped at 20 by renderFileList.
+//
+// A cap that no test can reach is not a cap. This block asserts the LENGTH of
+// the rendered line (the thing a reader pays) and that the full list is
+// reachable somewhere, because a cap that hides the paths with no way to get them
+// is a different defect.
+{
+  const N = 24 // comfortably more than the 8 the text names
+  const { root, pid } = await fixture(N)
+  try {
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+    raw.prepare("UPDATE brain_file SET has_syntax_errors=1, error_report='fixture' WHERE project_id=?").run(pid)
+
+    const r: any = await getUnifiedHealth(pid, root, {})
+    const syntaxWarning = r.warnings.find((w: any) => w.code === "SYNTAX_ERRORS")
+    harness.check("HLTH-005: the fixture has more syntax-error files than the line names",
+      r.counts.syntaxErrors === N && N > 8, `syntaxErrors=${r.counts.syntaxErrors}`)
+
+    const lineLen = (syntaxWarning?.message ?? "").length
+    // The bound is asserted STRUCTURALLY — how many paths the line names — not
+    // just as a byte count. A byte threshold alone is a magic number that can be
+    // satisfied by a shorter path corpus, and the first draft of this check
+    // (lineLen < 700) did not go red on the shipped inverted cap at N=24 because
+    // 24 fixture paths are short. Counting the named paths is the property that
+    // actually failed on the real 121-path store.
+    const namedPaths = ((syntaxWarning?.message ?? "").match(/[\w./-]+\.ts\b/g) ?? []).length
+    harness.check("HLTH-005: the warning names at most 8 paths, whatever the corpus size",
+      namedPaths <= 8,
+      `${namedPaths} paths named for ${N} files — the shipped cap only fired when named.length !== syntaxErrors, an unreachable branch, so it named all of them`)
+    harness.check("HLTH-005: the warning line is BOUNDED, not proportional to the corpus",
+      lineLen < 700,
+      `${lineLen} chars for ${N} files — the shipped version joined all ${N}, and on a real store that was 4,755 bytes for 121`)
+
+    // The count and attribution must survive the cap: this is not "print less".
+    harness.check("HLTH-005: the cap does not drop the COUNT", new RegExp(`^${N} indexed files have syntax errors`).test(syntaxWarning?.message ?? ""), (syntaxWarning?.message ?? "").slice(0, 90))
+    harness.check("HLTH-005: the cap does not drop the per-language ATTRIBUTION", /\(typescript: 24\)/.test(syntaxWarning?.message ?? ""), (syntaxWarning?.message ?? "").slice(0, 120))
+    harness.check("HLTH-005: it says how many it did NOT name", /\+16 more/.test(syntaxWarning?.message ?? ""), (syntaxWarning?.message ?? "").slice(-130))
+
+    // ── the escape hatch must be REAL ────────────────────────────────────────
+    // The message points at counts.syntaxErrorFiles and verbose=true. A pointer
+    // to a place the list does not exist is worse than no pointer, so both are
+    // asserted.
+    harness.check("HLTH-005: the full list is on the wire as data",
+      Array.isArray(r.counts.syntaxErrorFiles) && r.counts.syntaxErrorFiles.length === N,
+      `counts.syntaxErrorFiles has ${r.counts.syntaxErrorFiles?.length} entries`)
+    harness.check("HLTH-005: and the warning names that field, so the pointer resolves",
+      /counts\.syntaxErrorFiles/.test(syntaxWarning?.message ?? ""),
+      (syntaxWarning?.message ?? "").slice(-110))
+
+    const verbose = formatUnifiedHealth(await getUnifiedHealth(pid, root, { verbose: true }))
+    harness.check("HLTH-005: verbose=true lists them, so the second pointer also resolves",
+      /syntax-error files:/.test(verbose),
+      verbose.split("\n").find((l: string) => l.startsWith("syntax-error files:"))?.slice(0, 120) ?? "absent")
+    // ...and verbose is itself bounded (renderFileList caps at 20).
+    const verboseSyntax = verbose.split("\n").find((l: string) => l.startsWith("syntax-error files:")) ?? ""
+    harness.check("HLTH-005: the verbose list is capped too, not a second unbounded line",
+      /\b24 total, first 20/.test(verboseSyntax),
+      verboseSyntax.slice(0, 140))
+
+    // ── a small population is printed whole ──────────────────────────────────
+    // The cap must not make a 3-file problem unreadable.
+    raw.prepare("UPDATE brain_file SET has_syntax_errors=0, error_report=NULL WHERE project_id=?").run(pid)
+    const three = (raw.prepare("SELECT id FROM brain_file WHERE project_id=? ORDER BY relative_path LIMIT 3").all(pid) as any[])
+    for (const row of three) raw.prepare("UPDATE brain_file SET has_syntax_errors=1, error_report='x' WHERE id=?").run(row.id)
+    const small: any = await getUnifiedHealth(pid, root, {})
+    const smallWarning = small.warnings.find((w: any) => w.code === "SYNTAX_ERRORS")
+    harness.check("HLTH-005: a small population is still named in full",
+      /: .*f0000\.ts/.test(smallWarning?.message ?? "") && !/more \(full list/.test(smallWarning?.message ?? ""),
+      (smallWarning?.message ?? "").slice(0, 160))
+    harness.check("HLTH-005: and the data field matches the small population",
+      small.counts.syntaxErrorFiles.length === 3, `${small.counts.syntaxErrorFiles.length} entries`)
+
+    // ── no syntax errors: no warning, empty data, no invented line ───────────
+    raw.prepare("UPDATE brain_file SET has_syntax_errors=0, error_report=NULL WHERE project_id=?").run(pid)
+    const none: any = await getUnifiedHealth(pid, root, {})
+    harness.negative("HLTH-005: with no syntax errors there is no SYNTAX_ERRORS warning", !none.warnings.some((w: any) => w.code === "SYNTAX_ERRORS"), `warnings=${JSON.stringify(none.warnings.map((w: any) => w.code))}`)
+    harness.check("HLTH-005: and the data field is an empty ARRAY, not absent",
+      Array.isArray(none.counts.syntaxErrorFiles) && none.counts.syntaxErrorFiles.length === 0,
+      JSON.stringify(none.counts.syntaxErrorFiles))
+  } finally { drop(root, pid) }
+}
+
 harness.emit()

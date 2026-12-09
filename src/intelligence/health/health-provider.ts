@@ -100,6 +100,18 @@ export interface UnifiedHealthReport {
     declaredDialectParseWarnings: number
     /** Recorded failures suppressed from `syntaxErrors` for a reason OTHER than a declared dialect. Must be 0; non-zero is an indexer inconsistency and is reported as an ERROR warning, not silently folded in. */
     unexplainedParseFailures: number
+    /**
+     * HLTH-005: the full path list behind `syntaxErrors`, as data.
+     *
+     * The default text report names at most 8 of them (a 7,773-file store with
+     * 121 syntax-error files produced a single 4,755-byte `warning:` line), so
+     * the text line points HERE for the rest. Without this field that pointer
+     * would name a place the list did not exist, which is worse than no pointer.
+     *
+     * Sorted by relative path. Always present (empty when there are none) so a
+     * consumer never has to distinguish "no syntax errors" from "not measured".
+     */
+    syntaxErrorFiles: string[]
   }
   /**
    * `recordPresent` exists because every field below it can be null for
@@ -715,7 +727,7 @@ function emptyIndexReport(
   timing.totalMs = Date.now() - startedCall
   const zeroReasons = { "metadata-fast-path": 0, "hash-match": 0, "hash-differs": 0, "file-gone": 0, unreadable: 0, "no-row": 0 }
   return {
-    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0 },
+    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0, syntaxErrorFiles: [] },
     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
     // No index at all: cross-language evidence cannot have been computed, and
@@ -913,6 +925,9 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     )
     .all(projectId) as Array<{ relative_path: string; language: string | null; flagged: number; recorded: number }>
   const syntaxErrorRows = parseFailureRows.filter((r) => Number(r.flagged) === 1)
+  // HLTH-005: the path list the text report now caps and the JSON carries whole.
+  // `parseFailureRows` is already ordered by relative_path, so this is stable.
+  const syntaxErrorFiles = syntaxErrorRows.map((r) => r.relative_path)
   const recordedRows = parseFailureRows.filter((r) => Number(r.recorded) === 1)
   const syntaxErrors = syntaxErrorRows.length
   const recordedParseFailures = recordedRows.length
@@ -1486,9 +1501,26 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : 1))
       .map(([label, count]) => `${label}: ${count}`)
       .join(", ")
-    const named = parseFailureRows.filter((r) => Number(r.flagged) === 1).map((r) => r.relative_path)
+    const named = syntaxErrorFiles
     if (syntaxErrors > 0) {
-      const shown = named.length === syntaxErrors ? named.join(", ") : `${named.slice(0, 8).join(", ")}${named.length > 8 ? ", …" : ""}`
+      // HLTH-005: this was the ONE unbounded line in the default report, and the
+      // cap it did have was INVERTED. It read
+      //
+      //   named.length === syntaxErrors ? named.join(", ") : named.slice(0, 8)…
+      //
+      // so the complete list — the common case, since `named` is built from the
+      // same filter that produces `syntaxErrors` — was joined in FULL, and only
+      // the (impossible-in-practice) partial case was capped at 8. Measured on
+      // this repo's 7,773-file store: 121 paths, a single 4,755-byte `warning:`
+      // line, while stale and missing lists are capped at 20 by renderFileList.
+      //
+      // The cap now applies to the count, not to a condition about the count, and
+      // it names the escape hatch that actually exists for THIS population: the
+      // JSON carries the full list under `counts.syntaxErrorFiles`.
+      const SYNTAX_SHOWN = 8
+      const shown = named.length <= SYNTAX_SHOWN
+        ? named.join(", ")
+        : `${named.slice(0, SYNTAX_SHOWN).join(", ")} … +${named.length - SYNTAX_SHOWN} more (full list: counts.syntaxErrorFiles in the JSON, or run with verbose=true)`
       warnings.push({
         code: "SYNTAX_ERRORS",
         message: `${syntaxErrors} indexed files have syntax errors (${attribution})${shown ? `: ${shown}` : ""}`,
@@ -1837,7 +1869,7 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
 
   return {
     projectId, projectPath, timestamp: Date.now(),
-    counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures },
+    counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures, syntaxErrorFiles },
     indexStatus: {
       lastFullIndex: status?.last_full_index ?? null,
       lastIncrementalIndex: status?.last_incremental_index ?? null,
@@ -2351,6 +2383,13 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // counted and capped instead of one unbounded line.
     lines.push(renderFileList("stale files", report.freshness.staleFiles))
     lines.push(renderFileList("missing files", report.freshness.missingFiles))
+    // HLTH-005: the SYNTAX_ERRORS warning names at most 8 paths and points here
+    // for the rest — so this line has to exist, or the warning points at a place
+    // the list is not. `renderFileList`'s own cap (20) applies; the JSON carries
+    // `counts.syntaxErrorFiles` in full.
+    if (report.counts.syntaxErrorFiles.length) {
+      lines.push(renderFileList("syntax-error files", report.counts.syntaxErrorFiles))
+    }
   }
   for (const warning of report.warnings) lines.push(`${warning.severity}: [${warning.code}] ${warning.message}`)
   return [...pre, ...lines].join("\n")
