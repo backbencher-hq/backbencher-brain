@@ -530,3 +530,46 @@ but it is the same setup that caused it.
 progress metric — it does not appear in WAL size, resolved count, or page count — and it only shows up
 as memory pressure. "Free RAM" is not a fact to assume; it is a thing to check, and the first thing to
 check is whether something else is already writing the store you are about to measure.
+
+---
+
+## 13. THE PHASE-1 STALL IS STILL OPEN, AND IT IS A CODE DEFECT (2026-12-09, 10:10)
+
+`B-7` closed FALSE. The TypeScript re-measurement is blocked by a real defect, not by the environment.
+
+### What the eighth attempt proved
+74 minutes on a build carrying the i13 performance fixes, phase 1 never completed, last write 09:31:15,
+`resolved` pinned at **1,040,860**. Store `partial`, `quick_check: ok`.
+
+### Three theories, all wrong, all whole-phase observations
+| theory | status |
+|---|---|
+| WAL size as a progress signal | **wrong** — a checkpointed WAL is static by design |
+| `temp_store=MEMORY` as the fix | **real finding, wrong cause** — it relocates spill to swap |
+| the lane's own O(rows × files) scan | **real defect, fixed, symptom unchanged** |
+
+The third is the informative one: a genuine defect was found and fixed and the stall did not move.
+That is evidence, and it points away from everything environmental.
+
+### My own contribution, and my own mistake inside it
+Measured, not argued: the row query alone is **132.5 s** for 91,228 rows; the per-row BFS is
+**5.1 ms × 91,228 = 7.8 min**; the forEach scan is **15–32 s**. Fixed the first two
+(`c732ea12b`) — a per-row `SELECT` inside `qualifierMatches` and a BFS-per-row in `reachesFile`,
+both replaced with prebuilt/memoised structures.
+
+**My first version of that fix was WRONG and measured so:** memoising the closure but then iterating
+it per row to apply the stem predicate made the module *slower* (8+ min CPU, killed). Corrected by
+storing both spellings so membership is two hash lookups. **Exhaustive equivalence: 16,641
+(source,target) pairs, 0 differences.**
+
+### THE OPEN DEFECT, stated so the next attempt starts here
+> Phase 1 stalls with `resolved` pinned at a near-constant across attempts (1,118,808 on four runs,
+> 1,040,860 on two). A constant is a **milestone**, not a performance wall: something completes and
+> the next step does not. The by-elimination work is done — the i13 costs are gone, the sibling refusal
+> passes do not read the filesystem per row, and the resolver's temp build is O(n log n) over 345,489
+> rows which cannot eat 74 minutes. **The defect is inside `resolveRelationships` or a step
+> immediately after it, and it has not been located.**
+
+**The next move is not attempt nine.** It is a read-only dry run with **per-statement timing inside
+`resolveRelationships`** — no freeze, no clean window, no full index needed. Eight attempts were spent
+on whole-phase observations; the instrument that answers this was never built.
