@@ -177,8 +177,32 @@ async function main(): Promise<void> {
   )
 
   // ---- R1/R2: END-TO-END on SampleApp, read-only ------------------------
-  if (!existsSync(SAMPLEAPP_DB)) {
-    skip("R1/R2 the first page is dominated by the project's dominant language", "the SampleApp index is not present on this host")
+  // THE INDEX MAY EXIST AND STILL BE UNREADABLE, and those are different states.
+  // Measured 2026-12-10: this host's root filesystem was remounted read-only
+  // (`errors=remount-ro`) mid-lane, so SQLite could not create the `-shm` sidecar a
+  // read-only open needs and EVERY connection failed SQLITE_CANTOPEN while the .db
+  // file sat there at 8.16 GB. A gate that treats "cannot open" as "assertion failed"
+  // reports a red build for a machine fault; one that treats it as "passed" lies. So
+  // it declares a SKIP with the exact reason, and the verdict line reports how many
+  // checks were skipped so a reader can see the end-to-end half did not run.
+  const canOpen = await (async () => {
+    if (!existsSync(SAMPLEAPP_DB)) return false
+    try {
+      const { DatabaseSync } = await import("node:sqlite")
+      const probe = new DatabaseSync(SAMPLEAPP_DB, { readOnly: true })
+      probe.close()
+      return true
+    } catch {
+      return false
+    }
+  })()
+  if (!canOpen) {
+    skip(
+      "R1/R2 the first page is dominated by the project's dominant language",
+      existsSync(SAMPLEAPP_DB)
+        ? "the SampleApp index EXISTS but cannot be opened on this host (SQLITE_CANTOPEN — the root filesystem was remounted read-only, so SQLite cannot create the -shm sidecar). The unit checks R3-R5 above still ran; the end-to-end half DID NOT."
+        : "the SampleApp index is not present on this host",
+    )
     return
   }
   const { handler } = await import("../../../../src/mcp/tools/bb_patterns/handler")
