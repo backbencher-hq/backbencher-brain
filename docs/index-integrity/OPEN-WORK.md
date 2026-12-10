@@ -808,9 +808,22 @@ what makes each audible.
   broken build wrote 0
 - rebuilt, fix present in `dist`
 
-### Still owed
-Every store indexed between `c21bd174d` (12-09 20:05) and this fix carries **zero** owner-member
-bindings. That includes the python and kotlin stores whose rates were published today. **Those rates
-are not invalidated — the pass being dead makes a store less resolved, not more wrong** — but each
-needs a re-index before its resolution counts are quoted, and the owner-member contribution has never
-been measured on a real corpus. That is the next task.
+### Blast radius, MEASURED rather than assumed
+I first wrote that "the python and kotlin stores both need re-indexing", then checked the commits:
+
+```
+bug introduced  c21bd174d   12-09 20:05
+python store    c11714830   12-09 17:42   <- PREDATES the bug, UNAFFECTED
+kotlin store               12-09 20:33   <- AFTER the bug
+```
+
+- **python: unaffected.** Re-indexed on the fixed build anyway as a control: owner-member writes **501**
+  rows and the verified rate is **unchanged at 0.23% (9 of 3,947, same denominator)**. The old store
+  already carried those same 501 rows under the same basis, so the arm re-attributes rows that another
+  arm had already bound correctly rather than adding resolutions.
+- **kotlin: affected in principle, cost ZERO in fact.** Its store has **0 rows carrying
+  `metadata.owner`** — the pass had nothing to scan. Kotlin's calls are not emitted with a declared
+  receiver, which is the same `B-14` gap that was fixed in the analyzer but not yet re-indexed.
+
+So **no published rate changes.** The defect was real and total — the arm could not write a single row
+— and the corpus that exercised it is the one language whose analyzer does not yet publish receivers.
