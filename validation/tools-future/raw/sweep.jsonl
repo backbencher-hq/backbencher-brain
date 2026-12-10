@@ -1,0 +1,63 @@
+{"tool":"__baseline_version","run":1,"ms":1389}
+{"tool":"__baseline_version","run":2,"ms":1929}
+{"tool":"__baseline_version","run":3,"ms":1816}
+{"tool":"__baseline_version","run":4,"ms":2048}
+{"tool":"__baseline_version","run":5,"ms":1905}
+{"tool":"__baseline_version","run":6,"ms":2332}
+{"tool":"__baseline_version","run":7,"ms":1543}
+{"tool":"__baseline_version","run":8,"ms":1772}
+{"tool":"__baseline_version","run":9,"ms":1322}
+{"tool":"__baseline_version","run":10,"ms":1346}
+{"tool":"__baseline_node","run":1,"ms":65}
+{"tool":"__baseline_node","run":2,"ms":52}
+{"tool":"__baseline_node","run":3,"ms":53}
+{"tool":"__baseline_node","run":4,"ms":52}
+{"tool":"__baseline_node","run":5,"ms":60}
+{"tool":"bb_health","run":1,"ms":4325,"rc":0,"outlen":4369,"errlen":0,"self_ms":300063803,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_health","run":2,"ms":2539,"rc":0,"outlen":4370,"errlen":0,"self_ms":1398511059,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_health","run":3,"ms":2922,"rc":0,"outlen":4370,"errlen":0,"self_ms":1387291095,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_search","run":1,"ms":3929,"rc":0,"outlen":1393,"errlen":0,"self_ms":null,"args":"{\"query\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_search","run":2,"ms":2177,"rc":0,"outlen":1393,"errlen":0,"self_ms":null,"args":"{\"query\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_search","run":3,"ms":1752,"rc":0,"outlen":1393,"errlen":0,"self_ms":null,"args":"{\"query\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_ask","run":1,"ms":10833,"rc":0,"outlen":2653,"errlen":0,"self_ms":null,"args":"{\"query\":\"how does dispose work\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_ask","run":2,"ms":9742,"rc":0,"outlen":2653,"errlen":0,"self_ms":null,"args":"{\"query\":\"how does dispose work\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_ask","run":3,"ms":9845,"rc":0,"outlen":2653,"errlen":0,"self_ms":null,"args":"{\"query\":\"how does dispose work\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_patterns","run":1,"ms":38620,"rc":0,"outlen":2332,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_patterns","run":2,"ms":28292,"rc":0,"outlen":2332,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_patterns","run":3,"ms":22419,"rc":0,"outlen":2332,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_security","run":1,"ms":3027,"rc":0,"outlen":10979,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_security","run":2,"ms":2417,"rc":0,"outlen":10979,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_security","run":3,"ms":1908,"rc":0,"outlen":10979,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":false},"err":""}
+{"tool":"bb_analyze","run":1,"ms":3143,"rc":0,"outlen":3700,"errlen":0,"self_ms":null,"args":"{\"mode\":\"stats\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_analyze","run":2,"ms":3676,"rc":0,"outlen":3700,"errlen":0,"self_ms":null,"args":"{\"mode\":\"stats\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_analyze","run":3,"ms":4731,"rc":0,"outlen":3700,"errlen":0,"self_ms":null,"args":"{\"mode\":\"stats\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_graph","run":1,"ms":3739,"rc":0,"outlen":255788,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_graph","run":2,"ms":3224,"rc":0,"outlen":255788,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_graph","run":3,"ms":2748,"rc":0,"outlen":255788,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_impact","run":1,"ms":2620,"rc":0,"outlen":62868,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_impact","run":2,"ms":2654,"rc":0,"outlen":62868,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_impact","run":3,"ms":2518,"rc":0,"outlen":62868,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_cross_language","run":1,"ms":55479,"rc":0,"outlen":62754,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_cross_language","run":2,"ms":12447,"rc":0,"outlen":62754,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_cross_language","run":3,"ms":13292,"rc":0,"outlen":62754,"errlen":0,"self_ms":null,"args":"{\"symbol\":\"dispose\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_annotations","run":1,"ms":3039,"rc":0,"outlen":414,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":true},"err":""}
+{"tool":"bb_annotations","run":2,"ms":2507,"rc":0,"outlen":414,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":true},"err":""}
+{"tool":"bb_annotations","run":3,"ms":2449,"rc":0,"outlen":414,"errlen":0,"self_ms":null,"args":"{}","trunc":{"hit":true},"err":""}
+{"tool":"bb_migrate","run":1,"ms":5322,"rc":0,"outlen":32154,"errlen":0,"self_ms":null,"args":"{\"symbolNames\":[\"dispose\"],\"targetLanguage\":\"rust\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_migrate","run":2,"ms":3274,"rc":0,"outlen":32154,"errlen":0,"self_ms":null,"args":"{\"symbolNames\":[\"dispose\"],\"targetLanguage\":\"rust\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_migrate","run":3,"ms":3839,"rc":0,"outlen":32154,"errlen":0,"self_ms":null,"args":"{\"symbolNames\":[\"dispose\"],\"targetLanguage\":\"rust\"}","trunc":{"hit":true},"err":""}
+{"tool":"bb_doc","run":1,"ms":16022,"rc":0,"outlen":6894,"errlen":0,"self_ms":null,"args":"{\"mode\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_doc","run":2,"ms":14359,"rc":0,"outlen":6894,"errlen":0,"self_ms":null,"args":"{\"mode\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_doc","run":3,"ms":14433,"rc":0,"outlen":6894,"errlen":0,"self_ms":null,"args":"{\"mode\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_visualize","run":1,"ms":3129,"rc":0,"outlen":1471,"errlen":193,"self_ms":null,"args":"{\"scope\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":true},"err":"[INFO] [22:56:15] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data... [INFO] [22:56:15] [dependency-graph-visualizer] ✅ Graph Data"}
+{"tool":"bb_visualize","run":2,"ms":3184,"rc":0,"outlen":1471,"errlen":193,"self_ms":null,"args":"{\"scope\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":true},"err":"[INFO] [22:56:18] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data... [INFO] [22:56:18] [dependency-graph-visualizer] ✅ Graph Data"}
+{"tool":"bb_visualize","run":3,"ms":4066,"rc":0,"outlen":1471,"errlen":193,"self_ms":null,"args":"{\"scope\":\"symbol\",\"target\":\"dispose\"}","trunc":{"hit":true},"err":"[INFO] [22:56:23] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data... [INFO] [22:56:23] [dependency-graph-visualizer] ✅ Graph Data"}
+{"tool":"bb_edit","run":1,"ms":13104,"rc":0,"outlen":33647,"errlen":328,"self_ms":null,"args":"{\"mode\":\"update\",\"symbolName\":\"dispose\",\"filePath\":\"lib/services/mms/mms_realtime.dart\",\"lineStart\":318,\"dryRun\":true,\"newContent\":\"void dispose() {}\"}","trunc":{"hit":false},"err":"[INFO] [22:56:26] [ast-engine] tree-sitter core initialized {\"wasmFile\":\"/tmp/bb-ts-core.wasm\"} [INFO] [22:56:26] [ast-engine] language grammar allocated {\"lang"}
+{"tool":"bb_edit","run":2,"ms":12142,"rc":0,"outlen":33647,"errlen":328,"self_ms":null,"args":"{\"mode\":\"update\",\"symbolName\":\"dispose\",\"filePath\":\"lib/services/mms/mms_realtime.dart\",\"lineStart\":318,\"dryRun\":true,\"newContent\":\"void dispose() {}\"}","trunc":{"hit":false},"err":"[INFO] [22:56:38] [ast-engine] tree-sitter core initialized {\"wasmFile\":\"/tmp/bb-ts-core.wasm\"} [INFO] [22:56:38] [ast-engine] language grammar allocated {\"lang"}
+{"tool":"bb_edit","run":3,"ms":12965,"rc":0,"outlen":33647,"errlen":328,"self_ms":null,"args":"{\"mode\":\"update\",\"symbolName\":\"dispose\",\"filePath\":\"lib/services/mms/mms_realtime.dart\",\"lineStart\":318,\"dryRun\":true,\"newContent\":\"void dispose() {}\"}","trunc":{"hit":false},"err":"[INFO] [22:56:51] [ast-engine] tree-sitter core initialized {\"wasmFile\":\"/tmp/bb-ts-core.wasm\"} [INFO] [22:56:51] [ast-engine] language grammar allocated {\"lang"}
+{"tool":"bb_index","run":1,"ms":3245,"rc":1,"outlen":169,"errlen":0,"self_ms":null,"args":"{\"path\":\"lib/services/mms/mms_realtime.dart\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_index","run":2,"ms":2755,"rc":1,"outlen":169,"errlen":0,"self_ms":null,"args":"{\"path\":\"lib/services/mms/mms_realtime.dart\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_index","run":3,"ms":2956,"rc":1,"outlen":169,"errlen":0,"self_ms":null,"args":"{\"path\":\"lib/services/mms/mms_realtime.dart\"}","trunc":{"hit":false},"err":""}
+{"tool":"bb_annotate","run":1,"ms":2684,"rc":1,"outlen":0,"errlen":44,"self_ms":null,"args":"{\"symbol\":\"dispose\",\"path\":\"lib/services/mms/mms_realtime.dart\",\"body\":\"latency audit probe\",\"toolIdentity\":\"latency-audit\"}","trunc":{"hit":false},"err":"error: attempt to write a readonly database "}
+{"tool":"bb_annotate","run":2,"ms":2498,"rc":1,"outlen":0,"errlen":44,"self_ms":null,"args":"{\"symbol\":\"dispose\",\"path\":\"lib/services/mms/mms_realtime.dart\",\"body\":\"latency audit probe\",\"toolIdentity\":\"latency-audit\"}","trunc":{"hit":false},"err":"error: attempt to write a readonly database "}
+{"tool":"bb_annotate","run":3,"ms":2847,"rc":1,"outlen":0,"errlen":44,"self_ms":null,"args":"{\"symbol\":\"dispose\",\"path\":\"lib/services/mms/mms_realtime.dart\",\"body\":\"latency audit probe\",\"toolIdentity\":\"latency-audit\"}","trunc":{"hit":false},"err":"error: attempt to write a readonly database "}

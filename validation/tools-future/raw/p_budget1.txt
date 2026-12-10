@@ -1,0 +1,23 @@
+patterns (7891 found):
+  [warning] high-complexity-function @ _dev/m17b_design_audit.mjs:66 (90%)
+  [warning] high-complexity-function @ _dev/m24_2892_stripe_lifecycle.js:155 (90%)
+  [warning] high-complexity-function @ _dev/m24_2896_closeout_e2e.js:190 (90%)
+  [warning] high-complexity-function @ _dev/m25_2931_theme_probe.js:212 (90%)
+  [warning] high-complexity-function @ _dev/m2949_orchestrate.sh:1 (90%)
+  [warning] high-complexity-function @ _dev/m89_nms_real_user_matrix.js:289 (90%)
+  [warning] god-class @ _dev/m95_3000_visual_matrix.dart:61 (90%)
+  [warning] god-class @ _dev/m95_3001_attachment_visual_matrix.dart:117 (90%)
+  [warning] god-class @ _dev/m95_3001_thread_menu_visual_matrix.dart:63 (90%)
+  [warning] god-class @ _dev/m95_3002_visual_matrix.dart:76 (90%)
+  [warning] high-complexity-function @ _dev/m95_3003_postgres_proof.js:441 (90%)
+  [warning] high-complexity-function @ _dev/m95_3005_postgres_proof.js:575 (90%)
+  [warning] high-complexity-function @ _dev/m95_3010_reply_probe.js:218 (90%)
+  [warning] high-complexity-function @ _dev/m95_3010_visitor_pipeline_proof.js:387 (90%)
+  [warning] high-complexity-function @ _dev/m95_3010_visitor_probe.js:152 (90%)
+  [warning] high-complexity-function @ _dev/m95_3010_website_probe.js:313 (90%)
+  [warning] high-complexity-function @ _dev/m95_3011_application_thread_probe.js:223 (90%)
+  [warning] high-complexity-function @ _dev/m95_3011_constraint_probe.js:134 (90%)
+  [info] orphaned_function @ _dev/m17b_design_audit.mjs:66 (70%)
+  [info] framework-detected @ :0 (60%)
+[scan: 7891 finding(s) across orphaned_function=3570 orphaned_file=1802 god-class=1062 high-complexity-function=709 long-parameter-list=591 orphaned_class=121 framework-detected=36; showing 20 — raise `limit` to see more (maximum 500)]
+[orphan-input: ORPHAN DETECTION INPUT IS PARTIAL: 251 of 5733 indexed file(s) did not parse completely (251 recorded a syntax error; 0 store symbols whose line extents run past their own recorded line_count, which a whole-file parse cannot produce). An orphan is "no inbound edge", and a region that never reached the index cannot have emitted one — so a candidate in one of those files may be a CALLED function whose call site was never parsed. Treat those candidates as UNVERIFIED, not as dead code. Reindex the affected files to settle it.]

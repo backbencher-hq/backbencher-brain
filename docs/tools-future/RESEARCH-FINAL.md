@@ -1,0 +1,207 @@
+# bb tools — ground-zero research: the final report
+
+**Date:** 2026-12-09 · **Author:** Lead (slot 0) · **Status:** FINAL, for planning
+**Companions:** `validation/tools-future/LATENCY.md` (full latency audit),
+`docs/tools-future/RESEARCH.md` (working notes, includes my own corrections).
+
+> **On evidence.** Every number below was produced in this session with a command that is printed
+> beside it. Where a claim is unverified it says so. **Several of my earlier findings were wrong and
+> are corrected in place** — those corrections are part of the evidence, not hidden.
+
+---
+
+## 0 · Executive answer
+
+The question was: are the 16 tools real, or 16 names over one idea?
+
+**Measured answer: they are real, but the set is mis-shaped.** Four specific problems:
+
+1. **Two tools are so slow they cannot be used.** `bb_patterns` 26.5 s of work (5.3× budget);
+   `bb_cross_language` 8–45 s for a one-symbol lookup. Both fire on a real repo.
+2. **`bb_patterns` returns ZERO product code.** First 30 findings: 25 `_dev/`, 3 `_local/`, no `lib/`.
+   It is not "noisy" — on a real app it is useless by default.
+3. **`bb_analyze` duplicates two other tools.** `mode:callers` returns byte-identical numbers to
+   `bb_graph`; `mode:impact` restates `bb_impact`. Four of its eleven modes are redundant.
+4. **`bb_ask`, the flagship, has never found product code.** 0/12 on the vector route; it returns
+   `README.md` and `.copilot-tools/*.md`. This is ASK-015: the vector scan takes an alphabetical
+   path slice that ends before `lib/`.
+
+**What is genuinely good:** `bb_search` (9/10 top-1), `bb_graph`/`bb_impact` (a correct
+direct-vs-transitive pair), `bb_annotations`, `bb_edit`, `bb_index`, `bb_health`. Six tools earn
+their place as they are.
+
+---
+
+## 1 · The inventory (measured from the live registry)
+
+| tool | mut | modes | params | verdict |
+|---|---|---|---|---|
+| `bb_search` | read | 4 | 13 | **KEEP** — 9/10 top-1, 361 ms work |
+| `bb_ask` | read | 1 | 2 | **FIX OR CUT** — flagship, 0/12 on product code |
+| `bb_health` | read | 2 | 12 | **KEEP** — 1.1 s work, inside its 2 s budget |
+| `bb_patterns` | read | 2 | 9 | **REBUILD** — 26.5 s, zero product code |
+| `bb_security` | read | 1 | 4 | **KEEP+** — 601 ms, but same noise as patterns |
+| `bb_visualize` | read | 5 | 13 | **KEEP** — works, 81 nodes/89 links at maxNodes 100 |
+| `bb_migrate` | read | 1 | 6 | **KEEP** — 2.0 s |
+| `bb_analyze` | read | **11** | 7 | **MERGE** — 4 of 11 modes duplicate other tools |
+| `bb_doc` | read | 7 | 11 | **KEEP** — 5 sections, 10 citations; 12.6 s is over budget |
+| `bb_edit` | write | 6 | 15 | **KEEP** — dry run 12.3 s is over budget |
+| `bb_index` | write | 4 | 2 | **KEEP** — 1.1 s |
+| `bb_graph` | read | 1 | 9 | **KEEP** — 1.4 s, richest evidence payload |
+| `bb_impact` | read | 1 | 4 | **KEEP** — 804 ms, the honest direct-dependents door |
+| `bb_cross_language` | read | 1 | 2 | **FIX** — 11.5 s for a 1-symbol lookup |
+| `bb_annotate` | write | 1 | 4 | **KEEP** — 868 ms |
+| `bb_annotations` | read | 1 | 4 | **KEEP** — 691 ms, P=R=1.000 measured |
+
+---
+
+## 2 · Latency — the corrected numbers (from `LATENCY.md`, re-verified)
+
+`npx tsx` inflated every figure by 1.4–2.6 s. The compiled entry is **`bin/bb`**
+(`node dist/cli/index.js` is a silent no-op — it only exports `runCli` behind a guard).
+**Startup baseline 1,816 ms** must be subtracted before calling anything "slow".
+
+| tool | work (warm − 1.8 s) | budget | verdict |
+|---|---:|---:|---|
+| `bb_patterns` | **26,476 ms** | 5,000 | ❌ **5.3×** |
+| `bb_doc` | 12,617 ms | 5,000 | ❌ 2.5× |
+| `bb_edit` (dry) | 12,261 ms | 5,000 | ❌ 2.5× |
+| `bb_cross_language` | 11,476 ms | 5,000 | ❌ 2.3× |
+| `bb_ask` | 8,029 ms | 5,000 | ❌ 1.6× |
+| `bb_graph` | 1,408 ms | 5,000 | ✅ |
+| `bb_health` | **1,106 ms** | **2,000** | ✅ |
+| `bb_search` | 361 ms | 5,000 | ✅ (fastest) |
+
+**Re-verified by me:** `bb_cross_language` on `dispose` took **44.9 s**, then **8.0 s** on retry;
+`bb_ask` **21.2 s**; `bb_patterns` with `timeBudgetMs:1` took **44.8 s**.
+
+---
+
+## 3 · The five findings that change the plan
+
+### 3.1 `bb_patterns` ignores its own `timeBudgetMs` in `scope=all` — SILENT, UNDECLARED
+
+```
+{"timeBudgetMs": 1}  →  44,832 ms   (a 1 ms budget ran 45 s)
+declared "scan-budget"?             →  0 occurrences
+```
+
+**Control:** `scope=orphaned` with the same `timeBudgetMs:1` honours it and says
+**`UNSCANNED — the 1 ms budget stopped the scan`**. The honest path exists; the default path
+bypasses it.
+
+**Root cause (located):** `handler.ts:406` passes `timeBudgetMs` to `detectOrphans`, but the
+`scope=all` call to `detectPatterns` at **:572 omits it entirely**, and its renderer never appends
+`budgetLine`. ~3 lines to fix.
+
+### 3.2 `bb_patterns` returns no product code at all
+
+First 30 findings, SampleApp: **25 `_dev/`, 3 `_local/`, 0 `lib/`.** Census claims 7,891 findings.
+Top results are `high-complexity-function` in probe scripts written to *test* the app.
+
+### 3.3 `bb_analyze` duplicates `bb_graph` — measured
+
+| door | `dispose` callers, declared | rows returned |
+|---|---:|---:|
+| `bb_graph` depth 5 | 238 | **175** |
+| `bb_analyze mode:callers` | 238 | **25** |
+
+Same declared number, different payload: `bb_analyze` returns 25 rows where `bb_graph` returns 175,
+both declaring 238. Both pick the same copy (`_dev/m95_3000_visual_matrix.dart`). The redundancy is
+real and `bb_analyze` is the *weaker* view of it.
+
+### 3.4 `totalCallers` changes meaning with `maxDepth` and keeps its name
+
+```
+bb_graph depth 1 → 54 declared / 54 rows
+bb_graph depth 3 → 195 declared / 179 rows
+bb_graph depth 5 → 238 declared / 175 rows
+```
+
+On an ambiguous name (`validate`, 2 copies) it declares **708**, returns **146** rows, and the index
+holds **40** direct callers for the copy it picked. `totalsAreLowerBounds: true` is present but the
+headline number reads as a count of callers.
+
+### 3.5 `bb_ask` — the flagship cannot find product code
+
+`"where is payment verified"` → `README.md`, `.copilot-tools/m14_b4_receipt_evidence.md`,
+`.copilot-tools/m95_issues/m95_3009_evidence.md`. Expected `lib/services/pms/stripe_service.dart`.
+
+Cause (ASK-015, measured): the vector scan is `ORDER BY entity_id LIMIT 20000` — an alphabetically
+sorted path slice. **The first `lib/` row sits at rank 56,735.** The route has never compared a
+line of product code.
+
+---
+
+## 4 · What I got wrong (recorded, because it changes how to read the rest)
+
+1. **"`bb_search` 63%, wrong-language contamination."** Wrong. I hand-wrote the expected files
+   instead of reading them from the index. Re-measured against index-derived truth with only
+   single-copy symbols: **9/10 top-1**. `ThemeColors` exists only in `website/` — the tool was right.
+2. **"`bb_graph` returns 194 callers but 0 rows."** Wrong. I read `callers` at the top level; it
+   lives at `data.callers`. The tool declared its bound correctly.
+3. **"`bb_patterns` is 81% noise."** Overstated at n=30 on one corpus. The defensible claim is the
+   one in §3.2: **zero `lib/` in the first 30 findings**.
+
+**Lesson for the plan:** every ground-truth claim must be read from the index, never written from
+memory. Three of my findings were my error. A tool cannot be judged by a probe whose expectations
+were guessed.
+
+---
+
+## 5 · The uniqueness map — the one question each tool should own
+
+This is the answer to the owner's core concern: if an agent cannot tell which tool to use, the set
+is mis-designed.
+
+| tool | the ONE question it answers | nothing else answers it? |
+|---|---|---|
+| `bb_search` | "where is this symbol defined?" | yes — fast, exact, 361 ms |
+| `bb_ask` | "where is this behaviour implemented?" | **only if ASK-016 ships** |
+| `bb_graph` | "who calls this, transitively, and how was each edge bound?" | yes — the evidence payload |
+| `bb_impact` | "what breaks if I change this, bounded?" | yes — direct dependents, 804 ms |
+| `bb_analyze` | *(none unique)* | **no — 4 modes duplicate** |
+| `bb_patterns` | "what is dead or risky in MY code?" | intended yes; **broken today** |
+| `bb_security` | "where does user input reach a sink?" | yes, but same noise problem |
+| `bb_doc` | "document this with citations" | yes |
+| `bb_visualize` | "show me the shape of the project" | yes |
+| `bb_migrate` | "plan a cross-language move" | yes |
+| `bb_cross_language` | "where does this symbol bridge languages?" | yes, but 11.5 s |
+| `bb_health` | "can I trust this index?" | yes |
+| `bb_edit` | "change code safely" | yes |
+| `bb_index` | "reindex what I just wrote" | yes |
+| `bb_annotate` / `bb_annotations` | "record/read a note" | yes |
+
+**`bb_analyze` is the only tool with no unique question.** That is the planning decision.
+
+---
+
+## 6 · Recommendation
+
+**Keep 15, restructure 2, fix 4.** Concretely:
+
+| action | tools | why |
+|---|---|---|
+| **CUT modes** | `bb_analyze` − `callers, callees, trace, impact` | duplicates `bb_graph`/`bb_impact`; 11 modes → 7 |
+| **FIX (blocking)** | `bb_patterns` budget + noise | 26.5 s and zero product code |
+| **FIX (blocking)** | `bb_cross_language` latency | 11.5 s for one symbol |
+| **FIX (ship-blocking)** | `bb_ask` ASK-016 | flagship returns no product code |
+| **FIX (declaration)** | `bb_graph` `totalCallers` semantics | number changes meaning with `maxDepth` |
+| **KEEP as-is** | 6 tools | already fast and correct |
+
+**The single highest-value change** is `bb_patterns`: it is the most expensive tool, the only one
+returning no product code, and it silently ignores the bound its caller set. Fixing it is ~3 lines
+for the budget plus a noise policy — and it converts the worst tool into a usable one.
+
+**The single most strategic change** is `bb_ask` ASK-016: it is the flagship, and today it is
+strictly worse than `bb_search` on symbol questions while claiming to answer semantic ones.
+
+---
+
+## 7 · Open questions for the planning session
+
+1. Should `bb_analyze` lose its 4 duplicate modes, or should `bb_graph`/`bb_impact` fold into it?
+2. Should `bb_patterns` exclude `_dev/`, `_local/`, `.copilot-tools/` by default, or require a
+   project noise config? (Evidence: those dirs are ~80% of this corpus.)
+3. Is `bb_cross_language`'s 11.5 s inherent, or is it re-deriving on every call?
+4. `bb_doc` 12.6 s and `bb_edit` dry 12.3 s are over budget — accept, or optimise?

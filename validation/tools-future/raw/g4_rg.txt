@@ -1,0 +1,122 @@
+lib/services/local_database_service.dart:259:    await db.execute('''
+lib/services/local_database_service.dart:281:    await db.execute('''
+lib/services/local_database_service.dart:294:    await db.execute('''
+lib/services/local_database_service.dart:318:    await db.execute('''
+lib/services/local_database_service.dart:337:    await db.execute('''
+lib/services/local_database_service.dart:357:    await db.execute('''
+lib/services/local_database_service.dart:377:    await db.execute('''
+lib/services/local_database_service.dart:393:    await db.execute('''
+lib/services/local_database_service.dart:410:    await db.execute('''
+lib/services/local_database_service.dart:422:    await db.execute('''
+lib/services/local_database_service.dart:471:    await db.execute('''
+lib/services/local_database_service.dart:484:    await db.execute(
+lib/services/local_database_service.dart:487:    await db.execute(
+lib/services/local_database_service.dart:490:    await db.execute(
+lib/services/local_database_service.dart:493:    await db.execute(
+lib/services/local_database_service.dart:496:    await db.execute(
+lib/services/local_database_service.dart:499:    await db.execute(
+lib/services/local_database_service.dart:502:    await db.execute(
+lib/services/local_database_service.dart:505:    await db.execute(
+lib/services/local_database_service.dart:508:    await db.execute(
+lib/services/local_database_service.dart:511:    await db.execute(
+lib/services/local_database_service.dart:514:    await db.execute(
+lib/services/local_database_service.dart:519:    await db.execute('''
+lib/services/local_database_service.dart:529:    await db.execute(
+lib/services/local_database_service.dart:532:    await db.execute(
+lib/services/local_database_service.dart:537:    await db.execute('''
+lib/services/local_database_service.dart:562:    await db.execute(
+lib/services/local_database_service.dart:565:    await db.execute(
+lib/services/local_database_service.dart:574:    await db.execute('''
+lib/services/local_database_service.dart:595:    await db.execute('''
+lib/services/local_database_service.dart:612:    await db.execute(
+lib/services/local_database_service.dart:615:    await db.execute(
+lib/services/local_database_service.dart:618:    await db.execute(
+lib/services/local_database_service.dart:621:    await db.execute(
+lib/services/local_database_service.dart:624:    await db.execute(
+lib/services/local_database_service.dart:627:    await db.execute(
+lib/services/local_database_service.dart:636:    await db.execute('''
+lib/services/local_database_service.dart:654:    await db.execute('''
+lib/services/local_database_service.dart:663:    await db.execute(
+lib/services/local_database_service.dart:666:    await db.execute(
+lib/services/local_database_service.dart:669:    await db.execute(
+lib/services/local_database_service.dart:672:    await db.execute(
+lib/services/local_database_service.dart:678:    await db.execute(
+lib/services/local_database_service.dart:713:    await db.execute('''
+lib/services/local_database_service.dart:748:    await db.execute('''
+lib/services/local_database_service.dart:771:    await db.execute('''
+lib/services/local_database_service.dart:792:    await db.execute(
+lib/services/local_database_service.dart:795:    await db.execute(
+lib/services/local_database_service.dart:798:    await db.execute(
+lib/services/local_database_service.dart:810:      await db.execute('''
+lib/services/local_database_service.dart:821:      await db.execute(
+lib/services/local_database_service.dart:824:      await db.execute(
+lib/services/local_database_service.dart:830:      await db.execute('''
+lib/services/local_database_service.dart:840:      await db.execute(
+lib/services/local_database_service.dart:843:      await db.execute(
+lib/services/local_database_service.dart:850:      await db.execute('''
+lib/services/local_database_service.dart:873:      await db.execute(
+lib/services/local_database_service.dart:876:      await db.execute(
+lib/services/local_database_service.dart:884:      await db.execute('''
+lib/services/local_database_service.dart:904:      await db.execute('''
+lib/services/local_database_service.dart:921:      await db.execute(
+lib/services/local_database_service.dart:924:      await db.execute(
+lib/services/local_database_service.dart:927:      await db.execute(
+lib/services/local_database_service.dart:930:      await db.execute(
+lib/services/local_database_service.dart:933:      await db.execute(
+lib/services/local_database_service.dart:936:      await db.execute(
+lib/services/local_database_service.dart:952:        await db.execute(
+lib/services/local_database_service.dart:960:        await db.execute('ALTER TABLE business_summaries ADD COLUMN city TEXT');
+lib/services/local_database_service.dart:966:        await db.execute(
+lib/services/local_database_service.dart:974:        await db.execute(
+lib/services/local_database_service.dart:982:        await db.execute(
+lib/services/local_database_service.dart:990:        await db.execute(
+lib/services/local_database_service.dart:1004:      await db.execute('''
+lib/services/local_database_service.dart:1019:      await db.execute('''
+lib/services/local_database_service.dart:1035:      await db.execute('''
+lib/services/local_database_service.dart:1046:      await db.execute('''
+lib/services/local_database_service.dart:1105:        await db.execute(
+lib/services/local_database_service.dart:1114:        await db.execute(
+lib/services/local_database_service.dart:1132:      await db.execute('''
+lib/services/local_database_service.dart:1148:      await db.execute('''
+lib/services/local_database_service.dart:1157:      await db.execute(
+lib/services/local_database_service.dart:1160:      await db.execute(
+lib/services/local_database_service.dart:1163:      await db.execute(
+lib/services/local_database_service.dart:1166:      await db.execute(
+lib/services/local_database_service.dart:1176:      await db.execute(
+lib/services/local_database_service.dart:1179:      await db.execute(
+lib/services/local_database_service.dart:1188:      await db.execute(
+lib/services/local_database_service.dart:1197:      await db.execute(
+lib/services/local_database_service.dart:1200:      await db.execute(
+lib/services/local_database_service.dart:1277:    final info = await db.rawQuery('PRAGMA table_info($table)');
+lib/services/local_database_service.dart:1280:    await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
+lib/services/local_database_service.dart:1506:            await _database!.rawQuery('SELECT COUNT(*) FROM users'),
+lib/services/local_database_service.dart:1512:            await _database!.rawQuery('SELECT COUNT(*) FROM cached_locations'),
+lib/services/local_database_service.dart:1518:            await _database!.rawQuery('SELECT COUNT(*) FROM user_settings'),
+lib/services/local_database_service.dart:1524:            await _database!.rawQuery(
+lib/services/local_database_service.dart:1617:    final tables = await db.rawQuery(
+lib/services/business/business_report_service.dart:281:      final netResult = await NetworkResilience.instance.execute(
+lib/services/mms/mms_mirror_store.dart:258:    final result = await db.rawQuery(
+lib/services/mms/mms_mirror_store.dart:269:    final result = await db.rawQuery(
+lib/services/mms/mms_mirror_store.dart:279:    final result = await db.rawQuery(
+lib/services/mms/mms_mirror_store.dart:385:    await db.rawUpdate(
+lib/services/mms/mms_mirror_store.dart:423:    final result = await db.rawQuery(
+lib/services/api/api_client.dart:318:      final result = await NetworkResilience.instance.execute(
+lib/services/api/api_client.dart:393:          final retry = await NetworkResilience.instance.execute(
+lib/services/database/sync/sync_state_manager.dart:451:            await _database.rawQuery(
+lib/services/database/sync/sync_state_manager.dart:477:            await _database.rawQuery(
+lib/services/database/queries/location_queries.dart:84:      final results = await _database.rawQuery(
+lib/services/auth/auth_repository.dart:1970:      final result = await NetworkResilience.instance.execute(
+lib/services/network/network_resilience_service.dart:15:/// final result = await NetworkResilience.instance.execute(
+lib/services/network/network_resilience_service.dart:617:    return NetworkResilience.instance.execute(
+lib/utils/connections/connection_retry_policy.dart:31:/// final response = await policy.execute(
+lib/repositories/ens/ens_repository_impl.dart:495:    final result = await db.rawQuery(
+lib/repositories/connections/connection_repository_impl.dart:227:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:293:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:409:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:872:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:915:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:959:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:1003:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:1121:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:1261:      final response = await _retryPolicy.execute(
+lib/repositories/connections/connection_repository_impl.dart:1317:      final response = await _retryPolicy.execute(
