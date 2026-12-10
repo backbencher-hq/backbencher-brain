@@ -306,6 +306,14 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // with no edges did not reach depth 3 just because 3 was permitted.
         maxDepthReached: result.summary?.maxDepthReached ?? null,
         maxDepth: result.summary?.maxDepth ?? null,
+        // SYS-004/GRPH-001 — the engine computed this and the projection DROPPED
+        // it, so a `maxDepth:1` answer could not say "the store goes deeper".
+        // It is the property of the QUESTION, not of the answer's completeness:
+        // nothing inside the requested scope was withheld, so it is published
+        // beside `maxDepth`/`maxDepthReached` and never as `truncated`.
+        // Measured on SampleApp: 54 callers at maxDepth:1 vs 195 at maxDepth:3,
+        // both answering `truncated:false` with no way to tell which was capped.
+        depthCapped: result.summary?.depthCapped === true,
         crossLanguageEdges: result.summary?.crossLanguageEdges ?? 0,
         // Rows removed by the noise policy and by the includeCrossLanguage request.
         // Filters, not bounds: they leave a number so an empty set beside a
