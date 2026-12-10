@@ -5,14 +5,28 @@
   "_checkedAt": "2026-12-09",
   "languages": {
     "typescript": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
+      "wrongRate": 2e-06,
+      "wrong": 1,
+      "resolved": 665491,
       "corpus": "vscode-complete",
-      "instrument": null,
+      "instrument": "validation/typescript-lane/verify_ts_whole_population.py",
       "storeStatus": "partial",
-      "state": "NOT-QUOTABLE",
-      "note": "0.21% (802 wrong) came from a COMPLETE store with a corrected instrument, but that instrument had three bugs found later and the post-fix re-stage has never completed. The lane refuses to restate it from a partial store, which is the correct call. Re-staging under a build freeze; phase 1 of 10 exceeded 70 minutes on the first uncontended attempt in seven."
+      "state": "POPULATION-NOT-QUOTABLE",
+      "note": "TYPESCRIPT WAS THE LAST TOP-15 LANGUAGE WITH NO WRONG RATE AT ALL, and now has one: 665,491 decided, ONE wrong, 142 UNVERIFIABLE (0.02%).\n\nLABELLED POPULATION-NOT-QUOTABLE, DELIBERATELY. The store holds 7,866 of the corpus's 8,577 *.ts/*.tsx files = 91.7%; the indexer reached phase 1 and exited with status 'partial'. This is NOT a sample - it is every row of every indexed file, 665,491 decisions - but it is also not the whole repository, and the 8.4% never indexed are unmeasured. The owner's rule is whole-population OR an explicitly justified exclusion, and 'the indexer stopped' is a fact about the instrument, not a justification for the exclusion. So the number is published WITH its coverage, not as a clean rate.\n\nTHE CHECKER WAS WRONG 494 TIMES BEFORE THE STORE WAS: the first run reported 495 WRONG and 494 were one artifact. TypeScript writes a call as `f?.()` (optional call) or `f!()` (definite non-null call), so the character after the name is ? or ! rather than (. Examples: this._pointerMoveCallback!(e) (globalPointerMoveMonitor.ts:102), href = transformUri?.(href) ?? href (markdownRenderer.ts:96), options.asyncRenderCallback?.() (markdownRenderer.ts:278). Fixed by looking THROUGH the ? or ! to the next character. 495 -> 1.\n\nTHIRD LANGUAGE IN A ROW WITH THE SAME MISTAKE IN A DIFFERENT SYNTAX: Kotlin's trailing lambdas (f { }), Go's bare-name acceptance, TypeScript's optional/non-null calls. The rule this campaign keeps re-learning is that 'is it called here' must enumerate the language's call SYNTAX, not one convenient shape of it.\n\nTHE ONE WRONG IS REAL: modelContextProtocol.ts:1930 `[key: string]: unknown;` - a computed index signature bound as an overrides row. Recorded rather than smoothed.\n\nCONTROL PASS: PLANT-TARGET 300 planted / 194 caught-as-WRONG / 106 refused-as-UNVERIFIABLE / 0 STILL-OK; PLANT-TEXT 300 planted / 300 stopped reading OK / 0 false pass. Classification is by the checker's own returned verdict, not by arithmetic - a plant that becomes UNVERIFIABLE is a refusal to vouch, neither a catch nor a false pass, and counting it as either misreports the control (the Java control earlier reported 151 false passes from exactly that error).\n\nLIMITS: 91.7% of corpus files indexed; name-presence plus invocation-shape is necessary not sufficient (no overload or receiver-static-type check); contains decided by owner link (198,662/198,762); one corpus (VS Code).",
+      "judgedPopulation": 665633,
+      "evidence": "validation/typescript-lane/TYPESCRIPT-WHOLE-POPULATION.md",
+      "perType": {
+        "contains": "0.000% (0/198662)",
+        "references": "0.000% (0/190732)",
+        "calls": "0.000% (0/190718)",
+        "uses": "0.000% (0/37596)",
+        "instantiates": "0.000% (0/24313)",
+        "overrides": "0.011% (1/9510)",
+        "extends": "0.000% (0/8833)",
+        "implements": "0.000% (0/4523)",
+        "decorates": "0.000% (0/436)",
+        "mixes_in": "0.000% (0/168)"
+      }
     },
     "javascript": {
       "wrongRate": 0.0461,
