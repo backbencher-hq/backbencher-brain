@@ -1026,3 +1026,70 @@ the prior attempt died mid-work without leaving the measurement behind.
 ### TypeScript — 2h32m at 87% CPU, zero I/O, zero writes
 That is a hot loop, not progress. Killed. A lane is now localising the named statement before any fix,
 because a previous attempt at this spent two hours waiting on the same run.
+
+---
+
+## 20. THE TWO LARGEST FIXES OF THE CAMPAIGN, BOTH LANDED (2026-12-10, 01:30)
+
+### java: 44.02% → 26.27%, and the headline was ALREADY overstated
+
+The java lane classified all 3,639 wrong rows before touching `src/`, and one finding reframed the whole
+number: **506 of the 3,639 are an instrument defect, not a store defect.** The oracle compares the
+target FILE's FQN against the javac OWNER FQN, and a member of a nested class has owner
+`Outer$Nested` — no file FQN can ever equal that, so every call into a nested class was scored WRONG
+regardless of where it bound. Genuine wrong was **3,133 (37.90%)**.
+
+| id | cause | WRONG | share | of cell |
+|---|---|--:|--:|--:|
+| **C1** | untyped method-call/fluent receiver → same-file namesake | **1,749** | **55.8%** | **94.4%** |
+| C3 | untyped local/param/field receiver | 292 | 9.3% | 66.1% |
+| C5 | static receiver → different file's `Foo` | 282 | 9.0% | 19.9% |
+| C4 | static receiver, member not owned by `Foo` | 271 | 8.6% | 69.3% |
+| C6 | cast/new/index receiver | 270 | 8.6% | 52.0% |
+| C2 | dotted receiver `a.b.m()` | 170 | 5.4% | 27.5% |
+| C9 | unqualified call | 69 | 2.2% | 2.3% |
+| C7 | `this.m()` inherited | 25 | 0.8% | 100% |
+| C8 | `super.m()` residual | 5 | 0.2% | 83.3% |
+
+`src/ast/java-untyped-receiver-refusal.ts` refuses C1 rather than re-binding, because for `a.b().m()`
+the type is the return type of `b()` — a type checker. **Wired by the lead** into
+`parallel-indexer.ts` after the super-self and static-receiver guards (ordering is load-bearing: those
+two handle receivers that ARE recoverable, this one is the residual).
+
+**VERIFIED BY THE LEAD on a store copy**, not taken on trust:
+```
+scanned 4,643 · refused 3,662 · receiverIsType 981 · noReceiver 27,876
+resolved 304,644 -> 300,982  (delta -3,662)
+marker rows refused-java-untyped-receiver-member: 3,662
+java calls still resolved: 64,102
+```
+Paired: 0 OK→WRONG (structural — a refusal only removes), 2,000 wrong removed for 26 OK = 98.7% precision.
+Falsified both directions at the guard's own 3,662 positions: GREEN 400/400, RED 0/400.
+
+**C5 (282 rows) is the next target and it is a RE-BINDING, not a refusal** — the receiver is a type name
+and owns the member, but the existing guard keys types by the *calling file's package*, so a type in
+another package never resolves.
+
+### typescript: the phase-1 stall is ONE statement, and its per-row arm is now set-based
+
+Localised: the stall is the FIRST statement of `resolveMemberTargetsByOwner`, reached from
+`claimOwnerCarryingTargets` (`parallel-indexer.ts:8205`) — not the `_i13_*` family and not an infinite
+loop. Measured on an isolated snapshot: 545,228 rows, 54.5 s warm / 160.1 s cold; **per-row withdraw
+UPDATEs 545,228 runs = 483.0 s**; per-row bind UPDATEs 47,486 = 75.0 s; main rows query 86.2 s.
+The prior probe was **blind by construction** — it labels a statement only after it returns, so the one
+it spins in can never print its own label.
+
+The withdraw arm is now one set-based UPDATE, and the equivalence is **proved over every row** by
+`script/m14/verify-withdraw-equivalence.ts`:
+```
+rows the LIKE select 545,228 · JS selects 545,228 · SQL selects 545,228
+only in JS 0 · only in SQL 0   -> EQUIVALENT
+```
+Four JSON traps the prover exists to catch, each of which would have changed WHICH rows were withdrawn
+while looking like a pure performance change: `= 1` must not accept the string `"true"`; a missing key,
+a JSON `null`, an empty string and a non-string `ownerIdentity` must all count as absent; unparseable
+metadata must not match (the JS loop `catch { continue }`s); and the scanned count is kept SEPARATE from
+the withdrawn count because conflating them is how a wrong count becomes a published one.
+
+**Still owed on typescript:** the 47,486 per-row bind UPDATEs (75.0 s) are the next loop, and
+`typescript` still has **no wrong rate at all** — the only top-15 language with none.
