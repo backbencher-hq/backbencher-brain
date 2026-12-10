@@ -1,0 +1,23 @@
+{
+ "baseline": {
+  "wrong": 34,
+  "decided": 26579,
+  "rate": 0.0012792053877121036
+ },
+ "plantTarget": {
+  "n": 200,
+  "caught": 136,
+  "refused": 64,
+  "falsePasses": 0
+ },
+ "plantText": {
+  "n": 200,
+  "stopped": 200,
+  "falsePasses": 0
+ },
+ "controlOpen": {
+  "matched": 26962,
+  "of": 26962
+ },
+ "pass": true
+}
