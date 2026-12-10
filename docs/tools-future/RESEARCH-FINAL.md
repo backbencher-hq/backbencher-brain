@@ -269,3 +269,26 @@ three beside `totalCallers`, with `contracts.ts:676-687` stating the invariant t
 that `exactCallers` is the direct caller count and `totalCallers` is the transitive set at the
 requested depth. No code change, no new field, no engine work.
 
+### 8.5 `bb_doc` — the param-kind rewrite is PARITY, not a 21x win (verified)
+
+`symbolTypesWithParameters` was rewritten from one unindexed aggregate (full table scan) to a
+covering-index kind scan plus one indexed probe per kind. The lane's justification cites **84.1 s
+on a 2,294,716-symbol reference store**.
+
+**I could not reach that store** (unreadable under my permissions), so I measured what I can:
+
+| probe | legacy | current |
+|---|---:|---:|
+| kind scan (`EXPLAIN` → `SEARCH … COVERING INDEX`) | `SCAN` + temp B-tree | 8 ms |
+| 15 per-kind probes, one process | — | 236 ms |
+| **total (SampleApp, 263,194 symbols)** | **257 ms warm** | **244 ms** |
+| lane's own gate `verify-types-parity.ts` | 2,998 ms | 3,638 ms → **0.8x** |
+
+**Parity is proven and the gate can fail** (`--selftest` plants a difference and reports it). The
+optimisation is SAFE. But on the corpus I can measure it is **cost-neutral to slightly negative**,
+not the 84.1 s → 2 s win claimed. The gain, if real, is confined to a store 8.7x larger that I
+cannot verify.
+
+**Honest status: correct, unproven-to-be-faster.** Do not ship it as a latency fix. It is safe to
+keep — it does not regress — but `bb_doc`'s 12.6 s is NOT explained by this aggregate on SampleApp,
+so the real cost is elsewhere and still unlocated.
