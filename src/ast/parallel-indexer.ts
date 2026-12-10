@@ -12,6 +12,7 @@ import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
 import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refusal"
+import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
@@ -12298,6 +12299,42 @@ export async function runPostProcessing(
         }
       } catch (jSuperErr: any) {
         log.warn("java super self-binding refusal failed", { error: jSuperErr?.message })
+      }
+
+      // ── THE SAME LANGUAGE FACT, PORTABLE TO EVERY JVM LANE THAT RECORDS THE RECEIVER ────────
+      //
+      // `super.foo()` DENOTES THE PARENT TYPE, so it can never name a declaration owned by the
+      // class containing the call. A row whose target is owned by the same owner as the source is
+      // wrong BY DEFINITION — a language fact, not a heuristic.
+      //
+      // MEASURED on the kotlin store, complete, 1,215 files / 115,348 resolved:
+      //   `super` receiver: 182 rows, of which 181 bind to the caller's OWN owner (impossible)
+      //   and ONE is genuine dispatch and is KEPT - verified at source, EntityClass.kt:1236
+      //   `super.all()` inside a class that inherits `all` from a parent.
+      //
+      // And the withdrawn rows are the textbook case, verified at source:
+      //   Exceptions.kt:44  `override fun toString() = "${super.toString()}\nSQL: ..."`
+      //   bound to its OWN `toString` at the same line 44. `super.` there denotes the parent's
+      //   toString, so a target owned by this class cannot be it.
+      //
+      // WHY A SECOND MODULE RATHER THAN GENERALISING THE JAVA ONE: the java guard's marker string is
+      // cited by three shipped evidence documents, and its numbers are measured and banked. Rewriting
+      // it to be generic would change the population those documents describe, to gain nothing. So
+      // this pass is ADDITIVE and java keeps its own; this one finds java rows already gone
+      // (idempotent, like the override guard).
+      //
+      // `this.` is NOT refused: java measured 136 of 160 same-owner `this` bindings as CORRECT, and
+      // kotlin records `this` as its own receiver kind precisely so it can be left alone.
+      try {
+        const sSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java"])
+        if (sSuper.scanned > 0) {
+          _log.log(
+            `        super self-binding: withdrew ${sSuper.withdrawn} of ${sSuper.scanned} scanned, ` +
+              `${sSuper.kept} genuine dispatch kept (super cannot name the calling class)`,
+          )
+        }
+      } catch (sSuperErr: any) {
+        log.warn("super self-binding refusal failed", { error: sSuperErr?.message })
       }
 
       // ── THE OVERRIDE SELF-EDGE, PORTED FROM JAVA TO KOTLIN AND SCALA ────────────────────────
