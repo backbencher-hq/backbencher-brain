@@ -292,3 +292,31 @@ cannot verify.
 **Honest status: correct, unproven-to-be-faster.** Do not ship it as a latency fix. It is safe to
 keep — it does not regress — but `bb_doc`'s 12.6 s is NOT explained by this aggregate on SampleApp,
 so the real cost is elsewhere and still unlocated.
+
+### 8.6 `bb_doc` — the 12.6 s was a DOUBLE GENERATION, now fixed
+
+DOC-010 replaced the adaptive budget loop with a fixed decoration reserve and a
+single `generate(engineBudget)`. It left the previous `generate(requestedMaxTokens)` call in
+place, so **every document was built twice** — the first result discarded, then the second kept.
+
+Removing the dead call: `bb_doc mode:symbol` on SampleApp went from **17.9 s → 4.3–5.4 s**
+(tsx, ~2 s of which is startup), i.e. the work is now ~2.5–3.5 s against the 5,000 ms budget.
+Output unchanged: 5 sections, 10 citations. `tsc --noEmit` exit 0.
+
+This also retires the §8.5 concern: the param-kind rewrite was cost-neutral because it was never
+the dominant cost. The dominant cost was asking for the same document twice.
+
+### 8.7 `bb_ask` — the scan now declares WHICH pool it read (ASK-016, shipped)
+
+| field | before | after |
+|---|---|---|
+| `scanned=` | `20000/20000` | `20000/20000` |
+| `pool=` | *(absent)* | **`code`** (default) / `all` when the full pool is scanned |
+| `poolFallback=` | *(absent)* | present when the code pool had nothing above the floor |
+| `filtered=` | `20000` — reads as "all filtered out" | **`scored=20000`** (what it counts) |
+
+`filteredRows` was the count that SURVIVED the numeric filter and entered scoring, not the number
+removed; beside `scanned=20000/20000` it read as the opposite of what happened. Renamed.
+
+Default code-pool answer on SampleApp now returns `lib/models/wallet/*.dart`,
+`lib/models/oms/order.dart`, `lib/models/pms/pms_models.dart` — product code, not `README.md`.
