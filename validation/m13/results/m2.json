@@ -14,12 +14,12 @@
     {
       "name": "CLI: output not empty",
       "pass": true,
-      "detail": "1208"
+      "detail": "1293"
     },
     {
       "name": "CLI: contains effort/dependency info",
       "pass": true,
-      "detail": "migration target: python\ndependency order: greet (no-edges)\nmethodology: base=4h relationships=0h missing-mappings=0h\nto"
+      "detail": "migration target: python\ndependency order: greet (no-edges)\norder coverage: every one of the 1 requested component(s) ap"
     },
     {
       "name": "CLI json: has plans array",
@@ -35,7 +35,7 @@
     {
       "name": "MCP: returns JSON plans",
       "pass": true,
-      "detail": "{\n  \"targetLanguage\": \"go\",\n  \"plans\": [\n    {\n      \"componentName\": \"run\",\n      \"symbolId\": \"d3d359a257522cc5ddc91d01726c42b08e17f30e:src/app.ts:run:1\",\n      \"sourceFile\": \"src/app.ts\",\n      \"sou"
+      "detail": "{\n  \"targetLanguage\": \"go\",\n  \"dependencyOrderPlan\": [\n    {\n      \"symbolId\": \"daa466bb80a786a3df6483514a2a57671ee37670:src/app.ts:run:1\",\n      \"name\": \"run\",\n      \"file\": \"src/app.ts\",\n      \"line"
     },
     {
       "name": "corpus rake (Ruby): plans returned",
@@ -61,5 +61,5 @@
   "limitations": [
     "Small sub-directory per repo."
   ],
-  "generatedAt": "2026-11-05T04:13:42.796Z"
+  "generatedAt": "2026-12-09T22:49:03.485Z"
 }

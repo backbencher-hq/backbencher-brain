@@ -17,6 +17,20 @@ function check(label: string, cond: boolean, detail = "") {
 }
 console.log(`runtime: ${process.version} (${typeof Bun !== "undefined" ? "bun" : "node"})`)
 
+// SYS-007 — THE GATE MUST NOT DEPEND ON AN UNDECLARED WRITABLE BB_DATA_DIR.
+// Every gate that indexes a fixture used to die with EROFS/ENOENT on
+// ~/.bb/projects/<id> in a sandboxed HOME, and an owner had to be told to
+// "set BB_DATA_DIR" before the gate meant anything. That is a gate describing
+// its environment, not the product. If the caller has not chosen a data dir,
+// the gate provisions a private one under the same tmp tree as its fixture and
+// says so — so a green run is reproducible with no setup, and an explicit
+// caller choice is still honoured.
+if (!process.env.BB_DATA_DIR) {
+  const dataDir = mkdtempSync(path.join(tmpdir(), "bb-mcp-data-"))
+  process.env.BB_DATA_DIR = dataDir
+  console.log(`  BB_DATA_DIR not set — using a private data dir for this run (${dataDir})`)
+}
+
 // fixture project
 const root = mkdtempSync(path.join(tmpdir(), "bb-mcp-fixture-"))
 mkdirSync(path.join(root, "src"), { recursive: true })

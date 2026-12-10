@@ -15,7 +15,7 @@
     {
       "name": "lead-contract: the default pipeline persisted the tainted symbol's lead",
       "pass": true,
-      "detail": "stored=1 [{\"id\":\"sec:f762f86b0315f5a99db8686b57a2a5d2dbadebd1:f762f86b0315f5a99db8686b57a2a5d2dbadebd1:src/app.ts:typescript.sql.query:157:170\",\"vulnerability_type\":\"sql_injection\",\"severity\":\"high\",\"state\":\"lead\",\"tier\":\"leads\",\"rule_id\":\"typescript.sql.query\",\"sink_line\":6}]"
+      "detail": "stored=1 [{\"id\":\"sec:5e17347ef3a571e4d017a040092563f578d2ac1c:5e17347ef3a571e4d017a040092563f578d2ac1c:src/app.ts:typescript.sql.query:157:170\",\"vulnerability_type\":\"sql_injection\",\"severity\":\"high\",\"state\":\"lead\",\"tier\":\"leads\",\"rule_id\":\"typescript.sql.query\",\"sink_line\":6}]"
     },
     {
       "name": "lead-contract: the stored lead is the SQLi rule at the concatenated sink",
@@ -41,7 +41,7 @@
     {
       "name": "lead-contract: line 2 is the registry's tier declaration (printed, not hand-typed)",
       "pass": true,
-      "detail": "\"tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation\""
+      "detail": "\"tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT s\""
     },
     {
       "name": "lead-contract: the project's leads-tier declaration is present",
@@ -175,7 +175,7 @@
     {
       "name": "honesty: docs/BB_SECURITY.md states the Phase-0 answer contract (banner + tiers)",
       "pass": true,
-      "detail": "answer contract missing from the reference doc"
+      "detail": "answer contract missing from the reference doc (expected the registry's own line: tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 1)"
     },
     {
       "name": "read-path: the CLI findings read succeeds",
@@ -185,7 +185,7 @@
     {
       "name": "read-path: the CLI read renders the live phase-1 leads",
       "pass": true,
-      "detail": "tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation | leads tier: 1 language(s) present; lexical output only"
+      "detail": "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here | leads tier: 1 language(s) present; lexical output only"
     },
     {
       "name": "read-path: the CLI answer satisfies the canonical M72 lead contract",
@@ -285,7 +285,7 @@
     {
       "name": "bounds: recordRun reports a recorded run id",
       "pass": true,
-      "detail": "recorded run: 6ab696f5-cc85-41f7-9582-f2b38110f8cb"
+      "detail": "recorded run: 6b6f6779-bb3b-4f46-ba17-3a5a2877c08f"
     },
     {
       "name": "bounds: the recordRun answer satisfies the canonical M72 lead contract",
@@ -357,13 +357,13 @@
     {
       "name": "library-door: an unindexed project is refused by name",
       "pass": true,
-      "detail": "bb_security: no index found for project 5fba484e2cd03a8da7c557a82428adb234be16b4: /tmp/m72-fin/projects/5fba484e2cd03a8da7c557a82428adb234be16b4/brain.db — run: bb index <project>"
+      "detail": "bb_security: no index found for project 842d45bb4a99d225979d088ff8e1da51ce374292: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/842d45bb4a99d225979d088ff8e1da51ce374292/brain.db — run: bb index <project>"
     },
     {
       "name": "library-door: the refused call did not create an index [negative]",
       "pass": true,
       "negative": true,
-      "detail": "created /tmp/m72-fin/projects/5fba484e2cd03a8da7c557a82428adb234be16b4/brain.db"
+      "detail": "created <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/842d45bb4a99d225979d088ff8e1da51ce374292/brain.db"
     }
   ],
   "negativeCases": 13,
@@ -383,5 +383,5 @@
     "The Phase-1 engine is INTRA-SYMBOL: a source/sink pair inside an anonymous callback (a symbol the indexer does not store) is not attributed. Fixtures therefore put the pair in a named function body, which is the shape the engine claims.",
     "Real-repository precision/recall is not measured here; the m15 deep suite sizes the corpus and script/m72 owns the per-language engine gates."
   ],
-  "generatedAt": "2026-11-14T04:35:09.179Z"
+  "generatedAt": "2026-12-09T15:09:57.349Z"
 }

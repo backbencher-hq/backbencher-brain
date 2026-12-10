@@ -31,5 +31,5 @@
   ],
   "status": "verified",
   "verifierCommand": "bun run script/m13/verify-patterns-handler-contract.ts",
-  "generatedAt": "2026-11-04T00:34:41.590Z"
+  "generatedAt": "2026-12-09T12:03:45.996Z"
 }

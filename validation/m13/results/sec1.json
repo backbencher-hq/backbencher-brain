@@ -175,5 +175,5 @@
     "This verifier enforces the contract boundary only; the security findings themselves are verified by the m15/m20 security suites.",
     "The docs/tools/bb_security.md byte-freshness is proven by the generator verify mode for THIS tool."
   ],
-  "generatedAt": "2026-11-14T00:13:12.024Z"
+  "generatedAt": "2026-12-09T15:43:02.703Z"
 }

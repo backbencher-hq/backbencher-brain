@@ -30,6 +30,7 @@ import { semanticVectorSearch } from "../../src/intelligence/search/semantic-sea
 import { PUBLIC_TOOL_DESCRIPTORS } from "../../src/mcp/tool-registry"
 import { validateToolArguments } from "../../src/mcp/tool-validation"
 import { Harness, noNanSimilarity } from "./harness"
+import { ensureWritableDataDir } from "../lib/data-dir"
 
 const harness = new Harness({
   issue: "M13.25",
@@ -70,6 +71,9 @@ const descriptor = PUBLIC_TOOL_DESCRIPTORS.find((tool) => tool.name === "bb_ask"
 }
 
 // ── 3. Fixture for the embedding-level adversarial cases ──────────────────
+// SYS-007: never depend on an undeclared writable BB_DATA_DIR.
+ensureWritableDataDir()
+
 const root = mkdtempSync(path.join(tmpdir(), "bb-ask-adversarial-"))
 const projectId = getProjectId(root)
 mkdirSync(path.join(root, "src"), { recursive: true })

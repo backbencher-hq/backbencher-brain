@@ -64,7 +64,7 @@
     {
       "name": "aggregate: index snapshot is reported (or explicitly unavailable)",
       "pass": true,
-      "detail": "{\"updatedAt\":1794810985000,\"ageMs\":90,\"lastFullIndex\":1794810985082,\"lastIncrementalIndex\":null}"
+      "detail": "{\"updatedAt\":1796867333000,\"ageMs\":651,\"lastFullIndex\":1796867333639,\"lastIncrementalIndex\":null}"
     },
     {
       "name": "no-match: answer says it could not find anything (no fabricated claim) [negative]",
@@ -101,17 +101,27 @@
     {
       "name": "retrieval: answer labels itself search results, not a verified answer",
       "pass": true,
-      "detail": "Note: this ranking does not distinguish its top results — 1 other symbol(s) scored within the same margin of the best. T"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem"
     },
     {
-      "name": "retrieval: comparison facts are present (model-space coverage)",
+      "name": "retrieval: comparison facts are declared — coverage present iff a comparison RAN",
       "pass": true,
-      "detail": "{\"comparable\":{\"embedded\":2,\"symbols\":2,\"ratio\":1},\"library\":{\"embedded\":2,\"symbols\":2,\"ratio\":1}}"
+      "detail": "{\"measured\":false,\"library\":{\"embedded\":0,\"symbols\":2,\"ratio\":0}}"
+    },
+    {
+      "name": "retrieval: the measured fact is published, never implied",
+      "pass": true,
+      "detail": "measured=false"
+    },
+    {
+      "name": "retrieval: library coverage is a real count even when nothing was compared",
+      "pass": true,
+      "detail": "{\"embedded\":0,\"symbols\":2,\"ratio\":0}"
     },
     {
       "name": "retrieval: scan facts are present",
       "pass": true,
-      "detail": "{\"scanned\":2,\"cap\":20000}"
+      "detail": "{\"scanned\":0,\"cap\":20000}"
     },
     {
       "name": "retrieval: bounds are declared",
@@ -119,31 +129,36 @@
       "detail": "{\"returned\":2,\"totalMatches\":2,\"truncated\":false}"
     },
     {
-      "name": "non-discriminative: confidence is capped and kind-labelled",
-      "pass": true,
-      "detail": "0.4/non-discriminative"
-    },
-    {
-      "name": "non-discriminative: handler publishes no numeric confidence [negative]",
+      "name": "lexical: no similarity is printed because none was computed [negative]",
       "pass": true,
       "negative": true,
-      "detail": "confidence: not a measurement (capped, because the ranking cannot separate its top results)"
+      "detail": "Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage pro"
+    },
+    {
+      "name": "lexical: confidence is the declared floor",
+      "pass": true,
+      "detail": "0.2/declared-floor"
+    },
+    {
+      "name": "non-discriminative case not reachable on this fixture (recorded, not passed)",
+      "pass": true,
+      "detail": "method=keyword-fallback discriminative=undefined"
     },
     {
       "name": "handler: provenance block is always present",
       "pass": true,
-      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-11-16T06:36:25.000Z (0 s"
+      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-10T01:48:53.000Z (1 s"
     },
     {
       "name": "handler: bounds block is always present",
       "pass": true,
-      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-11-16T06:36:25.000Z (0 s"
+      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-10T01:48:53.000Z (1 s"
     },
     {
       "name": "handler: aggregate answer carries no 'no matches' footer [negative]",
       "pass": true,
       "negative": true,
-      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-11-16T06:36:25.000Z (0 s ago); these counts describe the indexed"
+      "detail": "answer: There are 2 files in this project\n\nconfidence: 0.95 (exact aggregate over the index)\n\n[index: snapshot 2026-12-10T01:48:53.000Z (1 s ago); these counts describe the indexed"
     },
     {
       "name": "handler: no-match response carries an unknown class with unknowns [negative]",
@@ -154,8 +169,8 @@
   ],
   "negativeCases": 5,
   "summary": {
-    "total": 27,
-    "passed": 27,
+    "total": 30,
+    "passed": 30,
     "failed": 0
   },
   "decisions": {
@@ -167,5 +182,5 @@
   "limitations": [
     "This gate pins the lexical route (BB_EMBEDDING_DISABLED=1) so the no-match contract is deterministic; the vector route's labelled non-discriminative behaviour is measured by the ask lane's retrieval evidence, not asserted here."
   ],
-  "generatedAt": "2026-11-16T06:36:25.124Z"
+  "generatedAt": "2026-12-10T01:48:53.671Z"
 }

@@ -28,6 +28,7 @@ import { BrainDatabase } from "../../src/brain/database"
 import { quickAnswer } from "../../src/intelligence/search/quick-answer"
 import { semanticVectorSearch } from "../../src/intelligence/search/semantic-search"
 import { Harness, noNanSimilarity } from "./harness"
+import { ensureWritableDataDir } from "../lib/data-dir"
 
 const harness = new Harness({
   issue: "M13.26",
@@ -43,6 +44,9 @@ const harness = new Harness({
   },
   limitations: ["The lexical-fallback leg's read-only status depends on the shared content-search/symbol-search engines and is asserted in the honesty gate, which names that dependency."],
 })
+
+// SYS-007: never depend on an undeclared writable BB_DATA_DIR.
+ensureWritableDataDir()
 
 const root = mkdtempSync(path.join(tmpdir(), "bb-ask-integration-"))
 const projectId = getProjectId(root)

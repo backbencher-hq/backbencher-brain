@@ -19,7 +19,7 @@
     {
       "name": "P4b answering limit:500 costs no more than ~2x limit:2 (the page is sliced, not re-measured)",
       "pass": true,
-      "detail": "limit:2 67 ms vs limit:500 59 ms -> ratio 0.88"
+      "detail": "limit:2 64 ms vs limit:500 59 ms -> ratio 0.91"
     },
     {
       "name": "P4c the census does not move with the page size (a page-dependent census) [negative]",
@@ -30,7 +30,7 @@
     {
       "name": "P4d a 1 ms ceiling returns without completing the scan",
       "pass": true,
-      "detail": "budgeted 18 ms against unbudgeted 67 ms"
+      "detail": "budgeted 18 ms against unbudgeted 64 ms"
     },
     {
       "name": "P4e the budgeted answer DECLARES that no candidate set was produced (not a silent zero) [negative]",
@@ -66,7 +66,7 @@
       "name": "P4k a 1 ms ceiling costs a small fraction of the unbudgeted scan (no ungated block) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "1 ms ceiling 14 ms vs unbudgeted 67 ms (21%)"
+      "detail": "1 ms ceiling 17 ms vs unbudgeted 64 ms (26%)"
     },
     {
       "name": "P4l the budgeted answer names importResolution among the channels it did not run",
@@ -136,5 +136,5 @@
     "A ratio cannot distinguish 'bounded' from 'uniformly slow'; the absolute budget check is what prices the work, and it is a safety net rather than a 5,000 ms target because this gate runs on a shared host.",
     "The fixture is synthetic. It reproduces the population shape that made the scan expensive, not a real repository's edge cases, which the other patterns gates cover."
   ],
-  "generatedAt": "2026-12-09T12:02:30.511Z"
+  "generatedAt": "2026-12-09T12:05:54.975Z"
 }

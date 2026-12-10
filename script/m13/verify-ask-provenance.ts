@@ -28,6 +28,7 @@ import { BrainDatabase } from "../../src/brain/database"
 import { quickAnswer } from "../../src/intelligence/search/quick-answer"
 import { createToolHandlers } from "../../src/mcp/tool-handlers"
 import { Harness } from "./harness"
+import { ensureWritableDataDir } from "../lib/data-dir"
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const harness = new Harness({
@@ -57,6 +58,9 @@ harness.check("audit: fallback declares it is a fallback, not semantic evidence"
 // ── 2. Runtime: a real fixture with two identical bodies ─────────────────
 // Identical bodies guarantee identical cosines, which is what makes the
 // non-discriminative branch deterministic instead of luck.
+// SYS-007: never depend on an undeclared writable BB_DATA_DIR.
+ensureWritableDataDir()
+
 const root = mkdtempSync(path.join(tmpdir(), "bb-ask-provenance-"))
 // The no-match contract is a LEXICAL-route contract: a vector model always returns
 // its nearest neighbours, so with embeddings enabled a nonsense token legitimately

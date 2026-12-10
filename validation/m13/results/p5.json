@@ -44,12 +44,12 @@
     {
       "name": "docs: defaults match registry",
       "pass": true,
-      "detail": "registry={\"scope\":\"all\",\"limit\":20,\"includeOrphaned\":true,\"includeFramework\":true,\"includeAntiPatterns\":true,\"confidenceThreshold\":0,\"history\":false,\"recordRun\":false}"
+      "detail": "registry={\"scope\":\"all\",\"limit\":20,\"includeOrphaned\":true,\"includeFramework\":true,\"includeAntiPatterns\":true,\"confidenceThreshold\":0,\"timeBudgetMs\":60000,\"history\":false,\"recordRun\":false}"
     },
     {
       "name": "docs: every input property is documented",
       "pass": true,
-      "detail": "8 props"
+      "detail": "9 props"
     },
     {
       "name": "docs: source marked as read-only",
@@ -62,7 +62,7 @@
       "detail": "desc mismatch: \"Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc\" vs \"Detect orphaned code, framework patterns, and anti-patterns, ranked by confidenc\""
     },
     {
-      "name": "docs: generator verify mode passes (bb_patterns.md byte-fresh) — bun",
+      "name": "docs: generator verify mode passes (bb_patterns.md byte-fresh) — node",
       "pass": true,
       "detail": ""
     },
@@ -117,7 +117,7 @@
     {
       "name": "evidence: all 4 P-issues claim verified with negatives",
       "pass": true,
-      "detail": "P1:4neg P2:4neg P3:5neg P4:8neg"
+      "detail": "P1:4neg P2:4neg P3:5neg P4:9neg"
     },
     {
       "name": "gate: verify-patterns-contract.ts wired into quality gate",
@@ -194,5 +194,5 @@
     "Docs byte-freshness is proven by the generator's own verify mode, not by a duplicated render.",
     "This gate covers bb_patterns only; other tools have their own issues in M13."
   ],
-  "generatedAt": "2026-11-05T04:13:47.175Z"
+  "generatedAt": "2026-12-09T12:05:58.361Z"
 }

@@ -36,7 +36,7 @@
     {
       "name": "POSITIVE: the lead is intra-symbol (source_symbol_id === sink_symbol_id, no stitching)",
       "pass": true,
-      "detail": "src=588bf6311da4654b38d687851e6d9633012b70e0:src/app.ts:findUser:3 sink=588bf6311da4654b38d687851e6d9633012b70e0:src/app.ts:findUser:3"
+      "detail": "src=1aeee0a70fa2f2da9531bd1c3bcd812580913039:src/app.ts:findUser:3 sink=1aeee0a70fa2f2da9531bd1c3bcd812580913039:src/app.ts:findUser:3"
     },
     {
       "name": "POSITIVE: the lead carries source, sink and reach evidence (traceable to a rule)",
@@ -102,7 +102,7 @@
       "name": "lead-state: no stored lead spans two symbols (intra-symbol only) [negative]",
       "pass": true,
       "negative": true,
-      "detail": "[\"316414a9b498661a7e2a293787c849b407350540:src/back.py:run:2|316414a9b498661a7e2a293787c849b407350540:src/back.py:run:2\",\"316414a9b498661a7e2a293787c849b407350540:src/front.ts:findUser:3|316414a9b498661a7e2a293787c849b407350540:src/front.ts:findUser:3\"]"
+      "detail": "[\"bfbaacc355c9f977fc86aedacf7a983fd1574ffb:src/back.py:run:2|bfbaacc355c9f977fc86aedacf7a983fd1574ffb:src/back.py:run:2\",\"bfbaacc355c9f977fc86aedacf7a983fd1574ffb:src/front.ts:findUser:3|bfbaacc355c9f977fc86aedacf7a983fd1574ffb:src/front.ts:findUser:3\"]"
     },
     {
       "name": "lead-state: the M72 store has no cross-language column [negative]",
@@ -167,7 +167,7 @@
     {
       "name": "CLI: the answer declares the tiers and the stored-lead census",
       "pass": true,
-      "detail": "tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation | security leads: 1 stored lead(s)"
+      "detail": "security leads: 1 stored lead(s)"
     },
     {
       "name": "CLI: the lead is rendered as a lead with its rule",
@@ -198,18 +198,18 @@
     {
       "name": "CLI: an unindexed project is refused by name",
       "pass": true,
-      "detail": "exit=1 out=error: No index found for /tmp/bb-sec-cli-unindexed-Y4hTCG. Run: bb index \"/tmp/bb-sec-cli-unindexed-Y4hTCG\" (or restart bb mcp after indexing).\n"
+      "detail": "exit=1 out=error: No index found for /tmp/bb-sec-cli-unindexed-dyFKi3. Run: bb index \"/tmp/bb-sec-cli-unindexed-dyFKi3\" (or restart bb mcp after indexing).\n"
     },
     {
       "name": "CLI: a refused read does not create an index [negative]",
       "pass": true,
       "negative": true,
-      "detail": "created /tmp/m72-fin/projects/d406d67756b835a44771aa054838e4c8a8750466/brain.db"
+      "detail": "created <corpus-root>/mcp/backbencher-brain/validation/tools/bb_security/bbdata/projects/585ec3aa68a7dcf903d5a68be5a0272206c6f3a0/brain.db"
     },
     {
       "name": "MCP: the tool answers with the banner and tier declaration",
       "pass": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads r"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer spe"
     },
     {
       "name": "MCP: the answer satisfies the canonical M72 lead contract",
@@ -267,13 +267,13 @@
     {
       "name": "corpus rake/lib/rake (Ruby): the answer declares banner + tiers + stored census",
       "pass": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation | leads tier: 1 language(s) present; lexical output only | security leads"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validati"
     },
     {
       "name": "corpus rake/lib/rake (Ruby): the answer carries no [critical] [negative]",
       "pass": true,
       "negative": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads r"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer spe"
     },
     {
       "name": "corpus graphql-js/website/pages (TypeScript): the scan completed and stored only lead rows",
@@ -321,13 +321,13 @@
     {
       "name": "corpus graphql-js/website/pages (TypeScript): the answer declares banner + tiers + stored census",
       "pass": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation | leads tier: 2 language(s) present; lexical output only | security leads"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validati"
     },
     {
       "name": "corpus graphql-js/website/pages (TypeScript): the answer carries no [critical] [negative]",
       "pass": true,
       "negative": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads r"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer spe"
     },
     {
       "name": "corpus rebar3/apps (Erlang): the scan completed and stored only lead rows",
@@ -375,13 +375,13 @@
     {
       "name": "corpus rebar3/apps (Erlang): the answer declares banner + tiers + stored census",
       "pass": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads require manual validation | not scanned by bb_security (no executable source model): make, markdown"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING | tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validati"
     },
     {
       "name": "corpus rebar3/apps (Erlang): the answer carries no [critical] [negative]",
       "pass": true,
       "negative": true,
-      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers: 0 scan / 36 leads / 17 unsupported (of 53 analyzers) — unsupported languages are NOT scanned by bb_security; leads r"
+      "detail": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer spe"
     }
   ],
   "negativeCases": 25,
@@ -402,5 +402,5 @@
     "The Phase-1 engine is intra-symbol, so a source/sink pair split across functions (or inside an anonymous callback) is not a lead; the fixtures place the pair in one named function, which is the shape the engine claims.",
     "Corpus legs assert stored-lead INVARIANTS, not recall: a spec that does not cover a corpus's API can honestly produce zero leads, and that is recorded as a count, not a pass."
   ],
-  "generatedAt": "2026-11-14T04:36:01.904Z"
+  "generatedAt": "2026-12-09T15:43:46.712Z"
 }

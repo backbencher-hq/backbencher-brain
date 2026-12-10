@@ -303,17 +303,28 @@ async function measureCounts(
   let comparableEmbeddings = 0
   try {
     librarySymbols = ((raw.prepare("SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ?").get(projectId) as any)?.c ?? 0)
-    // SEM-2 (remaining site): this counted every row, including retired `tfidf-v1` sparse
-    // entries with `embedding_blob IS NULL` that no read path can use, so `libraryCoverage`
-    // could report a share of symbols that cannot answer a query. Same test as `bb index`,
-    // `bb stats` and the health provider: readable == `embedding_blob IS NOT NULL`.
-    libraryEmbeddings = ((raw.prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_blob IS NOT NULL").get(projectId) as any)?.c ?? 0)
+    // SEM-2 fixed, then OVER-CORRECTED, now right (SYS-007 follow-on, 2026-12-10).
+    //
+    // The original defect was real: retired `tfidf-v1` sparse rows have a NULL blob and
+    // no read path can use them, so counting them inflated `libraryCoverage`. The repair
+    // used `embedding_blob IS NOT NULL` as the readability test — but that is the
+    // ACCELERATOR column, not the data. `vector-promote.ts` fills the blob LAZILY from
+    // `embedding_vector`, so a row that simply has not been promoted yet is perfectly
+    // readable and genuinely comparable; it was being counted as unusable. The result was
+    // a coverage count that disagreed with what the scan actually compared
+    // (`comparable=3 scanned=4`), which is the one thing this triple exists to measure.
+    //
+    // The readable test is: a DENSE row carrying a usable vector in EITHER representation.
+    // Sparse/retired rows are excluded by their own MODEL LABEL, exactly as the comment
+    // said the rule was — one population, one predicate, and it is the predicate the scan
+    // uses, so the count and the comparison cannot drift apart again.
+    const DENSE_READABLE = "(embedding_blob IS NOT NULL OR embedding_vector IS NOT NULL)"
+    libraryEmbeddings = ((raw.prepare(`SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND ${DENSE_READABLE}`).get(projectId) as any)?.c ?? 0)
     if (model !== null) {
-      // Scoped to a model AND dimension, so a NULL-blob row could not match it in practice —
-      // but the readability test is added anyway: one population, one predicate, at every
-      // site. A rule that holds only where it happens to be redundant is not a rule.
+      // Same predicate as the scan and as `libraryEmbeddings`, so this count is the
+      // population the query was compared against rather than a parallel definition of it.
       comparableEmbeddings = ((raw
-        .prepare("SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ? AND vector_dimension = ? AND embedding_blob IS NOT NULL")
+        .prepare(`SELECT COUNT(DISTINCT entity_id) AS c FROM brain_semantic_embedding WHERE project_id = ? AND embedding_model = ? AND vector_dimension = ? AND ${DENSE_READABLE}`)
         .get(projectId, model, dimension) as any)?.c ?? 0)
     }
   } catch {

@@ -33,6 +33,7 @@ import { quickAnswer, ASK_LIMIT_REFUSAL } from "../../src/intelligence/search/qu
 import { semanticVectorSearch } from "../../src/intelligence/search/semantic-search"
 import { createToolHandlers } from "../../src/mcp/tool-handlers"
 import { Harness, noNanSimilarity } from "./harness"
+import { ensureWritableDataDir } from "../lib/data-dir"
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const harness = new Harness({
@@ -105,6 +106,9 @@ process.env.BB_EMBEDDING_MODEL = "ask-honesty-stub-8d"
 delete process.env.BB_EMBEDDING_DISABLED
 
 // ── Fixture: identical bodies guarantee identical cosines (deterministic ranking) ──
+// SYS-007: never depend on an undeclared writable BB_DATA_DIR.
+ensureWritableDataDir()
+
 const root = mkdtempSync(path.join(tmpdir(), "bb-ask-honesty-"))
 const projectId = getProjectId(root)
 mkdirSync(path.join(root, "src"), { recursive: true })

@@ -32,6 +32,11 @@ import { validateToolArguments } from "../../src/mcp/tool-validation"
 import { createToolHandlers } from "../../src/mcp/tool-handlers"
 import { ASK_LIMIT_REFUSAL } from "../../src/intelligence/search/quick-answer"
 import { Harness } from "./harness"
+import { ensureWritableDataDir } from "../lib/data-dir"
+
+// SYS-007: the gate indexes a fixture, so it must not inherit an unwritable
+// default data dir. Self-provision unless the caller already chose one.
+ensureWritableDataDir()
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const TSX_CLI = path.join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs")

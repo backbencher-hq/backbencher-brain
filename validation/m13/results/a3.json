@@ -51,7 +51,7 @@
     {
       "name": "corrupt vector: retrieval still returns a shaped answer",
       "pass": true,
-      "detail": "method=keyword-fallback"
+      "detail": "method=vector"
     },
     {
       "name": "corrupt vector: no result similarity is NaN [negative]",
@@ -62,24 +62,24 @@
     {
       "name": "foreign model: index model equals the query model (never compared across spaces)",
       "pass": true,
-      "detail": "none vs none"
+      "detail": "nvidia/nemotron-3.5-embed-8b vs nvidia/nemotron-3.5-embed-8b"
     },
     {
       "name": "foreign model: its 4-dimension rows are not counted as comparable [negative]",
       "pass": true,
       "negative": true,
-      "detail": "comparable=3 scanned=3"
+      "detail": "comparable=4 scanned=4"
     },
     {
       "name": "comparison: comparable count equals the rows actually scanned when the scan is not capped",
       "pass": true,
-      "detail": "comparable=3 scanned=3 capped=false"
+      "detail": "comparable=4 scanned=4 capped=false"
     },
     {
       "name": "tfidf rows are never scanned by the dense path [negative]",
       "pass": true,
       "negative": true,
-      "detail": "none"
+      "detail": "nvidia/nemotron-3.5-embed-8b"
     },
     {
       "name": "tfidf insertion leaves no NaN similarity [negative]",
@@ -95,7 +95,7 @@
     {
       "name": "empty embeddings: fallback carries a named reason",
       "pass": true,
-      "detail": "no-matching-model-embeddings"
+      "detail": "configured-space-under-covered"
     },
     {
       "name": "empty embeddings: no similarity is fabricated as 0 [negative]",
@@ -148,5 +148,5 @@
   "limitations": [
     "The dense-vector cases require a dense query model; if the embedder degrades they are recorded as skipped, not failed."
   ],
-  "generatedAt": "2026-11-16T06:36:37.065Z"
+  "generatedAt": "2026-12-10T01:48:35.790Z"
 }
