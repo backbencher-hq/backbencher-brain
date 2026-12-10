@@ -19,6 +19,23 @@ import type { PatternFinding } from "../intelligence/contracts"
 import { detectOrphans } from "../intelligence/patterns/orphans"
 
 /**
+ * One branch's budget claim, as the engine that ran it reported it.
+ *
+ * Declared as a named type rather than inline so the two branches cannot drift,
+ * and so TypeScript can narrow it: the first attempt wrote
+ * `Record<string, number>` inline and the collection site re-derived the type
+ * from the variable itself, which narrowed the union to `never` and made every
+ * read a compile error.
+ */
+interface PatternBranchBudget {
+  timeBudgetMs: number
+  exhausted: boolean
+  phasesCompleted: string[]
+  phasesSkipped: string[]
+  phaseMs?: Record<string, number>
+}
+
+/**
  * searchCode is kept as a compatibility alias for handlers. It delegates
  * directly to canonical `searchSymbols` without adding any local heuristic
  * or claiming additional capability beyond the canonical search contract.
@@ -67,6 +84,14 @@ export namespace PatternBrainTools {
       includeAntiPatterns?: boolean
       confidenceThreshold?: number
       maxResults?: number
+      /**
+       * Wall-clock ceiling for the WHOLE scan, in milliseconds; 0 = no clock bound.
+       * Forwarded to both engines, because `scope=all` runs two of them and a
+       * budget honoured by only one is not a budget: measured before this field
+       * existed, `timeBudgetMs:1` held the caller for 24.6-56.4 s and the answer
+       * declared nothing.
+       */
+      timeBudgetMs?: number
     } = {},
   ): Promise<{
     patterns: Array<{
@@ -96,6 +121,22 @@ export namespace PatternBrainTools {
       displayed: number
       truncated: boolean
     }
+    /**
+     * The aggregated budget truth for BOTH engines. `exhausted` means at least one
+     * branch was cut short, so neither the census nor the rule page is a set size.
+     * `phasesSkipped` is the union across branches, each name prefixed by the
+     * engine it belongs to, so the handler can print one honest line.
+     */
+    budget: {
+      timeBudgetMs: number
+      exhausted: boolean
+      phasesCompleted: string[]
+      phasesSkipped: string[]
+      /** Per-branch, per-phase wall time; the budget's claim made checkable. */
+      phaseMs: Record<string, number>
+      /** Which branch each phase name came from, so the line is attributable. */
+      byEngine: { orphans: { completed: string[]; skipped: string[] }; rules: { completed: string[]; skipped: string[] } }
+    }
   }> {
     const opts = {
       includeOrphaned: true,
@@ -103,8 +144,17 @@ export namespace PatternBrainTools {
       includeAntiPatterns: true,
       confidenceThreshold: 0.5,
       maxResults: 200,
+      // 0 = no clock bound, matching both engines' own default so an existing
+      // caller that passes nothing keeps its complete scan.
+      timeBudgetMs: 0,
       ...options,
     }
+
+    // The budget blocks, collected from whichever branches actually ran, so the
+    // result can state ONE budget rather than making the handler guess which
+    // branch's clock applied. A branch that did not run contributes no block.
+    let orphanBudget: PatternBranchBudget | null = null
+    let rulesBudget: PatternBranchBudget | null = null
 
     const patterns: Array<any> = []
     // M57.T3: full-set aggregates for the orphan branch (see the comment below).
@@ -128,6 +178,11 @@ export namespace PatternBrainTools {
       const orphanReport = await detectOrphans(projectId, {
         minConfidence: opts.confidenceThreshold,
         maxResults: opts.maxResults,
+        // The budget reaches the orphan engine here, where it was always accepted
+        // and never passed. Without this line `scope=all` could not be bounded by
+        // any parameter: the engine's own deadline logic existed and this call
+        // simply never asked for it.
+        timeBudgetMs: opts.timeBudgetMs,
       })
       for (const finding of orphanReport.findings) {
         patterns.push({
@@ -143,18 +198,29 @@ export namespace PatternBrainTools {
       orphanCandidates = orphanReport.summary.candidatesTotal
       for (const [k, v] of Object.entries(orphanReport.summary.candidatesByRule)) orphanByType[k] = (orphanByType[k] ?? 0) + v
       orphanConfidenceSum = orphanReport.summary.candidatesAverageConfidence * orphanCandidates
+      // Keep the engine's budget block verbatim. It is the engine's own claim about
+      // its own clock, so re-deriving it here would be a second, weaker measurement.
+      const ob = (orphanReport.summary as { budget?: PatternBranchBudget }).budget
+      if (ob) orphanBudget = ob
     }
 
     // 2. Framework + anti-pattern rules — real, index-backed, evidence-bearing
     // (M13.36). A finding is emitted only when indexed data matches the rule;
     // there are no zero-confidence stubs.
     const { detectIndexRules } = await import("../intelligence/patterns/rules")
-    const ruleFindings = await detectIndexRules(projectId as any, {
+    const ruleScan = await detectIndexRules(projectId as any, {
       confidenceThreshold: opts.confidenceThreshold,
       maxResults: opts.maxResults,
       includeFramework: opts.includeFramework,
       includeAntiPatterns: opts.includeAntiPatterns,
+      // The rules branch was the WHOLE cost of a `timeBudgetMs:1` call once the
+      // orphan branch was excluded: 16.9 s cold / 5.05 s warm on this index. A
+      // budget forwarded to one of two engines is a silent no-op for the other,
+      // so the rules scan gets the same ceiling and reports its own skips.
+      timeBudgetMs: opts.timeBudgetMs,
     })
+    const ruleFindings = ruleScan.findings
+    rulesBudget = ruleScan.budget
     for (const finding of ruleFindings) patterns.push(finding)
 
     // 3. Rank the whole census, then slice. M57.T3: the orphan page is BOUNDED
@@ -275,6 +341,37 @@ export namespace PatternBrainTools {
     }
     const displayedPatterns = page
     const censusTotal = orphanCandidates + ruleFindingCount
+    // ---- the aggregated budget -------------------------------------------
+    //
+    // One block for two engines. `exhausted` is true when EITHER branch was cut
+    // short, because a caller reading a census that mixes a complete orphan scan
+    // with a half-finished rules scan would read the whole thing as complete.
+    //
+    // Phase names are prefixed by their branch (`orphans:usageChannels`,
+    // `rules:godClass`). The two engines both name phases after clearing
+    // channels, so an unprefixed union would be ambiguous exactly where the
+    // reader needs to know which branch was cut.
+    const prefix = (names: string[], branch: string): string[] => names.map((n) => `${branch}:${n}`)
+    const orphansCompleted = prefix(orphanBudget?.phasesCompleted ?? [], "orphans")
+    const orphansSkipped = prefix(orphanBudget?.phasesSkipped ?? [], "orphans")
+    const rulesCompleted = prefix(rulesBudget?.phasesCompleted ?? [], "rules")
+    const rulesSkipped = prefix(rulesBudget?.phasesSkipped ?? [], "rules")
+    const budget = {
+      timeBudgetMs: opts.timeBudgetMs,
+      exhausted: orphanBudget?.exhausted === true || rulesBudget?.exhausted === true,
+      phasesCompleted: [...orphansCompleted, ...rulesCompleted],
+      phasesSkipped: [...orphansSkipped, ...rulesSkipped],
+      phaseMs: { ...(orphanBudget?.phaseMs ?? {}), ...(rulesBudget?.phaseMs ?? {}) },
+      byEngine: {
+        orphans: { completed: orphansCompleted, skipped: orphansSkipped },
+        rules: { completed: rulesCompleted, skipped: rulesSkipped },
+      },
+    }
+    // A census that mixed a complete branch with a cut one is NOT a set size. The
+    // number is still reported (it is what the scan saw) but every consumer is
+    // told it is a lower bound, because "the rules branch never ran" and "the
+    // project has no god classes" print identically otherwise.
+    const censusIsLowerBound = budget.exhausted
     return {
       patterns: displayedPatterns,
       statistics: {
@@ -294,8 +391,9 @@ export namespace PatternBrainTools {
         candidatesEvaluated: censusTotal,
         findingsBeforeDisplayLimit: censusTotal,
         displayed: displayedPatterns.length,
-        truncated: censusTotal > displayedPatterns.length,
+        truncated: censusTotal > displayedPatterns.length || censusIsLowerBound,
       },
+      budget,
     }
   }
 }

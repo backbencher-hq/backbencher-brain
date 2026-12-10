@@ -48,6 +48,50 @@ interface RuleOptions {
   maxResults: number
   includeFramework: boolean
   includeAntiPatterns: boolean
+  /**
+   * Wall-clock ceiling for the whole rules scan, in milliseconds. 0 (the default)
+   * means no clock bound.
+   *
+   * WHY THIS EXISTS AND WHY IT IS NOT `maxResults`. The three anti-pattern queries
+   * and the framework loop were all UNBOUNDED work: `maxResults` bounds how many
+   * findings are emitted, never how many rows are read, and on the SampleApp index
+   * (5,737 files / 263,194 symbols) the rules branch alone measured 16.9 s cold /
+   * 5.05 s warm with orphans fully excluded. So `scope=all` could not be bounded by
+   * any parameter: `timeBudgetMs` reached the orphan engine and stopped there, and
+   * a caller who set `timeBudgetMs:1` was still held for the whole rules scan with
+   * nothing in the answer saying the budget had been ignored.
+   *
+   * The ceiling is checked BETWEEN runnable units (the four rules, and every 512
+   * framework rows), never inside a SQLite statement, which cannot be interrupted
+   * from here — the same limitation `detectOrphans` documents at its own deadline.
+   * A rule that does not run contributes NO findings and is named in
+   * `skippedRules`, because "the rules scan was cut short" and "the project has no
+   * complexity hotspots" are different statements and must not print the same.
+   */
+  timeBudgetMs?: number
+}
+
+/**
+ * What one rules scan actually did: the findings plus the budget truth.
+ *
+ * `detectIndexRules` used to return `RuleFinding[]`, which cannot say whether the
+ * array is the whole rule set or the part that finished. A caller that ranks those
+ * findings beside an orphan census would then present a partial rules scan as a
+ * complete one. The budget block is the difference, and it is returned rather than
+ * logged so `scope=all` can render it.
+ */
+export interface RuleScanReport {
+  findings: RuleFinding[]
+  budget: {
+    timeBudgetMs: number
+    exhausted: boolean
+    /** The rules that ran to completion, in execution order. */
+    phasesCompleted: string[]
+    /** The rules the clock stopped before they could run. */
+    phasesSkipped: string[]
+    /** Wall time per rule that ran, so the budget's own claim is checkable. */
+    phaseMs: Record<string, number>
+  }
 }
 
 const COMPLEXITY_THRESHOLD = 15
@@ -63,7 +107,7 @@ const GOD_CLASS_MEMBER_THRESHOLD = 10
 // skipped. script/m65's R9 asserts that no module constant in this file is
 // declared and unread, so the next residue of this kind is a red gate.
 
-export async function detectIndexRules(projectId: ProjectID, options: RuleOptions): Promise<RuleFinding[]> {
+export async function detectIndexRules(projectId: ProjectID, options: RuleOptions): Promise<RuleScanReport> {
   const findings: RuleFinding[] = []
   const raw = await BrainDatabase.getRawInstance(projectId, { readonly: true })
   // `maxResults` was declared on RuleOptions and passed by every caller
@@ -72,6 +116,39 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
   // budget is applied per type below, after the confidence filter, so that
   // lowering the threshold does not have to raise the cap to see anything.
   const budget = Math.max(0, options.maxResults)
+
+  // ---- the wall-clock ceiling ---------------------------------------------
+  //
+  // The SAME shape the orphan engine uses (orphans.ts:491): a monotonic-ish
+  // deadline checked between runnable units. A SQLite statement cannot be
+  // interrupted from here, so a rule already inside a query always finishes; what
+  // the deadline bounds is how many MORE rules are started.
+  //
+  // `timeBudgetMs: 0` means no clock bound and is the default for a caller that
+  // wants the complete rule scan.
+  const timeBudgetMs = Math.max(0, Math.floor(options.timeBudgetMs ?? 0))
+  const deadline = timeBudgetMs > 0 ? Date.now() + timeBudgetMs : Number.POSITIVE_INFINITY
+  const phasesCompleted: string[] = []
+  const phasesSkipped: string[] = []
+  const phaseMs: Record<string, number> = {}
+  const outOfTime = (): boolean => timeBudgetMs > 0 && Date.now() >= deadline
+  /**
+   * Run one rule unless the clock is already spent, and record which way it went.
+   * A skipped rule returns nothing: a rule that did not run must contribute NO
+   * findings, because a rule that half-ran would emit the rows it happened to
+   * reach and look like a complete rule that found fewer. The skip is declared in
+   * `phasesSkipped` so the answer can say which classes were never evaluated.
+   */
+  const rulePhase = (name: string, run: () => void): void => {
+    if (outOfTime()) {
+      phasesSkipped.push(name)
+      return
+    }
+    const startedAt = Date.now()
+    run()
+    phaseMs[name] = Date.now() - startedAt
+    phasesCompleted.push(name)
+  }
 
   // Anti-pattern rules describe executable code, so they exclude the languages
   // whose indexed symbols are structural keys. The top-ranked god-class finding
@@ -85,6 +162,7 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
   const nonCodeClause = ` AND ${nonCode.sql}`
 
   if (options.includeAntiPatterns) {
+    rulePhase("highComplexityFunction", () => {
     // 1. High-complexity functions (cyclomatic from the analyzer).
     const complex = raw.prepare(
       "SELECT s.name, s.complexity, f.relative_path AS file, COALESCE(s.line_start, 0) AS line " +
@@ -126,7 +204,9 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
         evidence: [{ type: "indexed-complexity", description: `complexity=${row.complexity} (from brain_symbol.complexity)` }],
       })
     }
+    })
 
+    rulePhase("longParameterList", () => {
     // 2. Long parameter lists — counted by SQLite (json_each), not JS.
     // The parameter query used to parse every parameter array in JS: ~180k rows
     // per call to keep 15 findings. The count now
@@ -175,7 +255,9 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
         evidence: [{ type: "indexed-parameters", description: `parameters=${params.slice(0, 12).join(", ")}` }],
       })
     }
+    })
 
+    rulePhase("godClass", () => {
     // 3. God classes (classes with an excessive number of direct members).
     //
     // MIMIC ON PURPOSE: the previous form was
@@ -236,9 +318,11 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
       shownGod++
       findings.push(finding)
     }
+    })
   }
 
   if (options.includeFramework) {
+    rulePhase("frameworkDetected", () => {
     // 4. Detected frameworks (from analyzer-assigned framework_type).
     const frameworks = raw.prepare(
       "SELECT framework_type, COUNT(*) c FROM brain_file " +
@@ -292,7 +376,20 @@ export async function detectIndexRules(projectId: ProjectID, options: RuleOption
         evidence: files.slice(0, 5).map((f) => ({ type: "indexed-file", description: f.relative_path })),
       })
     }
+    })
   }
 
-  return findings
+  // A rule the clock stopped is NOT a rule that found nothing. The report carries
+  // the budget block so `scope=all` can render it; without it a partial rules scan
+  // and a clean project print the same page.
+  return {
+    findings,
+    budget: {
+      timeBudgetMs,
+      exhausted: phasesSkipped.length > 0,
+      phasesCompleted: [...phasesCompleted],
+      phasesSkipped: [...phasesSkipped],
+      phaseMs: { ...phaseMs },
+    },
+  }
 }

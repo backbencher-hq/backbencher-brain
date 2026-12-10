@@ -512,10 +512,26 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     return value
   }
 
-  // ---- file universe -------------------------------------------------------
-  // Loaded once and joined in JS rather than re-joined per statement. The
-  // previous revision selected brain_file twice and brain_symbol twice, and
-  // could not join a symbol to its file's language at all.
+  // ---- the input loads are GATED -------------------------------------------
+  //
+  // These two statements are the scan's INPUT, and they used to run before the
+  // first `phase()` guard — so a 1 ms budget still paid for all of them, and the
+  // measured cost of a `timeBudgetMs:1` call was 3.5-15.3 s warm / 35.2 s cold
+  // even though every phase after them was correctly skipped. The budget bounded
+  // the work AFTER the input, which is the part a small ceiling never reaches
+  // (PATT-007's "the ceiling does not bound the WORK", one layer earlier).
+  //
+  // The 58,723 reported-symbol rows joined to their file are the larger half, and
+  // nothing downstream can use them when a clearing channel is skipped: the
+  // candidate loops do not run, so this array is read by `scannedSymbols` only.
+  // Gating the load is therefore not a behavioural change — it removes work whose
+  // outputs a budgeted answer cannot use — and when it does run, the answer says
+  // so because `scannedSymbols` is 0 and the budget block names the phase.
+  //
+  // `fileById` stays OUTSIDE the guard: the suppression counters and the
+  // import-resolution fallback read the file set, and a skipped load there would
+  // turn "not measured" into "no files", which is the fabrication direction this
+  // scan refuses. It is one row per file (5,737 here) and measured at ~120 ms.
   const files = raw.prepare(
     "SELECT id, relative_path AS relativePath, language, line_count AS lineCount FROM brain_file WHERE project_id = ?",
   ).all(projectId) as FileRow[]
@@ -527,13 +543,15 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // scan never reads (it measured 7.1 s on the reference index for nothing).
   // The six reportable types, joined to their file's language and line count.
   const reportedTypes = [...REPORTED_SYMBOL_TYPES]
-  const symbols = raw.prepare(
-    "SELECT s.id, s.name, s.symbol_type AS symbolType, s.visibility, " +
-      "COALESCE(s.line_start,0) AS line, COALESCE(s.line_end,0) AS lineEnd, " +
-      "f.relative_path AS file, f.id AS fileId, f.language AS language, f.line_count AS fileLineCount " +
-      "FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
-      "WHERE s.project_id = ? AND s.symbol_type IN (" + reportedTypes.map(() => "?").join(",") + ")",
-  ).all(projectId, ...reportedTypes) as SymRow[]
+  const symbols = phase("symbolUniverse", () =>
+    raw.prepare(
+      "SELECT s.id, s.name, s.symbol_type AS symbolType, s.visibility, " +
+        "COALESCE(s.line_start,0) AS line, COALESCE(s.line_end,0) AS lineEnd, " +
+        "f.relative_path AS file, f.id AS fileId, f.language AS language, f.line_count AS fileLineCount " +
+        "FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
+        "WHERE s.project_id = ? AND s.symbol_type IN (" + reportedTypes.map(() => "?").join(",") + ")",
+    ).all(projectId, ...reportedTypes) as SymRow[],
+  [] as SymRow[])
 
   // ---- the relationship table, reduced in SQL -----------------------------
   //
@@ -1696,7 +1714,12 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // files, which would INFLATE the candidate set — the exact fabrication the skipped-
   // channel rule exists to prevent — so an incomplete walk must count as a missing
   // clearing channel, not merely as a slow one.
-  const clearingChannels = ["usageChannels", "nameChannel", "referencedFiles", "fileCoverage", "importResolution"]
+  // `symbolUniverse` belongs here as well as the clearing channels: if the clock
+  // stopped the INPUT load, `symbols` is empty for want of reading, not for want of
+  // candidates, and the same "an absence can only be asserted over the channels that
+  // could have filled it" rule applies. Listing it makes a budgeted answer report
+  // `candidatesAttempted: false` (nothing was looked at) rather than 0 (nothing found).
+  const clearingChannels = ["symbolUniverse", "usageChannels", "nameChannel", "referencedFiles", "fileCoverage", "importResolution"]
   const clearingComplete =
     clearingChannels.every((name) => !phasesSkipped.includes(name)) && importResolutionComplete
   if (!clearingComplete) {

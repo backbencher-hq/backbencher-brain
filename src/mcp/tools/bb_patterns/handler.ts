@@ -578,6 +578,15 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       // page: the engine keeps one slot per requested class on the page it is asked
       // for, and slicing a bigger page afterwards would discard exactly that promotion.
       maxResults: enginePage,
+      // THE BUDGET, forwarded. It was not, and the omission was invisible: this scope
+      // accepted `timeBudgetMs`, validated it, published it as a descriptor default
+      // of 60000 — and the two engines that do the work never received it. Measured
+      // before the fix, `timeBudgetMs:1` on the SampleApp index ran **56.41 / 24.58 /
+      // 30.10 s** and the answer carried no `[scan-budget: …]` line at all, while
+      // `scope=orphaned` with the same 1 ms returned in 4.49 s and declared PARTIAL.
+      // A forwarded budget nobody can print is still silent, so the renderer below
+      // is part of this fix rather than a follow-up.
+      timeBudgetMs: budgetResult.budget,
     })
     const allPatterns: any[] = result?.patterns ?? []
     const items = allPatterns.slice(0, limit)
@@ -590,7 +599,34 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const typeCounts = Object.entries(result?.statistics?.byType ?? {} as Record<string, number>)
       .sort((a: any, b: any) => b[1] - a[1])
       .map(([type, count]) => `${type}=${count}`)
-    const countLine = `\n[scan: ${census} finding(s) across ${typeCounts.join(" ") || "no rules"}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
+    // THE SAME `[scan-budget: …]` VOCABULARY scope=orphaned uses, deliberately not a
+    // second dialect: a reader who has learned that `PARTIAL` means "the census is a
+    // SAMPLE, not its size" must not have to relearn it because they changed scope.
+    //
+    // `budget === undefined` (an older engine build, or a branch that ran no engine)
+    // is NOT treated as partial — absence of the block is reported by its own line
+    // rather than guessed into a claim, exactly as the orphaned path does.
+    const allBudget = result?.budget as
+      | {
+          timeBudgetMs: number
+          exhausted: boolean
+          phasesCompleted: string[]
+          phasesSkipped: string[]
+          byEngine?: { orphans: { completed: string[]; skipped: string[] }; rules: { completed: string[]; skipped: string[] } }
+        }
+      | undefined
+    const allBudgetExhausted = allBudget?.exhausted === true
+    // Which BRANCH was cut is the actionable half: `rules:godClass` skipped means the
+    // anti-pattern census is short, while `orphans:usageChannels` skipped means there
+    // is no orphan candidate set at all. Prefixes are in the names already.
+    const allBudgetLine = allBudget === undefined
+      ? `\n[scan-budget: NOT DECLARED — this engine build did not report a budget block, so whether the scan ran to completion is UNESTABLISHED]`
+      : allBudget.exhausted
+        ? `\n[scan-budget: PARTIAL — the ${allBudget.timeBudgetMs} ms ceiling fired, so this census is a SAMPLE of the finding set, not its size. ` +
+          `Ran: ${allBudget.phasesCompleted.join(", ") || "none"}. Did NOT run: ${allBudget.phasesSkipped.join(", ") || "none"}. ` +
+          `Raise \`timeBudgetMs\` (0 = no clock bound) for the complete census]`
+        : `\n[scan-budget: complete — the scan finished inside its ${allBudget.timeBudgetMs} ms ceiling (${allBudget.timeBudgetMs === 0 ? "no clock bound was requested" : "the ceiling did not fire"}), so the census is the whole finding set]`
+    const countLine = `\n[scan: ${census} finding(s)${allBudgetExhausted ? " AT LEAST (partial scan)" : ""} across ${typeCounts.join(" ") || "no rules"}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
     // L8: the same input assumption applies to this scope whenever orphaned findings
     // are included (the default), because those are absence-of-edge inferences too.
     const includeOrphaned = args.includeOrphaned !== false
@@ -608,10 +644,21 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return textResult(
         `patterns (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
         `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-        `${lines.join("\n") || "  none"}${countLine}${parseLine}${footer}`,
+        `${lines.join("\n") || "  none"}${countLine}${allBudgetLine}${parseLine}${footer}`,
       )
     }
-    return textResult(`patterns (${census} found):\n${lines.join("\n") || "  none"}${countLine}${parseLine}${footer}`)
+    // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT (the same rule the orphaned
+    // path enforces). When the clock stopped the scan before the candidate loops,
+    // `patterns` is empty for a reason that has nothing to do with the code: the
+    // answer would otherwise open with "patterns (0 found):" and a reader — or a
+    // consumer parsing the count — would read "this project has no findings".
+    const allHeadline = allBudgetExhausted && items.length === 0
+      ? `patterns: UNSCANNED — the ${allBudget?.timeBudgetMs ?? 0} ms budget stopped the scan before a candidate set was produced, so this is NOT a count of zero findings. This is an answer that was not computed.`
+      : `patterns (${census} found):`
+    const allEmptyPageLine = allBudgetExhausted
+      ? `  (no page: the finding set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
+      : "  none"
+    return textResult(`${allHeadline}\n${lines.join("\n") || allEmptyPageLine}${countLine}${allBudgetLine}${parseLine}${footer}`)
   } catch (error: any) {
     return textResult(`bb_patterns: ${String(error?.message ?? error)}`, true)
   }
