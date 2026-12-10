@@ -233,6 +233,18 @@ export interface SemanticScan {
   filteredRows: number
   rankedCandidates: number
   capped: boolean
+  /**
+   * HOW the window was chosen. ASK-017: the answer used to hardcode
+   * "a deterministic prefix of the embedding table (ordered by entity_id)"
+   * regardless of what actually ran, so once the scan order became selectable
+   * that sentence reported a fact nobody had measured. It is carried here so
+   * the prose is derived from the scan rather than asserted about it.
+   */
+  order?: "entity" | "hash"
+  /** The pool the cap was applied to (code-only filter shrinks it). */
+  pool?: "code" | "all"
+  /** Rows in the pool BEFORE the cap, so a reader can size the sample. */
+  poolRows?: number
 }
 
 /** What the ask-time embedding did: whether the provider answered inside the tool's
@@ -658,6 +670,15 @@ export async function semanticVectorSearch(
   } else {
     fromWhere = "FROM brain_semantic_embedding " + codeFilterJoin + pool + "ORDER BY brain_semantic_embedding.entity_id LIMIT ?"
   }
+  // ASK-017: how many rows the cap was applied TO. Without this the answer can
+  // say a scan was capped but never how much of the corpus it saw, which is the
+  // difference between "sampled 28%" and "sampled everything".
+  let poolRows = 0
+  try {
+    poolRows = Number(
+      (raw.prepare(`SELECT COUNT(*) AS c ${fromWhere.replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0,
+    )
+  } catch { poolRows = 0 }
   const args = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
   let rows: EmbeddingRow[]
   const withBlobColumn = hasBlobColumn(raw)
@@ -718,6 +739,10 @@ export async function semanticVectorSearch(
     filteredRows: scored.length,
     rankedCandidates: aboveThreshold.length,
     capped: rows.length >= VECTOR_SCAN_CAP,
+    // ASK-017: the prose that explains a cap must be derived from what RAN.
+    order: scanOrder,
+    pool: codeOnly ? "code" : "all",
+    poolRows,
   }
 
   if (ranked.length === 0) {

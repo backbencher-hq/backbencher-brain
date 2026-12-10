@@ -122,6 +122,10 @@ export interface QuickAnswerResult {
     rankedCandidates?: number
     scanCap?: number
     scanCapped?: boolean
+    /** ASK-017: how the window was chosen, so the cap sentence can be TRUE. */
+    scanOrder?: "entity" | "hash"
+    scanPool?: "code" | "all"
+    scanPoolRows?: number
     /** Ask-time embedding bound that fired, if any. */
     embeddingWaitCeilingMs?: number
     embeddingTimedOut?: boolean
@@ -154,6 +158,37 @@ export const ASK_LIMIT_DEFAULT = 5
  *  the same rule and the same words as an MCP/CLI caller. */
 export const ASK_LIMIT_REFUSAL =
   "bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered), and above 100 the answer stops being a bounded page; refused rather than clamped."
+
+/**
+ * ASK-017 — the cap sentence is DERIVED from the scan, never asserted about it.
+ *
+ * This used to read, unconditionally:
+ *   "scan cap N reached; candidates are a deterministic prefix of the embedding
+ *    table (ordered by entity_id)"
+ * That was true only while the window was always `ORDER BY entity_id`. Once the
+ * order became selectable, the sentence became a claim nobody had measured — and
+ * it is precisely the sentence a reader uses to judge whether an answer is
+ * biased. Two lies were possible: calling a hash SAMPLE a "prefix", and omitting
+ * what fraction of the corpus the cap actually covered. Both are stated now.
+ */
+function scanCapSentence(r: {
+  scanCap?: number
+  scanOrder?: "entity" | "hash"
+  scanPool?: "code" | "all"
+  scanPoolRows?: number
+}): string {
+  const cap = r.scanCap
+  const poolText = r.scanPool === "code" ? "code vectors" : "vectors"
+  const how =
+    r.scanOrder === "hash"
+      ? "a deterministic PSEUDO-RANDOM SAMPLE of the embedding table (hash order, not path order)"
+      : "a deterministic prefix of the embedding table (ordered by entity_id)"
+  const covered =
+    typeof r.scanPoolRows === "number" && r.scanPoolRows > 0 && typeof cap === "number"
+      ? ` — ${cap.toLocaleString("en-US")} of ${r.scanPoolRows.toLocaleString("en-US")} ${poolText} (${((cap / r.scanPoolRows) * 100).toFixed(1)}% of the pool)`
+      : ""
+  return `scan cap ${cap} reached; candidates are ${how}${covered}. Results are bounded by this sample, not by the whole corpus`
+}
 
 function semanticProvenance(projectId: ProjectID, inner: EvidenceProvenance): EvidenceProvenance {
   return makeProvenance({
@@ -846,6 +881,9 @@ function retrievalFacts(semantic: Awaited<ReturnType<typeof semanticVectorSearch
     rankedCandidates: scan.rankedCandidates,
     scanCap: scan.cap,
     scanCapped: scan.capped,
+    ...(scan.order ? { scanOrder: scan.order } : {}),
+    ...(scan.pool ? { scanPool: scan.pool } : {}),
+    ...(typeof scan.poolRows === "number" ? { scanPoolRows: scan.poolRows } : {}),
     embeddingWaitCeilingMs: semantic.embeddingBound?.waitCeilingMs,
     embeddingTimedOut: semantic.embeddingBound?.timedOut,
     embeddingFellBackTo: semantic.embeddingBound?.fellBackTo ?? null,
@@ -1203,7 +1241,7 @@ function retrievalResult(
   } else {
     totalMatches = retrieval.rankedCandidates ?? null
     truncationReason = retrieval.scanCapped
-      ? `scan cap ${retrieval.scanCap} reached; candidates are a deterministic prefix of the embedding table (ordered by entity_id)`
+      ? scanCapSentence(retrieval)
       : retrieval.rankedCandidates != null && retrieval.rankedCandidates > sources.length
         ? `limit ${limit} of ${retrieval.rankedCandidates} candidates above the similarity floor`
         : undefined
