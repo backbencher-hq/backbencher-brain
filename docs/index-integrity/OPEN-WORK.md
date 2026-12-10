@@ -1167,3 +1167,79 @@ mis-scores silently. Each is derived and then falsified.
 3. **`imports`/`implements` are undecidable** in rust (116 rows) and `extends`/`implements` in csharp (126)
    — reported as undecidable, not as clean.
 4. **The next 35 languages are untouched.** Only when the top 15 is exhausted does the next suite begin.
+
+---
+
+## 22. TWO REAL FIXES LANDED — AND ONE PUBLISHED NUMBER WAS 580× WRONG (2026-12-10, 06:20)
+
+Last round measured. This round fixed. Two guards are wired, both with before/after populations, both
+falsified in both directions, both idempotent, both marking rather than deleting.
+
+### kotlin: refuse `calls` bound to a non-invocable property
+
+| | before | after |
+|---|---:|---:|
+| resolved | 115,348 | 106,719 |
+| kotlin `calls` → non-invocable property | 8,722 | **0** |
+| **kotlin wrong rate** | **1 / 104,750** | **0 / 96,121** |
+
+9,026 `calls` rows targeted a property. **304 were KEPT** because their declared type is a function type
+and `val f: () -> Unit` really is invoked as `f()`. The other 8,722 — `var distinct: Boolean`
+(AbstractQuery.kt:36), `var port: Int?`, `val dependencies = mutableListOf<...>()` — cannot be called.
+**8,629 withdrawn.** The discriminator is `brain_symbol.return_type`, i.e. store metadata, not a source
+scan; a property with **no recorded type (1,932 of 8,620) is left alone**, because unproven is not wrong.
+
+### rust: refuse `calls` bound to a struct field — and repair a 580× understatement
+
+The published rust rate was **0.018%**. The truth was **10.619%**.
+
+| | before the guard | after |
+|---|---:|---:|
+| rust `calls` decided | 9,562 | 7,751 |
+| rust `calls` WRONG | **1,749** | **0** |
+| rust `calls` rate | **18.291%** | **0.000%** |
+| **rust TOTAL** | **10.619%** | **0.020%** |
+
+`real-rust-analyzer.ts:3761` emits `SymbolKind.Property` for every `field_declaration` and nowhere else,
+so `property` on a Rust file means exactly "struct field". `col1.len()` was bound to `len: usize`
+(globset/src/lib.rs:321) — that is `str::len`. **1,811 refused**; of 163 distinct targets, **zero** are
+declared with a callable field type.
+
+#### The detection trick worth keeping
+
+The checker passed those rows because the name is on the line and is followed by `(`. It measured call
+**shape**, not call **resolvability**. After applying the guard, re-measuring showed:
+
+> `decided` fell 9,562 → 7,751 while `WRONG` stayed 0.
+
+**A fall in `decided` with no fall in `WRONG` is the signature of an instrument that cannot see the
+defect it is being asked about.** That observation is what prompted repairing the checker, and repairing
+it is what made the 10.62% visible. A guard and its checker are two instruments and **either can be
+wrong** — here the checker was wrong, the store was wrong, and the guard was right.
+
+### What I built and then DELETED rather than ship
+
+A C# guard for the same class (49 `calls` rows → a property). On a store copy it reported:
+
+```
+RESULT scanned=49 withdrawn=0 invocableKept=0 noTypeEvidence=49
+```
+
+**It withdrew nothing.** C# records `return_type` on only 906 of 4,968 properties, so every candidate
+fell into "no evidence" and the guard was inert. A wired guard that never acts is indistinguishable from
+no guard — the `S-7`/`S-8` class this campaign already logged twice — so the module and its wiring were
+**removed** rather than committed for appearance. The real fix is for the analyzer to persist `dataType`
+for ordinary properties (`real-csharp-analyzer.ts:1801` already computes it for record parameters), and
+that is recorded here as open work.
+
+Measured for the record: 49 csharp-source `calls` rows target a property; **15 are delegate-typed and
+legitimately invocable** (`public readonly Func<object, object?> GetValue`) and 34 are plainly
+non-callable. Worst-case impact on the csharp `calls` rate is 34/6,377 = 0.53%, which is worth fixing
+once the metadata exists.
+
+### Still open
+
+1. **csharp**: the 34-row property-call class needs analyzer metadata before it can be refused safely.
+2. **kotlin**: 372 property-call rows carry no type and remain unresolved rather than wrong.
+3. `contains` non-owner-linked rows remain undecidable in kotlin (3,836), rust (2,128) and java (8,925).
+4. The next 35 languages are untouched.
