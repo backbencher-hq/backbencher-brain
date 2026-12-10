@@ -608,13 +608,56 @@ export async function semanticVectorSearch(
   // Retrieve only same-model, same-dimension embeddings. Deterministic order so
   // truncation at the cap is stable, not arbitrary. The blob column is selected
   // when present so dense rows skip JSON parsing entirely.
-  const columnsBase = "SELECT rowid AS rowid, entity_id AS entityId, embedding_vector AS vector, "
-  const columnsBlob = columnsBase + "embedding_blob AS blob, embedding_model AS model "
-  const columnsJson = columnsBase + "embedding_model AS model "
-  const fromWhere =
-    "FROM brain_semantic_embedding " +
-    "WHERE project_id = ? AND embedding_model = ? AND vector_dimension = ? " +
-    "ORDER BY entity_id LIMIT ?"
+  // `rowid` is qualified by table name: when the code-only pool joins brain_symbol
+  // and brain_file, an unqualified `rowid` is an ambiguous-column error.
+  const columnsBase = "SELECT brain_semantic_embedding.rowid AS rowid, brain_semantic_embedding.entity_id AS entityId, brain_semantic_embedding.embedding_vector AS vector, "
+  const columnsBlob = columnsBase + "brain_semantic_embedding.embedding_blob AS blob, brain_semantic_embedding.embedding_model AS model "
+  const columnsJson = columnsBase + "brain_semantic_embedding.embedding_model AS model "
+  // ── EXPERIMENTAL POOL SELECTION (ASK-015/ASK-016), default OFF ─────────────
+  // `ORDER BY entity_id LIMIT cap` is an ALPHABETICAL SLICE of the filesystem:
+  // entity_id is `<projectId>:<filePath>:<name>:<line>`, so the window is the
+  // front of the path alphabet and `lib/` (rank 64,984) can never be in it.
+  // These two switches let the window be measured as an experiment WITHOUT
+  // changing what a real caller gets. Both are read here and nowhere else.
+  //
+  //   BB_ASK_SCAN_ORDER=entity|hash   hash => a stable pseudo-random sample
+  //                                   (rowid * 2654435761 mod 2^32) instead of
+  //                                   the path prefix, so the cap samples the
+  //                                   corpus rather than slicing it.
+  //   BB_ASK_SCAN_CODE_ONLY=1         restrict the pool to code languages.
+  //
+  // A hash order makes `scan.capped` mean "sampled", not "prefix", and that is
+  // declared on the answer by the caller of this function.
+  const scanOrder = (process.env.BB_ASK_SCAN_ORDER ?? "entity").toLowerCase() === "hash" ? "hash" : "entity"
+  const codeOnly = process.env.BB_ASK_SCAN_CODE_ONLY === "1"
+  // The embedding table carries no path, so a code-only pool needs the symbol and
+  // file tables. `INDEXED BY` is deliberately NOT used: SQLite picks the
+  // (project_id, embedding_model, entity_id, vector_dimension) index for the
+  // scan and the join is a primary-key probe per row.
+  const codeFilterJoin = codeOnly
+    ? "JOIN brain_symbol s ON s.id = brain_semantic_embedding.entity_id JOIN brain_file f ON f.id = s.file_id "
+    : ""
+  const codeFilterWhere = codeOnly
+    ? "AND f.relative_path LIKE '%.dart' OR f.relative_path LIKE '%.ts' OR f.relative_path LIKE '%.tsx' " +
+      "OR f.relative_path LIKE '%.js' OR f.relative_path LIKE '%.mjs' OR f.relative_path LIKE '%.py' " +
+      "OR f.relative_path LIKE '%.go' OR f.relative_path LIKE '%.java' OR f.relative_path LIKE '%.kt' " +
+      "OR f.relative_path LIKE '%.rs' OR f.relative_path LIKE '%.rb' OR f.relative_path LIKE '%.swift' " +
+      "OR f.relative_path LIKE '%.cpp' OR f.relative_path LIKE '%.c' OR f.relative_path LIKE '%.cs' "
+    : ""
+  let fromWhere: string
+  const scanWhere =
+    "WHERE brain_semantic_embedding.project_id = ? AND brain_semantic_embedding.embedding_model = ? AND brain_semantic_embedding.vector_dimension = ? "
+  // OR binds looser than the ANDs above, so the parenthesised disjunction is what
+  // keeps the model/width predicates in force. Getting that wrong would scan every
+  // space in the table.
+  const pool = codeOnly ? scanWhere + "AND (" + codeFilterWhere.replace(/^AND /, "") + ") " : scanWhere
+  if (scanOrder === "hash") {
+    // A multiplicative hash over rowid: deterministic (same sample every run, so
+    // two answers are comparable) but uncorrelated with path order.
+    fromWhere = "FROM brain_semantic_embedding " + codeFilterJoin + pool + "ORDER BY (brain_semantic_embedding.rowid * 2654435761) % 4294967296 LIMIT ?"
+  } else {
+    fromWhere = "FROM brain_semantic_embedding " + codeFilterJoin + pool + "ORDER BY brain_semantic_embedding.entity_id LIMIT ?"
+  }
   const args = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
   let rows: EmbeddingRow[]
   const withBlobColumn = hasBlobColumn(raw)

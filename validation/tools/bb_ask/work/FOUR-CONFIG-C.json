@@ -1,0 +1,327 @@
+{
+  "limit": 3,
+  "startedAt": "2026-12-10T00:31:13.351Z",
+  "target": "<corpus-root>/SampleApp",
+  "configs": {
+    "C": {
+      "label": "ordering only (hash order, no filter)",
+      "failedRows": 0,
+      "reliable": true,
+      "env": {
+        "BB_ASK_SCAN_ORDER": "hash",
+        "BB_ASK_SCAN_CODE_ONLY": "0"
+      },
+      "corpusBefore": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262314,
+        "codeVectors": 71490
+      },
+      "corpusAfter": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262862,
+        "codeVectors": 71896
+      },
+      "questions": 19,
+      "top1": 1,
+      "top1Pct": 5.3,
+      "top3": 1,
+      "top3Pct": 5.3,
+      "vector": {
+        "questions": 18,
+        "top3": 1,
+        "rate": 5.6
+      },
+      "keyword": {
+        "questions": 1,
+        "top3": 0
+      },
+      "latency": {
+        "medianMs": 23872,
+        "minMs": 18397,
+        "maxMs": 28891,
+        "wallMs": 456581
+      },
+      "slots": {
+        "total": 53,
+        "libSlots": 18,
+        "nonCodeSlots": 34
+      },
+      "nonCodeControl": {
+        "q": "where is the Stripe dependency version declared",
+        "expect": "pubspec.yaml",
+        "rank": null,
+        "got": [
+          "functions/e2e_m14_v13_dispute_reserve.js",
+          "functions/e2e_m14_t2_settlement_matrix.js",
+          "_dev/m24_2953_proration_mechanism.js"
+        ]
+      },
+      "rows": [
+        {
+          "q": "where is payment verified",
+          "expect": "lib/services/pms/stripe_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 28405,
+          "got": [
+            "website/src/messages/uk.json",
+            "website/src/messages/it.json",
+            "lib/models/wallet/wallet_transaction.dart"
+          ]
+        },
+        {
+          "q": "how is wallet balance recomputed",
+          "expect": "lib/repositories/wallet/wallet_repository_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 23872,
+          "got": [
+            "database/archive/2026/20260129_pms_c1_1_core_wallet_tables.sql",
+            "docs/PMS_API_REFERENCE.md",
+            "database/schema.sql"
+          ]
+        },
+        {
+          "q": "where are review photos uploaded",
+          "expect": "lib/services/upload/upload_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 27106,
+          "got": [
+            "lib/models/connections/challenge/scavenger_game.dart",
+            "lib/bloc/business/business_photos_cubit.dart",
+            "website/src/messages/mr.json"
+          ]
+        },
+        {
+          "q": "how does the auth interceptor work",
+          "expect": "lib/services/api/api_client.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 28891,
+          "got": [
+            "supabase/config.toml",
+            "docs/AUTH_SYSTEM.md",
+            "docs/PMS_ARCHITECTURE.md"
+          ]
+        },
+        {
+          "q": "how is the business discovery map ranked",
+          "expect": "lib/services/discovery/business_deduplicator.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "ms": 24628,
+          "got": [
+            "database/migrations/20260301_create_discovery_tables.sql",
+            "database/migrations/20260811_add_m8_index_scope_correction.sql",
+            "docs/ARCHITECTURE.md"
+          ]
+        },
+        {
+          "q": "how is the order number generated",
+          "expect": "lib/services/oms/order_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 18841,
+          "got": [
+            "_dev/m23_evidence/2886_kds_feed.json",
+            "lib/models/business/owner_home_snapshot.dart"
+          ]
+        },
+        {
+          "q": "where is the firebase token refreshed",
+          "expect": "lib/services/auth/auth_repository.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 18713,
+          "got": [
+            "website/src/messages/ps.json",
+            "website/src/messages/pa.json",
+            "website/src/messages/zh.json"
+          ]
+        },
+        {
+          "q": "how are push notifications handled in the foreground",
+          "expect": "lib/services/notification/fcm_notification_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 19207,
+          "got": [
+            "website/src/messages/ko.json",
+            "website/src/messages/zh.json",
+            "website/src/messages/ja.json"
+          ]
+        },
+        {
+          "q": "where is the subscription billing history loaded",
+          "expect": "lib/features/settings/subscription/widgets/billing_history_list.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 22784,
+          "got": [
+            "lib/bloc/fms/fms_cubit.dart",
+            "lib/features/settings/subscription/widgets/cancel_subscription_sheet.dart",
+            "website/src/messages/sw.json"
+          ]
+        },
+        {
+          "q": "how is the search radius configured",
+          "expect": "lib/services/config/environment_config.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 18397,
+          "got": [
+            "lib/repositories/discovery/discovery_repository.dart",
+            "website/src/messages/en.json",
+            "website/src/messages/nl.json"
+          ]
+        },
+        {
+          "q": "where are location queries written",
+          "expect": "lib/services/database/queries/location_queries.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 24012,
+          "got": [
+            "lib/services/local_database_service.dart",
+            "lib/services/location/location_search_service.dart",
+            "website/src/messages/ko.json"
+          ]
+        },
+        {
+          "q": "how does the translation service work",
+          "expect": "lib/services/content/translation_service_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 25490,
+          "got": [
+            "lib/ui/screens/business/content_form_screen.dart"
+          ]
+        },
+        {
+          "q": "where is the theme defined",
+          "expect": "lib/theme/theme_colors.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 25205,
+          "got": [
+            "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+            "docs/launch/M17B_DESIGN_FINDINGS.md"
+          ]
+        },
+        {
+          "q": "how is analytics tracked",
+          "expect": "lib/services/analytics/user_analytics_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 24274,
+          "got": [
+            "website/src/messages/cs.json",
+            "website/src/messages/hi.json",
+            "website/src/messages/el.json"
+          ]
+        },
+        {
+          "q": "where is the geofence calculated",
+          "expect": "lib/services/location/geofence_calculation_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 23982,
+          "got": [
+            "lib/services/nms/geofence_service.dart",
+            "functions/services/notification_queue_service.js",
+            "lib/repositories/nms/notification_repository.dart"
+          ]
+        },
+        {
+          "q": "how does the icebreaker chat repository work",
+          "expect": "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "ms": 21226,
+          "got": [
+            "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+            "lib/services/connections/icebreaker/icebreaker_service.dart",
+            "website/src/messages/bn.json"
+          ]
+        },
+        {
+          "q": "where is the refund repository implemented",
+          "expect": "lib/repositories/wallet/refund_repository_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 21547,
+          "got": [
+            "lib/models/wallet/refund.dart",
+            "database/archive/2026/20260203_pms_refunds_disputes.sql",
+            "lib/ui/widgets/mms/system_card.dart"
+          ]
+        },
+        {
+          "q": "how is the business registration service structured",
+          "expect": "lib/services/business/business_registration_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 18624,
+          "got": [
+            "docs/FEATURE_ROADMAP.md",
+            "docs/USER_ANALYTICS.md",
+            "docs/BUSINESS_MANAGEMENT_SYSTEM.md"
+          ]
+        },
+        {
+          "q": "where is the deep link handler",
+          "expect": "lib/core/deep_link_handler.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 19231,
+          "got": [
+            "docs/THIRD_PARTY_SERVICES.md",
+            "docs/EMPLOYEE_MANAGEMENT_SYSTEM.md",
+            "lib/core/invitation_deep_link_router.dart"
+          ]
+        }
+      ]
+    }
+  }
+}

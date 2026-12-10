@@ -1,0 +1,628 @@
+{
+  "limit": 3,
+  "startedAt": "2026-12-10T00:20:40.215Z",
+  "target": "<corpus-root>/SampleApp",
+  "configs": {
+    "B": {
+      "label": "filter only (entity order, code pool)",
+      "env": {
+        "BB_ASK_SCAN_ORDER": "entity",
+        "BB_ASK_SCAN_CODE_ONLY": "1"
+      },
+      "corpusBefore": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262314,
+        "codeVectors": 71490
+      },
+      "corpusAfter": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262314,
+        "codeVectors": 71490
+      },
+      "questions": 19,
+      "top1": 0,
+      "top1Pct": 0,
+      "top3": 0,
+      "top3Pct": 0,
+      "vector": {
+        "questions": 15,
+        "top3": 0,
+        "rate": 0
+      },
+      "keyword": {
+        "questions": 4,
+        "top3": 0
+      },
+      "latency": {
+        "medianMs": 6004,
+        "minMs": 5310,
+        "maxMs": 8857,
+        "wallMs": 127143
+      },
+      "slots": {
+        "total": 43,
+        "libSlots": 2,
+        "nonCodeSlots": 7
+      },
+      "nonCodeControl": {
+        "q": "where is the Stripe dependency version declared",
+        "expect": "pubspec.yaml",
+        "rank": null,
+        "got": [
+          "functions/services/stripe_service.js",
+          "_dev/m25_3034_retry_probe.js",
+          "functions/e2e_m14_v13_dispute_reserve.js"
+        ]
+      },
+      "rows": [
+        {
+          "q": "where is payment verified",
+          "expect": "lib/services/pms/stripe_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 7445,
+          "got": [
+            "_dev/m89_2967_payment_push.js"
+          ]
+        },
+        {
+          "q": "how is wallet balance recomputed",
+          "expect": "lib/repositories/wallet/wallet_repository_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 6084,
+          "got": [
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart",
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_regular.dart",
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_duotone.dart"
+          ]
+        },
+        {
+          "q": "where are review photos uploaded",
+          "expect": "lib/services/upload/upload_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "ms": 7834,
+          "got": [
+            "database/migrations/20260213_add_hours_reviews_photos.sql"
+          ]
+        },
+        {
+          "q": "how does the auth interceptor work",
+          "expect": "lib/services/api/api_client.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 6402,
+          "got": [
+            "_dev/m17b_2933_locality_live.mjs",
+            "_dev/m24_2892_stripe_lifecycle.js",
+            "functions/routes/content/crud_routes.js"
+          ]
+        },
+        {
+          "q": "how is the business discovery map ranked",
+          "expect": "lib/services/discovery/business_deduplicator.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "ms": 8857,
+          "got": [
+            "database/migrations/20260301_create_discovery_tables.sql",
+            "database/migrations/20260811_add_m8_index_scope_correction.sql",
+            "docs/ARCHITECTURE.md"
+          ]
+        },
+        {
+          "q": "how is the order number generated",
+          "expect": "lib/services/oms/order_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5865,
+          "got": [
+            "_dev/m17b_2873_find_edittext.py",
+            "functions/services/order_service.js",
+            "functions/e2e_m14_v13_dispute_reserve.js"
+          ]
+        },
+        {
+          "q": "where is the firebase token refreshed",
+          "expect": "lib/services/auth/auth_repository.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5530,
+          "got": [
+            "_dev/m25_2916_admin_token.js",
+            "_dev/m95_3026_live_policy_audit.mjs",
+            "_dev/m21_admin_console_e2e.js"
+          ]
+        },
+        {
+          "q": "how are push notifications handled in the foreground",
+          "expect": "lib/services/notification/fcm_notification_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5569,
+          "got": [
+            "functions/services/mms/outbox_drivers.js"
+          ]
+        },
+        {
+          "q": "where is the subscription billing history loaded",
+          "expect": "lib/features/settings/subscription/widgets/billing_history_list.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5651,
+          "got": [
+            "functions/routes/stripe_routes.js",
+            "functions/services/fms_sync_service.js"
+          ]
+        },
+        {
+          "q": "how is the search radius configured",
+          "expect": "lib/services/config/environment_config.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 6004,
+          "got": [
+            "functions/routes/business_routes.js"
+          ]
+        },
+        {
+          "q": "where are location queries written",
+          "expect": "lib/services/database/queries/location_queries.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5429,
+          "got": [
+            "functions/services/order_service.js",
+            "_dev/m96_theme_contrast_sweep.mjs"
+          ]
+        },
+        {
+          "q": "how does the translation service work",
+          "expect": "lib/services/content/translation_service_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5310,
+          "got": [
+            "functions/services/translation_service.js",
+            "functions/routes/content/translation_routes.js",
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart"
+          ]
+        },
+        {
+          "q": "where is the theme defined",
+          "expect": "lib/theme/theme_colors.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5489,
+          "got": [
+            "_dev/m17b_2903_review.mjs",
+            "_dev/m17b_2978_promotion_visual_proof.mjs",
+            "_dev/m17b_theme_contrast.mjs"
+          ]
+        },
+        {
+          "q": "how is analytics tracked",
+          "expect": "lib/services/analytics/user_analytics_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5387,
+          "got": [
+            "functions/middleware/bot_detection.js",
+            "functions/services/ad_serving_service.js"
+          ]
+        },
+        {
+          "q": "where is the geofence calculated",
+          "expect": "lib/services/location/geofence_calculation_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 6195,
+          "got": [
+            "_dev/m89_batch1_route_verify.js",
+            "_dev/m89_nms_real_user_matrix.js",
+            "functions/services/notification_queue_service.js"
+          ]
+        },
+        {
+          "q": "how does the icebreaker chat repository work",
+          "expect": "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "ms": 6863,
+          "got": [
+            "docs/CONNECTION_MANAGEMENT_SYSTEM.md",
+            "docs/audit/REVIEWER_A_FINDINGS.md"
+          ]
+        },
+        {
+          "q": "where is the refund repository implemented",
+          "expect": "lib/repositories/wallet/refund_repository_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 6592,
+          "got": [
+            "functions/index.js",
+            "functions/routes/stripe_routes.js"
+          ]
+        },
+        {
+          "q": "how is the business registration service structured",
+          "expect": "lib/services/business/business_registration_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 5978,
+          "got": [
+            "functions/routes/admin_routes.js",
+            "functions/routes/registration_routes.js"
+          ]
+        },
+        {
+          "q": "where is the deep link handler",
+          "expect": "lib/core/deep_link_handler.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "ms": 6754,
+          "got": [
+            "lib/bloc/ems/invitation_cubit.dart",
+            "lib/main.dart",
+            ".copilot-tools/m17b_issues/41_2873_menu_item_actions_evidence.md"
+          ]
+        }
+      ]
+    },
+    "D": {
+      "label": "filter + ordering (hash, code pool)",
+      "env": {
+        "BB_ASK_SCAN_ORDER": "hash",
+        "BB_ASK_SCAN_CODE_ONLY": "1"
+      },
+      "corpusBefore": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262314,
+        "codeVectors": 71490
+      },
+      "corpusAfter": {
+        "symbols": 263148,
+        "files": 5733,
+        "embeddings": 262314,
+        "codeVectors": 71490
+      },
+      "questions": 19,
+      "top1": 3,
+      "top1Pct": 15.8,
+      "top3": 6,
+      "top3Pct": 31.6,
+      "vector": {
+        "questions": 19,
+        "top3": 6,
+        "rate": 31.6
+      },
+      "keyword": {
+        "questions": 0,
+        "top3": 0
+      },
+      "latency": {
+        "medianMs": 16854,
+        "minMs": 14276,
+        "maxMs": 31772,
+        "wallMs": 369617
+      },
+      "slots": {
+        "total": 48,
+        "libSlots": 42,
+        "nonCodeSlots": 0
+      },
+      "nonCodeControl": {
+        "q": "where is the Stripe dependency version declared",
+        "expect": "pubspec.yaml",
+        "rank": null,
+        "got": [
+          "functions/services/stripe_service.js",
+          "tools/setup_stripe_fms_products.js",
+          "functions/e2e_m14_v13_dispute_reserve.js"
+        ]
+      },
+      "rows": [
+        {
+          "q": "where is payment verified",
+          "expect": "lib/services/pms/stripe_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 31772,
+          "got": [
+            "lib/models/wallet/wallet_transaction.dart",
+            "lib/models/wallet/transaction.dart",
+            "lib/bloc/ems/attendance_cubit.dart"
+          ]
+        },
+        {
+          "q": "how is wallet balance recomputed",
+          "expect": "lib/repositories/wallet/wallet_repository_impl.dart",
+          "rank": 3,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "ms": 20410,
+          "got": [
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart",
+            "_local/phosphor_flutter_patched/lib/src/phosphor_icons_fill.dart",
+            "lib/repositories/wallet/wallet_repository_impl.dart"
+          ]
+        },
+        {
+          "q": "where are review photos uploaded",
+          "expect": "lib/services/upload/upload_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 19293,
+          "got": [
+            "lib/models/connections/challenge/scavenger_game.dart",
+            "lib/models/business/review.dart",
+            "lib/bloc/business/business_photos_cubit.dart"
+          ]
+        },
+        {
+          "q": "how does the auth interceptor work",
+          "expect": "lib/services/api/api_client.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 17860,
+          "got": [
+            "_dev/m24_2892_stripe_lifecycle.js",
+            "website/src/app/[locale]/(marketing)/pricing/_components/pricing-plans.tsx",
+            "lib/services/network/network_resilience_service.dart"
+          ]
+        },
+        {
+          "q": "how is the business discovery map ranked",
+          "expect": "lib/services/discovery/business_deduplicator.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 16355,
+          "got": [
+            "lib/services/analytics/user_analytics_service.dart"
+          ]
+        },
+        {
+          "q": "how is the order number generated",
+          "expect": "lib/services/oms/order_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 15322,
+          "got": [
+            "lib/ui/screens/pms/refund_request_screen.dart",
+            "lib/models/business/owner_home_snapshot.dart",
+            "lib/features/orders/ui/screens/order_history_screen.dart"
+          ]
+        },
+        {
+          "q": "where is the firebase token refreshed",
+          "expect": "lib/services/auth/auth_repository.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 15628,
+          "got": [
+            "lib/services/api/api_error.dart",
+            "lib/services/api/api_client.dart",
+            "lib/bloc/auth/authentication_bloc.dart"
+          ]
+        },
+        {
+          "q": "how are push notifications handled in the foreground",
+          "expect": "lib/services/notification/fcm_notification_service.dart",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "ms": 18520,
+          "got": [
+            "lib/services/notification/fcm_notification_service.dart",
+            "lib/services/notification/foreground_notification_id.dart"
+          ]
+        },
+        {
+          "q": "where is the subscription billing history loaded",
+          "expect": "lib/features/settings/subscription/widgets/billing_history_list.dart",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "ms": 17255,
+          "got": [
+            "website/src/lib/fms/plan-limit.ts",
+            "lib/features/settings/subscription/widgets/billing_history_list.dart",
+            "lib/bloc/fms/fms_cubit.dart"
+          ]
+        },
+        {
+          "q": "how is the search radius configured",
+          "expect": "lib/services/config/environment_config.dart",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "ms": 16854,
+          "got": [
+            "lib/repositories/discovery/discovery_repository.dart",
+            "lib/services/config/environment_config.dart"
+          ]
+        },
+        {
+          "q": "where are location queries written",
+          "expect": "lib/services/database/queries/location_queries.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 16438,
+          "got": [
+            "lib/services/local_database_service.dart",
+            "lib/services/location/location_search_service.dart"
+          ]
+        },
+        {
+          "q": "how does the translation service work",
+          "expect": "lib/services/content/translation_service_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 16588,
+          "got": [
+            "lib/ui/screens/business/content_form_screen.dart",
+            "lib/services/content/i_translation_service.dart",
+            "functions/services/translation_service.js"
+          ]
+        },
+        {
+          "q": "where is the theme defined",
+          "expect": "lib/theme/theme_colors.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 16625,
+          "got": [
+            "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart"
+          ]
+        },
+        {
+          "q": "how is analytics tracked",
+          "expect": "lib/services/analytics/user_analytics_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 20769,
+          "got": [
+            "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+            "lib/services/api/api_endpoints.dart",
+            "lib/features/brand/cubit/brand_state.freezed.dart"
+          ]
+        },
+        {
+          "q": "where is the geofence calculated",
+          "expect": "lib/services/location/geofence_calculation_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 16824,
+          "got": [
+            "lib/services/nms/geofence_service.dart",
+            "lib/services/api/api_endpoints.dart"
+          ]
+        },
+        {
+          "q": "how does the icebreaker chat repository work",
+          "expect": "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "ms": 19918,
+          "got": [
+            "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+            "lib/ui/screens/user/connections/icebreaker_chat_screen.dart",
+            "lib/services/connections/icebreaker/icebreaker_service.dart"
+          ]
+        },
+        {
+          "q": "where is the refund repository implemented",
+          "expect": "lib/repositories/wallet/refund_repository_impl.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 19745,
+          "got": [
+            "lib/repositories/wallet/refund_repository.dart",
+            "lib/ui/screens/mms/inbox_screen.dart",
+            "lib/models/fms/fms_refund.dart"
+          ]
+        },
+        {
+          "q": "how is the business registration service structured",
+          "expect": "lib/services/business/business_registration_service.dart",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "ms": 14276,
+          "got": [
+            "lib/bloc/business/registration/business_registration_state.dart",
+            "lib/bloc/business/registration/business_registration_event.dart",
+            "lib/repositories/content/content_repository_result.dart"
+          ]
+        },
+        {
+          "q": "where is the deep link handler",
+          "expect": "lib/core/deep_link_handler.dart",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "ms": 16220,
+          "got": [
+            "lib/core/deep_link_handler.dart",
+            "lib/main.dart"
+          ]
+        }
+      ]
+    }
+  }
+}
