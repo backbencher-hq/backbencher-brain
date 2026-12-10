@@ -47,14 +47,14 @@
       "instrumentNote": "THIS IS THE EVIDENCE DOCUMENT, NOT A RE-RUNNABLE CHECKER. The lane's per-row script was run but never committed, so a reader cannot reproduce the 1,200-row sample from the tree. That is recorded here rather than left as a path that resolves to nothing - an instrument field naming a file that does not exist is worse than one that names the evidence and says so. Same gap exists for go and cpp; the fleet has three lanes whose numbers rest on evidence documents rather than scripts."
     },
     "swift": {
-      "wrongRate": null,
-      "wrong": null,
-      "resolved": null,
+      "wrongRate": 0.0,
+      "wrong": 0,
+      "resolved": 297,
       "corpus": "swift-alamofire",
-      "instrument": null,
-      "storeStatus": "partial",
-      "state": "NEVER-MEASURED",
-      "note": "Re-measured at the example project's root, which defeats deriving. Also: the 8,201 non-canonical-basename rows are a VOCABULARY WALL (absent, not hidden), declared rather than faked. Store measured 2026-12-09: `partial`, 488 files indexed. A partial store cannot produce a rate."
+      "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "note": "FIRST swift measurement, and it needed no indexing: the store was already `complete` (.tmp-un8/swift, 489 files, 110,268 edges, 13,133 resolved) with the corpus on disk. 300-row deterministic sample of 9,419 checkable resolved rows (every Nth in id order).\n\n0.00% = 0 WRONG of 297 decided. OK 297 / WRONG 0 / UNVERIFIABLE 0 / NOT-SWIFT 3 (excluded: a markdown or other non-swift target is not a swift binding question). No UNVERIFIABLE rows at all is unusual for this fleet and is a property of the corpus: Alamofire is a self-contained Swift package with almost no external vocabulary wall on its resolved rows.\n\nCONTROL PASSED: 30 wrong bindings planted AT SAMPLED POSITIONS in a store copy -> 30 detected, 10.00%. The phosphor was rebuilt after a first failure, as on every other lane.\n\nA DEAD RULE WAS REMOVED ON EVIDENCE. The first version also accepted any `name:` or `name=` ANYWHERE in the file as a declaration site, on the theory that an argument label or an initializer-list member is one. A sensitivity test with that clause DISABLED returned the IDENTICAL number on both the store and the control (297/0 and 30/30), so it decided nothing and could only ever hide a wrong row. Removed rather than kept 'for safety': a rule that never fires is not a safety net, it is an unaudited hole.\n\nLIMITS: a per-row check on ONE corpus. 'declared in the target file' is NECESSARY and not SUFFICIENT - swift's extensions split a type across files, so a member declared in `Extension+Foo.swift` and referenced from `Foo.swift` passes for the wrong reason. And this checks the NAME only, never the overload a call site selects."
     },
     "go": {
       "wrongRate": 0.0363,
