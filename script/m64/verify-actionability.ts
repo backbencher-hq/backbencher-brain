@@ -142,7 +142,18 @@ async function mixed() {
     harness.check("its severity is on the line", detail.some((l) => /^\s+(ERROR|WARN)\s/.test(l)), detail[0]?.slice(0, 44) ?? "none")
     harness.check("it carries the check's own REMEDIATION, not just its name", detail.some((l) => /->/.test(l) && /re-?index|Re-index/i.test(l)), detail.find((l) => /->/.test(l))?.slice(0, 170) ?? "no remediation on the line")
     harness.negative("and it does not inline the whole paragraph", !detail.some((l) => l.length > 420), `longest detail line ${Math.max(0, ...detail.map((l) => l.length))} chars (the orphan-owner remediation is 3 sentences; only the first, the instruction, is inlined)`)
-    harness.check("the remediation's first sentence is the instruction, not the caveat", /Re-index the affected files/.test(detail.find((l) => /->/.test(l)) ?? ""), "the dropped second sentence is where --force is documented NOT to help — it stays in integrity.checks[]")
+    // FRAGILE ASSERTION FIXED (SYS-013). This used `detail.find(l => /->/.test(l))`,
+    // which takes whichever WARN happens to carry an arrow FIRST — not the check
+    // under test. On a fixture that also fails Embedding Coverage and Relationship
+    // Density, that is a different check's remediation, so the assertion failed on
+    // correct code while the line above it (which uses `.some()` over all lines)
+    // passed. Assert about the ORPHAN line specifically; that is what the row is about.
+    const orphanLine = detail.find((l) => /Orphan Owner References/.test(l)) ?? ""
+    harness.check(
+      "the remediation's first sentence is the instruction, not the caveat",
+      /->\s*Re-index the affected files/.test(orphanLine),
+      orphanLine.slice(0, 200) || "no Orphan Owner References detail line",
+    )
 
     // The documented loop must not still be the only way to learn the fact.
     harness.negative("no 'run bb_health(integrity=true) for details' pointer is needed", !/run bb_health\(integrity=true\) for details/.test(broken), "the answer is on the line now")
