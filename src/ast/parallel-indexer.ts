@@ -9,6 +9,7 @@ import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } fr
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
+import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
@@ -12568,6 +12569,20 @@ export async function runPostProcessing(
         }
       } catch (kprErr: any) {
         log.warn("kotlin calls-to-property refusal failed", { error: kprErr?.message })
+      }
+      // ORDERING: the rebind runs FIRST. `applyRustFieldCallRefusal` below clears EVERY field-call
+      // binding, so a row that can be moved to a real function of the same name must be moved before
+      // that refusal sees it. Otherwise recoverable bindings are withdrawn with the unrecoverable ones.
+      try {
+        const rfvm = applyRustFieldVsMethodRebind(rawDb as any, projectId)
+        if (rfvm.scanned > 0) {
+          _log.log(
+            `        rust field-vs-method: rebound ${rfvm.rebound} of ${rfvm.scanned} ` +
+              `(ambiguous signature ${rfvm.refusedAmbiguous})`,
+          )
+        }
+      } catch (rfvmErr: any) {
+        log.warn("rust field-vs-method rebind failed", { error: rfvmErr?.message })
       }
       // ── RUST: A `calls` ROW BOUND TO A STRUCT FIELD ───────────────────────────────────────────
       //
