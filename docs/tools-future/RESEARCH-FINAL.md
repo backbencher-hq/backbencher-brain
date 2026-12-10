@@ -246,3 +246,29 @@ All 11 modes were run with their correct inputs. Result:
 
 Lead supervises, does not edit tool code. Four lanes, one owner per tool. Every lane's
 claim is re-run by the Lead and every gate must go RED on a mutant before GREEN is accepted.
+
+### 8.4 `bb_graph` — the fix is a LABEL, and the data already proves it
+
+The defect in §3.4 is that `totalCallers` changes meaning with `maxDepth` while keeping one name.
+I checked whether the engine already computes the split. **It does.**
+
+| `maxDepth` | `exactCallers` | `deeperCallers` | `cascadedCallers` | sum | `totalCallers` |
+|---|---:|---:|---:|---:|---:|
+| 1 | 54 | 0 | 0 | 54 | 54 |
+| 3 | 54 | 143 | 0 | 197 | 197 |
+| 5 | 54 | 188 | 0 | 242 | 242 |
+
+`exact + deeper + cascaded == totalCallers` **exactly, at every depth.**
+
+**What this means:** `exactCallers` is already the true *direct* caller count (stable at 54 — the
+number the index holds), and `deeperCallers` is the *transitive* growth. The engine knows the
+difference and publishes both. The defect is that the READER is handed `totalCallers` as the
+headline with no statement of which number it is.
+
+**So the fix is small and safe:** promote `exactCallers` to a first-class `directCallers` in the
+answer's headline, and label `totalCallers` for what it is (`transitiveCallersAtDepth`, or keep the
+name and add `totalCallersMeans: "transitive-at-depth"`). No engine change, no new query — the
+numbers are already computed and already sum correctly.
+
+**This is the same failure class as SYS-004 (`depthCapped` computed then dropped):** the engine did
+the work, the projection lost the meaning.
