@@ -626,6 +626,14 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           `Ran: ${allBudget.phasesCompleted.join(", ") || "none"}. Did NOT run: ${allBudget.phasesSkipped.join(", ") || "none"}. ` +
           `Raise \`timeBudgetMs\` (0 = no clock bound) for the complete census]`
         : `\n[scan-budget: complete — the scan finished inside its ${allBudget.timeBudgetMs} ms ceiling (${allBudget.timeBudgetMs === 0 ? "no clock bound was requested" : "the ceiling did not fire"}), so the census is the whole finding set]`
+    // PATT-019: the page ORDER is a decision this tool makes, so the answer states it.
+    // A reordering nobody can see is indistinguishable from the old alphabetical page,
+    // and a reader who is told "the page leads with the project's own language" can
+    // check it; one who is told nothing cannot.
+    const ranking = (result?.ranking as { describe: () => string } | undefined)
+    const rankingLine = ranking === undefined
+      ? `\n[page-order: NOT DECLARED — this engine build did not report how the page was ranked, so the order may be alphabetical rather than product-code-first]`
+      : `\n[page-order: ${ranking.describe()}]`
     const countLine = `\n[scan: ${census} finding(s)${allBudgetExhausted ? " AT LEAST (partial scan)" : ""} across ${typeCounts.join(" ") || "no rules"}; showing ${items.length}${census > items.length ? ` — raise \`limit\` to see more (maximum ${MAX_LIMIT})` : ""}]`
     // L8: the same input assumption applies to this scope whenever orphaned findings
     // are included (the default), because those are absence-of-edge inferences too.
@@ -644,7 +652,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return textResult(
         `patterns (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
         `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-        `${lines.join("\n") || "  none"}${countLine}${allBudgetLine}${parseLine}${footer}`,
+        `${lines.join("\n") || "  none"}${countLine}${allBudgetLine}${rankingLine}${parseLine}${footer}`,
       )
     }
     // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT (the same rule the orphaned
@@ -658,7 +666,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const allEmptyPageLine = allBudgetExhausted
       ? `  (no page: the finding set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
       : "  none"
-    return textResult(`${allHeadline}\n${lines.join("\n") || allEmptyPageLine}${countLine}${allBudgetLine}${parseLine}${footer}`)
+    return textResult(`${allHeadline}\n${lines.join("\n") || allEmptyPageLine}${countLine}${allBudgetLine}${rankingLine}${parseLine}${footer}`)
   } catch (error: any) {
     return textResult(`bb_patterns: ${String(error?.message ?? error)}`, true)
   }

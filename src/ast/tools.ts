@@ -16,7 +16,9 @@
 import type { ProjectID } from "../project/schema"
 import type { SearchOptions, SearchResults } from "../intelligence/contracts"
 import type { PatternFinding } from "../intelligence/contracts"
+import { BrainDatabase } from "../brain/database"
 import { detectOrphans } from "../intelligence/patterns/orphans"
+import { buildProductRanking, compareProductRank, type ProductRanking } from "../intelligence/patterns/product-rank"
 
 /**
  * One branch's budget claim, as the engine that ran it reported it.
@@ -137,6 +139,12 @@ export namespace PatternBrainTools {
       /** Which branch each phase name came from, so the line is attributable. */
       byEngine: { orphans: { completed: string[]; skipped: string[] }; rules: { completed: string[]; skipped: string[] } }
     }
+    /**
+     * PATT-019: how the page was ordered. Carried on the result so the handler prints
+     * the rule that produced the order instead of leaving a reader to guess whether
+     * the sequence means anything.
+     */
+    ranking: ProductRanking
   }> {
     const opts = {
       includeOrphaned: true,
@@ -155,6 +163,13 @@ export namespace PatternBrainTools {
     // branch's clock applied. A branch that did not run contributes no block.
     let orphanBudget: PatternBranchBudget | null = null
     let rulesBudget: PatternBranchBudget | null = null
+
+    // PATT-019: the project's own language census, read once here so the merged
+    // ranking below and both engines describe the same project. A failed read yields
+    // a ranking that cannot distinguish anything and SAYS SO, rather than a silent
+    // alphabetical order that looks like a preference.
+    const rankDb = await BrainDatabase.getRawInstance(projectId, { readonly: true })
+    const ranking = buildProductRanking(rankDb, projectId as string)
 
     const patterns: Array<any> = []
     // M57.T3: full-set aggregates for the orphan branch (see the comment below).
@@ -247,7 +262,33 @@ export namespace PatternBrainTools {
     const orphanPage = patterns.filter((p) => String(p.type).startsWith("orphaned_"))
     const rulePage = patterns.filter((p) => !String(p.type).startsWith("orphaned_"))
     patterns.length = 0
+    /**
+     * PATT-019 — THE PROJECT'S OWN CODE LEADS THE PAGE.
+     *
+     * Measured twice, because the first fix was wrong in an instructive way.
+     *
+     * Pass 1: the first page on SampleApp (a Flutter app) was 29 of 30 rows in
+     * `_dev/`/`_local/`, 0 in `lib/`. Every finding in a confidence band ties, and the
+     * old tie-break was `localeCompare`, in which `_` (U+005F) sorts before every
+     * letter — so probe directories beat the app on every tie.
+     *
+     * Pass 1's fix demoted leading-`_`/`.` paths by shape. The page then became 28
+     * `database/` + 1 `functions/`, STILL 0 `lib/`. That is the lesson: a path SHAPE
+     * cannot know what a project's code is. `database/` is a product-looking directory
+     * holding 318 SQL migrations; the app is 2,336 Dart files.
+     *
+     * So the ranking is now MEASURED from the project's own language census
+     * (`buildProductRanking`): the languages holding >=10% of the project's code files
+     * are primary, other code ranks next, declarative/schema languages (sql) rank
+     * last, and archived/legacy/vendored segments are demoted within their band.
+     * Confidence orders within a band. Nothing is hidden.
+     *
+     * The sort stays STABLE and total: product band, confidence, severity, path.
+     */
+    const rankOf = (p: any): [number, number, number] => ranking.rank(String(p.location?.file ?? ""), p.location?.language ?? null)
     const ranked = [...orphanPage, ...rulePage].sort((a, b) => {
+      const d = compareProductRank(rankOf(a), rankOf(b))
+      if (d !== 0) return d
       if (b.confidence !== a.confidence) return b.confidence - a.confidence
       const sa = severityRank[a.severity as keyof typeof severityRank] ?? 3
       const sb = severityRank[b.severity as keyof typeof severityRank] ?? 3
@@ -332,6 +373,11 @@ export namespace PatternBrainTools {
         page[victim] = best
       }
       page.sort((a, b) => {
+        // Same ordering as the census sort above, INCLUDING the product rank. A
+        // promotion that re-sorted without it would reinstate the exact defect this
+        // fixes: a promoted migration would jump above shipping app code.
+        const d = compareProductRank(rankOf(a), rankOf(b))
+        if (d !== 0) return d
         if (b.confidence !== a.confidence) return b.confidence - a.confidence
         const sa = severityRank[a.severity as keyof typeof severityRank] ?? 3
         const sb = severityRank[b.severity as keyof typeof severityRank] ?? 3
@@ -394,6 +440,9 @@ export namespace PatternBrainTools {
         truncated: censusTotal > displayedPatterns.length || censusIsLowerBound,
       },
       budget,
+      // PATT-019: how the page was ordered, so the handler can print it rather than
+      // leaving the reader to guess whether the order means anything.
+      ranking,
     }
   }
 }

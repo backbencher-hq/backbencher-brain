@@ -1842,12 +1842,30 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   }
 
   // ---- rank ----------------------------------------------------------------
-  // Confidence first, then size, then path. The previous comparator was
-  // confidence then path, and because every symbol candidate had the same
-  // confidence the page became an alphabetical prefix of the repository: on a
-  // 1,654-file index the default page was 59 rows of .github/workflows/*.yml,
-  // 39 of docs/*.md, and 0 under src/.
-  candidates.sort((a, b) => b.conf - a.conf || b.loc - a.loc || a.file.localeCompare(b.file))
+  // Confidence first, then size, then PRODUCT CODE, then path.
+  //
+  // The previous comparator was confidence then path, and because every symbol
+  // candidate had the same confidence the page became an alphabetical prefix of the
+  // repository: on a 1,654-file index the default page was 59 rows of
+  // .github/workflows/*.yml, 39 of docs/*.md, and 0 under src/. The size term fixed
+  // that for files, but not for symbols, where `loc` is frequently equal.
+  //
+  // PATT-019: the same defect one layer up, measured on SampleApp. With confidence
+  // and size tied, `localeCompare` decides, and `_` (U+005F) sorts before every
+  // letter — so `_dev/` and `_local/` won every tie against `lib/`, `functions/` and
+  // `website/`, and the first page was 29 of 30 rows in probe directories with ZERO
+  // in the 1,243-file app. Product code now sorts before ancillary directories at
+  // equal confidence and equal size; ancillary candidates are still REPORTED, just
+  // never ahead of the application.
+  //
+  // Kept in sync with `isNonProductPath` in rules.ts by the PATT-019 gate, which
+  // feeds one path list to both and asserts they agree.
+  const ancillaryRank = (file: string): number => {
+    const first = String(file ?? "").split("/")[0] ?? ""
+    if (first.length === 0) return 0
+    return first.startsWith("_") || (first.startsWith(".") && first !== "." && first !== "..") ? 1 : 0
+  }
+  candidates.sort((a, b) => b.conf - a.conf || b.loc - a.loc || ancillaryRank(a.file) - ancillaryRank(b.file) || a.file.localeCompare(b.file))
 
   const truncated = candidates.length > maxResults
   const page = candidates.slice(0, maxResults).map((c) =>
