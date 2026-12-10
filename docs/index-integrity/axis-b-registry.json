@@ -35,14 +35,17 @@
    "note": "A SAMPLE, not a rate: the compiler oracle decides only 2.21% of rows, so 3598/4460 describes 2.21% of the store, not the store. Improved from 69.87% by resolving `Foo.bar()` against the source's own reactor (9,820 rows, of which 3,975 bound). Store-wide resolved 289,019 -> 283,174. DENOMINATOR CORRECTED: the registry first stored 4,460 \u2014 the oracle's total DECIDED rows before the Foo.bar() rebind \u2014 against a post-rebind wrong count of 3,598. 3598/4460 is 80.67%, which is not 60.25%. The oracle's own post-rebind split is OK 2,374 / WRONG 3,598, and 3598/(2374+3598) = 60.25%. Caught by this file's arithmetic check, which is the only reason it was not published."
   },
   "kotlin": {
-   "wrongRate": null,
-   "wrong": null,
-   "resolved": null,
-   "corpus": "kotlin-exposed",
-   "instrument": null,
-   "storeStatus": "partial",
-   "state": "NEVER-MEASURED",
-   "note": "Store partial. Known without measurement: its ENTIRE overrides column is impossible rows (2,685 of 2,685 are self-edges). The portable guard for that is built and proven; awaiting wiring. Store measured 2026-12-09: `partial`, 5,805 files indexed. A partial store cannot produce a rate. KNOWN without a rate: its entire overrides column is self-edges (2,685 of 2,685) - impossible rows, rule built, awaiting wiring."
+   "status": "QUOTABLE - checker falsified before the number was recorded",
+   "corpus": "kotlin-exposed (Exposed ORM), 1,052 Kotlin files (985 .kt + 67 .kts)",
+   "store": ".tmp-un3/kotlin \u00b7 status complete \u00b7 1,215 files \u00b7 152,866 edges \u00b7 115,348 resolved \u00b7 errors []",
+   "denominator": "90,171 resolved rows whose SOURCE file is Kotlin",
+   "sample": "1,200 of 90,171 (seeded shuffle, seed 20261209)",
+   "verdicts": "OK 1,169 \u00b7 WRONG 0 \u00b7 UNVERIFIABLE 31",
+   "rate": "0.00% (0 of 1,169 decided)",
+   "decision_rule": "UNVERIFIABLE is never counted as OK; the denominator is decided rows only.",
+   "falsifier": "PASSED - 40 of 40 planted defects caught (OK-drop +40, WRONG +40). The falsifier plants only inside the checker's own seeded sample and only after verifying the replacement name does NOT occur in the target file.",
+   "checker_bugs_fixed": "TEN, and every one was found by falsification rather than by reading the code. (1) test used tgt_symbol instead of target_external - circular, so planting a defect moved the answer with it and control/planted came back byte-identical. (2) falsifier planted outside the checker's sample window - a control that silently tested nothing. (3) plants that did not contradict the target file came back OK and looked like a checker hole. (4) nested generics `<E, S1 : B<S1>>` stopped the name test early. (5) S1 rejected by a pure-uppercase type-param regex. (9) extension properties val X.y. (10) bare enum entries DOT,. (11) Kotlin/Any stdlib members. (12) class-level type params Parent/Child.",
+   "note": "KOTLIN, 2026-12-09. Store: .tmp-un3/kotlin, status complete, 1,215 files, 152,866 edges, 115,348 resolved, zero parse errors. Corpus = kotlin-exposed: 985 .kt + 67 .kts = 1,052 Kotlin files, ALL in the store.\n\nTHE THREE GUARD POPULATIONS THE LEAD ASKED FOR, all non-zero now:\n1. override self-edge withdrawn: 2,685 rows carry bindingPolicy=refused-override-self-edge, and the remaining 2,702 override rows contain ZERO self-edges. The guard fires and the defect is gone.\n2. receiver recorded on the call: receiver 34,499, bare 23,319, super 187, this 177 (58,182 calls total).\n3. super-receiver rows bound to the caller's own owner: 181. This is a FINDING, not a fix - the refusal guard is proven on java but not yet wired to read kotlinCallReceiver. It belongs in parallel-indexer.ts (lead-only) and the evidence is now in the store.\n\nRATE: 0.00% = 0 WRONG of 1,169 decided in a 1,200-row sample of 90,171. Not a claim that nothing is wrong - 31 rows (2.6%) are UNVERIFIABLE (generic type params, stdlib members) and are excluded from the denominator rather than counted as OK.\n\nCAUTION FOR THE NEXT LANE: the first run of this checker returned 300/300 OK with 0 UNVERIFIABLE because it was circular twice over. A 0.00% that arrives without a falsifier PASS is not evidence - it is the signature of a question that cannot fail."
   },
   "swift": {
    "wrongRate": null,
