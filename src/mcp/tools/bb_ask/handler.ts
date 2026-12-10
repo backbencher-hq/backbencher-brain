@@ -85,7 +85,24 @@ function renderRetrieval(result: QuickAnswerResult): string | null {
     const cap = facts.scanCap != null ? `/${facts.scanCap}` : ""
     bits.push(`scanned=${facts.scannedRows}${cap}${facts.scanCapped ? " (cap reached)" : ""}`)
   }
-  if (facts.filteredRows != null && facts.filteredRows > 0) bits.push(`filtered=${facts.filteredRows}`)
+  // ── WHICH POOL the scan read, and whether it had to widen (ASK-016) ────────
+  // The default pool is CODE. A ranking over code and a ranking over the whole
+  // corpus are different answers: only one of them can return a `.sql`, `.yaml`
+  // or markdown file. Publishing the pool — and the fallback when the code pool
+  // had nothing — is what keeps `scanned=` from describing a window without
+  // saying what was in it.
+  if (facts.scanPool) {
+    const rows = typeof facts.scanPoolRows === "number" && facts.scanPoolRows > 0 ? ` of ${facts.scanPoolRows.toLocaleString("en-US")}` : ""
+    bits.push(`pool=${facts.scanPool}${rows}`)
+  }
+  if (facts.scanFallbackFromCodePool) {
+    bits.push("poolFallback=code-pool had nothing above the floor, so the full pool was scanned")
+  }
+  // `filteredRows` is the number of rows that SURVIVED the numeric filter and
+  // entered scoring, not the number removed. Measured on SampleApp it prints as
+  // `filtered=20000` beside `scanned=20000/20000`, which reads as "all 20,000 were
+  // filtered out" — the opposite of what happened. Named for what it counts.
+  if (facts.filteredRows != null && facts.filteredRows > 0) bits.push(`scored=${facts.filteredRows}`)
   // On the lexical route the candidate count is the LEXICAL match set, and the
   // vector scan did not run — so it is named for what it is (ASK-004).
   if (facts.lexicalMatchSet) bits.push(`keywordMatches=${facts.lexicalMatchSet.totalMatches}${facts.lexicalMatchSet.capped ? " (capped)" : ""}`)

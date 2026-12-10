@@ -245,6 +245,15 @@ export interface SemanticScan {
   pool?: "code" | "all"
   /** Rows in the pool BEFORE the cap, so a reader can size the sample. */
   poolRows?: number
+  /**
+   * True when the CODE pool produced nothing above the similarity floor and the
+   * scan was re-run over the full corpus. The non-code fallback exists because a
+   * code-only pool structurally cannot return a `.sql`/`.yaml`/`.json`/markdown
+   * answer — the class of question whose right answer is a DDL file. It is
+   * declared rather than silent: a reader must be able to tell a code ranking
+   * from a whole-corpus ranking, and the two have different reach.
+   */
+  fallbackFromCodePool?: boolean
 }
 
 /** What the ask-time embedding did: whether the provider answered inside the tool's
@@ -636,83 +645,103 @@ export async function semanticVectorSearch(
   const columnsBase = "SELECT brain_semantic_embedding.rowid AS rowid, brain_semantic_embedding.entity_id AS entityId, brain_semantic_embedding.embedding_vector AS vector, "
   const columnsBlob = columnsBase + "brain_semantic_embedding.embedding_blob AS blob, brain_semantic_embedding.embedding_model AS model "
   const columnsJson = columnsBase + "brain_semantic_embedding.embedding_model AS model "
-  // ── EXPERIMENTAL POOL SELECTION (ASK-015/ASK-016), default OFF ─────────────
+  // ── THE SCAN WINDOW (ASK-016, shipped as the default) ──────────────────────
   // `ORDER BY entity_id LIMIT cap` is an ALPHABETICAL SLICE of the filesystem:
-  // entity_id is `<projectId>:<filePath>:<name>:<line>`, so the window is the
-  // front of the path alphabet and `lib/` (rank 64,984) can never be in it.
-  // These two switches let the window be measured as an experiment WITHOUT
-  // changing what a real caller gets. Both are read here and nowhere else.
+  // entity_id is `<projectId>:<filePath>:<name>:<line>`, so the window was the
+  // front of the path alphabet and `lib/` (first row at rank 56,735) could never
+  // be in it. Measured on SampleApp: the 20,000-row window held `.copilot-tools`
+  // 11,000 · `_dev` 7,723 · `.github` 859 · other 418 — ZERO product code, which
+  // is why the flagship never returned a payment file for "where is payment
+  // verified" (ASK-013/ASK-015).
   //
-  //   BB_ASK_SCAN_ORDER=entity|hash   hash => a stable pseudo-random sample
-  //                                   (rowid * 2654435761 mod 2^32) instead of
-  //                                   the path prefix, so the cap samples the
-  //                                   corpus rather than slicing it.
-  //   BB_ASK_SCAN_CODE_ONLY=1         restrict the pool to code languages.
+  // Two changes ship TOGETHER because either alone is worse (ASK-016's B/C arms):
+  //   · HASH ORDER — `(rowid * 2654435761) % 2^32` samples the whole table
+  //     instead of slicing the path alphabet. Deterministic, so two answers stay
+  //     comparable, but uncorrelated with path order.
+  //   · CODE POOL — restrict candidates to code languages, so the sample is not
+  //     spent on JSON string tables, SVG nodes and markdown headings (72.7% of
+  //     the vectors). Ordered BY the hash, so `lib/` becomes reachable.
+  // Measured together: top-3 6/19 and the VECTOR route 6/19, against 2/19 and
+  // 0/12 for the shipped baseline. Filtering WITHOUT reordering is a regression
+  // (0/19) — the two halves are only a product together.
   //
-  // A hash order makes `scan.capped` mean "sampled", not "prefix", and that is
-  // declared on the answer by the caller of this function.
-  const scanOrder = (process.env.BB_ASK_SCAN_ORDER ?? "entity").toLowerCase() === "hash" ? "hash" : "entity"
-  const codeOnly = process.env.BB_ASK_SCAN_CODE_ONLY === "1"
-  // The embedding table carries no path, so a code-only pool needs the symbol and
-  // file tables. `INDEXED BY` is deliberately NOT used: SQLite picks the
-  // (project_id, embedding_model, entity_id, vector_dimension) index for the
+  // WHAT THE SAMPLE IS: cap 20,000 of the code pool (74,975 on SampleApp at the
+  // time of measurement) = 26.7% of code. That is SAMPLED, not covered, and the
+  // answer states the fraction (ASK-017).
+  //
+  // BOTH remain overridable for measurement, and the override is honest in both
+  // directions: `BB_ASK_SCAN_ORDER=entity` restores the old prefix window and
+  // `BB_ASK_SCAN_CODE_ONLY=0` restores the full pool. A caller who disables the
+  // sample gets the old (measured-worse) behaviour, declared as the prefix it is.
+  const scanOrder = process.env.BB_ASK_SCAN_ORDER === "entity" ? "entity" : "hash"
+  const codeOnlyRequested = process.env.BB_ASK_SCAN_CODE_ONLY === "0" ? false : true
+  // The embedding table carries no path and no language, so a code pool needs the
+  // symbol and file tables. `INDEXED BY` is deliberately NOT used: SQLite picks
+  // the (project_id, embedding_model, entity_id, vector_dimension) index for the
   // scan and the join is a primary-key probe per row.
-  const codeFilterJoin = codeOnly
-    ? "JOIN brain_symbol s ON s.id = brain_semantic_embedding.entity_id JOIN brain_file f ON f.id = s.file_id "
-    : ""
-  const codeFilterWhere = codeOnly
-    ? "AND f.relative_path LIKE '%.dart' OR f.relative_path LIKE '%.ts' OR f.relative_path LIKE '%.tsx' " +
-      "OR f.relative_path LIKE '%.js' OR f.relative_path LIKE '%.mjs' OR f.relative_path LIKE '%.py' " +
-      "OR f.relative_path LIKE '%.go' OR f.relative_path LIKE '%.java' OR f.relative_path LIKE '%.kt' " +
-      "OR f.relative_path LIKE '%.rs' OR f.relative_path LIKE '%.rb' OR f.relative_path LIKE '%.swift' " +
-      "OR f.relative_path LIKE '%.cpp' OR f.relative_path LIKE '%.c' OR f.relative_path LIKE '%.cs' "
-    : ""
-  let fromWhere: string
+  //
+  // The predicate keys on `brain_file.language` — the indexer's OWN language
+  // classification — rather than a hand-kept extension list. A `LIKE '%.ts'` list
+  // silently excludes `.mts`/`.cts`/`.jsx` and every language the indexer learned
+  // after the list was written; the language column is the classifier that
+  // produced the symbol in the first place. The set is closed on purpose: it names
+  // languages whose symbols carry behaviour. `.dart` is the language SampleApp's
+  // answers live in; `css`, `markdown`, `json`, `yaml`, `sql`, `xml`, `html` and
+  // `bash` are absent, and that absence is the fix.
+  const CODE_LANGUAGES = [
+    "dart", "typescript", "tsx", "javascript", "jsx", "python", "go", "java",
+    "kotlin", "rust", "ruby", "swift", "c", "cpp", "cs", "csharp", "php",
+    "scala", "elixir", "clojure", "haskell", "lua", "r", "julia", "zig",
+  ]
+  const codeLanguagesSql = CODE_LANGUAGES.map((l) => `'${l}'`).join(",")
+  const codeFilterJoin =
+    "JOIN brain_symbol s ON s.id = brain_semantic_embedding.entity_id JOIN brain_file f ON f.id = s.file_id "
   const scanWhere =
     "WHERE brain_semantic_embedding.project_id = ? AND brain_semantic_embedding.embedding_model = ? AND brain_semantic_embedding.vector_dimension = ? "
   // OR binds looser than the ANDs above, so the parenthesised disjunction is what
   // keeps the model/width predicates in force. Getting that wrong would scan every
   // space in the table.
-  const pool = codeOnly ? scanWhere + "AND (" + codeFilterWhere.replace(/^AND /, "") + ") " : scanWhere
-  if (scanOrder === "hash") {
-    // A multiplicative hash over rowid: deterministic (same sample every run, so
-    // two answers are comparable) but uncorrelated with path order.
-    fromWhere = "FROM brain_semantic_embedding " + codeFilterJoin + pool + "ORDER BY (brain_semantic_embedding.rowid * 2654435761) % 4294967296 LIMIT ?"
-  } else {
-    fromWhere = "FROM brain_semantic_embedding " + codeFilterJoin + pool + "ORDER BY brain_semantic_embedding.entity_id LIMIT ?"
-  }
-  // ASK-017: how many rows the cap was applied TO. Without this the answer can
-  // say a scan was capped but never how much of the corpus it saw, which is the
-  // difference between "sampled 28%" and "sampled everything".
-  let poolRows = 0
-  try {
-    poolRows = Number(
-      (raw.prepare(`SELECT COUNT(*) AS c ${fromWhere.replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0,
-    )
-  } catch { poolRows = 0 }
-  const args = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
-  let rows: EmbeddingRow[]
-  const withBlobColumn = hasBlobColumn(raw)
-  if (withBlobColumn) {
-    try {
-      rows = raw.prepare(columnsBlob + fromWhere).all(...args) as EmbeddingRow[]
-    } catch {
-      // The column vanished under a cached handle: degrade to the JSON column
-      // instead of failing the query, and remember the answer for this handle.
-      blobColumnByHandle.set(raw, false)
-      rows = raw.prepare(columnsJson + fromWhere).all(...args) as EmbeddingRow[]
-    }
-  } else {
-    rows = raw.prepare(columnsJson + fromWhere).all(...args) as EmbeddingRow[]
-  }
+  const codePoolWhere = `AND f.language IN (${codeLanguagesSql}) `
 
-  if (rows.length === 0) {
-    return await keywordFallback(projectId, query, options, maxResults, "no-matching-model-embeddings", {
-      comparison,
-      scan: emptyScan(),
-      ...(embeddingBound ? { embeddingBound } : {}),
-      ...fallbackExtras,
-    })
+  /**
+   * Run one pool scan: how many rows the pool HOLDS, and the capped page of them.
+   *
+   * `poolRows` is counted BEFORE the cap so the answer can say what fraction of
+   * the corpus it saw — the difference between "sampled 26.7%" and "sampled
+   * everything". It is a separate COUNT over the same predicate because SQLite
+   * cannot return a window and its partition size in one statement without a
+   * window function the plan would then have to materialise.
+   */
+  const runScan = (codeOnly: boolean): { rows: EmbeddingRow[]; poolRows: number } => {
+    const from =
+      "FROM brain_semantic_embedding " +
+      (codeOnly ? codeFilterJoin : "") +
+      scanWhere +
+      (codeOnly ? codePoolWhere : "") +
+      (scanOrder === "hash"
+        ? "ORDER BY (brain_semantic_embedding.rowid * 2654435761) % 4294967296 LIMIT ?"
+        : "ORDER BY brain_semantic_embedding.entity_id LIMIT ?")
+    let poolRows = 0
+    try {
+      poolRows = Number(
+        (raw.prepare(`SELECT COUNT(*) AS c ${from.replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0,
+      )
+    } catch { poolRows = 0 }
+    const bind = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
+    let rows: EmbeddingRow[]
+    if (hasBlobColumn(raw)) {
+      try {
+        rows = raw.prepare(columnsBlob + from).all(...bind) as EmbeddingRow[]
+      } catch {
+        // The column vanished under a cached handle: degrade to the JSON column
+        // instead of failing the query, and remember the answer for this handle.
+        blobColumnByHandle.set(raw, false)
+        rows = raw.prepare(columnsJson + from).all(...bind) as EmbeddingRow[]
+      }
+    } else {
+      rows = raw.prepare(columnsJson + from).all(...bind) as EmbeddingRow[]
+    }
+    return { rows, poolRows }
   }
 
   // Same scoring math as before, on float32 buffers: the blob path becomes a
@@ -720,12 +749,15 @@ export async function semanticVectorSearch(
   const queryF32 = new Float32Array(dimension)
   for (let i = 0; i < dimension; i++) queryF32[i] = queryVector[i]
   const scratch = new Float32Array(dimension)
-  const scored: Array<{ entityId: string; similarity: number }> = []
-  for (const row of rows) {
-    const vec = readRowVector(row.blob ?? null, row.vector, dimension, scratch)
-    if (!vec) continue // tfidf/sparse/malformed or dimension mismatch
-    const similarity = cosineFloat32(queryF32, vec, dimension)
-    if (Number.isFinite(similarity)) scored.push({ entityId: row.entityId, similarity })
+  const scoreRows = (rows: EmbeddingRow[]): Array<{ entityId: string; similarity: number }> => {
+    const scored: Array<{ entityId: string; similarity: number }> = []
+    for (const row of rows) {
+      const vec = readRowVector(row.blob ?? null, row.vector, dimension, scratch)
+      if (!vec) continue // tfidf/sparse/malformed or dimension mismatch
+      const similarity = cosineFloat32(queryF32, vec, dimension)
+      if (Number.isFinite(similarity)) scored.push({ entityId: row.entityId, similarity })
+    }
+    return scored
   }
 
   // NO WIDTH-BASED SPACE INFERENCE. This used to read
@@ -736,24 +768,67 @@ export async function semanticVectorSearch(
   // scored at the dense floor), and once the local space is removed there is no
   // narrow space left to special-case. Every comparison is now a configured- or
   // legacy-provider space identified by its LABEL, scored at DENSE_MODEL_FLOOR.
-  //
-  // Leftover `local-word-vectors-v3` rows cannot reach this line: the query
-  // model is never that label any more (nothing constructs it), and the scan
-  // above filters to `embedding_model = queryModel`, so they are excluded by
-  // label rather than by width.
   const threshold = options.similarityThreshold ?? DENSE_MODEL_FLOOR
+
+  // ── THE CODE POOL, THEN THE FULL POOL (the non-code fallback) ──────────────
+  // The code pool is the default because the corpus is 72.7% NOT CODE and a
+  // sample of that corpus ranks JSON keys and markdown headings above the file
+  // that implements the behaviour. But the code pool STRUCTURALLY cannot return
+  // a `.sql`/`.yaml`/`.json`/markdown answer, so it is not a complete answer to
+  // "where is the database schema defined" — the question whose right answer is a
+  // DDL file.
+  //
+  // So the code pool is tried FIRST, and only when it produces nothing above the
+  // similarity floor does the scan retry over the FULL pool. The fallback is
+  // DECLARED on the answer (`scan.pool = "all"`, `scan.fallbackFromCodePool`), not
+  // silent: a reader must be able to tell "this ranking is over code" from "this
+  // ranking is over the whole corpus because the code pool had nothing".
+  //
+  // When the caller pinned the full pool (`BB_ASK_SCAN_CODE_ONLY=0`) there is no
+  // fallback to perform and none is declared — that override already IS the full
+  // pool, and claiming a fallback would invent a decision that was never made.
+  const codePool = runScan(codeOnlyRequested)
+  let activePoolRows = codePool.poolRows
+  let scannedRows = codePool.rows.length
+  let scored = scoreRows(codePool.rows)
+  let pool: "code" | "all" = codeOnlyRequested ? "code" : "all"
+  let fellBackFromCodePool = false
+
+  if (codeOnlyRequested && !scored.some((s) => s.similarity >= threshold)) {
+    // The code pool produced no candidate that clears the floor. Retry over the
+    // full pool — the pre-ASK-016 candidate set — and declare that this happened.
+    const fullPool = runScan(false)
+    if (fullPool.rows.length > 0) {
+      pool = "all"
+      fellBackFromCodePool = true
+      activePoolRows = fullPool.poolRows
+      scannedRows = fullPool.rows.length
+      scored = scoreRows(fullPool.rows)
+    }
+  }
+
+  if (scannedRows === 0) {
+    return await keywordFallback(projectId, query, options, maxResults, "no-matching-model-embeddings", {
+      comparison,
+      scan: emptyScan(),
+      ...(embeddingBound ? { embeddingBound } : {}),
+      ...fallbackExtras,
+    })
+  }
+
   const aboveThreshold = scored.filter((s) => s.similarity >= threshold)
   const ranked = aboveThreshold.sort((a, b) => b.similarity - a.similarity).slice(0, Math.min(maxResults * 10, 500))
   const scan: SemanticScan = {
     cap: VECTOR_SCAN_CAP,
-    scannedRows: rows.length,
+    scannedRows,
     filteredRows: scored.length,
     rankedCandidates: aboveThreshold.length,
-    capped: rows.length >= VECTOR_SCAN_CAP,
+    capped: scannedRows >= VECTOR_SCAN_CAP,
     // ASK-017: the prose that explains a cap must be derived from what RAN.
     order: scanOrder,
-    pool: codeOnly ? "code" : "all",
-    poolRows,
+    pool,
+    poolRows: activePoolRows,
+    ...(fellBackFromCodePool ? { fallbackFromCodePool: true } : {}),
   }
 
   if (ranked.length === 0) {

@@ -126,6 +126,14 @@ export interface QuickAnswerResult {
     scanOrder?: "entity" | "hash"
     scanPool?: "code" | "all"
     scanPoolRows?: number
+    /**
+     * The CODE pool produced nothing above the similarity floor, so the scan was
+     * re-run over the full corpus. Declared because the two rankings have
+     * different reach: one is over code, the other over every vector including
+     * JSON string tables and markdown prose. A reader judging whether a `.md`
+     * result is a corpus artefact or the best available match needs this fact.
+     */
+    scanFallbackFromCodePool?: boolean
     /** Ask-time embedding bound that fired, if any. */
     embeddingWaitCeilingMs?: number
     embeddingTimedOut?: boolean
@@ -176,6 +184,7 @@ function scanCapSentence(r: {
   scanOrder?: "entity" | "hash"
   scanPool?: "code" | "all"
   scanPoolRows?: number
+  scanFallbackFromCodePool?: boolean
 }): string {
   const cap = r.scanCap
   const poolText = r.scanPool === "code" ? "code vectors" : "vectors"
@@ -187,7 +196,15 @@ function scanCapSentence(r: {
     typeof r.scanPoolRows === "number" && r.scanPoolRows > 0 && typeof cap === "number"
       ? ` — ${cap.toLocaleString("en-US")} of ${r.scanPoolRows.toLocaleString("en-US")} ${poolText} (${((cap / r.scanPoolRows) * 100).toFixed(1)}% of the pool)`
       : ""
-  return `scan cap ${cap} reached; candidates are ${how}${covered}. Results are bounded by this sample, not by the whole corpus`
+  // The non-code fallback is a DECISION the answer made, so it is stated where the
+  // reader is already reading about the window. Without this sentence a full-pool
+  // ranking would be indistinguishable from a code ranking, and the two have
+  // different reach — `.sql`, `.yaml`, `.json` and markdown can only appear in one.
+  const fellBack =
+    r.scanFallbackFromCodePool === true
+      ? "; the CODE pool produced nothing above the similarity floor, so this scan fell back to the FULL pool (non-code vectors included)"
+      : ""
+  return `scan cap ${cap} reached; candidates are ${how}${covered}${fellBack}. Results are bounded by this sample, not by the whole corpus`
 }
 
 function semanticProvenance(projectId: ProjectID, inner: EvidenceProvenance): EvidenceProvenance {
@@ -884,6 +901,7 @@ function retrievalFacts(semantic: Awaited<ReturnType<typeof semanticVectorSearch
     ...(scan.order ? { scanOrder: scan.order } : {}),
     ...(scan.pool ? { scanPool: scan.pool } : {}),
     ...(typeof scan.poolRows === "number" ? { scanPoolRows: scan.poolRows } : {}),
+    ...(scan.fallbackFromCodePool ? { scanFallbackFromCodePool: true } : {}),
     embeddingWaitCeilingMs: semantic.embeddingBound?.waitCeilingMs,
     embeddingTimedOut: semantic.embeddingBound?.timedOut,
     embeddingFellBackTo: semantic.embeddingBound?.fellBackTo ?? null,
@@ -955,6 +973,10 @@ function exactNameResult(
             rankedCandidates: retrieval.rankedCandidates,
             scanCap: retrieval.scanCap,
             scanCapped: retrieval.scanCapped,
+            scanOrder: retrieval.scanOrder,
+            scanPool: retrieval.scanPool,
+            scanPoolRows: retrieval.scanPoolRows,
+            scanFallbackFromCodePool: retrieval.scanFallbackFromCodePool,
             embeddingWaitCeilingMs: retrieval.embeddingWaitCeilingMs,
             embeddingTimedOut: retrieval.embeddingTimedOut,
             embeddingFellBackTo: retrieval.embeddingFellBackTo,
