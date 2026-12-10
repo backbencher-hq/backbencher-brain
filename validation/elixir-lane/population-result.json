@@ -1,0 +1,124 @@
+{
+  "store": ".tmp-en4b/elixir/projects/4c0cdc63a51841eb8cf46a245690a52ff12c2d78/brain.db",
+  "corpus": ".corpus3/elixir-plug",
+  "edges": 5561,
+  "resolved": 4062,
+  "rows_judged": 4062,
+  "per_type": {
+    "calls": {
+      "rows": 1379,
+      "ok": 1375,
+      "wrong": 4,
+      "unverifiable": 0,
+      "wrong_rate": 0.0029006526468455403
+    },
+    "contains": {
+      "rows": 1155,
+      "ok": 1155,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "exports": {
+      "rows": 431,
+      "ok": 431,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "implements": {
+      "rows": 9,
+      "ok": 9,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "imports": {
+      "rows": 55,
+      "ok": 55,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "instantiates": {
+      "rows": 99,
+      "ok": 99,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "mixes_in": {
+      "rows": 34,
+      "ok": 34,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "overrides": {
+      "rows": 36,
+      "ok": 36,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "references": {
+      "rows": 124,
+      "ok": 124,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    },
+    "uses": {
+      "rows": 740,
+      "ok": 740,
+      "wrong": 0,
+      "unverifiable": 0,
+      "wrong_rate": 0.0
+    }
+  },
+  "overall": {
+    "ok": 4058,
+    "wrong": 4,
+    "unverifiable": 0,
+    "decided": 4062,
+    "wrong_rate": 0.0009847365829640572
+  },
+  "wrong_rows": [
+    {
+      "type": "calls",
+      "src": "lib/plug/test.ex:272",
+      "tgt": "lib/plug/conn.ex:171",
+      "symbol": "req_cookies",
+      "kind": "type",
+      "spelling": "req_cookies",
+      "reason": "calls edge targets a non-callable symbol kind 'type' ('req_cookies'); no function of that name exists"
+    },
+    {
+      "type": "calls",
+      "src": "test/plug/builder_test.exs:101",
+      "tgt": "lib/plug/conn.ex:169",
+      "symbol": "assigns",
+      "kind": "type",
+      "spelling": "assigns",
+      "reason": "calls edge targets a non-callable symbol kind 'type' ('assigns'); no function of that name exists"
+    },
+    {
+      "type": "calls",
+      "src": "test/plug/builder_test.exs:95",
+      "tgt": "lib/plug/conn.ex:169",
+      "symbol": "assigns",
+      "kind": "type",
+      "spelling": "assigns",
+      "reason": "calls edge targets a non-callable symbol kind 'type' ('assigns'); no function of that name exists"
+    },
+    {
+      "type": "calls",
+      "src": "test/plug_test.exs:87",
+      "tgt": "lib/plug/conn.ex:173",
+      "symbol": "halted",
+      "kind": "type",
+      "spelling": "halted",
+      "reason": "calls edge targets a non-callable symbol kind 'type' ('halted'); no function of that name exists"
+    }
+  ]
+}
