@@ -64,12 +64,6 @@
     },
     {
       "file": "src/intelligence/testing/quality.ts",
-      "match": "/\\b(?:it|test)\\.each\\b|\\b(?:describe|it|test)\\s*\\(\\s*`|%s|\\$[a-zA-Z]/g",
-      "reason": "Data-driven test detection spans it.each/test.each/describe template literals/%s/$var; five alternative shapes with no common prefix.",
-      "testFile": "validation/tools/bb_analyze/regex-edge-cases.ts"
-    },
-    {
-      "file": "src/intelligence/testing/quality.ts",
       "match": "/(^|\\n)\\s*(\\/\\/|\\/\\*|#)/g",
       "reason": "Counts comment lines, which requires an alternation for line start, blank-prefix and three comment styles; character scanning would reimplement the same state machine.",
       "testFile": "validation/tools/bb_analyze/regex-edge-cases.ts"
