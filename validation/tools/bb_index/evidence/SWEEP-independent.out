@@ -1,0 +1,9 @@
+  ok  : idempotence: a second dir reindex changes NO fact table — {"brain_file":3,"brain_symbol":3,"brain_relationship":7,"brain_import":1,"brain_taint_flow":0,"brain_security_flow":0,"__rows_with_basis":7,"__wrong_cross":0} vs {"brain_file":3,"brain_symbol":3,"brain_relationship":7,"brain_import":1,"brain_taint_flow":0,"brain_security_flow":0,"__rows_with_basis":7,"__wrong_cross":0}
+  ok  : idempotence: the answer declares the no-op — {   "mode": "dir",   "path": "src",   "candidates": 0,   "processed": 0,   "deleted": 0,   "errors":
+  ok  : IDX-016/017: the cross-file invariant holds (independent SQL) — wrong=0
+  ok  : IDX-014: every bound relationship carries a binding basis — 7 of 7
+  ok  : the fixture corpus is non-trivial (the sweep is not vacuous) — {"brain_file":3,"brain_symbol":3,"brain_relationship":7,"brain_import":1,"brain_taint_flow":0,"brain_security_flow":0,"__rows_with_basis":7,"__wrong_cross":0}
+  ok  : a refused path writes NOTHING — state moved across a refusal
+  ok  : the refusal is named — bb_index: no such path: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fi
+
+verdict: GREEN — 7/7 checks
