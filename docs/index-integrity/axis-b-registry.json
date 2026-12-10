@@ -55,12 +55,15 @@
     "swift": {
       "wrongRate": 0.0,
       "wrong": 0,
-      "resolved": 297,
+      "resolved": 3727,
       "corpus": "swift-alamofire",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "FIRST swift measurement, and it needed no indexing: the store was already `complete` (.tmp-un8/swift, 489 files, 110,268 edges, 13,133 resolved) with the corpus on disk. 300-row deterministic sample of 9,419 checkable resolved rows (every Nth in id order).\n\n0.00% = 0 WRONG of 297 decided. OK 297 / WRONG 0 / UNVERIFIABLE 0 / NOT-SWIFT 3 (excluded: a markdown or other non-swift target is not a swift binding question). No UNVERIFIABLE rows at all is unusual for this fleet and is a property of the corpus: Alamofire is a self-contained Swift package with almost no external vocabulary wall on its resolved rows.\n\nCONTROL PASSED: 30 wrong bindings planted AT SAMPLED POSITIONS in a store copy -> 30 detected, 10.00%. The phosphor was rebuilt after a first failure, as on every other lane.\n\nA DEAD RULE WAS REMOVED ON EVIDENCE. The first version also accepted any `name:` or `name=` ANYWHERE in the file as a declaration site, on the theory that an argument label or an initializer-list member is one. A sensitivity test with that clause DISABLED returned the IDENTICAL number on both the store and the control (297/0 and 30/30), so it decided nothing and could only ever hide a wrong row. Removed rather than kept 'for safety': a rule that never fires is not a safety net, it is an unaudited hole.\n\nLIMITS: a per-row check on ONE corpus. 'declared in the target file' is NECESSARY and not SUFFICIENT - swift's extensions split a type across files, so a member declared in `Extension+Foo.swift` and referenced from `Foo.swift` passes for the wrong reason. And this checks the NAME only, never the overload a call site selects."
+      "note": "WHOLE POPULATION, replacing the 297-row sample (2.3% of 13,133). 3,804 checkable resolved rows judged; 77 excluded as non-swift targets and counted; 3,727 decided; 0 WRONG; 0 UNVERIFIABLE.\n\nTHE SAMPLE SAID 0.00% AND THE POPULATION FIRST SAID 0.19%, because the full run surfaced 7 real checker gaps that 297 rows never touched. All 7 were the SAME defect family: a Swift declaration preceded by something the modifier run could not cross.\n  (a) `public private(set) weak var delegate: (any RequestDelegate)?` (Request.swift:88) - `private(set)` contains parentheses, so `(?:\\w+\\s+)*` stopped before `var`. 7 false wrongs.\n  (b) `@_spi(WebSocket) public final class WebSocketRequest: ...` (WebSocketRequest.swift:35) - an attribute is not a word, so the run stopped before `class`.\nAttribute forms and `name(set)` modifiers are now both admitted.\n\nCONTROL: 40 wrong bindings planted across the population's own rows -> 40 detected. Planted both the target symbol AND the spelling, because a plant that repoints only the symbol is often still 'declared' in the new file under the old name.\n\nLIMIT: the earlier circular-checker disjunct (accepting a name because the STORE listed it) is gone from this instrument, which is why the population caught what the sample did not. The corpus text is the only oracle.",
+      "judgedPopulation": 3804,
+      "verifier": "validation/swift-lane/verify_swift_population.py",
+      "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)"
     },
     "go": {
       "wrongRate": 0.0363,
