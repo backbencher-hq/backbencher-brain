@@ -1323,3 +1323,84 @@ withdraw every Clojure function call. That is why each language's discriminator 
 3. Every `typescript`, `java`, `c`, `cpp`, `dart`, `javascript`, `python`, `ruby` rate is unaffected by
    this class — their checkers were not file-scoped name tests — but the same question ("can my checker
    see a callability defect at all?") deserves asking of each, and only swift has been asked so far.
+
+---
+
+## 24. JAVA: A CALL BOUND TO A FIELD — 1,483 REBOUND, AND MY FIRST DISCRIMINATOR WAS WRONG (2026-12-10, 06:40)
+
+### The defect
+
+```java
+private transient Map<K, V> delegate;      AbstractBiMap.java:61   <- FIELD
+protected Map<K, V> delegate() { ... }     AbstractBiMap.java:78   <- METHOD
+V oldValue = delegate().setValue(value);   AbstractBiMap.java:331  <- the CALL, bound to the FIELD
+```
+
+A bare `foo()` resolves to the method. A field is invoked only as `field.apply(...)`.
+**1,597 of 1,690** java `calls` rows bound to a property target a file that also declares a method of that
+name.
+
+### My first discriminator was wrong, and measurement caught it
+
+The first version matched **by name alone** and refused 1,098 rows as "overloaded". Then I measured the
+candidates' **owners**:
+
+| | rows |
+|---|---:|
+| multi-candidate rows | 1,098 |
+| … candidates span **multiple owners** | **1,096** |
+| … genuine same-owner overloads | **2** |
+
+The guard was refusing 1,096 resolvable rows on a discriminator that had never looked at the field that
+settles them. **A call written inside a type resolves against that type's own members first**, so the
+**field's owner** identifies the method.
+
+| tier | rule | rows |
+|---|---|---:|
+| 1 | exactly one same-file method | 499 |
+| 2 | **one candidate sharing the field's owner** | **984** |
+| — | refused: same-owner overloads | 114 |
+| — | refused: no method | 93 |
+
+Rebinds **499 → 1,483**; refusals **1,098 → 114**; resolved 300,997 → 300,883.
+
+### Source-verified, because the oracle cannot see this
+
+400 of the 1,483 rebinds sampled at source: **0** have a declaration line that is not `name(...)`.
+
+### The oracle barely moves, and that is a finding rather than a defect
+
+| store | compared | WRONG | rate |
+|---|---:|---:|---:|
+| before | 6,240 | 1,639 | 26.27% |
+| name-only tier | 6,118 | 1,529 | 24.99% |
+| owner tier | 6,238 | 1,637 | **26.24%** |
+
+The oracle compares the target **file's** FQN against the javac **symbol** FQN. Every rebind moves a
+target from a field to a method **inside the same file**, so the file FQN is unchanged and the oracle
+cannot distinguish the two bindings. **A file-FQN comparison cannot see a within-file member-kind error.**
+This is the same blind spot already recorded for nested classes.
+
+So the two Java instruments answer different questions and are not averaged: the oracle for the `calls`
+reach it can see, the source reading for within-file member-kind, the source-population instrument for the
+other seven types.
+
+### Falsified both arms
+
+`CORRECT rebound=1483 refused=114 untouched=93 · REVERTED rebound=0 refused=0 untouched=1690 ·
+RED caught · GREEN kept · LOAD-BEARING yes · PASS` · idempotent (2nd run rebound=0).
+
+### Checked but NOT a defect
+
+`uses` has 9,565 property targets — but a `uses` row to a field is a field **READ**, which is correct
+(`frqRef = new PhantomReference<>(this, queue)`). Only `calls` asserts invocation. Guarding `uses` would
+be the same class of error as the kotlin rule copied to clojure.
+
+### Still open
+
+- 93 java `calls` rows target a property with no callable of that name in the file. Left **bound**, not
+  withdrawn: there is no correct target to move them to and no evidence they are wrong — the callable may
+  be inherited from a superclass outside the corpus.
+- The 87 rows whose method exists only in another file are untouched by this guard.
+- **Four guards now live in the pipeline** (kotlin property, rust field, java field-vs-method, java
+  untyped-receiver) and all four are falsified in both arms with before/after populations.
