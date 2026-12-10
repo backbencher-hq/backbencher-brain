@@ -866,3 +866,54 @@ published as a real defect rate if the examples had not been read.
 **A checker must be falsified before its number is recorded** — plant known-wrong bindings at SAMPLED
 positions and confirm every one is caught. That rule is now followed on every lane, and it has caught a
 real hole six times.
+
+---
+
+## 17. `B-8a` and `B-2..B-6` CLOSED — 11 of 15 quotable, ONE language left (2026-12-09, 21:45)
+
+**Only TypeScript remains unquotable.** Every other top-15 language has a current, control-verified
+number on a `complete` store.
+
+| language | wrong / decided | rate | corpus |
+|---|---:|---:|---|
+| javascript | 108 / 2,341 | 4.61% | lodash |
+| dart | 9,023 / 234,739 | 3.84% | flutter |
+| go | 5,053 / 139,229 | 3.63% | nomad |
+| clojure | 1 / 300 | 0.33% | clojurescript |
+| python | 9 / 3,947 | 0.23% | flask |
+| cpp | 102 / 70,744 | 0.14% | nlohmann-scoped |
+| **swift** | **0 / 297** | **0.00%** | **alamofire** — NEW |
+| **c** | **0 / 291** | **0.00%** | **redis** — NEW |
+| kotlin | 0 / 1,169 | 0.00% | exposed |
+| ruby | 0 / 295 | 0.00% | sinatra |
+| elixir | 0 / 194 | 0.00% | plug |
+| java | 3,639 / 8,266 | 44.02% | guava (4.92% coverage) |
+
+### `B-8a` CLOSED — the impossible 0.06% is REPLACED, not explained
+The archived C figure was 0.06% against 6/93,358 = **0.0064%**. Retracted by arithmetic and replaced by
+a fresh measurement on a fresh store. This is the second time this campaign caught a published
+percentage that no numerator could produce.
+
+### The method is now stable across eleven lanes
+**In TEN of eleven new measurements, the checker was wrong before the store was.**
+
+| lane | first figure | after repairs | what the repairs were |
+|---|---:|---:|---|
+| clojure | 1.67% → 24.33% | 0.33% | path leaves, module≠declaration, hyphen munging |
+| elixir | 60.31% → 12.89% → 4.64% | 0.00% | arity suffixes, camel→snake, nested modules |
+| dart | 7.2% | 3.84% | barrel depth: 4 hops vs a limit of 3 |
+| python | 1.77% → 0.28% | 0.23% | positional-name spelling, line vs span, imports |
+| **c** | **18.90% → 3.44% → 1.03%** | **0.00%** | column anchors, function pointers, typedefs, attributes, enum members |
+| ruby | — | 0.00% | non-ruby targets, then two controls that could not fire |
+| kotlin | — | 0.00% | two CIRCULAR tests (one read the store's own table) |
+| swift | — | 0.00% | a dead fallback rule that decided nothing |
+
+**Every intermediate figure would have been published as a real defect rate** if the examples had not
+been read. The rule — *falsify the checker before recording its number* — has now caught a real hole
+seven times.
+
+### And the control itself needed up to three attempts each time
+C's control failed twice: planting on a filtered population (offsets stopped matching the sampler → 0/30)
+and planting only the target symbol while leaving the spelling (→ 25/30, because a common name is
+legitimately declared in the new file). Swift's needed the rule removed on evidence. A control that
+cannot fail is not a control, and building one is a skill this campaign had to learn repeatedly.
