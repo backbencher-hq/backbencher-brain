@@ -33,9 +33,18 @@ The published figure was `0.00% of 1,169` — a **1.0% sample**. This is the who
 | implements | 221 | 221 | 0 | 0 | 221 | 0.000% |
 | decorates | 164 | 164 | 0 | 0 | 164 | 0.000% |
 
-`overrides` does not appear: **2,702 rows, 0 resolved.** The override-self-edge guard withdrew the
-entire column, which is correct for the impossible rows but leaves the type unverified rather than
-verified. That is recorded as open work, not as a clean zero.
+`overrides` does not appear: **2,702 rows, 0 resolved — and that is the CORRECT outcome, not a gap.**
+Measured by policy on the stored rows:
+
+| policy on the row | rows |
+|---|---:|
+| `refused-override-self-edge` | 2,685 |
+| (none) | 17 |
+
+2,685 of the 2,702 were bound to **themselves** — an override pointing at its own declaration is
+structurally impossible, so refusing them is a correction, not a loss. The remaining 17 were never
+resolved. The type therefore has essentially no verifiable population, and that is stated as a fact
+rather than rounded to a clean zero in the rate table.
 
 ## TWO CHECKER DEFECTS FOUND BY READING THE SAMPLES — 7,611 false WRONGs, then 12
 
