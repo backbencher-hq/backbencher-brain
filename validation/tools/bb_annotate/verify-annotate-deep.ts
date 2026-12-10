@@ -160,6 +160,48 @@ async function main(): Promise<void> {
     check("tool writes author_class=agent", ok.json?.annotation?.author_class === "agent", String(ok.json?.annotation?.author_class))
   }
 
+  // ── D6 control-character symmetry (ANNT-006) ───────────────────────────────
+  // The rule "a label is a name, not a document" was applied to ONE of the three
+  // caller-supplied strings: toolIdentity refused a control character while `symbol`
+  // and `path` stored it verbatim. The consequence is bounded (the reply is honest and
+  // the renderer escapes), but an inconsistency between three strings under one rule
+  // is a defect in the contract, not a style preference.
+  console.log("\nD6 control-character symmetry")
+  {
+    const CTRL = "a\u0000b"
+    const NL = "a\nb"
+
+    // Positive control: the already-guarded field must still refuse, so this block
+    // cannot pass by the guard being disabled everywhere.
+    for (const [label, value] of [["NUL", CTRL], ["newline", NL]] as const) {
+      const r = await call({ symbol: "computeTotal", body: "x", toolIdentity: value })
+      check(`toolIdentity refuses a ${label}`, r.isError === true, r.text.slice(0, 160))
+    }
+
+    // The symmetry: symbol and path must refuse the SAME characters under the SAME rule.
+    for (const [label, value] of [["NUL", CTRL], ["newline", NL]] as const) {
+      const rs = await call({ symbol: value, body: "x" })
+      check(`symbol refuses a ${label}`, rs.isError === true, rs.text.slice(0, 160))
+      const rp = await call({ symbol: "computeTotal", body: "x", path: value })
+      check(`path refuses a ${label}`, rp.isError === true, rp.text.slice(0, 160))
+    }
+
+    // Nothing may have been stored by any of the refusals above.
+    const strays = raw
+      .prepare("SELECT COUNT(*) AS n FROM brain_annotation WHERE project_id=? AND (symbol_name LIKE '%' || char(10) || '%' OR COALESCE(symbol_path,'') LIKE '%' || char(10) || '%')")
+      .get(projectId) as any
+    check("no control character reached the store", (strays?.n ?? -1) === 0, `stored rows with a control char: ${strays?.n}`)
+
+    // Negative controls: ordinary names still work, so the guard is a refusal of a
+    // character class and not a disable of the tool.
+    const plain = await call({ symbol: "computeTotal", body: "still works", path: "src/core.ts" })
+    check("an ordinary symbol+path still stores", plain.isError !== true, plain.text.slice(0, 160))
+    // A TAB inside a body is legitimate prose formatting and must NOT be refused —
+    // body is a document, unlike the three name fields.
+    const tabBody = await call({ symbol: "computeTotal", body: "line one\ttabbed" })
+    check("a body may contain a TAB (a document, not a name)", tabBody.isError !== true, tabBody.text.slice(0, 160))
+  }
+
   console.log(`\nDEEP: ${passed} passed, ${failed.length} failed`)
   if (failed.length) { for (const f of failed) console.log(`  - ${f}`); process.exit(1) }
 }

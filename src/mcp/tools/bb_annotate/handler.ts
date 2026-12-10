@@ -40,7 +40,14 @@ function codePointLength(text: string): number {
 }
 
 /** A label is a name, not a document: control characters and line breaks are refused.
- *  A character-code scan, not a pattern match — the condition is a range test. */
+ *  A character-code scan, not a pattern match — the condition is a range test.
+ *
+ *  ANNT-006: the rule applies to ALL THREE caller-supplied name strings (`symbol`, `path`,
+ *  `toolIdentity`), not just `toolIdentity`. It previously guarded one field, so a stray
+ *  newline in a symbol name produced a stored-but-invisible note whose refusals named a rule
+ *  the tool did not actually enforce on the other two — an inconsistency between three
+ *  strings governed by one sentence. `body` is deliberately NOT covered: it is a document,
+ *  and a tab or newline inside prose is formatting, not a malformed name. */
 function hasControlCharacter(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     const code = text.charCodeAt(i)
@@ -48,6 +55,7 @@ function hasControlCharacter(text: string): boolean {
   }
   return false
 }
+
 
 /** Does the indexed file at `relativePath` itself declare the name the note was written
  *  under? This is the second half of the editor's selection rule: `hover.ts` resolves the
@@ -95,8 +103,17 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   if (identityChars > MAX_TOOL_IDENTITY_CHARS) {
     return textResult(`bb_annotate: toolIdentity exceeds the declared limit of ${MAX_TOOL_IDENTITY_CHARS} chars (got ${identityChars}) — declared refusal`, true)
   }
-  if (hasControlCharacter(toolIdentity)) {
-    return textResult("bb_annotate: toolIdentity must not contain control characters or line breaks — it is a name, not a document (declared refusal)", true)
+  // ANNT-006: one rule, all three caller-supplied NAME fields. Before this, only
+  // `toolIdentity` was guarded, so `symbol: "a\nb"` and `path: "a\nb.ts"` were stored
+  // verbatim: the note was written, occupied a location, and could never be surfaced by
+  // an editor, while the refusal text for the same input named a rule the tool enforced
+  // on one string out of three. `body` is intentionally excluded — it is a document, and
+  // whitespace inside prose is formatting. The check runs BEFORE the store is opened so a
+  // refused call cannot have written anything.
+  for (const [field, value] of [["symbol", symbol], ["path", givenPath], ["toolIdentity", toolIdentity]] as const) {
+    if (value !== null && hasControlCharacter(value)) {
+      return textResult(`bb_annotate: ${field} must not contain control characters or line breaks — it is a name, not a document (declared refusal)`, true)
+    }
   }
 
   const now = Date.now()
