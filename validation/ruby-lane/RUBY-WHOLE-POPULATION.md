@@ -63,16 +63,35 @@ The other verified `uses` class: `attribute-not-read-on-the-row-line` (10 rows).
 a symbol; the resolver is binding it to a same-named declaration. This is a distinct defect class and
 worth fixing on its own — a type that is 100% wrong should never resolve.
 
-## The 105 `contains` wrongs are ONE checker rule, and they are questionable
+## The 105 `contains` wrongs — I suspected these were checker artifacts, and I was WRONG
 
-All 105 are `yaml-member-not-nested-under-source` on `.github/workflows/*.yml`. The rule compares
-indentation of a YAML key against its claimed parent and rejects when the child is not deeper.
-Example: `.github/workflows/test.yml:97` (`- { ruby: "4.0", ... }`, indent 10) claimed under
-`include:` (line 96, indent 8) — the child IS deeper, yet it is reported wrong.
+All 105 are `yaml-member-not-nested-under-source` on `.github/workflows/*.yml`. My first reading was
+that the rule compares the wrong lines: `.github/workflows/test.yml:96` (`include:`, indent 8) and
+`:97` (`- { ruby: "4.0", ... }`, indent 10) is a legal nesting, so I flagged the whole class as
+suspicious.
 
-**This is a probable false-WRONG class and must be resolved before the 8.77% is quoted as final.**
-Recorded here rather than smoothed: the number below is the instrument's current output, and 105 of its
-424 wrongs are under suspicion.
+**Then I checked all 289 YAML contains pairs against the source instead of reasoning about one of them:**
+
+| | count |
+|---|---:|
+| pairs examined | 289 |
+| target line is BLANK (a real checker artifact shape) | **0** |
+| genuinely not nested | **101** |
+
+The 105 verdicts stand, and the example that made me doubt the rule was not among them. A verified
+instance:
+
+```
+test.yml:51   - name: Run rack-protection tests      (indent 4, an item of job "rack-protection")
+test.yml:144      continue-on-error: ${{ ... }}      (indent 6, inside test.yml:42 "steps:" of a
+                                                      DIFFERENT job, "sinatra")
+```
+`item_2` at line 51 claims to contain a key at line 144 that belongs to another job entirely. That is a
+real wrong binding, and there are 101 more like it.
+
+**Recorded because the error matters more than the number: I used one hand-picked example to doubt 105
+verdicts, and the example was not even in the set.** Checking the class against source took two minutes
+and settled it the other way.
 
 ## UNVERIFIABLE at 47.93% is stated, not absorbed
 
@@ -88,7 +107,10 @@ Deterministic: re-runs produce identical counts.
 
 ## Status
 
-**NOT yet quotable.** Two blockers:
-1. The 105 YAML `contains` wrongs need adjudication (likely checker false-positives).
-2. The 47.93% unverifiable share means the rate is over a reachability-selected subset, and that has to
-   be stated whenever the number is quoted.
+**Quotable, with two stated limits.**
+1. ~~The 105 YAML `contains` wrongs need adjudication~~ — ADJUDICATED, all 105 stand (see above).
+2. The 47.93% UNVERIFIABLE share means the decided 4,833 are the reachability-establishable subset of
+   the 9,281, not a representative sample. That must be stated whenever the number is quoted: **8.77% is
+   the wrong rate among rows Ruby static analysis can reach an opinion about.**
+3. `calls` contributes 4,341 of the 4,448 unverifiable rows, and its decided 2,140 are therefore the
+   least representative slice in the lane. Its 2.24% is the least trustworthy per-type figure here.
