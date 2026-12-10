@@ -1404,3 +1404,82 @@ be the same class of error as the kotlin rule copied to clojure.
 - The 87 rows whose method exists only in another file are untouched by this guard.
 - **Four guards now live in the pipeline** (kotlin property, rust field, java field-vs-method, java
   untyped-receiver) and all four are falsified in both arms with before/after populations.
+
+---
+
+## 25. THE REFUSALS WERE BLUNT — REBINDING RECOVERED 1,220 CORRECT BINDINGS (2026-12-10, 06:50)
+
+Last round's field-call guards **withdrew** every call whose target was a field/property. Correct for the
+majority, where the true target is in the standard library. But a measurable minority has a **real
+function of that name in the same file**, and for those the binding can be MOVED rather than discarded.
+
+| language | recovered | of which | method |
+|---|---:|---|---|
+| **rust** | **917** | 536 one candidate + 381 single-signature | `rust-field-vs-method-rebind.ts` |
+| **kotlin** | **303** | 109 one candidate + 194 single-signature | `kotlin-field-vs-method-rebind.ts` |
+| **total** | **1,220** | | |
+
+| | refuse-only | + rebind |
+|---|---:|---:|
+| rust `calls` decided | 7,751 | **8,668** |
+| kotlin `calls` decided | 38,707 | **39,010** |
+| rust WRONG | 0 | **0** |
+| kotlin WRONG | 0 | **0** |
+
+**The wrong rate did not move and the retained population grew by 1,220.** That is the right shape: a
+rebind to wrong targets would show as WRONG; a rebind to nowhere would be indistinguishable from the
+refusal it replaced.
+
+### The discriminator is NOT portable — and this is the third data point
+
+| language | what settles the choice | resolves |
+|---|---|---:|
+| java | the field's **owner** identifies the method | 984 of 1,098 |
+| rust | candidates collapse to one **signature** | 917 of 1,138 |
+| kotlin | one candidate, else one signature — **owner resolves ZERO** | 303 of 303 |
+
+Kotlin and Rust function symbols do not carry owners in these stores the way Java's do. **A java rule
+copied to kotlin would resolve 0 rows.** This is now the third time in this campaign that a rule had to be
+measured per language rather than reused (`function-typed properties`: kotlin yes, rust no, clojure
+"functions ARE vars"; call shape: `( < {` vs `( < ` ?+( !+(` vs `( < ! :` vs `( < ?+( ?+.`; and now the
+rebind discriminator).
+
+### Ordering is load-bearing in both languages
+
+The rebind must run **before** its refusal. Run the other way round, the refusal withdraws the recoverable
+rows together with the unrecoverable ones. Verified in the pipeline: java 12,538 → kotlin rebind 12,551 →
+kotlin refusal 12,577 → rust rebind 12,591 → rust refusal 12,616.
+
+### Source-verified
+
+| guard | rebinds checked | wrong declaration |
+|---|---:|---:|
+| rust (`fn <name>`) | 917 | **0** |
+| kotlin (`fun <name>(`) | 303 | **0** |
+| java (`name(...)`) | 400 of 1,483 | **0** |
+
+### My kotlin control was wrong, and it FAILED first
+
+The first control declared GREEN = "rows the rebind left untouched" — which is **0** in kotlin because
+there are **zero ambiguous candidates**, so every scanned row is reboundable. It reported `FAIL` on the
+guard working correctly. The real GREEN population is the rows the **refusal** keeps: function-typed
+properties, which are legitimately invocable. A control whose GREEN arm is empty is not a control.
+
+**That is the second control in this campaign that was itself the broken instrument** (the first counted
+plants by arithmetic instead of by returned verdict, reporting 151 false passes).
+
+### Cumulative effect of the last three rounds
+
+| | before the fixes | now |
+|---|---:|---:|
+| rust total wrong rate | **10.619%** | **0.019%** |
+| kotlin total wrong rate | 1 of 104,750 | **0 / 96,424** |
+| java source-population | 1 of 196,029 | 1 of 196,029 (unchanged; the field fix is oracle-invisible) |
+| java `calls` (oracle) | 44.02% → 26.27% → 26.24% | unchanged in oracle terms, 1,483 correct within-file rebinds |
+
+### Still open
+
+1. **8,326 kotlin + 894 rust withdrawals stand** — no same-file function exists, the true target is std.
+2. **221 rust + 0 kotlin ambiguous** rows refused: different signatures, no arity recorded on the call.
+3. **397 kotlin rows** remain on a property: 24 function-typed (correct) and 372 with no recorded type.
+4. **93 java rows** target a property with no callable in the file — left bound, possibly inherited.
