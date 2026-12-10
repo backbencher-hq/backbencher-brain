@@ -24,7 +24,7 @@
     {
       "name": "corpus rake/lib/rake (Ruby): reindex after dry-run is consistent (no corruption)",
       "pass": true,
-      "detail": "pre=496 post=496"
+      "detail": "pre=592 post=592"
     },
     {
       "name": "corpus graphql-js/src (TypeScript): dry-run refactor plans at least one change (no silent no-op)",
@@ -40,12 +40,12 @@
     {
       "name": "corpus graphql-js/src (TypeScript): reindex after dry-run is consistent (no corruption)",
       "pass": true,
-      "detail": "pre=8057 post=8057"
+      "detail": "pre=8066 post=8066"
     },
     {
       "name": "corpus rebar3/apps (Erlang): zero-site rename refused by name (no silent no-op)",
       "pass": true,
-      "detail": "rebar_localfs_resource_v2: refactor rebar_localfs_resource_v2 → renamedE10edcd: resolved 0 rename site(s) in 0 file(s) — the symbol was located but nothing could be renamed (this grammar may expose no identifier node for it, as"
+      "detail": "cth_fail_fast: refactor cth_fail_fast → renamedE10cn4d: resolved 0 rename site(s) in 0 file(s) — the symbol was located but nothing could be renamed (this grammar may expose no identifier node for it, as a YAML key "
     },
     {
       "name": "corpus rebar3/apps (Erlang): dry-run writes zero bytes (no mutation) [negative]",
@@ -56,7 +56,7 @@
     {
       "name": "corpus rebar3/apps (Erlang): reindex after dry-run is consistent (no corruption)",
       "pass": true,
-      "detail": "pre=4832 post=4832"
+      "detail": "pre=4833 post=4833"
     }
   ],
   "negativeCases": 3,
@@ -75,5 +75,5 @@
     "A sub-directory with no resolvable symbol is skipped (recorded, not failed).",
     "Refactor is UNAVAILABLE for Erlang: its grammar yields zero identifier occurrences, so the engine refuses by name rather than reporting a rename it cannot perform (D3/M71; measured with script/m71/diagnose-erlang-refactor.ts). The Erlang leg asserts that refusal instead of pretending the dry-run renamed something."
   ],
-  "generatedAt": "2026-11-05T04:10:45.424Z"
+  "generatedAt": "2026-12-10T21:12:01.563Z"
 }

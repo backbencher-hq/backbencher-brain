@@ -137,7 +137,15 @@ for (const [repo, subPath, hint, family] of SAMPLE) {
  // Resolve a target symbol: try the hint, else the first indexed symbol.
     let found = await ASTEngine.findSymbol(projectId, hint, undefined as any)
     let targetName = hint
-    let targetFile = found?.matches?.[0]?.fileId ?? ""
+    // `fileId` is the PROJECT-SCOPED identity `<projectId>:<relativePath>`, not a path on
+    // disk. This gate used to pass it to existsSync() and executeEdit() as if it were one,
+    // so the hint branch always resolved to a non-existent file: existsSync() was false (the
+    // dry-run was measured against an empty "before" string), and executeEdit() refused with
+    // "symbol ... not found or has no byte bounds" — a RED that described the gate, not the
+    // product. The match already carries `absolutePath`; use it. The firstSymbol() fallback
+    // below reads `brain_file.path`, which is absolute, so it was never affected — which is
+    // exactly why the Erlang lane passed while Ruby and TypeScript failed.
+    let targetFile = found?.matches?.[0]?.absolutePath ?? ""
     if (!found?.matches?.length) {
       const s = await firstSymbol(projectId)
       if (s) { targetName = s.name; targetFile = s.file; found = await ASTEngine.findSymbol(projectId, targetName) }
