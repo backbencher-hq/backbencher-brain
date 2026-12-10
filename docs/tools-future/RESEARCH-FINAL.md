@@ -110,17 +110,29 @@ Same declared number, different payload: `bb_analyze` returns 25 rows where `bb_
 both declaring 238. Both pick the same copy (`_dev/m95_3000_visual_matrix.dart`). The redundancy is
 real and `bb_analyze` is the *weaker* view of it.
 
-### 3.4 `totalCallers` changes meaning with `maxDepth` and keeps its name
+### 3.4 `totalCallers` — WITHDRAWN. The answer declares the split correctly.
+
+> **I was wrong twice on this.** First I read `callers` at the top level instead of `data.callers`
+> and reported "194 declared but 0 returned". Then I reported that `totalCallers` silently changes
+> meaning with `maxDepth`. Both were my errors.
+
+The truth, measured on `validate` (2 copies in the index):
 
 ```
-bb_graph depth 1 → 54 declared / 54 rows
-bb_graph depth 3 → 195 declared / 179 rows
-bb_graph depth 5 → 238 declared / 175 rows
+summary.exactCallers          = 36      ← DIRECT callers of the picked copy
+summary.deeperCallers         = 672     ← edges at depth >= 1
+summary.totalCallers          = 708     ← exact + cascaded + deeper
+summary.totalsAreLowerBounds  = true
+summary.rootMatch.nameMatches = 2       ← ambiguity declared
 ```
 
-On an ambiguous name (`validate`, 2 copies) it declares **708**, returns **146** rows, and the index
-holds **40** direct callers for the copy it picked. `totalsAreLowerBounds: true` is present but the
-headline number reads as a count of callers.
+`src/intelligence/contracts.ts:676-687` documents this precisely, including the invariant
+`exactCallers + cascadedCallers + deeperCallers === totalCallers`, which I verified holds exactly
+at depths 1, 3 and 5 (54/0/54, 54/143/197, 54/188/242).
+
+**So the number is not misleading — I was reading it as if it were the only field.** The one
+legitimate residue is that the descriptor does not explain the distinction to an agent who only
+sees the rendered table; that is a documentation row, not a product defect.
 
 ### 3.5 `bb_ask` — the flagship cannot find product code
 
@@ -247,28 +259,13 @@ All 11 modes were run with their correct inputs. Result:
 Lead supervises, does not edit tool code. Four lanes, one owner per tool. Every lane's
 claim is re-run by the Lead and every gate must go RED on a mutant before GREEN is accepted.
 
-### 8.4 `bb_graph` — the fix is a LABEL, and the data already proves it
+### 8.4 `bb_graph` — no fix required; the descriptor should teach the fields
 
-The defect in §3.4 is that `totalCallers` changes meaning with `maxDepth` while keeping one name.
-I checked whether the engine already computes the split. **It does.**
+Follows from the §3.4 withdrawal. The engine already publishes `exactCallers` (direct),
+`cascadedCallers` (owner-cascade fold), and `deeperCallers` (depth >= 1), and the answer carries all
+three beside `totalCallers`, with `contracts.ts:676-687` stating the invariant they satisfy.
 
-| `maxDepth` | `exactCallers` | `deeperCallers` | `cascadedCallers` | sum | `totalCallers` |
-|---|---:|---:|---:|---:|---:|
-| 1 | 54 | 0 | 0 | 54 | 54 |
-| 3 | 54 | 143 | 0 | 197 | 197 |
-| 5 | 54 | 188 | 0 | 242 | 242 |
+**Action: documentation only.** The `bb_graph` descriptor should state, in the words an agent reads,
+that `exactCallers` is the direct caller count and `totalCallers` is the transitive set at the
+requested depth. No code change, no new field, no engine work.
 
-`exact + deeper + cascaded == totalCallers` **exactly, at every depth.**
-
-**What this means:** `exactCallers` is already the true *direct* caller count (stable at 54 — the
-number the index holds), and `deeperCallers` is the *transitive* growth. The engine knows the
-difference and publishes both. The defect is that the READER is handed `totalCallers` as the
-headline with no statement of which number it is.
-
-**So the fix is small and safe:** promote `exactCallers` to a first-class `directCallers` in the
-answer's headline, and label `totalCallers` for what it is (`transitiveCallersAtDepth`, or keep the
-name and add `totalCallersMeans: "transitive-at-depth"`). No engine change, no new query — the
-numbers are already computed and already sum correctly.
-
-**This is the same failure class as SYS-004 (`depthCapped` computed then dropped):** the engine did
-the work, the projection lost the meaning.
