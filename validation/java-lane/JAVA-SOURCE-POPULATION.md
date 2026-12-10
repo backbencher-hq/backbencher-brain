@@ -103,3 +103,34 @@ single WRONG this instrument reports.
 4. **One corpus.** Guava, 3,254 files. `calls`/`instantiates` are the javac oracle's business.
 5. The oracle is the corpus. `brain_symbol` supplies identity (name, file, line, kind, owner) and never
    a verdict — three lanes this campaign built an oracle from `brain_symbol` itself and could not fail.
+
+## END-TO-END PROOF THROUGH THE SHIPPED BINARY
+
+The numbers above were first measured on a store COPY. A store copy is not the pipeline, so the
+shipped `dist/` was rebuilt (with zero indexers alive, per standing rule 4) and guava was re-indexed
+through `./bin/bb index .corpus2/guava --no-setup` with no instrumenting code anywhere.
+
+The pipeline's own log lines, verbatim:
+
+```
+java super self-binding refused {"scanned":1245,"withdrawn":1165,"kept":80}
+  super self-binding: withdrew 0 of 80 scanned, 80 genuine dispatch kept
+java static-receiver rebind: bound 3997 of 31762 scanned
+  (overload refused 5845, receiver not a type 2535, receiver ambiguous 479, already correct 3751)
+java untyped-receiver refusal: refused 3662 of 4643 scanned
+  (receiver is a type 981, no receiver 27876)
+```
+
+`refused 3,662 of 4,643 scanned` is **exactly** what the store-copy measurement produced, so the wiring
+is live rather than merely present — the `S-8` class (built, never rebuilt) does not apply here.
+
+Store facts confirming it wrote rather than logged:
+
+| | value |
+|---|---:|
+| rows carrying `refused-java-untyped-receiver-member` | **3,662** |
+| edges / resolved | 807,197 / 300,997 |
+| source-population re-measure on THIS store | 1 WRONG of 196,029 — **identical to the copy** |
+
+The re-measure reproducing the copy exactly is the strongest available evidence that the fix is
+deterministic and that the store copy was a faithful stand-in.
