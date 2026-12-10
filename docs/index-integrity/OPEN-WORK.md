@@ -827,3 +827,42 @@ kotlin store               12-09 20:33   <- AFTER the bug
 
 So **no published rate changes.** The defect was real and total — the arm could not write a single row
 — and the corpus that exercised it is the one language whose analyzer does not yet publish receivers.
+
+---
+
+## 16. AXIS B AFTER ROUND 6 (2026-12-09, 21:40)
+
+**10 of 15 top-15 languages hold a QUOTABLE wrong rate, and NO top-15 language is unmeasured.**
+
+| language | wrong / decided | rate | corpus | controls |
+|---|---:|---:|---|---|
+| javascript | 108 / 2,341 | 4.61% | lodash | — |
+| dart | 9,023 / 234,739 | 3.84% | flutter | 8 checker repairs |
+| go | 5,053 / 139,229 | 3.63% | nomad | two corpora agree |
+| clojure | 1 / 300 | 0.33% | clojurescript | 3 repairs + control |
+| python | 9 / 3,947 | 0.23% | flask | control failed 28/30 first |
+| cpp | 102 / 70,744 | 0.14% | nlohmann-scoped | two corpora agree |
+| kotlin | 0 / 1,169 | 0.00% | exposed | falsifier PASSED 40/40 |
+| **swift** | **0 / 297** | **0.00%** | **alamofire** | **control 30/30 — NEW** |
+| ruby | 0 / 295 | 0.00% | sinatra | control rebuilt twice |
+| elixir | 0 / 194 | 0.00% | plug | 3 repairs + control |
+| java | 3,639 / 8,266 | 44.02% | guava | paired 609/0 — registry STALE at 60.25% |
+
+**Still NOT-QUOTABLE (2):**
+- **typescript** — phase 1 does not complete; three theories eliminated, plugin probe shows it DOES
+  complete under a bounded temp store, so the live pin is a resource effect. Three named statement
+  fixes (a CTE re-materialised per outer row, a query taking 80s to return ZERO rows, 168k single-row
+  UPDATEs) are unlanded.
+- **c** — no store exists at all; the archived 0.06% is arithmetically impossible (6/93,358 = 0.0064%).
+  A fresh index of `.corpus2/redis` is running now.
+
+### The pattern that defines this campaign's method
+**Ten lanes, and in NINE of them the checker was wrong before the store was.** clojure 1.67→24.33→0.33,
+elixir 60.31→12.89→4.64→0.00, dart 7.2→3.84, python 1.77→0.28→0.23, ruby two controls that could not
+fire, kotlin two CIRCULAR tests (one tested the store's own table, one tested the target instead of the
+spelling), swift a dead fallback rule that decided nothing. Every intermediate figure would have been
+published as a real defect rate if the examples had not been read.
+
+**A checker must be falsified before its number is recorded** — plant known-wrong bindings at SAMPLED
+positions and confirm every one is caught. That rule is now followed on every lane, and it has caught a
+real hole six times.
