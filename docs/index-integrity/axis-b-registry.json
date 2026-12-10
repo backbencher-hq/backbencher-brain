@@ -25,14 +25,20 @@
       "note": "Re-derived on lodash. The lane's checker documents NINE bugs found in itself; the two that matter are (a) source_symbol_id is NULL on most rows so an INNER JOIN through it silently deflates the population, and (b) the lane name and detectLanguageFromPath's answer are not always the same string. Also measured: moment 0.27%, express 1.2%."
     },
     "java": {
-      "wrongRate": 0.6025,
-      "wrong": 3598,
-      "resolved": 5972,
+      "wrongRate": 0.4402,
+      "wrong": 3639,
+      "resolved": 8266,
       "corpus": "guava",
-      "instrument": "validation/java-lane/ORACLE-COVERAGE-RAISED.md",
+      "instrument": "validation/java-lane/SHIPPED-PIPELINE-VERIFIED.md",
       "storeStatus": "complete",
       "state": "SAMPLE-NOT-RATE",
-      "note": "A SAMPLE, not a rate: the compiler oracle decides only 2.21% of rows, so 3598/4460 describes 2.21% of the store, not the store. Improved from 69.87% by resolving `Foo.bar()` against the source's own reactor (9,820 rows, of which 3,975 bound). Store-wide resolved 289,019 -> 283,174. DENOMINATOR CORRECTED: the registry first stored 4,460 \u2014 the oracle's total DECIDED rows before the Foo.bar() rebind \u2014 against a post-rebind wrong count of 3,598. 3598/4460 is 80.67%, which is not 60.25%. The oracle's own post-rebind split is OK 2,374 / WRONG 3,598, and 3598/(2374+3598) = 60.25%. Caught by this file's arithmetic check, which is the only reason it was not published."
+      "coverage": {
+        "ofComparable": 0.044,
+        "ofAllResolved": 0.0286,
+        "comparableRows": 187912,
+        "allResolved": 282031
+      },
+      "note": "UPDATED 2026-12-09 to the SHIPPED-PIPELINE measurement, replacing an entry that had gone stale at 60.25%. The store this was read from is a real `bb index` run at commit 08816e43, 3,309 files / 96,687 symbols / 807,197 relationships, zero errors, no indexer alive at read.\n\n44.02% = 3,639 WRONG of 8,266 compared. Denominator stated BOTH ways because the choice is not cosmetic: 4.92% of the 194,900 comparable resolved rows, 3.32% of all 289,019 - updated here to 4.40% of 187,912 comparable and 2.86% of 282,031 after the guards withdrew rows. `contains` is excluded because a declaration line legitimately names its initializer's owner and the instrument cannot judge those.\n\nTHE PAIRED TEST IS WHAT MAKES THIS PUBLISHABLE: restricting to rows decided in BOTH stores by the same relationship id (8,251 rows), **609 moved WRONG -> OK and 0 moved OK -> WRONG**. A falling rate cannot be sample composition when the same rows are judged on both sides.\n\nWHAT MOVED IT, and the attribution is split deliberately because the lanes' guards all landed: - 609/0 is creditable to B-12 (the static-receiver rebind), independently reproducible\n- the gap from 48.44% (B-12 alone, on a store copy) to 44.02% (full shipped pipeline) belongs to the FLEET: super-self, r1-bare-leaf and field-access refusals removed rows first\nA single guard should not be credited with 13 points when the paired test proves its own share is 609 rows.\n\nTHE COST, stated because a guard that looks free has not been measured: of 545 rows that left the decided sample, 513 were wrong before and 32 were correct before - a 16:1 trade. The 32 are the price of refusing rather than guessing at an overload.\n\nCOVERAGE CEILING, answered rather than left as an asterisk: 4.92% published, ~9% realistic with both android test modules (2-4 hours), 46.5% absolute. `javac -XD` and per-file invocation do NOT help, and the reason is compiler arithmetic: no compiler mode makes a DECLARATION line emit bytecode, and declaration lines are where most of the 82% no-line loss lives.\n\nTWO OF THE THREE CORRECTIONS THAT MOVED JAVA WERE THE ORACLE'S OWN BUGS, not the compiler's: (1) `.class` files keyed by their own fqn were never consulted for rows whose source file is the outer class, and Guava is almost all nested classes - the 2.2x coverage gain came from fixing that; (2) fqn-only keying compared rows against the OTHER reactor's bytecode whenever both trees declare the same class, manufacturing false WRONG verdicts."
     },
     "kotlin": {
       "wrongRate": 0.0,
