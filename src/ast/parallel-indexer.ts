@@ -9,6 +9,7 @@ import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } fr
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
+import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
@@ -12540,6 +12541,28 @@ export async function runPostProcessing(
         }
       } catch (kprErr: any) {
         log.warn("kotlin calls-to-property refusal failed", { error: kprErr?.message })
+      }
+      // ── RUST: A `calls` ROW BOUND TO A STRUCT FIELD ───────────────────────────────────────────
+      //
+      // `real-rust-analyzer.ts:3761` emits SymbolKind.Property for every `field_declaration` and for
+      // NOTHING ELSE, so on a Rust file `symbol_type='property'` means exactly "a struct field". The
+      // resolver binds `receiver.name(...)` to it, asserting a FIELD was invoked.
+      //
+      // MEASURED (ripgrep, 157 files): 1,811 calls rows target a property; 163 distinct fields; ZERO
+      // declared with a callable field type (`fn(`, `impl Fn`, `Box<dyn Fn>`, `&dyn Fn`, `Rc<dyn Fn>`,
+      // `Arc<dyn Fn>`). Confirmed at source: `col1.len()` binds to `len: usize`
+      // (crates/globset/src/lib.rs:321) — that is `str::len`, not a field of another file.
+      //
+      // Unlike kotlin, Rust's store records NO type for these symbols (0 of 1,498 properties carry a
+      // return_type), so there is no evidence to keep any of them on. The structural fact — the symbol
+      // IS a field_declaration — is the evidence, and it is stronger than a missing type.
+      try {
+        const rfr = applyRustFieldCallRefusal(rawDb as any, projectId)
+        if (rfr.scanned > 0) {
+          _log.log(`        rust calls-to-field refusal: withdrew ${rfr.withdrawn} of ${rfr.scanned} scanned`)
+        }
+      } catch (rfrErr: any) {
+        log.warn("rust calls-to-field refusal failed", { error: rfrErr?.message })
       }
       // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
       // production edge cannot name a test declaration (all lanes, direction-checked).

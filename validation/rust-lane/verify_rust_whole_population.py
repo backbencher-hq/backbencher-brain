@@ -163,6 +163,31 @@ def main():
             continue
 
         if rt == "calls":
+            # ── A `calls` ROW MUST NOT TARGET A STRUCT FIELD ────────────────────────────────────
+            #
+            # `col1.len()` binds to `len: usize`, a field of a struct in another file. The invoker
+            # below (`name` followed by `(`) is satisfied, so a name-and-shape check calls this OK —
+            # which is exactly why the guard for it could not be measured by this instrument at all.
+            #
+            # The verdict here comes from the CORPUS, not the store: the TARGET's own declaration
+            # line is read, and a plain field declaration (`name: Type,` with no `fn`) is not
+            # callable. Using `symbol_type='property'` would be store data deciding a store fact —
+            # the circular trap that made three lanes unable to fail.
+            tdecl = None
+            if trel:
+                tls = lines_of(trel)
+                if tls and tline and tline <= len(tls):
+                    tdecl = tls[tline - 1]
+            if tdecl is not None and "fn " not in tdecl and ("fn" not in tname):
+                compact = tdecl.replace(" ", "")
+                if (re.match(r"\s*(?:pub\s+)?(?:[A-Za-z_][A-Za-z0-9_]*\s*:\s*)", tdecl)
+                        and (tname + ":") in compact):
+                    mark(rid, st, "wrong", "calls-row-targets-a-struct-field",
+                         {"src": f"{srel}:{line}", "line": L.strip()[:150],
+                          "boundTo": tname, "in": trel,
+                          "why": f"a `calls` row bound to a struct field; the declaration is "
+                                 f"{tdecl.strip()[:70]}"})
+                    continue
             # ── OPTIONAL-CALL AND NON-NULL-CALL ARE CALLS, AND MY FIRST PASS MISSED BOTH ──────
             #
             # Every one of the 494 flagged rows was an artifact of one shape: Rust writes a
