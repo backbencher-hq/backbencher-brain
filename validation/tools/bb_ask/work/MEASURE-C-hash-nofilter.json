@@ -1,0 +1,760 @@
+{
+  "label": "C-hash-nofilter",
+  "at": "2026-12-10T20:48:54.280Z",
+  "corpusRoot": "<corpus-root>/bettercap",
+  "model": "nvidia/nemotron-3.5-embed-8b",
+  "limit": 3,
+  "overrides": {
+    "BB_ASK_SCAN_ORDER": "hash",
+    "BB_ASK_SCAN_CODE_ONLY": "0"
+  },
+  "answerKey": {
+    "size": 18,
+    "derivedFrom": "the index (brain_symbol JOIN brain_file), verified single-copy + embedded at load"
+  },
+  "corpusBefore": {
+    "symbols": 55829,
+    "files": 1981,
+    "embeddings": 11287,
+    "modelRows": 8343
+  },
+  "corpusAfter": {
+    "symbols": 55829,
+    "files": 1981,
+    "embeddings": 11287,
+    "modelRows": 8343
+  },
+  "corpusStable": true,
+  "configs": [
+    {
+      "ceiling": {
+        "id": "default",
+        "ms": 2000,
+        "label": "shipped default 2000 ms"
+      },
+      "summary": {
+        "questions": 18,
+        "top1": 8,
+        "top3": 12,
+        "top3Pct": 66.7,
+        "top1Pct": 44.4,
+        "vector": {
+          "n": 11,
+          "top1": 6,
+          "top3": 8
+        },
+        "keyword": {
+          "n": 7,
+          "top1": 2,
+          "top3": 4
+        },
+        "failedRows": 0,
+        "medianMs": 5944,
+        "maxMs": 10318,
+        "slotComposition": {
+          "ext:go": 34,
+          "dir:modules": 32,
+          "dir:packets": 4,
+          "ext:js": 1,
+          "dir:tls": 1,
+          "ext:yml": 2,
+          "ext:css": 3,
+          "dir:session": 3
+        }
+      },
+      "rows": [
+        {
+          "q": "how does the HTTP proxy downgrade HTTPS links to plain HTTP",
+          "expect": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 10318,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go",
+            "modules/http_proxy/http_proxy.go"
+          ]
+        },
+        {
+          "q": "how are cookies remembered per host while stripping TLS",
+          "expect": "modules/http_proxy/http_proxy_base_cookietracker.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 8380,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the proxy map a stripped domain back to its original hostname",
+          "expect": "modules/http_proxy/http_proxy_base_hosttracker.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 9674,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the wifi module hop between channels",
+          "expect": "modules/wifi/wifi_hopping.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 6688,
+          "got": [
+            "modules/wifi/wifi_hopping.go"
+          ]
+        },
+        {
+          "q": "what events are emitted when a client associates with an access point",
+          "expect": "modules/wifi/wifi_events.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 4998,
+          "got": [
+            "modules/events_stream/wifi_contract_test.go",
+            "modules/api_rest/api_rest_controller.go",
+            "modules/api_rest/stdout_restore_test.go"
+          ]
+        },
+        {
+          "q": "how are zerogod services advertised so they can be discovered",
+          "expect": "modules/zerogod/zerogod_advertise.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 7651,
+          "got": [
+            "modules/zerogod/zerogod.go",
+            "modules/zerogod/zerogod_discovery.go",
+            "modules/zerogod/zerogod_service.go"
+          ]
+        },
+        {
+          "q": "how is an OBD2 PID resolved to a human readable name",
+          "expect": "modules/can/can_obd2_pid_request.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 4991,
+          "got": [
+            "modules/can/can_obd2_pid_request.go",
+            "modules/can/can_obd2_message.go"
+          ]
+        },
+        {
+          "q": "how is a wifi deauthentication frame built",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 7651,
+          "got": [
+            "packets/dot11.go",
+            "modules/wifi/wifi_events.go"
+          ]
+        },
+        {
+          "q": "how is the encryption type read out of a beacon frame",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 5523,
+          "got": [
+            "packets/dot11.go",
+            "packets/dot11_test.go",
+            "modules/ui/ui/assets/fontawesome/js/fontawesome.js"
+          ]
+        },
+        {
+          "q": "how are spoofing host entries loaded from a hosts file",
+          "expect": "modules/dns_spoof/dns_spoof_hosts.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 7028,
+          "got": [
+            "modules/dns_spoof/dns_spoof_hosts.go",
+            "tls/cert.go",
+            "modules/arp_spoof/arp_spoof.go"
+          ]
+        },
+        {
+          "q": "how is the keyboard layout chosen for a ducky script language",
+          "expect": "modules/hid/keymaps.go",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 5484,
+          "got": [
+            "modules/ui/ui/assets/fontawesome/metadata/icons.yml",
+            "modules/hid/keymaps.go",
+            "modules/ui/ui/assets/fontawesome/css/all.css"
+          ]
+        },
+        {
+          "q": "how is a DBC file compiled into a CAN database",
+          "expect": "modules/can/can_dbc_compile.go",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 6009,
+          "got": [
+            "modules/can/can_dbc.go",
+            "modules/can/can_dbc_compile.go"
+          ]
+        },
+        {
+          "q": "how does the SYN port scanner distribute work across workers",
+          "expect": "modules/syn_scan/syn_scan.go",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 4202,
+          "got": [
+            "packets/tcp_test.go",
+            "modules/syn_scan/syn_scan.go"
+          ]
+        },
+        {
+          "q": "how are session events streamed to a websocket client",
+          "expect": "modules/api_rest/api_rest_ws.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5797,
+          "got": [
+            "modules/api_rest/api_rest_ws.go",
+            "session/module_handler.go"
+          ]
+        },
+        {
+          "q": "how does the ticker module run commands on a repeating period",
+          "expect": "modules/ticker/ticker.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 6784,
+          "got": [
+            "modules/ticker/ticker.go"
+          ]
+        },
+        {
+          "q": "how is the current session saved to a recording file",
+          "expect": "modules/api_rest/api_rest_record.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5879,
+          "got": [
+            "modules/api_rest/api_rest.go",
+            "session/module_handler.go",
+            "session/script_builtin.go"
+          ]
+        },
+        {
+          "q": "how is an incoming CAN frame matched against the loaded database",
+          "expect": "modules/can/can_dbc.go",
+          "rank": 3,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5022,
+          "got": [
+            "modules/can/can_recon.go",
+            "modules/can/can_fuzz.go",
+            "modules/can/can_dbc.go"
+          ]
+        },
+        {
+          "q": "how are modules registered into a new session",
+          "expect": "modules/modules.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "keyword-fallback",
+          "reason": "embedding-timeout",
+          "pool": null,
+          "scanOrder": "hash",
+          "scanned": "0/20000",
+          "scored": null,
+          "ms": 4913,
+          "got": [
+            "modules/ui/ui/assets/fontawesome/metadata/icons.yml",
+            "modules/ui/ui/assets/fontawesome/css/all.css",
+            "modules/ui/ui/assets/fontawesome/css/fontawesome.css"
+          ]
+        }
+      ]
+    },
+    {
+      "ceiling": {
+        "id": "armed",
+        "ms": 45000,
+        "label": "45 s (past provider latency)"
+      },
+      "summary": {
+        "questions": 18,
+        "top1": 11,
+        "top3": 14,
+        "top3Pct": 77.8,
+        "top1Pct": 61.1,
+        "vector": {
+          "n": 17,
+          "top1": 11,
+          "top3": 13
+        },
+        "keyword": {
+          "n": 1,
+          "top1": 0,
+          "top3": 1
+        },
+        "failedRows": 0,
+        "medianMs": 5187,
+        "maxMs": 10894,
+        "slotComposition": {
+          "ext:go": 34,
+          "dir:modules": 29,
+          "dir:packets": 2,
+          "dir:network": 1,
+          "dir:tls": 1,
+          "ext:yml": 1,
+          "ext:css": 1,
+          "dir:session": 3
+        }
+      },
+      "rows": [
+        {
+          "q": "how does the HTTP proxy downgrade HTTPS links to plain HTTP",
+          "expect": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 7497,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go",
+            "modules/http_proxy/http_proxy.go"
+          ]
+        },
+        {
+          "q": "how are cookies remembered per host while stripping TLS",
+          "expect": "modules/http_proxy/http_proxy_base_cookietracker.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5550,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the proxy map a stripped domain back to its original hostname",
+          "expect": "modules/http_proxy/http_proxy_base_hosttracker.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4937,
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the wifi module hop between channels",
+          "expect": "modules/wifi/wifi_hopping.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 10894,
+          "got": [
+            "modules/wifi/wifi_hopping.go"
+          ]
+        },
+        {
+          "q": "what events are emitted when a client associates with an access point",
+          "expect": "modules/wifi/wifi_events.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4810,
+          "got": [
+            "modules/wifi/wifi_events.go",
+            "modules/graph/module.go"
+          ]
+        },
+        {
+          "q": "how are zerogod services advertised so they can be discovered",
+          "expect": "modules/zerogod/zerogod_advertise.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4571,
+          "got": [
+            "modules/zerogod/zerogod.go",
+            "modules/zerogod/zerogod_discovery.go",
+            "modules/zerogod/zerogod_service.go"
+          ]
+        },
+        {
+          "q": "how is an OBD2 PID resolved to a human readable name",
+          "expect": "modules/can/can_obd2_pid_request.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5917,
+          "got": [
+            "modules/can/can_obd2_pid_request.go"
+          ]
+        },
+        {
+          "q": "how is a wifi deauthentication frame built",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5539,
+          "got": [
+            "packets/dot11.go",
+            "modules/wifi/wifi_events.go"
+          ]
+        },
+        {
+          "q": "how is the encryption type read out of a beacon frame",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4060,
+          "got": [
+            "packets/dot11.go",
+            "network/wifi_station.go"
+          ]
+        },
+        {
+          "q": "how are spoofing host entries loaded from a hosts file",
+          "expect": "modules/dns_spoof/dns_spoof_hosts.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4999,
+          "got": [
+            "modules/dns_spoof/dns_spoof_hosts.go",
+            "tls/cert.go",
+            "modules/arp_spoof/arp_spoof.go"
+          ]
+        },
+        {
+          "q": "how is the keyboard layout chosen for a ducky script language",
+          "expect": "modules/hid/keymaps.go",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "keyword-fallback",
+          "reason": "no-vector-above-threshold",
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 9702,
+          "got": [
+            "modules/ui/ui/assets/fontawesome/metadata/icons.yml",
+            "modules/hid/keymaps.go",
+            "modules/ui/ui/assets/fontawesome/css/all.css"
+          ]
+        },
+        {
+          "q": "how is a DBC file compiled into a CAN database",
+          "expect": "modules/can/can_dbc_compile.go",
+          "rank": 2,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 4013,
+          "got": [
+            "modules/can/can_dbc.go",
+            "modules/can/can_dbc_compile.go"
+          ]
+        },
+        {
+          "q": "how does the SYN port scanner distribute work across workers",
+          "expect": "modules/syn_scan/syn_scan.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 3858,
+          "got": [
+            "modules/syn_scan/syn_scan.go"
+          ]
+        },
+        {
+          "q": "how are session events streamed to a websocket client",
+          "expect": "modules/api_rest/api_rest_ws.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5471,
+          "got": [
+            "modules/api_rest/api_rest_ws.go",
+            "session/module_handler.go"
+          ]
+        },
+        {
+          "q": "how does the ticker module run commands on a repeating period",
+          "expect": "modules/ticker/ticker.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 3523,
+          "got": [
+            "modules/ticker/ticker.go"
+          ]
+        },
+        {
+          "q": "how is the current session saved to a recording file",
+          "expect": "modules/api_rest/api_rest_record.go",
+          "rank": null,
+          "top1": false,
+          "top3": false,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 8391,
+          "got": [
+            "modules/api_rest/api_rest.go",
+            "session/module_handler.go",
+            "session/script_builtin.go"
+          ]
+        },
+        {
+          "q": "how is an incoming CAN frame matched against the loaded database",
+          "expect": "modules/can/can_dbc.go",
+          "rank": 3,
+          "top1": false,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 5375,
+          "got": [
+            "modules/can/can_recon.go",
+            "modules/can/can_fuzz.go",
+            "modules/can/can_dbc.go"
+          ]
+        },
+        {
+          "q": "how are modules registered into a new session",
+          "expect": "modules/modules.go",
+          "rank": 1,
+          "top1": true,
+          "top3": true,
+          "method": "vector",
+          "reason": null,
+          "pool": "all of 8",
+          "scanOrder": "hash",
+          "scanned": "8343/20000",
+          "scored": "8343",
+          "ms": 3912,
+          "got": [
+            "modules/modules.go",
+            "modules/packet_proxy/packet_proxy_darwin.go",
+            "modules/packet_proxy/packet_proxy_windows.go"
+          ]
+        }
+      ]
+    }
+  ]
+}
