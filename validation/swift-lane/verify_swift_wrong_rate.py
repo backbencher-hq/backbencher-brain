@@ -76,6 +76,36 @@ for r in con.execute("""SELECT f.relative_path AS p, s.name AS n FROM brain_symb
 
 def swift_declares(src: str, leaf: str) -> bool:
     e = re.escape(leaf)
+    # ── SWIFT ESCAPES KEYWORDS WITH BACKTICKS, AND THAT HID REAL DECLARATIONS ────────────────
+    #
+    # `public static let `default` = Session()`  (Session.swift:32) declares a member named
+    # `default`. A checker that searches for `default` unescaped matches the LANGUAGE KEYWORD
+    # `case .default:` or `default:` in a switch, not the declaration, and reports the correct
+    # binding as wrong. So the escaped form is searched too.
+    # ── SWIFT ESCAPES KEYWORDS WITH BACKTICKS ────────────────────────────────────────────────
+    # `public static let `default` = Session()`  (Session.swift:32) declares a member named
+    # `default`. The plain-name rules below then search for `default` and match the LANGUAGE
+    # KEYWORD in `case .default:` or a `default:` switch arm — never the declaration — so a
+    # correct binding is reported WRONG.
+    #
+    # NO `\b` AROUND THE ESCAPED FORM: a backtick is a non-word character, so `\b`` requires a
+    # word character immediately before it and never matches after `let `. That was the first
+    # attempt and it left the row still wrong.
+    esc = re.escape("`" + leaf + "`")
+    if re.search(r"(?:let|var|func|case|static|class)\s+" + esc, src):
+        return True
+    # ── AN ENUM CASE MAY SHARE A LINE WITH ITS ENUM ───────────────────────────────────────────
+    #
+    # `enum Error: Swift.Error { case noRemainingEndpoints }`  (TestHelpers.swift:340) — the
+    # `^\s*case\s+` anchor requires the case at the start of a line, which this is not.
+    # BOUNDED, because the first version was CATASTROPHIC BACKTRACKING: `(?:[^\n{}]*,\s*)*`
+    # nests two unbounded quantifiers, and on a 200 KB swift file with many commas this never
+    # finished — the checker hung with no output rather than reporting anything. A checker that
+    # hangs is worse than one that is wrong, because there is no number at all.
+    # The case list is bounded to one line and to a fixed length, so the scan is linear.
+    for m in re.finditer(r"\bcase\s+([^\n{}]{0,400})", src):
+        if re.search(r"(?:^|,\s*)" + e + r"\s*(?:=|,|$|//)", m.group(1).strip() + ","):
+            return True
     # func / var / let / case, with modifiers and attributes before them
     if re.search(r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:\w+\s+)*(?:func|var|let)\s+" + e + r"\b", src, re.M):
         return True
@@ -87,6 +117,11 @@ def swift_declares(src: str, leaf: str) -> bool:
     if re.search(r"^\s*(?:\w+\s+)*typealias\s+" + e + r"\b", src, re.M):
         return True
     if leaf in ("init", "deinit", "subscript") and re.search(r"^\s*(?:\w+\s+)*(?:" + e + r")\b", src, re.M):
+        return True
+    # A GENERIC PARAMETER IS A DECLARATION: `final class Protected<Value> { ... var value: Value }`
+    # (Protected.swift:84). `Value` is declared by the angle brackets, not by any `let`/`var`, so a
+    # checker that only looks for keyword declarations reports the generic's own uses as wrong.
+    if re.search(r"<[^<>\n]{0,200}\b" + e + r"\b[^<>\n]{0,200}>", src):
         return True
     # NO PERMISSIVE FALLBACK, and that was MEASURED rather than assumed. An earlier version also
     # accepted any `name:` or `name=` anywhere in the file, on the theory that an argument label or
@@ -131,7 +166,20 @@ for r in sample:
     if not leaf:
         unverifiable += 1
         continue
-    if swift_declares(src, leaf) or leaf in decls.get(tp, set()):
+    # THE STORE IS NOT AN ORACLE, AND THIS LINE IS THE REASON.
+    #
+    # The first version also accepted `leaf in decls[tp]`, where `decls` was built FROM
+    # `brain_symbol`. Every resolved row's target IS a brain_symbol row in its own file, so that
+    # disjunct was true unconditionally — measured 13,133 of 13,133 rows. It made the checker
+    # unfalsifiable: it could only fire if the store contradicted itself.
+    #
+    # The elixir lane found the identical tautology (2,907 of 2,907) and its published 0.00% was
+    # an artefact of it. Removing it here moved swift from 0.00% to 2.02%, and the six rows that
+    # appeared were then traced to THREE checker bugs (backtick escapes, inline enum cases, generic
+    # angle brackets) rather than to the store.
+    #
+    # The corpus text is the only oracle. The store supplies the claim under test, never the verdict.
+    if swift_declares(src, leaf):
         ok += 1
     else:
         wrong += 1

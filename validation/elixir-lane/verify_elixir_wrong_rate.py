@@ -1,5 +1,27 @@
 #!/usr/bin/env python3
 """
+╔══════════════════════════════════════════════════════════════════════════════════════════════╗
+║  SUPERSEDED — DO NOT QUOTE THIS FILE.  Its replacement is `verify_elixir_population.py`.     ║
+║                                                                                              ║
+║  WHY IT IS KEPT RATHER THAN DELETED: the owner's rule is that no work is deleted or written    ║
+║  off, and this file is evidence of how the measurement was repaired.                          ║
+║                                                                                              ║
+║  THE DEFECT IT PROVES. Line 195 reads:                                                        ║
+║      if elixir_declares(src, leaf) or leaf in decls.get(tp, set()):                           ║
+║  `decls` is built FROM `brain_symbol` — the store's OWN symbol table. Every resolved row's      ║
+║  target IS a `brain_symbol` row in its own file, so the second disjunct is true by             ║
+║  construction: measured 2,907 of 2,907. The oracle could only fire if the store contradicted   ║
+║  itself, so its published 0.00% was a TAUTOLOGY, not a measurement.                           ║
+║                                                                                              ║
+║  The same tautology was found independently on THREE lanes — elixir (2,907/2,907), swift       ║
+║  (13,133/13,133) and clojure (12,874 of 16,586 = 77.6%). That is not three mistakes; it is    ║
+║  one habit, and it is the single most dangerous one in this campaign: a checker that reads     ║
+║  the store for its verdict cannot fail, and a number that cannot fail is not evidence.         ║
+║                                                                                              ║
+║  `verify_elixir_population.py` never consults `brain_symbol` for a verdict; the corpus text    ║
+║  is the only oracle and the store supplies only the claim under test.                          ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════╝
+
 AXIS B — a per-ROW wrong-rate for elixir, verified against the corpus source.
 
 ## Why ruby next
