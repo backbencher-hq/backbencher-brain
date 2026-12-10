@@ -341,3 +341,30 @@ lib/ui/screens/mms/inbox_access_screen.dart:624: class _AccessSkeleton extends S
 Same-file use of a private widget, which neither clearing channel resolves. The lane measured it across the corpus: of 103 checkable findings grep disagreed with, **63 (61%) have a real use site**. A dead-code tool that calls 61% of its contested findings live is worse than no tool, and it is filed as PATT-021 rather than silently patched, because the fix is analyzer-scope and the patterns-side heuristic is exactly what PATT-012 is blocked on for lack of owner approval. That restraint is correct.
 
 **Grep comparison, stated straight:** the tool wins wall clock 6.9x (35.0 s vs 240.1 s at `limit:500`) and LOSES correctness. Criterion said grep must win on both to be a regression, so no regression is claimed — but "faster than grep" is not the bar for a dead-code tool that is wrong 61% of the time.
+
+### 8.9 PATT-021 — real defect, but the 61% does NOT reproduce under my own check
+
+**Confirmed by direct test:** `bb_patterns` reports **`_AccessSkeleton` as orphaned**, and it is used:
+```
+lib/ui/screens/mms/inbox_access_screen.dart:111:  ? const _AccessSkeleton()
+lib/ui/screens/mms/inbox_access_screen.dart:624: class _AccessSkeleton extends StatelessWidget {
+```
+Also confirmed: **`SemanticImage`** is reported orphaned and has two genuine call sites
+(`image_upload_widgets.dart:112`, `multi_business_registration_tab.dart:1593`).
+
+**But I could not reproduce the lane's 61% figure.** My own sample of 30 `lib/`-scoped orphans,
+checked with grep for any reference that is not a comment and not a declaration, yielded
+**2 confirmed false orphans (6.7%), not 61%**. Several names that looked like false positives on a
+first pass turned out to be CORRECT orphan calls once comments and constructor declarations were
+excluded — `FmsWalletFeatures` appears only in comments and a private constructor, and
+`DisputeCubit`'s only other reference is its own constructor.
+
+The gap between 6.7% and 61% is too large to be sampling noise at n=30. Possible explanations, none
+of which I have tested: the lane's denominator was "findings grep disagreed with" (103 of them), not
+a random sample; grep inside a single file cannot see a dynamic or cross-file use that the analyzer
+dropped; my exclusion patterns may be too aggressive. **Until that is reconciled, the 61% is
+UNVERIFIED and must not be quoted.** The defect class is real; its size is not established.
+
+**What is established:** a dead-code tool reporting a genuinely-used private widget as orphaned is a
+correctness defect at any rate above zero, and the mechanism (same-file private-widget use that
+neither clearing channel resolves) is plausible and matches `_AccessSkeleton` exactly.
