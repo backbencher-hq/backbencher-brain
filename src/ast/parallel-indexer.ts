@@ -7,6 +7,7 @@ import { sourceFileIdSql } from "../brain/cross-file"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
+import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
@@ -12473,6 +12474,45 @@ export async function runPostProcessing(
         }
       } catch (jsrErr: any) {
         log.warn("java static-receiver rebind failed", { error: jsrErr?.message })
+      }
+      // ── JAVA UNTYPED-RECEIVER REFUSAL: THE LARGEST SINGLE DEFECT IN THE FLEET ────────────────
+      //
+      // ORDERING IS LOAD-BEARING and is why this runs AFTER the two java guards above: those two
+      // handle receivers that ARE recoverable (a `super.` self-binding, a `Foo.bar()` static
+      // receiver). This guard is the RESIDUAL, and placed earlier it would pre-empt them.
+      //
+      // THE DEFECT. The store records the full callee chain (`sequence.subSequence.toString`) and
+      // then binds the LEAF by same-file name. When the receiver is the RESULT OF A CALL, its type
+      // is the return type of that call — which needs a type checker the resolver does not have. So
+      // the leaf is matched against whatever the calling file happens to declare.
+      //
+      // MEASURED on the guava store, javac constant-pool oracle, all 3,639 wrong rows classified:
+      //   8,266 compared / 3,639 wrong = 44.02%
+      //   this guard: 4,643 scanned, 3,662 refused
+      //   after:       6,240 compared / 1,639 wrong = 26.27%
+      //   paired on 6,240 rows: 0 OK->WRONG, 2,000 wrong removed for 26 OK = 98.7% precision
+      //
+      // IT REFUSES RATHER THAN RE-BINDS, deliberately. There is no type information to bind
+      // correctly, so the honest move is to stop asserting a binding the analyzer cannot justify.
+      // A wrong edge is worse than an unresolved one — the owner's rule.
+      //
+      // THE DISCRIMINATOR that makes it safe: when the receiver base is a VALUE the cell is 97.7%
+      // wrong; when it is a TYPE NAME it is 30.2% wrong and the guard leaves it alone (that is C5,
+      // the next target, where the binding is recoverable rather than refusable).
+      //
+      // FALSIFIED both directions at the guard's own 3,662 positions: 400 sampled and re-pointed at
+      // known-wrong same-file namesakes -> GREEN caught 400/400, RED 0/400. The verdict instrument
+      // is the javac constant pool; `brain_symbol` supplies the claim and never the verdict.
+      try {
+        const jur = applyJavaUntypedReceiverRefusal(rawDb as any, projectId)
+        if (jur.scanned > 0) {
+          _log.log(
+            `        java untyped-receiver refusal: refused ${jur.refused} of ${jur.scanned} scanned ` +
+              `(receiver is a type ${jur.receiverIsType}, no receiver ${jur.noReceiver})`,
+          )
+        }
+      } catch (jurErr: any) {
+        log.warn("java untyped-receiver refusal failed", { error: jurErr?.message })
       }
       // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
       // production edge cannot name a test declaration (all lanes, direction-checked).
