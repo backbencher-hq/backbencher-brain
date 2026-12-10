@@ -19,7 +19,9 @@ const run = (env: Record<string, string>, query: string) => {
     { cwd: root, encoding: "utf8", timeout: 240_000, env: { ...process.env, BB_NO_AUTO_REFRESH: "1", ...env } },
   )
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`
-  const m = out.match(/scan cap[^\n.]*/)
+  // Stop at the sentence's own terminator, not at the first "." — the fraction
+  // contains a decimal point ("7.6%") and the old extractor cut there.
+  const m = out.match(/scan cap[^\n]*?of the pool\)[^\n]*/)
   return m ? m[0] : ""
 }
 
@@ -33,14 +35,22 @@ const entity = run({ BB_ASK_SCAN_ORDER: "entity" }, "payment verified")
 console.log(`  entity: ${entity.slice(0, 150)}`)
 check("entity order: the sentence says it is a path PREFIX (true for this order)", /prefix/i.test(entity), entity)
 check("entity order: the sentence names entity_id (true for this order)", /entity_id/i.test(entity), entity)
-check("entity order: the sample fraction is stated", /\d+ of [\d,]+ vectors \(\d+\.\d+%/.test(entity), entity)
-check("entity order: it does NOT claim a sample", !/SAMPLE/i.test(entity), entity)
+check("entity order: the sample fraction is stated", /\d+ of [\d,]+ (?:code )?vectors \(\d+\.\d+% of the pool\)/.test(entity), entity)
+// The property is that entity order is not described as a RANDOM sample. The
+// earlier assertion tested for the word "sample" anywhere, which the trailing
+// clause ("results are bounded by this sample") legitimately contains in BOTH
+// orders — a gate bug, not a product bug. Test the CLAIM about the window.
+check(
+  "entity order: it does NOT describe a random/hash sample",
+  !/PSEUDO-RANDOM|hash order/i.test(entity) && /prefix/i.test(entity),
+  entity,
+)
 
 const hash = run({ BB_ASK_SCAN_ORDER: "hash" }, "payment verified")
 console.log(`  hash:   ${hash.slice(0, 150)}`)
 check("hash order: the sentence says SAMPLE, not prefix", /SAMPLE/i.test(hash), hash)
 check("hash order: it does NOT claim entity_id order (the ASK-017 lie)", !/entity_id/i.test(hash), hash)
-check("hash order: the sample fraction is stated", /\d+ of [\d,]+ vectors \(\d+\.\d+%/.test(hash), hash)
+check("hash order: the sample fraction is stated", /\d+ of [\d,]+ (?:code )?vectors \(\d+\.\d+% of the pool\)/.test(hash), hash)
 
 const code = run({ BB_ASK_SCAN_ORDER: "hash", BB_ASK_SCAN_CODE_ONLY: "1" }, "payment verified")
 console.log(`  code:   ${code.slice(0, 170)}`)
