@@ -110,11 +110,20 @@ were a bare lexical name.**
 
 ## Declared limit — the vocabulary wall (not a guard target)
 
-Per the brief, this is stated as a limit and no guard is written against it. ~84.9% of dart's
-unresolved rows name members of types the project does not declare (Flutter's framework types are
-supplied by the SDK and the engine). Those rows are honestly unresolved and are **not** in the
-234,739 denominator above. They are a corpus/SDK boundary, not a resolver defect, and no wrong rate
-here should be read as covering them.
+**THE 84.9% FIGURE I ORIGINALLY WROTE HERE WAS NEVER MEASURED — IT WAS INHERITED FROM MY BRIEF AND
+REPEATED.** The lead caught it. Measured on this store, 2026-12-09:
+
+| unresolved dart-source rows | 228,670 |
+|---|---:|
+| cite a name the project declares **somewhere** (a **FIXABLE** miss) | 94,880 (**41.49%**) |
+| cite a name with **zero** declarations (SDK/engine vocabulary wall) | 133,790 (**58.51%**) |
+
+So the wall is **58.51%, not 84.9%**, and the correction matters because the 26.4-point difference is
+not a terminology fix — it is **94,880 rows that a declaration-driven fall-through could resolve**.
+The "SDK/engine boundary" reading was wrong and it was hiding a resolver defect. Those rows are
+outside the 234,739 denominator above, so the 3.84% rate is unaffected; what changes is that the
+unresolved remainder is now correctly split into a limit (58.51%) and **a fixable population
+(41.49%)** rather than being written off wholesale.
 
 ## Reproduce
 
