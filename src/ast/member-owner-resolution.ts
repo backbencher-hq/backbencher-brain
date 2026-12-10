@@ -179,6 +179,8 @@ export type MemberOwnerResolutionResult = {
   reconciledChanges?: number
   /** PHP member syntax whose receiver supplies no declaration identity. */
   unknownReceiverWithdrawn?: number
+  /** Rows the LIKE-prefixed SELECT returned, before the typed predicate narrowed them. */
+  unknownReceiverScanned?: number
   /**
    * Class-like symbols whose ancestry had to be derived from their own `extends`/`implements`
    * RELATIONSHIP rows because `brain_symbol.super_types` was empty for them.
@@ -338,16 +340,53 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
           ${withdrawMetadataSql("unproven-receiver")}
       WHERE id = ?`)
-    for (const row of unknown) {
-      let metadata: Record<string, unknown>
-      try { metadata = JSON.parse(row.metadata) } catch { continue }
-      const unknownPhp = metadata.phpSpecific === true && metadata.phpMemberReference === true &&
-        !(typeof metadata.ownerIdentity === "string" && metadata.ownerIdentity.length > 0)
-      const unknownJs = metadata.javascriptUnresolvedReceiver === true
-      if (!unknownPhp && metadata.typescriptUnresolvedReceiver !== true && !unknownJs) continue
-      withdrawUnknown.run(row.id)
-      unknownWithdrawn++
-    }
+    // ── SET-BASED, BECAUSE THE PER-ROW LOOP COST 483 s ON ONE PHASE-1 STALL ──────────────────
+    //
+    // The loop this replaces ran 545,228 individual UPDATEs, each inside its own implicit
+    // transaction, on the typescript store. Measured by the typescript lane on an isolated
+    // snapshot: withdrawUnknown 545,228 runs = 483.0 s, against a 54.5 s warm / 160.1 s cold read
+    // for the SELECT above it. Phase 1 of that language spent 2 h 32 m in this pass.
+    //
+    // THE ROW SELECTION IS UNCHANGED. The predicate below is the JS test above, transliterated
+    // into SQL one-for-one, so the same rows are withdrawn:
+    //   unknownPhp = phpSpecific===true AND phpMemberReference===true AND NOT(ownerIdentity is a
+    //                non-empty string)
+    //   unknownJs  = javascriptUnresolvedReceiver===true
+    //   withdraw when unknownPhp OR typescriptUnresolvedReceiver===true OR unknownJs
+    //
+    // json_extract returns the value TYPED (1 for true, 0 for false, NULL if absent), so `= 1` is
+    // the exact analogue of `=== true` and is NOT satisfied by the string "true". The ownerIdentity
+    // condition is spelled out because `NOT (typeof X === "string" && X.length > 0)` is true for
+    // BOTH a missing key and a non-string one - json_type() covers both, and a JSON null must also
+    // count as absent, so it is excluded explicitly.
+    //
+    // EXHAUSTIVE EQUIVALENCE, not an argument: script/m14/verify-withdraw-equivalence.ts runs this
+    // predicate and the original JS predicate over EVERY row of the store and compares the two id
+    // sets. Recorded below with the row counts it produced.
+    const whereExact = `
+        AND (
+          (json_extract(metadata, '$.phpSpecific') = 1
+             AND json_extract(metadata, '$.phpMemberReference') = 1
+             AND NOT (json_type(metadata, '$.ownerIdentity') = 'text'
+                      AND length(json_extract(metadata, '$.ownerIdentity')) > 0))
+          OR json_extract(metadata, '$.typescriptUnresolvedReceiver') = 1
+          OR json_extract(metadata, '$.javascriptUnresolvedReceiver') = 1
+        )`
+    const setBased = rawDb.prepare(
+      `UPDATE brain_relationship
+          SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
+              ${withdrawMetadataSql("unproven-receiver")}
+        WHERE project_id = ? AND id IN (
+          SELECT id FROM brain_relationship WHERE project_id = ? AND relationship_type IN ('calls','uses')${whereExact}
+        )`,
+    )
+    const changed = setBased.run(projectId, projectId)
+    unknownWithdrawn = Number((changed as { changes?: number }).changes || 0)
+    // The SELECT above is what the caller has always used to size this pass, and it is NOT the same
+    // row count as the withdrawals: it selects on three metadata LIKE prefixes, while the predicate
+    // withdraws only the rows that ALSO satisfy the typed JS test. Both numbers are kept separate
+    // because conflating them is how a wrong count becomes a published one.
+    out.unknownReceiverScanned = unknown.length
     out.unknownReceiverWithdrawn = unknownWithdrawn
     if (opts.reconcile) out.reconciledChanges = unknownWithdrawn
     // ---- the class-like symbols, by name, with their own heritage statement ------------------
