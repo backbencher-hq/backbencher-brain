@@ -813,6 +813,29 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
                   // cut-1 claim eligibility: only a RECEIVER-LESS call can be the imported binding itself
                   // (a receiver-carrying call's target is a member leaf, not the bound name).
                   ...(importClaimEnabled && !isQualified ? { kotlinBareCallee: true } : {}),
+                  // THE RECEIVER IS KEPT, AND THROWING IT AWAY WAS THE DEFECT.
+                  //
+                  // `targetName` is the receiver-INCLUSIVE path this method just built
+                  // (`super.copyEntry`, `helper.foo`), and the line above then took only its last
+                  // segment for the target. That is right for the NAME MODEL — a target must be a
+                  // declaration's name — but it discarded the one fact that decides whether the
+                  // binding is possible at all: WHAT the receiver is.
+                  //
+                  // A `super.foo()` call can NEVER name a declaration in the calling class (it
+                  // denotes the parent), so a same-owner target is wrong by definition and no
+                  // evidence can make it right. That guard exists and is proven on java
+                  // (`src/ast/java-super-self-binding-refusal.ts`); it had NO POPULATION here
+                  // because the receiver was destroyed before it could be recorded.
+                  //
+                  // MEASURED on `.corpus3/kotlin-exposed`: the store carried 13 `callExpression`
+                  // keys in total, all of them `this(...)`/`super(...)` constructor delegation —
+                  // i.e. the ordinary call site published nothing about its receiver at all.
+                  //
+                  // The spelling follows java's `metadata.javaCallExpression`, which is what its
+                  // proven guard reads, so one guard shape serves both lanes. The TARGET is
+                  // deliberately unchanged: this records evidence, it does not re-bind.
+                  kotlinCallExpression: targetName,
+                  kotlinCallReceiver: this.kotlinReceiverKindOf(n),
                 },
               })
             }
@@ -4444,6 +4467,40 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
    * never part of it. Returns undefined when the spine carries no identifier, and
    * the caller then decides by the old text's SHAPE (see kotlinNameShapedText).
    */
+  /**
+   * WHY A `super.foo()` BINDING CAN BE IMPOSSIBLE, AND WHAT THE NODE SAYS ABOUT IT.
+   *
+   * The grammar gives the receiver its own node, so this is a structural read and never text
+   * matching (the same rule the fleet's no-regex gate enforces). Measured node shapes:
+   *
+   *   super.foo()    -> navigation_expression > super_expression  ("super")
+   *   super<B>.foo() -> navigation_expression > super_expression  ("super<B>")
+   *   this.foo()     -> navigation_expression > this_expression
+   *   helper.foo()   -> navigation_expression > simple_identifier
+   *
+   * Returns one of `super` | `this` | `receiver` | `bare`. `bare` is a call with no receiver at
+   * all (`foo()`), which is the only shape that can legitimately be the imported binding itself.
+   *
+   * A `super` receiver is the one that makes a same-owner target logically impossible: it denotes
+   * the PARENT type, so the declaration it names can never be owned by the class containing the
+   * call. That is a language fact, not a heuristic, which is why it is safe to refuse on.
+   * `this` is deliberately NOT refused — `this.foo()` legitimately names the caller's own class
+   * (java measured 136 of 160 same-owner `this` bindings as CORRECT, which is why its guard is
+   * scoped to `super.` alone).
+   */
+  private kotlinReceiverKindOf(callNode: Node): "super" | "this" | "receiver" | "bare" {
+    const nav = this.findChildByType(callNode, ["navigation_expression"])
+    if (!nav) return "bare"
+    const obj = nav.childForFieldName("receiver") ?? this.findChildByType(nav, [
+      "super_expression", "this_expression", "simple_identifier", "navigation_expression",
+      "parenthesized_expression", "call_expression", "string_literal",
+    ])
+    if (!obj) return "bare"
+    if (obj.type === "super_expression") return "super"
+    if (obj.type === "this_expression") return "this"
+    return "receiver"
+  }
+
   private kotlinIdentifierPath(node: Node | null | undefined): string | undefined {
     if (!node) return undefined
     switch (node.type) {
