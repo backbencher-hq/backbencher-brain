@@ -127,6 +127,15 @@ export interface DocQuality {
     passed: boolean
     subjects: number
     copies: number
+    /**
+     * SYS-010 — TRUE when the copy scan hit RESOLUTION_CAP, so `copies` is the
+     * CAP and not the number of copies that exist. Without this a name with 223
+     * copies reported `copies: 200` beside `subjects: 199`, and a reader could
+     * not tell a 200-copy symbol from one whose scan was truncated: the answer
+     * was a true statement about the query and a false one about the code.
+     * `copies` is a LOWER BOUND whenever this is true.
+     */
+    copiesCapped: boolean
     resolvedBy: "qualified-name" | "qualified-path" | "declaration-kind" | "single-name" | "name-only" | "not-applicable"
   }
   factuality: { passed: boolean; uncitedClaims: number; unsupportedClaims: number }
@@ -2442,7 +2451,7 @@ function makeResult(args: MakeResultArgs): DocResult {
     unknowns,
     quality: {
       passed: false,
-      scope: { declared: "not-applicable", passed: false, subjects: 0, copies: 0, resolvedBy: "not-applicable" },
+      scope: { declared: "not-applicable", passed: false, subjects: 0, copies: 0, copiesCapped: false, resolvedBy: "not-applicable" },
       factuality: { passed: false, uncitedClaims, unsupportedClaims: 0 },
       references: { passed: false, broken: 0, stale: 0, missing: 0, collectedStale, collectedMissing },
       completeness: { passed: false, covered: 0, expected, unknown: unknowns.length },
@@ -2545,6 +2554,7 @@ function makeResult(args: MakeResultArgs): DocResult {
         passed: scopePassed,
         subjects: mode === "symbol" && args.subject ? args.subject.subjects : 0,
         copies: mode === "symbol" && args.subject ? args.subject.copies : 0,
+        copiesCapped: mode === "symbol" && args.subject ? args.subject.copiesCapped : false,
         resolvedBy: mode === "symbol" && args.subject ? args.subject.resolvedBy : "not-applicable",
       },
       factuality: { passed: factualityPassed, uncitedClaims, unsupportedClaims: 0 },
