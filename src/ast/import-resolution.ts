@@ -37,6 +37,7 @@
 // exactly one symbol there.
 
 import { applyPathAlias, applyPathAliasCandidates, type PathAliasRule } from "./path-aliases"
+import { sourceFileIdSql } from "../brain/cross-file"
 export interface ImportTargetRow {
   /** brain_relationship.id — the row to update. */
   id: string
@@ -1189,9 +1190,9 @@ export function resolveNameTargets(
     const r1 = db.prepare(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_qname.symbol_id,
-          is_cross_file = CASE WHEN _res_qname.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
       FROM _res_qname
       WHERE brain_relationship.target_external = _res_qname.qualified_name
         AND brain_relationship.target_symbol_id IS NULL
@@ -1202,9 +1203,9 @@ export function resolveNameTargets(
     const r2 = db.prepare(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_name.symbol_id,
-          is_cross_file = CASE WHEN _res_name.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END
       FROM _res_name
       WHERE brain_relationship.target_external = _res_name.name
         AND _res_name.cnt = 1
@@ -1355,9 +1356,9 @@ export function resolveDottedTargets(
     const s3 = db.run(
       `UPDATE brain_relationship
        SET target_symbol_id = q.symbol_id,
-           is_cross_file = CASE WHEN q.file_id != COALESCE(
-             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-           ) THEN 1 ELSE 0 END
+           is_cross_file = CASE
+             WHEN ${sourceFileIdSql()} IS NULL OR q.file_id IS NULL THEN brain_relationship.is_cross_file
+             WHEN ${sourceFileIdSql()} <> q.file_id THEN 1 ELSE 0 END
        FROM _dt_qsuffix q
        WHERE brain_relationship.target_external = q.suffix
          AND brain_relationship.target_symbol_id IS NULL
@@ -1400,9 +1401,9 @@ export function resolveDottedTargets(
     const uniq = db.prepare(
       `UPDATE brain_relationship
        SET target_symbol_id = n.symbol_id,
-           is_cross_file = CASE WHEN n.file_id != COALESCE(
-             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-           ) THEN 1 ELSE 0 END
+           is_cross_file = CASE
+             WHEN ${sourceFileIdSql()} IS NULL OR n.file_id IS NULL THEN brain_relationship.is_cross_file
+             WHEN ${sourceFileIdSql()} <> n.file_id THEN 1 ELSE 0 END
        FROM _dt_name n, _dt_leaf l
        WHERE l.full = brain_relationship.target_external
          AND n.name = l.leaf
@@ -1533,9 +1534,9 @@ export function resolveDottedTargets(
     const ranked = db.prepare(
       `UPDATE brain_relationship
        SET target_symbol_id = b.symbol_id,
-           is_cross_file = CASE WHEN b.symbol_file != COALESCE(
-             (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id), ''
-           ) THEN 1 ELSE 0 END
+           is_cross_file = CASE
+             WHEN ${sourceFileIdSql()} IS NULL OR b.symbol_file IS NULL THEN brain_relationship.is_cross_file
+             WHEN ${sourceFileIdSql()} <> b.symbol_file THEN 1 ELSE 0 END
        FROM _dt_best b
        WHERE b.full = brain_relationship.target_external
          AND b.src_id IS brain_relationship.source_symbol_id
@@ -1747,12 +1748,21 @@ export function resolveRankedBareNameTargets(
     // picked, so `is_cross_file` is recomputed for the scoped bare-name population — the
     // same step, on the same population restricted to this run, that the full pass runs
     // whole-project.
+    //
+    // IDX-017: this step used to INNER JOIN the SOURCE symbol, so every FILE-LEVEL row
+    // (source_symbol_id IS NULL — `exports`, file-level `imports`/`calls`/`uses`) was
+    // excluded from the recompute and kept whatever the insert had written. The insert
+    // forced 0 when the source had no symbol, so a genuinely cross-file re-export stayed
+    // claiming "same file" through every incremental run. The source FILE is known for a
+    // file-level row (its `source_external`), so the target join is the only one needed and
+    // the source side goes through the shared derivation instead.
     db.prepare(
       `UPDATE brain_relationship
-       SET is_cross_file = CASE WHEN t.file_id <> s.file_id THEN 1 ELSE 0 END
-       FROM brain_symbol t, brain_symbol s
+       SET is_cross_file = CASE
+             WHEN ${sourceFileIdSql()} IS NULL OR t.file_id IS NULL THEN brain_relationship.is_cross_file
+             WHEN ${sourceFileIdSql()} <> t.file_id THEN 1 ELSE 0 END
+       FROM brain_symbol t
        WHERE t.id = brain_relationship.target_symbol_id
-         AND s.id = brain_relationship.source_symbol_id
          AND brain_relationship.project_id = ?
          AND brain_relationship.id IN (SELECT rel_id FROM _rn_src)`,
     ).run(projectId)

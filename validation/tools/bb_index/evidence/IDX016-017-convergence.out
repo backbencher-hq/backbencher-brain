@@ -1,0 +1,7 @@
+  ok  : A cold --force      : invariant holds (wrong1=0 AND wrong0=0) — wrong1=0 wrong0=0 of 7 rows
+  ok  : B touch+incremental : invariant holds (wrong1=0 AND wrong0=0) — wrong1=0 wrong0=0 of 7 rows
+  ok  : C mode:post         : invariant holds (wrong1=0 AND wrong0=0) — wrong1=0 wrong0=0 of 7 rows
+  ok  : D content edit      : invariant holds (wrong1=0 AND wrong0=0) — wrong1=0 wrong0=0 of 8 rows
+  ok  : E reverted          : invariant holds (wrong1=0 AND wrong0=0) — wrong1=0 wrong0=0 of 7 rows
+
+verdict: GREEN — 5/5

@@ -1,0 +1,49 @@
+gate data dir: <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/bbdata-gate
+gate fixture:  <corpus-root>/mcp/backbencher-brain/validation/tools/bb_index/fixtures/gate
+
+  ok   [IDX-002] the fixture indexes into an isolated store
+  ok   [IDX-003] an unchanged dir reindex is a DECLARED no-op
+  ok   [IDX-003] the dir no-op reports candidates:0 rather than silence
+  ok   [IDX-003] the dir no-op leaves CONTENT identical
+  ok   [IDX-003] the dir no-op writes ZERO bytes to brain.db
+  ok   [IDX-002] an unchanged file is counted UNCHANGED, not skipped/declined
+  ok   [IDX-003] an edit is DETECTED (not a no-op)
+  ok   [IDX-003] the edit is really stored (symbol count grew)
+  ok   [IDX-003] reverting the edit CONVERGES content back (no residue)
+  ok   [IDX-016] the invariant is not vacuous (there are rows to judge)
+  ok   [IDX-016] no row claims "across files" when both endpoints are the same file
+  ok   [IDX-017] no row claims "same file" when its endpoints differ
+  ok   [IDX-005] the store passes quick_check and has no orphan symbol rows
+  ok   [IDX-005] a completed run records a status (never a silent absence)
+  ok   [IDX-001] a ../ traversal is REFUSED
+  ok   [IDX-001] an absolute path elsewhere is REFUSED
+  ok   [IDX-001] a symlink inside the project pointing OUT is REFUSED
+  ok   [IDX-007] auto resolves a FILE to file mode
+  ok   [IDX-007] auto resolves a DIR to dir mode
+  ok   [IDX-007] mode:file on a directory is REFUSED by name
+  ok   [IDX-007] mode:dir on a file is REFUSED by name
+  ok   [IDX-007] mode:post on a file is REFUSED by name
+error: bb_index: mode must be one of: auto, file, dir, post
+  ok   [IDX-007] an unknown mode is REFUSED naming the vocabulary
+error: bb_index: missing required option: path
+  ok   [IDX-007] a missing path is REFUSED by the schema boundary
+  ok   [IDX-007] an empty path is REFUSED by the handler's own guard
+  ok   [IDX-006] staleness in the DERIVED surface was really induced
+  ok   [IDX-006] mode:post runs and reports its phases
+  ok   [IDX-006] mode:post did NOT re-parse (symbol rows unchanged)
+  ok   [IDX-006] mode:post RE-DERIVED the relationships
+  ok   [IDX-009] file mode reports the derived-pass outcome
+  ok   [IDX-009] dir mode reports the SAME derived-pass outcome (no reporting asymmetry)
+  ok   [IDX-007] every candidate lands in a named bucket (no silent disappearance)
+  ok   [IDX-008] python: file stored with its language named
+  ok   [IDX-008] go: file stored with its language named
+  ok   [IDX-008] rust: file stored with its language named
+  ok   [IDX-008] ruby: file stored with its language named
+  ok   [IDX-008] java: file stored with its language named
+  ok   [IDX-008] c: file stored with its language named
+  ok   [IDX-008] dart: file stored with its language named
+  ok   [IDX-008] tsx: file stored with its language named
+  ok   [IDX-008] an unsupported extension is NOT stored as a source file
+
+checks: 41, failures: 0
+BB INDEX: PASS

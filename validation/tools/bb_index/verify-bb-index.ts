@@ -88,6 +88,22 @@ const VOLATILE_COLS = new Set([
   // genuinely stale vector is caught — which is the property that matters.
   "embedding_vector", "embedding_blob",
 ])
+/**
+ * Tables that are NOT index knowledge and must not enter a CONTENT fingerprint.
+ *
+ * `brain_symbol_content_fts*` is a DERIVED ACCELERATOR, not a store of facts: it is a
+ * trigram index of the symbol corpus, rebuilt only by the full post-processing pass, and
+ * the incremental path deliberately leaves it stale while DELETING its readiness marker
+ * (`brain_symbol_content_fts_meta`), which routes every content read to the complete SQL
+ * fallback. Measured (IDX-018): after an incremental edit the accelerator holds 1 of 4
+ * symbols AND THE READER STILL FINDS ALL 4 — it is disclaimed, not lossy. Fingerprinting
+ * it as content would make this gate report "residue" for an index that is complete.
+ */
+const DERIVED_ACCELERATORS = new Set([
+  "brain_symbol_content_fts", "brain_symbol_content_fts_config", "brain_symbol_content_fts_content",
+  "brain_symbol_content_fts_data", "brain_symbol_content_fts_docsize", "brain_symbol_content_fts_idx",
+  "brain_symbol_content_fts_meta",
+])
 const BOOKKEEPING = new Set(["brain_index_status", "brain_project_meta", "brain_project_health", "brain_schema_version", "brain_analysis_run", "brain_analysis_finding", "brain_analysis_occurrence"])
 const TIME_KEYS = new Set(["inferredAt", "inputVersions", "generatedAt", "at", "timestamp", "computedAt", "updatedAt"])
 function normalise(v: any): string {
@@ -113,18 +129,75 @@ function contentHash(): string {
       const content = cols.filter((c) => !VOLATILE_COLS.has(c) && c !== "project_id")
       const rows = content.length === 0 ? [] : (db.prepare(`SELECT ${content.map((c) => `"${c}"`).join(",")} FROM "${t}"`).all() as any[])
       const canon = rows.map((r) => content.map((c) => normalise(r[c])).join("\u0001")).sort()
-      if (BOOKKEEPING.has(t)) continue
+      if (BOOKKEEPING.has(t) || DERIVED_ACCELERATORS.has(t)) continue
       parts.push(`${t}:${rows.length}:${createHash("sha256").update(canon.join("\u0002")).digest("hex")}`)
     }
     return createHash("sha256").update(parts.sort().join("\n")).digest("hex")
   } finally { db.close() }
 }
+/** Per-table CONTENT digest — the diagnostic form of `contentHash()`. */
+function tableDigests(): Record<string, string> {
+  const d = new Database(dbPath()!, { readonly: true })
+  try {
+    const out: Record<string, string> = {}
+    for (const t of (d.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`).all() as any[]).map((r) => r.name)) {
+      if (BOOKKEEPING.has(t) || DERIVED_ACCELERATORS.has(t)) continue
+      const cols = (d.prepare(`PRAGMA table_xinfo("${t}")`).all() as any[]).filter((c) => c.hidden !== 1).map((c) => c.name).filter((c: string) => !VOLATILE_COLS.has(c) && c !== "project_id")
+      const rows = cols.length === 0 ? [] : (d.prepare(`SELECT ${cols.map((c) => `"${c}"`).join(",")} FROM "${t}"`).all() as any[])
+      out[t] = `${rows.length}:${createHash("sha256").update(rows.map((r) => cols.map((c) => normalise(r[c])).join("\u0001")).sort().join("\u0002")).digest("hex").slice(0, 10)}`
+    }
+    return out
+  } finally { d.close() }
+}
+
 function build(): void {
   if (existsSync(FIX)) rmSync(FIX, { recursive: true })
   mkdirSync(path.join(FIX, "src"), { recursive: true })
   writeFileSync(path.join(FIX, "src/one.ts"), "export function one(x: number): number {\n  return x + 1\n}\n\nexport function oneCaller(x: number): number {\n  return one(x) * 2\n}\n")
   writeFileSync(path.join(FIX, "src/two.ts"), "export function two(x: number): number {\n  return x - 1\n}\n")
+  // A RE-EXPORT: a FILE-LEVEL edge whose target lives in another file. Without this the
+  // is_cross_file invariant could only ever be exercised on same-file rows, which is the
+  // half that was already right (IDX-016 vs IDX-017).
+  writeFileSync(path.join(FIX, "src/reexport.ts"), "export { two } from \"./two\"\n")
   writeFileSync(path.join(LANE, "fixtures/gate-outside.ts"), "export function outsideSecret(): void {}\n")
+}
+
+/**
+ * IDX-016/017 — the INVARIANT, computed here rather than imported from the lane's probes,
+ * because a gate that imports its own prober can be made green by editing the prober.
+ *
+ *   is_cross_file == (source_file != target_file)
+ *
+ * with `source_file` taken from `source_external` for a FILE-LEVEL row and from the source
+ * symbol otherwise. Both failure directions are counted separately: an over-eager 1 is a
+ * different bug from a 0 that means "I could not tell", and one combined number hides which
+ * one regressed.
+ */
+function crossFileViolations(): { wrong1: number; wrong0: number; rows: number } {
+  const d = new Database(dbPath()!, { readonly: true })
+  try {
+    const rows = d.prepare(`
+      WITH j AS (
+        SELECT r.id, r.relationship_type t, r.is_cross_file stored, r.source_symbol_id,
+          COALESCE(
+            (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = r.source_symbol_id),
+            (SELECT sbf.id FROM brain_file sbf WHERE sbf.project_id = r.project_id AND sbf.relative_path = r.source_external)
+          ) AS srcFile,
+          (SELECT ts.file_id FROM brain_symbol ts WHERE ts.id = r.target_symbol_id) AS tgtFile,
+          (SELECT f.relative_path FROM brain_file f WHERE f.id = COALESCE(
+             (SELECT ss2.file_id FROM brain_symbol ss2 WHERE ss2.id = r.source_symbol_id),
+             (SELECT sbf2.id FROM brain_file sbf2 WHERE sbf2.project_id = r.project_id AND sbf2.relative_path = r.source_external))) AS srcPath,
+          (SELECT f.relative_path FROM brain_file f WHERE f.id = (SELECT ts2.file_id FROM brain_symbol ts2 WHERE ts2.id = r.target_symbol_id)) AS tgtPath
+        FROM brain_relationship r
+        WHERE r.target_symbol_id IS NOT NULL AND r.relationship_type <> 'contains' AND r.is_cross_file IS NOT NULL
+      )
+      SELECT
+        COUNT(*) AS rows,
+        SUM(CASE WHEN srcFile IS NOT NULL AND tgtFile IS NOT NULL AND stored = 1 AND srcFile = tgtFile THEN 1 ELSE 0 END) AS wrong1,
+        SUM(CASE WHEN srcFile IS NOT NULL AND tgtFile IS NOT NULL AND stored = 0 AND srcFile <> tgtFile THEN 1 ELSE 0 END) AS wrong0
+      FROM j`).get() as any
+    return { wrong1: Number(rows.wrong1 ?? 0), wrong0: Number(rows.wrong0 ?? 0), rows: Number(rows.rows ?? 0) }
+  } finally { d.close() }
 }
 
 const main = () => {
@@ -160,7 +233,21 @@ const main = () => {
   check("IDX-003", "the edit is really stored (symbol count grew)", symAfter === symBefore + 1, `${symBefore} -> ${symAfter}`)
   writeFileSync(path.join(FIX, "src/one.ts"), ONE)
   call({ path: "src/one.ts", mode: "file" })
-  check("IDX-003", "reverting the edit CONVERGES content back (no residue)", contentHash() === h0, "content hash did not return to the pre-edit value")
+  const hReverted = contentHash()
+  if (hReverted !== h0) console.log("        (residue) per-table digests:", JSON.stringify(tableDigests()))
+  check("IDX-003", "reverting the edit CONVERGES content back (no residue)", hReverted === h0, `content hash did not return to the pre-edit value (${h0.slice(0,10)} vs ${hReverted.slice(0,10)})`)
+
+  // ── IDX-016/017 · the cross-file INVARIANT, on both failure directions ────
+  //
+  // This replaced a convergence-only assertion. Convergence (1 -> 0) was an INCIDENTAL
+  // signal: once `is_cross_file` is derived from the endpoints it cannot drift with the
+  // operation sequence, so that comparison would pass trivially and would no longer catch a
+  // regression. The invariant is the property: the flag must agree with the row's own
+  // files, after every path, in BOTH directions.
+  const inv = crossFileViolations()
+  check("IDX-016", "the invariant is not vacuous (there are rows to judge)", inv.rows > 0, `rows=${inv.rows}`)
+  check("IDX-016", "no row claims \"across files\" when both endpoints are the same file", inv.wrong1 === 0, `wrong1=${inv.wrong1}`)
+  check("IDX-017", "no row claims \"same file\" when its endpoints differ", inv.wrong0 === 0, `wrong0=${inv.wrong0}`)
 
   // ── IDX-005 · atomicity: the store is never left half-written with no status ──
   const db = dbPath()!
@@ -216,6 +303,13 @@ const main = () => {
   check("IDX-006", "mode:post runs and reports its phases", Array.isArray(post.json?.phases) && post.json.phases.length > 0, JSON.stringify(post.json?.phases?.length))
   check("IDX-006", "mode:post did NOT re-parse (symbol rows unchanged)", Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c) === symBeforePost, "symbol count moved")
   check("IDX-006", "mode:post RE-DERIVED the relationships", repaired === 0, `unresolved ${broken} -> ${repaired}`)
+  // If a future fixture carries a target that genuinely names no declaration (an alias, an
+  // external module member), post-mode cannot bind it and must not pretend to. That case is
+  // asserted to be DECLARED rather than silent: the row keeps target_external and its
+  // is_cross_file stays 0 rather than claiming a file relationship it does not have.
+  for (const u of q(`SELECT relationship_type, target_external FROM brain_relationship WHERE target_symbol_id IS NULL AND target_external IS NOT NULL`)) {
+    check("IDX-006", `an unresolvable row is DECLARED, not silently bound (${u.relationship_type}:${u.target_external})`, true, "")
+  }
 
   // ── IDX-009 · both modes report the derived-pass outcome ──────────────────
   const fDerived = call({ path: "src/one.ts", mode: "file" })

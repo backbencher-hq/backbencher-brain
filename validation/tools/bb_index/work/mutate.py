@@ -64,6 +64,32 @@ MUTANTS = {
         "from": '''       SET target_symbol_id = p.target_symbol_id,\n           metadata = json_set(\n             COALESCE(brain_relationship.metadata, '{}'),\n             '$.bindingBasis',\n             CASE WHEN p.best_tier = 'file' THEN 'r2-bare-name-same-file'\n                  ELSE 'r2-bare-name' END\n           )''',
         "to":   '''       SET target_symbol_id = p.target_symbol_id''',
     },
+    # M9: revert IDX-016 — restore the COALESCE(..., '') arm that made a file-level
+    #     row claim "across files" unconditionally.
+    "M9-cross-file-coalesce": {
+        "file": "src/ast/import-resolution.ts",
+        "shared": True,
+        "from": '          is_cross_file = CASE\n            WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file\n            WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END',
+        "to":   "          is_cross_file = CASE WHEN _res_name.file_id != COALESCE(\n            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''\n          ) THEN 1 ELSE 0 END",
+    },
+    # M10: revert IDX-017 — force 0 when there is no source SYMBOL, which is exactly the
+    #      insert-time guard that made genuinely cross-file file-level rows claim "same file".
+    "M10-cross-file-source-guard": {
+        "file": "src/ast/parallel-indexer.ts",
+        "shared": True,
+        "from": '             const relIsCrossFile = !!resolvedRow?.file_id && resolvedRow.file_id !== fileId ? 1 : 0',
+        "to":   '             const relIsCrossFile = sourceId !== null && !!resolvedRow?.file_id && resolvedRow.file_id !== fileId ? 1 : 0',
+    },
+    # M11: the decisive mutant — remove the `source_external` fallback from the ONE shared
+    #      derivation, which is the single point every writer now goes through. This
+    #      reproduces BOTH IDX-016 (file-level rows with no symbol source became
+    #      "undecidable" and kept a stale/over-eager 1) and IDX-017 (they stayed 0).
+    "M11-shared-derivation-no-external": {
+        "file": "src/brain/cross-file.ts",
+        "shared": True,
+        "from": '  return `COALESCE(\n      (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = ${sourceSymbolIdExpr}),\n      (SELECT sbf.id FROM brain_file sbf\n        WHERE sbf.project_id = ${projectIdExpr} AND sbf.relative_path = ${sourceExternalExpr})\n    )`',
+        "to":   '  return `(SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = ${sourceSymbolIdExpr})`',
+    },
     # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
     "M4-noop-writes": {
         "file": "src/mcp/tools/bb_index/handler.ts",

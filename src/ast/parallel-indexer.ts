@@ -3,6 +3,7 @@
 
 import { createRequire } from "node:module"
 import { SYMBOL_NAME_UNIVERSAL_DENYLIST, SYMBOL_NAME_LANGUAGE_RESERVED, isDenylistedSymbolName } from "./symbol-name-rules"
+import { sourceFileIdSql } from "../brain/cross-file"
 import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard } from "./java-import-guard"
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
@@ -7709,7 +7710,17 @@ const insertFile = rawDb.prepare(`
              // file's id). Same-file edges must stay 0 — the resolution passes
              // below recompute this flag only for rows they resolve, so rows
              // resolved here would otherwise carry the wrong value forever.
-             const relIsCrossFile = sourceId !== null && !!resolvedRow?.file_id && resolvedRow.file_id !== fileId ? 1 : 0
+             //
+             // IDX-017: `sourceId !== null` was WRONG as the guard, and it is one of the
+             // two directions the store got this wrong in. `sourceId` is the SOURCE
+             // SYMBOL's id; a FILE-LEVEL row (the shape an analyzer writes when its actor
+             // is a module — `exports`, file-level `uses`/`calls`/`imports`) has NO source
+             // symbol, so the guard collapsed to 0 and a genuinely cross-file file-level
+             // edge was stored claiming "same file". The source FILE is known either way:
+             // `fileId` IS the current file's id, which is exactly the `source_external`
+             // identity a file-level row records. So the question is answerable without a
+             // source symbol at all — and only the target side needs resolving.
+             const relIsCrossFile = !!resolvedRow?.file_id && resolvedRow.file_id !== fileId ? 1 : 0
              // Cross-language: target resolved to a symbol whose file language
              // differs from the source file's. Previously this flag was only set
              // when analyzers self-declared it in metadata (only r did), so real
@@ -8086,9 +8097,9 @@ const insertFile = rawDb.prepare(`
                -- instrumented pass would have handled - measured 1,094 of elixir's 1,155 contains
                -- rows ended with no basis even after the insert-time stamp was added.
                metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r1-qualified-name'),
-               is_cross_file = CASE WHEN _res_qname.file_id != (
-                 SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1
-               ) THEN 1 ELSE 0 END
+               is_cross_file = CASE
+                 WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
+                 WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
            FROM _res_qname
            WHERE brain_relationship.target_external = _res_qname.qualified_name
              AND brain_relationship.target_symbol_id IS NULL
@@ -8101,9 +8112,9 @@ const insertFile = rawDb.prepare(`
            UPDATE brain_relationship
            SET target_symbol_id = _res_name_unique.symbol_id,
                metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r2-bare-name'),
-               is_cross_file = CASE WHEN _res_name_unique.file_id != (
-                 SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1
-               ) THEN 1 ELSE 0 END
+               is_cross_file = CASE
+                 WHEN ${sourceFileIdSql()} IS NULL OR _res_name_unique.file_id IS NULL THEN brain_relationship.is_cross_file
+                 WHEN ${sourceFileIdSql()} <> _res_name_unique.file_id THEN 1 ELSE 0 END
            FROM _res_name_unique
            WHERE brain_relationship.target_external = _res_name_unique.name
              AND brain_relationship.target_symbol_id IS NULL
@@ -8772,9 +8783,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       UPDATE brain_relationship
       SET target_symbol_id = _res_qname.symbol_id,
           metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r1-qualified-name'),
-          is_cross_file = CASE WHEN _res_qname.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
       FROM _res_qname
       WHERE brain_relationship.target_external = _res_qname.qualified_name
         AND brain_relationship.target_symbol_id IS NULL
@@ -8787,9 +8798,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       UPDATE brain_relationship
       SET target_symbol_id = _res_name.symbol_id,
           metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r2-bare-name'),
-          is_cross_file = CASE WHEN _res_name.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END
       FROM _res_name
       WHERE brain_relationship.target_external = _res_name.name
         AND _res_name.cnt = 1
@@ -8879,9 +8890,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
       UPDATE brain_relationship
       SET target_symbol_id = _res_qsuffix.symbol_id,
           metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'r3-suffix-global'),
-          is_cross_file = CASE WHEN _res_qsuffix.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_qsuffix.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_qsuffix.file_id THEN 1 ELSE 0 END
       FROM _res_qsuffix
       WHERE brain_relationship.target_external = _res_qsuffix.suffix
         AND brain_relationship.target_symbol_id IS NULL
@@ -8908,9 +8919,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     const leafUpdate = rawDb.prepare(`
       UPDATE brain_relationship
       SET target_symbol_id = _res_name.symbol_id,
-          is_cross_file = CASE WHEN _res_name.file_id != COALESCE(
-            (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1), ''
-          ) THEN 1 ELSE 0 END
+          is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL OR _res_name.file_id IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> _res_name.file_id THEN 1 ELSE 0 END
       FROM _res_name
       WHERE _res_name.name = ?
         AND _res_name.cnt = 1
@@ -9116,9 +9127,9 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
         UPDATE brain_relationship
         SET target_symbol_id = b.symbol_id,
             metadata = json_set(COALESCE(metadata,'{}'), '$.bindingBasis', 'i13-ranked'),
-            is_cross_file = CASE WHEN b.symbol_file != COALESCE(
-              (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id), ''
-            ) THEN 1 ELSE 0 END
+            is_cross_file = CASE
+              WHEN ${sourceFileIdSql()} IS NULL OR b.symbol_file IS NULL THEN brain_relationship.is_cross_file
+              WHEN ${sourceFileIdSql()} <> b.symbol_file THEN 1 ELSE 0 END
         FROM _res_best b
         WHERE b.full = brain_relationship.target_external
           AND b.src_id IS brain_relationship.source_symbol_id
@@ -9522,10 +9533,17 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // see the final target to fill its bridge.
     rawDb.run(`
       UPDATE brain_relationship
-      SET is_cross_file = CASE WHEN t.file_id <> s.file_id THEN 1 ELSE 0 END
-      FROM brain_symbol t, brain_symbol s
+      -- IDX-016/017: the ENDPOINTS decide the flag, not whichever Join happened to match.
+      -- This arm INNER JOINs both ends, so a FILE-LEVEL row (source_symbol_id IS NULL) is
+      -- excluded from the UPDATE and keeps whatever a previous writer stored -- that is how
+      -- the store came to hold both directions of the error. Rows whose source is a file
+      -- actor have NO symbol join, so they are recomputed here from source_external
+      -- through the same shared expression the other arms use.
+      SET is_cross_file = CASE
+            WHEN ${sourceFileIdSql()} IS NULL THEN brain_relationship.is_cross_file
+            WHEN ${sourceFileIdSql()} <> t.file_id THEN 1 ELSE 0 END
+      FROM brain_symbol t
       WHERE t.id = brain_relationship.target_symbol_id
-        AND s.id = brain_relationship.source_symbol_id
         AND brain_relationship.project_id = '${projectId}'
         AND brain_relationship.relationship_type <> 'contains'
         AND instr(brain_relationship.target_external, '.') = 0
