@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "tool": "bb_cross_language",
   "status": "verified",
-  "currentCommit": "1f8087a2c2019d3b0265d4df80d8a445d030d812",
+  "currentCommit": "70813f28019935da5eb50934f41861438f46b907",
   "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_cross_language/verify-cross-language.ts",
-  "checks": 48,
-  "passed": 48,
+  "checks": 57,
+  "passed": 57,
   "failed": 0,
-  "negativeCases": 8,
-  "mutantsCaught": 8,
-  "mutantsTotal": 8,
+  "negativeCases": 11,
+  "mutantsCaught": 11,
+  "mutantsTotal": 11,
   "mutantRecords": [
     {
       "id": "M1",
@@ -54,13 +54,31 @@
       "note": ""
     },
     {
+      "id": "M9",
+      "name": "the machine-readable absence object is dropped again",
+      "caught": true,
+      "note": ""
+    },
+    {
+      "id": "M10",
+      "name": "excluded rows are declared absent again",
+      "caught": true,
+      "note": ""
+    },
+    {
+      "id": "M11",
+      "name": "the boundary comparison goes back to raw language labels",
+      "caught": true,
+      "note": ""
+    },
+    {
       "id": "M8",
       "name": "a pair is fabricated for a row that cannot name one",
       "caught": true,
       "note": ""
     }
   ],
-  "generatedAt": "2026-11-30T03:09:41.070Z",
+  "generatedAt": "2026-12-10T05:47:57.557Z",
   "fixtures": {
     "projects": [
       "clgatea0000000000000000000000000000000",

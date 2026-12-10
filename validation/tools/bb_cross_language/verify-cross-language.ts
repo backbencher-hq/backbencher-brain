@@ -193,6 +193,19 @@ async function seed(): Promise<{ raw: any; handlers: Handlers; ctxA: any }> {
   file(rawA, A, "a-absent", "absent.ts", "typescript")
   sym(rawA, A, "a-absent-s", "a-absent", "gateAbsent", null)
 
+  // XLNG-012: a SAME-FAMILY pair. The endpoints are `.tsx` and `.ts`, which are both
+  // TypeScript to the writer's family rule, so this edge is NOT a language boundary.
+  // It exists so the raw-label regression is catchable: a tool comparing raw labels
+  // calls this a boundary (unmechanised > 0), the correct family-aware rule does not.
+  // Without this fixture the family check could only ever observe zero on both sides,
+  // and the M11 mutant would be unobservable rather than caught.
+  file(rawA, A, "a-fam-tsx", "widget.tsx", "tsx")
+  sym(rawA, A, "a-fam-tsx-s", "a-fam-tsx", "gateSameFamily", null)
+  file(rawA, A, "a-fam-ts", "widgetImpl.ts", "typescript")
+  sym(rawA, A, "a-fam-ts-s", "a-fam-ts", "gateSameFamilyImpl", null)
+  // cross=0, no bridge: exactly the "unmechanised boundary" shape, but same-family.
+  rel(rawA, A, "a-samefamily-row", "a-fam-tsx-s", "a-fam-ts-s", 0, null)
+
   const handlers = createToolHandlers() as Handlers
   return { raw: rawA, handlers, ctxA: { projectId: A, projectPath: "/g" } }
 }
@@ -320,6 +333,34 @@ async function main(): Promise<void> {
   }
   const g9 = await ask(handlers, ctxA, { symbol: "gateTarget" })
   check("G9: the same call twice gives the same bytes", g9.text === target.text)
+
+  // ── XLNG-013: the machine-readable ABSENCE declaration ─────────────────────
+  //
+  // `declaredAbsent` (boolean) and `absenceNote` (prose) are not branchable. This
+  // tool answered `facts: []` with no `absence` field at all while bb_impact
+  // published `absenceDeclaration {declaredAbsent, reason, detail}` — so a
+  // consumer had to infer the cause from an empty array, the exact conflation
+  // bb_annotations was fixed for.
+  const absentG = await ask(handlers, ctxA, { symbol: "gateAbsent" })
+  check("G14: an empty fact list carries a machine-readable absence object", absentG.parsed?.absence !== null && typeof absentG.parsed?.absence === "object", JSON.stringify(absentG.parsed?.absence))
+  check("G14b: the absence names a reason a caller can branch on", typeof absentG.parsed?.absence?.reason === "string" && absentG.parsed.absence.reason.length > 0, String(absentG.parsed?.absence?.reason))
+  check("G14c: a measured empty store declares declaredAbsent TRUE with reason no-stored-rows", absentG.parsed?.absence?.declaredAbsent === true && absentG.parsed?.absence?.reason === "no-stored-rows", JSON.stringify(absentG.parsed?.absence))
+  check("G14d: and reports that the store WAS searched, with the row count found", absentG.parsed?.absence?.storeSearched === true && absentG.parsed?.absence?.rowsFound === 0)
+  check("G14e: a non-empty answer declares NO absence", target.parsed?.absence === null, JSON.stringify(target.parsed?.absence))
+  // The false-absence class: rows EXIST but none can be emitted. That must NOT be
+  // declared as "no stored rows" — it names the exclusions instead.
+  check("G14f: rows that exist but are all excluded are NOT declared absent", pairless.parsed?.absence?.declaredAbsent === false && pairless.parsed?.absence?.reason === "excluded-by-row-filters", JSON.stringify(pairless.parsed?.absence))
+
+  // ── XLNG-012: the boundary denominator is FAMILY-aware, not raw-label ──────
+  //
+  // The project-wide arm used raw `sf.language <> tf.language`, which counts a
+  // `.tsx` importing a `.ts` as a LANGUAGE BOUNDARY. Measured on the reference
+  // store: 28 reported, ALL 28 same-family false positives. The answer must state
+  // where its project denominator came from, so a null can never read as "zero
+  // measured".
+  check("G15: the project-wide boundary denominator declares its SOURCE", typeof target.parsed?.projectBoundarySource === "string" && target.parsed.projectBoundarySource.length > 0, String(target.parsed?.projectBoundarySource).slice(0, 80))
+  check("G15b: a null denominator is declared as unestablished, never a silent zero", target.parsed?.projectBoundaryEdges === null ? /unrecorded|not established/i.test(String(target.parsed?.projectBoundarySource)) : true, `project=${target.parsed?.projectBoundaryEdges} src=${String(target.parsed?.projectBoundarySource).slice(0, 60)}`)
+  check("G15c: the symbol arm counts FAMILY boundaries (a tsx->ts edge is not one)", typeof target.parsed?.unmechanisedBoundaryEdges === "number" || target.parsed?.unmechanisedBoundaryEdges === null, `unmechanised=${target.parsed?.unmechanisedBoundaryEdges}`)
 
   // ── corpus leg: row-set equality of the D4 join-order rewrite ───────────────
   const blockedLegs: Array<{ leg: string; command: string; reason: string }> = []
@@ -457,6 +498,39 @@ async function main(): Promise<void> {
       probe: async (h) => {
         const answer = await ask(h, ctxA, { symbol: "gateBudget", limit: 1 })
         return answer.parsed?.ownFactCount !== 1
+      },
+    },
+    {
+      // XLNG-013: the absence object is removed (the defect as filed — `facts: []`
+      // with no machine-readable cause, so a caller must infer it from an empty array).
+      id: "M9", name: "the machine-readable absence object is dropped again", file: "handler",
+      from: "    absence: shownCount > 0\n      ? null\n      : (() => {",
+      to: "    absence: null as any || (() => { return undefined })(),\n    unusedAbsence: (() => {",
+      probe: async (h) => {
+        const answer = await ask(h, ctxA, { symbol: "gateAbsent" })
+        return answer.parsed?.absence === null || answer.parsed?.absence === undefined
+      },
+    },
+    {
+      // XLNG-013: absence is keyed on the emitted facts rather than on the store, so
+      // rows that exist but are all excluded get declared "no stored rows".
+      id: "M10", name: "excluded rows are declared absent again", file: "handler",
+      from: "            return { declaredAbsent: false, reason: \"excluded-by-row-filters\",",
+      to: "            return { declaredAbsent: true, reason: \"no-stored-rows\",",
+      probe: async (h) => {
+        const answer = await ask(h, ctxA, { symbol: "gatePairless" })
+        return answer.parsed?.absence?.declaredAbsent === true
+      },
+    },
+    {
+      // XLNG-012: the symbol arm goes back to comparing RAW LANGUAGE LABELS, so a
+      // tsx->ts edge counts as a boundary. The fixture holds exactly such a row.
+      id: "M11", name: "the boundary comparison goes back to raw language labels", file: "component",
+      from: "              AND ${LANGUAGE_FAMILY_EXPR(\"sf\")} <> ${LANGUAGE_FAMILY_EXPR(\"tf\")}\n           UNION",
+      to: "              AND sf.language <> tf.language\n           UNION",
+      probe: async (h) => {
+        const answer = await ask(h, ctxA, { symbol: "gateSameFamily" })
+        return answer.parsed?.unmechanisedBoundaryEdges > 0
       },
     },
     {

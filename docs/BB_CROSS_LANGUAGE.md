@@ -46,12 +46,27 @@ project id. The tool does not guess an edge, a bridge mechanism or a tier.
   `memberFactsTruncated` say which section the budget cut. `memberCount` is the
   distinct members that contributed a member fact BEFORE the limit, so it can
   exceed `memberFactCount`.
-- **Declared absence** is a property of the STORE, not of the emitted facts:
+- **Declared absence** is a property of the STORE, not of the emitted facts, and
+  it is published in MACHINE-READABLE form: whenever no fact was emitted the answer
+  carries an `absence` object (never omitted, `null` only when facts were returned):
+
+  | field | meaning |
+  | --- | --- |
+  | `declaredAbsent` | true only when the store was searched and holds no row for this name or any of its direct members |
+  | `reason` | which empty this is: `no-stored-rows`, `excluded-by-row-filters`, or `phase-failed` |
+  | `detail` | one sentence naming what was searched and what it found |
+  | `caveat` | the phase-provenance warning, when the store's phase outcome is unrecorded or was skipped — kept SEPARATE so it cannot downgrade a measurement to "unknown" |
+  | `storeSearched` | whether the store could be queried at all |
+  | `rowsFound` | rows the store held for this name before any exclusion |
+
   `declaredAbsent` is true only when neither the copies nor their direct members
   hold a stored cross-language row, and `absenceNote` names the store it searched.
   A row that exists but cannot name a language pair is NOT absence: it is counted
   in `unpairableRowCount`, the empty fact set is explained in `pairlessRowNote`,
-  and `storedRowCount` still reports it.
+  and `storedRowCount` still reports it. **A MEASUREMENT outranks a statement about
+  the instrument:** an unrecorded phase is a `caveat` beside a real
+  `no-stored-rows`, because the search happened; only a FAILED phase makes the
+  empty list genuinely uninterpretable.
 - **Depth boundary**: `deeperDescendantRowCount` counts stored cross-language rows
   on descendants at depth 2 or deeper, in BOTH directions, and deliberately does
   not emit them as the owner's or the member's facts.
@@ -91,14 +106,39 @@ a member's edge is never absorbed into the symbol's count.
 
 ## Measured cost
 
-Warm five-run p50/p95 on the declared tiers (raw runs in
-`validation/tools/bb_cross_language/LATENCY.json`): tiny fixture 8.3 / 8.6 ms;
-synthetic 97-file single-language repository (the absence path) 38.9 / 59.7 ms;
-reference index, default arguments: 7.6 / 7.8 ms for a single-copy name,
-112 / 169 ms for a name with 3,457 copies and 278 / 328 ms for 5,392 copies.
-The by-name statements and the depth count are index-driven on purpose; a naive
-form scanned the project's 820,040 relationship rows and took seconds per
-statement. The fixture-tier numbers are the regression baseline.
+Warm p50/p95 on the declared tiers, measured with the compiled entry
+(`node bin/bb`, startup subtracted — startup is **~1.2–1.7 s** on this machine and
+is not this tool's cost):
+
+| subject | work p50 | work p95 |
+| --- | --- | --- |
+| reference index (SampleApp, 981,122 relationships), `dispose` (223 copies) | **100 ms** | **304 ms** |
+| same, in-process handler (statements only) | **69 ms** | 1,271 ms (one loaded outlier) |
+| tiny fixture | 8.3 ms | 8.6 ms |
+| synthetic 97-file single-language repo (absence path) | 38.9 ms | 59.7 ms |
+
+The 2026-12-09 lane measured **11,476 ms** median for the same call; the raw runs
+for both states are in `validation/tools/bb_cross_language/results/`
+(`LATENCY-2026-12-10-after.json`). The three costs that made it slow were all
+PROJECT-WIDE scans, not copy fan-out — the whole 223-copy scan costs 103 ms:
+
+- the project-wide boundary join over the relationship table (~9.5 s),
+- `COUNT(*) … COALESCE(is_cross_language, 0) = 1` (~8.1 s), and
+- `MAX(time_updated) … COALESCE(…)` (~1.3 s).
+
+The two COALESCE predicates were the worst because wrapping the column in a
+function makes the predicate unindexable: SQLite ran `SCAN brain_relationship`
+over 981,122 rows to answer a constant-time question. The index-backed spelling
+`is_cross_language = 1` selects the identical rows (NULL and 0 both fail the test
+in either form) and takes **32 ms** and **0.4 ms** respectively. The project-wide
+denominator now comes from the phase record instead of a per-call scan, and
+`projectBoundarySource` says so; when the record predates the field the answer
+declares the denominator NOT ESTABLISHED (`null`) rather than paying 12–26 s to
+guess it.
+
+The fixture-tier numbers are the regression baseline. The by-name statements and
+the depth count are index-driven on purpose; a naive form scanned the project's
+820,040 relationship rows and took seconds per statement.
 
 ## Verifying this page
 

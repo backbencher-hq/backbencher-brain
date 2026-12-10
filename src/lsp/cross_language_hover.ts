@@ -1072,8 +1072,14 @@ export function symbolBoundaryGap(
  * TypeScript; a `.cjs` file IS JavaScript. Comparing raw labels — which this
  * module used to do — counts every tsx→ts edge as a language boundary and
  * contradicts the phase that writes the flag.
+ *
+ * Exported so every surface that asks "is this a boundary?" derives it the same
+ * way. The handler used to carry its own raw-label comparison and, on the
+ * reference store, reported 28 project-wide boundary edges of which ALL 28 were
+ * same-family false positives — a second definition answered with the same
+ * vocabulary as the first.
  */
-function LANGUAGE_FAMILY_EXPR(alias: string): string {
+export function LANGUAGE_FAMILY_EXPR(alias: string): string {
   const col = `lower(${alias}.language)`
   return `CASE ${col} WHEN 'tsx' THEN 'typescript' WHEN 'mts' THEN 'typescript' WHEN 'cts' THEN 'typescript'
           WHEN 'jsx' THEN 'javascript' WHEN 'mjs' THEN 'javascript' WHEN 'cjs' THEN 'javascript'

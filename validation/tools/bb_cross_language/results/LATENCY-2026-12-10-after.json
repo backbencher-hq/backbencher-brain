@@ -1,0 +1,42 @@
+{
+  "method": "node bin/bb (compiled dist). Paired: each 'work' value is a tool run minus a startup run measured immediately before it, interleaved in one process loop. BB_NO_AUTO_REFRESH=1.",
+  "runs": 9,
+  "symbol": "dispose",
+  "project": "7baab08fedaf7aa67a927f3908243a282e890c15 (SampleApp)",
+  "startup_ms": [
+    1240,
+    1726,
+    1355,
+    1191,
+    1199,
+    1492,
+    1358,
+    1320,
+    1058
+  ],
+  "tool_wall_ms": [
+    1569,
+    1681,
+    1389,
+    1380,
+    1299,
+    1533,
+    1632,
+    1321,
+    1362
+  ],
+  "work_ms": [
+    329,
+    -45,
+    35,
+    188,
+    100,
+    42,
+    274,
+    1,
+    304
+  ],
+  "work_median_ms": 100,
+  "work_p95_ms": 304,
+  "budget_ms": 5000
+}

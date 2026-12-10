@@ -32,8 +32,11 @@
 import type { ToolHandler } from "../shared"
 import { textResult } from "../shared"
 import { BrainDatabase } from "../../../brain/database"
-import { storedCrossLanguageFactsByName, resolveCrossLanguageName, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
+// LANGUAGE_FAMILY_EXPR is imported, never re-declared: the tool and the writer must
+// answer "is this a language boundary?" with ONE definition (XLNG-012).
+import { storedCrossLanguageFactsByName, resolveCrossLanguageName, symbolBoundaryGap, LANGUAGE_FAMILY_EXPR, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
 import { readCrossLanguagePhaseOutcome } from "../../../ast/cross-language-evidence"
+
 
 /** The refusal for an argument the declared schema does not allow. Kept in one
  *  place so the handler and the MCP argument validator cannot describe the same
@@ -76,64 +79,63 @@ function refusal(message: string) {
 function boundaryGapDeclaration(raw: any, projectId: string, symbol: string): {
   unmechanisedBoundaryEdges: number | null
   projectBoundaryEdges: number | null
+  projectBoundarySource: string
   note: string | null
 } | null {
   try {
-    // Count, in both directions, the stored edges touching any copy of this name
-    // whose endpoint files carry DIFFERENT language labels while the row itself
-    // is not flagged. This is the population the facts above cannot contain.
+    // XLNG-012 — THE SYMBOL-ARM AND THE PROJECT-ARM ARE BOTH NOW INDEX-BACKED.
     //
-    // XLNG-003 — SYMBOL-SCOPED, not a table scan. The first version joined the
-    // WHOLE relationship table and filtered on `ss.name = ? OR ts.name = ?`,
-    // which SQLite can only satisfy with `SCAN r` over all 980,916 rows
-    // (`EXPLAIN QUERY PLAN` on the reference store: `SCAN r` first, every join
-    // after it). Measured cost of that one statement: 43.4 s for the
-    // highest-degree symbol and 49.5 s for a symbol with no rows at all — the
-    // tool spent 91-120 s per call to answer a question about ONE name.
+    // What this used to do on every call, measured on the reference store
+    // (SampleApp: 981,122 relationship rows, 4 flagged):
     //
-    // The rewrite resolves the name to its copy ids FIRST (served by
-    // `brain_sym_proj_name_idx`, one seek per copy) and then walks the two
-    // index-backed directions, `brain_rel_proj_source_idx` and
-    // `brain_rel_proj_target_idx`, so only rows that actually touch a copy are
-    // ever read. UNION (not UNION ALL) counts a row once when a symbol is its
-    // own opposite end, which is what the old single-scan join did. Measured:
-    // 0.042 s on the same symbol that took 10.5 s, and 2.08 s on the
-    // 82,203-row `main` that took 43.4 s. Row-set equality is asserted by the
-    // gate on a symbol with a non-zero count, not by the timing alone.
-    const row = raw
-      .prepare(
-        `WITH copies(id) AS (
-           SELECT id FROM brain_symbol WHERE project_id = ? AND name = ?
-         )
-         SELECT COUNT(*) AS c FROM (
-           SELECT r.id
-             FROM brain_relationship r
-             JOIN copies c   ON c.id  = r.source_symbol_id
-             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
-             JOIN brain_file sf   ON sf.id = ss.file_id
-             JOIN brain_file tf   ON tf.id = ts.file_id
-            WHERE COALESCE(r.is_cross_language, 0) = 0
-              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
-              AND sf.language <> tf.language
-           UNION
-           SELECT r.id
-             FROM brain_relationship r
-             JOIN copies c   ON c.id  = r.target_symbol_id
-             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-             JOIN brain_symbol ts ON ts.id = r.target_symbol_id
-             JOIN brain_file sf   ON sf.id = ss.file_id
-             JOIN brain_file tf   ON tf.id = ts.file_id
-            WHERE COALESCE(r.is_cross_language, 0) = 0
-              AND sf.language IS NOT NULL AND tf.language IS NOT NULL
-              AND sf.language <> tf.language
-         )`,
-      )
-      .get(projectId, symbol) as { c?: number } | undefined
-    const unmechanised = Number(row?.c ?? 0)
-    // The project-wide total, so a symbol that happens to sit on none of these
-    // edges still learns that the gap exists rather than reading a clean zero.
-    const projRow = raw
+    //   · symbol arm        raw LANGUAGE-LABEL comparison, 0.6–3.0 s
+    //   · project arm       a project-wide join over 981k rows, 12.6 s
+    //   · storeFlagged      `COALESCE(is_cross_language,0) = 1` — COALESCE makes
+    //   · storeMaxWrite     the predicate UNINDEXABLE, so SQLite SCANs 981k rows:
+    //                       44.9 s and 44.7 s respectively, on EVERY call
+    //
+    // Total 11.5 s of work in the median case and 103 s observed under load — for a
+    // question about ONE name. The COALESCE scan is the single worst offender: it
+    // is a constant-time question ("how many rows carry the flag?") asked in a
+    // form that forbids the `brain_rel_cross_lang_idx` index from answering it.
+    //
+    // Three separate defects are fixed here:
+    //
+    //   1. WRONG COMPARISON. Comparing raw `sf.language <> tf.language` counts a
+    //      `.tsx` file importing a `.ts` file as a LANGUAGE BOUNDARY. Measured on
+    //      the reference store: the project arm reported 28 such edges and ALL 28
+    //      were same-family (tsx/ts, jsx/js, mjs/js) — i.e. every single one was a
+    //      false boundary under the writer's own definition, which compares
+    //      language FAMILIES (`LANG_FAMILY_SF/TF` in cross-language-evidence.ts).
+    //      The tool therefore contradicted the phase that writes the flag, which is
+    //      exactly the divergence the engine's `symbolBoundaryGap` comment names.
+    //
+    //   2. UNBOUNDED WORK. The symbol arm now delegates to the engine's own
+    //      `symbolBoundaryGap`: name → copy ids (one seek per copy on
+    //      `brain_sym_proj_name_idx`), then the two purpose-built
+    //      `(symbol_id, is_cross_language)` indexes. It never scans the table and it
+    //      is family-aware, so this surface and the writer finally answer the same
+    //      question.
+    //
+    //   3. A RECOMPUTED CENSUS. The project-wide denominator is not a per-symbol
+    //      fact; the phase that writes the flag already computes it
+    //      (`CrossLanguageEvidenceOutcome.languageConflicts`) and now PERSISTS it
+    //      (XLNG-012). This read takes it from the record instead of re-deriving it
+    //      on every question. When the record predates the field it is NULL and
+    //      declared as such — the answer says "not established", which is true,
+    //      rather than spending 12–26 s to turn it into a number.
+    //
+    // The unflagged denominator is then EXACT, not sampled:
+    //   unflagged = total family-conflicting edges (phase record, which has no
+    //               flag predicate) − flagged family-conflicting edges (a seek on
+    //               brain_rel_cross_lang_idx, which touches only the flagged rows).
+    // Both arms describe the store as of the same phase write; the answer's
+    // `consistency` block already declares that the picture can move afterwards.
+    const symbolGap = symbolBoundaryGap(raw, projectId, symbol)
+    const unmechanised = symbolGap ? symbolGap.unmechanisedBoundaryEdges : null
+
+    // Flagged family-conflicting edges: index-backed, touches only flagged rows.
+    const flaggedConflictRow = raw
       .prepare(
         `SELECT COUNT(*) AS c
            FROM brain_relationship r
@@ -142,18 +144,36 @@ function boundaryGapDeclaration(raw: any, projectId: string, symbol: string): {
            JOIN brain_symbol ts ON ts.id = r.target_symbol_id
            JOIN brain_file tf   ON tf.id = ts.file_id
           WHERE r.project_id = ?
-            AND COALESCE(r.is_cross_language, 0) = 0
+            AND r.is_cross_language = 1
             AND sf.language IS NOT NULL AND tf.language IS NOT NULL
-            AND sf.language <> tf.language`,
+            AND ${LANGUAGE_FAMILY_EXPR("sf")} <> ${LANGUAGE_FAMILY_EXPR("tf")}`,
       )
       .get(projectId) as { c?: number } | undefined
-    const projectBoundary = Number(projRow?.c ?? 0)
+    const flaggedConflicts = Number(flaggedConflictRow?.c ?? 0)
+
+    // The project census, from the phase that computed it (null when unrecorded).
+    const phase = readCrossLanguagePhaseOutcome(raw as any, projectId)
+    const totalConflicts = phase?.languageConflicts ?? null
+    const projectBoundary = totalConflicts === null ? null : Math.max(0, totalConflicts - flaggedConflicts)
+    const projectBoundarySource = totalConflicts === null
+      ? "unrecorded: this store's phase record predates the language-conflict census, so the project-wide denominator is NOT established for this call (re-deriving it costs a project-wide scan of the relationship table, measured 12.6-26.4 s, which this read will not spend on a per-symbol question)."
+      : `phase record (last_cross_language_phase): ${totalConflicts} family-conflicting edge(s) project-wide, minus ${flaggedConflicts} that carry a recorded bridge mechanism = ${projectBoundary} unflagged.`
+
+    if (unmechanised === null) {
+      return {
+        unmechanisedBoundaryEdges: null,
+        projectBoundaryEdges: projectBoundary,
+        projectBoundarySource,
+        note: `the unmechanised boundary population could not be measured for this call, so "no facts" is NOT established as "no boundary edges".`,
+      }
+    }
     if (unmechanised === 0) {
       return {
         unmechanisedBoundaryEdges: 0,
         projectBoundaryEdges: projectBoundary,
+        projectBoundarySource,
         note:
-          projectBoundary > 0
+          projectBoundary !== null && projectBoundary > 0
             ? `none of the ${projectBoundary} unflagged file-language boundary edge(s) in this project touch '${symbol}' — so the empty result here is about this symbol, not about a phase that never ran.`
             : null,
       }
@@ -161,10 +181,12 @@ function boundaryGapDeclaration(raw: any, projectId: string, symbol: string): {
     return {
       unmechanisedBoundaryEdges: unmechanised,
       projectBoundaryEdges: projectBoundary,
+      projectBoundarySource,
       note:
-        `${unmechanised} stored edge(s) touching '${symbol}' cross a FILE-LANGUAGE boundary but carry no recorded bridge mechanism, ` +
-        `so they are NOT in this answer and are not facts (${projectBoundary} such edge(s) project-wide). The cross-language column only ` +
-        `records a mechanism that a stored record names (import-path / ffi / subprocess / http-contract / generated-code); a bare-name ` +
+        `${unmechanised} stored edge(s) touching '${symbol}' cross a FILE-LANGUAGE-FAMILY boundary but carry no recorded bridge mechanism, ` +
+        `so they are NOT in this answer and are not facts` +
+        (projectBoundary === null ? ` (the project-wide denominator is not established for this store; see projectBoundarySource).` : ` (${projectBoundary} such edge(s) project-wide).`) +
+        ` The cross-language column only records a mechanism that a stored record names (import-path / include-chain / ffi / subprocess / http-contract / generated-code); a bare-name ` +
         `binding across languages is a spelling collision, not a bridge, and is deliberately not marked. Treat this count as the size of ` +
         `the UNEXPLAINED boundary population, not as missing evidence you can rely on.`,
     }
@@ -292,9 +314,22 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // with nothing saying which to believe. The store is the authority for "how
   // many flagged rows exist"; the record is kept beside it as the phase's claim,
   // and the disagreement is named rather than silently resolved.
+  // XLNG-012 — `is_cross_language = 1`, NOT `COALESCE(is_cross_language, 0) = 1`.
+  //
+  // The column is nullable, so the COALESCE form is the "careful" spelling — and it
+  // is exactly what made this statement unusable: wrapping the column in a function
+  // makes the predicate UNINDEXABLE, so SQLite falls back to `SCAN brain_relationship`
+  // over the whole table. Measured on the reference store (981,122 rows):
+  // **44.9 s** for the COALESCE form against **31.8 ms** for `is_cross_language = 1`
+  // (`EXPLAIN QUERY PLAN`: `SCAN brain_relationship` vs
+  // `SEARCH brain_relationship USING INDEX brain_rel_cross_lang_idx (is_cross_language=?)`).
+  // There is no semantic difference: NULL = 1 is NULL in both forms, which SQLite
+  // treats as false, so `COALESCE(col,0) = 1` and `col = 1` select identical row sets
+  // for every value in the column's domain (proved exhaustively over {NULL, 0, 1} in
+  // the gate, and on this store: 4 = 4).
   const storeFlagged = Number(
     (raw
-      .prepare("SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND COALESCE(is_cross_language, 0) = 1")
+      .prepare("SELECT COUNT(*) AS n FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1")
       .get(projectId) as { n?: number } | undefined)?.n ?? 0,
   )
   // XLNG-006 — DECLARE the consistency of this read. The counts below are taken
@@ -304,7 +339,9 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // `readTransaction` states that the statements were issued on one connection
   // with no interleaved write of our own.
   const storeWriteRow = raw
-    .prepare("SELECT MAX(time_updated) AS t FROM brain_relationship WHERE project_id = ? AND COALESCE(is_cross_language, 0) = 1")
+    // Same unindexable-COALESCE defect as `storeFlagged` above: measured 44.7 s vs
+    // 0.4 ms on the reference store, identical result.
+    .prepare("SELECT MAX(time_updated) AS t FROM brain_relationship WHERE project_id = ? AND is_cross_language = 1")
     .get(projectId) as { t?: number | null } | undefined
   const observedStoreWriteAt = typeof storeWriteRow?.t === "number" ? storeWriteRow.t : null
   const availability = phase === null
@@ -421,6 +458,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // when the probe could not run, which is "not established" rather than zero.
     unmechanisedBoundaryEdges: boundaryGap ? boundaryGap.unmechanisedBoundaryEdges : null,
     projectBoundaryEdges: boundaryGap ? boundaryGap.projectBoundaryEdges : null,
+    /** Where the project-wide denominator came from, so a null cannot be read as
+     *  "measured zero". XLNG-012: it is the phase record's census, not a
+     *  per-call project-wide scan. */
+    projectBoundarySource: boundaryGap ? boundaryGap.projectBoundarySource : null,
     boundaryGapNote: boundaryGap ? boundaryGap.note : `the unmechanised boundary population could not be measured for this call, so "no facts" is NOT established as "no boundary edges"`,
     deeperDescendantRowCount: result.deeperDescendantRowCount,
     deeperDescendantNote: result.deeperDescendantRowCount > 0
@@ -466,6 +507,75 @@ export const handler: ToolHandler = async (args, { projectId }) => {
             : `${result.storedRowCount} stored cross-language row(s) matched this name but none were emitted as facts. The rows exist; see the counts alongside this note.`
         })()
       : null,
+    // ── THE MACHINE-READABLE ABSENCE DECLARATION (XLNG-013) ──────────────────
+    //
+    // `declaredAbsent` is a boolean and `absenceNote` is prose. Neither is something
+    // a caller can branch on: this tool answered `facts: []` with NO `absence` field
+    // at all, while `bb_impact` publishes `absenceDeclaration {declaredAbsent,
+    // reason, detail}` and `bb_annotations` publishes a declared-absence shape. The
+    // registry description for this tool promises "declared absent when none", so a
+    // consumer that looked for a machine-readable cause found nothing and had to
+    // infer it from an empty array — the exact conflation `bb_annotations` was fixed
+    // for.
+    //
+    // `reason` names WHICH empty this is, because they are different facts:
+    //   no-stored-rows            the store was searched and holds no row (measured)
+    //   excluded-by-row-filters   rows DO exist, none could be emitted as a fact
+    //   phase-failed              the phase that WRITES such rows failed → unknown
+    //   phase-unrecorded          no phase outcome was ever recorded → unverified
+    //   phase-skipped             the last derived pass skipped the phase → stale
+    //   probe-failed              the store could not be queried at all → unknown
+    //
+    // `absence` is ALWAYS present (never omitted) when nothing was emitted, so
+    // "declared absent" is a property of the payload rather than of its wording.
+    absence: shownCount > 0
+      ? null
+      : (() => {
+          // PRECEDENCE: a MEASUREMENT about this symbol outranks a statement about the
+          // instrument. If the store was searched and holds rows for this name (or
+          // holds none after a search that could not have missed them), that is a fact
+          // about the code and is reported as one. `phase-unrecorded` / `phase-skipped`
+          // are claims about the phase RECORD, and a store written before that record
+          // existed is not evidence that the search was unreliable — it is simply a
+          // store whose provenance was not recorded. Only a FAILED phase makes the
+          // empty result genuinely uninterpretable, because then rows may be missing
+          // for a reason that is not about the code.
+          if (availability.status === "failed") {
+            return {
+              declaredAbsent: false,
+              reason: "phase-failed",
+              detail: `the cross-language phase that derives these rows failed (${availability.reason ?? "no reason recorded"}), so an empty fact list is NOT a measurement that no bridge exists. Reindex (or bb index --post) and ask again.`,
+              storeSearched: true,
+              rowsFound: result.storedRowCount,
+            }
+          }
+          if (!declaredAbsent) {
+            // Rows exist for this name but none reached the fact list.
+            const causes: string[] = []
+            if (result.unpairableRowCount > 0) causes.push(`${result.unpairableRowCount} unpairable (unpairableRowCount)`)
+            if (result.nameOnlyCandidateCount > 0) causes.push(`${result.nameOnlyCandidateCount} name-only candidates with no call site (nameOnlyCandidateCount)`)
+            if (result.excludedAssetRowCount > 0) causes.push(`${result.excludedAssetRowCount} pointing into a minified/vendor asset (excludedAssetRowCount)`)
+            return { declaredAbsent: false, reason: "excluded-by-row-filters", detail: `${result.storedRowCount} stored cross-language row(s) name ${answerName}, and none could be emitted as a fact: ${causes.join("; ") || "see the row counters"}. The rows exist; they are excluded by the rules named, not missing.`, storeSearched: true, rowsFound: result.storedRowCount }
+          }
+          // The store was searched and holds nothing for this name. That is a measured
+          // absence. The provenance caveat rides alongside it as `caveat` instead of
+          // replacing the reason: a reader still learns whether the phase that WRITES
+          // these rows is known to have run, without the measurement being downgraded
+          // to "unknown" by a missing bookkeeping record.
+          const caveat = availability.status === "unrecorded"
+            ? "No cross-language phase outcome is recorded for this project, so while the store genuinely holds no row for this name, whether a run has ever derived such rows here is UNVERIFIED. `availability.status` carries that separately."
+            : availability.status === "skipped"
+              ? `The last derived pass SKIPPED cross-language evidence (${availability.reason ?? "no reason recorded"}), so this empty list describes an earlier run.`
+              : null
+          return {
+            declaredAbsent: true,
+            reason: "no-stored-rows",
+            detail: `the store was searched for ${answerName}, for every indexed copy of it and for each copy's direct members, and holds no cross-language row: absence is a measurement here, not a guess.${result.deeperDescendantRowCount > 0 ? ` ${result.deeperDescendantRowCount} row(s) do sit on descendants at depth 2 or deeper and are deliberately not cascaded (deeperDescendantRowCount).` : ""}`,
+            caveat,
+            storeSearched: true,
+            rowsFound: 0,
+          }
+        })(),
     // The symbol is silent and its members are not. A caller reading only
     // declaredAbsent would otherwise assume the symbol itself is the connected one.
     silentItselfButNotItsMembers: ownShown.length === 0 && memberShown.length > 0,

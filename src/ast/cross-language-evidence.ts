@@ -1000,19 +1000,38 @@ export const CROSS_LANGUAGE_PHASE_META_KEY = "last_cross_language_phase"
 export function readCrossLanguagePhaseOutcome(
   rawDb: RawDb,
   projectId: string,
-): { outcome: "ok" | "failed" | "skipped"; reason: string | null; at: number | null; totalFlagged: number | null } | null {
+): {
+  outcome: "ok" | "failed" | "skipped"
+  reason: string | null
+  at: number | null
+  totalFlagged: number | null
+  /** XLNG-012: the project-wide language-conflict census the phase ALREADY computed.
+   *  Null when the record predates the field — a store written by an older build
+   *  measured it but did not persist it, and reporting a fresh count would mean
+   *  re-scanning the relationship table on every read (measured 12.6–26.4 s on the
+   *  reference store for exactly this number). The reader declares it null rather
+   *  than paying that. */
+  languageConflicts: number | null
+} | null {
   try {
     const row = rawDb
       .prepare(`SELECT value FROM brain_project_meta WHERE project_id = ? AND key = ?`)
       .get(projectId, CROSS_LANGUAGE_PHASE_META_KEY) as { value: string | null } | undefined
     if (!row?.value) return null
-    const parsed = JSON.parse(row.value) as { outcome?: string; reason?: string | null; at?: number; totalFlagged?: number }
+    const parsed = JSON.parse(row.value) as {
+      outcome?: string
+      reason?: string | null
+      at?: number
+      totalFlagged?: number
+      languageConflicts?: number
+    }
     const outcome = parsed.outcome === "failed" ? "failed" : parsed.outcome === "skipped" ? "skipped" : "ok"
     return {
       outcome,
       reason: parsed.reason ?? null,
       at: typeof parsed.at === "number" ? parsed.at : null,
       totalFlagged: typeof parsed.totalFlagged === "number" ? parsed.totalFlagged : null,
+      languageConflicts: typeof parsed.languageConflicts === "number" ? parsed.languageConflicts : null,
     }
   } catch {
     return null
@@ -1031,7 +1050,18 @@ export function writeCrossLanguagePhaseOutcome(
     outcome: failed ? "failed" : skipped ? "skipped" : "ok",
     reason: failed ? (outcome as { unavailable: string }).unavailable : skipped ? (outcome as { skipped: string }).skipped : null,
     at: Date.now(),
-    ...(failed || skipped ? {} : { totalFlagged: (outcome as CrossLanguageEvidenceOutcome).totalFlagged ?? 0 }),
+    ...(failed || skipped
+      ? {}
+      : {
+          totalFlagged: (outcome as CrossLanguageEvidenceOutcome).totalFlagged ?? 0,
+          // XLNG-012: persist the language-conflict census the phase had to compute
+          // anyway. Every read surface that wants "N boundary edges project-wide"
+          // otherwise re-derives it with a project-wide scan of the relationship
+          // table — measured 12.6 s (family-aware) to 26.4 s (raw labels) per CALL
+          // on the reference store. The phase already pays it once per index run;
+          // it must be recorded, not recomputed per question.
+          languageConflicts: (outcome as CrossLanguageEvidenceOutcome).languageConflicts ?? 0,
+        }),
   })
   try {
     rawDb
