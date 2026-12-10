@@ -1,0 +1,473 @@
+{
+  "store": ".tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db",
+  "corpus": ".corpus/nomad",
+  "goModule": "github.com/hashicorp/nomad",
+  "receipt": {
+    "brain_relationship_total": 405994,
+    "resolved_target_symbol_id_not_null": 122719,
+    "examined_go_source_rows": 93131,
+    "skipped_non_go_source": 29588,
+    "source_symbol_id_null_by_type": {}
+  },
+  "perType": {
+    "calls": {
+      "resolved": 20341,
+      "verifiedOK": 20059,
+      "wrong": 46,
+      "unverifiable": 236,
+      "decided": 20105,
+      "wrongRateOfDecided": 0.0022879880626709773,
+      "wrongRateOfResolved": 0.0022614424069613095,
+      "reasons": {
+        "ok": {},
+        "wrong": {
+          "qualified-wrong-package": 46
+        },
+        "unverifiable": {
+          "member-access-needs-receiver-typing": 236
+        }
+      },
+      "directions": {
+        "outbound_go_source": 20341,
+        "inbound_go_target_same_language": 20341,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": [
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/agent_endpoint.go:Profile:35:Profile:calls:61",
+          "type": "calls",
+          "src": "client/agent_endpoint.go:61",
+          "boundTo": "Profile",
+          "boundIn": "client/agent_endpoint.go",
+          "line": "resp, headers, err = pprof.Profile(args.Profile, args.Debug, args.GC)",
+          "expr": "pprof.Profile",
+          "why": "pprof.Profile names package command/agent/pprof, target is in client"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:TestEnvoyBootstrapHook_CommandFailed:613:Node:calls:666",
+          "type": "calls",
+          "src": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:666",
+          "boundTo": "Node",
+          "boundIn": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go",
+          "line": "}, consulNamespace, newMockAllocServicesClient(tg.Services[0], nil), mock.Node(), logger))",
+          "expr": "mock.Node",
+          "why": "mock.Node names package nomad/mock, target is in client/allocrunner/taskrunner"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:TestEnvoyBootstrapHook_Noop:579:Node:calls:592",
+          "type": "calls",
+          "src": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:592",
+          "boundTo": "Node",
+          "boundIn": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go",
+          "line": "}, consulNamespace, nil, mock.Node(), logger))",
+          "expr": "mock.Node",
+          "why": "mock.Node names package nomad/mock, target is in client/allocrunner/taskrunner"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:TestEnvoyBootstrapHook_PreflightFailed:711:Node:calls:769",
+          "type": "calls",
+          "src": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:769",
+          "boundTo": "Node",
+          "boundIn": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go",
+          "line": "}, consulNamespace, serviceClient, mock.Node(), logger))",
+          "expr": "mock.Node",
+          "why": "mock.Node names package nomad/mock, target is in client/allocrunner/taskrunner"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:TestEnvoyBootstrapHook_gateway_ok:497:Node:calls:520",
+          "type": "calls",
+          "src": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:520",
+          "boundTo": "Node",
+          "boundIn": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go",
+          "line": "require.NoError(t, serviceClient.RegisterWorkload(agentconsul.BuildAllocServices(mock.Node(), alloc, agentconsul.NoopRestarter())))",
+          "expr": "mock.Node",
+          "why": "mock.Node names package nomad/mock, target is in client/allocrunner/taskrunner"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:TestEnvoyBootstrapHook_grpcAddress:840:Node:calls:848",
+          "type": "calls",
+          "src": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go:848",
+          "boundTo": "Node",
+          "boundIn": "client/allocrunner/taskrunner/envoy_bootstrap_hook_test.go",
+          "line": "mock.Node(),",
+          "expr": "mock.Node",
+          "why": "mock.Node names package nomad/mock, target is in client/allocrunner/taskrunner"
+        }
+      ]
+    },
+    "contains": {
+      "resolved": 22891,
+      "verifiedOK": 22891,
+      "wrong": 0,
+      "unverifiable": 0,
+      "decided": 22891,
+      "wrongRateOfDecided": 0.0,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {}
+      },
+      "directions": {
+        "outbound_go_source": 22891,
+        "inbound_go_target_same_language": 22891,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "exports": {
+      "resolved": 10613,
+      "verifiedOK": 10494,
+      "wrong": 0,
+      "unverifiable": 119,
+      "decided": 10494,
+      "wrongRateOfDecided": 0.0,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {
+          "export-line-off-by-block": 119
+        }
+      },
+      "directions": {
+        "outbound_go_source": 10613,
+        "inbound_go_target_same_language": 10613,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "extends": {
+      "resolved": 41,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 41,
+      "decided": 0,
+      "wrongRateOfDecided": null,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {
+          "semantics-not-covered-by-this-pass": 41
+        }
+      },
+      "directions": {
+        "outbound_go_source": 41,
+        "inbound_go_target_same_language": 41,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "implements": {
+      "resolved": 279,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 279,
+      "decided": 0,
+      "wrongRateOfDecided": null,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {
+          "semantics-not-covered-by-this-pass": 279
+        }
+      },
+      "directions": {
+        "outbound_go_source": 279,
+        "inbound_go_target_same_language": 279,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "instantiates": {
+      "resolved": 2575,
+      "verifiedOK": 2569,
+      "wrong": 2,
+      "unverifiable": 4,
+      "decided": 2571,
+      "wrongRateOfDecided": 0.0007779074290159471,
+      "wrongRateOfResolved": 0.0007766990291262136,
+      "reasons": {
+        "ok": {},
+        "wrong": {
+          "member-access-bound-to-package-level-symbol": 2
+        },
+        "unverifiable": {
+          "member-access-needs-receiver-typing": 4
+        }
+      },
+      "directions": {
+        "outbound_go_source": 2575,
+        "inbound_go_target_same_language": 2575,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": [
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/api.go:ConfigureTLS:446:Config:instantiates:481",
+          "type": "instantiates",
+          "src": "api/api.go:481",
+          "boundTo": "Config",
+          "boundIn": "api/api.go",
+          "targetKind": "struct",
+          "line": "rootConfig := &rootcerts.Config{",
+          "expr": "rootcerts.Config",
+          "why": "a member access (`x.Config`) bound to a struct declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/logmon/plugin.go:LaunchLogMon:30:Plugin:instantiates:34",
+          "type": "instantiates",
+          "src": "client/logmon/plugin.go:34",
+          "boundTo": "Plugin",
+          "boundIn": "client/logmon/plugin.go",
+          "targetKind": "struct",
+          "line": "Plugins: map[string]plugin.Plugin{",
+          "expr": "plugin.Plugin",
+          "why": "a member access (`x.Plugin`) bound to a struct declared at package level"
+        }
+      ]
+    },
+    "mixes_in": {
+      "resolved": 773,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 773,
+      "decided": 0,
+      "wrongRateOfDecided": null,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {
+          "semantics-not-covered-by-this-pass": 773
+        }
+      },
+      "directions": {
+        "outbound_go_source": 773,
+        "inbound_go_target_same_language": 773,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "overrides": {
+      "resolved": 4,
+      "verifiedOK": 0,
+      "wrong": 0,
+      "unverifiable": 4,
+      "decided": 0,
+      "wrongRateOfDecided": null,
+      "wrongRateOfResolved": 0.0,
+      "reasons": {
+        "ok": {},
+        "wrong": {},
+        "unverifiable": {
+          "semantics-not-covered-by-this-pass": 4
+        }
+      },
+      "directions": {
+        "outbound_go_source": 4,
+        "inbound_go_target_same_language": 4,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": []
+    },
+    "references": {
+      "resolved": 14936,
+      "verifiedOK": 14547,
+      "wrong": 136,
+      "unverifiable": 253,
+      "decided": 14683,
+      "wrongRateOfDecided": 0.0092624123135599,
+      "wrongRateOfResolved": 0.009105516871987145,
+      "reasons": {
+        "ok": {},
+        "wrong": {
+          "member-access-bound-to-package-level-symbol": 25,
+          "target-name-absent-from-line": 52,
+          "qualified-by-external-import-but-bound-in-project": 15,
+          "qualified-wrong-package": 44
+        },
+        "unverifiable": {
+          "member-access-needs-receiver-typing": 122,
+          "line-imprecise-name-elsewhere-in-declaration": 82,
+          "only-callee-mentions-on-line": 49
+        }
+      },
+      "directions": {
+        "outbound_go_source": 14936,
+        "inbound_go_target_same_language": 14936,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": [
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/error_unexpected_response.go:newUnexpectedResponseError:39:unexpectedResponseErrorOption:references:39",
+          "type": "references",
+          "src": "api/error_unexpected_response.go:39",
+          "boundTo": "unexpectedResponseErrorOption",
+          "boundIn": "api/error_unexpected_response.go",
+          "targetKind": "type",
+          "line": "func newUnexpectedResponseError(src unexpectedResponseErrorSource, opts ...unexpectedResponseErrorOption) UnexpectedResponseError {",
+          "expr": null,
+          "why": "a member access (`x.unexpectedResponseErrorOption`) bound to a type declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/locks.go:Locks:40:LocksOption:references:40",
+          "type": "references",
+          "src": "api/locks.go:40",
+          "boundTo": "LocksOption",
+          "boundIn": "api/locks.go",
+          "targetKind": "type",
+          "line": "func (c *Client) Locks(wo WriteOptions, v Variable, opts ...LocksOption) (*Locks, error) {",
+          "expr": null,
+          "why": "a member access (`x.LocksOption`) bound to a type declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/locks.go:NewLockLeaser:236:LockLeaserOption:references:236",
+          "type": "references",
+          "src": "api/locks.go:236",
+          "boundTo": "LockLeaserOption",
+          "boundIn": "api/locks.go",
+          "targetKind": "type",
+          "line": "func (c *Client) NewLockLeaser(l Locker, opts ...LockLeaserOption) *LockLeaser {",
+          "expr": null,
+          "why": "a member access (`x.LockLeaserOption`) bound to a type declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/checks_hook.go:initialize:124:observers:references:137",
+          "type": "references",
+          "src": "client/allocrunner/checks_hook.go:137",
+          "boundTo": "observers",
+          "boundIn": "client/allocrunner/checks_hook.go",
+          "targetKind": "type",
+          "line": "h.observers = make(observers)",
+          "expr": null,
+          "why": "a member access (`x.observers`) bound to a type declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/tasklifecycle/coordinator.go:lifecycleStagePoststartEphemeral:68:lifecycleStage:references:68",
+          "type": "references",
+          "src": "client/allocrunner/tasklifecycle/coordinator.go:68",
+          "boundTo": "lifecycleStage",
+          "boundIn": "client/allocrunner/tasklifecycle/coordinator.go",
+          "line": "lifecycleStagePoststartEphemeral",
+          "expr": null,
+          "why": "the target name does not occur on the line the row points at"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:client/allocrunner/tasklifecycle/coordinator.go:lifecycleStagePoststartSidecar:72:lifecycleStage:references:72",
+          "type": "references",
+          "src": "client/allocrunner/tasklifecycle/coordinator.go:72",
+          "boundTo": "lifecycleStage",
+          "boundIn": "client/allocrunner/tasklifecycle/coordinator.go",
+          "line": "lifecycleStagePoststartSidecar",
+          "expr": null,
+          "why": "the target name does not occur on the line the row points at"
+        }
+      ]
+    },
+    "uses": {
+      "resolved": 20678,
+      "verifiedOK": 3940,
+      "wrong": 572,
+      "unverifiable": 16166,
+      "decided": 4512,
+      "wrongRateOfDecided": 0.12677304964539007,
+      "wrongRateOfResolved": 0.02766224973401683,
+      "reasons": {
+        "ok": {},
+        "wrong": {
+          "member-access-bound-to-package-level-symbol": 431,
+          "qualified-wrong-package": 138,
+          "qualified-by-external-import-but-bound-in-project": 3
+        },
+        "unverifiable": {
+          "member-access-needs-receiver-typing": 15587,
+          "only-callee-mentions-on-line": 569,
+          "no-line-number": 10
+        }
+      },
+      "directions": {
+        "outbound_go_source": 20678,
+        "inbound_go_target_same_language": 20678,
+        "inbound_go_target_cross_language_unjudged": 0
+      },
+      "wrongSamples": [
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:acl/acl.go:findClosestMatchingGlob:728:capabilitySet:uses:739",
+          "type": "uses",
+          "src": "acl/acl.go:739",
+          "boundTo": "capabilitySet",
+          "boundIn": "acl/acl.go",
+          "targetKind": "type",
+          "line": "return matchingGlobs[0].capabilitySet, true",
+          "expr": "matchingGlobs[0].capabilitySet",
+          "why": "a member access (`x.capabilitySet`) bound to a type declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:acl/policy.go:Parse:549:Policy:uses:573",
+          "type": "uses",
+          "src": "acl/policy.go:573",
+          "boundTo": "Policy",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "if ns.Policy != \"\" && !isPolicyValid(ns.Policy) {",
+          "expr": "ns.Policy",
+          "why": "a member access (`x.Policy`) bound to a struct declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:acl/policy.go:isValid:271:Policy:uses:272",
+          "type": "uses",
+          "src": "acl/policy.go:272",
+          "boundTo": "Policy",
+          "boundIn": "acl/policy.go",
+          "targetKind": "struct",
+          "line": "switch p.Policy {",
+          "expr": "p.Policy",
+          "why": "a member access (`x.Policy`) bound to a struct declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/acl.go:UpsertOneTimeToken:213:OneTimeToken:uses:222",
+          "type": "uses",
+          "src": "api/acl.go:222",
+          "boundTo": "OneTimeToken",
+          "boundIn": "api/acl.go",
+          "targetKind": "struct",
+          "line": "return resp.OneTimeToken, wm, nil",
+          "expr": "resp.OneTimeToken",
+          "why": "a member access (`x.OneTimeToken`) bound to a struct declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/consul.go:Canonicalize:68:SidecarTask:uses:74",
+          "type": "uses",
+          "src": "api/consul.go:74",
+          "boundTo": "SidecarTask",
+          "boundIn": "api/consul.go",
+          "targetKind": "struct",
+          "line": "cc.SidecarTask.Canonicalize()",
+          "expr": "cc.SidecarTask",
+          "why": "a member access (`x.SidecarTask`) bound to a struct declared at package level"
+        },
+        {
+          "row": "a34162e6b12cabecb3e7286e0bce59652cbf1331:rel:a34162e6b12cabecb3e7286e0bce59652cbf1331:api/event_stream.go:IsHeartbeat:166:Events:uses:167",
+          "type": "uses",
+          "src": "api/event_stream.go:167",
+          "boundTo": "Events",
+          "boundIn": "api/event_stream.go",
+          "targetKind": "struct",
+          "line": "return e.Index == 0 && len(e.Events) == 0",
+          "expr": "e.Events",
+          "why": "a member access (`x.Events`) bound to a struct declared at package level"
+        }
+      ]
+    }
+  },
+  "totals": {
+    "examined": 93131,
+    "ok": 74500,
+    "wrong": 756,
+    "unverifiable": 17875,
+    "decided": 75256,
+    "wrongRateOfDecided": 0.010045710641012012
+  }
+}
