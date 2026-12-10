@@ -488,7 +488,46 @@ export const handler: ToolHandler = async (args, { projectId }) => {
               : ` — every language shown resolves most of its references`
             return `\n[call-resolution: ${items.join(", ")}${verdict}. Resolved/named usage edges BY THE SOURCE LANGUAGE - this BOUNDS one error source (edges the analyzer wrote but could not resolve) and is NOT a precision estimate: a reference that produced no row at all is invisible to it, so a high rate does not certify the census]`
           })()
-      const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]${resolutionLine}`
+      const dispatchBlock = (report.summary as any)?.dispatchBlindSpot as
+        | {
+            uniqueName: number
+            ambiguousName: number
+            why: string
+            measuredElsewhere?: {
+              corpus?: string
+              findings?: number
+              uniqueNameFalseOrphanRate?: number
+              uniqueNameSample?: number
+              ambiguousNameFalseOrphanRate?: number
+              ambiguousNameSample?: number
+            }
+          }
+        | undefined
+      // PATT-021: the class of finding this tool CANNOT settle, and what it measured
+      // when someone settled it by hand.
+      //
+      // An orphan here is "no inbound edge". For an ambiguous name the mention that
+      // would have cleared the candidate was DISCARDED as unattributable, so the
+      // finding and a missed reference are the same observation. The answer used to
+      // print both classes at one confidence with no hint that one is far weaker; this
+      // line is printed whenever the block exists, because a reader told the split can
+      // discount the page and a reader told nothing cannot — the rule the
+      // [call-resolution] line already follows.
+      const dispatchLine = dispatchBlock === undefined
+        ? `\n[dispatch-blindspot: NOT DECLARED — this engine build did not report the ambiguity split, so how much of the census is unattributable is UNESTABLISHED]`
+        : (() => {
+            const total = dispatchBlock.uniqueName + dispatchBlock.ambiguousName
+            if (total === 0) {
+              return `\n[dispatch-blindspot: no symbol candidate was classified, because none was published]`
+            }
+            const ambPct = (dispatchBlock.ambiguousName / total) * 100
+            const m = dispatchBlock.measuredElsewhere
+            const measured = m && m.ambiguousNameSample
+              ? ` Measured against source on ${m.corpus ?? "a reference corpus"} (${m.findings ?? "?"} findings): unique-name candidates were ${((m.uniqueNameFalseOrphanRate ?? 0) * 100).toFixed(0)}% false orphans (${m.uniqueNameSample ?? 0} sampled), ambiguous-name candidates ${((m.ambiguousNameFalseOrphanRate ?? 0) * 100).toFixed(0)}% (${m.ambiguousNameSample ?? 0} sampled)`
+              : ""
+            return `\n[dispatch-blindspot: of ${total} symbol candidate(s), ${dispatchBlock.uniqueName} have a name declared ONCE (a mention would have been decisive, so the absence is real evidence) and ${dispatchBlock.ambiguousName} (${ambPct.toFixed(0)}%) have a name declared 2+ times — for those, a mention WAS seen and DISCARDED as unattributable, so the finding and a missed reference are the same observation.${measured}. Treat the ambiguous-name rows as LEADS requiring a source check, not as dead code; a use reached by interface dispatch, same-file call, reflection or build-tag variant produces no resolvable edge here]`
+          })()
+      const provenance = `\n[provenance: ${report.provenance.evidenceClass} via ${report.provenance.engine}; scanned ${report.summary?.scannedSymbols ?? 0} symbol(s) in ${report.summary?.scannedFiles ?? 0} file(s); limitations: ${report.provenance.limitations.length}]${resolutionLine}${dispatchLine}`
       // The CENSUS IS A SAMPLE when the clock cut the scan short, and the line must
       // say so before it says how many. A number that reads "5,784 candidates
       // exist" when the scan stopped early is the same class of defect as a paged

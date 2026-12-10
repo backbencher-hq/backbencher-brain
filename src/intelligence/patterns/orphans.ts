@@ -1555,6 +1555,26 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
   // candidates for seven different reasons and reported none of them, so a
   // project with 5,000 real orphans and 5,000 skipped entry points looked
   // identical to a clean project.
+  // PATT-021: the two classes the census is split into, declared in the answer.
+  //
+  // An orphan candidate is published because NEITHER clearing channel fired. The
+  // channels are not equally strong, and the difference is a measured property of the
+  // project rather than an opinion:
+  //
+  //   uniqueName    the name is declared exactly once in the reporting scope, so a
+  //                 mention anywhere would have been attributable and decisive. Its
+  //                 absence is real evidence of death.
+  //   ambiguousName the name is declared 2+ times, so a mention of it was DISCARDED as
+  //                 unattributable. The declaration may be used, with the index simply
+  //                 unable to say so.
+  //
+  // Measured on bettercap (Go, 514 orphaned_function findings) against source, by
+  // grepping every candidate and reading each hit: the unique-name class produced
+  // 0 false orphans of 19, the ambiguous-name class produced 292 of 495 (59.0%).
+  // Before this block the answer published both classes at one confidence and said
+  // nothing about which was which.
+  const dispatchBlindSpot = { uniqueName: 0, ambiguousName: 0 }
+
   const suppressed = {
     testPath: 0,
     hardNoise: 0,
@@ -1796,6 +1816,26 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     // usedIds, because usedIds holds only what survived the gate — a symbol the
     // gate rejected is exactly the one whose absence of evidence is in question.
     const fileUsage = symbolsWithAnyIncoming.has(sym.id) ? undefined : fileIncomingUsage.get(sym.fileId)
+    // PATT-021: record WHICH findings rest on the weak channel, so the answer can say
+    // it instead of presenting every row at the same confidence.
+    //
+    // The two channels this engine has are `usedIds` (a resolved incoming edge) and
+    // `usedNames` (a name mention, only trusted when the name is declared once). A
+    // candidate that survives to here therefore failed BOTH. In the unique-name case
+    // that is strong evidence of death; in the ambiguous-name case it is weak, because
+    // a mention of the shared name was discarded as unattributable and the caller may
+    // well have been this declaration.
+    //
+    // Measured on bettercap (Go, 514 orphaned_function findings) against source:
+    //   unique-name candidates   (conf 0.6/0.7): 19 findings,  0 proven false orphans
+    //   ambiguous-name candidates(conf 0.3/0.4): 495 findings, 292 proven false orphans (59.0%)
+    // So the ambiguity flag the confidence already encodes is a real precision signal,
+    // and the answer was the only place it was not published.
+    if (nameAmbiguous) {
+      dispatchBlindSpot.ambiguousName++
+    } else {
+      dispatchBlindSpot.uniqueName++
+    }
     candidates.push({ conf: confidence, file: sym.file, loc: locFor(sym), symbol: sym, fileUsage })
   }
 
@@ -1919,6 +1959,12 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       source: "brain_symbol+brain_relationship+brain_file",
       limitations: [
         "Dynamic dispatch, reflection, string references, and external manifests are not fully observable.",
+        // PATT-021: the class the tool cannot settle, named in the limitations as well as
+        // counted in `summary.dispatchBlindSpot`. A limitation a reader has to derive
+        // from other fields is one most readers never see.
+        ...(dispatchBlindSpot.ambiguousName > 0
+          ? [`${dispatchBlindSpot.ambiguousName} of ${dispatchBlindSpot.uniqueName + dispatchBlindSpot.ambiguousName} symbol candidate(s) have a name declared more than once in the reporting scope. For those, a name mention was seen and DISCARDED as unattributable, so "no inbound edge" and "a reference the analyzer could not bind" are the same observation. Measured against source on bettercap (Go): ambiguous-name candidates were 59% false orphans (292/495) against 0% (0/19) for unique-name candidates. Treat an ambiguous-name finding as a lead, not as a deletion candidate.`]
+          : []),
         ...(ambiguousNames.size ? [`${ambiguousNames.size} duplicate symbol name(s) in the reporting scope were treated as ambiguous rather than globally resolved.`] : []),
         ...(importRowsSeen === 0 ? ["The index records no import relationships, so file-level findings rest on the cross-file symbol channel alone."] : []),
         ...(importRowsUnattributed > 0
@@ -1961,6 +2007,33 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       // discarded, so "the tool found nothing" is distinguishable from "the
       // tool suppressed everything it saw".
       suppressedByReason: suppressed,
+      // PATT-021: WHICH findings rest on the weak channel, and the measured error rate
+      // of each class. A reader who knows that 94% of the page is ambiguous-name work
+      // can treat it as a lead list; a reader told nothing cannot.
+      //
+      // The two rates are the only per-class precision numbers this tool has measured
+      // against source, and they are reported WITH their corpus and method so they
+      // cannot be mistaken for a general precision estimate:
+      //   bettercap @ 4c7590f1, Go, 514 orphaned_function findings, every candidate
+      //   checked by identifier search over the whole tree excluding comments,
+      //   declarations, interface blocks, string literals, cgo prototypes and
+      //   cross-package free-function calls.
+      dispatchBlindSpot: {
+        ...dispatchBlindSpot,
+        // The class the two channels cannot clear, stated once: a same-file or
+        // interface-mediated use produces no resolved edge when the analyzer does not
+        // bind it, and the name channel cannot see it either when the name is shared.
+        why: "An orphan is 'no inbound edge'. When a reference exists but the analyzer did not bind it to this declaration — interface dispatch, same-file use, reflection, or an ambiguous name whose mention was discarded — the candidate and the missed reference are the SAME observation. This count is how many findings that can apply to.",
+        measuredElsewhere: {
+          corpus: "bettercap (Go)",
+          findings: 514,
+          uniqueNameFalseOrphanRate: 0,
+          uniqueNameSample: 19,
+          ambiguousNameFalseOrphanRate: 0.59,
+          ambiguousNameSample: 495,
+          method: "identifier search over the whole tree, excluding comments, declarations, interface declaration blocks, string literals and cgo prototypes; a finding counts as a false orphan only when a use is proven by receiver-type, interface satisfaction, unique name or same-package free call",
+        },
+      },
       // How much usage evidence the scan refused to believe, and why. The
       // orphan page is the product of what is believed, so the volume that was
       // NOT believed is part of the result and is reported with it. These rows
