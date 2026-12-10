@@ -766,3 +766,51 @@ kotlin receiver recorded:  super|super.greet    this|this.greet
 ```
 All four fixes are present in `dist/` and firing: override self-edge · java static-receiver rebind ·
 js import-provable rebind · kotlin receiver evidence.
+
+---
+
+## 15. `B-15` — THE OWNER-MEMBER ARM WAS DEAD, AND ITS "PROOF" WAS THE SYMPTOM (2026-12-09, 21:25)
+
+**The largest silent defect found in this campaign.** `member-owner-resolution.ts` is the pass that
+binds a member call to the declaration its receiver types. Its bind statement calls the shared
+`crossFileSql` derivation, and that helper interpolates `targetSymbolIdExpr` **twice** (`tgt IS NULL`
+and `src <> tgt`). Passing `"?"` emits two placeholders, so the statement has **four**; the call
+supplied **three**. better-sqlite3 throws; the function's own outer `catch` swallowed it.
+
+Consequence: **every binding this pass attempted failed.** The row stayed NULL — indistinguishable from
+an unresolved row — and every counter read zero because the increments sit *after* the throw. The
+function returned normally, so nothing upstream could notice.
+
+### It was introduced by a correct fix, and its verification proved the defect
+`c21bd174d` replaced a hand-written CASE with the shared derivation to fix a real NULL-source bug. It
+carried the OLD statement's argument count. Its commit message says:
+
+> REAL-CORPUS PROOF (apollo-server, 218 files): pre-fix wrong1=0 wrong0=819, post-fix wrong1=0
+> **wrong0=0** … Gate: BB INDEX: PASS, 41/41.
+
+**`wrong0 = 0` is exactly what a dead writer produces.** No bindings means no `is_cross_file` values to
+be wrong about. The gate passed because every check in it asks whether rows are WRONG; **not one asks
+whether the arm is ALIVE.**
+
+### The third instance today of one shape
+| id | shape | how it looked from outside |
+|---|---|---|
+| `S-7` | guard wired but never called | "store has nothing to refuse" |
+| `S-8` | guard built but `dist` stale | same |
+| `B-15` | guard runs, throws, is caught | same |
+
+All three are **indistinguishable from "nothing to do"**. A counter that is logged unconditionally is
+what makes each audible.
+
+### Verified
+- `resolution-fixes` **46/46 ALL PASS** (was 45/1; TS-T1 green for the first time)
+- real index, 1-file python fixture with `self.cfg.load(...)`: **1 owner-member row written**, where the
+  broken build wrote 0
+- rebuilt, fix present in `dist`
+
+### Still owed
+Every store indexed between `c21bd174d` (12-09 20:05) and this fix carries **zero** owner-member
+bindings. That includes the python and kotlin stores whose rates were published today. **Those rates
+are not invalidated — the pass being dead makes a store less resolved, not more wrong** — but each
+needs a re-index before its resolution counts are quoted, and the owner-member contribution has never
+been measured on a real corpus. That is the next task.
