@@ -198,13 +198,6 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
   // must not be smaller than what was sent. Each attempt that is still over
   // re-runs the engine with the difference removed; the loop is hard-bounded.
   let generated: Generated
-  try {
-    generated = await generate(requestedMaxTokens, true)
-  } catch (error: any) {
-    if (error instanceof DocRequestError) return textResult(error.message, true)
-    throw error
-  }
-  const compactTokens = (value: unknown): number => Math.ceil(JSON.stringify(value).length / 4)
   // ── THE ENGINE BUDGET MUST NOT DEPEND ON `limit` (DOC-010) ────────────────
   //
   // This used to adapt: generate at the caller's budget, measure the DECORATED
