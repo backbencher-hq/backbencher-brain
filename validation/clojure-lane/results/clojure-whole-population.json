@@ -1,0 +1,777 @@
+{
+ "store": ".tmp-un3/clojure/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f/brain.db",
+ "storeStatus": "complete",
+ "corpus": ".corpus3/clojure-clojurescript",
+ "edges": 44730,
+ "resolved": 24578,
+ "population": 24578,
+ "verdicts": {
+  "OK": 24430,
+  "STRUCTURAL": 83,
+  "UNVERIFIABLE": 3,
+  "WRONG": 62
+ },
+ "judged": 24492,
+ "wrong": 62,
+ "wrongRate": 0.0025314388371713214,
+ "wrongRateOfResolved": 0.0025225811701521687,
+ "perType": {
+  "contains": {
+   "OK": 7906,
+   "STRUCTURAL": 83,
+   "UNVERIFIABLE": 3
+  },
+  "calls": {
+   "OK": 11456,
+   "WRONG": 51
+  },
+  "imports": {
+   "OK": 554,
+   "WRONG": 5
+  },
+  "references": {
+   "OK": 3306,
+   "WRONG": 6
+  },
+  "exports": {
+   "OK": 184
+  },
+  "instantiates": {
+   "OK": 528
+  },
+  "uses": {
+   "OK": 209
+  },
+  "implements": {
+   "OK": 258
+  },
+  "overrides": {
+   "OK": 28
+  },
+  "renders": {
+   "OK": 1
+  }
+ },
+ "wrongRows": [
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/cljs/cljs/js.cljs:file->ns:38:demunge:calls:42",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "demunge",
+   "name": "demunge",
+   "target": "src/main/clojure/cljs/repl.cljc",
+   "source": "src/main/cljs/cljs/js.cljs",
+   "line": 42,
+   "why": "source cannot reach namespace 'cljs.repl' (not required) \u2014 binding to src/main/clojure/cljs/repl.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/cljs/cljs/source_map/base64_vlq.cljs:encode-val:31:bit-shift-right-zero-fill:calls:35",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "bit-shift-right-zero-fill",
+   "name": "bit-shift-right-zero-fill",
+   "target": "src/main/clojure/cljs/source_map/base64_vlq.clj",
+   "source": "src/main/cljs/cljs/source_map/base64_vlq.cljs",
+   "line": 35,
+   "why": "source cannot reach namespace 'cljs.source-map.base64-vlq' (not required) \u2014 binding to src/main/clojure/cljs/source_map/base64_vlq.clj"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/cljs/cljs/source_map/base64_vlq.cljs:encode-val:31:bit-shift-right-zero-fill:calls:40",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "bit-shift-right-zero-fill",
+   "name": "bit-shift-right-zero-fill",
+   "target": "src/main/clojure/cljs/source_map/base64_vlq.clj",
+   "source": "src/main/cljs/cljs/source_map/base64_vlq.cljs",
+   "line": 40,
+   "why": "source cannot reach namespace 'cljs.source-map.base64-vlq' (not required) \u2014 binding to src/main/clojure/cljs/source_map/base64_vlq.clj"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/cljs/cljs/spec/alpha.cljs:multi-spec-impl:548:mm:calls:555",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "mm",
+   "name": "mm",
+   "target": "src/test/cljs/cljs/spec_test.cljs",
+   "source": "src/main/cljs/cljs/spec/alpha.cljs",
+   "line": 555,
+   "why": "source cannot reach namespace 'cljs.spec-test' (not required) \u2014 binding to src/test/cljs/cljs/spec_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/clojure/cljs/analyzer.cljc:intern-macros:619:ns-interns:calls:627",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "ns-interns",
+   "name": "ns-interns",
+   "target": "src/main/clojure/cljs/analyzer/api.cljc",
+   "source": "src/main/clojure/cljs/analyzer.cljc",
+   "line": 627,
+   "why": "source cannot reach namespace 'cljs.analyzer.api' (not required) \u2014 binding to src/main/clojure/cljs/analyzer/api.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/clojure/cljs/vendor/cognitect/transit.clj:cljs.vendor.cognitect.transit:15:com.cognitect.transit:imports:20",
+   "rel": "imports",
+   "kind": "variable",
+   "spelling": "com.cognitect.transit",
+   "name": "transit",
+   "target": "src/main/clojure/cljs/analyzer.cljc",
+   "source": "src/main/clojure/cljs/vendor/cognitect/transit.clj",
+   "line": 20,
+   "why": "source cannot reach namespace 'cljs.analyzer' (not required) \u2014 binding to src/main/clojure/cljs/analyzer.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/main/clojure/cljs/vendor/cognitect/transit.clj:cljs.vendor.cognitect.transit:15:com.cognitect.transit:references:20",
+   "rel": "references",
+   "kind": "variable",
+   "spelling": "com.cognitect.transit",
+   "name": "transit",
+   "target": "src/main/clojure/cljs/analyzer.cljc",
+   "source": "src/main/clojure/cljs/vendor/cognitect/transit.clj",
+   "line": 20,
+   "why": "source cannot reach namespace 'cljs.analyzer' (not required) \u2014 binding to src/main/clojure/cljs/analyzer.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/iterator_test.cljs:seq-iter-match:12:-iterator:calls:14",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-iterator",
+   "name": "-iterator",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/iterator_test.cljs",
+   "line": 14,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc-n:calls:105",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc-n",
+   "name": "-assoc-n",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 105,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc-n:calls:106",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc-n",
+   "name": "-assoc-n",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 106,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc-n:calls:107",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc-n",
+   "name": "-assoc-n",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 107,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc:calls:92",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc",
+   "name": "-assoc",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 92,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc:calls:93",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc",
+   "name": "-assoc",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 93,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-assoc:calls:94",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-assoc",
+   "name": "-assoc",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 94,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-compare:calls:139",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-compare",
+   "name": "-compare",
+   "target": "src/test/cljs/cljs/new_new_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 139,
+   "why": "source cannot reach namespace 'cljs.new-new-test' (not required) \u2014 binding to src/test/cljs/cljs/new_new_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-conj:calls:53",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-conj",
+   "name": "-conj",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 53,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-conj:calls:54",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-conj",
+   "name": "-conj",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 54,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-contains-key?:calls:100",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-contains-key?",
+   "name": "-contains-key?",
+   "target": "src/test/cljs/cljs/core_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 100,
+   "why": "source cannot reach namespace 'cljs.core-test' (not required) \u2014 binding to src/test/cljs/cljs/core_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-contains-key?:calls:97",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-contains-key?",
+   "name": "-contains-key?",
+   "target": "src/test/cljs/cljs/core_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 97,
+   "why": "source cannot reach namespace 'cljs.core-test' (not required) \u2014 binding to src/test/cljs/cljs/core_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-contains-key?:calls:98",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-contains-key?",
+   "name": "-contains-key?",
+   "target": "src/test/cljs/cljs/core_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 98,
+   "why": "source cannot reach namespace 'cljs.core-test' (not required) \u2014 binding to src/test/cljs/cljs/core_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-contains-key?:calls:99",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-contains-key?",
+   "name": "-contains-key?",
+   "target": "src/test/cljs/cljs/core_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 99,
+   "why": "source cannot reach namespace 'cljs.core-test' (not required) \u2014 binding to src/test/cljs/cljs/core_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-count:calls:73",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-count",
+   "name": "-count",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 73,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-find:calls:118",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-find",
+   "name": "-find",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 118,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-find:calls:119",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-find",
+   "name": "-find",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 119,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-find:calls:120",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-find",
+   "name": "-find",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 120,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-find:calls:121",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-find",
+   "name": "-find",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 121,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-key:calls:20",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-key",
+   "name": "-key",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 20,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:33",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 33,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:34",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 34,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:35",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 35,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:36",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 36,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:39",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 39,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:40",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 40,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:41",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 41,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-lookup:calls:42",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 42,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:78",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 78,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:79",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 79,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:80",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 80,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:81",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 81,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:84",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 84,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:85",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 85,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:86",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 86,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-nth:calls:87",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-nth",
+   "name": "-nth",
+   "target": "src/test/cljs/cljs/destructuring_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 87,
+   "why": "source cannot reach namespace 'cljs.destructuring-test' (not required) \u2014 binding to src/test/cljs/cljs/destructuring_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-reduce:calls:111",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-reduce",
+   "name": "-reduce",
+   "target": "src/main/cljs/clojure/core/reducers.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 111,
+   "why": "source cannot reach namespace 'clojure.core.reducers' (not required) \u2014 binding to src/main/cljs/clojure/core/reducers.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-reduce:calls:113",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-reduce",
+   "name": "-reduce",
+   "target": "src/main/cljs/clojure/core/reducers.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 113,
+   "why": "source cannot reach namespace 'clojure.core.reducers' (not required) \u2014 binding to src/main/cljs/clojure/core/reducers.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-rseq:calls:69",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-rseq",
+   "name": "-rseq",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 69,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/map_entry_test.cljs:map-entry-interface-tests:13:-seq:calls:65",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-seq",
+   "name": "-seq",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs/cljs/map_entry_test.cljs",
+   "line": 65,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/cljs/predicates_test.cljs:cljs.predicates-test:9:array:calls:29",
+   "rel": "calls",
+   "kind": "variable",
+   "spelling": "array",
+   "name": "array",
+   "target": "src/test/cljs/cljs/npm_deps_test.cljs",
+   "source": "src/test/cljs/cljs/predicates_test.cljs",
+   "line": 29,
+   "why": "source cannot reach namespace 'cljs.npm-deps-test' (not required) \u2014 binding to src/test/cljs/cljs/npm_deps_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/lite_test_runner.cljs:lite-test-runner:9:run-tests:calls:76",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "run-tests",
+   "name": "run-tests",
+   "target": "src/test/self/self_parity/test.cljs",
+   "source": "src/test/cljs/lite_test_runner.cljs",
+   "line": 76,
+   "why": "source cannot reach namespace 'self-parity.test' (not required) \u2014 binding to src/test/self/self_parity/test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs/test_runner.cljs:test-runner:9:run-tests:calls:76",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "run-tests",
+   "name": "run-tests",
+   "target": "src/test/self/self_parity/test.cljs",
+   "source": "src/test/cljs/test_runner.cljs",
+   "line": 76,
+   "why": "source cannot reach namespace 'self-parity.test' (not required) \u2014 binding to src/test/self/self_parity/test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/cljs_3311_regress/core.cljs:cljs-3311-regress.core:1:run-tests:calls:5",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "run-tests",
+   "name": "run-tests",
+   "target": "src/test/self/self_parity/test.cljs",
+   "source": "src/test/cljs_build/cljs_3311_regress/core.cljs",
+   "line": 5,
+   "why": "source cannot reach namespace 'self-parity.test' (not required) \u2014 binding to src/test/self/self_parity/test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/emit_node_requires_test/native_modules.cljs:emit-node-requires-test.native-modules:1:path:imports:2",
+   "rel": "imports",
+   "kind": "variable",
+   "spelling": "path",
+   "name": "path",
+   "target": "samples/nodels.cljs",
+   "source": "src/test/cljs_build/emit_node_requires_test/native_modules.cljs",
+   "line": 2,
+   "why": "source cannot reach namespace 'nodels' (not required) \u2014 binding to samples/nodels.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/emit_node_requires_test/native_modules.cljs:emit-node-requires-test.native-modules:1:path:references:2",
+   "rel": "references",
+   "kind": "variable",
+   "spelling": "path",
+   "name": "path",
+   "target": "samples/nodels.cljs",
+   "source": "src/test/cljs_build/emit_node_requires_test/native_modules.cljs",
+   "line": 2,
+   "why": "source cannot reach namespace 'nodels' (not required) \u2014 binding to samples/nodels.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/emit_node_requires_test/native_modules.cljs:emit-node-requires-test.native-modules:1:path:references:6",
+   "rel": "references",
+   "kind": "variable",
+   "spelling": "path",
+   "name": "path",
+   "target": "samples/nodels.cljs",
+   "source": "src/test/cljs_build/emit_node_requires_test/native_modules.cljs",
+   "line": 6,
+   "why": "source cannot reach namespace 'nodels' (not required) \u2014 binding to samples/nodels.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/foreign_libs/core.cljs:foreign-libs.core:9:thirdparty.add:imports:10",
+   "rel": "imports",
+   "kind": "function",
+   "spelling": "thirdparty.add",
+   "name": "add",
+   "target": "src/test/cljs/cljs/keyword_macros.clj",
+   "source": "src/test/cljs_build/foreign_libs/core.cljs",
+   "line": 10,
+   "why": "source cannot reach namespace 'cljs.keyword-macros' (not required) \u2014 binding to src/test/cljs/cljs/keyword_macros.clj"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/foreign_libs/core.cljs:foreign-libs.core:9:thirdparty.add:references:10",
+   "rel": "references",
+   "kind": "function",
+   "spelling": "thirdparty.add",
+   "name": "add",
+   "target": "src/test/cljs/cljs/keyword_macros.clj",
+   "source": "src/test/cljs_build/foreign_libs/core.cljs",
+   "line": 10,
+   "why": "source cannot reach namespace 'cljs.keyword-macros' (not required) \u2014 binding to src/test/cljs/cljs/keyword_macros.clj"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/loader_test/foo.cljs:loader-test.foo:1:foreign.a:imports:5",
+   "rel": "imports",
+   "kind": "property",
+   "spelling": "foreign.a",
+   "name": "a",
+   "target": "src/test/cljs_build/cljs_3284/bean.cljs",
+   "source": "src/test/cljs_build/loader_test/foo.cljs",
+   "line": 5,
+   "why": "source cannot reach namespace 'cljs-3284.bean' (not required) \u2014 binding to src/test/cljs_build/cljs_3284/bean.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/loader_test/foo.cljs:loader-test.foo:1:foreign.a:references:5",
+   "rel": "references",
+   "kind": "property",
+   "spelling": "foreign.a",
+   "name": "a",
+   "target": "src/test/cljs_build/cljs_3284/bean.cljs",
+   "source": "src/test/cljs_build/loader_test/foo.cljs",
+   "line": 5,
+   "why": "source cannot reach namespace 'cljs-3284.bean' (not required) \u2014 binding to src/test/cljs_build/cljs_3284/bean.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/loader_test/foo.cljs:loader-test.foo:1:foreign.b:imports:6",
+   "rel": "imports",
+   "kind": "property",
+   "spelling": "foreign.b",
+   "name": "b",
+   "target": "src/test/cljs/data_readers_test/records.cljc",
+   "source": "src/test/cljs_build/loader_test/foo.cljs",
+   "line": 6,
+   "why": "source cannot reach namespace 'data-readers-test.records' (not required) \u2014 binding to src/test/cljs/data_readers_test/records.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/loader_test/foo.cljs:loader-test.foo:1:foreign.b:references:6",
+   "rel": "references",
+   "kind": "property",
+   "spelling": "foreign.b",
+   "name": "b",
+   "target": "src/test/cljs/data_readers_test/records.cljc",
+   "source": "src/test/cljs_build/loader_test/foo.cljs",
+   "line": 6,
+   "why": "source cannot reach namespace 'data-readers-test.records' (not required) \u2014 binding to src/test/cljs/data_readers_test/records.cljc"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/cljs_build/trivial/core2.cljs:trivial.core2:1:-lookup:calls:3",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "-lookup",
+   "name": "-lookup",
+   "target": "src/test/cljs/cljs/extend_to_native_test.cljs",
+   "source": "src/test/cljs_build/trivial/core2.cljs",
+   "line": 3,
+   "why": "source cannot reach namespace 'cljs.extend-to-native-test' (not required) \u2014 binding to src/test/cljs/cljs/extend_to_native_test.cljs"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:src/test/self/self_host/test.cljs:-main:1620:run-tests:calls:1621",
+   "rel": "calls",
+   "kind": "function",
+   "spelling": "run-tests",
+   "name": "run-tests",
+   "target": "src/test/self/self_parity/test.cljs",
+   "source": "src/test/self/self_host/test.cljs",
+   "line": 1621,
+   "why": "source cannot reach namespace 'self-parity.test' (not required) \u2014 binding to src/test/self/self_parity/test.cljs"
+  }
+ ],
+ "unverifiable": [
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:pom.template.xml:project:1:default:contains:1",
+   "rel": "contains",
+   "target": "pom.template.xml",
+   "why": "default xmlns has no name to match (analyzer label)"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:pom.xml:project:1:default:contains:1",
+   "rel": "contains",
+   "target": "pom.xml",
+   "why": "default xmlns has no name to match (analyzer label)"
+  },
+  {
+   "id": "5dbb05e1d5d80d506223c7524a20e0e7db02063f:rel:5dbb05e1d5d80d506223c7524a20e0e7db02063f:resources/cljs-logo.svg:svg:6:default:contains:6",
+   "rel": "contains",
+   "target": "resources/cljs-logo.svg",
+   "why": "default xmlns has no name to match (analyzer label)"
+  }
+ ],
+ "control": {
+  "planted": 28,
+  "detected": 28,
+  "rate": 100.0,
+  "shapes": {
+   "wrong_file": 14,
+   "wrong_binding": 14
+  },
+  "failures": [],
+  "passed": true
+ },
+ "corpusControl": {
+  "planted": 30,
+  "detected": 30,
+  "rate": 100.0,
+  "failures": [],
+  "passed": true
+ }
+}

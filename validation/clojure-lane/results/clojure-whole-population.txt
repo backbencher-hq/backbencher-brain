@@ -1,0 +1,124 @@
+store            : .tmp-un3/clojure/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f/brain.db
+store status     : complete
+files / symbols  : 382 / 10090
+edges            : 44730
+resolved         : 24578
+corpus root      : .corpus3/clojure-clojurescript
+rows to judge    : 24578
+
+================================================================================================
+TYPE               JUDGED         OK      WRONG    UNVERIF     STRUCT
+------------------------------------------------------------------------------------------------
+calls               11507      11456         51          0          0   0.443%
+contains             7906       7906          0          3         83   0.000%
+references           3312       3306          6          0          0   0.181%
+imports               559        554          5          0          0   0.894%
+instantiates          528        528          0          0          0   0.000%
+implements            258        258          0          0          0   0.000%
+uses                  209        209          0          0          0   0.000%
+exports               184        184          0          0          0   0.000%
+overrides              28         28          0          0          0   0.000%
+renders                 1          1          0          0          0   0.000%
+------------------------------------------------------------------------------------------------
+TOTAL               24492      24430         62          3         83
+================================================================================================
+WRONG RATE       0.2531%  (62 WRONG of 24492 judged)
+                 0.2523% of all 24578 resolved rows
+
+CONTROL 1/2 — store tamper: plant 30 x2 known-wrong bindings in a store COPY.
+  planted wrong_file       14
+  planted wrong_binding    14
+  detected                28
+  detection rate          100.00%
+  CONTROL PASSED
+
+CONTROL 2/2 — CORPUS tamper: break 30 declarations in a corpus COPY, store untouched.
+  (this is the control that proves the checker reads SOURCE, not the store)
+  planted                 30
+  detected                30
+  detection rate          100.00%
+  CONTROL PASSED
+
+WRONG rows (every one, for source verification):
+  calls       function   'demunge'              -> src/main/clojure/cljs/repl.cljc   [source cannot reach namespace 'cljs.repl' (not required) — binding to src/main/clojure/cljs/repl.cljc]
+  calls       function   'bit-shift-right-zero- -> src/main/clojure/cljs/source_map/base64_vlq.clj   [source cannot reach namespace 'cljs.source-map.base64-vlq' (not required) — binding to src/main/clojure/cljs/source_map/base64_vlq.clj]
+  calls       function   'bit-shift-right-zero- -> src/main/clojure/cljs/source_map/base64_vlq.clj   [source cannot reach namespace 'cljs.source-map.base64-vlq' (not required) — binding to src/main/clojure/cljs/source_map/base64_vlq.clj]
+  calls       function   'mm'                   -> src/test/cljs/cljs/spec_test.cljs   [source cannot reach namespace 'cljs.spec-test' (not required) — binding to src/test/cljs/cljs/spec_test.cljs]
+  calls       function   'ns-interns'           -> src/main/clojure/cljs/analyzer/api.cljc   [source cannot reach namespace 'cljs.analyzer.api' (not required) — binding to src/main/clojure/cljs/analyzer/api.cljc]
+  imports     variable   'com.cognitect.transit -> src/main/clojure/cljs/analyzer.cljc   [source cannot reach namespace 'cljs.analyzer' (not required) — binding to src/main/clojure/cljs/analyzer.cljc]
+  references  variable   'com.cognitect.transit -> src/main/clojure/cljs/analyzer.cljc   [source cannot reach namespace 'cljs.analyzer' (not required) — binding to src/main/clojure/cljs/analyzer.cljc]
+  calls       function   '-iterator'            -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc-n'             -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc-n'             -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc-n'             -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc'               -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc'               -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-assoc'               -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-compare'             -> src/test/cljs/cljs/new_new_test.cljs   [source cannot reach namespace 'cljs.new-new-test' (not required) — binding to src/test/cljs/cljs/new_new_test.cljs]
+  calls       function   '-conj'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-conj'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-contains-key?'       -> src/test/cljs/cljs/core_test.cljs   [source cannot reach namespace 'cljs.core-test' (not required) — binding to src/test/cljs/cljs/core_test.cljs]
+  calls       function   '-contains-key?'       -> src/test/cljs/cljs/core_test.cljs   [source cannot reach namespace 'cljs.core-test' (not required) — binding to src/test/cljs/cljs/core_test.cljs]
+  calls       function   '-contains-key?'       -> src/test/cljs/cljs/core_test.cljs   [source cannot reach namespace 'cljs.core-test' (not required) — binding to src/test/cljs/cljs/core_test.cljs]
+  calls       function   '-contains-key?'       -> src/test/cljs/cljs/core_test.cljs   [source cannot reach namespace 'cljs.core-test' (not required) — binding to src/test/cljs/cljs/core_test.cljs]
+  calls       function   '-count'               -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-find'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-find'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-find'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-find'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-key'                 -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-nth'                 -> src/test/cljs/cljs/destructuring_test.cljs   [source cannot reach namespace 'cljs.destructuring-test' (not required) — binding to src/test/cljs/cljs/destructuring_test.cljs]
+  calls       function   '-reduce'              -> src/main/cljs/clojure/core/reducers.cljs   [source cannot reach namespace 'clojure.core.reducers' (not required) — binding to src/main/cljs/clojure/core/reducers.cljs]
+  calls       function   '-reduce'              -> src/main/cljs/clojure/core/reducers.cljs   [source cannot reach namespace 'clojure.core.reducers' (not required) — binding to src/main/cljs/clojure/core/reducers.cljs]
+  calls       function   '-rseq'                -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   '-seq'                 -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       variable   'array'                -> src/test/cljs/cljs/npm_deps_test.cljs   [source cannot reach namespace 'cljs.npm-deps-test' (not required) — binding to src/test/cljs/cljs/npm_deps_test.cljs]
+  calls       function   'run-tests'            -> src/test/self/self_parity/test.cljs   [source cannot reach namespace 'self-parity.test' (not required) — binding to src/test/self/self_parity/test.cljs]
+  calls       function   'run-tests'            -> src/test/self/self_parity/test.cljs   [source cannot reach namespace 'self-parity.test' (not required) — binding to src/test/self/self_parity/test.cljs]
+  calls       function   'run-tests'            -> src/test/self/self_parity/test.cljs   [source cannot reach namespace 'self-parity.test' (not required) — binding to src/test/self/self_parity/test.cljs]
+  imports     variable   'path'                 -> samples/nodels.cljs   [source cannot reach namespace 'nodels' (not required) — binding to samples/nodels.cljs]
+  references  variable   'path'                 -> samples/nodels.cljs   [source cannot reach namespace 'nodels' (not required) — binding to samples/nodels.cljs]
+  references  variable   'path'                 -> samples/nodels.cljs   [source cannot reach namespace 'nodels' (not required) — binding to samples/nodels.cljs]
+  imports     function   'thirdparty.add'       -> src/test/cljs/cljs/keyword_macros.clj   [source cannot reach namespace 'cljs.keyword-macros' (not required) — binding to src/test/cljs/cljs/keyword_macros.clj]
+  references  function   'thirdparty.add'       -> src/test/cljs/cljs/keyword_macros.clj   [source cannot reach namespace 'cljs.keyword-macros' (not required) — binding to src/test/cljs/cljs/keyword_macros.clj]
+  imports     property   'foreign.a'            -> src/test/cljs_build/cljs_3284/bean.cljs   [source cannot reach namespace 'cljs-3284.bean' (not required) — binding to src/test/cljs_build/cljs_3284/bean.cljs]
+  references  property   'foreign.a'            -> src/test/cljs_build/cljs_3284/bean.cljs   [source cannot reach namespace 'cljs-3284.bean' (not required) — binding to src/test/cljs_build/cljs_3284/bean.cljs]
+  imports     property   'foreign.b'            -> src/test/cljs/data_readers_test/records.cljc   [source cannot reach namespace 'data-readers-test.records' (not required) — binding to src/test/cljs/data_readers_test/records.cljc]
+  references  property   'foreign.b'            -> src/test/cljs/data_readers_test/records.cljc   [source cannot reach namespace 'data-readers-test.records' (not required) — binding to src/test/cljs/data_readers_test/records.cljc]
+  calls       function   '-lookup'              -> src/test/cljs/cljs/extend_to_native_test.cljs   [source cannot reach namespace 'cljs.extend-to-native-test' (not required) — binding to src/test/cljs/cljs/extend_to_native_test.cljs]
+  calls       function   'run-tests'            -> src/test/self/self_parity/test.cljs   [source cannot reach namespace 'self-parity.test' (not required) — binding to src/test/self/self_parity/test.cljs]
+
+UNVERIFIABLE rows (never counted as OK):
+      3  default xmlns has no name to match (analyzer label)
+    contains    pom.template.xml -> pom.template.xml [default xmlns has no name to match (analyzer label)]
+    contains    pom.xml -> pom.xml [default xmlns has no name to match (analyzer label)]
+    contains    resources/cljs-logo.svg -> resources/cljs-logo.svg [default xmlns has no name to match (analyzer label)]
+
+STRUCTURAL rows (excluded, counted — not folded into OK):
+     12  item_0
+     11  item_1
+     11  item_2
+     11  item_3
+      9  code_block
+      8  item_4
+      7  item_5
+      6  item_6
+      2  code_block#2
+      1  code_block#3
+
+wrote validation/clojure-lane/results/clojure-whole-population.json
