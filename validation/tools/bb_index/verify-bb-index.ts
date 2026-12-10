@@ -173,7 +173,7 @@ function build(): void {
  * different bug from a 0 that means "I could not tell", and one combined number hides which
  * one regressed.
  */
-function crossFileViolations(): { wrong1: number; wrong0: number; rows: number } {
+function crossFileViolations(): { wrong1: number; wrong0: number; rows: number; undecidable: number } {
   const d = new Database(dbPath()!, { readonly: true })
   try {
     const rows = d.prepare(`
@@ -193,10 +193,11 @@ function crossFileViolations(): { wrong1: number; wrong0: number; rows: number }
       )
       SELECT
         COUNT(*) AS rows,
+        SUM(CASE WHEN srcFile IS NULL OR tgtFile IS NULL THEN 1 ELSE 0 END) AS undecidable,
         SUM(CASE WHEN srcFile IS NOT NULL AND tgtFile IS NOT NULL AND stored = 1 AND srcFile = tgtFile THEN 1 ELSE 0 END) AS wrong1,
         SUM(CASE WHEN srcFile IS NOT NULL AND tgtFile IS NOT NULL AND stored = 0 AND srcFile <> tgtFile THEN 1 ELSE 0 END) AS wrong0
       FROM j`).get() as any
-    return { wrong1: Number(rows.wrong1 ?? 0), wrong0: Number(rows.wrong0 ?? 0), rows: Number(rows.rows ?? 0) }
+    return { wrong1: Number(rows.wrong1 ?? 0), wrong0: Number(rows.wrong0 ?? 0), rows: Number(rows.rows ?? 0), undecidable: Number(rows.undecidable ?? 0) }
   } finally { d.close() }
 }
 
@@ -245,7 +246,7 @@ const main = () => {
   // regression. The invariant is the property: the flag must agree with the row's own
   // files, after every path, in BOTH directions.
   const inv = crossFileViolations()
-  check("IDX-016", "the invariant is not vacuous (there are rows to judge)", inv.rows > 0, `rows=${inv.rows}`)
+  check("IDX-016", "the invariant is not vacuous (there are rows to judge)", inv.rows - inv.undecidable > 0, `rows=${inv.rows} undecidable=${inv.undecidable}`)
   check("IDX-016", "no row claims \"across files\" when both endpoints are the same file", inv.wrong1 === 0, `wrong1=${inv.wrong1}`)
   check("IDX-017", "no row claims \"same file\" when its endpoints differ", inv.wrong0 === 0, `wrong0=${inv.wrong0}`)
 

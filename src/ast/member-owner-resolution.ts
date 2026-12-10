@@ -65,6 +65,7 @@
 
 /** Kinds a class-like declaration can be, for the owner lookup. */
 import { createPhpMemberResolver } from "./php-member-dispatch"
+import { crossFileSql } from "../brain/cross-file"
 import { BINDING_SEP } from "./types"
 
 const CLASS_LIKE = ["class", "interface", "trait", "enum"] as const
@@ -567,9 +568,15 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     const update = rawDb.prepare(
       `UPDATE brain_relationship
           SET target_symbol_id = ?,
-              is_cross_file = CASE WHEN (SELECT file_id FROM brain_symbol WHERE id = ?)
-                                   != (SELECT file_id FROM brain_symbol WHERE id = brain_relationship.source_symbol_id)
-                                   THEN 1 ELSE 0 END,
+              -- IDX-017: the same NULL-source bug as the resolution arms. A FILE-LEVEL row
+              -- has no source_symbol_id, so the right-hand subquery yields NULL and the
+              -- inequality yields NULL -- which the CASE's ELSE turned into 0, claiming
+              -- "same file" for a row whose target can be in another file entirely.
+              -- Measured on a fresh apollo-server build: 164 of the 256 remaining wrong0
+              -- rows were bound by THIS arm (bindingBasis = owner-member), which is what
+              -- made the shared derivation alone insufficient.
+              is_cross_file = ${crossFileSql({ sourceSymbolIdExpr: "brain_relationship.source_symbol_id", sourceExternalExpr: "brain_relationship.source_external", projectIdExpr: "brain_relationship.project_id", targetSymbolIdExpr: "?" })},
+
               metadata = json_set(${MARKER_CLEAR_ON_BIND}, '$.bindingBasis', 'owner-member')
         WHERE id = ? ${opts.reconcile ? "" : "AND target_symbol_id IS NULL"}`,
     )
