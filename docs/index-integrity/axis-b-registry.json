@@ -302,6 +302,31 @@
         "instantiates": "0.000% (0/48)"
       },
       "note": "FIRST MEASUREMENT. Solidity was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-13). 34 WRONG of 26,579 decided = 0.128%, ALL ONE CLASS: `calls` rows bound to a state variable with no getter. The correct target exists in every case audited.\n\nTHE CHECKER WAS WRONG SIX TIMES BEFORE THE STORE WAS, and the first published rate would have been 2.600% - 20x too high. Found by reading its own wrong_samples, not by reasoning: (1) it required `(` to follow the name and Solidity writes `f{value: x}(...)`, 50 rows; (2) it read only line_start of a target whose declaration wraps, 330 rows; (3) the overrides branch sat AFTER a gate that always fired, so it was dead code printing a number, 171 rows; (4) the classifier rejected array types so `address[] public actors` looked non-callable, 66 rows; (5) public-detection split on a bare `=`, and a mapping contains `=>`; (6) the exports pattern omitted `constant`, 6 rows. Two more weaknesses were found by FALSIFICATION rather than by output: `extends` tested only for the keyword and never for the target name (swift's defect), and the span fallback accepted a name anywhere in a 40-line body.\n\nFALSIFICATION PASSES ON ALL THREE ARMS: PLANT-TARGET 200 rows repointed at a different-named declaration - 136 caught WRONG, 64 refused, 0 false passes; PLANT-TEXT 200 rows whose evidence line was blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 26,962/26,962 verdicts reproduce exactly. The control was itself wrong TWICE first: it planted same-name declarations (which preserve the only evidence a name-presence test reads) and it included `contains`/`overrides` rows whose verdicts never read the row's line.\n\nLIMITATION, STATED: `uses` is 100% by construction - 9,166 of 9,166 read OK because the test is name presence and the name is always there. That is a limitation of the instrument, NOT a claim that all 9,166 are correctly bound. The 34 defects are NOT FIXED here; the guard belongs in parallel-indexer.ts (lead-only) and needs its own before/after population."
+    },
+    "scala": {
+      "wrongRate": 0.00014869888475836432,
+      "wrong": 1,
+      "resolved": 6725,
+      "corpus": "scalatra",
+      "instrument": "validation/scala-lane/verify_scala_whole_population.py",
+      "storeStatus": "complete",
+      "state": "QUOTABLE",
+      "judgedPopulation": 6928,
+      "evidence": "validation/scala-lane/SCALA-WHOLE-POPULATION.md",
+      "falsification": "validation/scala-lane/FALSIFICATION.json",
+      "perType": {
+        "contains": "0.000% (0/3678)",
+        "calls": "0.000% (0/1422)",
+        "references": "0.000% (0/830)",
+        "instantiates": "0.000% (0/316)",
+        "uses": "0.351% (1/285)",
+        "extends": "0.000% (0/99)",
+        "overrides": "0.000% (0/65)",
+        "mixes_in": "0.000% (0/23)",
+        "exports": "0.000% (0/6)",
+        "implements": "0.000% (0/1)"
+      },
+      "note": "FIRST MEASUREMENT. Scala was one of three languages the owner named that section 21 declared complete while holding no wrong-rate at all (B-12). A 5,712-line analyzer existed; no row had ever been judged. 1 WRONG of 6,725 decided = 0.015%.\n\nSCALA CONTRADICTS SOLIDITY ON EVERY SEMANTIC AXIS, AND THE RULES WERE MEASURED NOT REUSED - the fourth time this campaign has had to do that. An `overrides` row here names the overridden METHOD (94 method / 3 property / 1 constant of 98); in Solidity it names the SUPERTYPE's contract. THE DIRECTIONS ARE OPPOSITE, and copying the Solidity rule would have refused all 94 correct rows. `extends` names a type (73 interface / 21 class / 5 module). `imports` never resolves at all (0 of 374) and is reported as such rather than as clean.\n\nTHE CHECKER WAS WRONG TWICE, both found by reading its own output: (1) it accepted only `(` as a call shape, but Scala's most common call form is the BRACE LAMBDA `f { ... }` - `onCompleted { _ =>`, `wrapped.foreach { case ... =>`, `postExample {` - 24 rows, and this is the Kotlin lane's `f { }` defect recurring in a different syntax; (2) it read the supertype span from the TARGET's line instead of the SOURCE's, so every `case object Get extends HttpMethod` was read at HttpMethod's own trait line - 49 rows (the row's line_number is the source's declaring line: measured 201 of 222 cite the source, 3 the target). Before the fixes: 0.375%. After: 0.015%. A 25x overstatement.\n\nFALSIFICATION PASSES ON ALL THREE ARMS AT THE FIRST ATTEMPT: PLANT-TARGET 200 repointed at a different-named declaration - 98 caught WRONG, 102 refused, 0 false passes; PLANT-TEXT 200 with the evidence line blanked - 200/200 stopped reading OK, 0 false passes; CONTROL-OPEN 6,928/6,928 reproduce exactly. The 102 refusals are a property of the corpus (a repointed row whose line does not contain the new name is refused, not caught), and the load-bearing number is 0 false passes.\n\nTHE ONE WRONG is a specs2 string interpolation: `return 'Hello, world.' $e1` bound to `def e1 = get(\"/\")` declared 14 lines later. Whether the right verdict is OK (the reference is genuine) or WRONG (the citation line is wrong) depends on whether line_number is the reference site or the declaring member - recorded rather than asserted either way.\n\nLIMITATIONS STATED: `contains` is 100% by construction (3,678/3,678 - the owner link is what contains MEANS, not a correctness claim). `overrides` UNVERIFIABLE is 33 of 98 (34%) - declarations with no `override` modifier on the line, which Scala permits in some positions, so the row may be correct and undecidable from that line alone."
     }
   },
   "_quotableCount": 14,
