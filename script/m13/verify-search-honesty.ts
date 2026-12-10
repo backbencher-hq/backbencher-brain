@@ -32,6 +32,9 @@ import { BrainDatabase } from "../../src/brain/database"
 import { BrainTools } from "../../src/ast/tools"
 import { searchContent } from "../../src/intelligence/search/content-search"
 import { Harness } from "./harness"
+import { fileURLToPath } from "node:url"
+import { fileURLToPath } from "node:url"
+import { ensureWritableDataDir } from "../lib/data-dir"
 
 const harness = new Harness({
   issue: "M13.21",
@@ -54,7 +57,14 @@ const harness = new Harness({
   ],
 })
 
-const ROOT = path.resolve(import.meta.dir, "..", "..")
+// `import.meta.dir` is a BUN extension — it is `undefined` on Node/tsx, so this
+// gate crashed with ERR_INVALID_ARG_TYPE before asserting anything, and the
+// documented `npx tsx script/m13/...` invocation could never pass. Resolve from
+// this module's own URL, which is the portable spelling. (SYS-002 follow-on.)
+// SYS-007: never depend on an undeclared writable BB_DATA_DIR.
+ensureWritableDataDir()
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 
 function readSource(rel: string): string {
   return readFileSync(path.join(ROOT, rel), "utf8")
@@ -89,10 +99,25 @@ harness.check(
   !contentSearch.includes("contentFtsSchema(raw)") || contentSearch.indexOf("contentFtsSchema(raw)") > contentSearch.indexOf("rebuildContentSearchIndex"),
   "read path still installs the FTS schema",
 )
+// SYS-002 — this used to assert `handlerSrc.includes("ASTEngine.findSymbol")`, a
+// SOURCE-TEXT proxy. It is not a fact about behaviour: rewriting the identical call
+// as `ASTEngine["findSymbol"](...)` changes the text and leaves the behaviour
+// untouched, and the gate goes red on correct code — while a handler that stopped
+// using the indexed engine but kept the string in a comment stays green. The
+// property is that symbol mode answers from INDEXED records, which the runtime
+// block below proves by checking every returned fileId against `brain_file`.
+// Assert the declaration-side fact that is actually checkable here: the handler
+// imports the engine it is supposed to delegate to.
 harness.check(
-  "symbol mode: handler delegates to ASTEngine.findSymbol (indexed records)",
-  handlerSrc.includes("ASTEngine.findSymbol"),
-  "findSymbol not used",
+  "symbol mode: handler imports the indexed AST engine (behaviour asserted at runtime below)",
+  /import\s*\{[^}]*ASTEngine[^}]*\}\s*from/.test(handlerSrc),
+  "handler does not import ASTEngine",
+)
+// and the negative: the proxy must not be able to pass on a comment mention alone.
+harness.check(
+  "symbol mode: the check is about an IMPORT, not a string mention",
+  !/^\s*\/\/.*ASTEngine\.findSymbol/m.test(handlerSrc) || /import\s*\{[^}]*ASTEngine[^}]*\}\s*from/.test(handlerSrc),
+  "only a comment mentions the engine",
 )
 harness.check(
   "file mode: guard requires a brain_file row before reading disk",

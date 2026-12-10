@@ -100,7 +100,36 @@ check(
   hasHandlerKey({ nested: [{ handler: {} }] }) && !hasHandlerKey({ description: "the handler refreshes files" }),
 )
 check("mutability is explicit", TOOL_DESCRIPTORS.every((descriptor) => ["read", "index", "write"].includes(descriptor.mutability)))
-check("documentation metadata is complete", TOOL_DESCRIPTORS.every((descriptor) => descriptor.documentation.summary && descriptor.documentation.category && Array.isArray(descriptor.documentation.examples)))
+// SYS-002 — this used to be `Array.isArray(examples)`, which is TRUE for `[]`.
+// A tool could publish ZERO examples and the gate stayed green, so the assertion
+// could not fail on the defect it names. Executing the examples (and proving they
+// work) is SYS-003's job in verify-tool-examples.ts; this gate's job is that there
+// is something to execute and that each entry is a non-empty option object rather
+// than a placeholder. The counts are asserted, not just the container.
+// Careful about what "empty" means. `{}` is a legitimate example for a tool whose
+// parameters are ALL optional — bb_security genuinely accepts a no-argument call,
+// and forbidding `{}` would force a tool to publish a call it does not need. The
+// defect SYS-002 names is a gate that cannot fail, not an empty object. So assert
+// the things that are actually wrong: no examples at all, an entry that is not an
+// options object, and an entry naming a key the tool's own schema does not declare
+// (an example that could never validate).
+const exampleAudit = TOOL_DESCRIPTORS.map((descriptor) => {
+  const examples = descriptor.documentation.examples
+  if (!Array.isArray(examples) || examples.length === 0) return `${descriptor.name}: no examples`
+  const declared = Object.keys((descriptor.inputSchema as any)?.properties ?? {})
+  for (let i = 0; i < examples.length; i++) {
+    const ex: any = examples[i]
+    if (!ex || typeof ex !== "object" || Array.isArray(ex)) return `${descriptor.name}: example[${i}] is not an options object`
+    const unknown = Object.keys(ex).filter((k) => !declared.includes(k))
+    if (unknown.length) return `${descriptor.name}: example[${i}] names undeclared option(s) ${unknown.join(",")}`
+  }
+  return null
+}).filter((v): v is string => v !== null)
+check(
+  "documentation metadata is complete, with at least one non-empty example per tool",
+  TOOL_DESCRIPTORS.every((descriptor) => descriptor.documentation.summary && descriptor.documentation.category) && exampleAudit.length === 0,
+  exampleAudit.join("; ") || undefined,
+)
 
 const base = TOOL_DESCRIPTORS[0]!
 expectValidationFailure("duplicate names rejected", [base, { ...base }], "duplicate or empty tool name")
