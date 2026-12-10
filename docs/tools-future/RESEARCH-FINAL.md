@@ -320,3 +320,24 @@ removed; beside `scanned=20000/20000` it read as the opposite of what happened. 
 
 Default code-pool answer on SampleApp now returns `lib/models/wallet/*.dart`,
 `lib/models/oms/order.dart`, `lib/models/pms/pms_models.dart` — product code, not `README.md`.
+
+### 8.8 `bb_patterns` — the BUDGET fix landed (8/8), the LATENCY did not, and PATT-021 is a correctness defect
+
+**Verified by me, independently:**
+
+- Gate `verify-patterns-allscope-budget.mts`: **P6 VERIFIED 8/8, 5 negatives.** The A3/A7 failures I saw earlier were the mid-flight rename window (`nonProductSQL` → `NON_PRODUCT_PATH_SQL`) crashing every `timeBudgetMs:0` call — the guard firing correctly, not wrong assertions. Confirmed: they pass now.
+- First-30 composition: `lib`=29, `integration_test`=1, zero `_dev`/`_local`/`database` (PATT-019, already verified).
+- Latency, 3 runs, `{"limit":5}`: **16.6 s / 12.9 s / 12.7 s** via tsx. The lane's floor measurement is 8,975 ms warm against a 5,000 ms budget — **1.8x over, not fixed.**
+
+**The latency claim I accept as honest rather than solved.** The lane ruled duplicate work OUT properly (handler 15.4 s vs `detectOrphans` alone 13.3 s = 1.16x, where a duplicate would be ~2.0x), and REFUTED two of its own leads with interleaved medians: the `GROUP BY` shape is not the cost (ordinal 664 ms vs named 784 ms — the apparent 6x was cold cache), and dropping `INDEXED BY` makes it 3.7x worse. It then refused to lower the budget to flatter the number and named the blocker: `COUNT(*)` over `brain_relationship` alone is 1,803 ms, and five aggregates over 981,393 rows ARE the work. That is the right answer to give when the target is not reachable inside the lane.
+
+**PATT-021 is the more serious finding, and I confirmed it directly.** The tool reports **`_AccessSkeleton` as orphaned**. It is used:
+
+```
+lib/ui/screens/mms/inbox_access_screen.dart:111:  ? const _AccessSkeleton()
+lib/ui/screens/mms/inbox_access_screen.dart:624: class _AccessSkeleton extends StatelessWidget
+```
+
+Same-file use of a private widget, which neither clearing channel resolves. The lane measured it across the corpus: of 103 checkable findings grep disagreed with, **63 (61%) have a real use site**. A dead-code tool that calls 61% of its contested findings live is worse than no tool, and it is filed as PATT-021 rather than silently patched, because the fix is analyzer-scope and the patterns-side heuristic is exactly what PATT-012 is blocked on for lack of owner approval. That restraint is correct.
+
+**Grep comparison, stated straight:** the tool wins wall clock 6.9x (35.0 s vs 240.1 s at `limit:500`) and LOSES correctness. Criterion said grep must win on both to be a regression, so no regression is claimed — but "faster than grep" is not the bar for a dead-code tool that is wrong 61% of the time.
