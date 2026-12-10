@@ -587,7 +587,19 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     const bind = (row: any, target: string): void => {
       resolvedRows.add(String(row.id))
       if (opts.reconcile && row.target_symbol_id === target) return
-      update.run(target, target, row.id)
+      // FOUR PLACEHOLDERS, THREE ARGUMENTS — and the missing one was invisible for a reason.
+      //
+      // `crossFileSql` interpolates its `targetSymbolIdExpr` TWICE: once in
+      // `tgt IS NULL` and once in `src <> tgt`. Passing "?" therefore emits TWO
+      // placeholders, so the statement has four (target, tgt, tgt, id) and this
+      // call supplied three. better-sqlite3 throws "Too few parameter values were
+      // provided", and the throw was swallowed by this function's outer catch —
+      // so EVERY binding made by this pass failed silently, the row stayed NULL,
+      // and the counters read zero because the increments sit after the throw.
+      //
+      // That is the same shape as the unwired guards (S-7) and the stale build
+      // (S-8): a failure that looks exactly like "nothing to do".
+      update.run(target, target, target, row.id)
       reconciledChanges++
     }
 
