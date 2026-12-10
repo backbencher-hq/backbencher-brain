@@ -1402,13 +1402,34 @@ export namespace ASTEngine {
           // recreation, i.e. the leak survived the first attempt at this fix. Resolving
           // the grammar into the cache before any waiter can resume closes the window.
           inflight = (async () => {
+            // The load timeout must not OUTLIVE the load it guards. This was a bare
+            // `setTimeout(..., 10000)` inside the race with no handle kept and no
+            // `clearTimeout`, so a grammar that loaded in 2 ms still left a live
+            // 10 s timer holding the event loop, and every process that parsed
+            // anything exited ~10 s later than its work finished. Measured: a
+            // `Promise.race` resolving in 2 ms whose process wall time was
+            // **10,060 ms**. That is the "9.8 s tail" bb_edit's dry run reported as
+            // its own cost — it was never the edit, it was Node waiting for a timer
+            // whose only job was to stop waiting.
+            //
+            // Two belt-and-braces measures, because either alone is insufficient:
+            //   · `clearTimeout` on settle, which is exact and releases immediately;
+            //   · `.unref()`, so that even the pathological path (a reject racing the
+            //     winner) cannot pin the loop.
+            let loadTimer: ReturnType<typeof setTimeout> | null = null
             const g = await Promise.race([
               new Promise<any>((resolve, reject) => {
                 try { resolve(Language.load(wasmBuffer)) }
                 catch (e) { reject(e) }
               }),
-              new Promise<never>((_, r) => setTimeout(() => r(new Error("load timeout")), 10000)),
-            ])
+              new Promise<never>((_, r) => {
+                loadTimer = setTimeout(() => r(new Error("load timeout")), 10000)
+                ;(loadTimer as any).unref?.()
+              }),
+            ]).finally(() => {
+              // Exact release: the grammar settled, so the guard has no work left.
+              if (loadTimer !== null) clearTimeout(loadTimer)
+            })
             languages.set(language, g)
             // Logged ONLY when a grammar is ACTUALLY allocated, which is a different fact
             // from the `language parser loaded` line at the end of this function — that
