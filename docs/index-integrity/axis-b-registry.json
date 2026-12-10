@@ -83,17 +83,22 @@
       "measured": true
     },
     "swift": {
-      "wrongRate": 0.0,
-      "wrong": 0,
-      "resolved": 3727,
+      "wrongRate": 0.0201,
+      "wrong": 75,
+      "resolved": 3652,
       "corpus": "swift-alamofire",
       "instrument": "validation/swift-lane/verify_swift_wrong_rate.py",
       "storeStatus": "complete",
       "state": "QUOTABLE",
-      "note": "WHOLE POPULATION, replacing the 297-row sample (2.3% of 13,133). 3,804 checkable resolved rows judged; 77 excluded as non-swift targets and counted; 3,727 decided; 0 WRONG; 0 UNVERIFIABLE.\n\nTHE SAMPLE SAID 0.00% AND THE POPULATION FIRST SAID 0.19%, because the full run surfaced 7 real checker gaps that 297 rows never touched. All 7 were the SAME defect family: a Swift declaration preceded by something the modifier run could not cross.\n  (a) `public private(set) weak var delegate: (any RequestDelegate)?` (Request.swift:88) - `private(set)` contains parentheses, so `(?:\\w+\\s+)*` stopped before `var`. 7 false wrongs.\n  (b) `@_spi(WebSocket) public final class WebSocketRequest: ...` (WebSocketRequest.swift:35) - an attribute is not a word, so the run stopped before `class`.\nAttribute forms and `name(set)` modifiers are now both admitted.\n\nCONTROL: 40 wrong bindings planted across the population's own rows -> 40 detected. Planted both the target symbol AND the spelling, because a plant that repoints only the symbol is often still 'declared' in the new file under the old name.\n\nLIMIT: the earlier circular-checker disjunct (accepting a name because the STORE listed it) is gone from this instrument, which is why the population caught what the sample did not. The corpus text is the only oracle.",
+      "note": "CORRECTED: 2.01% (75 WRONG of 3,727 decided), NOT the previously published 0.00%.\n\nTHE 0.00% WAS AN INSTRUMENT BLIND SPOT, and it is the same one that made rust look 580x cleaner than it was. `swift_declares(src, leaf)` searches the WHOLE FILE, so `lock.lock()` scored OK simply because `private let lock = NSLock()` appears somewhere in it. The call is not to that `lock`; it resolves to NSLock.lock. The checker was measuring whether the NAME EXISTS IN THE FILE, not whether anything of that name is CALLABLE.\n\nFIXED by reading the TARGET's own declaration line from the corpus and asking whether it is callable at all. Two refuted shapes:\n  a non-closure property invoked as name() - Source/Core/DataStreamRequest.swift:314 `request()` declared `public var request: URLRequest? { lastRequest }`, a getter not a function;\n  a method called ON a stored property - Tests/Completion.swift:249 `lock.lock()` where `lock` is `let lock = NSLock()`.\n\nTWO CHECKER BUGS I INTRODUCED AND CAUGHT IMMEDIATELY: the first fix tested only 'is a closure' and flagged `override func awakeFromNib()` as non-callable (705 false WRONGs); the second omitted enum case constructors and flagged `case stream(Result<...>)` (89). Both were visible in the wrong_samples rather than by reasoning. Final rule: callable = `func` declaration OR closure type OR `case` constructor.\n\nLEGITIMATE AND KEPT: 58 of the 139 property-call rows are closure-typed properties invoked as `stopObserving?()`, which is correct Swift.\n\nFALSIFIED: RED arm replanted 60 judged rows at an absent name -> WRONG 75 -> 135, all 60 caught. PLANTED control on the byte-identical store earlier: 40 planted -> 40 detected.\n\nWHY NO SWIFT GUARD SHIPS: the store records return_type for only 699 of 2,369 swift properties and NONE of the 139 property-call targets, so a metadata-keyed guard would be inert exactly as the C# one was (scanned=49 withdrawn=0, removed rather than shipped). The fix is for the analyzer to record the property type. Until then the 75 rows are MEASURED and reported, not silently withdrawn.",
       "judgedPopulation": 3804,
       "verifier": "validation/swift-lane/verify_swift_population.py",
-      "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)"
+      "control": "40 planted wrong bindings at the population's own rows, 40 detected (1.07% injected)",
+      "evidence": "validation/swift-lane/SWIFT-WHOLE-POPULATION.md; validation/swift-lane/SWIFT-NONCALLABLE-PROPERTY.md",
+      "falsifier": "validation/swift-lane/falsify_swift_population.py",
+      "perType": {
+        "calls": "2.0% (75/3727)"
+      }
     },
     "go": {
       "wrongRate": 0.01005,

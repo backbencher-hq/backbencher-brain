@@ -51,7 +51,8 @@ cont = con.execute("SELECT COUNT(*) FROM brain_relationship WHERE relationship_t
 rows = con.execute("""
     SELECT r.id, r.relationship_type AS rel, r.target_external AS tgt_name,
            r.line_number AS line, sf.relative_path AS src_path,
-           tf.relative_path AS tgt_path, ts.symbol_type AS tgt_kind, ts.name AS tgt_sym
+           tf.relative_path AS tgt_path, ts.symbol_type AS tgt_kind, ts.name AS tgt_sym,
+           ts.line_start AS tgt_line
       FROM brain_relationship r
       LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
       LEFT JOIN brain_file  sf ON sf.id = ss.file_id
@@ -144,6 +145,10 @@ def swift_declares(src: str, leaf: str) -> bool:
 def leaf_eq(a, b):
     return a.replace("-", "_") == b.replace("-", "_")
 
+def kind_name_of(r):
+    return r["rel"]
+
+
 ok = wrong = unverifiable = nonruby = 0
 wrong_ex, unver_ex = [], []
 for r in sample:
@@ -189,6 +194,51 @@ for r in sample:
     # angle brackets) rather than to the store.
     #
     # The corpus text is the only oracle. The store supplies the claim under test, never the verdict.
+    # ── A `calls` ROW MUST NAME SOMETHING THIS FILE CAN ACTUALLY CALL, AT THAT DECLARATION ────
+    #
+    # `swift_declares(src, leaf)` searches the WHOLE FILE, so `lock.lock()` was scored OK simply
+    # because `private let lock = NSLock()` is declared somewhere in it. The call is not to that
+    # `lock`; it is to `NSLock.lock`. Measured on Alamofire: 72 such rows, all previously OK.
+    #
+    # Two shapes, both refuted by the source line itself:
+    #   NON-closure property invoked as `name()`      Source/Core/Request.swift:314  `request()`
+    #     declared `public var request: URLRequest? { lastRequest }` — a GETTER, not a function
+    #   a method called ON the property `name.something()`   Tests/Completion.swift:249 `lock.lock()`
+    #     `lock` is `let lock = NSLock()`; the call resolves to NSLock.lock, not to the field
+    #
+    # CLOSURE-TYPED properties are KEPT: `private var stopObserving: (() -> Void)?` really is
+    # invoked as `stopObserving?()`. That is 58 of the 139 and none of them is a defect.
+    #
+    # This does not use `tgt_kind == 'property'` as evidence — that is store data. It reads the
+    # DECLARATION TEXT of the target from the corpus and asks whether it is callable.
+    if kind_name_of(r) == "calls":
+        line_txt = src.splitlines()[r["line"] - 1] if r["line"] and r["line"] <= len(src.splitlines()) else ""
+        decl_line = ""
+        if r["tgt_line"] and r["tgt_line"] <= len(src.splitlines()):
+            decl_line = src.splitlines()[r["tgt_line"] - 1]
+        # CALLABLE means: a function declaration (`func`), or a closure-typed property
+        # (`var f: (() -> Void)?`). My first version tested only "is a closure", which flagged
+        # `override func awakeFromNib()` as non-callable — 705 false WRONGs, caught immediately by
+        # reading the samples. A `func` IS callable regardless of its signature.
+        # CALLABLE means: a function declaration (`func`), a closure-typed property
+        # (`var f: (() -> Void)?`), or an ENUM CASE CONSTRUCTOR — `case stream(Result<...>)` is
+        # invoked as `stream(x)`. My second version omitted the enum case and flagged three of them.
+        # A plain `let x = NSLock()` / `var request: URLRequest?` is NOT callable, which is the
+        # whole population this check exists to find.
+        is_callable = ("func " in decl_line) or ("->" in decl_line) or ("()" in decl_line) \
+            or decl_line.lstrip().startswith("case ")
+        m = re.search(r"(?<![A-Za-z0-9_])" + re.escape(leaf) + r"(?![A-Za-z0-9_])\s*(\S?)", line_txt)
+        if m and not is_callable:
+            nxt = m.group(1)
+            if nxt == "(" or nxt == ".":
+                wrong += 1
+                if len(wrong_ex) < 5:
+                    wrong_ex.append(
+                        f"{r['rel']:12s} {r['src_path']}:{r['line']} -> {tp} "
+                        f"non-callable property {leaf!r} used as a call; declared "
+                        f"{decl_line.strip()[:50]!r}")
+                continue
+
     if swift_declares(src, leaf):
         ok += 1
     else:
