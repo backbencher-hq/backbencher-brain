@@ -1,0 +1,11 @@
+# ask4 lane — nothing in flight.
+# Every change is committed and tracked:
+#   e422fe854  src/intelligence/search/quick-answer.ts          (ASK-010 guard)
+#   d33389ae4  src/intelligence/search/semantic-search.ts       (ASK-016 env-gated, OFF by default)
+#   1fe593f4f  validation/tools/bb_ask/work/QUALITY-REMEASURED.md + REMEASURE-remeasured.json + quality-remeasure.mts
+#   c2f3bcaec  validation/tools/bb_ask/work/ASK-015-scan-window.md
+#   d33389ae4  validation/tools/bb_ask/work/ASK-016-four-config.md + FOUR-CONFIG*.json + quality-4config.mts
+#   aa28ede6d  validation/tools/bb_ask/work/DONE-CRITERIA.md
+#   ffcc18dc3 / 167a0ba53 / 4db015a5d  docs/TOOLS-LEDGER.md (§2.2 ASK-013 / ASK-010 / ASK-016)
+# No uncommitted work exists for this lane. Working-tree modifications under src/ast/ and
+# src/brain/ belong to idx1 and other lanes, not to bb_ask.
