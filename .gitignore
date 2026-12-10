@@ -185,3 +185,7 @@ validation/m14/measurements/js-final/probe-*.txt
 # Measure/compare scratch: exported trees, frozen corpora, comparison stores.
 # Never tracked — one is a 4.5 GB SQLite index. .secrets/ carries its own ignore.
 .cmp/
+
+# Read-only proxy of the reference corpus (bettercap 4c7590f1) — copied here because HOME is
+# read-only inside the sandbox, which makes SQLite fail to take locks there.
+.bbdata-readonly/
