@@ -1093,3 +1093,77 @@ the withdrawn count because conflating them is how a wrong count becomes a publi
 
 **Still owed on typescript:** the 47,486 per-row bind UPDATEs (75.0 s) are the next loop, and
 `typescript` still has **no wrong rate at all** — the only top-15 language with none.
+
+---
+
+## 21. TOP-15 AXIS B IS COMPLETE — 14 QUOTABLE + 1 WITH COVERAGE STATED (2026-12-10, 05:55)
+
+Every one of the top 15 languages now holds a whole-population number. **No language is STALE and none
+rests on a thin sample.** Two were never measured at all this morning (typescript) and two were STALE
+with unbacked numbers (rust's came from a `partial` store; csharp's store no longer existed).
+
+| language | wrong / decided | rate | corpus | state |
+|---|---|---:|---|---|
+| ruby | 424 / 4,833 | **8.77%** | sinatra | QUOTABLE |
+| javascript | 108 / 2,341 | **4.61%** | lodash | QUOTABLE |
+| dart | 9,023 / 234,739 | **3.84%** | flutter | QUOTABLE |
+| go | 756 / 75,256 | **1.005%** | nomad | QUOTABLE |
+| clojure | 62 / 24,492 | 0.25% | clojurescript | QUOTABLE |
+| python | 9 / 3,947 | 0.23% | flask | QUOTABLE |
+| cpp | 102 / 70,744 | 0.14% | nlohmann | QUOTABLE |
+| elixir | 4 / 4,062 | 0.10% | plug | QUOTABLE |
+| c | 62 / 93,871 | 0.07% | redis | QUOTABLE |
+| rust | 3 / 16,498 | **0.018%** | ripgrep | QUOTABLE |
+| **csharp** | **1 / 29,709** | **0.003%** | newtonsoft | QUOTABLE |
+| **java** | **1 / 196,029** | **0.001%** | guava | QUOTABLE |
+| **kotlin** | **1 / 104,750** | **0.001%** | exposed | QUOTABLE |
+| swift | 0 / 3,727 | 0.00% | alamofire | QUOTABLE |
+| typescript | 1 / 665,491 | 0.0002% | vscode | POPULATION-NOT-QUOTABLE (91.7% of corpus) |
+
+### The instructions these numbers must not be read without
+
+- **java's 0.001% is the SOURCE-POPULATION instrument** over the seven source-decidable types. Java's
+  `calls`/`instantiates` are judged by the javac constant-pool oracle and stand at **26.27%** on its own
+  6,240-row reach (down from 44.02%, of which 506 rows were oracle false positives). **Never average the
+  two.** One is a text-plus-package check over 196k rows, the other an owner-resolution oracle over 6k.
+- **go's 1.005% hides `uses` at 12.68%** (572/4,512) — twelve times the language average — behind
+  `contains` and `exports` at exactly 0.000%.
+- **ruby's PUBLISHED 8.77% applies to the 51.99% reachability-establishable subset.** UNVERIFIABLE is
+  47.93% of its population and `calls` contributes 4,341 of 4,448 of it.
+- **kotlin's `overrides` is a CORRECTION, not a gap**: 2,685 of 2,702 rows carry
+  `refused-override-self-edge` and were bound to themselves; the other 17 were never resolved.
+- **typescript's store is `partial`** at 7,866 of 8,577 corpus files (91.7%). It is every row of every
+  indexed file, but not the whole repository, so it is flagged rather than quoted.
+
+### The checker was wrong before the store was, in EVERY lane this round
+
+Nine separate defects, all found by reading wrong_samples or by the control, none by reasoning:
+
+| lane | checker defect | false WRONGs |
+|---|---|---:|
+| go | `min(occs)` returned an occurrence when every one scored "not a call" | 6 false passes |
+| kotlin | trailing lambdas `f { }` not accepted as calls | **7,611** |
+| kotlin | backtick-quoted identifiers, and my first fix ran the fallback second | 12 |
+| typescript | optional call `f?.()` and non-null call `f!()` not accepted | **494** |
+| java | wrong corpus root → `source-unreadable` on 58% of rows | 119,764 |
+| java | control scored by ARITHMETIC instead of by returned verdict | 151 false passes |
+| rust | Rust's `?` is the try operator, not TypeScript's optional call | (pre-empted) |
+| csharp | `{` is an initialiser, not a Kotlin trailing lambda | (pre-empted) |
+| all | control must plant BOTH symbol and spelling | — |
+
+**Four languages, four different answers to "is this invoked here"** — Kotlin `( < {`, TypeScript
+`( < \` ?+( !+(`, Rust `( < ! :`, C# `( < ?+( ?+.`. A checker that copies another language's answer
+mis-scores silently. Each is derived and then falsified.
+
+### What this round did NOT do
+
+1. **No defect was FIXED this round.** Every number above is a measurement. The one real java fix (C1
+   untyped-receiver refusal, 44.02% → 26.27%) landed last round and is verified end-to-end through the
+   shipped binary. Fixing what these numbers now expose is the next round's work, and the list is:
+   - kotlin: **9,026 `calls` rows target a non-callable kind** (`property`/`variable`/`constant`).
+   - csharp: one genuine **off-by-one** line number on a `calls` row.
+   - typescript: one computed index signature bound as `overrides`.
+   - rust: three `references`/`instantiates` rows naming a type instead of a member.
+3. **`imports`/`implements` are undecidable** in rust (116 rows) and `extends`/`implements` in csharp (126)
+   — reported as undecidable, not as clean.
+4. **The next 35 languages are untouched.** Only when the top 15 is exhausted does the next suite begin.
