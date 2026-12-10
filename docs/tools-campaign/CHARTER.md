@@ -94,6 +94,29 @@ twin is shared code with the editor contract.
 3. **MCP protocol** — a real `node bin/bb mcp --dir <fixture>` session calls the tool end to end;
    one success case and one refusal case captured. No stdout pollution, no crash, no unhandled
    rejection.
+
+   **The standard invocation (SYS-008).** Do not answer this criterion from the CLI, and do not
+   hand-roll a client — both have produced "passes" that never touched the door. From the
+   repository root:
+
+   ```
+   npx tsx script/verify-mcp.ts            # exits 0 and prints `MCP VERIFY: ALL PASS`
+   ```
+
+   That is the whole recipe. Since SYS-007 the harness **provisions its own private
+   `BB_DATA_DIR`** when you have not set one and prints which directory it used, so it runs with
+   no environment setup in a sandboxed HOME. If you *do* set `BB_DATA_DIR`, your choice is
+   honoured (useful when you want the run to reuse an indexed fixture). It spawns a real
+   `mcp` server over stdio, lists the tools, and exercises each one with **both** a success and a
+   refusal case — so one green run satisfies this criterion for every tool at once.
+
+   A per-tool door check is the same shape: `spawn` the server via `StdioClientTransport` with
+   `env: process.env` (the SDK's default env allowlist drops `BB_DATA_DIR`, so forwarding it is
+   required or the spawned server answers "No index found" — a red that describes the harness,
+   not the product).
+
+   **Evidence to record:** the command, its exit code, and the literal `MCP VERIFY: ALL PASS`
+   line. A claim of "exercised over stdio" with no such line is not evidence.
 4. **Gates that can fail** — every existing per-tool verifier is run from the working tree, and
    each one is shown red on a planted mutant before being shown green. Environment-blocked legs
    (foreign corpora, missing indexes) are recorded as `blocked` with the exact reason, never
