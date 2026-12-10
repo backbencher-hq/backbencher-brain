@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_cross_language",
+  "subject": "XLNG-012 boundary arm: raw language labels -> engine family-aware rule",
+  "generatedAt": "2026-12-10",
+  "question": "Did the boundary fix change what a caller SEES for a non-cross-language symbol?",
+  "fixture": {
+    "command": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_cross_language/work/prove-boundary-face-change.mjs",
+    "rows": "Connector python->javascript unflagged (REAL boundary); Widget tsx->typescript unflagged (NOT a boundary); flagC javascript->python flagged ffi; quietSymbol no edges",
+    "checks": "14/14 passed, 0 failed"
+  },
+  "fixture_before_after": {
+    "symbol_with_real_boundary": {
+      "symbol": "Connector",
+      "OLD_rawLabel": 1,
+      "NEW_familyAware": 1,
+      "note": "unchanged - a real boundary is still counted"
+    },
+    "symbol_with_only_same_family": {
+      "symbol": "Widget",
+      "OLD_rawLabel": 1,
+      "NEW_familyAware": 0,
+      "note": "the false boundary is gone; tsx IS typescript"
+    },
+    "symbol_with_no_boundaries": {
+      "symbol": "quietSymbol",
+      "OLD_rawLabel": 0,
+      "NEW_familyAware": 0,
+      "declaredAbsent": true,
+      "absenceReason": "no-stored-rows",
+      "note": "declares absence, does not report a bare zero"
+    }
+  },
+  "real_store_before_after": {
+    "store": "SampleApp 7baab08fedaf7aa67a927f3908243a282e890c15",
+    "OLD_rawLabel_unflagged": 30,
+    "NEW_familyTotal": 6,
+    "NEW_familyFlagged": 4,
+    "NEW_familyUnflagged": 2,
+    "note": "30 unflagged 'boundaries' were 28 same-family false positives plus real ones; the family-aware rule reports 2 unflagged of 6 total family conflicts."
+  },
+  "compiled_latency": {
+    "method": "node bin/bb (compiled). Paired: each work value = tool run minus the startup run measured immediately before it. BB_NO_AUTO_REFRESH=1. Fresh build produced with `npx tsup --out-dir dist-verify-xlng` from current src.",
+    "fresh_build_dispose": {
+      "n": 15,
+      "startup_p50_ms": 1335,
+      "tool_wall_p50_ms": 1490,
+      "paired_work_p50_ms": 207,
+      "paired_work_p95_ms": 513
+    },
+    "shared_dist_dispose": {
+      "n": 15,
+      "startup_p50_ms": 1412,
+      "tool_wall_p50_ms": 1499,
+      "paired_work_p50_ms": 182,
+      "paired_work_p95_ms": 286
+    },
+    "fresh_build_handleSemanticSearch": {
+      "n": 15,
+      "startup_p50_ms": 1521,
+      "tool_wall_p50_ms": 1788,
+      "paired_work_p50_ms": 255,
+      "paired_work_p95_ms": 556
+    },
+    "budget_ms": 5000
+  }
+}
