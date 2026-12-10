@@ -205,3 +205,44 @@ strictly worse than `bb_search` on symbol questions while claiming to answer sem
    project noise config? (Evidence: those dirs are ~80% of this corpus.)
 3. Is `bb_cross_language`'s 11.5 s inherent, or is it re-deriving on every call?
 4. `bb_doc` 12.6 s and `bb_edit` dry 12.3 s are over budget — accept, or optimise?
+
+---
+
+## 8 · PLAN — the work, derived from this report
+
+**Research is DONE.** This section supersedes the open questions in §7 with measured answers.
+
+### 8.1 Correction to §6: `bb_analyze` is NOT cut
+
+All 11 modes were run with their correct inputs. Result:
+
+| mode | verdict |
+|---|---|
+| `callers`, `callees`, `trace` | DUPLICATE of `bb_graph` (measured: both declare 238) |
+| `impact` | DUPLICATE of `bb_impact` |
+| `dependencies` | **UNIQUE** — file dependency edges |
+| `stats` | **UNIQUE** — 5,736 files / 1.68M LOC / 263,194 symbols |
+| `complexity` | **UNIQUE** — per-file cyclomatic metrics |
+| `test_mapping` | **UNIQUE** — 45 symbol→test links with `strongestEvidence` |
+| `test_gaps` | **UNIQUE** — untested symbols |
+| `test_impact` | **UNIQUE** — measured 17 direct / 8 indirect / 17 files for `StripeService` |
+| `test_quality` | **UNIQUE** — per-file dimension scores |
+
+**Action: remove 4 modes, keep 7.** `bb_analyze` is the only door to test linkage in the suite.
+
+### 8.2 The work list (no "accept" option)
+
+| tool | defect | target |
+|---|---|---|
+| `bb_patterns` | 26,476 ms; 0 `lib/`; ignores `timeBudgetMs` | <5 s, product-code-first, budget honoured |
+| `bb_ask` | 0/12 product code (ASK-015/016) | finds `lib/` |
+| `bb_cross_language` | 11,476 ms | <1 s warm |
+| `bb_doc` | 12,617 ms | <5 s |
+| `bb_edit` | 12,261 ms dry | <5 s |
+| `bb_graph` | `totalCallers` changes meaning with depth | split direct/transitive |
+| `bb_analyze` | 4 duplicate modes | remove 4 |
+
+### 8.3 Operating rule
+
+Lead supervises, does not edit tool code. Four lanes, one owner per tool. Every lane's
+claim is re-run by the Lead and every gate must go RED on a mutant before GREEN is accepted.
