@@ -3,7 +3,7 @@
 // opencode dependency.
 import path from "path"
 import { existsSync, readFileSync } from "fs"
-import { bbDataDir } from "../util/bb-data-dir"
+import { bbDataDir, homeConfigPath } from "../util/bb-data-dir"
 
 let cached: Record<string, unknown> | null = null
 
@@ -70,7 +70,15 @@ function withEnvironmentOverrides(config: Record<string, unknown>): Record<strin
 export namespace Config {
   export async function get(): Promise<Record<string, unknown>> {
     if (cached) return withEnvironmentOverrides(cached)
-    const home = readJson(path.join(bbDataDir(), "config.json"))
+    // SYS-011: the data-dir config is the primary location, but a BB_DATA_DIR
+    // override must NOT hide the credentials the user configured in ~/.bb —
+    // setting a scratch index directory silently disabled every semantic tool.
+    // The data-dir config still WINS over the home one when both exist, so an
+    // explicit sandbox override remains authoritative.
+    const dataDirCfg = readJson(path.join(bbDataDir(), "config.json"))
+    const homePath = homeConfigPath()
+    const homeCfg = homePath ? readJson(homePath) : null
+    const home = { ...(homeCfg ?? {}), ...(dataDirCfg ?? {}) }
     const local = readJson(path.join(process.cwd(), "bb.json"))
     // Explicit config file (BB_CONFIG_FILE) wins — lets an MCP host point at a
     // workspace bb.json regardless of the process cwd.

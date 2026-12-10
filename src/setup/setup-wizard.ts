@@ -57,7 +57,7 @@
 import { existsSync, readFileSync, writeFileSync, statSync, mkdirSync, renameSync, chmodSync } from "node:fs"
 import path from "node:path"
 import * as readline from "node:readline"
-import { bbDataDir } from "../util/bb-data-dir"
+import { bbDataDir, homeConfigPath } from "../util/bb-data-dir"
 
 // --- Provider catalogue -----------------------------------------------------
 // The user only pastes a key; base URL and model come prefilled.
@@ -128,7 +128,13 @@ function readJson(p: string): ConfigFile | null {
 // wizard only ever runs once. `bb setup` (or deleting the key) re-enables it.
 export function hasEmbeddingConfig(cwd = process.cwd(), env: NodeJS.ProcessEnv = process.env): EmbeddingSetupState {
   if (env.BB_EMBEDDING_BASE_URL && env.BB_EMBEDDING_MODEL) return { configured: true, source: "env" }
-  const home = readJson(path.join(bbDataDir(), "config.json"))
+  // SYS-011: BB_DATA_DIR must not hide the provider key stored in ~/.bb. The
+  // data-dir config wins when present (an explicit sandbox override stays
+  // authoritative), otherwise the home config is consulted.
+  const dataDirCfg = readJson(path.join(bbDataDir(), "config.json"))
+  const homePath = homeConfigPath()
+  const homeCfg = homePath ? readJson(homePath) : null
+  const home = { ...(homeCfg ?? {}), ...(dataDirCfg ?? {}) }
   if (home && home.embedding_base_url && home.embedding_model) return { configured: true, source: "global" }
   const local = readJson(path.join(cwd, "bb.json"))
   if (local && local.embedding_base_url && local.embedding_model) return { configured: true, source: "project" }

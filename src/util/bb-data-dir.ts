@@ -11,6 +11,26 @@ export function bbDataDir(): string {
   return process.env.BB_DATA_DIR ? path.resolve(process.env.BB_DATA_DIR) : path.join(homedir(), ".bb")
 }
 
+/**
+ * The HOME config path, independent of BB_DATA_DIR. SYS-011.
+ *
+ * `bbDataDir()` is the right place for INDEXES — it is the documented override
+ * for sandboxes and extension hosts that cannot share ~/.bb across processes.
+ * It is the WRONG place to look for PROVIDER CREDENTIALS, because a user who
+ * sets BB_DATA_DIR to a scratch dir does not thereby revoke the key they
+ * configured in ~/.bb: setting the variable silently made the key invisible,
+ * `hasEmbeddingConfig()` returned `{configured:false}`, and every semantic tool
+ * fell back to keyword search with no explanation. That was the true cause of
+ * the 2.6% embedding-coverage baseline — not a slow backfill.
+ *
+ * Returns null when the home config IS the data-dir config, so callers do not
+ * read the same file twice.
+ */
+export function homeConfigPath(dataDir: string = bbDataDir()): string | null {
+  const home = path.join(homedir(), ".bb", "config.json")
+  return path.resolve(home) === path.resolve(path.join(dataDir, "config.json")) ? null : home
+}
+
 export function bbProjectsDir(): string {
   return path.join(bbDataDir(), "projects")
 }
