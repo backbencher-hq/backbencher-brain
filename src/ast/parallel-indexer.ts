@@ -8,6 +8,7 @@ import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard 
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
+import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
@@ -12513,6 +12514,32 @@ export async function runPostProcessing(
         }
       } catch (jurErr: any) {
         log.warn("java untyped-receiver refusal failed", { error: jurErr?.message })
+      }
+      // ── KOTLIN: A `calls` ROW BOUND TO A PROPERTY THAT CANNOT BE INVOKED ─────────────────────
+      //
+      // MEASURED on the Exposed corpus (1,215 files / 115,348 resolved rows): 9,026 kotlin `calls`
+      // rows target a property. 304 of those properties are declared with a FUNCTION type and
+      // invoking them is correct Kotlin (`val onClick: () -> Unit` is called `onClick()`), so they
+      // are KEPT. The other 8,722 are declared `Boolean`, `Int?`, `String`, `DatabaseConfig`, etc.,
+      // and a call to them cannot resolve — verified at source:
+      //     `var distinct: Boolean`  (AbstractQuery.kt:36)  called as `distinct()`
+      //     `var port: Int?`                                called as `.port(3004)`
+      //
+      // The discriminator is the property's DECLARED TYPE, which the store already holds in
+      // `brain_symbol.return_type` — no source text is read and no regex is used. A property with
+      // NO recorded type (1,932 of 8,620) is left alone: unproven is not wrong.
+      //
+      // It REFUSES rather than rebinding, because there is no function of that name to rebind to.
+      try {
+        const kpr = applyKotlinPropertyCallRefusal(rawDb as any, projectId)
+        if (kpr.scanned > 0) {
+          _log.log(
+            `        kotlin calls-to-property refusal: withdrew ${kpr.withdrawn} of ${kpr.scanned} scanned ` +
+              `(invocable kept ${kpr.invocableKept}, no type evidence ${kpr.noTypeEvidence})`,
+          )
+        }
+      } catch (kprErr: any) {
+        log.warn("kotlin calls-to-property refusal failed", { error: kprErr?.message })
       }
       // MULTI-LANGUAGE TYPE REFUSALS: an instantiation cannot name a value (scala), and a
       // production edge cannot name a test declaration (all lanes, direction-checked).
