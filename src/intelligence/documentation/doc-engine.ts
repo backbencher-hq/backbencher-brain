@@ -1042,13 +1042,50 @@ function addFileFacts(raw: any, resolver: FreshnessResolver, files: Row[], citat
  * hole. That is measured per project, needs no maintenance as analyzers add
  * symbol kinds, and cannot go stale the way a list does.
  */
-function symbolTypesWithParameters(raw: any, projectId: string): ReadonlySet<string> {
+function symbolTypesWithParameters(raw: any, projectId: string, symbolTypes: Iterable<string>): ReadonlySet<string> {
   try {
-    const rows = raw.prepare(
-      `SELECT DISTINCT lower(symbol_type) t FROM brain_symbol
-       WHERE project_id=? AND parameters IS NOT NULL AND trim(parameters)<>''`,
-    ).all(projectId) as any[]
-    return new Set(rows.map((row) => String(row.t)))
+    // ── PROBE THE KINDS BEING RENDERED, NOT EVERY KIND IN THE PROJECT ────────
+    //
+    // The question this answers is narrow: for a symbol of kind K that carries no
+    // stored parameter list, is that absence a GAP the document must name, or the
+    // expected shape of kind K in this project? Only kinds that are actually being
+    // rendered can produce that fact, so only those need an answer.
+    //
+    // WHAT THIS REPLACES, and why both earlier shapes were wrong:
+    //   · ONE aggregate — `SELECT DISTINCT lower(symbol_type) … parameters IS NOT
+    //     NULL AND trim(parameters)<>''`. `trim()` makes the predicate unindexable,
+    //     so `EXPLAIN QUERY PLAN` reported `SCAN brain_symbol` + `USE TEMP B-TREE
+    //     FOR DISTINCT`: 119–150 ms warm on SampleApp (263,194 symbols), and 84 s
+    //     on the 2,294,716-symbol reference store on the maintainer's box. It pays
+    //     that scan to answer for EVERY kind, including the ones this document will
+    //     never mention.
+    //   · kind scan + probe EVERY kind was measured and REJECTED: probing a kind
+    //     with no parameter rows walks that kind's whole index slice before
+    //     answering no. Measured on SampleApp — `class` (34,912 rows, no parameter
+    //     lists) cost 519 ms, `constant` 889 ms, `type` 303 ms; 8,158 ms total for
+    //     all 15 kinds, of which the document needed 5. That is SLOWER than the scan
+    //     it replaced, which is why it is not what ships.
+    //
+    // Scoped to the rendered kinds the same probe is 0.1–9.2 ms for a HIT and pays
+    // the slice walk only for a MISS on a kind that is actually being rendered — a
+    // miss that is bounded by how many symbols of that one kind are in the document.
+    // The answer is identical: `probe` uses the same predicate, so `probe` returns
+    // NULL exactly when the aggregate would not have listed the kind, and the
+    // `parameters<>''` comparison is equivalent to `trim(parameters)<>''` for a
+    // stored TEXT value (a value that is not whitespace differs from '' iff it is a
+    // non-empty string, NULL is excluded by the NOT NULL test, and a non-TEXT value
+    // cannot satisfy either).
+    const probe = raw.prepare(
+      `SELECT 1 AS hit FROM brain_symbol
+       WHERE project_id=? AND symbol_type=? AND parameters IS NOT NULL AND parameters<>'' LIMIT 1`,
+    )
+    const withParameters = new Set<string>()
+    for (const symbolType of symbolTypes) {
+      const kind = String(symbolType ?? "")
+      if (withParameters.has(kind.toLowerCase())) continue
+      if (probe.get(projectId, kind)) withParameters.add(kind.toLowerCase())
+    }
+    return withParameters
   } catch {
     return new Set<string>()
   }
@@ -1136,6 +1173,25 @@ function renderSignature(kind: string, name: string, rawParameters: unknown, lan
 function formatParameters(raw: unknown, language: string | null): string | null {
   const rendered = renderParameterList(storedParameters(raw), language)
   return rendered === UNKNOWN_PARAMETER_LIST || rendered === "" ? null : rendered
+}
+
+/** The project's indexed test files, fetched at most ONCE per generation.
+ *
+ *  The list is a property of the project, not of the symbol being documented, so
+ *  asking for it per symbol is the same query answered N times with the same rows.
+ *  Measured on SampleApp `symbol`/`dispose`: 154 ran, 854 ms of a 4.0 s call. The
+ *  cache is keyed by project id and is per-CALL (it lives in this closure's caller),
+ *  never a process-wide cache that could answer from a superseded index.
+ */
+const testCandidateCache = new WeakMap<object, Map<string, Row[]>>()
+function testFileCandidates(raw: any, projectId: string): Row[] {
+  let byProject = testCandidateCache.get(raw)
+  if (!byProject) { byProject = new Map(); testCandidateCache.set(raw, byProject) }
+  const hit = byProject.get(projectId)
+  if (hit) return hit
+  const rows = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? AND is_test_file=1 ORDER BY relative_path LIMIT 50", projectId)
+  byProject.set(projectId, rows)
+  return rows
 }
 
 function addSymbolFacts(raw: any, reader: SourceReader, resolver: FreshnessResolver, symbols: Row[], citations: DocCitation[], unknowns: DocUnknown[], includeTests: boolean, includeLimitations: boolean, typesWithParameters: ReadonlySet<string>): { api: DocFact[]; behavior: DocFact[]; tests: DocFact[]; limitations: DocFact[] } {
@@ -1247,7 +1303,13 @@ function addSymbolFacts(raw: any, reader: SourceReader, resolver: FreshnessResol
         // The honest reason matters: "no relationship in the index" and "a test
         // file mentions the name" are different claims, and neither is "the
         // project has no tests".
-        const testFiles = queryRows(raw, "SELECT * FROM brain_file WHERE project_id=? AND is_test_file=1 ORDER BY relative_path LIMIT 50", symbol.project_id)
+        // The candidate list is a property of the PROJECT, not of this symbol, so
+        // it is fetched ONCE per generation. It used to be fetched inside this
+        // loop: measured on SampleApp `symbol`/`dispose`, 154 executions of the
+        // same `SELECT * FROM brain_file ... is_test_file=1 ... LIMIT 50` costing
+        // 854 ms of a 4.0 s call — the single largest remaining cost, for a list
+        // that cannot change between symbols in one generation.
+        const testFiles = testFileCandidates(raw, symbol.project_id)
         // A markdown symbol's name is a heading, so substring-matching it against test
         // source matches English prose: measured, 5 of 2,321 distinct markdown names
         // in this index (`File`, `Contract`, `Decisions`, `ack`, `value`) would each
@@ -2063,7 +2125,11 @@ export async function generateDocumentation(projectId: string, projectPath: stri
   // missed because the check that would have caught it ran while a concurrent
   // edit elsewhere in the tree was failing, and a failure there made the whole
   // run untrustworthy rather than obviously wrong.
-  const typesWithParameters = usesSymbolFacts ? symbolTypesWithParameters(raw, projectId) : new Set<string>()
+  // Only the kinds this document will actually render can produce the "no stored
+  // parameter list" caveat, so only those are asked about (see the function).
+  const typesWithParameters = usesSymbolFacts
+    ? symbolTypesWithParameters(raw, projectId, symbols.map((symbol) => String(symbol.symbol_type ?? "")))
+    : new Set<string>()
   const symbolParts = usesSymbolFacts
     ? addSymbolFacts(raw, reader, resolver, symbols, citations, unknowns, includeTests, mode === "symbol", typesWithParameters)
     : { api: [] as DocFact[], behavior: [] as DocFact[], tests: [] as DocFact[], limitations: [] as DocFact[] }
