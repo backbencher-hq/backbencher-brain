@@ -1243,3 +1243,83 @@ once the metadata exists.
 2. **kotlin**: 372 property-call rows carry no type and remain unresolved rather than wrong.
 3. `contains` non-owner-linked rows remain undecidable in kotlin (3,836), rust (2,128) and java (8,925).
 4. The next 35 languages are untouched.
+
+---
+
+## 23. A SECOND LANGUAGE WITH A FAKE 0.00% — SWIFT IS 2.01% (2026-12-10, 06:35)
+
+### The defect shape, and why it recurred
+
+The published swift figure was **0.00% (0 of 3,727)**. It is **2.01% (75 WRONG)**.
+
+`swift_declares(src, leaf)` searches the **whole file**. So `lock.lock()` scored OK purely because
+`private let lock = NSLock()` appears *somewhere* in that file. The call resolves to `NSLock.lock`, not
+to the field. The checker was asking *"does the name exist in the file"* instead of *"is anything of that
+name callable"*.
+
+**This is the same bug that made rust look 580× cleaner than it was one round ago.** Two languages, one
+shape: a name-presence test standing in for a callability test. When a rate comes out at exactly 0.00%,
+the first hypothesis must be that the instrument cannot see the defect — not that the store is perfect.
+
+### Fixed by reading the target's declaration
+
+```
+DataStreamRequest.swift:389   eventMonitor?.request(...)  bound to `public let request: URLRequest?`
+Tests/Completion.swift:249    lock.lock()                 where `lock` is `let lock = NSLock()`
+```
+
+**Legitimate and KEPT:** 58 of the 139 property-call rows are closure-typed properties invoked as
+`stopObserving?()`.
+
+### Two checker bugs introduced while fixing it, caught in one run each
+
+| attempt | rule | false WRONGs |
+|---|---|---:|
+| 1st | "is a closure type" | **705** — flagged `override func awakeFromNib()` as non-callable |
+| 2nd | + `func`, + closure | **89** — omitted enum cases, flagged `case stream(Result<...>)` |
+| 3rd | `func` **or** closure **or** `case` constructor | **75** |
+
+Both surfaced in `wrong_samples` immediately. Neither would have been found by reasoning.
+
+### Falsified
+
+`RED arm: replanted 60 judged rows at an absent name -> WRONG 75 -> 135, all 60 caught.` Earlier planted
+control on the byte-identical store: **40 planted → 40 detected.**
+
+### No swift guard ships, and the reason is recorded rather than glossed
+
+The store records `return_type` for only **699 of 2,369** swift properties and for **none of the 139**
+property-call targets, so a metadata-keyed guard would be **inert** — exactly like the C# one
+(`scanned=49 withdrawn=0`) that was built, wired and then **removed**. The real fix is analyzer metadata.
+Meanwhile these 75 rows are **measured and published**, not silently withdrawn.
+
+### Cross-checked the other near-zero languages: both hold
+
+| language | published | re-verified | verdict |
+|---|---:|---:|---|
+| **elixir** | 0.10% | 4 / 4,062 = **0.098%** | holds — and its checker ALREADY rejects non-callable targets (4 `calls`→`type`), so it never had swift's blind spot |
+| **clojure** | 0.25% | 62 / 24,492 = **0.2531%** | holds |
+
+The clojure check matters because its `calls` rows legitimately target `variable`/`property` symbols —
+`first` (93), `println` (86), `count` (60) are **core functions**, and in Clojure **a function IS a var**.
+Binding a call to them is CORRECT. A kotlin-style "property is not callable" rule copied to clojure would
+withdraw every Clojure function call. That is why each language's discriminator is derived separately.
+
+### The per-language table this establishes
+
+| language | a function-typed value … | evidence available |
+|---|---|---|
+| kotlin | **is** invocable (`val f: () -> Unit` → `f()`) | `return_type`, 6,688/8,620 properties |
+| rust | field is **not**; no types recorded | analyzer emission site (`field_declaration`) |
+| csharp | **is** invocable (`Func<>`/`Action<>`) | only 906/4,968 typed → guard **removed** |
+| swift | **is** invocable (closure) | none recorded → **no guard**, measurement only |
+| elixir | n/a — checker already rejects non-callable kinds | symbol kind |
+| clojure | **is** invocable — functions ARE vars | nothing to refuse |
+
+### Still open
+
+1. **swift's 75 rows remain bound.** Measurement correction, not a fix. Needs analyzer metadata.
+2. **csharp's 34-row property-call class** likewise blocked on `dataType` persistence.
+3. Every `typescript`, `java`, `c`, `cpp`, `dart`, `javascript`, `python`, `ruby` rate is unaffected by
+   this class — their checkers were not file-scoped name tests — but the same question ("can my checker
+   see a callability defect at all?") deserves asking of each, and only swift has been asked so far.
