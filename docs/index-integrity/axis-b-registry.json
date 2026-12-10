@@ -84,7 +84,7 @@
       "note": "Measured before the strict-absent restore and the refusal passes landed. Needs re-measurement at HEAD."
     },
     "ruby": {
-      "wrongRate": "8.77%",
+      "wrongRate": 0.0877,
       "state": "QUOTABLE",
       "population": 9281,
       "decided": 4833,
@@ -108,7 +108,12 @@
       },
       "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here.",
       "measuredAt": "2026-12-10",
-      "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py"
+      "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
+      "storeStatus": "complete",
+      "corpus": "ruby-sinatra",
+      "store": ".tmp-un3/ruby \u00b7 status complete \u00b7 17,877 edges \u00b7 9,281 resolved",
+      "resolved": 4833,
+      "judgedPopulation": 9281
     },
     "python": {
       "wrongRate": 0.0023,
@@ -121,9 +126,9 @@
       "note": "FIRST QUOTABLE python figure. Store verified independently by the lead: .tmp-py-lane/bb-head, status complete, 133 files, 3,947 resolved \u2014 matches the report. Built at HEAD c11714830 with BB_SQLITE_TEMP_STORE=MEMORY + BB_SQLITE_CACHE_MB=512, integrity ok, no indexer alive at read.\n\n9 WRONG of 3,947 = 0.23%. Tally OK 3,566 + WRONG 9 + UNVERIFIABLE 372 + NOSRC 0 = 3,947 exactly. UNVERIFIABLE is 9.4% and is NEVER folded into OK.\n\nTHE CONTROL FAILED FIRST, WHICH IS THE ONLY REASON THIS NUMBER IS WORTH RECORDING. 30 rows the checker currently called OK were repointed at real symbols of different identifier names in real .py files, at sampled positions computed BEFORE planting. First run: 28 WRONG / 2 MISSED. Both misses were `imports` rows \u2014 python imports are routinely written across lines, so the target name sits up to two lines from the row and the checker's span was 0. And an import line naming a DIFFERENT identifier REFUTES the binding rather than making it undecidable; degrading it to UNVERIFIABLE is exactly what let a planted wrong row survive. After the fix: 30 WRONG / 0 MISSED.\n\nTHREE CHECKER BUGS FOUND BEFORE PUBLISHING, each from auditing rows the checker ACCUSED \u2014 the fifth consecutive lane where the checker, not the store, was the largest source of false wrongs: (1) a spelling test applied to positional names, 62 false wrongs on `item_0` in a yaml file \u2014 those match the identifier regex so the usual guard does not help; the error was asking a spelling question of a language that does not spell its symbols. 1.77% -> 0.28%. (2) exact line equality where span is the fact \u2014 3 SVG rows whose line sat INSIDE the declaration span. 0.28% -> 0.23%. (3) the imports span/verdict hole, found by the control and by nothing else.\n\nWhat it does NOT claim: a per-row binding check on one corpus. The other 3,566 pass every NECESSARY condition \u2014 verified, not proven right. `resolved` remains a floor on correct resolution, and this instrument measures how far below it the store falls."
     },
     "c": {
-      "wrongRate": "0.065%",
-      "wrong": 0,
-      "resolved": 291,
+      "wrongRate": 0.00066,
+      "wrong": 62,
+      "resolved": 93871,
       "corpus": "redis",
       "instrument": "validation/c-lane/verify_c_wrong_rate.py",
       "storeStatus": "complete",
@@ -134,7 +139,8 @@
       "evidence": "validation/results/c-whole-population.md",
       "verifier": "validation/c-lane/run.sh",
       "control": "65/65 planted wrong bindings detected (33 obscure + 32 plausible shapes)",
-      "measuredAt": "2026-12-10"
+      "measuredAt": "2026-12-10",
+      "judgedPopulation": 93871
     },
     "cpp": {
       "wrongRate": 0.0014,

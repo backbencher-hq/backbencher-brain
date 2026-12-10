@@ -30,9 +30,17 @@
  */
 
 import { existsSync, readFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, dirname } from "node:path"
+import { fileURLToPath } from "node:url"
 
-const ROOT = join(import.meta.dir, "../..")
+// `import.meta.dir` is bun-only; tsx needs fileURLToPath. Both are supported explicitly because the
+// failure mode is silent and confusing: under tsx every registry read throws and the report claims the
+// registry is missing. The same bug was fixed in axis-b-type-coverage.ts and NOT here, which is why
+// this file failed independently a round later.
+const HERE = typeof (import.meta as any).dir === "string"
+  ? (import.meta as any).dir
+  : dirname(fileURLToPath(import.meta.url))
+const ROOT = join(HERE, "../..")
 const REGISTRY = join(ROOT, "docs/index-integrity/axis-b-registry.json")
 
 const TOP15 = [
