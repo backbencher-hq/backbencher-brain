@@ -969,3 +969,60 @@ different code; a resolver can be right in one direction and wrong in the other.
   language has a complete store" — a TOTAL failure that looked like a clean empty result. Same
   constraint the java lane documented. Scripts that open a store must run under `npx tsx`.
 - **`import.meta.dir` is bun-only**; tsx needs `fileURLToPath`. Both now supported explicitly.
+
+---
+
+## 19. OWNER CORRECTIONS IN FORCE, AND WHAT THEY FOUND IMMEDIATELY (2026-12-10)
+
+### The sample-size correction was not a style note — it overturned a published number
+The first lane measured under it **failed to reproduce the published figure**:
+
+| ruby | published | whole population |
+|---|---|---|
+| sample | 295 rows (3.2%) | 9,281 rows (100% judged) |
+| wrong | **0** | **424** |
+| rate | 0.00% | **8.77%** |
+
+A 295-row sample found zero wrong; the population has 424. Every thin sample in this registry is now
+suspect for the same reason, and the ones still outstanding are: swift (297 of 13,133), cpp, go,
+javascript, dart, python's neighbours.
+
+### The per-type correction found two broken types hiding inside one average
+Ruby's 8.77% decomposes into:
+
+| type | rate |
+|---|---:|
+| **imports** | **100.00%** (21/21) |
+| **uses** | **48.33%** (246/509) |
+| extends | 8.57% |
+| contains | 5.78% |
+| calls | 2.24% |
+| references · instantiates · mixes_in · exports | 0.00% |
+
+**Two types are almost entirely broken and a language-level average cannot show it.** This is exactly
+what the owner predicted when he said the language rate was hiding things.
+
+The dominant verified defect: an instance variable bound to a distant class's accessor —
+`test/middleware_test.rb:30` reads `@app` (set by `MiddlewareTest` itself at line 5) and the store binds
+it to `Sinatra::Base.@app` at `lib/sinatra/base.rb:968`, a class the test never inherits from.
+
+### The circular-checker class — found on THREE lanes in one day
+All three built their oracle from `brain_symbol`, the store's own table, so every resolved row passed by
+construction: **elixir 2,907/2,907, swift 13,133/13,133, clojure 12,874 of 16,586 (77.6%).**
+
+A checker that reads the store for its verdict **cannot fail**, and a number that cannot fail is not
+evidence. swift's published 0.00% was that artefact; removing it produced 2.02%, whose six rows then
+traced to four real checker bugs (backtick-escaped keywords, inline enum cases, generic parameters as
+declarations, and a `\b` that cannot match after a backtick).
+
+**This is the single most dangerous habit in the campaign and it recurred across independent lanes.**
+The rule is now: the corpus source is the only oracle; `brain_symbol` may supply the CLAIM, never the
+VERDICT.
+
+### java — the worst number, being attacked directly
+44.02% wrong (3,639 of 8,266). A lane is classifying all 3,639 by cause before touching code, because
+the prior attempt died mid-work without leaving the measurement behind.
+
+### TypeScript — 2h32m at 87% CPU, zero I/O, zero writes
+That is a hot loop, not progress. Killed. A lane is now localising the named statement before any fix,
+because a previous attempt at this spent two hours waiting on the same run.
