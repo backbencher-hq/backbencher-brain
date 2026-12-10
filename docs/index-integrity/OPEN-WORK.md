@@ -46,21 +46,45 @@ store says        Joiner.size            <- resolved, and WRONG
 | `OW-6` | **`sql` declaration carries two populations** (2,125 vs 1,981). Same shape as Go's. | A | not started |
 | `OW-7` | TypeScript store is `partial` (7,866 files, 65.1% resolved). Needs a ~50-minute `dist/` freeze window. Its lane refused to re-assert 0.21% from a partial store — correct refusal. | B | blocked on freeze |
 
-## 2. PRIORITY — AXIS B, first real numbers (the campaign's original ask)
+## 2. PRIORITY — AXIS B (status as of 2026-12-10 15:15, after §21–§25)
 
-| id | language | corpus | state |
+**THIS TABLE WAS STALE AND CONTRADICTED §21.** It still said kotlin/swift/ruby/elixir/clojure/dart were
+"never measured" and c/python were "in conflict", all of which §21–§25 have since superseded. Rewritten
+here; the authoritative per-language numbers live in `axis-b-registry.json` and §21.
+
+### 2a. The owner named EIGHTEEN languages, not fifteen — and three were never measured
+
+`LANE-QUEUE.md` records the owner naming **16**, with the explicit ruling *"the set is the 16 they
+named, because silently dropping one they named is worse than running one extra."* Adding the two more
+they later named brings it to 18. **`axis-b-registry.json` holds 15.** The three absent are not in the
+35-that-come-second — they are in the set §21 declared complete.
+
+| id | language | corpus on disk | lane dir | wrong rate | state |
+|---|---|---|---|---|---|
+| `B-12` | **scala** | `scala3` (18,446 `.scala`) · `.corpus3/scala-scalatra` | **none** | **none** | **UNMEASURED — §21 overclaimed** |
+| `B-13` | **solidity** | `solidity` (420 `.sol`) · `.corpus3/solidity-oz` | **none** | **none** | **UNMEASURED — §21 overclaimed** |
+| `B-14` | **r** | `ggplot2` (360 `.R`) · `.corpus3/r-ggplot2` | **none** | **none** | **UNMEASURED — §21 overclaimed** |
+
+A store already exists for solidity (`.tmp-un3/solidity`, status `complete`, 899 files) — indexed but
+never verified. Scala's prior work is probe-only (`.tmp-scala/*.mts`), no store and no rate. R has no
+store at all. **No number existed for any of the three when §21 wrote "every one of the top 15
+languages now holds a whole-population number."**
+
+### 2b. The fifteen that ARE measured (superseded rows kept for lineage)
+
+| id | language | superseded state | now |
 |---|---|---|---|
-| `B-1` | **dart** | dart-sdk / flutter | **NO REPORT IN WEEKS — owner priority.** Flutter matters; do not miss it. Analyzer is 7,384 lines. |
-| `B-2` | kotlin | kotlin-exposed + more | never measured; store `partial` |
-| `B-3` | swift | swift-alamofire | never measured; store `partial` |
-| `B-4` | ruby | ruby-sinatra | never measured; store `complete` (17,877) |
-| `B-5` | elixir | elixir-plug | never measured; store `complete` (5,561) |
-| `B-6` | clojure | clojure-clojurescript | never measured; store `complete` (44,730) |
-| `B-7` | typescript | vscode-complete | 0.21% **retracted** by its own lane (3 instrument bugs found) |
-| `B-8` | **c — CONFLICT** | redis | `0.06%` (archive) vs `0.31%` (consolidated). Must be resolved before either is quoted. |
-| `B-9` | **python — CONFLICT** | pygments+rich | `0.04%` (archive) vs `4.25%` (consolidated). Same. |
-| `B-10` | java | guava | `69.87%` wrong on **2.21% coverage** — a sample, not a rate. Needs oracle coverage raised. |
-| `B-11` | rust / csharp / scala / r / lua / markdown / bash | — | rates exist but are **pre-guard, stale**. Re-measure at HEAD. |
+| `B-1` | dart | "NO REPORT IN WEEKS" | **3.84%** (9,023/234,739, flutter) — §21 |
+| `B-2` | kotlin | "never measured" | **0.000%** (0/96,121) — §21–§25 |
+| `B-3` | swift | "never measured" | **2.01%** (75/3,652) — §23, the published 0.00% was fake |
+| `B-4` | ruby | "never measured" | **8.77%** (424/4,833, sinatra) — §21 |
+| `B-5` | elixir | "never measured" | **0.10%** (4/4,062) — §21 |
+| `B-6` | clojure | "never measured" | **0.25%** (62/24,492) — §21 |
+| `B-7` | typescript | "0.21% retracted" | **0.0002%** (1/665,491), store `partial` at 91.7% — NOT-QUOTABLE |
+| `B-8` | c | "0.06% vs 0.31% CONFLICT" | resolved in §8 — both right, different times; **0.07%** (62/93,871) |
+| `B-9` | python | "0.04% vs 4.25% CONFLICT" | resolved in §8 — different corpora; **0.23%** (9/3,947, flask) |
+| `B-10` | java | "69.87% sample" | **0.001%** source-population (1/196,029); oracle `calls` 26.24% — never averaged |
+| `B-11` | rust / csharp | "pre-guard, stale" | rust **0.019%** (§25), csharp **0.003%** (1/29,709) — both re-measured |
 
 ## 3. PRIORITY — lane structure (owner standing rule, repeated three times)
 
@@ -347,6 +371,14 @@ defect class** — a claim sitting beside a measurement.
 languages resolve correctly, and the number below is the one that matters.
 
 ### AXIS B — what correctness actually stands at (the honest table)
+
+> **HISTORICAL — SUPERSEDED BY §21–§25 AND §2 AS OF 2026-12-10 15:15. DO NOT QUOTE THIS TABLE.**
+> It is the 2026-12-09 end-of-session snapshot and every row below has since moved: java's 60.25%
+> sample became a **0.001% source-population** figure, python's "NOT QUOTABLE" became **0.23%** on
+> flask, rust's and csharp's "stale" figures became **0.019%** and **0.003%**, and the six marked
+> "NONE / never measured" all now hold whole-population numbers. It is retained only because the
+> ledger is append-only and a superseded claim is still a claim that was made. **The live status is
+> §2 and `axis-b-registry.json`.**
 
 | language | wrong rate | state |
 |---|---|---|
@@ -1098,9 +1130,18 @@ the withdrawn count because conflating them is how a wrong count becomes a publi
 
 ## 21. TOP-15 AXIS B IS COMPLETE — 14 QUOTABLE + 1 WITH COVERAGE STATED (2026-12-10, 05:55)
 
-Every one of the top 15 languages now holds a whole-population number. **No language is STALE and none
-rests on a thin sample.** Two were never measured at all this morning (typescript) and two were STALE
-with unbacked numbers (rust's came from a `partial` store; csharp's store no longer existed).
+> **CORRECTION ADDED 2026-12-10 15:15 — THIS HEADING OVERCLAIMED.** It says "every one of the top 15
+> languages now holds a whole-population number." That is true of the **fifteen** it tabulated and
+> **false of the set the owner named**. The owner named eighteen; `scala`, `solidity` and `r` were never
+> measured, have no lane directory, and appear in no registry entry. They are in the queue's OWN top set
+> (entries 14, 15, 16), not in the 35-that-come-second, so this was not a deferral — it was a set
+> silently narrowed from 18 to 15 while the sentence said "every one." Tracked as `B-12`, `B-13`,
+> `B-14` in §2a. The table below is correct for the fifteen it covers.
+
+Fifteen of the languages the campaign has a lane for now hold a whole-population number. **No language
+tabulated below is STALE and none rests on a thin sample.** Two were never measured at all this morning
+(typescript) and two were STALE with unbacked numbers (rust's came from a `partial` store; csharp's
+store no longer existed).
 
 | language | wrong / decided | rate | corpus | state |
 |---|---|---:|---|---|
@@ -1166,7 +1207,9 @@ mis-scores silently. Each is derived and then falsified.
    - rust: three `references`/`instantiates` rows naming a type instead of a member.
 3. **`imports`/`implements` are undecidable** in rust (116 rows) and `extends`/`implements` in csharp (126)
    — reported as undecidable, not as clean.
-4. **The next 35 languages are untouched.** Only when the top 15 is exhausted does the next suite begin.
+4. **The next 35 languages are untouched, AND SO ARE THREE OF THE TOP SET.** Only when the top set is
+   exhausted does the next suite begin — and it is not exhausted: `scala`, `solidity` and `r` (§2a,
+   `B-12`/`B-13`/`B-14`) have no rate. See the correction at the head of this section.
 
 ---
 
