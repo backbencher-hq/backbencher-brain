@@ -167,7 +167,10 @@ python3 validation/java-lane/tools/cause_table.py          # the cause table
 python3 validation/java-lane/tools/cell_table.py           # mechanism x placement map
 python3 validation/java-lane/tools/oracle_on.py <db> out.json   # oracle on any store
 python3 validation/java-lane/tools/paired_test.py          # paired before/after
-npx tsx .tmp-java-lane/jd2/run_guard.ts <db> <projectId>   # guard receipt
-npx tsx .tmp-java-lane/jd2/fals_driver.ts <db> guard       # GREEN falsification
-npx tsx .tmp-java-lane/jd2/fals_red.ts <db>                # RED falsification
+npx tsx validation/java-lane/tools/run_c1_guard.ts <db> <projectId>   # guard receipt
+npx tsx validation/java-lane/tools/falsify_c1_green.ts <db> guard     # GREEN falsification
+npx tsx validation/java-lane/tools/falsify_c1_red.ts <db>             # RED falsification
+
+# project id for the guava store:
+#   4b7814a78b4e58e9ba73b03da7f0eec7f460d866
 ```
