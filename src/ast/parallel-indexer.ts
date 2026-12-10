@@ -8,6 +8,7 @@ import { applyJavaOverrideSelfEdgeRefusal, applyJavaStaticImportPrecedenceGuard 
 import { applyJavaCrossReactorRefusal, applyJavaOverrideDeclaringTypeRebind } from "./java-import-guard"
 import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
+import { applyKotlinFieldVsMethodRebind } from "./kotlin-field-vs-method-rebind"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
@@ -12543,6 +12544,19 @@ export async function runPostProcessing(
         }
       } catch (fvmErr: any) {
         log.warn("java field-vs-method rebind failed", { error: fvmErr?.message })
+      }
+      // ORDERING: rebind FIRST, then refuse. The refusal below withdraws every property-targeted
+      // call; 303 of them have a same-file function of that name and must be moved before it runs.
+      try {
+        const kfvm = applyKotlinFieldVsMethodRebind(rawDb as any, projectId)
+        if (kfvm.scanned > 0) {
+          _log.log(
+            `        kotlin field-vs-method: rebound ${kfvm.rebound} of ${kfvm.scanned} ` +
+              `(ambiguous ${kfvm.refusedAmbiguous})`,
+          )
+        }
+      } catch (kfvmErr: any) {
+        log.warn("kotlin field-vs-method rebind failed", { error: kfvmErr?.message })
       }
       // ── KOTLIN: A `calls` ROW BOUND TO A PROPERTY THAT CANNOT BE INVOKED ─────────────────────
       //
