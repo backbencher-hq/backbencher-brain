@@ -10,6 +10,7 @@ import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
+import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
 import { applyBashCommandSubstitutionRefusal } from "./bash-command-substitution-refusal"
 import { applyI13ScopingRefusal } from "./typescript-i13-scoping-refusal"
 import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-variable-refusal"
@@ -12515,6 +12516,32 @@ export async function runPostProcessing(
         }
       } catch (jurErr: any) {
         log.warn("java untyped-receiver refusal failed", { error: jurErr?.message })
+      }
+      // ── JAVA: a CALL bound to a FIELD when the same file declares a METHOD of that name ──────
+      //
+      // `private transient Map<K,V> delegate;` (AbstractBiMap.java:61) and
+      // `protected Map<K,V> delegate() {...}` (:78) coexist, and `delegate().setValue(v)` (:331) was
+      // bound to the FIELD. A bare `foo()` resolves to the method; a field is invoked only as
+      // `field.apply(...)`.
+      //
+      // MEASURED on guava: 1,690 java calls rows target a property; 1,597 of those target files ALSO
+      // declare a method of that name. Of those, 499 have exactly one same-file method (unambiguous
+      // rebind) and 1,098 have several overloads.
+      //
+      // TWO-TIERED BY NECESSITY: the store records no argument count on the call, so choosing between
+      // `delegate()` and `delegate(int)` would be a guess — those are REFUSED instead. This is
+      // correctable rather than merely refusable because the receiver is irrelevant here; the mistake
+      // is member KIND, not receiver typing, and the store already knows which file and owner.
+      try {
+        const fvm = applyJavaFieldVsMethodRebind(rawDb as any, projectId)
+        if (fvm.scanned > 0) {
+          _log.log(
+            `        java field-vs-method: rebound ${fvm.rebound} of ${fvm.scanned} ` +
+              `(overload refused ${fvm.refusedOverload}, no method ${fvm.refusedNoMethod})`,
+          )
+        }
+      } catch (fvmErr: any) {
+        log.warn("java field-vs-method rebind failed", { error: fvmErr?.message })
       }
       // ── KOTLIN: A `calls` ROW BOUND TO A PROPERTY THAT CANNOT BE INVOKED ─────────────────────
       //
