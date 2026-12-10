@@ -917,3 +917,55 @@ C's control failed twice: planting on a filtered population (offsets stopped mat
 and planting only the target symbol while leaving the spelling (→ 25/30, because a common name is
 legitimately declared in the new file). Swift's needed the rule removed on evidence. A control that
 cannot fail is not a control, and building one is a skill this campaign had to learn repeatedly.
+
+---
+
+## 18. THE SAMPLE-SIZE CORRECTION AND THE TYPE-LEVEL VIEW (2026-12-09, 22:15)
+
+### OWNER CORRECTION A — a thin sample is a BOUND, not a rate
+The published coverage was far too thin and I labelled those numbers quotable:
+
+| language | sampled | resolved | coverage | 95% upper bound on a 0-wrong result |
+|---|---:|---:|---:|---:|
+| c | 291 | 120,139 | **0.2%** | 1.03% |
+| kotlin | 1,169 | 115,348 | 1.0% | 0.26% |
+| clojure | 300 | 24,578 | 1.2% | 1.00% |
+| swift | 297 | 13,133 | 2.3% | 1.01% |
+| ruby | 295 | 9,281 | 3.2% | 1.02% |
+| elixir | 194 | 4,062 | 4.8% | 1.55% |
+| python | 3,947 | 3,947 | 100% | 0.08% |
+
+**"0.00% of 291" means "true rate somewhere under 1.03%".** That is a bound. The goal now requires
+whole-population measurement per language, or an explicitly justified exclusion, and forbids marking a
+lane QUOTABLE on a sample again.
+
+### OWNER CORRECTION B/C — per TYPE, and both DIRECTIONS
+`script/m14/axis-b-type-coverage.ts` (new) reports every (language, type) population with its
+resolution ratio and its inbound/outbound counts. **89 pairs, 8 languages, 320,438 resolved rows.**
+
+What a language-level rate was hiding:
+| language | type | total | resolved | ratio |
+|---|---|---:|---:|---:|
+| **swift** | **uses** | **75,393** | **1,830** | **2.4%** |
+| clojure | uses | 3,257 | 209 | 6.4% |
+| clojure | exports | 1,601 | 184 | 11.5% |
+| clojure | overrides | 863 | 28 | 3.2% |
+| c | imports | 1,233 | 76 | 6.2% |
+| c | extends | 53 | 1 | 1.9% |
+| cpp | imports | 538 | 53 | 9.9% |
+| elixir | implements | 22 | 9 | 40.9% |
+| kotlin | overrides | 2,702 | **0** | **0.0%** |
+
+**Swift's `uses` alone is 75,393 rows — six times the entire resolved population of every other swift
+type combined — and the published swift rate covered 297 rows and said nothing about it.** Kotlin's
+overrides column is now entirely unresolved, which is the correct outcome of the self-edge guard but
+means the type is unverified rather than verified.
+
+The instrument reports inbound and outbound separately because the two sides of an edge are selected by
+different code; a resolver can be right in one direction and wrong in the other.
+
+### Two silent runtime failures found while building the instrument
+- **`better-sqlite3` does not load under bun.** Every store read as "not found" and the report said "no
+  language has a complete store" — a TOTAL failure that looked like a clean empty result. Same
+  constraint the java lane documented. Scripts that open a store must run under `npx tsx`.
+- **`import.meta.dir` is bun-only**; tsx needs `fileURLToPath`. Both now supported explicitly.
