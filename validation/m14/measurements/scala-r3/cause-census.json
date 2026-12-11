@@ -1,0 +1,118 @@
+{
+  "instrument": "script/m14/tmp/scala-cause-census.ts",
+  "dump": "whole-dump1.txt",
+  "parsedFiles": 19345,
+  "platformNamesLifted": [
+    "Any",
+    "AnyRef",
+    "AnyVal",
+    "Boolean",
+    "Byte",
+    "Char",
+    "Double",
+    "Float",
+    "Int",
+    "Long",
+    "Nothing",
+    "Null",
+    "Short",
+    "String",
+    "Throwable",
+    "Unit"
+  ],
+  "rowsRead": 456914,
+  "closedSum": 456914,
+  "closes": true,
+  "byType": {
+    "instantiates": {
+      "bareTypeNotDeclared": 9339,
+      "companionObjectPair": 31071,
+      "nameCollisionAcrossFiles": 6431,
+      "dottedNotDeclared": 1784,
+      "typeParameterShadow": 1640,
+      "overloadInOneFile": 45,
+      "memberLeafOrLocal": 1,
+      "kindProjectorPlaceholder": 2
+    },
+    "references": {
+      "dottedNotDeclared": 33252,
+      "bareTypeNotDeclared": 9441,
+      "companionObjectPair": 138762,
+      "nameCollisionAcrossFiles": 11770,
+      "typeParameterShadow": 5561,
+      "memberLeafOrLocal": 765,
+      "overloadInOneFile": 120,
+      "kindProjectorPlaceholder": 6
+    },
+    "imports": {
+      "dottedNotDeclared": 13889,
+      "companionObjectPair": 1563,
+      "nameCollisionAcrossFiles": 1179,
+      "memberLeafOrLocal": 384,
+      "bareTypeNotDeclared": 49,
+      "typeParameterShadow": 197,
+      "overloadInOneFile": 1
+    },
+    "decorates": {
+      "externalAnnotation": 11286
+    },
+    "calls": {
+      "nameCollisionAcrossFiles": 82701,
+      "memberLeafOrLocal": 12864,
+      "overloadInOneFile": 3760,
+      "bareTypeNotDeclared": 690,
+      "companionObjectPair": 6589,
+      "typeParameterShadow": 16596,
+      "kindProjectorPlaceholder": 4
+    },
+    "uses": {
+      "nameCollisionAcrossFiles": 26734,
+      "memberLeafOrLocal": 8702,
+      "overloadInOneFile": 396,
+      "typeParameterShadow": 1183,
+      "bareTypeNotDeclared": 954,
+      "companionObjectPair": 7727,
+      "dottedNotDeclared": 87
+    },
+    "extends": {
+      "dottedNotDeclared": 1547,
+      "companionObjectPair": 3127,
+      "bareTypeNotDeclared": 850,
+      "typeParameterShadow": 276,
+      "nameCollisionAcrossFiles": 1658,
+      "memberLeafOrLocal": 8
+    },
+    "implements": {
+      "companionObjectPair": 82,
+      "bareTypeNotDeclared": 14,
+      "nameCollisionAcrossFiles": 19,
+      "dottedNotDeclared": 12,
+      "typeParameterShadow": 3
+    },
+    "mixes_in": {
+      "bareTypeNotDeclared": 133,
+      "companionObjectPair": 283,
+      "nameCollisionAcrossFiles": 214,
+      "dottedNotDeclared": 265,
+      "typeParameterShadow": 284,
+      "memberLeafOrLocal": 1
+    },
+    "exports": {
+      "nameCollisionAcrossFiles": 143,
+      "dottedNotDeclared": 158,
+      "memberLeafOrLocal": 12,
+      "overloadInOneFile": 7,
+      "typeParameterShadow": 30,
+      "companionObjectPair": 83,
+      "bareTypeNotDeclared": 4,
+      "kindProjectorPlaceholder": 1
+    },
+    "overrides": {
+      "nameCollisionAcrossFiles": 53,
+      "overloadInOneFile": 6,
+      "typeParameterShadow": 70,
+      "companionObjectPair": 39,
+      "kindProjectorPlaceholder": 7
+    }
+  }
+}

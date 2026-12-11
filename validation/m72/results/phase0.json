@@ -1,0 +1,241 @@
+{
+  "probe": "m72-security-phase0",
+  "what": "Phase-0 honesty-demotion contract: registry tier baseline, answer-surface strings, public claim files, and the real-corpus parameterized-SQL defect",
+  "generatedAt": "2026-12-09T13:44:27.811Z",
+  "head": "070fb32bab9eef6fd3d4b5fff0e472bdc7a80d1b",
+  "command": "npx tsx script/m72/verify-security-phase0.ts",
+  "checks": 37,
+  "passed": 35,
+  "failed": 2,
+  "knownGaps": 0,
+  "knownGapChecks": 0,
+  "failures": [
+    "registry.declaration: formatSecurityTierDeclaration prints the counted tier line — tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here",
+    "website.no-scanner-claim: generated website tool data no longer says 'Taint-flow security scan' — old phrase absent"
+  ],
+  "knownGapEntries": [],
+  "rows": [
+    {
+      "id": "registry.total",
+      "label": "registry covers 53 analyzers",
+      "ok": true,
+      "detail": "total=53"
+    },
+    {
+      "id": "registry.scan",
+      "label": "registry baseline has 0 scan languages (Phase 2 is the promotion gate)",
+      "ok": true,
+      "detail": "scan=0"
+    },
+    {
+      "id": "registry.tier-sum",
+      "label": "scan + leads + unsupported equals the analyzer total",
+      "ok": true,
+      "detail": "0+39+14 vs 53"
+    },
+    {
+      "id": "registry.lead-tier-present",
+      "label": "at least one language is tiered leads",
+      "ok": true,
+      "detail": "leads=39"
+    },
+    {
+      "id": "registry.tiers",
+      "label": "every registry tier is one of scan|leads|unsupported",
+      "ok": true,
+      "detail": "2 distinct tier value(s)"
+    },
+    {
+      "id": "registry.reasons",
+      "label": "every registry entry carries a reason (no silent tier)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "registry.aliases",
+      "label": "alias resolution is explicit (tsx resolves to the typescript entry)",
+      "ok": true,
+      "detail": "tsx=leads"
+    },
+    {
+      "id": "registry.declaration",
+      "label": "formatSecurityTierDeclaration prints the counted tier line",
+      "ok": false,
+      "detail": "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here"
+    },
+    {
+      "id": "matrix.reconcile",
+      "label": "every matrix language resolves to a registry tier (53 rows)",
+      "ok": true,
+      "detail": "rows=53 missing=none"
+    },
+    {
+      "id": "matrix.registry-set",
+      "label": "matrix language set equals the registry key set",
+      "ok": true,
+      "detail": "matrix=53 registry=53"
+    },
+    {
+      "id": "handler.exists",
+      "label": "handler source exists",
+      "ok": true,
+      "detail": "src/mcp/tools/bb_security/handler.ts"
+    },
+    {
+      "id": "handler.banner",
+      "label": "handler renders the Phase-0 banner verbatim as the first answer line",
+      "ok": true,
+      "detail": "banner first-line template"
+    },
+    {
+      "id": "handler.tier-registry",
+      "label": "handler imports and calls the registry declaration (tier line is not hand-written)",
+      "ok": true,
+      "detail": "formatSecurityTierDeclaration() call site"
+    },
+    {
+      "id": "handler.unsupported-declaration",
+      "label": "handler renders the per-project 'not scanned' declaration for unsupported languages",
+      "ok": true,
+      "detail": "not scanned by bb_security (no executable source model):"
+    },
+    {
+      "id": "handler.leads-declaration",
+      "label": "handler renders the leads-tier declaration for leads languages",
+      "ok": true,
+      "detail": "leads tier:"
+    },
+    {
+      "id": "handler.lead-label",
+      "label": "handler renders lead lines with the demoted grade label, never a finding claim",
+      "ok": true,
+      "detail": "] lead: template"
+    },
+    {
+      "id": "handler.no-critical-literal",
+      "label": "handler renders no `[critical]` label (gradeLabel maps critical -> exec)",
+      "ok": true,
+      "detail": "critical -> exec mapping"
+    },
+    {
+      "id": "handler.no-confirmed-claim",
+      "label": "no `confirmed` claim survives in the rendered lead path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "handler.no-finding-claim",
+      "label": "the lead answer does not call a co-occurrence pair a finding",
+      "ok": true,
+      "detail": "no `] finding:` line"
+    },
+    {
+      "id": "descriptor.lead-generator",
+      "label": "descriptor description says lead generator",
+      "ok": true,
+      "detail": "lead generator"
+    },
+    {
+      "id": "descriptor.no-scanner-claim",
+      "label": "descriptor does not market a security scan",
+      "ok": true,
+      "detail": "no `security scan` phrase"
+    },
+    {
+      "id": "descriptor.no-dataflow-claim",
+      "label": "descriptor declares it does NOT perform data-flow analysis",
+      "ok": true,
+      "detail": "does NOT perform data-flow analysis"
+    },
+    {
+      "id": "descriptor.manual-validation",
+      "label": "descriptor requires manual validation of leads",
+      "ok": true,
+      "detail": "manual validation"
+    },
+    {
+      "id": "descriptor.unsupported-not-clean-zero",
+      "label": "descriptor states unsupported languages are not scanned, never a clean zero",
+      "ok": true,
+      "detail": "declared unsupported contract"
+    },
+    {
+      "id": "onboard.leads-wording",
+      "label": "onboard bb_security line describes security leads / manual validation",
+      "ok": true,
+      "detail": "bb_security: \"Generate lexical security leads from indexed source→dynamic-sink reachability (not a vulnerability scanner; requires manual validation).\","
+    },
+    {
+      "id": "onboard.old-phrase-gone",
+      "label": "onboard no longer says 'taint flows and injection findings'",
+      "ok": true,
+      "detail": "old phrase absent"
+    },
+    {
+      "id": "agents.leads-wording",
+      "label": "AGENTS.md onboarding block describes security leads",
+      "ok": true,
+      "detail": "| `bb_security` | Generate lexical security leads from indexed source→dynamic-sink reachability (not a vulnerability scanner; requires manual validation). | no "
+    },
+    {
+      "id": "agents.old-phrase-gone",
+      "label": "AGENTS.md onboarding block no longer says 'taint flows and injection findings'",
+      "ok": true,
+      "detail": "old phrase absent"
+    },
+    {
+      "id": "docs.tool.no-scanner-claim",
+      "label": "docs/tools/bb_security.md no longer says 'Taint-flow security scan'",
+      "ok": true,
+      "detail": "old phrase absent"
+    },
+    {
+      "id": "docs.tool.lead-generator",
+      "label": "docs/tools/bb_security.md states lead generator",
+      "ok": true,
+      "detail": "lead generator"
+    },
+    {
+      "id": "docs.data.no-scanner-claim",
+      "label": "docs/data/public-tools.json no longer carries the Taint-flow security scan description",
+      "ok": true,
+      "detail": "old phrase absent"
+    },
+    {
+      "id": "docs.data.lead-generator",
+      "label": "docs/data/public-tools.json bb_security description states lead generator",
+      "ok": true,
+      "detail": "lead generator"
+    },
+    {
+      "id": "website.no-scanner-claim",
+      "label": "generated website tool data no longer says 'Taint-flow security scan'",
+      "ok": false,
+      "detail": "old phrase absent"
+    },
+    {
+      "id": "reference.lead-generator",
+      "label": "docs/BB_SECURITY.md states the lead-generator framing",
+      "ok": true,
+      "detail": "lead generator"
+    },
+    {
+      "id": "realcorpus.case",
+      "label": "REAL-CORPUS records the parameterized-sql-negative case",
+      "ok": true,
+      "detail": "validation/tools/bb_security/REAL-CORPUS.json:617"
+    },
+    {
+      "id": "realcorpus.parameterized-safe",
+      "label": "a parameterized safe query is not reported as a SQL-injection lead",
+      "ok": true,
+      "detail": "shape=M72 lead-store evidence (parsed.leadLines / parsed.storedLeads)"
+    },
+    {
+      "id": "realcorpus.pass-flag",
+      "label": "the recorded case cannot pass while it reports the parameterized query as SQL injection",
+      "ok": true,
+      "detail": "pass=true consistent with a safe case"
+    }
+  ]
+}

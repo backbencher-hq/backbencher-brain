@@ -1,0 +1,420 @@
+{
+  "instrument": "html-population",
+  "root": "<corpus-root>/bb_tests/repositories",
+  "command": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories bun run script/m14/html-population.ts --json validation/m14/measurements/html-population-2026-10-22.json",
+  "corpusEntries": 199,
+  "corpusSymlinkedEntries": 1,
+  "corpusRealEntries": 198,
+  "symlinkedDirsFollowed": 182,
+  "dirsVisited": 145505,
+  "admittedExtensions": [
+    "html",
+    "htm",
+    "xhtml",
+    "hbs",
+    "twig",
+    "pug",
+    "erb",
+    "mustache",
+    "ejs",
+    "liquid",
+    "njk",
+    "jinja",
+    "j2"
+  ],
+  "paths": 10038,
+  "distinctFiles": 10031,
+  "admitted": 8879,
+  "repos": 93,
+  "notGit": 0,
+  "overCap": 2,
+  "overCapLargest": 2619858,
+  "absent": 2,
+  "sizeCap": 1048576,
+  "admittedByExtension": {
+    ".html": 6780,
+    ".xhtml": 30,
+    ".j2": 139,
+    ".erb": 46,
+    ".hbs": 1531,
+    ".htm": 3,
+    ".pug": 70,
+    ".twig": 274,
+    ".liquid": 3,
+    ".jinja": 3
+  },
+  "perRepo": [
+    {
+      "repo": "Exposed",
+      "admitted": 4255
+    },
+    {
+      "repo": "vault",
+      "admitted": 825
+    },
+    {
+      "repo": "wagtail",
+      "admitted": 500
+    },
+    {
+      "repo": "bulma",
+      "admitted": 356
+    },
+    {
+      "repo": "alamofire",
+      "admitted": 332
+    },
+    {
+      "repo": "consul",
+      "admitted": 309
+    },
+    {
+      "repo": "phpmyadmin",
+      "admitted": 296
+    },
+    {
+      "repo": "nomad",
+      "admitted": 280
+    },
+    {
+      "repo": "svelte",
+      "admitted": 246
+    },
+    {
+      "repo": "dart-sdk",
+      "admitted": 147
+    },
+    {
+      "repo": "spectre",
+      "admitted": 134
+    },
+    {
+      "repo": "ansible",
+      "admitted": 130
+    },
+    {
+      "repo": "libxslt",
+      "admitted": 111
+    },
+    {
+      "repo": "waypoint",
+      "admitted": 110
+    },
+    {
+      "repo": "FSharp.Formatting",
+      "admitted": 105
+    },
+    {
+      "repo": "otp",
+      "admitted": 66
+    },
+    {
+      "repo": "gql-ruby",
+      "admitted": 56
+    },
+    {
+      "repo": "suave",
+      "admitted": 49
+    },
+    {
+      "repo": "r-pkgdown",
+      "admitted": 48
+    },
+    {
+      "repo": "flutter-packages",
+      "admitted": 43
+    },
+    {
+      "repo": "redwood",
+      "admitted": 34
+    },
+    {
+      "repo": "nim",
+      "admitted": 26
+    },
+    {
+      "repo": "vue-core",
+      "admitted": 25
+    },
+    {
+      "repo": "gql-saleor",
+      "admitted": 22
+    },
+    {
+      "repo": "sqlite",
+      "admitted": 21
+    },
+    {
+      "repo": "FSharp.Data",
+      "admitted": 20
+    },
+    {
+      "repo": "Falco",
+      "admitted": 19
+    },
+    {
+      "repo": "vega",
+      "admitted": 19
+    },
+    {
+      "repo": "bootstrap",
+      "admitted": 14
+    },
+    {
+      "repo": "grails-core",
+      "admitted": 13
+    },
+    {
+      "repo": "solidity",
+      "admitted": 13
+    },
+    {
+      "repo": "Fabulous",
+      "admitted": 13
+    },
+    {
+      "repo": "scala3",
+      "admitted": 13
+    },
+    {
+      "repo": "nvim-treesitter",
+      "admitted": 13
+    },
+    {
+      "repo": "sampleapp",
+      "admitted": 12
+    },
+    {
+      "repo": "cabal",
+      "admitted": 12
+    },
+    {
+      "repo": "FsToolkit.ErrorHandling",
+      "admitted": 11
+    },
+    {
+      "repo": "gql-gqlgen",
+      "admitted": 8
+    },
+    {
+      "repo": "Bolero",
+      "admitted": 7
+    },
+    {
+      "repo": "gql-graphql-mesh",
+      "admitted": 7
+    },
+    {
+      "repo": "dbeaver",
+      "admitted": 7
+    },
+    {
+      "repo": "core",
+      "admitted": 7
+    },
+    {
+      "repo": "jq",
+      "admitted": 7
+    },
+    {
+      "repo": "hasura-engine",
+      "admitted": 7
+    },
+    {
+      "repo": "S7",
+      "admitted": 7
+    },
+    {
+      "repo": "geb",
+      "admitted": 6
+    },
+    {
+      "repo": "lodash",
+      "admitted": 6
+    },
+    {
+      "repo": "rack",
+      "admitted": 5
+    },
+    {
+      "repo": "gql-graphql-yoga",
+      "admitted": 5
+    },
+    {
+      "repo": "Saturn",
+      "admitted": 5
+    },
+    {
+      "repo": "ghostty",
+      "admitted": 5
+    },
+    {
+      "repo": "phpunit",
+      "admitted": 5
+    },
+    {
+      "repo": "redis",
+      "admitted": 5
+    },
+    {
+      "repo": "fantomas",
+      "admitted": 5
+    },
+    {
+      "repo": "caddy",
+      "admitted": 4
+    },
+    {
+      "repo": "gql-graphql-platform",
+      "admitted": 4
+    },
+    {
+      "repo": "vue-element-admin",
+      "admitted": 4
+    },
+    {
+      "repo": "dark",
+      "admitted": 4
+    },
+    {
+      "repo": "kong",
+      "admitted": 4
+    },
+    {
+      "repo": "Grace",
+      "admitted": 4
+    },
+    {
+      "repo": "Fake",
+      "admitted": 4
+    },
+    {
+      "repo": "nlohmann-json",
+      "admitted": 3
+    },
+    {
+      "repo": "hledger",
+      "admitted": 3
+    },
+    {
+      "repo": "clojure",
+      "admitted": 3
+    },
+    {
+      "repo": "fsharp",
+      "admitted": 3
+    },
+    {
+      "repo": "cloogle.org",
+      "admitted": 2
+    },
+    {
+      "repo": "pyyaml-include",
+      "admitted": 2
+    },
+    {
+      "repo": "kubernetes",
+      "admitted": 2
+    },
+    {
+      "repo": "shadcn-svelte",
+      "admitted": 2
+    },
+    {
+      "repo": "zig",
+      "admitted": 2
+    },
+    {
+      "repo": "traefik",
+      "admitted": 2
+    },
+    {
+      "repo": "Deedle",
+      "admitted": 2
+    },
+    {
+      "repo": "openapi-spec",
+      "admitted": 2
+    },
+    {
+      "repo": "element-plus",
+      "admitted": 2
+    },
+    {
+      "repo": "riverpod",
+      "admitted": 1
+    },
+    {
+      "repo": "requests",
+      "admitted": 1
+    },
+    {
+      "repo": "luvit",
+      "admitted": 1
+    },
+    {
+      "repo": "sdwebimage",
+      "admitted": 1
+    },
+    {
+      "repo": "mojo",
+      "admitted": 1
+    },
+    {
+      "repo": "water.css",
+      "admitted": 1
+    },
+    {
+      "repo": "terraform-aws-components",
+      "admitted": 1
+    },
+    {
+      "repo": "cargo",
+      "admitted": 1
+    },
+    {
+      "repo": "duckdb",
+      "admitted": 1
+    },
+    {
+      "repo": "primer-css",
+      "admitted": 1
+    },
+    {
+      "repo": "dom96-jester",
+      "admitted": 1
+    },
+    {
+      "repo": "graphql-java",
+      "admitted": 1
+    },
+    {
+      "repo": "go-tools",
+      "admitted": 1
+    },
+    {
+      "repo": "terragrunt",
+      "admitted": 1
+    },
+    {
+      "repo": "FSharpPlus",
+      "admitted": 1
+    },
+    {
+      "repo": "dart-http",
+      "admitted": 1
+    },
+    {
+      "repo": "gh-cli",
+      "admitted": 1
+    },
+    {
+      "repo": "giraffe",
+      "admitted": 1
+    },
+    {
+      "repo": "snacks.nvim",
+      "admitted": 1
+    }
+  ]
+}

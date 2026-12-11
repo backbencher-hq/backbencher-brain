@@ -1,0 +1,627 @@
+{
+  "probe": "W22 — totalsAreLowerBounds must be true when edgeLimit clipped a count",
+  "expectFix": "present",
+  "at": "2026-12-03T22:41:18.311Z",
+  "projectId": "1d3d57103be91b8f9716d70199fe28a3f39245d9",
+  "narrow": 200,
+  "wide": 5000,
+  "fixture": {
+    "storedCallers": 543,
+    "storedCallees": 659
+  },
+  "reads": {
+    "callers@200 (read 1)": {
+      "totalCallers": 200,
+      "totalCallees": 0,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 173,
+        "callees": 0,
+        "maxConfidence": 0.95,
+        "note": "these rows carry confidence up to 0.95, but confidence describes the SYNTACTIC evidence for the edge (the analyzer read a call site), NOT whether its endpoints resolved — so a high value here is not a claim that the edge is usable"
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "caller-site-limit+caller-depth-cap-reached",
+      "truncationReasons": [
+        "caller-site-limit",
+        "caller-depth-cap-reached"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 200,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 1,
+      "callersIfUncapped": 543,
+      "calleesIfUncapped": null,
+      "totalsAreLowerBounds": true,
+      "exactCallers": 200,
+      "cascadedCallers": 0,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "uses": 7,
+        "references": 193
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    },
+    "callers@200 (read 2)": {
+      "totalCallers": 200,
+      "totalCallees": 0,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 173,
+        "callees": 0,
+        "maxConfidence": 0.95,
+        "note": "these rows carry confidence up to 0.95, but confidence describes the SYNTACTIC evidence for the edge (the analyzer read a call site), NOT whether its endpoints resolved — so a high value here is not a claim that the edge is usable"
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "caller-site-limit+caller-depth-cap-reached",
+      "truncationReasons": [
+        "caller-site-limit",
+        "caller-depth-cap-reached"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 200,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 1,
+      "callersIfUncapped": 543,
+      "calleesIfUncapped": null,
+      "totalsAreLowerBounds": true,
+      "exactCallers": 200,
+      "cascadedCallers": 0,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "uses": 7,
+        "references": 193
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    },
+    "callers@5000": {
+      "totalCallers": 543,
+      "totalCallees": 0,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 173,
+        "callees": 0,
+        "maxConfidence": 0.95,
+        "note": "these rows carry confidence up to 0.95, but confidence describes the SYNTACTIC evidence for the edge (the analyzer read a call site), NOT whether its endpoints resolved — so a high value here is not a claim that the edge is usable"
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "caller-depth-cap-reached",
+      "truncationReasons": [
+        "caller-depth-cap-reached"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 5000,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 0,
+      "callersIfUncapped": null,
+      "calleesIfUncapped": null,
+      "totalsAreLowerBounds": false,
+      "exactCallers": 513,
+      "cascadedCallers": 30,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "uses": 7,
+        "references": 505,
+        "contains": 31
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    },
+    "callees@200 (read 1)": {
+      "totalCallers": 0,
+      "totalCallees": 200,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 0,
+        "callees": 0,
+        "maxConfidence": null,
+        "note": null
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "callee-site-limit",
+      "truncationReasons": [
+        "callee-site-limit"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 200,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 1,
+      "callersIfUncapped": null,
+      "calleesIfUncapped": 659,
+      "totalsAreLowerBounds": true,
+      "exactCallers": 0,
+      "cascadedCallers": 0,
+      "exactCallees": 200,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "calls": 200
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    },
+    "callees@200 (read 2)": {
+      "totalCallers": 0,
+      "totalCallees": 200,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 0,
+        "callees": 0,
+        "maxConfidence": null,
+        "note": null
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "callee-site-limit",
+      "truncationReasons": [
+        "callee-site-limit"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 200,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 1,
+      "callersIfUncapped": null,
+      "calleesIfUncapped": 659,
+      "totalsAreLowerBounds": true,
+      "exactCallers": 0,
+      "cascadedCallers": 0,
+      "exactCallees": 200,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "calls": 200
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    },
+    "callees@5000": {
+      "totalCallers": 0,
+      "totalCallees": 659,
+      "maxDepthReached": 0,
+      "maxDepth": 1,
+      "timeBudgetMs": 0,
+      "timeBudgetExhausted": false,
+      "noiseFiltered": {
+        "callers": 0,
+        "callees": 0
+      },
+      "unattributed": {
+        "callers": 0,
+        "callees": 0,
+        "maxConfidence": null,
+        "note": null
+      },
+      "crossLanguageExcluded": {
+        "callers": 0,
+        "callees": 0
+      },
+      "crossLanguageEdges": 0,
+      "truncated": true,
+      "truncationReason": "callee-depth-cap-reached",
+      "truncationReasons": [
+        "callee-depth-cap-reached"
+      ],
+      "filterNarrowed": false,
+      "filterReason": null,
+      "edgeLimit": 5000,
+      "maxEdges": 5000,
+      "totalEdgeLimitReached": false,
+      "cappedQueries": 0,
+      "callersIfUncapped": null,
+      "calleesIfUncapped": null,
+      "totalsAreLowerBounds": false,
+      "exactCallers": 0,
+      "cascadedCallers": 0,
+      "exactCallees": 659,
+      "cascadedCallees": 0,
+      "deeperCallers": 0,
+      "deeperCallees": 0,
+      "callerBudget": 50,
+      "calleeBudget": 50,
+      "callerBudgetExhausted": false,
+      "calleeBudgetExhausted": false,
+      "edgesByType": {
+        "calls": 638,
+        "uses": 5,
+        "references": 16
+      },
+      "relationshipTypesUsed": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "edgeKindPriority": [
+        "calls",
+        "instantiates",
+        "extends",
+        "implements",
+        "mixes_in",
+        "renders",
+        "overrides",
+        "decorates",
+        "uses",
+        "references",
+        "imports",
+        "exports",
+        "contains",
+        "part_of"
+      ],
+      "edgesInBothDirections": 0,
+      "dedupedAtToolLayer": {
+        "cascadeRepeatsCollapsed": 0,
+        "spellingVariantsCollapsed": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "P1 fixture: the caller symbol has more stored sites than the narrow limit",
+      "ok": true,
+      "detail": "stored=543 narrow=200"
+    },
+    {
+      "name": "P1 fixture: the callee symbol has more stored sites than the narrow limit",
+      "ok": true,
+      "detail": "stored=659 narrow=200"
+    },
+    {
+      "name": "P1 clip: raising edgeLimit changes the caller counter (the query was clipped, not merely full)",
+      "ok": true,
+      "detail": "exact@200=200 exact@5000=513"
+    },
+    {
+      "name": "P1 clip: raising edgeLimit changes the callee counter",
+      "ok": true,
+      "detail": "exact@200=200 exact@5000=659"
+    },
+    {
+      "name": "P2 callers: a site-limit-clipped counter is labelled a lower bound (expect-fix=present)",
+      "ok": true,
+      "detail": "totalsAreLowerBounds=true truncated=true reasons=[\"caller-site-limit\",\"caller-depth-cap-reached\"]"
+    },
+    {
+      "name": "P3 callees: a site-limit-clipped counter is labelled a lower bound (expect-fix=present)",
+      "ok": true,
+      "detail": "totalsAreLowerBounds=true truncated=true reasons=[\"callee-site-limit\"]"
+    },
+    {
+      "name": "P4 no false floor: the caller answer that dropped no site does not claim to be a floor",
+      "ok": true,
+      "detail": "siteCapFired=false totalsAreLowerBounds=false reasons=[\"caller-depth-cap-reached\"]"
+    },
+    {
+      "name": "P4 no false floor: the callee answer that dropped no site does not claim to be a floor",
+      "ok": true,
+      "detail": "siteCapFired=false totalsAreLowerBounds=false reasons=[\"callee-depth-cap-reached\"]"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callers@200 (read 1)]",
+      "ok": true,
+      "detail": "200+0+0 vs total=200"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callers@200 (read 2)]",
+      "ok": true,
+      "detail": "200+0+0 vs total=200"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callers@5000]",
+      "ok": true,
+      "detail": "513+30+0 vs total=543"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callees@200 (read 1)]",
+      "ok": true,
+      "detail": "200+0+0 vs total=200"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callees@200 (read 2)]",
+      "ok": true,
+      "detail": "200+0+0 vs total=200"
+    },
+    {
+      "name": "P5 identity: exact + cascaded + deeper === total [callees@5000]",
+      "ok": true,
+      "detail": "659+0+0 vs total=659"
+    },
+    {
+      "name": "P6 determinism: two identical caller reads agree on every counter and the flag",
+      "ok": true,
+      "detail": "[[\"exactCallers\",200,200],[\"cascadedCallers\",0,0],[\"deeperCallers\",0,0],[\"totalCallers\",200,200],[\"totalsAreLowerBounds\",true,true],[\"truncated\",true,true]]"
+    },
+    {
+      "name": "P6 determinism: two identical callee reads agree on every counter and the flag",
+      "ok": true,
+      "detail": "[[\"exactCallees\",200,200],[\"cascadedCallees\",0,0],[\"deeperCallees\",0,0],[\"totalCallees\",200,200],[\"totalsAreLowerBounds\",true,true],[\"truncated\",true,true]]"
+    }
+  ],
+  "status": "PASS"
+}

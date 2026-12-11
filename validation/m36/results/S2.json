@@ -1,0 +1,43 @@
+{
+  "issue": "M36.S2",
+  "code": "S2",
+  "milestone": "M36",
+  "status": "verified",
+  "checks": 23,
+  "passed": 23,
+  "failed": 0,
+  "negativeCases": 5,
+  "mutants": [
+    {
+      "name": "gate removed from verify:fast goes undetected",
+      "caught": true
+    },
+    {
+      "name": "verify job pointed at full machine-specific chain goes undetected",
+      "caught": true
+    },
+    {
+      "name": "groff install removed from verify job goes undetected",
+      "caught": true
+    },
+    {
+      "name": "build job step removal goes undetected",
+      "caught": true
+    },
+    {
+      "name": "real wiring rejected (false positive)",
+      "caught": true
+    }
+  ],
+  "currentCommit": "cfd6fbf5d738d2ecb8a5a42bcaf2f15c6fefbbf1",
+  "verifierCommand": "npx tsx script/m36/verify-verify-fast.ts",
+  "evidenceFile": "S2.json",
+  "generatedAt": "2026-12-03T21:42:08.360Z",
+  "limitations": [
+    "The verify:fast chain was proven green locally (in two halves at one commit, recorded in the closing issue); this verifier proves the WIRING and spot-runs the two cheapest gates — re-running ~13 minutes of gates here would duplicate what CI now enforces on every push.",
+    "Tier-2 certification is per-gate and stated in the header; it is runner-observed (M29 R1/R4: CI run 34774391788 on ubuntu-latest) or runner-faithful-local (M56 governance: HOME-independent metadata gate). It is not a fresh-HOME run, and the check does not claim one.",
+    "Legs that a runner cannot satisfy (website deps, built site, display, packaged VSIX, ffmpeg) are excluded by contract and live in the verify-site job or the local full chain; the A-check rejects them here even if they are green on a developer machine.",
+    "Runner certification (fresh-HOME) was empirical at S2 build time; a future runner-image change that breaks a gate will surface as a red CI verify job, not a silent pass.",
+    "The build job check asserts byte-structure (steps, order, matrix, cache), not raw bytes; any real edit to the build job changes one of the asserted facts."
+  ]
+}

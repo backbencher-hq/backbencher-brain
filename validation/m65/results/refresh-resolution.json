@@ -1,0 +1,4757 @@
+{
+  "partial": false,
+  "fleetLanes": [
+    "bash",
+    "c",
+    "clean",
+    "clojure",
+    "cpp",
+    "csharp",
+    "css",
+    "dart",
+    "elixir",
+    "erlang",
+    "fsharp",
+    "go",
+    "graphql",
+    "groovy",
+    "haskell",
+    "hcl",
+    "html",
+    "java",
+    "javascript",
+    "json",
+    "julia",
+    "kotlin",
+    "lua",
+    "makefile",
+    "markdown",
+    "matlab",
+    "nim",
+    "objective-c",
+    "perl",
+    "php",
+    "powershell",
+    "protobuf",
+    "python",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "scss",
+    "solidity",
+    "sql",
+    "svelte",
+    "swift",
+    "toml",
+    "typescript",
+    "vb",
+    "vba",
+    "vue",
+    "xml",
+    "yaml",
+    "zig"
+  ],
+  "lanesRun": [
+    "typescript",
+    "javascript",
+    "python",
+    "go",
+    "rust",
+    "java",
+    "csharp",
+    "ruby",
+    "bash",
+    "c",
+    "clean",
+    "clojure",
+    "cpp",
+    "css",
+    "dart",
+    "elixir",
+    "erlang",
+    "fsharp",
+    "graphql",
+    "groovy",
+    "haskell",
+    "hcl",
+    "html",
+    "json",
+    "julia",
+    "kotlin",
+    "lua",
+    "makefile",
+    "markdown",
+    "nim",
+    "objective-c",
+    "perl",
+    "php",
+    "powershell",
+    "protobuf",
+    "r",
+    "scala",
+    "scss",
+    "solidity",
+    "sql",
+    "svelte",
+    "swift",
+    "toml",
+    "vb",
+    "vue",
+    "xml",
+    "yaml",
+    "zig"
+  ],
+  "laneReports": [
+    {
+      "lane": "typescript",
+      "symbols": 2,
+      "targetName": "refTargetTs",
+      "targetSymbolName": "refTargetTs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "src/a.ts"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=2",
+        "imports=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "javascript",
+      "symbols": 2,
+      "targetName": "refTargetJs",
+      "targetSymbolName": "refTargetJs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "src/a.js"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=2",
+        "imports=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "python",
+      "symbols": 2,
+      "targetName": "ref_target_py",
+      "targetSymbolName": "ref_target_py",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "calls=1",
+        "imports=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 2,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "go",
+      "symbols": 4,
+      "targetName": "RefTargetGo",
+      "targetSymbolName": "RefTargetGo",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.go"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "rust",
+      "symbols": 4,
+      "targetName": "ref_target_rs",
+      "targetSymbolName": "ref_target_rs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "src/a.rs"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=4",
+        "imports=3"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "java",
+      "symbols": 4,
+      "targetName": "refTargetJava",
+      "targetSymbolName": "refTargetJava",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "demo/A.java"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "csharp",
+      "symbols": 6,
+      "targetName": "RefTargetCs",
+      "targetSymbolName": "RefTargetCs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "A.cs"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=4",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "ruby",
+      "symbols": 2,
+      "targetName": "ref_target_rb",
+      "targetSymbolName": "ref_target_rb",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.rb"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "bash",
+      "symbols": 4,
+      "targetName": "ref_target_bash",
+      "targetSymbolName": "ref_target_bash",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.sh"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "part_of=1",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "c",
+      "symbols": 3,
+      "targetName": "ref_target_c",
+      "targetSymbolName": "ref_target_c",
+      "symbolsWithTargetName": 2,
+      "boundSiblingFiles": [
+        "a.c"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "part_of=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "clean",
+      "symbols": 6,
+      "targetName": "ref_target_clean",
+      "targetSymbolName": "ref_target_clean",
+      "symbolsWithTargetName": 2,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=3",
+        "exports=3",
+        "imports=1",
+        "references=3"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "clojure",
+      "symbols": 4,
+      "targetName": "ref-target-clj",
+      "targetSymbolName": "ref-target-clj",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=2",
+        "imports=1",
+        "references=2"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "cpp",
+      "symbols": 3,
+      "targetName": "refTargetCpp",
+      "targetSymbolName": "refTargetCpp",
+      "symbolsWithTargetName": 2,
+      "boundSiblingFiles": [
+        "a.cpp"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "part_of=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "css",
+      "symbols": 4,
+      "targetName": "",
+      "targetSymbolName": "",
+      "symbolsWithTargetName": 0,
+      "boundSiblingFiles": null,
+      "targetIsSymbol": null,
+      "boundCallRowsBefore": 0,
+      "callersBefore": null,
+      "rowTypes": [
+        "imports=1"
+      ],
+      "boundCallRowsAfter": null,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "dart",
+      "symbols": 4,
+      "targetName": "refTargetDart",
+      "targetSymbolName": "refTargetDart",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.dart"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "imports=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "elixir",
+      "symbols": 4,
+      "targetName": "ref_target_ex",
+      "targetSymbolName": "ref_target_ex",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.ex"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "erlang",
+      "symbols": 4,
+      "targetName": "ref_target_erlang",
+      "targetSymbolName": "ref_target_erlang",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=2"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "fsharp",
+      "symbols": 6,
+      "targetName": "refTargetFs",
+      "targetSymbolName": "refTargetFs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.fs"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=4"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "graphql",
+      "symbols": 4,
+      "targetName": "Panel",
+      "targetSymbolName": "Panel",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=2",
+        "exports=2",
+        "references=2"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "groovy",
+      "symbols": 4,
+      "targetName": "refTargetGroovy",
+      "targetSymbolName": "refTargetGroovy",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.groovy"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "haskell",
+      "symbols": 4,
+      "targetName": "refTargetHs",
+      "targetSymbolName": "refTargetHs",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=2",
+        "imports=1",
+        "uses=2"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "hcl",
+      "symbols": 6,
+      "targetName": "demo_instance.a",
+      "targetSymbolName": "demo_instance.a",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=6",
+        "exports=2",
+        "instantiates=2",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "html",
+      "symbols": 3,
+      "targetName": "",
+      "targetSymbolName": "",
+      "symbolsWithTargetName": 0,
+      "boundSiblingFiles": null,
+      "targetIsSymbol": null,
+      "boundCallRowsBefore": 0,
+      "callersBefore": null,
+      "rowTypes": [
+        "contains=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": null,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "json",
+      "symbols": 6,
+      "targetName": "panel",
+      "targetSymbolName": "panel",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=6",
+        "imports=1",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "julia",
+      "symbols": 2,
+      "targetName": "ref_target_jl",
+      "targetSymbolName": "ref_target_jl",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.jl"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "part_of=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "kotlin",
+      "symbols": 3,
+      "targetName": "refTargetKt",
+      "targetSymbolName": "refTargetKt",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "demo/A.kt"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=1",
+        "exports=3",
+        "references=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "lua",
+      "symbols": 4,
+      "targetName": "ref_target_lua",
+      "targetSymbolName": "ref_target_lua",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.lua"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=4",
+        "exports=1",
+        "imports=1",
+        "uses=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 3,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "makefile",
+      "symbols": 4,
+      "targetName": "ref_target_make",
+      "targetSymbolName": "ref_target_make",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=2",
+        "imports=1",
+        "part_of=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "markdown",
+      "symbols": 2,
+      "targetName": "",
+      "targetSymbolName": "",
+      "symbolsWithTargetName": 0,
+      "boundSiblingFiles": null,
+      "targetIsSymbol": null,
+      "boundCallRowsBefore": 0,
+      "callersBefore": null,
+      "rowTypes": [
+        "uses=1"
+      ],
+      "boundCallRowsAfter": null,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "nim",
+      "symbols": 4,
+      "targetName": "refTargetNim",
+      "targetSymbolName": "refTargetNim",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.nim"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=1",
+        "imports=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "objective-c",
+      "symbols": 5,
+      "targetName": "refTargetObjc",
+      "targetSymbolName": "refTargetObjc:",
+      "symbolsWithTargetName": 2,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=3",
+        "extends=1",
+        "imports=3",
+        "part_of=3",
+        "references=3",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 2,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "perl",
+      "symbols": 3,
+      "targetName": "ref_target_perl",
+      "targetSymbolName": "ref_target_perl",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.pm"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=1",
+        "imports=5"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "php",
+      "symbols": 2,
+      "targetName": "ref_target_php",
+      "targetSymbolName": "ref_target_php",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.php"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "part_of=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "powershell",
+      "symbols": 5,
+      "targetName": "Ref-TargetPwsh",
+      "targetSymbolName": "Ref-TargetPwsh",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "calls=1",
+        "contains=3",
+        "part_of=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 3,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "protobuf",
+      "symbols": 6,
+      "targetName": "Panel",
+      "targetSymbolName": "Panel",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=6",
+        "imports=1",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "r",
+      "symbols": 2,
+      "targetName": "ref_target_r",
+      "targetSymbolName": "ref_target_r",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.R"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "imports=1",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "scala",
+      "symbols": 4,
+      "targetName": "refTargetScala",
+      "targetSymbolName": "refTargetScala",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.scala"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=2",
+        "exports=2",
+        "references=2"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "scss",
+      "symbols": 5,
+      "targetName": "",
+      "targetSymbolName": "",
+      "symbolsWithTargetName": 0,
+      "boundSiblingFiles": null,
+      "targetIsSymbol": null,
+      "boundCallRowsBefore": 0,
+      "callersBefore": null,
+      "rowTypes": [
+        "references=1"
+      ],
+      "boundCallRowsAfter": null,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "solidity",
+      "symbols": 6,
+      "targetName": "refTargetSol",
+      "targetSymbolName": "refTargetSol",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "A.sol"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "contains=4",
+        "exports=2",
+        "imports=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "sql",
+      "symbols": 4,
+      "targetName": "ref_target_sql",
+      "targetSymbolName": "ref_target_sql",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.sql"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "svelte",
+      "symbols": 3,
+      "targetName": "A",
+      "targetSymbolName": "A",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=1",
+        "exports=1",
+        "imports=1",
+        "renders=1",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 3,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "swift",
+      "symbols": 2,
+      "targetName": "refTargetSwift",
+      "targetSymbolName": "refTargetSwift",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "A.swift"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "cross-file call bound"
+    },
+    {
+      "lane": "toml",
+      "symbols": 6,
+      "targetName": "",
+      "targetSymbolName": "",
+      "symbolsWithTargetName": 0,
+      "boundSiblingFiles": null,
+      "targetIsSymbol": null,
+      "boundCallRowsBefore": 0,
+      "callersBefore": null,
+      "rowTypes": [
+        "contains=6"
+      ],
+      "boundCallRowsAfter": null,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "vb",
+      "symbols": 4,
+      "targetName": "RefTargetVb",
+      "targetSymbolName": "RefTargetVb",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=2",
+        "exports=4",
+        "references=2",
+        "uses=1"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": false,
+      "undeclaredDecidableRows": 1,
+      "unattributedRowsOnEditedFile": 1,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "vue",
+      "symbols": 3,
+      "targetName": "A",
+      "targetSymbolName": "A",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=1",
+        "exports=2",
+        "imports=1",
+        "renders=1",
+        "uses=2"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 2,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "xml",
+      "symbols": 5,
+      "targetName": "panel",
+      "targetSymbolName": "panel",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=3"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "yaml",
+      "symbols": 7,
+      "targetName": "panel",
+      "targetSymbolName": "panel",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 0,
+      "callersBefore": 0,
+      "rowTypes": [
+        "contains=6"
+      ],
+      "boundCallRowsAfter": 0,
+      "parity": true,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 0,
+      "classified": "no bound cross-file call for this shape"
+    },
+    {
+      "lane": "zig",
+      "symbols": 3,
+      "targetName": "refTargetZig",
+      "targetSymbolName": "refTargetZig",
+      "symbolsWithTargetName": 1,
+      "boundSiblingFiles": [
+        "a.zig"
+      ],
+      "targetIsSymbol": true,
+      "boundCallRowsBefore": 1,
+      "callersBefore": 1,
+      "rowTypes": [
+        "calls=1",
+        "exports=2",
+        "imports=1",
+        "references=1"
+      ],
+      "boundCallRowsAfter": 2,
+      "parity": false,
+      "undeclaredDecidableRows": 0,
+      "unattributedRowsOnEditedFile": 2,
+      "classified": "cross-file call bound"
+    }
+  ],
+  "gate": "M65.refresh-resolution",
+  "at": "2026-12-06T23:43:36.091Z",
+  "atCommit": "579dbe76f50e1476ed6fe57e108fcc0a709daa81",
+  "command": "bun run script/m65/verify-refresh-resolution.ts",
+  "status": "fail",
+  "checks": [
+    {
+      "name": "fixture-is-not-empty: typescript",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 exports=2 imports=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: typescript",
+      "passed": true,
+      "detail": "symbol refTargetTs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: typescript",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":22,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: typescript",
+      "passed": false,
+      "detail": "refreshed-only 2: [imports|src/b.ts|src/a.ts:refTargetTs:1|0|1 ; exports|src/b.ts|src/b.ts:useTwoTs:5|0|5] · full-only 2: [imports|src/b.ts|src/a.ts:refTargetTs:1|1|1 ; exports|src/b.ts|src/b.ts:useTwoTs:5|1|5]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: typescript",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: typescript",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: typescript",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "mutation-detected: typescript",
+      "passed": true,
+      "detail": "with one target detached the parity predicate reports 6 differing row(s) — it is not vacuous",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: javascript",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 exports=2 imports=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: javascript",
+      "passed": true,
+      "detail": "symbol refTargetJs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: javascript",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":17,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: javascript",
+      "passed": false,
+      "detail": "refreshed-only 2: [imports|b|refTargetJs|0|1 ; exports|src/b.js|src/b.js:useTwoJs:5|0|5] · full-only 2: [imports|b|src/a.js:refTargetJs:1|1|1 ; exports|src/b.js|src/b.js:useTwoJs:5|1|5]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: javascript",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: javascript",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: javascript",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: python",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 imports=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: python",
+      "passed": true,
+      "detail": "symbol ref_target_py indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: python",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":17,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: python",
+      "passed": false,
+      "detail": "refreshed-only 1: [imports|b|a:ref_target_py|0|1] · full-only 1: [imports|b|a.py:ref_target_py:1|1|1]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: python",
+      "passed": false,
+      "detail": "2 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: python",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: python",
+      "passed": false,
+      "detail": "no bound cross-file `calls` row for this shape and no declaration — an undeclared blind spot · measured census: calls=1 imports=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: go",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: go",
+      "passed": true,
+      "detail": "symbol RefTargetGo indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: go",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: go",
+      "passed": true,
+      "detail": "5 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: go",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: go",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: go",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: rust",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 3 file(s); rows: calls=1 exports=4 imports=3",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: rust",
+      "passed": true,
+      "detail": "symbol ref_target_rs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: rust",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":24,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: rust",
+      "passed": false,
+      "detail": "refreshed-only 1: [exports|src/b.rs|src/b.rs:use_two_rs:7|0|7] · full-only 1: [exports|src/b.rs|src/b.rs:use_two_rs:7|1|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: rust",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: rust",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: rust",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: java",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: java",
+      "passed": true,
+      "detail": "symbol refTargetJava indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: java",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":18,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: java",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|demo/B.java:B:3|useTwoJava|0|8] · full-only 1: [contains|demo/B.java:B:3|demo/B.java:useTwoJava:8|0|8]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: java",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: java",
+      "passed": true,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 1",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: java",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: csharp",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: calls=1 contains=4 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: csharp",
+      "passed": true,
+      "detail": "symbol RefTargetCs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: csharp",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":17,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":16,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: csharp",
+      "passed": true,
+      "detail": "9 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: csharp",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: csharp",
+      "passed": true,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 1",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: csharp",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: ruby",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: ruby",
+      "passed": true,
+      "detail": "symbol ref_target_rb indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: ruby",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: ruby",
+      "passed": false,
+      "detail": "refreshed-only 1: [exports|b.rb|b.rb:use_two_rb:5|0|5] · full-only 1: [exports|b.rb|b.rb:use_two_rb:5|1|5]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: ruby",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: ruby",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: ruby",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: bash",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 part_of=1 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: bash",
+      "passed": true,
+      "detail": "symbol ref_target_bash indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: bash",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: bash",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|b.sh:b.sh:1|use_two_bash|0|7] · full-only 1: [contains|b.sh:b.sh:1|b.sh:use_two_bash:7|0|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: bash",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: bash",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: bash",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: c",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 3 file(s); rows: calls=1 part_of=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: c",
+      "passed": true,
+      "detail": "symbol ref_target_c indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: c",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":11,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: c",
+      "passed": true,
+      "detail": "3 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: c",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: c",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: c",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: clean",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 3 file(s); rows: contains=3 exports=3 imports=1 references=3",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: clean",
+      "passed": true,
+      "detail": "symbol ref_target_clean indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: clean",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":20,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: clean",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|B.icl:B:1|use_two_clean|0|9] · full-only 1: [contains|B.icl:B:1|B.icl:use_two_clean:9|0|9]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: clean",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: clean",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: clean",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`exports`/`imports`/`references` for this shape and no `calls` row (clean is a pure functional language: a cross-module reference is not a call row in this ontology) · measured census: contains=3 exports=3 imports=1 references=3",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: clojure",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=2 imports=1 references=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: clojure",
+      "passed": true,
+      "detail": "symbol ref-target-clj indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: clojure",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":26,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":38,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":18,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":21,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: clojure",
+      "passed": false,
+      "detail": "refreshed-only 3: [calls|b.clj:use-one-clj:5|ida/ref-target-clj|0|5 ; calls|b.clj:use-two-clj:7|ida/ref-target-clj|0|7 ; contains|b.clj:idb:1|use-two-clj|0|7] · full-only 3: [calls|b.clj:use-one-clj:5|a.clj:ref-target-clj:3|1|5 ; calls|b.clj:use-two-clj:7|a.clj:ref-target-clj:3|1|7 ; contains|b.clj:idb:1|b.clj:use-two-clj:7|0|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: clojure",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: clojure",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: clojure",
+      "passed": false,
+      "detail": "bound rows 1 -> 0, `calls` caller edges 1 -> 0 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: cpp",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 3 file(s); rows: calls=1 part_of=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: cpp",
+      "passed": true,
+      "detail": "symbol refTargetCpp indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: cpp",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: cpp",
+      "passed": true,
+      "detail": "4 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: cpp",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: cpp",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: cpp",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: css",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: imports=1",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: css",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":24,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: css",
+      "passed": false,
+      "detail": "refreshed-only 1: [imports|b.css:b.css:1|/tmp/m65-refresh-resolution-6wqKya/css/incremental/a::a.css|0|1] · full-only 1: [imports|b.css:b.css:1|/tmp/m65-refresh-resolution-6wqKya/css/full/a::a.css|0|1]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: css",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: css",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: css",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits an `imports` row for `@import` and no `calls` row · measured census: imports=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: dart",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 imports=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: dart",
+      "passed": true,
+      "detail": "symbol refTargetDart indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: dart",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":31,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":11,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: dart",
+      "passed": true,
+      "detail": "4 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: dart",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: dart",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: dart",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: elixir",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: elixir",
+      "passed": true,
+      "detail": "symbol ref_target_ex indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: elixir",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":25,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: elixir",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|b.ex:B:1|use_two_ex|0|3] · full-only 1: [contains|b.ex:B:1|b.ex:use_two_ex:3|0|3]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: elixir",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: elixir",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: elixir",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: erlang",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: erlang",
+      "passed": true,
+      "detail": "symbol ref_target_erlang indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: erlang",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":36,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: erlang",
+      "passed": false,
+      "detail": "refreshed-only 3: [calls|b.erl:use_one_erlang:4|a:ref_target_erlang/1|0|4 ; calls|b.erl:use_two_erlang:6|a:ref_target_erlang/1|0|6 ; contains|b.erl:b:1|use_two_erlang|0|6] · full-only 3: [calls|b.erl:use_one_erlang:4|a.erl:ref_target_erlang:4|1|4 ; calls|b.erl:use_two_erlang:6|a.erl:ref_target_erlang:4|1|6 ; contains|b.erl:b:1|b.erl:use_two_erlang:6|0|6]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: erlang",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: erlang",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: erlang",
+      "passed": false,
+      "detail": "bound rows 1 -> 0, `calls` caller edges 1 -> 0 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: fsharp",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=4",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: fsharp",
+      "passed": true,
+      "detail": "symbol refTargetFs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: fsharp",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":25,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: fsharp",
+      "passed": true,
+      "detail": "10 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: fsharp",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: fsharp",
+      "passed": true,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 1",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: fsharp",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: graphql",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: contains=2 exports=2 references=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: graphql",
+      "passed": true,
+      "detail": "symbol Panel indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: graphql",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":4,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: graphql",
+      "passed": false,
+      "detail": "refreshed-only 1: [exports|b.graphql|b.graphql:Tile:5|0|5] · full-only 1: [exports|b.graphql|b.graphql:Tile:5|1|5]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: graphql",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: graphql",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "no-call-rows-is-declared: graphql",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`exports`/`references` for a type reference and no `calls` row · measured census: contains=2 exports=2 references=2",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: groovy",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: groovy",
+      "passed": true,
+      "detail": "symbol refTargetGroovy indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: groovy",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: groovy",
+      "passed": true,
+      "detail": "5 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: groovy",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: groovy",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: groovy",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: haskell",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: contains=2 imports=1 uses=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: haskell",
+      "passed": true,
+      "detail": "symbol refTargetHs indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: haskell",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":46,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":69,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":21,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":39,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":27,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":26,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":1,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: haskell",
+      "passed": true,
+      "detail": "7 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: haskell",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: haskell",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: haskell",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`imports` for the module reference and no `calls` row · measured census: contains=2 imports=1 uses=2",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: hcl",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: contains=6 exports=2 instantiates=2 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: hcl",
+      "passed": true,
+      "detail": "symbol demo_instance.a indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: hcl",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":11,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: hcl",
+      "passed": true,
+      "detail": "17 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: hcl",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: hcl",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: hcl",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`exports`/`references` for a resource reference and no `calls` row · measured census: contains=6 exports=2 instantiates=2 references=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: html",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: contains=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: html",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: html",
+      "passed": true,
+      "detail": "3 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: html",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: html",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: html",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`uses` for an embedded document and no `calls` row · measured census: contains=1 uses=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: json",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: contains=6 imports=1 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: json",
+      "passed": true,
+      "detail": "symbol panel indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: json",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":18,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: json",
+      "passed": true,
+      "detail": "9 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: json",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: json",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: json",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`imports`/`references` for a `$ref` and no `calls` row · measured census: contains=6 imports=1 references=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: julia",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 part_of=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: julia",
+      "passed": true,
+      "detail": "symbol ref_target_jl indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: julia",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: julia",
+      "passed": true,
+      "detail": "3 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: julia",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: julia",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: julia",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: kotlin",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: calls=1 contains=1 exports=3 references=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: kotlin",
+      "passed": true,
+      "detail": "symbol refTargetKt indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: kotlin",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":18,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: kotlin",
+      "passed": false,
+      "detail": "refreshed-only 1: [exports|demo/B.kt|demo/B.kt:useTwoKt:5|0|5] · full-only 1: [exports|demo/B.kt|demo/B.kt:useTwoKt:5|1|5]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: kotlin",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: kotlin",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: kotlin",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: lua",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=4 exports=1 imports=1 uses=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: lua",
+      "passed": true,
+      "detail": "symbol ref_target_lua indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: lua",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":29,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":17,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":29,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: lua",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|global|use_two_lua|0|7] · full-only 1: [contains|global|b.lua:use_two_lua:7|1|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: lua",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: lua",
+      "passed": false,
+      "detail": "3 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 4",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: lua",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: makefile",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: contains=2 imports=1 part_of=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: makefile",
+      "passed": true,
+      "detail": "symbol ref_target_make indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: makefile",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":18,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: makefile",
+      "passed": true,
+      "detail": "5 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: makefile",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: makefile",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: makefile",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`imports` for an `include` and no `calls` row · measured census: contains=2 imports=1 part_of=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: markdown",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: uses=1",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: markdown",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: markdown",
+      "passed": true,
+      "detail": "2 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: markdown",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: markdown",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: markdown",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `uses` for a link and no `calls` row · measured census: uses=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: nim",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=1 imports=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: nim",
+      "passed": true,
+      "detail": "symbol refTargetNim indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: nim",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":25,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: nim",
+      "passed": false,
+      "detail": "refreshed-only 1: [imports|b.nim|a.nim:a:1|0|1] · full-only 1: [imports|b.nim|a.nim:a:1|1|1]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: nim",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: nim",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: nim",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: objective-c",
+      "passed": true,
+      "detail": "5 symbol(s) indexed from 3 file(s); rows: calls=1 contains=2 exports=3 extends=1 imports=3 part_of=3 references=3 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: objective-c",
+      "passed": true,
+      "detail": "symbol refTargetObjc indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: objective-c",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":26,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":11,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":16,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":16,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: objective-c",
+      "passed": false,
+      "detail": "refreshed-only 4: [part_of|B.m|A.h:A:3|0|1 ; calls|B.m:useOneObjc:3|refTargetObjc:|0|4 ; calls|B.m:useTwoObjc:7|refTargetObjc:|0|8 ; exports|B.m|B.m:useTwoObjc:7|0|7] · full-only 4: [part_of|B.m|A.h:A:3|1|1 ; calls|B.m:useOneObjc:3|A.h:refTargetObjc::4|1|4 ; calls|B.m:useTwoObjc:7|A.h:refTargetObjc::4|1|8 ; exports|B.m|B.m:useTwoObjc:7|1|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: objective-c",
+      "passed": false,
+      "detail": "2 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: objective-c",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: objective-c",
+      "passed": false,
+      "detail": "bound rows 1 -> 0, `calls` caller edges 1 -> 0 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: perl",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: calls=1 contains=1 imports=5",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: perl",
+      "passed": true,
+      "detail": "symbol ref_target_perl indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: perl",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":16,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: perl",
+      "passed": false,
+      "detail": "refreshed-only 1: [imports|b.pl|a.pm:A:1|0|3] · full-only 1: [imports|b.pl|a.pm:A:1|1|3]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: perl",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: perl",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: perl",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: php",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 part_of=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: php",
+      "passed": true,
+      "detail": "symbol ref_target_php indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: php",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":36,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: php",
+      "passed": true,
+      "detail": "4 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: php",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: php",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: php",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: powershell",
+      "passed": true,
+      "detail": "5 symbol(s) indexed from 2 file(s); rows: calls=1 contains=3 part_of=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: powershell",
+      "passed": true,
+      "detail": "symbol Ref-TargetPwsh indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: powershell",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":16,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":61,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":38,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: powershell",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|b.ps1:b.ps1:1|Use-TwoPwsh|0|7] · full-only 1: [contains|b.ps1:b.ps1:1|b.ps1:Use-TwoPwsh:7|0|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: powershell",
+      "passed": false,
+      "detail": "3 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: powershell",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: powershell",
+      "passed": false,
+      "detail": "no bound cross-file `calls` row for this shape and no declaration — an undeclared blind spot · measured census: calls=1 contains=3 part_of=1 uses=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: protobuf",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: contains=6 imports=1 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: protobuf",
+      "passed": true,
+      "detail": "symbol Panel indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: protobuf",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: protobuf",
+      "passed": true,
+      "detail": "12 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: protobuf",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: protobuf",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: protobuf",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`imports`/`uses` for a message reference and no `calls` row · measured census: contains=6 imports=1 references=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: r",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 imports=1 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: r",
+      "passed": true,
+      "detail": "symbol ref_target_r indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: r",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: r",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|global|use_two_r|0|7] · full-only 1: [contains|global|b.R:use_two_r:7|1|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: r",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: r",
+      "passed": false,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: r",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: scala",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1 contains=2 exports=2 references=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: scala",
+      "passed": true,
+      "detail": "symbol refTargetScala indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: scala",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":3,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: scala",
+      "passed": true,
+      "detail": "10 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: scala",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: scala",
+      "passed": true,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 1",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: scala",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: scss",
+      "passed": true,
+      "detail": "5 symbol(s) indexed from 2 file(s); rows: references=1",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: scss",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: scss",
+      "passed": false,
+      "detail": "refreshed-only 1: [references|a.scss:.panel:3|/tmp/m65-refresh-resolution-6wqKya/scss/incremental/a::$base|0|4] · full-only 1: [references|a.scss:.panel:3|/tmp/m65-refresh-resolution-6wqKya/scss/full/a::$base|0|4]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: scss",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: scss",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: scss",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `references` for `@use` and no `calls` row · measured census: references=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: solidity",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: calls=1 contains=4 exports=2 imports=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: solidity",
+      "passed": true,
+      "detail": "symbol refTargetSol indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: solidity",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":19,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":4,\"resolvedStoredEdges\":3,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: solidity",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|B.sol:UseB:6|useTwoSol|0|11] · full-only 1: [contains|B.sol:UseB:6|B.sol:useTwoSol:11|0|11]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: solidity",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: solidity",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: solidity",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: sql",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: calls=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: sql",
+      "passed": true,
+      "detail": "symbol ref_target_sql indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: sql",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":11,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":3,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":3,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: sql",
+      "passed": true,
+      "detail": "2 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: sql",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: sql",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: sql",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: svelte",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: contains=1 exports=1 imports=1 renders=1 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: svelte",
+      "passed": true,
+      "detail": "symbol A indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: svelte",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":22,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: svelte",
+      "passed": true,
+      "detail": "5 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: svelte",
+      "passed": false,
+      "detail": "3 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: svelte",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: svelte",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row · measured census: contains=1 exports=1 imports=1 renders=1 uses=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: swift",
+      "passed": true,
+      "detail": "2 symbol(s) indexed from 2 file(s); rows: calls=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: swift",
+      "passed": true,
+      "detail": "symbol refTargetSwift indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: swift",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":34,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":24,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":24,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":2,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: swift",
+      "passed": true,
+      "detail": "2 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: swift",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: swift",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "graph-shows-both-call-sites: swift",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fixture-is-not-empty: toml",
+      "passed": true,
+      "detail": "6 symbol(s) indexed from 2 file(s); rows: contains=6",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: toml",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":17,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":23,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":12,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":13,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: toml",
+      "passed": true,
+      "detail": "9 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: toml",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: toml",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: toml",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains` for table membership and no `calls` row · measured census: contains=6",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: vb",
+      "passed": true,
+      "detail": "4 symbol(s) indexed from 2 file(s); rows: contains=2 exports=4 references=2 uses=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: vb",
+      "passed": true,
+      "detail": "symbol RefTargetVb indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: vb",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":15,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":14,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":9,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":3,\"touchedSymbols\":3,\"resolvedStoredEdges\":5,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: vb",
+      "passed": false,
+      "detail": "refreshed-only 1: [contains|B.vb:B:1|UseTwoVb|0|6] · full-only 1: [contains|B.vb:B:1|B.vb:UseTwoVb:6|0|6]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: vb",
+      "passed": false,
+      "detail": "1 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: vb",
+      "passed": true,
+      "detail": "1 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 1",
+      "negative": false
+    },
+    {
+      "name": "no-call-rows-is-declared: vb",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains`/`exports`/`references`/`uses` for this shape and no `calls` row · measured census: contains=2 exports=4 references=2 uses=1",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: vue",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: contains=1 exports=2 imports=1 renders=1 uses=2",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: vue",
+      "passed": true,
+      "detail": "symbol A indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: vue",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":20,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":0,\"touchedSymbols\":1,\"resolvedStoredEdges\":2,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: vue",
+      "passed": true,
+      "detail": "7 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: vue",
+      "passed": false,
+      "detail": "2 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: vue",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: vue",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row · measured census: contains=1 exports=2 imports=1 renders=1 uses=2",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: xml",
+      "passed": true,
+      "detail": "5 symbol(s) indexed from 2 file(s); rows: contains=3",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: xml",
+      "passed": true,
+      "detail": "symbol panel indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: xml",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":10,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: xml",
+      "passed": true,
+      "detail": "3 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: xml",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: xml",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: xml",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains` for element nesting and no `calls` row · measured census: contains=3",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: yaml",
+      "passed": true,
+      "detail": "7 symbol(s) indexed from 2 file(s); rows: contains=6",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: yaml",
+      "passed": true,
+      "detail": "symbol panel indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: yaml",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":7,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":5,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":0,\"outcome\":\"ok\"}],\"repairedInEdges\":2,\"touchedSymbols\":5,\"resolvedStoredEdges\":0,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: yaml",
+      "passed": true,
+      "detail": "8 edge(s) identical to a full index of the same source",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: yaml",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-population-not-exercised: yaml",
+      "passed": true,
+      "detail": "a full index stores no unattributed row targeting the edited file, so this population is not exercised here",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-is-declared: yaml",
+      "passed": true,
+      "detail": "no bound cross-file `calls` row for this shape — declared: the analyzer emits `contains` for key nesting and no `calls` row · measured census: contains=6",
+      "negative": true
+    },
+    {
+      "name": "fixture-is-not-empty: zig",
+      "passed": true,
+      "detail": "3 symbol(s) indexed from 2 file(s); rows: calls=1 exports=2 imports=1 references=1",
+      "negative": false
+    },
+    {
+      "name": "fixture-declares-the-target: zig",
+      "passed": true,
+      "detail": "symbol refTargetZig indexed",
+      "negative": false
+    },
+    {
+      "name": "refresh-ran: zig",
+      "passed": true,
+      "detail": "indexed=1 errors=0 derived={\"pass\":\"bounded\",\"phases\":[{\"name\":\"relationships\",\"ms\":6,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":1,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":8,\"outcome\":\"ok\"},{\"name\":\"relationships\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"enrichment\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"crossLanguage\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"gravity\",\"ms\":3,\"outcome\":\"ok\"},{\"name\":\"taint\",\"ms\":0,\"outcome\":\"ok\"},{\"name\":\"health\",\"ms\":2,\"outcome\":\"ok\"},{\"name\":\"integrity\",\"ms\":4,\"outcome\":\"ok\"},{\"name\":\"importLane\",\"ms\":1,\"outcome\":\"ok\"}],\"repairedInEdges\":1,\"touchedSymbols\":3,\"resolvedStoredEdges\":4,\"stillUnresolvedInEdges\":0,\"healedZeroLines\":0,\"importResolvedInEdges\":0}",
+      "negative": false
+    },
+    {
+      "name": "refresh-parity: zig",
+      "passed": false,
+      "detail": "refreshed-only 1: [exports|(file)|b.zig:useTwoZig:7|0|7] · full-only 1: [exports|(file)|b.zig:useTwoZig:7|1|7]",
+      "negative": false
+    },
+    {
+      "name": "no-decidable-row-left-unresolved: zig",
+      "passed": true,
+      "detail": "0 row(s) name a symbol this project holds yet carry no target",
+      "negative": false
+    },
+    {
+      "name": "unattributed-rows-bound: zig",
+      "passed": true,
+      "detail": "2 unattributed row(s) targeting the edited file carry a target after the refresh; a full index holds 2",
+      "negative": false
+    },
+    {
+      "name": "graph-shows-both-call-sites: zig",
+      "passed": true,
+      "detail": "bound rows 1 -> 2, `calls` caller edges 1 -> 2 (expected one more stored row; the traversal may also gain the new caller's own edges)",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: bash",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: clean",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: clojure",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: cpp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: csharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: css",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: dart",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: elixir",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: erlang",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: go",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: graphql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: groovy",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: haskell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: hcl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: html",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: json",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: julia",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: kotlin",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: makefile",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: markdown",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: matlab",
+      "passed": false,
+      "detail": "no fixture for this analyzer — the gate would be green over 48 of 50 lanes",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: nim",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: perl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: php",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: powershell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: protobuf",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: python",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: scss",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: solidity",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: sql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: svelte",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: swift",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: toml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vb",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vba",
+      "passed": false,
+      "detail": "no fixture for this analyzer — the gate would be green over 48 of 50 lanes",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: vue",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: xml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: yaml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fleet-lane-has-a-fixture: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: python",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: go",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: csharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: bash",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: clean",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: clojure",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: cpp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: css",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: dart",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: elixir",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: erlang",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: graphql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: groovy",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: haskell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: hcl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: html",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: json",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: julia",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: kotlin",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: makefile",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: markdown",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: nim",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: perl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: php",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: powershell",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: protobuf",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: scss",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: solidity",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: sql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: svelte",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: swift",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: toml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: vb",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: vue",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: xml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: yaml",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "fixture-lane-is-in-the-fleet: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "lane-set-is-exactly-the-fleet",
+      "passed": false,
+      "detail": "50 analyzer(s) on disk, 48 fixture lane(s) — FLEET-48.md §1's scope, read from src/ast/real-*-analyzer.ts",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: bash",
+      "passed": true,
+      "detail": "validation/m14/fixtures/bash",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: c",
+      "passed": true,
+      "detail": "validation/m14/fixtures/c",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: clean",
+      "passed": true,
+      "detail": "validation/m14/fixtures/clean",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: clojure",
+      "passed": true,
+      "detail": "validation/m14/fixtures/clojure",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: cpp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/cpp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: csharp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/csharp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: css",
+      "passed": true,
+      "detail": "validation/m14/fixtures/css",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: dart",
+      "passed": true,
+      "detail": "validation/m14/fixtures/dart",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: elixir",
+      "passed": true,
+      "detail": "validation/m14/fixtures/elixir",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: erlang",
+      "passed": true,
+      "detail": "validation/m14/fixtures/erlang",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: fsharp",
+      "passed": true,
+      "detail": "validation/m14/fixtures/fsharp",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: go",
+      "passed": true,
+      "detail": "validation/m14/fixtures/go",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: graphql",
+      "passed": true,
+      "detail": "validation/m14/fixtures/graphql",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: groovy",
+      "passed": true,
+      "detail": "validation/m14/fixtures/groovy",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: haskell",
+      "passed": true,
+      "detail": "validation/m14/fixtures/haskell",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: hcl",
+      "passed": true,
+      "detail": "validation/m14/fixtures/hcl",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: html",
+      "passed": true,
+      "detail": "validation/m14/fixtures/html",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: java",
+      "passed": true,
+      "detail": "validation/m14/fixtures/java",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: javascript",
+      "passed": true,
+      "detail": "validation/m14/fixtures/javascript",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: json",
+      "passed": true,
+      "detail": "validation/m14/fixtures/json",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: julia",
+      "passed": true,
+      "detail": "validation/m14/fixtures/julia",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: kotlin",
+      "passed": true,
+      "detail": "validation/m14/fixtures/kotlin",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: lua",
+      "passed": true,
+      "detail": "validation/m14/fixtures/lua",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: makefile",
+      "passed": true,
+      "detail": "validation/m14/fixtures/make",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: markdown",
+      "passed": true,
+      "detail": "validation/m14/fixtures/markdown",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: nim",
+      "passed": true,
+      "detail": "validation/m14/fixtures/nim",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: objective-c",
+      "passed": true,
+      "detail": "validation/m14/fixtures/objc",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: perl",
+      "passed": true,
+      "detail": "validation/m14/fixtures/perl",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: php",
+      "passed": true,
+      "detail": "validation/m14/fixtures/php",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: powershell",
+      "passed": true,
+      "detail": "validation/m14/fixtures/powershell",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: protobuf",
+      "passed": true,
+      "detail": "validation/m14/fixtures/protobuf",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: python",
+      "passed": true,
+      "detail": "validation/m14/fixtures/python",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: r",
+      "passed": true,
+      "detail": "validation/m14/fixtures/r",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: ruby",
+      "passed": true,
+      "detail": "validation/m14/fixtures/ruby",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: rust",
+      "passed": true,
+      "detail": "validation/m14/fixtures/rust",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: scala",
+      "passed": true,
+      "detail": "validation/m14/fixtures/scala",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: scss",
+      "passed": true,
+      "detail": "validation/m14/fixtures/scss",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: solidity",
+      "passed": true,
+      "detail": "validation/m14/fixtures/solidity",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: sql",
+      "passed": true,
+      "detail": "validation/m14/fixtures/sql",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: svelte",
+      "passed": true,
+      "detail": "validation/m14/fixtures/svelte",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: swift",
+      "passed": true,
+      "detail": "validation/m14/fixtures/swift",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: toml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/toml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: typescript",
+      "passed": true,
+      "detail": "validation/m14/fixtures/typescript",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: vb",
+      "passed": true,
+      "detail": "validation/m14/fixtures/vb",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: vue",
+      "passed": true,
+      "detail": "validation/m14/fixtures/vue",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: xml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/xml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: yaml",
+      "passed": true,
+      "detail": "validation/m14/fixtures/yaml",
+      "negative": false
+    },
+    {
+      "name": "lane-corpus-dir-exists: zig",
+      "passed": true,
+      "detail": "validation/m14/fixtures/zig",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: go",
+      "passed": false,
+      "detail": "this lane binds a cross-file call and is not in EXERCISED_CALLS — declare it so its callers are asserted",
+      "negative": true
+    },
+    {
+      "name": "calls-set-is-current: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: csharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: bash",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: clojure",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: cpp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: dart",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: elixir",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: erlang",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: groovy",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: julia",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: kotlin",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: nim",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: perl",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: php",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: solidity",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: sql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: swift",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "calls-set-is-current: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: bash",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: c",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: clojure",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: cpp",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: csharp",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: dart",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: elixir",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: erlang",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: fsharp",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: groovy",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: java",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: javascript",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: julia",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: kotlin",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: lua",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: nim",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: objective-c",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: perl",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: php",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: powershell",
+      "passed": false,
+      "detail": "declared EXERCISED_CALLS but the fixture produced no bound cross-file call — this gate lost its reach",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: python",
+      "passed": false,
+      "detail": "declared EXERCISED_CALLS but the fixture produced no bound cross-file call — this gate lost its reach",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: r",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: ruby",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: rust",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: scala",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: solidity",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: sql",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: swift",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: typescript",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "exercised-calls-set-is-honest: zig",
+      "passed": true,
+      "detail": "reached",
+      "negative": false
+    },
+    {
+      "name": "no-call-rows-set-is-current: clean",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`exports`/`imports`/`references` for this shape and no `calls` row (clean is a pure functional language: a cross-module reference is not a call row in this ontology))",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: css",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits an `imports` row for `@import` and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: go",
+      "passed": false,
+      "detail": "now emits a bound cross-file call — move it to EXERCISED_CALLS so its callers are asserted",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: graphql",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`exports`/`references` for a type reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: haskell",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`imports` for the module reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: hcl",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`exports`/`references` for a resource reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: html",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`uses` for an embedded document and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: json",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`imports`/`references` for a `$ref` and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: makefile",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`imports` for an `include` and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: markdown",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `uses` for a link and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: protobuf",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`imports`/`uses` for a message reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: scss",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `references` for `@use` and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: svelte",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: toml",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains` for table membership and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: vb",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains`/`exports`/`references`/`uses` for this shape and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: vue",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `instantiates`/`uses`/`imports` for a component reference and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: xml",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains` for element nesting and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "no-call-rows-set-is-current: yaml",
+      "passed": true,
+      "detail": "still emits no bound cross-file call (declared: the analyzer emits `contains` for key nesting and no `calls` row)",
+      "negative": true
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: fsharp",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: graphql",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: java",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: javascript",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: lua",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: objective-c",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: r",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: ruby",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: rust",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: scala",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: typescript",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: vb",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "exercised-file-level-set-is-honest: zig",
+      "passed": true,
+      "detail": "reached (a full index stores unattributed rows targeting its edited file)",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: typescript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: javascript",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: rust",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: java",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: csharp",
+      "passed": false,
+      "detail": "exercises the unattributed population but is not in EXERCISED_FILE_LEVEL — declare it",
+      "negative": true
+    },
+    {
+      "name": "file-level-set-is-current: ruby",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: fsharp",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: graphql",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: kotlin",
+      "passed": false,
+      "detail": "exercises the unattributed population but is not in EXERCISED_FILE_LEVEL — declare it",
+      "negative": true
+    },
+    {
+      "name": "file-level-set-is-current: lua",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: objective-c",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: r",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: scala",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: vb",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    },
+    {
+      "name": "file-level-set-is-current: zig",
+      "passed": true,
+      "detail": "declared",
+      "negative": false
+    }
+  ],
+  "negativeCases": 74,
+  "languagesReached": [
+    "bash",
+    "c",
+    "clojure",
+    "cpp",
+    "csharp",
+    "dart",
+    "elixir",
+    "erlang",
+    "fsharp",
+    "go",
+    "groovy",
+    "java",
+    "javascript",
+    "julia",
+    "kotlin",
+    "lua",
+    "nim",
+    "objective-c",
+    "perl",
+    "php",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "solidity",
+    "sql",
+    "swift",
+    "typescript",
+    "zig"
+  ],
+  "languagesWithNoCallRows": [
+    "clean",
+    "css",
+    "graphql",
+    "haskell",
+    "hcl",
+    "html",
+    "json",
+    "makefile",
+    "markdown",
+    "powershell",
+    "protobuf",
+    "python",
+    "scss",
+    "svelte",
+    "toml",
+    "vb",
+    "vue",
+    "xml",
+    "yaml"
+  ],
+  "languagesExercisingUnattributedRows": [
+    "csharp",
+    "fsharp",
+    "graphql",
+    "java",
+    "javascript",
+    "kotlin",
+    "lua",
+    "objective-c",
+    "r",
+    "ruby",
+    "rust",
+    "scala",
+    "typescript",
+    "vb",
+    "zig"
+  ],
+  "contract": "a production incremental refresh (reindexFilesParallel / auto-refresh) leaves every stored edge as a full index of the same source would: the re-stored file's cross-file targets are resolved by the shared deciders, scoped to the files this run owns",
+  "note": "store: /tmp/m65-refresh-resolution-6wqKya",
+  "before": "measured before the fix: a two-file TypeScript fixture's cross-file call read 1 bound row -> 2 unresolved rows after the refresh, and bb_graph answered 1 caller -> 0 callers with truncated: false",
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-06T23:43:36.120Z",
+    "contentSha256": "0c95aab60f09751f853d0bc1a568c1706a85fbb98d01c19dfb37a8f0a07a61e4"
+  }
+}

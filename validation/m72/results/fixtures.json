@@ -1,0 +1,50 @@
+{
+  "probe": "m72-security-fixtures",
+  "what": "per-language fixture oracle: README `Expected lead: <vulnerability> rule=<rule id>` vs the real analyzeSymbol over vulnerable/clean/sanitized fixtures (whole-file body)",
+  "generatedAt": "2026-12-09T13:45:19.273Z",
+  "head": "070fb32bab9eef6fd3d4b5fff0e472bdc7a80d1b",
+  "command": "npx tsx script/m72/verify-security-fixtures.ts",
+  "languages": 0,
+  "registryCounts": {
+    "scan": 0,
+    "leads": 39,
+    "unsupported": 14,
+    "total": 53
+  },
+  "checks": 4,
+  "passed": 1,
+  "failed": 3,
+  "bodyMode": "whole-file",
+  "rows": [],
+  "failures": [
+    "fixtures.derive: the fixture tree derives one directory per non-unsupported language — dirs=0 expected=39",
+    "fixtures.reconcile: fixture directories equal the registry's non-unsupported languages — fixtures=0 registry-non-unsupported=39 missing=bash,c,clean,clojure,cpp,csharp,dart,elixir,erlang,fsharp,go,groovy,haskell,java,javascript,julia,kotlin,lua,make,matlab,nim,objective-c,perl,php,powershell,python,r,ruby,rust,scala,solidity,svelte,swift,tsx,typescript,vb,vba,vue,zig",
+    "negative.mutated-rule: python fixtures exist for the negative controls — python fixture expected"
+  ],
+  "checksDetail": [
+    {
+      "id": "fixtures.derive",
+      "label": "the fixture tree derives one directory per non-unsupported language",
+      "ok": false,
+      "detail": "dirs=0 expected=39"
+    },
+    {
+      "id": "fixtures.reconcile",
+      "label": "fixture directories equal the registry's non-unsupported languages",
+      "ok": false,
+      "detail": "fixtures=0 registry-non-unsupported=39 missing=bash,c,clean,clojure,cpp,csharp,dart,elixir,erlang,fsharp,go,groovy,haskell,java,javascript,julia,kotlin,lua,make,matlab,nim,objective-c,perl,php,powershell,python,r,ruby,rust,scala,solidity,svelte,swift,tsx,typescript,vb,vba,vue,zig"
+    },
+    {
+      "id": "fixtures.per-language",
+      "label": "every language's vulnerable/clean/sanitized fixtures match its README expectation",
+      "ok": true,
+      "detail": "0/0 languages pass"
+    },
+    {
+      "id": "negative.mutated-rule",
+      "label": "python fixtures exist for the negative controls",
+      "ok": false,
+      "detail": "python fixture expected"
+    }
+  ]
+}

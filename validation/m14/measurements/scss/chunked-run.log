@@ -1,0 +1,33 @@
+chunked incoming — scss (.scss), 25 repo(s) with >= 1 file(s)
+repo                         files   edges      resolved   amb       unres     extFAIL  verdict
+------------------------------------------------------------------------------------------
+Documenter.jl                29      1023       937        0         47        0        FAIL
+Fabulous                     6       247        240        0         0         0        FAIL
+bootstrap                    122     2561       2147       0         141       0        FAIL
+bulma                        179     8340       8076       23        17        0        FAIL
+consul                       3043    8877       3884       716       283       0        FAIL
+dart-sdk                     2       79         77         0         0         0        FAIL
+element-plus                 170     2583       2495       7         1         0        FAIL
+elmish                       2       27         25         0         0         0        FAIL
+gql-ruby                     2       238        238        0         0         0        FAIL
+hasura-engine                90      1443       1361       0         1         0        FAIL
+nomad                        98      1553       1332       0         8         0        FAIL
+phpmyadmin                   74      1818       1643       0         18        0        FAIL
+pico                         54      1809       1806       0         3         0        FAIL
+primer-css                   113     2331       1047       0         0         0        FAIL
+r-air                        1       3          3          0         0         0        FAIL
+r-pkgdown                    36      115        58         0         15        0        FAIL
+riverpod                     13      136        98         0         0         0        FAIL
+sass-spec                    19      358        355        0         3         0        FAIL
+snacks.nvim                  1       0          0          0         0         0        FAIL
+spectre                      76      1142       1061       0         5         0        FAIL
+vault                        108     1314       1114       33        7         0        FAIL
+vue-core                     1       0          0          0         0         0        FAIL
+vue-element-admin            9       176        175        0         0         0        FAIL
+wagtail                      133     1446       1395       0         1         0        FAIL
+waypoint                     54      417        226        0         3         0        FAIL
+------------------------------------------------------------------------------------------
+TOTAL                        4435    38036      29793      779       553       0        25 FAIL
+
+resolved 78.3%   residual 1332 of 38036   extFAIL 0  bindFAIL 0  causeFAIL 0   UNMEASURED repos 0
+SCOPE: per-project, which is the scope production resolves in. Each repo is one chunk; the sum is the lane's whole-population total.

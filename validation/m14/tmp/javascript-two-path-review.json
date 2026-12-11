@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-28T07:01:36.232Z",
+  "tag": "review",
+  "corpus": ".corpus/svelte",
+  "sampleFiles": 600,
+  "admittedFiles": 3506,
+  "totals": {
+    "engine": 37960,
+    "pool": 37959,
+    "lost": 0,
+    "gained": 0
+  },
+  "lostPercent": 0,
+  "perType": {},
+  "note": "LOST = a row of the analyzer's OWN output that `filterNoiseRelationships` deletes when asked the way production asks it: per file, with that file's declared symbol names AND its import-binding names, and with the analyzer's metadata. All four of those were wrong at some point in this file's history (metadata dropped; declared+bound names omitted entirely) and each time the column described a filter configuration production never runs. NOISE-LEAF = the filter drops it and would still drop it if the file declared the leaf; would-survive-if-declared = the filter's declaration hatch would keep it, so the deletion is the hatch being unreachable for a name the file only READS or BINDS.",
+  "lostRows": [],
+  "examples": []
+}

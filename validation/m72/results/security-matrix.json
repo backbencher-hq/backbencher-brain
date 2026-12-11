@@ -1,0 +1,205 @@
+{
+  "probe": "m72-security-matrix",
+  "what": "53 derived languages reconciled with the registry tier baseline; refreshed language × tool matrix evidence carries a securityTier + per-language answer verdict; the real handler is driven over leads/unsupported/mixed fixture indexes to test the answer-text contract",
+  "generatedAt": "2026-12-09T14:57:10.474Z",
+  "head": "6fb6cd3e07d0e11568b2533d6d36a2b39de4c764",
+  "command": "npx tsx script/m72/verify-security-matrix.ts",
+  "languages": 53,
+  "registryCounts": {
+    "scan": 0,
+    "leads": 39,
+    "unsupported": 14,
+    "total": 53
+  },
+  "matrixEvidenceReadAttempts": 1,
+  "checks": 21,
+  "passed": 21,
+  "failed": 0,
+  "knownGaps": [],
+  "failures": [],
+  "answerContracts": {
+    "leads": {
+      "ok": true,
+      "failures": [],
+      "observed": {
+        "firstLine": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING",
+        "tierLine": "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here",
+        "leadLanguagesDeclared": 1,
+        "unsupportedDeclared": [],
+        "leadLines": 1,
+        "criticalLabels": 0,
+        "confirmedWords": 0,
+        "confirmedClaims": 0,
+        "findingLines": 0,
+        "tierLineMatchesRegistry": true
+      },
+      "text": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here\nleads tier: 1 language(s) present; lexical output only\n[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]\n[rule identity: all 1 lead(s) on this page were produced by the rule set now running (m72-rules/v1:3377e095); oldest row written today (2026-12-09)]\nsecurity leads: 1 stored lead(s)\n  [exec] lead: command injection @ app.ts:3 <- source:3; rule=typescript.cmd.child_process; symbol=run [reach: typescript.request]\n[leads: showing 1 of 1; offset 0; page size 50; tier=leads]"
+    },
+    "unsupported": {
+      "ok": true,
+      "failures": [],
+      "observed": {
+        "firstLine": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING",
+        "tierLine": "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here",
+        "leadLanguagesDeclared": null,
+        "unsupportedDeclared": [
+          "markdown"
+        ],
+        "leadLines": 0,
+        "criticalLabels": 0,
+        "confirmedWords": 0,
+        "confirmedClaims": 0,
+        "findingLines": 0,
+        "tierLineMatchesRegistry": true
+      },
+      "text": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here\nnot scanned by bb_security (no executable source model): markdown — prose; no executable source/sink surface\n[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]\nsecurity leads: 0 stored lead(s) (none stored for this project — declared empty, not a clean result)\n  no stored leads on this page\n[leads: showing 0 of 0; offset 0; page size 50; tier=leads]"
+    },
+    "mixed": {
+      "ok": true,
+      "failures": [],
+      "observed": {
+        "firstLine": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING",
+        "tierLine": "tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here",
+        "leadLanguagesDeclared": 1,
+        "unsupportedDeclared": [
+          "yaml"
+        ],
+        "leadLines": 1,
+        "criticalLabels": 0,
+        "confirmedWords": 0,
+        "confirmedClaims": 0,
+        "findingLines": 0,
+        "tierLineMatchesRegistry": true
+      },
+      "text": "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\ntiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here\nnot scanned by bb_security (no executable source model): yaml — data format; no executable source/sink surface\nleads tier: 1 language(s) present; lexical output only\n[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]\n[rule identity: all 1 lead(s) on this page were produced by the rule set now running (m72-rules/v1:3377e095); oldest row written today (2026-12-09)]\nsecurity leads: 1 stored lead(s)\n  [exec] lead: command injection @ app.ts:3 <- source:3; rule=typescript.cmd.child_process; symbol=run [reach: typescript.request]\n[leads: showing 1 of 1; offset 0; page size 50; tier=leads]"
+    }
+  },
+  "rows": [
+    {
+      "id": "languages.count",
+      "label": "the engine derives exactly 53 analyzers",
+      "ok": true,
+      "detail": "derived=53"
+    },
+    {
+      "id": "languages.registered",
+      "label": "every derived language has a registry security tier",
+      "ok": true,
+      "detail": "none missing"
+    },
+    {
+      "id": "registry.counts",
+      "label": "registry tier counts are internally consistent (scan+leads+unsupported == total, scan == 0)",
+      "ok": true,
+      "detail": "total=53 scan=0 leads=39 unsupported=14"
+    },
+    {
+      "id": "registry.aliases",
+      "label": "every registry alias resolves to the same tier as its target",
+      "ok": true,
+      "detail": "5 aliases agree"
+    },
+    {
+      "id": "matrix.rows",
+      "label": "matrix evidence carries one row per derived language",
+      "ok": true,
+      "detail": "rows=53"
+    },
+    {
+      "id": "matrix.set",
+      "label": "matrix evidence language set equals the derived set",
+      "ok": true,
+      "detail": "evidence=53 derived=53"
+    },
+    {
+      "id": "matrix.tier",
+      "label": "every evidence row carries the registry tier",
+      "ok": true,
+      "detail": "all rows match"
+    },
+    {
+      "id": "matrix.tier-reason",
+      "label": "every evidence row records its tier reason",
+      "ok": true,
+      "detail": "all present"
+    },
+    {
+      "id": "matrix.counts",
+      "label": "evidence tier counts reconcile with the registry",
+      "ok": true,
+      "detail": "evidence=0/39/14 registry=0/39/14"
+    },
+    {
+      "id": "matrix.complete",
+      "label": "the matrix evidence is a FULL run with a per-language answer verdict for every row",
+      "ok": true,
+      "detail": "all rows have a verdict"
+    },
+    {
+      "id": "matrix.answer-contract",
+      "label": "every matrix row's per-language answer contract passed",
+      "ok": true,
+      "detail": "all ok"
+    },
+    {
+      "id": "matrix.top-level-security",
+      "label": "matrix evidence declares top-level tier counts matching the rows",
+      "ok": true,
+      "detail": "{\"scan\":0,\"leads\":39,\"unsupported\":14}"
+    },
+    {
+      "id": "answer.leads.handler",
+      "label": "bb_security answers over the leads fixture index",
+      "ok": true,
+      "detail": "answered"
+    },
+    {
+      "id": "answer.leads.contract",
+      "label": "leads answer carries banner + registry tier line + leads declaration and no finding vocabulary",
+      "ok": true,
+      "detail": "contract satisfied"
+    },
+    {
+      "id": "answer.leads.lead-line",
+      "label": "the engine's stored lead renders with the demoted label and evidence locator",
+      "ok": true,
+      "detail": "[exec] lead: command injection @ app.ts:3 <- source:3; rule=typescript.cmd.child_process; symbol=run [reach: typescript.request]"
+    },
+    {
+      "id": "answer.leads.no-tier-vocab",
+      "label": "leads answer contains no [critical] label and no un-negated confirmed claim",
+      "ok": true,
+      "detail": "demoted vocabulary"
+    },
+    {
+      "id": "answer.leads.store",
+      "label": "the answer reads the M72 store (stored-lead census present)",
+      "ok": true,
+      "detail": "security leads: 1 stored lead(s)"
+    },
+    {
+      "id": "answer.unsupported.contract",
+      "label": "unsupported-only project answers 'not scanned by bb_security' + language id (a clean zero would fail)",
+      "ok": true,
+      "detail": "contract satisfied"
+    },
+    {
+      "id": "answer.unsupported.no-clean-zero",
+      "label": "the unsupported answer is not a bare clean zero",
+      "ok": true,
+      "detail": "not scanned by bb_security (no executable source model): markdown — prose; no executable source/sink surface"
+    },
+    {
+      "id": "answer.mixed.contract",
+      "label": "a mixed project's declaration is derived from its indexed languages (leads count + not-scanned list)",
+      "ok": true,
+      "detail": "contract satisfied"
+    },
+    {
+      "id": "negative.clean-zero",
+      "label": "the contract rejects a clean-zero unsupported answer (predicate can fail)",
+      "ok": true,
+      "detail": "clean zero without the declaration is a FAIL"
+    }
+  ]
+}

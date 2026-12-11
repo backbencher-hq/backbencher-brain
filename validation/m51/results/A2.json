@@ -1,0 +1,28 @@
+{
+  "gate": "M51.A2",
+  "issue": 717,
+  "at": "2026-12-09T10:34:58.071Z",
+  "commit": "10023e2fcec74ed3091c4ffd10dc72772226567d",
+  "clean": {
+    "orphan": 0,
+    "synthetic": 0,
+    "dangling": 0,
+    "overallHealth": 89
+  },
+  "corrupted": {
+    "injectedGenuine": 12,
+    "injectedSynthetic": 1,
+    "injectedDangling": 1,
+    "injectedNullSource": 2
+  },
+  "checks": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "bbSeal": {
+    "alg": "sha256",
+    "sealedAt": "2026-12-09T10:34:58.074Z",
+    "contentSha256": "c33f9e33dc049966e04c168c479657c97e9f1d242d2dc90970f9abf3266863cb"
+  }
+}
