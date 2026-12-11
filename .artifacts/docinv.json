@@ -1,0 +1,4226 @@
+{
+  "schemaVersion": 1,
+  "gate": "doc-inventory",
+  "root": "<corpus-root>/mcp/backbencher-brain",
+  "docs": {
+    "markdownFiles": 411,
+    "byClass": {
+      "shipped": 10,
+      "generated": 16,
+      "internal-live": 225,
+      "internal-uncited": 160
+    },
+    "totals": {
+      "shipped": 10,
+      "generated": 16,
+      "internal-live": 225,
+      "internal-uncited": 160,
+      "markdownFiles": 411
+    }
+  },
+  "citations": {
+    "sourceFilesScanned": 5371,
+    "policies": [
+      "path",
+      "unique-basename",
+      "ambiguous-basename-with-directory",
+      "templated-dir",
+      "runtime-write-dir"
+    ],
+    "runtimeWriteDirs": [
+      "docs/m27",
+      "docs/m28",
+      "docs/website",
+      "docs/bb-bettercap-fix/evidence/verifier/runs",
+      "docs/bb-bettercap-fix/evidence/payload-honesty"
+    ],
+    "templatedDirs": [
+      "docs/analyzers",
+      "docs/tools"
+    ]
+  },
+  "uncited": {
+    "count": 160,
+    "files": [
+      "docs/ANALYZER-LAUNCH-REVIEW.md",
+      "docs/EVIDENCE.md",
+      "docs/HOOK-POLLUTION-2026-11-25.md",
+      "docs/HOVER-COVERAGE-GATE-WEAKNESS.md",
+      "docs/HOVER-GAP-VERIFICATION.md",
+      "docs/IDE-LANE-BASELINE.md",
+      "docs/IDE-LAUNCH-TEST-PLAN.md",
+      "docs/M10-ANALYSIS-GOVERNANCE.md",
+      "docs/M10-BENCHMARKS.md",
+      "docs/M10-CONTRACT-BASELINE.md",
+      "docs/M10-PUBLIC-CONTRACT-ATTESTATION.md",
+      "docs/M13-TOOL-SEARCH.md",
+      "docs/M14-JVM-WEB-DELEGATED-SIGNOFF.md",
+      "docs/M14-OO-DELEGATED-SIGNOFF.md",
+      "docs/M14-SYSTEMS-DELEGATED-SIGNOFF.md",
+      "docs/M55-T6-TYPE-INFERENCE.md",
+      "docs/bb-bettercap-fix/BOARD.md",
+      "docs/bb-bettercap-fix/FINAL.md",
+      "docs/bb-bettercap-fix/OPS.md",
+      "docs/bb-bettercap-fix/STATUS-WAVE1.md",
+      "docs/bb-bettercap-fix/VERIFICATION-CP1.md",
+      "docs/bb-bettercap-fix/VERIFICATION-FINAL.md",
+      "docs/bb-bettercap-fix/cross-lang.md",
+      "docs/bb-bettercap-fix/edit-safety.md",
+      "docs/bb-bettercap-fix/embeddings-health.md",
+      "docs/bb-bettercap-fix/evidence/final/FINAL-BUILD-VERIFY.md",
+      "docs/bb-bettercap-fix/evidence/final/FULL-INDEX-REINDEX.md",
+      "docs/bb-bettercap-fix/evidence/final/REVERIFY-residual-closure.md",
+      "docs/bb-bettercap-fix/evidence/final/write-side-verification.md",
+      "docs/bb-bettercap-fix/evidence/go-imports/phase2/README.md",
+      "docs/bb-bettercap-fix/evidence/retrieval/R1-engine-fileid/README.md",
+      "docs/bb-bettercap-fix/evidence/verifier/cp1/10-ownership-audit.md",
+      "docs/bb-bettercap-fix/evidence/verifier/cp1/14-positive-control-audit.md",
+      "docs/bb-bettercap-fix/evidence/verifier/cp1/50-legacy-gate-regressions.md",
+      "docs/bb-bettercap-fix/evidence/verifier/cp1/red-replay-summary.md",
+      "docs/bb-bettercap-fix/findings/RETRIEVAL-R1-engine-fileid.md",
+      "docs/bb-bettercap-fix/go-imports.md",
+      "docs/bb-bettercap-fix/go-testintel.md",
+      "docs/bb-bettercap-fix/payload-honesty.md",
+      "docs/bb-bettercap-fix/retrieval.md",
+      "docs/bb-bettercap-fix/verifier.md",
+      "docs/bb-bettercap-triage/CHARTER.md",
+      "docs/bb-bettercap-triage/GENERALITY.md",
+      "docs/bb-bettercap-triage/LEDGER.md",
+      "docs/bb-bettercap-triage/PLAN.md",
+      "docs/bb-bettercap-triage/README.md",
+      "docs/bb-bettercap-triage/evidence/retrieval/07-doc-session-bettercap.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-02-false-cross-language-edges.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-03-go-dependency-graph.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-04-orphan-false-positives.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-05-test-mapping.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-06-test-quality.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-07-doc-wrong-symbol.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-08-search-symbol-mode.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-09-embedding-provider-coverage.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-10-impact-graph-payload-bounds.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-11-index-health-caveats.md",
+      "docs/bb-bettercap-triage/findings/ISSUE-12-output-contradictions.md",
+      "docs/bb-bettercap-triage/findings/LEAD-FINDINGS.md",
+      "docs/bb-bettercap-triage/findings/LEAD-VERIFICATION.md",
+      "docs/bb-bettercap-triage/findings/UNLOCKED.md",
+      "docs/benchmarks/CAMPAIGN-VALIDITY.md",
+      "docs/benchmarks/EMBEDDINGS.md",
+      "docs/benchmarks/METHODOLOGY.md",
+      "docs/benchmarks/OBSERVED-ENVIRONMENT.md",
+      "docs/benchmarks/PROTOCOL-VS-EXECUTION.md",
+      "docs/benchmarks/W0-PLAN.md",
+      "docs/index-integrity/BASH-RESOLUTION-AUDIT.md",
+      "docs/index-integrity/CAMPAIGN-STATE.md",
+      "docs/index-integrity/CORPUS-INVENTORY.md",
+      "docs/index-integrity/CROSS-LANGUAGE-FIXTURE-ONLY.md",
+      "docs/index-integrity/FIXED-REAUDIT.md",
+      "docs/index-integrity/FLAGS-INDEX.md",
+      "docs/index-integrity/GO-RESOLVED-AUDIT-2.md",
+      "docs/index-integrity/GO-RESOLVED-AUDIT.md",
+      "docs/index-integrity/GUARD-INVENTORY.md",
+      "docs/index-integrity/LANE-QUEUE.md",
+      "docs/index-integrity/REAL-COMPARISON-PLAN.md",
+      "docs/index-integrity/REINDEX-MEASUREMENT.md",
+      "docs/index-integrity/REQUESTS.md",
+      "docs/index-integrity/RESOLUTION-FIX-PLAN.md",
+      "docs/index-integrity/RESOLUTION-FIXES-MEASURED.md",
+      "docs/index-integrity/RESOLUTION-REVIEW-2026-12-05.md",
+      "docs/index-integrity/T5-CROSS-LANGUAGE-VERDICT.md",
+      "docs/index-integrity/WAVE-2-LEAD-AUDIT.md",
+      "docs/index-integrity/WAVE-2-PLAN.md",
+      "docs/index-integrity/WAVE-2-SYMBOL-COLUMNS.md",
+      "docs/index-integrity/WAVE-STATE.md",
+      "docs/index-integrity/WAVE1-NEW-DEFECTS.md",
+      "docs/index-integrity/WAVE1-REVIEW-DOCS.md",
+      "docs/index-integrity/WAVE1-VERIFICATION.md",
+      "docs/index-integrity/WAVE3-NEW-DEFECTS.md",
+      "docs/index-integrity/WAVE4-ANALYZERS.md",
+      "docs/index-integrity/WAVE4-DOCS-DEADCODE.md",
+      "docs/index-integrity/WAVE4-HEALTH-INSTRUMENTS.md",
+      "docs/index-integrity/WAVE4-QUERY-TOOLS.md",
+      "docs/index-integrity/WAVE4-SCRIPTS.md",
+      "docs/index-integrity/WAVE4-TEST-GATES.md",
+      "docs/index-integrity/WAVE5-ANALYZERS.md",
+      "docs/index-integrity/WAVE5-DATABASE.md",
+      "docs/index-integrity/WAVE5-DOCS.md",
+      "docs/index-integrity/WAVE5-ENGINE.md",
+      "docs/index-integrity/WAVE5-ENRICHMENT.md",
+      "docs/index-integrity/WAVE5-GATES.md",
+      "docs/index-integrity/WAVE5-INDEXER.md",
+      "docs/index-integrity/measurements/C-VARPTR.md",
+      "docs/index-integrity/measurements/L-3-LINKAGE-REFUSALS.md",
+      "docs/index-integrity/measurements/README.md",
+      "docs/index-integrity/measurements/RESOLVED-TRUTH-CONSOLIDATED.md",
+      "docs/index-integrity/measurements/RESOLVED-TRUTH-c-family.md",
+      "docs/index-integrity/review-2026-12-04/LEAD-FINDINGS.md",
+      "docs/index-integrity/review-2026-12-04/MASTER-REVIEW.md",
+      "docs/index-integrity/review-2026-12-04/REGISTER.md",
+      "docs/index-integrity/review-2026-12-04/VERIFICATION-PASS.md",
+      "docs/index-integrity/review-2026-12-04/crosslang.md",
+      "docs/index-integrity/review-2026-12-04/docs-reconcile.md",
+      "docs/index-integrity/review-2026-12-04/enrich.md",
+      "docs/index-integrity/review-2026-12-04/gates.md",
+      "docs/index-integrity/review-2026-12-04/schema.md",
+      "docs/index-integrity/review-2026-12-04/sem-embed.md",
+      "docs/index-integrity/review-2026-12-04/xl-honesty.md",
+      "docs/index-integrity/review-2026-12-04/xl-routes.md",
+      "docs/index-integrity/review-2026-12-10/REVIEW-ADVERSARIAL-A.md",
+      "docs/index-integrity/review-2026-12-10/REVIEW-ADVERSARIAL-B.md",
+      "docs/index-integrity/verify-2026-12-05/VERIFY-A.md",
+      "docs/index-integrity/verify-2026-12-05/VERIFY-B.md",
+      "docs/index-integrity/verify-2026-12-05/VERIFY-EN.md",
+      "docs/index-integrity/verify-2026-12-05/VERIFY-LEAD.md",
+      "docs/index-integrity/verify-2026-12-05/VERIFY-XL.md",
+      "docs/m16/M16-MASTER-PLAN.md",
+      "docs/m17/M17-MASTER-PLAN.md",
+      "docs/m18/M18-MASTER-PLAN.md",
+      "docs/m19/M19-MASTER-PLAN.md",
+      "docs/m20/PERFORMANCE-DIAGNOSTIC.md",
+      "docs/m24/M24-FINAL-AUDIT.md",
+      "docs/m45/GENERATIVE-HERO-PROMPT.md",
+      "docs/m50/A2-residual-comment.md",
+      "docs/m52/PLAN.md",
+      "docs/m53/PLAN.md",
+      "docs/m57/issues/t1.md",
+      "docs/m57/issues/t2.md",
+      "docs/m57/issues/t3.md",
+      "docs/m57/issues/t4.md",
+      "docs/m57/issues/t5.md",
+      "docs/m57/issues/x1.md",
+      "docs/m57/receipts/789.md",
+      "docs/m57/receipts/790.md",
+      "docs/m57/receipts/791.md",
+      "docs/m57/receipts/792.md",
+      "docs/m57/receipts/793.md",
+      "docs/m57/receipts/794.md",
+      "docs/m59/PLAN.md",
+      "docs/m63/CL3.md",
+      "docs/m63/CL4.md",
+      "docs/m65-cpp/C++-ANALYZER-AUDIT.md",
+      "docs/m72-security-rebuild/PHASE-2.md",
+      "docs/m72-security-rebuild/STATUS.md",
+      "docs/skills/INVENTORY.md",
+      "docs/tools-campaign/LEAD-FINDINGS.md",
+      "docs/v2/PLAN.md"
+    ],
+    "byDirectory": {
+      "docs/index-integrity": 38,
+      "docs": 16,
+      "docs/bb-bettercap-fix": 14,
+      "docs/bb-bettercap-triage/findings": 14,
+      "docs/index-integrity/review-2026-12-04": 12,
+      "docs/benchmarks": 6,
+      "docs/m57/issues": 6,
+      "docs/m57/receipts": 6,
+      "docs/bb-bettercap-triage": 5,
+      "docs/index-integrity/measurements": 5,
+      "docs/index-integrity/verify-2026-12-05": 5,
+      "docs/bb-bettercap-fix/evidence/final": 4,
+      "docs/bb-bettercap-fix/evidence/verifier/cp1": 4,
+      "docs/index-integrity/review-2026-12-10": 2,
+      "docs/m63": 2,
+      "docs/m72-security-rebuild": 2,
+      "docs/bb-bettercap-fix/evidence/go-imports/phase2": 1,
+      "docs/bb-bettercap-fix/evidence/retrieval/R1-engine-fileid": 1,
+      "docs/bb-bettercap-fix/findings": 1,
+      "docs/bb-bettercap-triage/evidence/retrieval": 1,
+      "docs/m16": 1,
+      "docs/m17": 1,
+      "docs/m18": 1,
+      "docs/m19": 1,
+      "docs/m20": 1,
+      "docs/m24": 1,
+      "docs/m45": 1,
+      "docs/m50": 1,
+      "docs/m52": 1,
+      "docs/m53": 1,
+      "docs/m59": 1,
+      "docs/m65-cpp": 1,
+      "docs/skills": 1,
+      "docs/tools-campaign": 1,
+      "docs/v2": 1
+    }
+  },
+  "live": {
+    "count": 225,
+    "files": [
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "citedBy": [
+          "script/m34/verify-script-gate.ts",
+          "script/verify-doc-tool-surface.ts"
+        ],
+        "reasons": [
+          "path cited by script/m34/verify-script-gate.ts",
+          "path cited by script/verify-doc-tool-surface.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_ANALYSIS_HISTORY.md",
+        "citedBy": [
+          "script/m17/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/analysis/run-history.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m17/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/analysis/run-history.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_ANALYZE.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/analysis/complexity.ts",
+          "src/intelligence/analysis/coupling.ts",
+          "src/intelligence/analysis/dependencies.ts",
+          "src/intelligence/analysis/project-stats.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/analysis/complexity.ts",
+          "path cited by src/intelligence/analysis/coupling.ts",
+          "path cited by src/intelligence/analysis/dependencies.ts",
+          "path cited by src/intelligence/analysis/project-stats.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_ANNOTATE.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_ANNOTATIONS.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_ASK.md",
+        "citedBy": [
+          "script/m13/verify-ask-docs.ts",
+          "script/m15/verify-ask-deep.ts",
+          "script/m16/verify-docs-truth.ts",
+          "script/m18/verify-docs.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/tool-docs/curation/bb_ask.ts",
+          "script/verify-semantic.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/search/quick-answer.ts",
+          "src/intelligence/search/semantic-search.ts",
+          "src/mcp/tools/bb_ask/handler.ts"
+        ],
+        "reasons": [
+          "path cited by script/m13/verify-ask-docs.ts",
+          "path cited by script/m15/verify-ask-deep.ts",
+          "path cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m18/verify-docs.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/tool-docs/curation/bb_ask.ts",
+          "path cited by script/verify-semantic.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/search/quick-answer.ts",
+          "path cited by src/intelligence/search/semantic-search.ts",
+          "path cited by src/mcp/tools/bb_ask/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_CROSS_LANGUAGE.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_DOC.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-doc-design.ts",
+          "script/verify-retrieval-contract.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/documentation/doc-engine.ts",
+          "src/intelligence/documentation/evidence.ts",
+          "src/mcp/tools/bb_doc/handler.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/verify-doc-design.ts",
+          "basename cited by script/verify-retrieval-contract.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/documentation/doc-engine.ts",
+          "path cited by src/intelligence/documentation/evidence.ts",
+          "path cited by src/mcp/tools/bb_doc/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_DOC_EXAMPLES.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-doc-design.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/verify-doc-design.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_DOC_REFERENCE.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-doc-design.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/verify-doc-design.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_EDIT.md",
+        "citedBy": [
+          "script/m13/verify-edit-atomicity.ts",
+          "script/m13/verify-edit-batch.ts",
+          "script/m13/verify-edit-body.ts",
+          "script/m13/verify-edit-boundary.ts",
+          "script/m13/verify-edit-corpus.ts",
+          "script/m13/verify-edit-docs.ts",
+          "script/m13/verify-edit-e2e.ts",
+          "script/m13/verify-edit-freshness.ts",
+          "script/m13/verify-edit-honesty.ts",
+          "script/m13/verify-edit-integration.ts",
+          "script/m13/verify-edit-mask.ts",
+          "script/m13/verify-edit-rename.ts",
+          "script/m13/verify-edit-unit.ts",
+          "script/m15/verify-edit-classification.ts",
+          "script/m15/verify-edit-crossfile.ts",
+          "script/m15/verify-edit-e2e-docs.ts",
+          "script/m15/verify-edit-mask.ts",
+          "script/m16/verify-docs-truth.ts",
+          "script/m16/verify-edit-real-repo.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m31/verify-gate-selftest.ts",
+          "script/verify-tool-docs.ts",
+          "src/ast/brain-surgical-patcher.ts",
+          "src/ast/import-pruner.ts",
+          "src/intelligence/edit/edit-engine.ts",
+          "src/mcp/tools/bb_edit/handler.ts"
+        ],
+        "reasons": [
+          "path cited by script/m13/verify-edit-atomicity.ts",
+          "path cited by script/m13/verify-edit-batch.ts",
+          "path cited by script/m13/verify-edit-body.ts",
+          "path cited by script/m13/verify-edit-boundary.ts",
+          "path cited by script/m13/verify-edit-corpus.ts",
+          "path cited by script/m13/verify-edit-docs.ts",
+          "path cited by script/m13/verify-edit-e2e.ts",
+          "path cited by script/m13/verify-edit-freshness.ts",
+          "path cited by script/m13/verify-edit-honesty.ts",
+          "path cited by script/m13/verify-edit-integration.ts",
+          "path cited by script/m13/verify-edit-mask.ts",
+          "path cited by script/m13/verify-edit-rename.ts",
+          "path cited by script/m13/verify-edit-unit.ts",
+          "path cited by script/m15/verify-edit-classification.ts",
+          "path cited by script/m15/verify-edit-crossfile.ts",
+          "path cited by script/m15/verify-edit-e2e-docs.ts",
+          "path cited by script/m15/verify-edit-mask.ts",
+          "path cited by script/m16/verify-docs-truth.ts",
+          "path cited by script/m16/verify-edit-real-repo.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m31/verify-gate-selftest.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/ast/brain-surgical-patcher.ts",
+          "path cited by src/ast/import-pruner.ts",
+          "path cited by src/intelligence/edit/edit-engine.ts",
+          "path cited by src/mcp/tools/bb_edit/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_HEALTH.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/health/health-provider.ts",
+          "src/mcp/tools/bb_health/handler.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/health/health-provider.ts",
+          "path cited by src/mcp/tools/bb_health/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_IMPACT.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-tool-docs.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-tool-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_MIGRATE.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m20/verify-migration-mappings.ts",
+          "script/m20/verify-migration-methodology.ts",
+          "script/m20/verify-migration-order.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m31/verify-gate-selftest.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/migration/migration-engine.ts",
+          "src/intelligence/migration/migration-evidence.ts",
+          "src/intelligence/migration/migration-source.ts",
+          "src/mcp/tools/bb_migrate/handler.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "path cited by script/m20/verify-migration-mappings.ts",
+          "path cited by script/m20/verify-migration-methodology.ts",
+          "path cited by script/m20/verify-migration-order.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m31/verify-gate-selftest.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/migration/migration-engine.ts",
+          "path cited by src/intelligence/migration/migration-evidence.ts",
+          "path cited by src/intelligence/migration/migration-source.ts",
+          "path cited by src/mcp/tools/bb_migrate/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_PATTERNS.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m16/verify-tool-runs.ts",
+          "script/m17/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/tool-docs/curation/bb_patterns.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/patterns/evidence.ts",
+          "src/intelligence/patterns/orphans.ts",
+          "src/intelligence/patterns/rules.ts",
+          "src/mcp/tools/bb_patterns/handler.ts"
+        ],
+        "reasons": [
+          "path cited by script/m16/verify-docs-truth.ts",
+          "path cited by script/m16/verify-tool-runs.ts",
+          "basename cited by script/m17/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/tool-docs/curation/bb_patterns.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/patterns/evidence.ts",
+          "path cited by src/intelligence/patterns/orphans.ts",
+          "path cited by src/intelligence/patterns/rules.ts",
+          "path cited by src/mcp/tools/bb_patterns/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_SEARCH.md",
+        "citedBy": [
+          "script/m13/issues.ts",
+          "script/m16/verify-docs-truth.ts",
+          "script/m18/verify-docs.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/verify-retrieval-contract.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/search/content-search.ts",
+          "src/intelligence/search/regex-scan-worker.ts",
+          "src/intelligence/search/regex-search.ts",
+          "src/intelligence/search/symbol-search.ts"
+        ],
+        "reasons": [
+          "path cited by script/m13/issues.ts",
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m18/verify-docs.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "basename cited by script/verify-retrieval-contract.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/search/content-search.ts",
+          "path cited by src/intelligence/search/regex-scan-worker.ts",
+          "path cited by src/intelligence/search/regex-search.ts",
+          "path cited by src/intelligence/search/symbol-search.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_SECURITY.md",
+        "citedBy": [
+          "script/m13/verify-security-docs.ts",
+          "script/m13/verify-security-handler.ts",
+          "script/m15/verify-security-deep.ts",
+          "script/m16/verify-docs-truth.ts",
+          "script/m16/verify-tool-runs.ts",
+          "script/m17/verify-docs-truth.ts",
+          "script/m17/verify-sec-history.ts",
+          "script/m20/verify-security-adversarial.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m72/verify-security-phase0.ts",
+          "script/m73/verify-payload-envelope.ts",
+          "script/tool-docs/curation/bb_security.ts",
+          "script/verify-tool-docs.ts",
+          "src/ast/pool-worker.ts",
+          "src/intelligence/security/evidence.ts",
+          "src/intelligence/security/taint.ts",
+          "src/mcp/tools/bb_security/handler.ts",
+          "src/security/cross-language-security.ts"
+        ],
+        "reasons": [
+          "path cited by script/m13/verify-security-docs.ts",
+          "path cited by script/m13/verify-security-handler.ts",
+          "path cited by script/m15/verify-security-deep.ts",
+          "path cited by script/m16/verify-docs-truth.ts",
+          "path cited by script/m16/verify-tool-runs.ts",
+          "basename cited by script/m17/verify-docs-truth.ts",
+          "path cited by script/m17/verify-sec-history.ts",
+          "path cited by script/m20/verify-security-adversarial.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m72/verify-security-phase0.ts",
+          "path cited by script/m73/verify-payload-envelope.ts",
+          "path cited by script/tool-docs/curation/bb_security.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/ast/pool-worker.ts",
+          "path cited by src/intelligence/security/evidence.ts",
+          "path cited by src/intelligence/security/taint.ts",
+          "path cited by src/mcp/tools/bb_security/handler.ts",
+          "path cited by src/security/cross-language-security.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_TEST_INTEL.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m48/website-doc.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/testing/test-intel.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m48/website-doc.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/testing/test-intel.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_TEST_QUALITY.md",
+        "citedBy": [
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m48/website-doc.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/contracts.ts",
+          "src/intelligence/testing/quality.ts",
+          "src/intelligence/testing/suggestions.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m48/website-doc.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/contracts.ts",
+          "path cited by src/intelligence/testing/quality.ts",
+          "path cited by src/intelligence/testing/suggestions.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_VISUALIZE.md",
+        "citedBy": [
+          "script/m16/verify-docs-truth.ts",
+          "script/m31/verify-bb-docs-truth.ts",
+          "script/m31/verify-gate-selftest.ts",
+          "script/tool-docs/curation/bb_visualize.ts",
+          "script/verify-tool-docs.ts",
+          "src/intelligence/visualization/visualization-engine.ts",
+          "src/mcp/tools/bb_visualize/handler.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m16/verify-docs-truth.ts",
+          "basename cited by script/m31/verify-bb-docs-truth.ts",
+          "path cited by script/m31/verify-gate-selftest.ts",
+          "path cited by script/tool-docs/curation/bb_visualize.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/intelligence/visualization/visualization-engine.ts",
+          "path cited by src/mcp/tools/bb_visualize/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/DOC-TRUTH-EMISSIONS.md",
+        "citedBy": [
+          "script/m14/protobuf-doc-truth-proof.mts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/protobuf-doc-truth-proof.mts",
+          "path cited by script/m14/verify-doc-truth-emissions.ts"
+        ]
+      },
+      {
+        "path": "docs/EMBEDDINGS.md",
+        "citedBy": [
+          "script/m18/verify-docs.ts",
+          "script/m30/verify-honesty-docs.ts",
+          "script/m32/verify-honesty-docs.ts",
+          "script/m33/verify-honesty-docs.ts",
+          "script/m34/verify-install-smoke.ts",
+          "script/m34/verify-script-gate.ts",
+          "script/verify-doc-tool-surface.ts",
+          "script/verify-docs-indexing.ts",
+          "script/verify-embedding-docs.ts",
+          "src/ast/parallel-indexer.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m18/verify-docs.ts",
+          "basename cited by script/m30/verify-honesty-docs.ts",
+          "basename cited by script/m32/verify-honesty-docs.ts",
+          "basename cited by script/m33/verify-honesty-docs.ts",
+          "basename cited by script/m34/verify-install-smoke.ts",
+          "basename cited by script/m34/verify-script-gate.ts",
+          "path cited by script/verify-doc-tool-surface.ts",
+          "basename cited by script/verify-docs-indexing.ts",
+          "basename cited by script/verify-embedding-docs.ts",
+          "basename cited by src/ast/parallel-indexer.ts"
+        ]
+      },
+      {
+        "path": "docs/GRAPH_ENGINE.md",
+        "citedBy": [
+          "script/m65/verify-edge-kind-scoping.ts",
+          "script/tool-docs/curation/bb_graph.ts",
+          "script/verify-doc-tool-surface.ts",
+          "script/verify-tool-docs.ts",
+          "src/ast/parallel-indexer.ts",
+          "src/intelligence/analysis/impact.ts",
+          "src/intelligence/graph/graph-engine.ts",
+          "src/intelligence/graph/line-address.ts",
+          "src/lsp/graph_request.ts"
+        ],
+        "reasons": [
+          "path cited by script/m65/verify-edge-kind-scoping.ts",
+          "path cited by script/tool-docs/curation/bb_graph.ts",
+          "path cited by script/verify-doc-tool-surface.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by src/ast/parallel-indexer.ts",
+          "path cited by src/intelligence/analysis/impact.ts",
+          "path cited by src/intelligence/graph/graph-engine.ts",
+          "path cited by src/intelligence/graph/line-address.ts",
+          "path cited by src/lsp/graph_request.ts"
+        ]
+      },
+      {
+        "path": "docs/HOVER-KNOWLEDGE-AUDIT.md",
+        "citedBy": [
+          "script/m55/verify-evidence-tree-clean.ts",
+          "script/m55/verify-hover-coverage.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m55/verify-evidence-tree-clean.ts",
+          "path cited by script/m55/verify-hover-coverage.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/IDE-HONESTY-CONTRACT.md",
+        "citedBy": [
+          "script/m24/verify-governance.ts",
+          "script/m25/verify-governance.ts",
+          "script/m26/verify-governance.ts",
+          "script/m27/verify-governance.ts",
+          "script/m28/verify-governance.ts",
+          "script/m29/verify-closure.ts",
+          "script/m29/verify-governance.ts",
+          "script/m42/verify-closure.ts",
+          "script/m42/verify-governance.ts",
+          "script/m44/u2-declaration.json",
+          "script/m44/verify-closure.ts",
+          "script/m44/verify-governance.ts",
+          "script/m45/verify-capture-harness.ts",
+          "script/m45/verify-governance.ts",
+          "script/m55/measure-address-agreement.ts",
+          "script/m55/verify-governance.ts",
+          "script/m61/claim_fingerprints.ts",
+          "script/m61/verify-ledger-truth.ts",
+          "script/perf/verify-scaling-linear.ts",
+          "src/lsp/identity.ts",
+          "src/lsp/relations.ts",
+          "src/lsp/symbols.ts"
+        ],
+        "reasons": [
+          "path cited by script/m24/verify-governance.ts",
+          "path cited by script/m25/verify-governance.ts",
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m27/verify-governance.ts",
+          "path cited by script/m28/verify-governance.ts",
+          "path cited by script/m29/verify-closure.ts",
+          "path cited by script/m29/verify-governance.ts",
+          "path cited by script/m42/verify-closure.ts",
+          "path cited by script/m42/verify-governance.ts",
+          "path cited by script/m44/u2-declaration.json",
+          "path cited by script/m44/verify-closure.ts",
+          "path cited by script/m44/verify-governance.ts",
+          "path cited by script/m45/verify-capture-harness.ts",
+          "path cited by script/m45/verify-governance.ts",
+          "path cited by script/m55/measure-address-agreement.ts",
+          "path cited by script/m55/verify-governance.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by script/m61/verify-ledger-truth.ts",
+          "path cited by script/perf/verify-scaling-linear.ts",
+          "path cited by src/lsp/identity.ts",
+          "path cited by src/lsp/relations.ts",
+          "path cited by src/lsp/symbols.ts"
+        ]
+      },
+      {
+        "path": "docs/IDE-PROGRAM-DECISIONS.md",
+        "citedBy": [
+          "script/m24/verify-governance.ts",
+          "script/m25/verify-governance.ts",
+          "script/m26/verify-governance.ts",
+          "script/m27/verify-governance.ts",
+          "script/m28/verify-governance.ts",
+          "script/m29/verify-governance.ts",
+          "script/m42/verify-governance.ts",
+          "script/m44/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m24/verify-governance.ts",
+          "path cited by script/m25/verify-governance.ts",
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m27/verify-governance.ts",
+          "path cited by script/m28/verify-governance.ts",
+          "path cited by script/m29/verify-governance.ts",
+          "path cited by script/m42/verify-governance.ts",
+          "path cited by script/m44/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/IDE-PROGRAM-STATUS.md",
+        "citedBy": [
+          "script/m25/verify-governance.ts",
+          "script/m26/verify-governance.ts",
+          "script/m27/verify-governance.ts",
+          "script/m27/verify-helix.ts",
+          "script/m27/verify-lsp4ij.ts",
+          "script/m27/verify-zed.ts",
+          "script/m28/verify-governance.ts",
+          "script/m29/verify-governance.ts",
+          "script/m42/verify-governance.ts",
+          "script/m44/verify-governance.ts",
+          "script/m45/verify-governance.ts",
+          "script/m61/claims.json",
+          "script/m61/verify-claims.ts",
+          "src/ast/markdown-structural-referent.ts"
+        ],
+        "reasons": [
+          "path cited by script/m25/verify-governance.ts",
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m27/verify-governance.ts",
+          "basename cited by script/m27/verify-helix.ts",
+          "basename cited by script/m27/verify-lsp4ij.ts",
+          "basename cited by script/m27/verify-zed.ts",
+          "path cited by script/m28/verify-governance.ts",
+          "path cited by script/m29/verify-governance.ts",
+          "path cited by script/m42/verify-governance.ts",
+          "path cited by script/m44/verify-governance.ts",
+          "path cited by script/m45/verify-governance.ts",
+          "path cited by script/m61/claims.json",
+          "path cited by script/m61/verify-claims.ts",
+          "path cited by src/ast/markdown-structural-referent.ts"
+        ]
+      },
+      {
+        "path": "docs/KNOWN-ISSUES.md",
+        "citedBy": [
+          "script/m25/verify-packaging.ts"
+        ],
+        "reasons": [
+          "path cited by script/m25/verify-packaging.ts"
+        ]
+      },
+      {
+        "path": "docs/LANGUAGE-TOOL-MATRIX.md",
+        "citedBy": [
+          "script/verify-doc-tool-surface.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-doc-tool-surface.ts"
+        ]
+      },
+      {
+        "path": "docs/LOST-ANALYZER-CENSUS.md",
+        "citedBy": [
+          "script/m14/lane-analyzer-probe.mjs"
+        ],
+        "reasons": [
+          "path cited by script/m14/lane-analyzer-probe.mjs"
+        ]
+      },
+      {
+        "path": "docs/M10-DELETION-LEDGER.md",
+        "citedBy": [
+          "script/m61/orphan-baseline.json",
+          "src/ast/tools.ts"
+        ],
+        "reasons": [
+          "path cited by script/m61/orphan-baseline.json",
+          "path cited by src/ast/tools.ts"
+        ]
+      },
+      {
+        "path": "docs/M10-DISPOSITION-LEDGER.md",
+        "citedBy": [
+          "script/verify-m10-baseline.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-m10-baseline.ts"
+        ]
+      },
+      {
+        "path": "docs/M10-EVIDENCE-GOVERNANCE.md",
+        "citedBy": [
+          "script/verify-m10-baseline.ts",
+          "script/verify-m10-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-m10-baseline.ts",
+          "path cited by script/verify-m10-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/M10-FINAL-AUDIT.md",
+        "citedBy": [
+          "script/verify-m10-final-audit.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-m10-final-audit.ts"
+        ]
+      },
+      {
+        "path": "docs/M10-INTELLIGENCE-OWNERSHIP.md",
+        "citedBy": [
+          "script/verify-deletion-safety.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-deletion-safety.ts"
+        ]
+      },
+      {
+        "path": "docs/M12-FINAL-AUDIT.md",
+        "citedBy": [
+          "script/verify-m12-final-audit.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-m12-final-audit.ts"
+        ]
+      },
+      {
+        "path": "docs/M14-COMPLETENESS-LEDGER.md",
+        "citedBy": [
+          "script/m14/emit-xml-completeness.ts",
+          "script/m14/tmp/rust-qualified-call-census.ts",
+          "script/m14/tmp/vue-mr/q7-census.ts",
+          "script/m14/tmp/vue-mr/q8-docs.ts",
+          "script/m14/verify-honesty.ts",
+          "script/m14/verify-pipeline-e2e.ts",
+          "src/ast/real-java-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/emit-xml-completeness.ts",
+          "path cited by script/m14/tmp/rust-qualified-call-census.ts",
+          "basename cited by script/m14/tmp/vue-mr/q7-census.ts",
+          "path cited by script/m14/tmp/vue-mr/q8-docs.ts",
+          "path cited by script/m14/verify-honesty.ts",
+          "path cited by script/m14/verify-pipeline-e2e.ts",
+          "path cited by src/ast/real-java-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/M14-HONESTY-CONTRACT.md",
+        "citedBy": [
+          "script/cpp-review/cpp2-source-mutants.ts",
+          "script/incoming-rust/firing-check-v2-rust.mjs",
+          "script/incoming-rust/rust-r7-audit.ts",
+          "script/m14/dart-incoming-census.ts",
+          "script/m14/emit-f2-evidence.ts",
+          "script/m14/evidence-harness.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/js-ontology/js-detached-triage.mts",
+          "script/m14/lanes/groovy-no-regex-gate.mts",
+          "script/m14/oracles/groovy-ontology.ts",
+          "script/m14/perl-ontology-census.mts",
+          "script/m14/python-construct-census.mts",
+          "script/m14/python-firing-check.mts",
+          "script/m14/python-ontology-census.ts",
+          "script/m14/python-payload-latency.mts",
+          "script/m14/python-ruled.ts",
+          "script/m14/python-six-questions.mts",
+          "script/m14/resumable-walk.ts",
+          "script/m14/tmp/elixir-274/validation/m14/results/M14.0.F4.json",
+          "script/m14/ts-fixture-probe.ts",
+          "script/m14/ts-imports-exports-audit.mjs",
+          "script/m14/ts-label-blind-audit.mjs",
+          "script/m14/ts-node-census.mjs",
+          "script/m14/ts-production-drop.mjs",
+          "script/m14/ts-six-questions-audit.mjs",
+          "script/m14/ts-unresolved-census.ts",
+          "script/m14/ts-verify-census.mjs",
+          "script/m14/vb-instantiates-oracle.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-honesty.ts",
+          "script/m30/verify-governance.ts",
+          "script/m30/verify-honesty-docs.ts",
+          "script/m32/verify-governance.ts",
+          "script/m33/verify-governance.ts",
+          "script/m34/verify-governance.ts",
+          "script/m36/verify-governance.ts",
+          "script/m41/verify-governance.ts",
+          "script/m56/verify-governance.ts",
+          "script/m60/kotlin-ontology-census.ts",
+          "src/ast/real-go-analyzer.ts",
+          "src/ast/real-groovy-analyzer.ts",
+          "src/ast/real-rust-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/cpp-review/cpp2-source-mutants.ts",
+          "path cited by script/incoming-rust/firing-check-v2-rust.mjs",
+          "path cited by script/incoming-rust/rust-r7-audit.ts",
+          "path cited by script/m14/dart-incoming-census.ts",
+          "path cited by script/m14/emit-f2-evidence.ts",
+          "path cited by script/m14/evidence-harness.ts",
+          "path cited by script/m14/incoming-gate.ts",
+          "path cited by script/m14/js-ontology/js-detached-triage.mts",
+          "path cited by script/m14/lanes/groovy-no-regex-gate.mts",
+          "path cited by script/m14/oracles/groovy-ontology.ts",
+          "path cited by script/m14/perl-ontology-census.mts",
+          "path cited by script/m14/python-construct-census.mts",
+          "path cited by script/m14/python-firing-check.mts",
+          "path cited by script/m14/python-ontology-census.ts",
+          "path cited by script/m14/python-payload-latency.mts",
+          "path cited by script/m14/python-ruled.ts",
+          "path cited by script/m14/python-six-questions.mts",
+          "path cited by script/m14/resumable-walk.ts",
+          "path cited by script/m14/tmp/elixir-274/validation/m14/results/M14.0.F4.json",
+          "path cited by script/m14/ts-fixture-probe.ts",
+          "basename cited by script/m14/ts-imports-exports-audit.mjs",
+          "basename cited by script/m14/ts-label-blind-audit.mjs",
+          "basename cited by script/m14/ts-node-census.mjs",
+          "basename cited by script/m14/ts-production-drop.mjs",
+          "basename cited by script/m14/ts-six-questions-audit.mjs",
+          "path cited by script/m14/ts-unresolved-census.ts",
+          "basename cited by script/m14/ts-verify-census.mjs",
+          "basename cited by script/m14/vb-instantiates-oracle.ts",
+          "path cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by script/m14/verify-honesty.ts",
+          "path cited by script/m30/verify-governance.ts",
+          "path cited by script/m30/verify-honesty-docs.ts",
+          "path cited by script/m32/verify-governance.ts",
+          "path cited by script/m33/verify-governance.ts",
+          "path cited by script/m34/verify-governance.ts",
+          "path cited by script/m36/verify-governance.ts",
+          "path cited by script/m41/verify-governance.ts",
+          "path cited by script/m56/verify-governance.ts",
+          "path cited by script/m60/kotlin-ontology-census.ts",
+          "path cited by src/ast/real-go-analyzer.ts",
+          "path cited by src/ast/real-groovy-analyzer.ts",
+          "path cited by src/ast/real-rust-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/M26-OUTGOING-CALLS-PERF.md",
+        "citedBy": [
+          "script/m26/profile-outgoing-calls.mts",
+          "script/m62/reseal-ledger.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/profile-outgoing-calls.mts",
+          "path cited by script/m62/reseal-ledger.ts"
+        ]
+      },
+      {
+        "path": "docs/MCP_CLI_INDEXER_GUIDE.md",
+        "citedBy": [
+          "script/m40/verify-a7-cli-parity.ts",
+          "script/m43/verify-a3-flag-semantics.ts",
+          "script/verify-integration-docs.ts"
+        ],
+        "reasons": [
+          "path cited by script/m40/verify-a7-cli-parity.ts",
+          "path cited by script/m43/verify-a3-flag-semantics.ts",
+          "path cited by script/verify-integration-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/README.md",
+        "citedBy": [
+          "script/m13/verify-security-handler.ts",
+          "script/m14/differential.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/r-ruled.ts",
+          "script/m14/tmp/graphql/probe/doc-truth.mts",
+          "script/m14/verify-analyzer-docs.ts",
+          "script/m14/verify-fleet.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "script/m25/verify-closure.ts",
+          "script/m25/verify-governance.ts",
+          "script/m25/verify-install-docs.ts",
+          "script/m25/verify-listing.ts",
+          "script/m25/verify-packaging.ts",
+          "script/m27/verify-governance.ts",
+          "script/m27/verify-lsp4ij.ts",
+          "script/m27/verify-zed.ts",
+          "script/m29/verify-governance.ts",
+          "script/m29/verify-m29-docs.ts",
+          "script/m29/verify-precision-ledger.ts",
+          "script/m30/verify-honesty-docs.ts",
+          "script/m32/verify-honesty-docs.ts",
+          "script/m33/verify-honesty-docs.ts",
+          "script/m34/verify-install-smoke.ts",
+          "script/m34/verify-script-gate.ts",
+          "script/m42/verify-governance.ts",
+          "script/m42/verify-hover-actions.ts",
+          "script/m45/verify-capture-harness.ts",
+          "script/m56/generate-editors.ts",
+          "script/m56/generate-support-data.ts",
+          "script/m56/verify-editors-page.ts",
+          "script/m56/verify-support-page.ts",
+          "script/m61/claim_fingerprints.ts",
+          "script/m61/claims.json",
+          "script/m61/verify-claims.ts",
+          "script/m72/verify-security-fixtures.ts",
+          "script/verify-doc-tool-surface.ts",
+          "script/verify-docs-indexing.ts",
+          "script/verify-index-discovery-matrix.ts",
+          "script/verify-integration-docs.ts",
+          "script/verify-m12-final-audit.ts",
+          "script/verify-skills.ts",
+          "script/verify-tool-docs.ts",
+          "script/verify-tools.ts",
+          "src/ast/engine.ts",
+          "src/ast/real-markdown-analyzer.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m13/verify-security-handler.ts",
+          "basename cited by script/m14/differential.ts",
+          "basename cited by script/m14/incoming-gate.ts",
+          "basename cited by script/m14/r-ruled.ts",
+          "basename cited by script/m14/tmp/graphql/probe/doc-truth.mts",
+          "basename cited by script/m14/verify-analyzer-docs.ts",
+          "basename cited by script/m14/verify-fleet.ts",
+          "basename cited by script/m14/verify-grammar-pins.ts",
+          "basename cited by script/m25/verify-closure.ts",
+          "basename cited by script/m25/verify-governance.ts",
+          "basename cited by script/m25/verify-install-docs.ts",
+          "basename cited by script/m25/verify-listing.ts",
+          "basename cited by script/m25/verify-packaging.ts",
+          "basename cited by script/m27/verify-governance.ts",
+          "basename cited by script/m27/verify-lsp4ij.ts",
+          "basename cited by script/m27/verify-zed.ts",
+          "basename cited by script/m29/verify-governance.ts",
+          "basename cited by script/m29/verify-m29-docs.ts",
+          "basename cited by script/m29/verify-precision-ledger.ts",
+          "basename cited by script/m30/verify-honesty-docs.ts",
+          "basename cited by script/m32/verify-honesty-docs.ts",
+          "basename cited by script/m33/verify-honesty-docs.ts",
+          "basename cited by script/m34/verify-install-smoke.ts",
+          "basename cited by script/m34/verify-script-gate.ts",
+          "basename cited by script/m42/verify-governance.ts",
+          "basename cited by script/m42/verify-hover-actions.ts",
+          "basename cited by script/m45/verify-capture-harness.ts",
+          "basename cited by script/m56/generate-editors.ts",
+          "basename cited by script/m56/generate-support-data.ts",
+          "basename cited by script/m56/verify-editors-page.ts",
+          "basename cited by script/m56/verify-support-page.ts",
+          "basename cited by script/m61/claim_fingerprints.ts",
+          "basename cited by script/m61/claims.json",
+          "basename cited by script/m61/verify-claims.ts",
+          "basename cited by script/m72/verify-security-fixtures.ts",
+          "path cited by script/verify-doc-tool-surface.ts",
+          "path cited by script/verify-docs-indexing.ts",
+          "basename cited by script/verify-index-discovery-matrix.ts",
+          "basename cited by script/verify-integration-docs.ts",
+          "basename cited by script/verify-m12-final-audit.ts",
+          "basename cited by script/verify-skills.ts",
+          "basename cited by script/verify-tool-docs.ts",
+          "path cited by script/verify-tools.ts",
+          "basename cited by src/ast/engine.ts",
+          "basename cited by src/ast/real-markdown-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/TOOL-REGISTRY.md",
+        "citedBy": [
+          "script/verify-contract-diff.ts",
+          "script/verify-doc-tool-surface.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-contract-diff.ts",
+          "path cited by script/verify-doc-tool-surface.ts"
+        ]
+      },
+      {
+        "path": "docs/TOOLS_OVERVIEW.md",
+        "citedBy": [
+          "script/m31/verify-gate-selftest.ts",
+          "script/m31/verify-tools-overview.ts",
+          "script/m35/verify-docs-staleness.ts",
+          "script/m48/verify-d1-doc-truth.ts",
+          "script/verify-doc-tool-surface.ts"
+        ],
+        "reasons": [
+          "path cited by script/m31/verify-gate-selftest.ts",
+          "path cited by script/m31/verify-tools-overview.ts",
+          "path cited by script/m35/verify-docs-staleness.ts",
+          "path cited by script/m48/verify-d1-doc-truth.ts",
+          "path cited by script/verify-doc-tool-surface.ts"
+        ]
+      },
+      {
+        "path": "docs/TROUBLESHOOTING.md",
+        "citedBy": [
+          "script/m22/verify-w3-doc.ts"
+        ],
+        "reasons": [
+          "path cited by script/m22/verify-w3-doc.ts"
+        ]
+      },
+      {
+        "path": "docs/VERIFICATION.md",
+        "citedBy": [
+          "script/verify-quality-gate.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-quality-gate.ts"
+        ]
+      },
+      {
+        "path": "docs/analyzers/EXPORTS-CONTAINS-RULING.md",
+        "citedBy": [
+          "script/m14/run-fixtures.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/run-fixtures.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/FINAL-ROUND-FOUR-LANES.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/FIRING-CHECK.md",
+        "citedBy": [
+          "script/incoming-java/census.ts",
+          "script/incoming-rust/rust-ontology-census.ts",
+          "script/m14/react-pilot-firing-check.mjs",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-csharp-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/incoming-java/census.ts",
+          "basename cited by script/incoming-rust/rust-ontology-census.ts",
+          "path cited by script/m14/react-pilot-firing-check.mjs",
+          "basename cited by src/ast/real-csharp-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/INBOUND-EDGE-MODEL.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-fleet.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/verify-fleet.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/M14-CORPUS-RESTORE.md",
+        "citedBy": [
+          "script/m14/corpus-presence.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/corpus-presence.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/ONTOLOGY-WORKSTREAM.md",
+        "citedBy": [
+          "script/cpp-review/cpp2-dead-branches.ts",
+          "script/cpp-review/cpp2-source-mutants.ts",
+          "script/cpp-review/mutants.ts",
+          "script/cpp-review/ontology-census.ts",
+          "script/incoming-java/census.ts",
+          "script/incoming-java/oracle.ts",
+          "script/incoming-rust/mutants.ts",
+          "script/incoming-rust/rust-ontology-census.ts",
+          "script/lanes/typescript/ts-census.ts",
+          "script/m14/clean-mutants.ts",
+          "script/m14/css-mutants.ts",
+          "script/m14/elixir-truth.ts",
+          "script/m14/erlang-ontology-mutants.ts",
+          "script/m14/fsharp-ruled.ts",
+          "script/m14/go-firing-probe.ts",
+          "script/m14/go-ontology-census.ts",
+          "script/m14/groovy-ontology-census.mts",
+          "script/m14/html-origin-probe.ts",
+          "script/m14/javascript-label-oracle-agreement.ts",
+          "script/m14/js-ontology/js-census.ts",
+          "script/m14/kotlin-construct-probe.ts",
+          "script/m14/kotlin-payload-latency.ts",
+          "script/m14/lua-ruled.ts",
+          "script/m14/oracles/css-overrides.ts",
+          "script/m14/oracles/elixir-ontology-probe.ts",
+          "script/m14/oracles/kotlin-overrides.ts",
+          "script/m14/perl-ontology-census.mts",
+          "script/m14/perl-truth.ts",
+          "script/m14/py10-mutants.ts",
+          "script/m14/ruby-grammar-inventory.ts",
+          "script/m14/rust-lane-mutants.ts",
+          "script/m14/rust-ontology-census.ts",
+          "script/m14/spec/javascript-completeness.json",
+          "script/m14/swift-payload-latency.ts",
+          "script/m14/swift-uncovered-oracle.ts",
+          "script/m14/ts-construct-census.ts",
+          "script/m14/ts-label-coverage.mjs",
+          "script/m14/ts-node-census.mjs",
+          "script/m14/ts-six-questions-audit.mjs",
+          "script/m14/typescript-ontology-census.ts",
+          "script/m14/typescript-oracle-agreement.ts",
+          "script/m14/typescript-payload-latency.ts",
+          "script/m14/vb-edge-integrity.ts",
+          "script/m14/vb-instantiates-oracle.ts",
+          "script/m14/vb-mutate-local.ts",
+          "script/m14/vb-parse-timing.ts",
+          "script/m14/vb-references-oracle.ts",
+          "script/m14/vb-truth.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/vue-ontology-census.ts",
+          "script/m60/erlang-construct-probe.ts",
+          "script/m60/groovy-construct-probe.ts",
+          "script/m60/groovy-ontology-census.ts",
+          "script/m60/groovy-r7-census.ts",
+          "script/m60/lua-ruled-proof.ts",
+          "script/m60/python-payload-latency.ts",
+          "src/ast/real-vb-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/cpp-review/cpp2-dead-branches.ts",
+          "path cited by script/cpp-review/cpp2-source-mutants.ts",
+          "basename cited by script/cpp-review/mutants.ts",
+          "basename cited by script/cpp-review/ontology-census.ts",
+          "basename cited by script/incoming-java/census.ts",
+          "basename cited by script/incoming-java/oracle.ts",
+          "basename cited by script/incoming-rust/mutants.ts",
+          "basename cited by script/incoming-rust/rust-ontology-census.ts",
+          "path cited by script/lanes/typescript/ts-census.ts",
+          "basename cited by script/m14/clean-mutants.ts",
+          "basename cited by script/m14/css-mutants.ts",
+          "path cited by script/m14/elixir-truth.ts",
+          "path cited by script/m14/erlang-ontology-mutants.ts",
+          "basename cited by script/m14/fsharp-ruled.ts",
+          "path cited by script/m14/go-firing-probe.ts",
+          "path cited by script/m14/go-ontology-census.ts",
+          "path cited by script/m14/groovy-ontology-census.mts",
+          "basename cited by script/m14/html-origin-probe.ts",
+          "path cited by script/m14/javascript-label-oracle-agreement.ts",
+          "path cited by script/m14/js-ontology/js-census.ts",
+          "path cited by script/m14/kotlin-construct-probe.ts",
+          "path cited by script/m14/kotlin-payload-latency.ts",
+          "path cited by script/m14/lua-ruled.ts",
+          "basename cited by script/m14/oracles/css-overrides.ts",
+          "path cited by script/m14/oracles/elixir-ontology-probe.ts",
+          "path cited by script/m14/oracles/kotlin-overrides.ts",
+          "path cited by script/m14/perl-ontology-census.mts",
+          "path cited by script/m14/perl-truth.ts",
+          "basename cited by script/m14/py10-mutants.ts",
+          "path cited by script/m14/ruby-grammar-inventory.ts",
+          "basename cited by script/m14/rust-lane-mutants.ts",
+          "path cited by script/m14/rust-ontology-census.ts",
+          "path cited by script/m14/spec/javascript-completeness.json",
+          "path cited by script/m14/swift-payload-latency.ts",
+          "path cited by script/m14/swift-uncovered-oracle.ts",
+          "basename cited by script/m14/ts-construct-census.ts",
+          "basename cited by script/m14/ts-label-coverage.mjs",
+          "basename cited by script/m14/ts-node-census.mjs",
+          "basename cited by script/m14/ts-six-questions-audit.mjs",
+          "path cited by script/m14/typescript-ontology-census.ts",
+          "path cited by script/m14/typescript-oracle-agreement.ts",
+          "path cited by script/m14/typescript-payload-latency.ts",
+          "path cited by script/m14/vb-edge-integrity.ts",
+          "path cited by script/m14/vb-instantiates-oracle.ts",
+          "path cited by script/m14/vb-mutate-local.ts",
+          "path cited by script/m14/vb-parse-timing.ts",
+          "path cited by script/m14/vb-references-oracle.ts",
+          "path cited by script/m14/vb-truth.ts",
+          "path cited by script/m14/vue-ontology-census.ts",
+          "path cited by script/m60/erlang-construct-probe.ts",
+          "path cited by script/m60/groovy-construct-probe.ts",
+          "path cited by script/m60/groovy-ontology-census.ts",
+          "path cited by script/m60/groovy-r7-census.ts",
+          "path cited by script/m60/lua-ruled-proof.ts",
+          "path cited by script/m60/python-payload-latency.ts",
+          "path cited by src/ast/real-vb-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/README.md",
+        "citedBy": [
+          "script/m14/differential.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/r-ruled.ts",
+          "script/m14/tmp/graphql/probe/doc-truth.mts",
+          "script/m14/verify-analyzer-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-fleet.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "script/m56/generate-support-data.ts",
+          "script/m56/verify-support-page.ts",
+          "script/verify-m12-final-audit.ts",
+          "src/ast/real-markdown-analyzer.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m14/differential.ts",
+          "basename cited by script/m14/incoming-gate.ts",
+          "basename cited by script/m14/r-ruled.ts",
+          "basename cited by script/m14/tmp/graphql/probe/doc-truth.mts",
+          "path cited by script/m14/verify-analyzer-docs.ts",
+          "basename cited by script/m14/verify-fleet.ts",
+          "basename cited by script/m14/verify-grammar-pins.ts",
+          "path cited by script/m56/generate-support-data.ts",
+          "path cited by script/m56/verify-support-page.ts",
+          "basename cited by script/verify-m12-final-audit.ts",
+          "basename cited by src/ast/real-markdown-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/TEMPLATE.md",
+        "citedBy": [
+          "script/m14/verify-analyzer-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-final-round-signoff.ts",
+          "script/m60/analyzer-complexity-gate.ts",
+          "script/verify-m12-final-audit.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/verify-analyzer-docs.ts",
+          "path cited by script/m14/verify-final-round-signoff.ts",
+          "basename cited by script/m60/analyzer-complexity-gate.ts",
+          "basename cited by script/verify-m12-final-audit.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/bash.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/bash-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-bash-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/bash-completeness.json",
+          "path cited by src/ast/real-bash-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/c.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/oracles/c-truth.ts",
+          "script/m14/solidity-dump-classify.ts",
+          "script/m14/spec/c-spec-table.json",
+          "script/m14/tmp/c983/local-read-resolvability.ts",
+          "script/m14/verify-analyzer-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-c-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/oracles/c-truth.ts",
+          "basename cited by script/m14/solidity-dump-classify.ts",
+          "path cited by script/m14/spec/c-spec-table.json",
+          "basename cited by script/m14/tmp/c983/local-read-resolvability.ts",
+          "basename cited by script/m14/verify-analyzer-docs.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-c-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/clean.md",
+        "citedBy": [
+          "script/m14/clean-census.ts",
+          "script/m14/clean-error-census.mts",
+          "script/m14/clean-ontology-census.ts",
+          "script/m14/clean-ruled.ts",
+          "script/m14/clean-wide-walk.mts",
+          "script/m14/completeness-inventory.ts",
+          "script/m14/oracles/clean-imports.ts",
+          "script/m14/tmp/clean-envelope-frame.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/clean-census.ts",
+          "path cited by script/m14/clean-error-census.mts",
+          "path cited by script/m14/clean-ontology-census.ts",
+          "path cited by script/m14/clean-ruled.ts",
+          "path cited by script/m14/clean-wide-walk.mts",
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/oracles/clean-imports.ts",
+          "path cited by script/m14/tmp/clean-envelope-frame.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/clojure.md",
+        "citedBy": [
+          "script/m14/clojure-overrides-probe.ts",
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/clojure-completeness.json",
+          "script/m14/verify-analyzer-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-clojure-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/clojure-overrides-probe.ts",
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/clojure-completeness.json",
+          "basename cited by script/m14/verify-analyzer-docs.ts",
+          "path cited by src/ast/real-clojure-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/cpp.md",
+        "citedBy": [
+          "script/cpp-audit/census.ts",
+          "script/cpp-review/cpp2-implements-instrument.ts",
+          "script/cpp-review/cpp2-source-mutants.ts",
+          "script/cpp-review/defect-register.ts",
+          "script/cpp-review/ontology-census.ts",
+          "script/cpp-review/payload-coverage.ts",
+          "script/cpp-review/relationship-ontology.ts",
+          "script/cpp-review/source-integrity.ts",
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-fixture-provenance.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/real-c-analyzer.ts",
+          "src/ast/real-cpp-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/cpp-audit/census.ts",
+          "path cited by script/cpp-review/cpp2-implements-instrument.ts",
+          "path cited by script/cpp-review/cpp2-source-mutants.ts",
+          "basename cited by script/cpp-review/defect-register.ts",
+          "path cited by script/cpp-review/ontology-census.ts",
+          "path cited by script/cpp-review/payload-coverage.ts",
+          "path cited by script/cpp-review/relationship-ontology.ts",
+          "path cited by script/cpp-review/source-integrity.ts",
+          "path cited by script/m14/completeness-inventory.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by script/m14/verify-fixture-provenance.ts",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/real-c-analyzer.ts",
+          "path cited by src/ast/real-cpp-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/csharp.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/csharp-ruled.ts",
+          "script/m14/java-incoming-gate.ts",
+          "script/m14/tmp/cs-deep-16-perf.ts",
+          "script/m14/tmp/cs-deep-19-override-pass1.ts",
+          "script/m14/tmp/cs-deep-25-perf-envelope.ts",
+          "script/m14/tmp/oracle-mirror/differential.ts",
+          "script/m14/verify-csharp-ontology-census.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/widen-blast-radius.ts",
+          "src/ast/real-csharp-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/csharp-ruled.ts",
+          "basename cited by script/m14/java-incoming-gate.ts",
+          "path cited by script/m14/tmp/cs-deep-16-perf.ts",
+          "path cited by script/m14/tmp/cs-deep-19-override-pass1.ts",
+          "path cited by script/m14/tmp/cs-deep-25-perf-envelope.ts",
+          "path cited by script/m14/tmp/oracle-mirror/differential.ts",
+          "basename cited by script/m14/verify-csharp-ontology-census.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by script/m14/widen-blast-radius.ts",
+          "path cited by src/ast/real-csharp-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/css.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/css-completeness.json",
+          "script/m14/tmp/css-spec-generate.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-css-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/css-completeness.json",
+          "path cited by script/m14/tmp/css-spec-generate.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-css-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/dart.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/dart-ruled.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/incoming-rule.ts",
+          "script/m14/oracles/dart-overrides.ts",
+          "script/m14/spec/dart-completeness.json",
+          "script/m14/verify-dart-references.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-dart-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/dart-ruled.ts",
+          "path cited by script/m14/incoming-gate.ts",
+          "path cited by script/m14/incoming-rule.ts",
+          "path cited by script/m14/oracles/dart-overrides.ts",
+          "path cited by script/m14/spec/dart-completeness.json",
+          "path cited by script/m14/verify-dart-references.ts",
+          "path cited by src/ast/real-dart-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/elixir.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/elixir-truth.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-elixir-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/elixir-truth.ts",
+          "path cited by src/ast/real-elixir-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/erlang.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/erlang-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m60/erlang-ontology-census.ts",
+          "src/ast/real-erlang-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/erlang-completeness.json",
+          "path cited by script/m60/erlang-ontology-census.ts",
+          "path cited by src/ast/real-erlang-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/fsharp.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/fsharp-mutants.ts",
+          "script/m14/spec/css-completeness.json",
+          "script/m14/spec/fsharp-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/markdown-structural-referent.ts",
+          "src/ast/parallel-indexer.ts",
+          "src/ast/real-fsharp-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/fsharp-mutants.ts",
+          "path cited by script/m14/spec/css-completeness.json",
+          "basename cited by script/m14/spec/fsharp-completeness.json",
+          "basename cited by src/ast/markdown-structural-referent.ts",
+          "path cited by src/ast/parallel-indexer.ts",
+          "path cited by src/ast/real-fsharp-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/go.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-go-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-go-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/graphql.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/graphql-ruled.ts",
+          "script/m14/protobuf-arbiter-grammar-wiring.mts",
+          "script/m14/tmp/graphql/paths.mts",
+          "script/m14/tmp/graphql/probe/decl-inventory.mts",
+          "script/m14/tmp/graphql/probe/doc-truth.mts",
+          "script/m14/tmp/graphql/probe/production-six-questions.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/real-graphql-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/graphql-ruled.ts",
+          "path cited by script/m14/protobuf-arbiter-grammar-wiring.mts",
+          "path cited by script/m14/tmp/graphql/paths.mts",
+          "path cited by script/m14/tmp/graphql/probe/decl-inventory.mts",
+          "path cited by script/m14/tmp/graphql/probe/doc-truth.mts",
+          "path cited by script/m14/tmp/graphql/probe/production-six-questions.mts",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/real-graphql-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/groovy.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/haskell.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-haskell-lane.ts",
+          "src/ast/real-clean-analyzer.ts",
+          "src/ast/real-haskell-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/verify-haskell-lane.ts",
+          "path cited by src/ast/real-clean-analyzer.ts",
+          "path cited by src/ast/real-haskell-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/hcl.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/hcl-completeness.json",
+          "script/m14/tmp/hcl/doc-truth-audit.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-hcl-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/hcl-completeness.json",
+          "path cited by script/m14/tmp/hcl/doc-truth-audit.mts",
+          "path cited by src/ast/real-hcl-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/README.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-markdown-analyzer.ts"
+        ],
+        "reasons": [
+          "basename cited by src/ast/real-markdown-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/bash-lane-notes.md",
+        "citedBy": [
+          "script/m14/spec/css-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/spec/css-completeness.json",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/clean-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-clean-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-clean-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/fsharp-lane-notes.md",
+        "citedBy": [
+          "script/m14/spec/fsharp-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-fsharp-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/spec/fsharp-completeness.json",
+          "path cited by src/ast/real-fsharp-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/go-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/groovy-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-groovy-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-groovy-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/hcl-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/html-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-html-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-html-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/java-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/java-incoming-gate.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/java-incoming-gate.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/javascript-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/json-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/json-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-json-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/json-completeness.json",
+          "path cited by src/ast/real-json-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/kotlin-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-kotlin-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-kotlin-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/make-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/markdown-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/markdown-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-markdown-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/markdown-completeness.json",
+          "path cited by src/ast/real-markdown-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/php-lane-notes.md",
+        "citedBy": [
+          "script/m14/php-population.ts",
+          "script/m14/spec/php-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/php-population.ts",
+          "path cited by script/m14/spec/php-completeness.json",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/powershell-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-powershell-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by src/ast/real-powershell-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/protobuf-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/python-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/r-lane-notes.md",
+        "citedBy": [
+          "script/m14/spec/r-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/spec/r-completeness.json",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/scala-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-scala-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-scala-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/sql-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-sql-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-sql-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/svelte-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/svelte-payload-latency.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-svelte-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/svelte-payload-latency.mts",
+          "path cited by src/ast/real-svelte-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/toml-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-toml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by src/ast/real-toml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/typescript-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/vb-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-vb-lane.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/verify-vb-lane.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/vue-lane-notes.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/tmp/vue-mr/q8-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-vue-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/tmp/vue-mr/q8-docs.ts",
+          "path cited by src/ast/real-vue-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/xml-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-xml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by src/ast/real-xml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/yaml-lane-notes.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-yaml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by src/ast/real-yaml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/html.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-carrier-census.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/markdown-structural-referent.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/verify-carrier-census.ts",
+          "path cited by src/ast/markdown-structural-referent.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/java-ontology-census.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-java-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by src/ast/real-java-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/java.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/java-causes.ts",
+          "script/m14/lanes/java-fold-ab.mts",
+          "script/m14/lanes/java-imports-exports-oracle.ts",
+          "script/m14/lanes/java-payload-latency.ts",
+          "script/m14/lanes/java-verify/java-verify-payload-latency.ts",
+          "script/m14/spec/java-spec-table.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-java-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/java-causes.ts",
+          "path cited by script/m14/lanes/java-fold-ab.mts",
+          "basename cited by script/m14/lanes/java-imports-exports-oracle.ts",
+          "path cited by script/m14/lanes/java-payload-latency.ts",
+          "path cited by script/m14/lanes/java-verify/java-verify-payload-latency.ts",
+          "path cited by script/m14/spec/java-spec-table.json",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-java-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/javascript.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/javascript-ruled.ts",
+          "script/m14/javascript-store-resolution.mts",
+          "script/m14/javascript-target-validity-census.ts",
+          "script/m14/javascript-vocabulary-census.ts",
+          "script/m14/js-causes.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-js-source-attribution.ts",
+          "script/m14/verify-store-path-parity.ts",
+          "src/ast/pool-worker.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/javascript-ruled.ts",
+          "path cited by script/m14/javascript-store-resolution.mts",
+          "path cited by script/m14/javascript-target-validity-census.ts",
+          "path cited by script/m14/javascript-vocabulary-census.ts",
+          "path cited by script/m14/js-causes.ts",
+          "path cited by script/m14/verify-js-source-attribution.ts",
+          "path cited by script/m14/verify-store-path-parity.ts",
+          "path cited by src/ast/pool-worker.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/json.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-json-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-json-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/julia.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-julia-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-julia-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/kotlin.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/kotlin-r7-endpoint-probe.ts",
+          "script/m14/oracles/kotlin-module-edges.ts",
+          "script/m14/tmp/kotlin-overrides-self-resolution-probe.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-kotlin-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/kotlin-r7-endpoint-probe.ts",
+          "path cited by script/m14/oracles/kotlin-module-edges.ts",
+          "path cited by script/m14/tmp/kotlin-overrides-self-resolution-probe.ts",
+          "path cited by src/ast/real-kotlin-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/lua.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/lua-ruled.ts",
+          "script/m14/spec/lua-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m60/lua-conformance-probe.ts",
+          "script/m60/lua-ruled-proof.ts",
+          "script/m60/lua-truth-oracle.ts",
+          "script/m60/verify-lua-dedupe-invariant.ts",
+          "src/ast/real-lua-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/lua-ruled.ts",
+          "path cited by script/m14/spec/lua-completeness.json",
+          "path cited by script/m60/lua-conformance-probe.ts",
+          "path cited by script/m60/lua-ruled-proof.ts",
+          "path cited by script/m60/lua-truth-oracle.ts",
+          "path cited by script/m60/verify-lua-dedupe-invariant.ts",
+          "path cited by src/ast/real-lua-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/make.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/tmp/make/doc-truth-audit.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m60/family-closure.ts",
+          "src/ast/real-makefile-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/tmp/make/doc-truth-audit.mts",
+          "path cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by script/m60/family-closure.ts",
+          "path cited by src/ast/real-makefile-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/markdown.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/real-markdown-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/real-markdown-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/matlab.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/nim.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/mutate-analyzer.ts",
+          "script/m14/nim-ruled.ts",
+          "script/m14/spec/nim-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/real-nim-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/mutate-analyzer.ts",
+          "path cited by script/m14/nim-ruled.ts",
+          "path cited by script/m14/spec/nim-completeness.json",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/real-nim-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/objective-c.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-objective-c-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-objective-c-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/perl.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/perl-construct-probe.mts",
+          "script/m14/perl-truth.ts",
+          "script/m14/spec/perl-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-perl-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/perl-construct-probe.mts",
+          "path cited by script/m14/perl-truth.ts",
+          "path cited by script/m14/spec/perl-completeness.json",
+          "path cited by src/ast/real-perl-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/php.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/css-completeness.json",
+          "script/m14/spec/php-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-probe-battery.ts",
+          "src/ast/real-php-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/css-completeness.json",
+          "path cited by script/m14/spec/php-completeness.json",
+          "path cited by script/m14/verify-probe-battery.ts",
+          "path cited by src/ast/real-php-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/powershell.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/powershell-ruled.ts",
+          "script/m14/spec/powershell-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-powershell-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/powershell-ruled.ts",
+          "path cited by script/m14/spec/powershell-completeness.json",
+          "path cited by src/ast/real-powershell-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/protobuf.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/protobuf-doc-truth-proof.mts",
+          "script/m14/protobuf-mutants.ts",
+          "script/m14/protobuf-runner-probe.mts",
+          "script/m14/tmp/protobuf/probe/doc-truth.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-protobuf-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/protobuf-doc-truth-proof.mts",
+          "path cited by script/m14/protobuf-mutants.ts",
+          "path cited by script/m14/protobuf-runner-probe.mts",
+          "path cited by script/m14/tmp/protobuf/probe/doc-truth.mts",
+          "path cited by src/ast/real-protobuf-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/python.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/python-ruled.ts",
+          "script/m14/python-six-questions.mts",
+          "script/m14/spec/python-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m60/python-ontology-census.ts",
+          "script/m60/selftest-grammar-consistency.ts",
+          "src/ast/real-python-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/python-ruled.ts",
+          "path cited by script/m14/python-six-questions.mts",
+          "path cited by script/m14/spec/python-completeness.json",
+          "path cited by script/m60/python-ontology-census.ts",
+          "path cited by script/m60/selftest-grammar-consistency.ts",
+          "path cited by src/ast/real-python-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/r.md",
+        "citedBy": [
+          "script/m14/clojure-wall-census.ts",
+          "script/m14/clojure/false-resolution-census.ts",
+          "script/m14/cpp-decl-proto.ts",
+          "script/m14/cpp-index-sizing.ts",
+          "script/m14/javascript-import-landing.ts",
+          "script/m14/javascript-store-resolution.mts",
+          "script/m14/js-post-wire-landing.ts",
+          "script/m14/r-ruled.ts",
+          "script/m14/svelte-ontology-census.ts",
+          "script/m14/svelte-six-questions.ts",
+          "script/m14/tmp/866-index-consequence-java.ts",
+          "script/m14/tmp/866-index-consequence.ts",
+          "script/m14/tmp/anon-source-index-probe.ts",
+          "script/m14/tmp/cs-deep-13-reconciliation.ts",
+          "script/m14/tmp/dt-seam.ts",
+          "script/m14/tmp/graphql/probe/project-resolution.mts",
+          "script/m14/tmp/oc-seamdbg.ts",
+          "script/m14/tmp/rb-corpus-census.ts",
+          "script/m14/tmp/sw-seamdbg.ts",
+          "script/m14/tmp/verify-855-site.ts",
+          "script/m14/tmp/vue-mr/f12-store.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/vue-six-questions.mts",
+          "script/xl/verify/run-c.mts",
+          "src/ast/binding-resolution.ts",
+          "src/ast/build-binding-index.ts",
+          "src/ast/real-r-analyzer.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m14/clojure/false-resolution-census.ts",
+          "basename cited by script/m14/clojure-wall-census.ts",
+          "basename cited by script/m14/cpp-decl-proto.ts",
+          "basename cited by script/m14/cpp-index-sizing.ts",
+          "basename cited by script/m14/javascript-import-landing.ts",
+          "basename cited by script/m14/javascript-store-resolution.mts",
+          "basename cited by script/m14/js-post-wire-landing.ts",
+          "path cited by script/m14/r-ruled.ts",
+          "basename cited by script/m14/svelte-ontology-census.ts",
+          "basename cited by script/m14/svelte-six-questions.ts",
+          "basename cited by script/m14/tmp/866-index-consequence-java.ts",
+          "basename cited by script/m14/tmp/866-index-consequence.ts",
+          "basename cited by script/m14/tmp/anon-source-index-probe.ts",
+          "basename cited by script/m14/tmp/cs-deep-13-reconciliation.ts",
+          "basename cited by script/m14/tmp/dt-seam.ts",
+          "basename cited by script/m14/tmp/graphql/probe/project-resolution.mts",
+          "basename cited by script/m14/tmp/oc-seamdbg.ts",
+          "basename cited by script/m14/tmp/rb-corpus-census.ts",
+          "basename cited by script/m14/tmp/sw-seamdbg.ts",
+          "basename cited by script/m14/tmp/verify-855-site.ts",
+          "basename cited by script/m14/tmp/vue-mr/f12-store.ts",
+          "basename cited by script/m14/vue-six-questions.mts",
+          "basename cited by script/xl/verify/run-c.mts",
+          "basename cited by src/ast/binding-resolution.ts",
+          "basename cited by src/ast/build-binding-index.ts",
+          "path cited by src/ast/real-r-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/ruby.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/ruby-spec-table.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-ruby-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/ruby-spec-table.json",
+          "path cited by src/ast/real-ruby-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/rust.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/rust-decision-citations.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-rust-contains.ts",
+          "src/ast/real-rust-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/rust-decision-citations.ts",
+          "path cited by script/m14/verify-rust-contains.ts",
+          "path cited by src/ast/real-rust-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/scala.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-scala-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-scala-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/scss.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/scss-citation-classifier.ts",
+          "script/m14/scss-population.ts",
+          "script/m14/scss-ruled.ts",
+          "script/m14/spec/scss-completeness.json",
+          "script/m14/tmp/scss-spec-generate.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-scss-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/incoming-gate.ts",
+          "path cited by script/m14/scss-citation-classifier.ts",
+          "path cited by script/m14/scss-population.ts",
+          "path cited by script/m14/scss-ruled.ts",
+          "path cited by script/m14/spec/scss-completeness.json",
+          "path cited by script/m14/tmp/scss-spec-generate.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by src/ast/real-scss-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/solidity.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/solidity-spec-table.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m60/solidity-doc-truth.ts",
+          "src/ast/real-solidity-analyzer.ts",
+          "src/ast/solidity-reserved-tokens.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/solidity-spec-table.json",
+          "path cited by script/m60/solidity-doc-truth.ts",
+          "path cited by src/ast/real-solidity-analyzer.ts",
+          "path cited by src/ast/solidity-reserved-tokens.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/sql.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-sql-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-sql-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/svelte.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/svelte-labelling-audit.mts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-svelte-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/svelte-labelling-audit.mts",
+          "path cited by src/ast/real-svelte-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/swift-ontology-measurements.md",
+        "citedBy": [
+          "script/m14/spec/swift-completeness.json",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-swift-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/spec/swift-completeness.json",
+          "path cited by src/ast/real-swift-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/swift.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/oracles/swift-contains-exports-imports.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-swift-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/oracles/swift-contains-exports-imports.ts",
+          "path cited by src/ast/real-swift-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/toml.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/toml-ruled.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-toml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/toml-ruled.ts",
+          "path cited by src/ast/real-toml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/typescript-ambiguity-sweep.md",
+        "citedBy": [
+          "script/m14/java-incoming-gate.ts",
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/java-incoming-gate.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/typescript.md",
+        "citedBy": [
+          "script/lanes/typescript/ts-census.ts",
+          "script/lanes/typescript/ts-no-regex.ts",
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-typescript-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/lanes/typescript/ts-census.ts",
+          "path cited by script/lanes/typescript/ts-no-regex.ts",
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by src/ast/real-typescript-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/unrouted-extensions-census.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/vb.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-vb-lane.ts",
+          "src/ast/real-vb-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/verify-vb-lane.ts",
+          "path cited by src/ast/real-vb-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/vba.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/vue.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/spec/vue-completeness.json",
+          "script/m14/tmp/vue-mr/q8-docs.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "src/ast/real-vue-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/spec/vue-completeness.json",
+          "path cited by script/m14/tmp/vue-mr/q8-docs.ts",
+          "path cited by src/ast/real-vue-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/wave-lane-a.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/wave-lane-b.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/wave-lane-c.md",
+        "citedBy": [
+          "script/m14/verify-doc-truth-emissions.ts"
+        ],
+        "reasons": [
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/xml.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/real-xml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/real-xml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/yaml.md",
+        "citedBy": [
+          "script/m12/yaml-contract-probe.ts",
+          "script/m14/completeness-inventory.ts",
+          "script/m14/differential.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/ast/markdown-structural-referent.ts",
+          "src/ast/real-yaml-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m12/yaml-contract-probe.ts",
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/differential.ts",
+          "basename cited by script/m14/verify-doc-truth-emissions.ts",
+          "path cited by script/m14/verify-grammar-pins.ts",
+          "path cited by src/ast/markdown-structural-referent.ts",
+          "path cited by src/ast/real-yaml-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/analyzers/zig.md",
+        "citedBy": [
+          "script/m14/completeness-inventory.ts",
+          "script/m14/tmp/zigw-lane-differential.ts",
+          "script/m14/verify-doc-truth-emissions.ts",
+          "script/m14/zig-ruled.ts",
+          "src/ast/real-zig-analyzer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m14/completeness-inventory.ts",
+          "path cited by script/m14/tmp/zigw-lane-differential.ts",
+          "path cited by script/m14/zig-ruled.ts",
+          "path cited by src/ast/real-zig-analyzer.ts",
+          "templated-dir docs/analyzers (file set is load-bearing)"
+        ]
+      },
+      {
+        "path": "docs/bb-bettercap-fix/FIX-CHARTER.md",
+        "citedBy": [
+          "script/m-fix/verify-fix-campaign.ts"
+        ],
+        "reasons": [
+          "path cited by script/m-fix/verify-fix-campaign.ts"
+        ]
+      },
+      {
+        "path": "docs/bb-bettercap-fix/REVIEW.md",
+        "citedBy": [
+          "script/m14/mutate-analyzer.ts",
+          "script/m14/spec/sql-completeness.json",
+          "script/m14/tmp/graphql/differential/mutation.mts",
+          "script/m14/tmp/graphql/probe/declared-type-roundtrip.mts",
+          "script/m14/tmp/graphql/probe/doc-truth.mts",
+          "script/m14/verify-grammar-pins.ts",
+          "src/intelligence/migration/migration-source.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m14/mutate-analyzer.ts",
+          "basename cited by script/m14/spec/sql-completeness.json",
+          "basename cited by script/m14/tmp/graphql/differential/mutation.mts",
+          "basename cited by script/m14/tmp/graphql/probe/declared-type-roundtrip.mts",
+          "basename cited by script/m14/tmp/graphql/probe/doc-truth.mts",
+          "basename cited by script/m14/verify-grammar-pins.ts",
+          "basename cited by src/intelligence/migration/migration-source.ts"
+        ]
+      },
+      {
+        "path": "docs/bb-bettercap-triage/findings/ISSUE-01-unsafe-refactor.md",
+        "citedBy": [
+          "script/m71/verify-refactor-safety.ts"
+        ],
+        "reasons": [
+          "path cited by script/m71/verify-refactor-safety.ts"
+        ]
+      },
+      {
+        "path": "docs/benchmarks/DESIGN.md",
+        "citedBy": [
+          "script/bench/lib/health-verdict.ts",
+          "script/bench/lib/placebo-proxy.ts",
+          "script/bench/replay-anchor.ts",
+          "script/bench/run-wave.ts",
+          "script/m41/verify-site-truth.ts",
+          "script/m56/verify-tools-truth.ts"
+        ],
+        "reasons": [
+          "basename cited by script/bench/lib/health-verdict.ts",
+          "basename cited by script/bench/lib/placebo-proxy.ts",
+          "basename cited by script/bench/replay-anchor.ts",
+          "basename cited by script/bench/run-wave.ts",
+          "basename cited by script/m41/verify-site-truth.ts",
+          "basename cited by script/m56/verify-tools-truth.ts"
+        ]
+      },
+      {
+        "path": "docs/benchmarks/HARNESS.md",
+        "citedBy": [
+          "script/bench/lib/exec.ts",
+          "script/bench/lib/profile.ts"
+        ],
+        "reasons": [
+          "path cited by script/bench/lib/exec.ts",
+          "path cited by script/bench/lib/profile.ts"
+        ]
+      },
+      {
+        "path": "docs/benchmarks/PRIOR-WORK.md",
+        "citedBy": [
+          "script/bench/lib/profile.ts",
+          "script/bench/run-arm.ts"
+        ],
+        "reasons": [
+          "path cited by script/bench/lib/profile.ts",
+          "basename cited by script/bench/run-arm.ts"
+        ]
+      },
+      {
+        "path": "docs/index-integrity/BOARD.md",
+        "citedBy": [
+          "script/verify-board.ts"
+        ],
+        "reasons": [
+          "path cited by script/verify-board.ts"
+        ]
+      },
+      {
+        "path": "docs/index-integrity/DEFECT-LEDGER.md",
+        "citedBy": [
+          "script/index-integrity/diff-measure.ts",
+          "script/index-integrity/measure.ts",
+          "src/brain/brain-index-health.ts",
+          "src/lsp/impact.ts",
+          "src/mcp/tools/bb_graph/handler.ts"
+        ],
+        "reasons": [
+          "path cited by script/index-integrity/diff-measure.ts",
+          "path cited by script/index-integrity/measure.ts",
+          "path cited by src/brain/brain-index-health.ts",
+          "path cited by src/lsp/impact.ts",
+          "path cited by src/mcp/tools/bb_graph/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/index-integrity/WAVE-2-TABLES.md",
+        "citedBy": [
+          "src/brain/schema-ddl.ts"
+        ],
+        "reasons": [
+          "path cited by src/brain/schema-ddl.ts"
+        ]
+      },
+      {
+        "path": "docs/index-integrity/measurements/before.md",
+        "citedBy": [
+          "script/index-integrity/report-md.ts"
+        ],
+        "reasons": [
+          "path cited by script/index-integrity/report-md.ts"
+        ]
+      },
+      {
+        "path": "docs/m15/M15-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m15/verify-edit-classification.ts",
+          "script/m15/verify-matrix-coverage-closure.ts",
+          "script/m15/verify-safety-primitives.ts"
+        ],
+        "reasons": [
+          "path cited by script/m15/verify-edit-classification.ts",
+          "path cited by script/m15/verify-matrix-coverage-closure.ts",
+          "path cited by script/m15/verify-safety-primitives.ts"
+        ]
+      },
+      {
+        "path": "docs/m19/BENCHMARKS.md",
+        "citedBy": [
+          "script/m19/verify-bench-docs.ts"
+        ],
+        "reasons": [
+          "path cited by script/m19/verify-bench-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/m19/SCALE.md",
+        "citedBy": [
+          "script/m19/verify-bench-docs.ts"
+        ],
+        "reasons": [
+          "path cited by script/m19/verify-bench-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/m20/M20-CLOSURE.md",
+        "citedBy": [
+          "script/m20/verify-closure-C3.ts"
+        ],
+        "reasons": [
+          "path cited by script/m20/verify-closure-C3.ts"
+        ]
+      },
+      {
+        "path": "docs/m20/M20-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m20/verify-corpus-registry.ts",
+          "script/m20/verify-cross-tool-parity.ts",
+          "script/m20/verify-governance.ts",
+          "script/m20/verify-migration-order.ts",
+          "script/m20/verify-real-repo-ledger.ts"
+        ],
+        "reasons": [
+          "path cited by script/m20/verify-corpus-registry.ts",
+          "path cited by script/m20/verify-cross-tool-parity.ts",
+          "path cited by script/m20/verify-governance.ts",
+          "path cited by script/m20/verify-migration-order.ts",
+          "path cited by script/m20/verify-real-repo-ledger.ts"
+        ]
+      },
+      {
+        "path": "docs/m21/M21-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m21/verify-governance.ts",
+          "script/m21/verify-x3-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m21/verify-governance.ts",
+          "path cited by script/m21/verify-x3-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m22/M22-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m22/verify-g1-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m22/verify-g1-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m23/M23-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m23/verify-g1-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m23/verify-g1-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m24/M24-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m24/generate-tool-doc.ts",
+          "script/m24/verify-docs.ts",
+          "script/m24/verify-governance.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m24/generate-tool-doc.ts",
+          "path cited by script/m24/verify-docs.ts",
+          "path cited by script/m24/verify-governance.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/m24/TOOL-DOC.md",
+        "citedBy": [
+          "script/m24/generate-tool-doc.ts",
+          "script/m24/verify-closure.ts",
+          "script/m24/verify-docs.ts",
+          "script/m24/verify-governance.ts",
+          "script/m25/verify-governance.ts",
+          "script/m25/verify-status-surface.ts",
+          "script/m56/generate-editors.ts",
+          "script/m56/verify-editors-page.ts",
+          "script/m61/claim_fingerprints.ts",
+          "script/m61/claims.json"
+        ],
+        "reasons": [
+          "path cited by script/m24/generate-tool-doc.ts",
+          "path cited by script/m24/verify-closure.ts",
+          "path cited by script/m24/verify-docs.ts",
+          "path cited by script/m24/verify-governance.ts",
+          "path cited by script/m25/verify-governance.ts",
+          "path cited by script/m25/verify-status-surface.ts",
+          "path cited by script/m56/generate-editors.ts",
+          "path cited by script/m56/verify-editors-page.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by script/m61/claims.json"
+        ]
+      },
+      {
+        "path": "docs/m25/FORK-CAPABILITY-MATRIX.md",
+        "citedBy": [
+          "script/m25/run-fork-e2e.mts",
+          "script/m25/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m25/run-fork-e2e.mts",
+          "path cited by script/m25/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m25/INSTALL.md",
+        "citedBy": [
+          "script/m25/verify-closure.ts",
+          "script/m25/verify-governance.ts",
+          "script/m55/verify-status-panel.ts"
+        ],
+        "reasons": [
+          "path cited by script/m25/verify-closure.ts",
+          "path cited by script/m25/verify-governance.ts",
+          "path cited by script/m55/verify-status-panel.ts"
+        ]
+      },
+      {
+        "path": "docs/m25/M25-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m25/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m25/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m26/CROSS-LANGUAGE.md",
+        "citedBy": [
+          "script/m26/ambient-reality.ts",
+          "script/m26/verify-cross-language-hover.ts",
+          "script/m26/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/ambient-reality.ts",
+          "path cited by script/m26/verify-cross-language-hover.ts",
+          "path cited by script/m26/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m26/EVIDENCE-TIERS.md",
+        "citedBy": [
+          "script/m26/verify-evidence-badges.ts",
+          "script/m26/verify-governance.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m26/verify-evidence-badges.ts",
+          "path cited by script/m26/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m26/GRAPH-TRANSPORT.md",
+        "citedBy": [
+          "script/m26/verify-closure.ts",
+          "script/m26/verify-governance.ts",
+          "script/m26/verify-graph-docs.ts",
+          "script/m26/verify-graph-transport.ts",
+          "script/m42/verify-governance.ts",
+          "script/m61/claim_fingerprints.ts",
+          "src/lsp/graph_request.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/verify-closure.ts",
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m26/verify-graph-docs.ts",
+          "basename cited by script/m26/verify-graph-transport.ts",
+          "path cited by script/m42/verify-governance.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by src/lsp/graph_request.ts"
+        ]
+      },
+      {
+        "path": "docs/m26/GRAPH.md",
+        "citedBy": [
+          "script/m26/ambient-reality.ts",
+          "script/m26/verify-closure.ts",
+          "script/m26/verify-governance.ts",
+          "script/m26/verify-graph-docs.ts",
+          "script/m61/claim_fingerprints.ts",
+          "script/m61/verify-claims.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/ambient-reality.ts",
+          "path cited by script/m26/verify-closure.ts",
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m26/verify-graph-docs.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by script/m61/verify-claims.ts"
+        ]
+      },
+      {
+        "path": "docs/m26/M26-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m26/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m27/FORK-CAPABILITY-MATRIX.md",
+        "citedBy": [
+          "script/m27/verify-closure.ts",
+          "script/m27/verify-governance.ts",
+          "script/m27/verify-matrix.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "path cited by script/m27/verify-closure.ts",
+          "path cited by script/m27/verify-governance.ts",
+          "path cited by script/m27/verify-matrix.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "runtime write directory docs/m27 (verify-matrix.ts regenerates docs/m27/FORK-CAPABILITY-MATRIX.md in place and byte-compares it)"
+        ]
+      },
+      {
+        "path": "docs/m27/M27-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m27/verify-governance.ts",
+          "script/m27/verify-matrix.ts",
+          "script/m28/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m27/verify-governance.ts",
+          "basename cited by script/m28/verify-governance.ts",
+          "runtime write directory docs/m27 (verify-matrix.ts regenerates docs/m27/FORK-CAPABILITY-MATRIX.md in place and byte-compares it)"
+        ]
+      },
+      {
+        "path": "docs/m28/M28-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m28/verify-governance.ts",
+          "script/m28/verify-mcp-surface.ts"
+        ],
+        "reasons": [
+          "path cited by script/m28/verify-governance.ts",
+          "runtime write directory docs/m28 (verify-mcp-surface.ts regenerates docs/m28/MCP-SURFACE.md in place and byte-compares it)"
+        ]
+      },
+      {
+        "path": "docs/m28/MCP-SURFACE.md",
+        "citedBy": [
+          "script/m28/verify-closure.ts",
+          "script/m28/verify-governance.ts",
+          "script/m28/verify-mcp-surface.ts",
+          "script/m61/claim_fingerprints.ts",
+          "src/lsp/graph_request.ts"
+        ],
+        "reasons": [
+          "path cited by script/m28/verify-closure.ts",
+          "path cited by script/m28/verify-governance.ts",
+          "path cited by script/m28/verify-mcp-surface.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by src/lsp/graph_request.ts",
+          "runtime write directory docs/m28 (verify-mcp-surface.ts regenerates docs/m28/MCP-SURFACE.md in place and byte-compares it)"
+        ]
+      },
+      {
+        "path": "docs/m29/M29-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m29/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m29/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m29/PRECISION-LEDGER.md",
+        "citedBy": [
+          "script/m26/verify-governance.ts",
+          "script/m27/verify-governance.ts",
+          "script/m29/generate-precision-ledger.ts",
+          "script/m29/verify-closure.ts",
+          "script/m29/verify-governance.ts",
+          "script/m29/verify-m29-docs.ts",
+          "script/m29/verify-precision-ledger.ts",
+          "script/m29/verify-wave-harness.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "path cited by script/m26/verify-governance.ts",
+          "path cited by script/m27/verify-governance.ts",
+          "path cited by script/m29/generate-precision-ledger.ts",
+          "path cited by script/m29/verify-closure.ts",
+          "path cited by script/m29/verify-governance.ts",
+          "path cited by script/m29/verify-m29-docs.ts",
+          "path cited by script/m29/verify-precision-ledger.ts",
+          "path cited by script/m29/verify-wave-harness.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/m29/WAVE-PROTOCOL.md",
+        "citedBy": [
+          "script/m29/generate-wave-doc.ts",
+          "script/m29/verify-closure.ts",
+          "script/m29/verify-governance.ts",
+          "script/m29/verify-m29-docs.ts",
+          "script/m29/verify-wave-protocol.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m29/generate-wave-doc.ts",
+          "path cited by script/m29/verify-closure.ts",
+          "path cited by script/m29/verify-governance.ts",
+          "path cited by script/m29/verify-m29-docs.ts",
+          "path cited by script/m29/verify-wave-protocol.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/m30/M30-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m30/verify-closure.ts",
+          "script/m30/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m30/verify-closure.ts",
+          "path cited by script/m30/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m31/PLAN.md",
+        "citedBy": [
+          "script/m31/verify-gate-selftest.ts",
+          "script/m31/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m31/verify-gate-selftest.ts",
+          "path cited by script/m31/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m32/M32-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m32/verify-closure.ts",
+          "script/m32/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m32/verify-closure.ts",
+          "path cited by script/m32/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m33/M33-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m33/verify-closure.ts",
+          "script/m33/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m33/verify-closure.ts",
+          "path cited by script/m33/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m34/M34-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m34/verify-closure.ts",
+          "script/m34/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m34/verify-closure.ts",
+          "path cited by script/m34/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m35/PLAN.md",
+        "citedBy": [
+          "script/m35/verify-gate-selftest.ts",
+          "script/m35/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m35/verify-gate-selftest.ts",
+          "path cited by script/m35/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m36/M36-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m36/verify-closure.ts",
+          "script/m36/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m36/verify-closure.ts",
+          "path cited by script/m36/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m40/PLAN.md",
+        "citedBy": [
+          "script/m40/verify-a9-purge.ts",
+          "script/m40/verify-governance.ts",
+          "src/cli/index.ts"
+        ],
+        "reasons": [
+          "path cited by script/m40/verify-a9-purge.ts",
+          "path cited by script/m40/verify-governance.ts",
+          "path cited by src/cli/index.ts"
+        ]
+      },
+      {
+        "path": "docs/m41/M41-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m41/verify-closure.ts",
+          "script/m41/verify-governance.ts",
+          "script/m56/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m41/verify-closure.ts",
+          "path cited by script/m41/verify-governance.ts",
+          "path cited by script/m56/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m41/TRUTH-INVENTORY.md",
+        "citedBy": [
+          "script/m41/verify-truth-pipeline.ts"
+        ],
+        "reasons": [
+          "path cited by script/m41/verify-truth-pipeline.ts"
+        ]
+      },
+      {
+        "path": "docs/m42/HUB-PROTOCOL.md",
+        "citedBy": [
+          "script/m42/verify-hub-navigation.ts",
+          "script/m61/claim_fingerprints.ts",
+          "src/lsp/hub_protocol.ts"
+        ],
+        "reasons": [
+          "path cited by script/m42/verify-hub-navigation.ts",
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by src/lsp/hub_protocol.ts"
+        ]
+      },
+      {
+        "path": "docs/m42/HUB.md",
+        "citedBy": [
+          "script/m42/verify-governance.ts",
+          "src/lsp/graph_request.ts"
+        ],
+        "reasons": [
+          "path cited by script/m42/verify-governance.ts",
+          "path cited by src/lsp/graph_request.ts"
+        ]
+      },
+      {
+        "path": "docs/m42/LAUNCH-RECORD.md",
+        "citedBy": [
+          "script/m42/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m42/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m42/M42-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m42/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m42/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m43/PLAN.md",
+        "citedBy": [
+          "script/m43/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m43/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m44/LAUNCH-RECORD.md",
+        "citedBy": [
+          "script/m44/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m44/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m44/LEGEND.md",
+        "citedBy": [
+          "script/m44/verify-legend.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "path cited by script/m44/verify-legend.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/m44/M44-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m44/u2-declaration.json",
+          "script/m44/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m44/u2-declaration.json",
+          "path cited by script/m44/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m45/M45-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m45/storyboard.json",
+          "script/m45/verify-governance.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m45/storyboard.json",
+          "path cited by script/m45/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m48/COORDINATION.md",
+        "citedBy": [
+          "script/m48/verify-governance.ts",
+          "script/m48/verify-l1-hub-guard.ts"
+        ],
+        "reasons": [
+          "path cited by script/m48/verify-governance.ts",
+          "path cited by script/m48/verify-l1-hub-guard.ts"
+        ]
+      },
+      {
+        "path": "docs/m48/P2-AUDIT.md",
+        "citedBy": [
+          "script/m48/verify-p2-honesty-fields.ts"
+        ],
+        "reasons": [
+          "path cited by script/m48/verify-p2-honesty-fields.ts"
+        ]
+      },
+      {
+        "path": "docs/m48/PLAN.md",
+        "citedBy": [
+          "script/m48/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m48/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m48/SECURITY-PRECISION-PROPOSAL.md",
+        "citedBy": [
+          "script/m15/security-oracle.ts"
+        ],
+        "reasons": [
+          "path cited by script/m15/security-oracle.ts"
+        ]
+      },
+      {
+        "path": "docs/m50/A5-issue.md",
+        "citedBy": [
+          "script/m50/gates.json",
+          "script/m50/verify-a5-verify-chain.ts"
+        ],
+        "reasons": [
+          "path cited by script/m50/gates.json",
+          "path cited by script/m50/verify-a5-verify-chain.ts"
+        ]
+      },
+      {
+        "path": "docs/m50/PLAN.md",
+        "citedBy": [
+          "script/m50/verify-closure.ts",
+          "script/m50/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m50/verify-closure.ts",
+          "path cited by script/m50/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m51/PLAN.md",
+        "citedBy": [
+          "script/m51/verify-closure.ts",
+          "src/ast/parallel-indexer.ts"
+        ],
+        "reasons": [
+          "path cited by script/m51/verify-closure.ts",
+          "path cited by src/ast/parallel-indexer.ts"
+        ]
+      },
+      {
+        "path": "docs/m53/INTEGRATION-RECEIPT.md",
+        "citedBy": [
+          "script/m53/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m53/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m54/PLAN.md",
+        "citedBy": [
+          "script/m54/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m54/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m55/FRAME-FINDINGS.md",
+        "citedBy": [
+          "script/m55/verify-closure.ts",
+          "script/m55/verify-live-surface.ts",
+          "script/m61/claim_fingerprints.ts"
+        ],
+        "reasons": [
+          "path cited by script/m55/verify-closure.ts",
+          "path cited by script/m55/verify-live-surface.ts",
+          "path cited by script/m61/claim_fingerprints.ts"
+        ]
+      },
+      {
+        "path": "docs/m55/M55-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m55/relevance.ts",
+          "script/m55/verify-closure.ts",
+          "script/m55/verify-governance.ts",
+          "src/lsp/call_hierarchy.ts"
+        ],
+        "reasons": [
+          "path cited by script/m55/relevance.ts",
+          "path cited by script/m55/verify-closure.ts",
+          "path cited by script/m55/verify-governance.ts",
+          "path cited by src/lsp/call_hierarchy.ts"
+        ]
+      },
+      {
+        "path": "docs/m55/SCREENSHOT-PROTOCOL.md",
+        "citedBy": [
+          "script/m55/relevance.ts",
+          "script/m55/screenshot-protocol.ts",
+          "script/m55/verify-governance.ts",
+          "script/m55/wire-probe.ts"
+        ],
+        "reasons": [
+          "path cited by script/m55/relevance.ts",
+          "path cited by script/m55/screenshot-protocol.ts",
+          "path cited by script/m55/verify-governance.ts",
+          "path cited by script/m55/wire-probe.ts"
+        ]
+      },
+      {
+        "path": "docs/m55/VERDICT-PACK.md",
+        "citedBy": [
+          "script/m55/verify-closure.ts"
+        ],
+        "reasons": [
+          "path cited by script/m55/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/m56/M56-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m56/verify-closure.ts",
+          "script/m56/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m56/verify-closure.ts",
+          "path cited by script/m56/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m57/PLAN.md",
+        "citedBy": [
+          "script/m57/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m57/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m60/PLAN.md",
+        "citedBy": [
+          "script/m60/verify-family-closure-truth.ts",
+          "script/m60/verify-standing-rules.ts"
+        ],
+        "reasons": [
+          "path cited by script/m60/verify-family-closure-truth.ts",
+          "path cited by script/m60/verify-standing-rules.ts"
+        ]
+      },
+      {
+        "path": "docs/m61/M61-MASTER-PLAN.md",
+        "citedBy": [
+          "script/lib/evidence.ts",
+          "script/lib/lock.ts",
+          "script/m61/claims.json",
+          "script/m61/gate-registry.json",
+          "script/m61/reproducibility-sample.json",
+          "script/m61/verify-closure.ts",
+          "script/m61/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/lib/evidence.ts",
+          "path cited by script/lib/lock.ts",
+          "path cited by script/m61/claims.json",
+          "path cited by script/m61/gate-registry.json",
+          "path cited by script/m61/reproducibility-sample.json",
+          "path cited by script/m61/verify-closure.ts",
+          "path cited by script/m61/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m62/CALLSITE-MIGRATION.md",
+        "citedBy": [
+          "script/m24/verify-call-hierarchy.ts",
+          "script/m55/measure-address-agreement.ts",
+          "script/m59/verify-honest-callsite.ts",
+          "script/m62/verify-consumers.ts",
+          "src/lsp/call_hierarchy.ts"
+        ],
+        "reasons": [
+          "path cited by script/m24/verify-call-hierarchy.ts",
+          "path cited by script/m55/measure-address-agreement.ts",
+          "path cited by script/m59/verify-honest-callsite.ts",
+          "path cited by script/m62/verify-consumers.ts",
+          "path cited by src/lsp/call_hierarchy.ts"
+        ]
+      },
+      {
+        "path": "docs/m62/LINE-ADDRESS.md",
+        "citedBy": [
+          "script/m61/claim_fingerprints.ts",
+          "script/m62/verify-arrival.ts",
+          "script/m62/verify-closure.ts",
+          "script/m62/verify-docs.ts"
+        ],
+        "reasons": [
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by script/m62/verify-arrival.ts",
+          "path cited by script/m62/verify-closure.ts",
+          "path cited by script/m62/verify-docs.ts"
+        ]
+      },
+      {
+        "path": "docs/m62/M62-MASTER-PLAN.md",
+        "citedBy": [
+          "script/m61/claim_fingerprints.ts",
+          "script/m62/verify-closure.ts",
+          "script/m62/verify-governance.ts"
+        ],
+        "reasons": [
+          "path cited by script/m61/claim_fingerprints.ts",
+          "path cited by script/m62/verify-closure.ts",
+          "path cited by script/m62/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m63/CL1.md",
+        "citedBy": [
+          "script/m28/measure-surface-divergence.ts",
+          "script/m28/verify-surface-parity.ts",
+          "script/m28/verify-union.ts",
+          "script/m63/verify-cl1-corpus-predicate.ts",
+          "src/mcp/tools/bb_impact/handler.ts"
+        ],
+        "reasons": [
+          "path cited by script/m28/measure-surface-divergence.ts",
+          "path cited by script/m28/verify-surface-parity.ts",
+          "path cited by script/m28/verify-union.ts",
+          "path cited by script/m63/verify-cl1-corpus-predicate.ts",
+          "path cited by src/mcp/tools/bb_impact/handler.ts"
+        ]
+      },
+      {
+        "path": "docs/m63/CL2.md",
+        "citedBy": [
+          "script/m63/verify-cl1-cross-language.ts"
+        ],
+        "reasons": [
+          "path cited by script/m63/verify-cl1-cross-language.ts"
+        ]
+      },
+      {
+        "path": "docs/m63/CL5.md",
+        "citedBy": [
+          "script/m28/verify-union.ts"
+        ],
+        "reasons": [
+          "path cited by script/m28/verify-union.ts"
+        ]
+      },
+      {
+        "path": "docs/m65-cpp/NEXT-WORK.md",
+        "citedBy": [
+          "script/cpp-audit/fixture-assertion-census.ts",
+          "script/m14/spec/cpp-spec-table.errata.json",
+          "script/m14/spec/cpp-spec-table.json"
+        ],
+        "reasons": [
+          "path cited by script/cpp-audit/fixture-assertion-census.ts",
+          "path cited by script/m14/spec/cpp-spec-table.errata.json",
+          "path cited by script/m14/spec/cpp-spec-table.json"
+        ]
+      },
+      {
+        "path": "docs/m72-security-rebuild/COVERAGE.md",
+        "citedBy": [
+          "src/intelligence/security/rebuild/specs/make.ts"
+        ],
+        "reasons": [
+          "path cited by src/intelligence/security/rebuild/specs/make.ts"
+        ]
+      },
+      {
+        "path": "docs/m72-security-rebuild/LANGUAGES.md",
+        "citedBy": [
+          "script/m72/verify-security-fixtures.ts",
+          "src/intelligence/security/rebuild/registry.ts"
+        ],
+        "reasons": [
+          "basename cited by script/m72/verify-security-fixtures.ts",
+          "path cited by src/intelligence/security/rebuild/registry.ts"
+        ]
+      },
+      {
+        "path": "docs/m72-security-rebuild/PHASE-0.md",
+        "citedBy": [
+          "script/m72/lib/security-answer-contract.ts",
+          "script/m72/verify-security-phase0.ts"
+        ],
+        "reasons": [
+          "path cited by script/m72/lib/security-answer-contract.ts",
+          "path cited by script/m72/verify-security-phase0.ts"
+        ]
+      },
+      {
+        "path": "docs/m72-security-rebuild/PHASE-2B.md",
+        "citedBy": [
+          "script/m72/oracle/label-corpus-leads.ts",
+          "script/m72/oracle/lib/run-labelled.ts"
+        ],
+        "reasons": [
+          "path cited by script/m72/oracle/label-corpus-leads.ts",
+          "basename cited by script/m72/oracle/lib/run-labelled.ts"
+        ]
+      },
+      {
+        "path": "docs/m72-security-rebuild/PLAN.md",
+        "citedBy": [
+          "script/m15/verify-security-precision.ts",
+          "script/m72/engine/run.ts",
+          "src/intelligence/security/rebuild/engine.ts",
+          "src/intelligence/security/rebuild/flow.ts",
+          "src/intelligence/security/rebuild/matcher.ts",
+          "src/intelligence/security/rebuild/registry.ts",
+          "src/intelligence/security/rebuild/spec-types.ts",
+          "src/intelligence/security/rebuild/store.ts"
+        ],
+        "reasons": [
+          "path cited by script/m15/verify-security-precision.ts",
+          "path cited by script/m72/engine/run.ts",
+          "path cited by src/intelligence/security/rebuild/engine.ts",
+          "path cited by src/intelligence/security/rebuild/flow.ts",
+          "path cited by src/intelligence/security/rebuild/matcher.ts",
+          "path cited by src/intelligence/security/rebuild/registry.ts",
+          "path cited by src/intelligence/security/rebuild/spec-types.ts",
+          "path cited by src/intelligence/security/rebuild/store.ts"
+        ]
+      },
+      {
+        "path": "docs/milestones.md",
+        "citedBy": [
+          "script/m60/verify-standing-rules.ts"
+        ],
+        "reasons": [
+          "path cited by script/m60/verify-standing-rules.ts"
+        ]
+      },
+      {
+        "path": "docs/tools-campaign/CHARTER.md",
+        "citedBy": [
+          "script/tools/verify-regex-policy.ts"
+        ],
+        "reasons": [
+          "path cited by script/tools/verify-regex-policy.ts"
+        ]
+      },
+      {
+        "path": "docs/website/HOMEPAGE-PLAN.md",
+        "citedBy": [
+          "script/m48/website-doc.ts"
+        ],
+        "reasons": [
+          "runtime write directory docs/website (website-doc.ts writes docs/website/TOOLS.md (the file is not committed, so it is also a known dangling reference))"
+        ]
+      },
+      {
+        "path": "docs/website/MASTER-REVIEW-2026-11-08.md",
+        "citedBy": [
+          "script/m48/website-doc.ts"
+        ],
+        "reasons": [
+          "runtime write directory docs/website (website-doc.ts writes docs/website/TOOLS.md (the file is not committed, so it is also a known dangling reference))"
+        ]
+      }
+    ]
+  },
+  "dangling": {
+    "total": 34,
+    "new": [
+      "docs/_docs/contributing/cheatsheet.md",
+      "docs/_docs/reference/other-new-features/experimental-defs.md",
+      "docs/_spec/05-classes-and-objects.md",
+      "docs/_spec/TODOreference/other-new-features/experimental-defs.md",
+      "docs/a.md",
+      "docs/advanced_topics/customization/admin_templates.md",
+      "docs/advanced_topics/icons.md",
+      "docs/analyzers/history/erlang-lane-notes.md",
+      "docs/analyzers/M14-HONESTY-CONTRACT.md",
+      "docs/analyzers/PROMPT-LAPTOP-B.md",
+      "docs/analyzers/real-selftest-analyzer.md",
+      "docs/BB_TOOLS.md",
+      "docs/charts/line.md",
+      "docs/GATE-STRENGTH-AUDIT.md",
+      "docs/guide.md",
+      "docs/GUIDE.md",
+      "docs/m44/HUB-LEGEND.md",
+      "docs/m55/HANDOFF-cross-language.md",
+      "docs/MCP_TOOL_MIGRATION.md",
+      "docs/MUTANT-SCRATCH-LEAK.md",
+      "docs/other.md",
+      "docs/readme.md",
+      "docs/reference/ui/client.md",
+      "docs/reference/ui/components.md",
+      "docs/reference/ui/index.md",
+      "docs/src/contributing.md",
+      "docs/testing-guide.md",
+      "docs/TOOL-OWNERS.md",
+      "docs/TOOLS.md",
+      "docs/topics/writing_templates.md",
+      "docs/UNMERGED-WORK.md",
+      "docs/website/APPROVAL-BRIEF.md",
+      "docs/website/TOOLS.md",
+      "docs/x.md"
+    ],
+    "known": [],
+    "resolved": [],
+    "detail": [
+      {
+        "path": "docs/_docs/contributing/cheatsheet.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m12/markdown-corpus-errors.ts",
+          "script/m12/markdown-corpus-measure.ts"
+        ]
+      },
+      {
+        "path": "docs/_docs/reference/other-new-features/experimental-defs.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m12/markdown-corpus-errors.ts",
+          "script/m12/markdown-corpus-measure.ts"
+        ]
+      },
+      {
+        "path": "docs/_spec/05-classes-and-objects.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m60/markdown-mutants.ts"
+        ]
+      },
+      {
+        "path": "docs/_spec/TODOreference/other-new-features/experimental-defs.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m12/markdown-corpus-errors.ts",
+          "script/m12/markdown-corpus-measure.ts"
+        ]
+      },
+      {
+        "path": "docs/a.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/real-markdown-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/advanced_topics/customization/admin_templates.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/advanced_topics/icons.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/analyzers/history/erlang-lane-notes.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/real-erlang-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/analyzers/M14-HONESTY-CONTRACT.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/vb-instantiates-oracle.ts"
+        ]
+      },
+      {
+        "path": "docs/analyzers/PROMPT-LAPTOP-B.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m14/coverage-block-gate.ts",
+          "script/m14/incoming-gate.ts",
+          "script/m14/language-extensions.ts"
+        ]
+      },
+      {
+        "path": "docs/analyzers/real-selftest-analyzer.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m60/analyzer-complexity-gate.ts"
+        ]
+      },
+      {
+        "path": "docs/BB_TOOLS.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m50/verify-a3-guidance-truth.ts"
+        ]
+      },
+      {
+        "path": "docs/charts/line.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/real-markdown-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/GATE-STRENGTH-AUDIT.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m14/verify-parse-integrity.ts"
+        ]
+      },
+      {
+        "path": "docs/guide.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m12/markdown-contract-probe.ts"
+        ]
+      },
+      {
+        "path": "docs/GUIDE.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/xl/verify-xl-fixes.ts"
+        ]
+      },
+      {
+        "path": "docs/m44/HUB-LEGEND.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m44/verify-governance.ts"
+        ]
+      },
+      {
+        "path": "docs/m55/HANDOFF-cross-language.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m55/relevance.ts",
+          "script/m55/verify-closure.ts"
+        ]
+      },
+      {
+        "path": "docs/MCP_TOOL_MIGRATION.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m48/verify-h1-ghosts.ts"
+        ]
+      },
+      {
+        "path": "docs/MUTANT-SCRATCH-LEAK.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m55/verify-type-inference.ts"
+        ]
+      },
+      {
+        "path": "docs/other.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/real-markdown-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/readme.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m13/verify-cross-language-noise.ts"
+        ]
+      },
+      {
+        "path": "docs/reference/ui/client.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/reference/ui/components.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/reference/ui/index.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/src/contributing.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/real-markdown-analyzer.ts"
+        ]
+      },
+      {
+        "path": "docs/testing-guide.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m57/verify-t5-predicate-unity.ts"
+        ]
+      },
+      {
+        "path": "docs/TOOL-OWNERS.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/verify-doc-tool-surface.ts"
+        ]
+      },
+      {
+        "path": "docs/TOOLS.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m50/verify-a3-guidance-truth.ts"
+        ]
+      },
+      {
+        "path": "docs/topics/writing_templates.md",
+        "kind": "fixture-likely",
+        "citedBy": [
+          "script/m14/spec/markdown-completeness.json"
+        ]
+      },
+      {
+        "path": "docs/UNMERGED-WORK.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/parallel-indexer.ts"
+        ]
+      },
+      {
+        "path": "docs/website/APPROVAL-BRIEF.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m56/verify-design.ts"
+        ]
+      },
+      {
+        "path": "docs/website/TOOLS.md",
+        "kind": "reference",
+        "citedBy": [
+          "script/m48/verify-d1-doc-truth.ts",
+          "script/m48/verify-h1-ghosts.ts",
+          "script/m48/verify-w1-website-tools.ts",
+          "script/m48/website-doc.ts",
+          "script/m61/claims.json"
+        ]
+      },
+      {
+        "path": "docs/x.md",
+        "kind": "reference",
+        "citedBy": [
+          "src/ast/markdown-structural-referent.ts"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "checked": false,
+    "ok": true,
+    "drifted": [],
+    "detail": "skipped by --no-generated-check"
+  },
+  "baseline": {
+    "path": "script/doc-inventory-baseline.json",
+    "recordedAt": null,
+    "recorded": {},
+    "knownDanglingCount": 0
+  },
+  "failures": [
+    "NEW dangling doc reference: docs/_docs/contributing/cheatsheet.md (quoted by script/m12/markdown-corpus-errors.ts, script/m12/markdown-corpus-measure.ts)",
+    "NEW dangling doc reference: docs/_docs/reference/other-new-features/experimental-defs.md (quoted by script/m12/markdown-corpus-errors.ts, script/m12/markdown-corpus-measure.ts)",
+    "NEW dangling doc reference: docs/_spec/05-classes-and-objects.md (quoted by script/m60/markdown-mutants.ts)",
+    "NEW dangling doc reference: docs/_spec/TODOreference/other-new-features/experimental-defs.md (quoted by script/m12/markdown-corpus-errors.ts, script/m12/markdown-corpus-measure.ts)",
+    "NEW dangling doc reference: docs/a.md (quoted by src/ast/real-markdown-analyzer.ts)",
+    "NEW dangling doc reference: docs/advanced_topics/customization/admin_templates.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/advanced_topics/icons.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/analyzers/history/erlang-lane-notes.md (quoted by src/ast/real-erlang-analyzer.ts)",
+    "NEW dangling doc reference: docs/analyzers/M14-HONESTY-CONTRACT.md (quoted by script/m14/vb-instantiates-oracle.ts)",
+    "NEW dangling doc reference: docs/analyzers/PROMPT-LAPTOP-B.md (quoted by script/m14/coverage-block-gate.ts, script/m14/incoming-gate.ts, script/m14/language-extensions.ts)",
+    "NEW dangling doc reference: docs/analyzers/real-selftest-analyzer.md (quoted by script/m60/analyzer-complexity-gate.ts)",
+    "NEW dangling doc reference: docs/BB_TOOLS.md (quoted by script/m50/verify-a3-guidance-truth.ts)",
+    "NEW dangling doc reference: docs/charts/line.md (quoted by src/ast/real-markdown-analyzer.ts)",
+    "NEW dangling doc reference: docs/GATE-STRENGTH-AUDIT.md (quoted by script/m14/verify-parse-integrity.ts)",
+    "NEW dangling doc reference: docs/guide.md (quoted by script/m12/markdown-contract-probe.ts)",
+    "NEW dangling doc reference: docs/GUIDE.md (quoted by script/xl/verify-xl-fixes.ts)",
+    "NEW dangling doc reference: docs/m44/HUB-LEGEND.md (quoted by script/m44/verify-governance.ts)",
+    "NEW dangling doc reference: docs/m55/HANDOFF-cross-language.md (quoted by script/m55/relevance.ts, script/m55/verify-closure.ts)",
+    "NEW dangling doc reference: docs/MCP_TOOL_MIGRATION.md (quoted by script/m48/verify-h1-ghosts.ts)",
+    "NEW dangling doc reference: docs/MUTANT-SCRATCH-LEAK.md (quoted by script/m55/verify-type-inference.ts)",
+    "NEW dangling doc reference: docs/other.md (quoted by src/ast/real-markdown-analyzer.ts)",
+    "NEW dangling doc reference: docs/readme.md (quoted by script/m13/verify-cross-language-noise.ts)",
+    "NEW dangling doc reference: docs/reference/ui/client.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/reference/ui/components.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/reference/ui/index.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/src/contributing.md (quoted by src/ast/real-markdown-analyzer.ts)",
+    "NEW dangling doc reference: docs/testing-guide.md (quoted by script/m57/verify-t5-predicate-unity.ts)",
+    "NEW dangling doc reference: docs/TOOL-OWNERS.md (quoted by script/verify-doc-tool-surface.ts)",
+    "NEW dangling doc reference: docs/TOOLS.md (quoted by script/m50/verify-a3-guidance-truth.ts)",
+    "NEW dangling doc reference: docs/topics/writing_templates.md (quoted by script/m14/spec/markdown-completeness.json)",
+    "NEW dangling doc reference: docs/UNMERGED-WORK.md (quoted by src/ast/parallel-indexer.ts)",
+    "NEW dangling doc reference: docs/website/APPROVAL-BRIEF.md (quoted by script/m56/verify-design.ts)",
+    "NEW dangling doc reference: docs/website/TOOLS.md (quoted by script/m48/verify-d1-doc-truth.ts, script/m48/verify-h1-ghosts.ts, script/m48/verify-w1-website-tools.ts, script/m48/website-doc.ts, script/m61/claims.json)",
+    "NEW dangling doc reference: docs/x.md (quoted by src/ast/markdown-structural-referent.ts)"
+  ],
+  "warnings": [],
+  "ok": false
+}

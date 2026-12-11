@@ -1,0 +1,65 @@
+{
+  "instrument": "script/m14/cpp-include-split.py",
+  "corpus": "<corpus-root>/bb_tests/repositories",
+  "population": {
+    "filesOnDisk": 21800,
+    "symbolSample": 70
+  },
+  "includes": 132,
+  "symbolsInSample": 3320,
+  "classes": {
+    "A_STEM_SYMBOL": 7,
+    "B_FILE_ONLY": 82,
+    "C_FOREIGN": 43,
+    "EMPTY": 0
+  },
+  "byForm": {
+    "angle": {
+      "A_STEM_SYMBOL": 3,
+      "B_FILE_ONLY": 50,
+      "C_FOREIGN": 38,
+      "EMPTY": 0
+    },
+    "quoted": {
+      "A_STEM_SYMBOL": 4,
+      "B_FILE_ONLY": 32,
+      "C_FOREIGN": 5,
+      "EMPTY": 0
+    }
+  },
+  "spelling": {
+    "withExtension": 126,
+    "withDirectory": 17
+  },
+  "samples": {
+    "A_STEM_SYMBOL": [
+      "Communicator.h (quoted)",
+      "Communicator.h (angle)",
+      "alloca.h (quoted)",
+      "alloca.h (angle)",
+      "alloca.h (angle)",
+      "SuiteSparse/CXSparse/Include/cs.h (quoted)"
+    ],
+    "B_FILE_ONLY": [
+      "string (angle)",
+      "iostream (angle)",
+      "iostream (angle)",
+      "Matrix/cholmod.h (angle)",
+      "Matrix/cholmod.h (quoted)",
+      "Matrix/Matrix.h (angle)"
+    ],
+    "C_FOREIGN": [
+      "cstdlib (angle)",
+      "cstdlib (angle)",
+      "R_ext/Visibility.h (angle)",
+      "io64.h (quoted)",
+      "cublas_v2.h (angle)",
+      "omp.h (quoted)"
+    ],
+    "EMPTY": []
+  },
+  "controls": {
+    "stemSymbolFired": true,
+    "foreignFired": true
+  }
+}

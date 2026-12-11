@@ -1,0 +1,47 @@
+  [default] MISS  rank=null how does the HTTP proxy downgrade HTTPS links to plain HTTP
+  [default] MISS  rank=null how are cookies remembered per host while stripping TLS
+  [default] MISS  rank=null how does the proxy map a stripped domain back to its original host
+  [default] MISS  rank=null how does the wifi module hop between channels
+  [default] MISS  rank=null what events are emitted when a client associates with an access po
+  [default] MISS  rank=null how are zerogod services advertised so they can be discovered
+  [default] TOP1  rank=1    how is an OBD2 PID resolved to a human readable name
+  [default] MISS  rank=null how is a wifi deauthentication frame built
+  [default] TOP1  rank=1    how is the encryption type read out of a beacon frame
+  [default] top2  rank=2    how are spoofing host entries loaded from a hosts file
+  [default] top2  rank=2    how is the keyboard layout chosen for a ducky script language
+  [default] top3  rank=3    how is a DBC file compiled into a CAN database
+  [default] top2  rank=2    how does the SYN port scanner distribute work across workers
+  [default] MISS  rank=null how are session events streamed to a websocket client
+  [default] MISS  rank=null how does the ticker module run commands on a repeating period
+  [default] MISS  rank=null how is the current session saved to a recording file
+  [default] MISS  rank=null how is an incoming CAN frame matched against the loaded database
+  [default] MISS  rank=null how are modules registered into a new session
+  [armed] TOP1  rank=1    how does the HTTP proxy downgrade HTTPS links to plain HTTP
+  [armed] MISS  rank=null how are cookies remembered per host while stripping TLS
+  [armed] MISS  rank=null how does the proxy map a stripped domain back to its original host
+  [armed] MISS  rank=null how does the wifi module hop between channels
+  [armed] MISS  rank=null what events are emitted when a client associates with an access po
+  [armed] MISS  rank=null how are zerogod services advertised so they can be discovered
+  [armed] TOP1  rank=1    how is an OBD2 PID resolved to a human readable name
+  [armed] MISS  rank=null how is a wifi deauthentication frame built
+  [armed] TOP1  rank=1    how is the encryption type read out of a beacon frame
+  [armed] TOP1  rank=1    how are spoofing host entries loaded from a hosts file
+  [armed] top2  rank=2    how is the keyboard layout chosen for a ducky script language
+  [armed] top2  rank=2    how is a DBC file compiled into a CAN database
+  [armed] top2  rank=2    how does the SYN port scanner distribute work across workers
+  [armed] TOP1  rank=1    how are session events streamed to a websocket client
+  [armed] MISS  rank=null how does the ticker module run commands on a repeating period
+  [armed] top2  rank=2    how is the current session saved to a recording file
+  [armed] top3  rank=3    how is an incoming CAN frame matched against the loaded database
+  [armed] MISS  rank=null how are modules registered into a new session
+
+=== CAP600-entity ===
+corpus: 55829 symbols / 1981 files / 11287 embeddings / 8343 in nvidia/nemotron-3.5-embed-8b
+stable under the run: true
+
+| config | ceiling | top-1 | top-3 | vector route | keyword route | median ms |
+|---|---|---|---|---|---|---|
+| CAP600-entity | default (2000 ms) | 2/18 (11.1%) | **6/18 (33.3%)** | 1/3 | 5/15 | 3460 |
+| CAP600-entity | armed (45000 ms) | 5/18 (27.8%) | **10/18 (55.6%)** | 7/12 | 3/6 | 2892 |
+
+wrote validation/tools/bb_ask/work/MEASURE-CAP600-entity.json

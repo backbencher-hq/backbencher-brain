@@ -1,0 +1,55 @@
+  ok: docs: docs/tools/bb_ask.md exists
+  ok: docs: category matches registry registry=search
+  ok: docs: mutability matches registry registry=read
+  ok: docs: requiresIndex matches registry registry=true
+  ok: docs: modes line matches registry (answer only) registry=`answer`
+  ok: docs: plannedModes line matches registry registry=`explain`, `feature`
+  ok: docs: defaults match registry registry={"limit":5}
+  ok: docs: every input property is documented 2 props
+  ok: docs: limit's machine-readable range is rendered
+  ok: page: declares the page-size contract (1..100, default 5, refused not clamped)
+  ok: page: states that a non-discriminative ranking publishes no numeric confidence
+  ok: page: states both freshness markers (STALE and MISSING)
+  ok: page: states the declared bounds (returned/totalMatches/truncated)
+  ok: page: states the ask-time provider transmission
+  ok: page: does not quote the retired 0.15 local similarity floor [negative]
+  ok: guide: docs/BB_ASK.md exists with the author header
+  ok: guide: states page size 1..100 with default 5
+  ok: guide: states local similarity floor 0.50 and model floor 0.35
+  ok: guide: states the local word-vector space is gone and a timeout embeds nothing
+  ok: guide: states per-model coverage versus library coverage
+  ok: guide: states scan cap 20,000 and its declared truncation
+  ok: guide: states provider wait ceiling: 2 s default, BB_EMBEDDING_TIMEOUT_MS raises it to 60 s
+  ok: guide: states STALE and MISSING are distinct markers
+  ok: guide: states the question is sent to the configured provider at ask time
+  ok: guide: every fallback reason the engine can emit is in the reason table 10 reasons documented
+  ok: guide: no fallback reason is documented that the engine cannot emit [negative] 10 emitted
+  ok: guide: no milestone narrative (M##.# codes, 'shipped in M', 'regression' framing) [negative]
+  ok: guide: every verification command names a file that exists
+  ok: docs: generator verify mode passes for bb_ask (page byte-fresh)
+  ok: evidence: lane gate summary exists <corpus-root>/mcp/backbencher-brain/validation/tools/bb_ask/gates/summary.json
+  ok: evidence: verify-ask-contract recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-ask-provenance recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-ask-adversarial recorded verified in the lane summary verified=true failed=0
+  FAIL: evidence: verify-ask-integration recorded verified in the lane summary verified=false failed=1
+  ok: evidence: verify-ask-honesty recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-semantic recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-ask-stats recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-ask-deep recorded verified in the lane summary verified=true failed=0
+  ok: evidence: verify-ask-e2e-corpus recorded verified in the lane summary verified=true failed=0
+  ok: evidence: lane summary carries at least one observed negative case negatives=75
+  ok: release gate: a well-formed verified document validates
+  ok: release gate: a tampered document cannot claim verified [negative] summary.failed 3 != actual 0; verified claim has failed>0; verified claim has zero negative cases
+  ok: wiring: verify-ask-contract.ts is in the quality gate
+  ok: wiring: verify-ask-contract.ts is in npm run verify
+  ok: wiring: verify-ask-provenance.ts is in the quality gate
+  ok: wiring: verify-ask-provenance.ts is in npm run verify
+  ok: wiring: verify-ask-adversarial.ts is in the quality gate
+  ok: wiring: verify-ask-adversarial.ts is in npm run verify
+  ok: wiring: verify-ask-integration.ts is in the quality gate
+  ok: wiring: verify-ask-integration.ts is in npm run verify
+  ok: wiring: verify-ask-e2e-corpus.ts is in the quality gate
+  ok: wiring: verify-ask-e2e-corpus.ts is in npm run verify
+  ok: wiring: the evidence validator is part of the gate
+  ok: wiring: removing any single A-verifier breaks the gate text (the gate cannot silently forget one) [negative] all verifier references intact
+A6: KNOWN-GAP (53/54 passed, 5 negatives)

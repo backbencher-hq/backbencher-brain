@@ -1,0 +1,238 @@
+  … 2000/4000 parsed (0 failed, 0 degraded) 221s — filtering_test.go
+DUMP	calls	externalVerified	Marshal	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:47	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Println	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:51	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Exit	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:53	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	ReadFile	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:69	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Unmarshal	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:76	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	uses	unresolved	Args	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:62	-	-	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	imports	externalVerified	encoding/json	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:19	namespace	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	N	N	-	-	-
+DUMP	imports	externalVerified	fmt	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:20	owner	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	Y	N	-	-	-
+DUMP	imports	externalVerified	io/ioutil	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:21	namespace	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	N	N	-	-	-
+DUMP	imports	externalVerified	os	<corpus-root>/bb_tests/repositories/ansible/test/integration/targets/binary_modules/library/helloworld.go:22	owner	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Errorf	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:19	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	unresolved	NewDecoder	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:22	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Errorf	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:37	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	instantiates	unresolved	DecoderConfig	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:22	-	-	type_read_from_a_composite_literal_whose_declaration_may_be_in_another_file	type_read_from_a_composite_literal_whose_declaration_may_be_in_another_file	0	N	Y	N	-	-	-
+DUMP	uses	ambBoth	Type	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:36	-	-	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	13	N	Y	N	-	-	-
+DUMP	uses	ambDeclOnly	Attributes	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:39	-	-	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	field_leaf_read_whose_receiver_type_is_not_resolved_per_file	11	N	Y	N	-	-	-
+DUMP	imports	externalVerified	fmt	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:8	owner	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	Y	N	-	-	-
+DUMP	imports	unresolved	github.com/mitchellh/mapstructure	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:10	-	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	N	N	-	-	-
+DUMP	references	unresolved	Alias	<corpus-root>/bb_tests/repositories/boundary/api/aliases/target_alias_attributes.gen.go:35	-	-	declared_type_leaf_whose_declaring_file_is_out_of_scope	declared_type_leaf_whose_declaring_file_is_out_of_scope	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	FormatBool	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:61	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	FormatUint	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:64	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	TrimSpace	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:90	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	imports	externalVerified	strconv	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:8	owner	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	Y	N	-	-	-
+DUMP	imports	externalVerified	strings	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:9	owner	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	Y	N	-	-	-
+DUMP	imports	unresolved	github.com/hashicorp/boundary/api	<corpus-root>/bb_tests/repositories/boundary/api/authtokens/option.gen.go:11	-	-	target_is_a_module_path_not_a_symbol	target_is_a_module_path_not_a_symbol	0	N	N	N	-	-	-
+DUMP	calls	ambDeclOnly	Clone	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:114	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	7	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Errorf	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:124	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	ambDeclOnly	getOpts	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:127	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	4	N	Y	N	-	-	-
+DUMP	calls	unresolved	NewRequest	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:140	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	unresolved	Do	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:153	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Errorf	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:173	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	ambDeclOnly	getOpts	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:179	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	4	N	Y	N	-	-	-
+DUMP	calls	unresolved	NewRequest	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:181	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Sprintf	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:181	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	PathEscape	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:181	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	unresolved	Do	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:194	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	externalVerified	Errorf	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:214	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	ambDeclOnly	getOpts	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:220	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	4	N	Y	N	-	-	-
+DUMP	calls	externalVerified	New	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:224	owner	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	0	N	Y	N	-	-	-
+DUMP	calls	ambDeclOnly	WithSkipCurlOutput	<corpus-root>/bb_tests/repositories/boundary/api/credentials/credential.gen.go:226	-	-	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	callee_recorded_as_a_leaf_name_whose_owner_is_not_resolved_per_file	3	N	Y	N	-	-	-
+DUMP	BOUND	REACHED	40	-	-	-	-	-	-	-	-	-	-	-	-
+DUMP TRUNCATED at the 40-row bound — THIS DUMP IS NOT THE WHOLE NON-RESOLVED SET, and a reconciler over it will under-count the movement.
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 15876 row(s) asked · namespace branch: 0 of 454785 row(s) asked
+  case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
+  module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
+  module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
+  module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
+  implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
+incoming gate — go
+corpus root: <corpus-root>/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
+population: 4000 parsed of 4000 sampled (corpus has 49915 .go files across 26 repos; stride sample)
+population: admitted extensions = .go (SOURCE: the CALLER'S ARGUMENT (an explicit set — deliberate, and the table's set is printed beside it)) (the ROUTER'S ONE TABLE says: .go — SAME as this run) (ONE spelling) — PLUS a bare BASENAME equal to any of them WHEN THE ROUTER'S OWN DETECTION GIVES IT TO THIS LANE (`Makefile` has no extension to match, and an extension-only rule measured 129 files where the production router admits 49915 for THIS lane in THIS run — but the router's verdict is a LANGUAGE, not a spelling: `dart-sdk/sdk/bin/dart` is a bash script and is NOT this lane's file).
+project index: NOT USED — this is the per-file population, which is NOT the one production parses (re-run with --index to measure that one)
+excluded from that population: 17 tracked-but-absent/unreadable + 8 over the 1 MB cap (largest 7.2 MB) — above the cap the engine extracts structurally, not as an analyzer
+parse failures: 0   degraded (regex fallback): 0
+endpoint keys indexed: name + 0 qualifiedName alias(es). A lane that publishes a file-scoped qualified name and targets that path is measured, not missed.
+empty results: 1 file(s) hold CONTENT AND RETURNED NOTHING. **THIS COUNTER CANNOT TELL WHICH OF THREE THINGS THEY ARE**: content that cannot declare anything (comments, blank bodies — population COMPLETE), a genuine parse failure or timeout (a HOLE in it), or a file the analyzer declined. Do NOT report them as a hole without reading them.
+    ????? <corpus-root>/bb_tests/repositories/go-tools/go/loader/testdata/badpkgdecl.go
+ambiguous is counted by DECLARATION here. The kind-count is shown beside it because the fleet's earlier number used it, and the two differ by two orders of magnitude.
+SAMPLE, NOT POPULATION: 4000 of 49915 files. A stride sample truncates each project's symbol table too, so its project-scoped RESOLVED share is biased UP — a name whose collision lives in an unsampled file of the same repository reads unique here. Run with maxFiles 0 for a number about the corpus.
+resolution scope: PER PROJECT (the repository a file belongs to) — production's scope. `parallel-indexer.resolveRelationships` fills `target_symbol_id` only from a project-scoped qualified-name exact match, or from a bare name whose count in THAT project is exactly 1 (`_res_name.cnt = 1`, `WHERE s.project_id = ?`). A name that collides with a declaration in ANOTHER project is not ambiguous to production and is not counted as ambiguous here.
+
+TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's):
+type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
+----------------------------------------------------------------------------------------------------------------------------------------------------
+calls         144131   38297     0         29381      16256      60954       15499   0       0        0        0       0         0        0
+uses          88793    38030     0         15751      7776       35012       0       0       0        0        0       0         0        0
+contains      45673    45673     30057     0          0          0           0       0       0        0        0       0         0        0
+imports       24644    1258      0         861        206        13872       8653    0       0        0        0       0         0        0
+references    92783    42083     0         18817      12158      25765       6118    0       0        0        0       0         0        0
+exports       28750    28750     0         0          0          0           0       0       0        0        0       0         0        0
+extends       238      238       0         0          0          0           0       0       0        0        0       0         0        0
+implements    590      590       0         0          0          0           0       0       0        0        0       0         0        0
+overrides     70       70        0         0          0          0           0       0       0        0        0       0         0        0
+instantiates  43864    14015     0         8123       4237       21033       693     0       0        0        0       0         0        0
+decorates     0        0         0         0          0          0           0       0       0        0        0       0         0        0
+renders       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+mixes_in      1127     1127      0         0          0          0           0       0       0        0        0       0         0        0
+part_of       0        0         0         0          0          0           0       0       0        0        0       0         0        0
+---------------------------------------------------------------------------------------------
+TOTAL         470663   210131    30057     72933      40633      156636      30963   0       0        0        0       0         0        0
+collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
+bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
+causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
+amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
+separator tripwire: 0 published key(s) contain `\u0000` of 470663 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+    of those 30963 verified: 30963 by owner lookup in the key space, 0 against the project's own pubspec files + file list
+EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
+type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
+--------------------------------------------------------------------------------------------------------------------------
+calls         bindReason+callExpression+isPackageQualified+reasonCode+relationshipType  23193     1        5        0         0        0
+calls         bindReason+callExpression+reasonCode+relationshipType  12665     4        0        0         0        0
+uses          bindReason+reasonCode+relationshipType+selectorExpression+selectorText  27233     2        1        0         0        0
+imports       bindReason+isGoImportDep+isImport+packageName+reasonCode+relationshipType  3         0        2        0         0        0
+references    bindReason+reasonCode+relationshipType              32675     0        1        0         0        0
+instantiates  bindReason+isConstructor+qualifiedType+reasonCode+relationshipType  11633     0        1        0         0        0
+--------------------------------------------------------------------------------------------------------------------------
+extClaim = a claim on this marker set the project VERIFIED or that no check can reach · binding = edges on this marker set SPELLED as a binding · cause = edges on this marker set whose analyzer DECLARED why it could not reach the base (bucket 3; never a resolution, and its own column so it cannot be mistaken for one). Grouped by KEY only: a value would split one marker into a signature per symbol it names.
+
+TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown because every earlier dart number in this programme was measured this way):
+type          edges    resolved  amb(decl)  unresolved  extFAIL
+-----------------------------------------------------------------
+calls         144131   19683     18636      0           0
+uses          88793    18661     19372      0           0
+contains      45673    45673     0          0           0
+imports       24644    279       980        2           0
+references    92783    24136     17948      0           0
+exports       28750    15310     13440      0           0
+extends       238      138       100        0           0
+implements    590      326       264        0           0
+overrides     70       0         70         0           0
+instantiates  43864    9269      4746       1           0
+decorates     0        0         0          0           0
+renders       0        0         0          0           0
+mixes_in      1127     121       1006       0           0
+part_of       0        0         0          0           0
+-----------------------------------------------------------------
+TOTAL         470663   133596    76562      3           0
+
+BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
+  intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
+  (exact only where the edge line IS the target symbol's line: contains, exports.)
+  For every other type the edge line is the READ SITE, so a same-file row is sameFileUnproven —
+  not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
+  type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
+  calls         144131   0         25367            12952                    4                0
+  uses          88793    0         30646            7387                     0                0
+  contains      45673    45595     78               0                        0                0
+  imports       24644    0         15               1244                     8                0
+  references    92783    0         34478            7606                     0                0
+  exports       28750    28750     0                0                        0                0
+  extends       238      0         238              0                        0                0
+  implements    590      0         590              0                        0                0
+  overrides     70       0         70               0                        0                0
+  instantiates  43864    0         8898             5117                     1                0
+  mixes_in      1127     0         1127             0                        0                0
+  TOTAL         470663   74345     101507           34306                    13               0
+  INTENT CLOSURE: ** 5 ROW(S) DO NOT CLOSE ** — type and the unaccounted edge count: calls 105808 · uses 50760 · imports 23377 · references 50699 · instantiates 29848. A class is missing from the classification.
+  COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
+  false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
+  arbitraryTwin = the OWN FILE DECLARES NOTHING and another file does — THIS is the
+  own-file-absent class; nothingAnywhere = NO FILE IN THE RUN declares it, which is NOT
+  the same question and is two orders of magnitude smaller on nim's calls row.
+  validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
+  own-file+own-line column is this class read off brain_relationship.target_symbol_id.
+CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
+share, BY CLAIM KIND: 11262 of this lane's 72933 ambiguous edge(s) carry a claim — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 11262 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 11262 · n/a 0
+  ^ 11262 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+    REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
+    PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
+    PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
+    are instead about a NAME'S ORIGIN (isStdlib, stdlibModule, nimStdlibModule), which this project
+    declaring a same-named symbol does not falsify either. A per-MARKER scope table would settle it
+    and does not exist, so this class is reported WITH ITS COUNT and NOT as a failure.
+  A CLAIM IS NOT A RESOLUTION: the outcome is deliberately untouched, because an edge can be BOTH
+  ambiguous and file-shaped, and subtracting the claim would HIDE a real collision rather than
+  resolve it. Size the repairable work from the VERIFIED count, not the raw amb(decl) column.
+
+CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
+DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
+moved no count: 26 of this lane's 210131 resolved edge(s) carry a claim the
+tie-break settled — 0 VERIFIED · 0 NOT verified · 0 REFUTED · 26 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+    owner            VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 26 · OWN-FILE-SILENT 0 · n/a 0
+  A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
+  own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
+  It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
+
+AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read a type's absence here as a zero, read TABLE 1):
+  calls
+    amb  Clone                                      7 declarations  [method]
+    amb  getOpts                                    4 declarations  [function]
+    amb  WithSkipCurlOutput                         3 declarations  [function]
+    amb  Reset                                      80 declarations  [method]
+    unres  NewDecoder
+    unres  NewRequest
+    unres  Do
+    unres  AsServerError
+    ^ amb: showing 4 of 25 collected + **22923 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **56675 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  uses
+    amb  Type                                       13 declarations  [property|type]
+    amb  Attributes                                 11 declarations  [property]
+    amb  postMap                                    3 declarations  [property]
+    amb  queryMap                                   3 declarations  [property]
+    unres  Args
+    unres  URL
+    unres  Body
+    unres  StdEncoding
+    ^ amb: showing 4 of 25 collected + **13261 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **33941 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  imports
+    amb  errors                                     2 declarations  [module]
+    amb  log                                        2 declarations  [method|struct]
+    amb  path                                       4 declarations  [property]
+    amb  runtime                                    7 declarations  [module|property]
+    unres  github.com/mitchellh/mapstructure
+    unres  github.com/hashicorp/boundary/api
+    unres  github.com/hashicorp/boundary/api/scopes
+    unres  github.com/hashicorp/go-kms-wrapping/v2
+    ^ amb: showing 4 of 16 collected · unres: showing 4 of 25 collected + **12842 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  references
+    amb  Option                                     4 declarations  [type]
+    amb  Response                                   11 declarations  [property|struct]
+    amb  Credential                                 2 declarations  [struct]
+    amb  Target                                     4 declarations  [interface|property|struct]
+    unres  Alias
+    unres  ErrorDetails
+    unres  Wrapper
+    unres  CredentialLibrary
+    ^ amb: showing 4 of 25 collected + **15523 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **25562 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+  instantiates
+    amb  Option                                     4 declarations  [type]
+    amb  Info                                       2 declarations  [method|property]
+    amb  Type                                       13 declarations  [property|type]
+    amb  user                                       2 declarations  [property]
+    unres  DecoderConfig
+    unres  Alias
+    unres  fieldInfo
+    unres  structInfo
+    ^ amb: showing 4 of 25 collected + **7334 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **20734 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+
+DUMP TRUNCATED — 260492 eligible row(s) were NOT dumped (the 40-row bound was reached). The dump above is NOT the whole non-resolved set.
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 229569 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): zero rulings over a 229569-edge residual — the residual is 229569 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/go/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled  --  72933 ambiguous + 156636 unresolved of 470663 edges, resolved against the file's OWN PROJECT (production's scope)
+  clause 1 FAIL — every edge resolves, or carries a claim the project verifies
+           229569 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+  clause 2 ok   — no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)
+           causeFAIL 0 · no cause is emitted by the analyzer; classification is clause 3's question, not this one
+  clause 3 FAIL — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE
+           1 problem(s): zero rulings over a 229569-edge residual — the residual is 229569 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/go/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled
+  clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
+           extFAIL 0 · bindFAIL 0 · causeFAIL 0
+  clause 6 ok   — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
+           14 syntactic kind(s): 13 produced (12 with a NON-ZERO count, 1 measured ZERO), 1 declared not-expressible (each with a reason, a falsifier, and UNREFUTED by the grammar's own 211-node vocabulary (a node list can refute an inexpressibility claim, never prove one))
+  (the same edges under the pooled corpus key space: 76562 ambiguous + 3 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+instrument self-test: PASS (control fired)
+
+Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
+say the edges point at the RIGHT declaration — that is differential.ts's question.
