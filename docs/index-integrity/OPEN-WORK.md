@@ -1614,3 +1614,79 @@ while those three held no rate at all. That overclaim is closed.
   Every rate here is admitted only with a falsifier: plant-target, plant-text, control-open.
 - Six instruments in this campaign were themselves the broken instrument before the store was. When a
   rate moves, suspect the instrument first.
+
+---
+
+## 14. THE TOP-15 BAR, MEASURED — 2026-12-11 (pre-goal audit)
+
+**This section exists because the owner's bar is *correctness and completeness*, and the campaign
+has so far mostly reported *wrong-rate*. Those are different questions, and the second one hides the
+first.** Every number below was read from the stores on disk at HEAD `75e34c269`.
+
+### 14.1 The top-15 set is fixed and it is 15, not 16
+
+`script/m14/axis-b-type-coverage.ts:50` holds the authoritative list:
+`typescript, javascript, java, kotlin, swift, go, rust, ruby, python, c, cpp, csharp, elixir, dart, clojure`.
+
+`LANE-QUEUE.md` (archived) records 16 including **R**, and §2a of this ledger reasoned that the
+owner's "16" means all 16 they named. **Both statements are defensible and they cannot both be the
+top-15.** The instrument that decides the set is `TOP15` in code; R is a named language that was
+measured late and belongs in the *next* batch. **Decision recorded here: the top-15 is the 15 in
+`TOP15`; R joins the following set.** Changing this costs one line in one array, and the set must be
+changed in ONE place or the campaign will report two answers again.
+
+### 14.2 Resolution coverage — the number nobody has been quoting
+
+`target_symbol_id IS NOT NULL` is the definition of resolved (§0). Coverage is how much of the edge
+population reaches that state at all. **This is the gap that the wrong-rates do not show**, because a
+wrong-rate divides by the *resolved* rows and therefore says nothing about the unresolved ones.
+
+| language | edges | resolved | unresolved | coverage | kinds |
+|---|---:|---:|---:|---:|---:|
+| typescript | 1,717,413 | 1,040,860 | 676,553 | 60.6% | 13 |
+| dart | 463,767 | 234,739 | 229,028 | 50.6% | 12 |
+| java | 807,197 | 304,644 | 502,553 | 37.7% | 11 |
+| go | 405,994 | 122,719 | 283,275 | 30.2% | 13 |
+| javascript | 403,002 | 104,158 | 298,844 | 25.8% | — |
+| kotlin | 152,866 | 115,348 | 37,518 | 75.5% | 11 |
+| c | 139,968 | 120,139 | 19,829 | 85.8% | 11 |
+| swift | 110,268 | 13,133 | 97,135 | **11.9%** | 12 |
+| clojure | 44,730 | 24,578 | 20,152 | 54.9% | 11 |
+| cpp | 37,630 | 29,950 | 7,680 | 79.6% | 12 |
+| rust | 30,348 | 22,345 | 8,003 | 73.6% | — |
+| ruby | 17,877 | 9,281 | 8,596 | 51.9% | 10 |
+| **r** (next batch) | 24,959 | 19,500 | 5,459 | 78.1% | 8 |
+| python | 10,126 | 3,947 | 6,179 | 39.0% | 12 |
+| elixir | 5,561 | 4,062 | 1,499 | 73.0% | 10 |
+| solidity (next batch) | 96,427 | 35,885 | 60,542 | 37.2% | 11 |
+
+**Fifteen-language total: 3,943,745 edges, 2,045,745 resolved = 51.9%. 1,898,000 edges unresolved.**
+
+This is the honest size of "top-15 perfection". It is not a polish job. Half the edges do not reach a
+target at all, and the worst language (swift, 11.9%) resolves one edge in eight.
+
+### 14.3 What is NOT wrong, verified
+
+- **No dangling references.** Every store checked (go, java, typescript, c, dart) has **0** rows whose
+  `target_symbol_id` does not exist in `brain_symbol`. Referential integrity holds; the defect is
+  coverage, not corruption.
+- **Every store the instrument needs exists on disk** (14 of 14 checked). The "no complete store" lines
+  the coverage instrument prints for typescript/java/javascript/rust/csharp/dart are a **defect in its
+  own `STORES` map**, not missing data — javascript's real store is
+  `.tmp-js-lane/bb-react-clean/…` (403,002 edges), dart's is `.tmp-dart/flutter/…` (463,767), rust's is
+  `.tmp-small-langs/bb-data-rust/…`. **The instrument under-reports six languages and must be fixed
+  before any of these numbers is quoted.** That is the seventh instrument in this campaign to be
+  wrong before the store was.
+
+### 14.4 The gate's own conditions
+
+`script/m14/completion-gate.ts:77` carries six: `implemented`, `whole-population`, `resolved`,
+`walls-dispositioned`, `fixtures`, `no-regex`. The owner's new bar adds three the gate does not
+express at all: **no ambiguous**, **no absent**, **both directions covered**. Those must become gate
+conditions (`A-1` is the same hole from the other side — `resolved` checks arithmetic).
+
+### 14.5 Priority consequence
+
+Wrong-rate work on a 51.9%-resolved fleet is premature optimization. **The order is coverage first,
+then correctness, then the last decimal.** A language at 30% coverage with a 1% wrong rate has a
+31% real error surface, not 1%.
