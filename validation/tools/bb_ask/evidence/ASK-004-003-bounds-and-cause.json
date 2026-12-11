@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_ask",
+  "rows": ["ASK-004", "ASK-003"],
+  "title": "the keyword fallback publishes the LEXICAL match set, and attributes one cause",
+  "corpus": "<corpus-root>/SampleApp (read-only, 262,865 symbols, never reindexed)",
+  "env": { "BB_NO_AUTO_REFRESH": "1" },
+  "defect": {
+    "ASK-004": "boundsWith() passed retrieval.rankedCandidates (the VECTOR candidate count, 0 on every fallback) as totalMatches, so a keyword answer claimed the corpus held 0 matches while bb_search --mode content counted thousands in it.",
+    "ASK-003": "one blanket sentence '(coverage too low)' was printed for EVERY fallback reason, and a second timeout sentence was printed on top of it, so a timed-out provider was reported as a coverage deficiency although the timeout arm measures counts with model=null,dimension=0 (nothing compared)."
+  },
+  "red": {
+    "mutant": "quick-answer.ts bounds block reverted to `retrieval.rankedCandidates ?? null` + blanket cause sentence restored",
+    "command": "npx tsx src/cli/index.ts tool bb_ask --dir <corpus-root>/SampleApp --args '{\"query\":\"how does the wallet payment flow work\",\"limit\":2}'",
+    "bounds": "returned=2, totalMatches=0, truncated=false",
+    "answer_first_line": "Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), ..."
+  },
+  "green": {
+    "bounds": "returned=2, totalMatches=7703, truncated=true, truncationReason=the keyword match set was capped by the lexical engine's own bound; 7703 match(es) were ranked, and this page shows 2",
+    "answer_first_line": "Note: the embedding provider did not answer within 2000 ms, ... NOTHING was compared against the index — this is a provider-latency problem, not a coverage problem ..."
+  },
+  "proof_pair": {
+    "rule": "the bb_ask bound must EQUAL the bb_search content-mode total on the same corpus, for the same query",
+    "commands": [
+      "npx tsx src/cli/index.ts tool bb_ask    --dir <corpus-root>/SampleApp --args '{\"query\":\"<q>\",\"limit\":2}'   -> grep totalMatches",
+      "npx tsx src/cli/index.ts tool bb_search --dir <corpus-root>/SampleApp --args '{\"mode\":\"content\",\"query\":\"<q>\",\"limit\":2}' -> grep '\"total\"'"
+    ],
+    "measured": [
+      { "query": "how does the wallet payment flow work", "bb_ask_totalMatches": 7703, "bb_search_content_total": 7703, "agree": true },
+      { "query": "audit log rotation", "bb_ask_totalMatches": 16760, "bb_search_content_total": 16760, "agree": true }
+    ]
+  },
+  "declared_limits": [
+    "bb_search content mode on a GIANT corpus bounds each term probe (GIANT_TERM_BUDGET=2) and caps the terms route, so its `total` is itself a cap-limited match set (truncated=true). bb_ask now publishes the SAME number the engine measured, which is the point: agreement is the correctness property, and a capped total is declared as capped on both surfaces rather than presented as a census.",
+    "The 5,553 figure in the seed row came from a different query on the same store; the defect is the ZERO, not the specific number."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "gate": "ASK-018 shipped-default",
+  "mode": "mutant",
+  "at": "2026-12-10T06:15:31.405Z",
+  "target": "<corpus-root>/SampleApp",
+  "embeddingCeilingMs": 30000,
+  "passed": 4,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "MUTANT 1: order mutant is DETECTED (the window is a path prefix again)",
+      "ok": true,
+      "detail": "the gate stayed green under a reverted ORDER: pool=code sentence=\"scan cap 20000 reached; candidates are a deterministic prefix of the embedding table (ordered by entity_id) — 20,000 of 74,774 code vectors (26.7% of the pool). Results are bounded by this sample, not by the whole corpus\""
+    },
+    {
+      "name": "MUTANT 1: the prefix is what the sentence now reports",
+      "ok": true,
+      "detail": "sentence did not report a prefix: \"scan cap 20000 reached; candidates are a deterministic prefix of the embedding table (ordered by entity_id) — 20,000 of 74,774 code vectors (26.7% of the pool). Results are bounded by this sample, not by the whole corpus\""
+    },
+    {
+      "name": "MUTANT 2: pool mutant is DETECTED (the default pool is no longer code)",
+      "ok": true,
+      "detail": "the gate stayed green with the code filter defaulted OFF: pool=all"
+    },
+    {
+      "name": "MUTANT 3: removing the non-code fallback is DETECTED at the engine (the code pool becomes a one-way door)",
+      "ok": true,
+      "detail": "with the fallback deleted the forced scan reported fallback=false pool=code — expected the broken shape fallback=false pool=code."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 58ms [plan=linear largest-intermediate=2]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 7ms
+        ⚠ 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 40ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 16ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 5ms
+  (embedding rows: 0)
+  ok: returns explicit metadata block
+  ok: metadata reports a method
+  ok: query model equals index model in vector mode
+  ok: comparison facts travel with the result
+  ok: scan bounds travel with the result
+  (vector path unavailable at runtime — recorded, not failed)
+  (skip corrupt/overflow vector injection — no vector-mode baseline)
+  ok: tfidf rows are never scanned by the dense path
+  ok: tfidf rows never produce a NaN similarity [negative]
+  ok: empty embeddings trigger the keyword fallback
+  ok: fallback carries a reason
+  ok: fallback similarity is null, not 0 (a 0 would be averaged as a score) [negative] []
+  ok: missing project: explicit metadata, no throw
+  ok: missing project: no database is created by a read
+
+SEMANTIC: PASS
+[INFO] [00:28:39] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:28:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [00:28:40] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:28:40] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:28:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8ebc4a18","danglingSources":2,"totalRelationships":2}
+[INFO] [00:28:41] [project-health] project health computed {"projectId":"8ebc4a181f773dd8a75e8fc8cecb14af6ba13d1f","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+
+[exit 0 in 2658 ms]

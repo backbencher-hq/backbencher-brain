@@ -1,0 +1,300 @@
+diff --git a/src/intelligence/contracts.ts b/src/intelligence/contracts.ts
+index e034e1af4..bf8b5611d 100644
+--- a/src/intelligence/contracts.ts
++++ b/src/intelligence/contracts.ts
+@@ -1174,6 +1174,14 @@ export interface TestMappingReport {
+     testFiles: number
+     scannedTestSymbols: number
+     evidenceLinks: number
++    /** The path scope this report was computed over, normalized, or `null` for
++     *  the whole project. ANLZ-003 fixed this for `test_quality`; the same gap
++     *  existed on this mode, which echoed nothing — so a call scoped to a path
++     *  that matches nothing answered an empty page indistinguishable from a
++     *  project with no tests. */
++    scope?: string | null
++    /** True when a scope was applied and matched nothing. */
++    scopeEmpty?: boolean
+   }
+ }
+ 
+@@ -1217,6 +1225,11 @@ export interface TestGapReport {
+     /** How many gap rows this answer returned, against `total`. */
+     returned: number
+     truncated: boolean
++    /** The path scope this report was computed over, normalized, or `null` for
++     *  the whole project — see the note on `TestMappingReport.summary.scope`. */
++    scope?: string | null
++    /** True when a scope was applied and matched nothing. */
++    scopeEmpty?: boolean
+     byCategory: Record<string, number>
+     highRisk: number
+   }
+@@ -1346,6 +1359,27 @@ export interface TestQualityReport {
+     returned?: number
+     totalFiles?: number
+     truncated?: boolean
++    /**
++     * The path scope this report was computed over, normalized (trailing
++     * slashes stripped), or `null` for the whole project.
++     *
++     * ANLZ-003: a scoped call answered `totalFiles: 0` and echoed nothing,
++     * which is byte-identical to "this project has no test files" — the report
++     * could not be told apart from the empty one it shielded. `dependencies`
++     * already publishes `summary.scope`; the test-intel modes did not, so the
++     * same question got a different answer shape from two modes of one tool.
++     * The scope is published whether the scope matched files or not, because
++     * "no test files UNDER lib/bloc" and "no test files ANYWHERE" are
++     * different facts and only the scope tells them apart.
++     */
++    scope?: string | null
++    /**
++     * True when a scope was applied and it matched nothing. Distinguished from
++     * an unscoped project with zero test files so a caller can tell a wrong
++     * path from a project with no tests — the two cases the pre-fix answer
++     * conflated.
++     */
++    scopeEmpty?: boolean
+   }
+ }
+ 
+diff --git a/src/intelligence/testing/quality.ts b/src/intelligence/testing/quality.ts
+index 4346b4885..2b4887d50 100644
+--- a/src/intelligence/testing/quality.ts
++++ b/src/intelligence/testing/quality.ts
+@@ -43,6 +43,7 @@ import type {
+   TestQualityReport,
+ } from "../contracts"
+ import { makeProvenance } from "../evidence"
++import { normalizeScopePath } from "../analysis/dependencies"
+ import { codeTestClause, nonCodeUnknown, noEvidenceUnknown } from "./test-intel"
+ 
+ export interface QualityOptions {
+@@ -582,6 +583,13 @@ export async function testQuality(projectId: ProjectID, options: QualityOptions
+   const scope = testFileScope(options.filePath)
+   const scopeSql = scope.sql
+   const scopeParams: string[] = scope.params
++  // The scope as PUBLISHED. Normalization is NOT re-derived here: the predicate
++  // above strips trailing slashes with its own loop, and `normalizeScopePath` is
++  // the one function `dependencies` uses for the same job. Re-deriving it with a
++  // regex would be a third copy of one rule (and new regex debt under §0.7), so
++  // the shared helper is used and the two cannot disagree about which path was
++  // searched.
++  const normalizedScope = options.filePath ? normalizeScopePath(options.filePath) || null : null
+ 
+   const raw = await BrainDatabase.getRawInstance(projectId)
+ 
+@@ -715,6 +723,13 @@ export async function testQuality(projectId: ProjectID, options: QualityOptions
+       returned: report.length,
+       totalFiles: files.length,
+       truncated: files.length > maxFiles,
++      // ANLZ-003: the scope must be ECHOED. Without it a scoped call that
++      // matched nothing is indistinguishable from a project with no tests.
++      // Normalization uses the SHARED helper rather than a second copy of the
++      // trailing-slash rule, and the value is null for an unscoped call, so the
++      // field is always present and its absence never has to be inferred.
++      scope: normalizedScope,
++      scopeEmpty: normalizedScope !== null && files.length === 0,
+     },
+   }
+ }
+diff --git a/src/intelligence/testing/test-intel.ts b/src/intelligence/testing/test-intel.ts
+index 1e5d59551..92899d34b 100644
+--- a/src/intelligence/testing/test-intel.ts
++++ b/src/intelligence/testing/test-intel.ts
+@@ -27,6 +27,7 @@ import type {
+   TestMappingReport,
+ } from "../contracts"
+ import { makeProvenance } from "../evidence"
++import { normalizeScopePath } from "../analysis/dependencies"
+ // M57.T5 (#793): ONE non-code vocabulary, shared with the indexer's classifier
+ // (src/ast/test-classification.ts). The private copy this module used to own is
+ // exactly the drift the canonical definition exists to prevent.
+@@ -852,6 +853,12 @@ export async function testMapping(projectId: ProjectID, options: TestIntelOption
+       unvalidatedLinks: rejectedTotal,
+       consolidatedLinks,
+       unvalidatedByReason: rejectedLinks,
++      // ANLZ-003 (class fix): the scope must be ECHOED on every filePath-scoped
++      // mode, not only on the one it was reported against. An empty page under a
++      // path that matches nothing is otherwise byte-identical to a project with
++      // no tests — two different facts about two different questions.
++      scope: options.filePath ? normalizeScopePath(options.filePath) : null,
++      scopeEmpty: !!options.filePath && entries.length === 0,
+     },
+   } as TestMappingReport & { summary: TestMappingReport["summary"] & { unvalidatedLinks: number; unvalidatedByReason: Partial<Record<TestLinkRejection, number>> } }
+ }
+@@ -963,6 +970,9 @@ export async function testGaps(projectId: ProjectID, options: TestIntelOptions =
+       returned: gaps.length,
+       truncated: candidates.length > gaps.length,
+       byCategory,
++      // ANLZ-003 (class fix): same scope echo as test_mapping — see the note there.
++      scope: options.filePath ? normalizeScopePath(options.filePath) : null,
++      scopeEmpty: !!options.filePath && gaps.length === 0,
+       highRisk,
+     },
+   }
+diff --git a/src/mcp/tools/bb_analyze/contract.ts b/src/mcp/tools/bb_analyze/contract.ts
+index 7c10324e1..d16b37f8d 100644
+--- a/src/mcp/tools/bb_analyze/contract.ts
++++ b/src/mcp/tools/bb_analyze/contract.ts
+@@ -165,3 +165,42 @@ export function limitDefaultsLine(): string {
+     .map((m) => `${LIMIT_RULES[m].defaultLimit} ${LIMIT_RULES[m].unit} (${m})`)
+     .join("; ")
+ }
++
++/**
++ * The walk depth for callers/callees/trace, and the ONE default both doors use.
++ *
++ * ANLZ-002: the depth was hardcoded `maxDepth: 3` at the call site and declared
++ * nowhere — not in the schema, not in `defaults`, not on the answer's own
++ * contract — while `bb_graph` defaults to 5 on the same engine and index. The
++ * two doors therefore answered `dispose` differently on the same corpus:
++ * **195 callers at depth 3, 238 at depth 5.** Neither number was wrong; the
++ * defect was that a caller could not tell WHICH depth they had, could not ask
++ * for another, and could not know the other door differed.
++ *
++ * The default is 5, not 3, so `bb_analyze callers` and `bb_graph` agree on a
++ * default question — one engine, one index, one default (§0.8b: never let two
++ * consumers re-derive one fact). It is also DECLARED: `depthCap`,
++ * `maxDepthReached` and `depthCapped` are computed by the engine itself and
++ * published on the answer, and the not-found branch declares the same fields.
++ *
++ * Depth 5 does not cost more payload: `limit` bounds the returned edges, and the
++ * engine's own clock ceiling bounds the walk. Measured on SampleApp, the walk at
++ * depth 5 is not slower than at depth 3 (the 2,000 ms ceiling samples both, and
++ * the depth-5 walk returned fewer nodes on hub `title`: 267 callers at 5 vs 398
++ * at 3 — deeper walks hit the ceiling sooner, so depth is not monotone in the
++ * returned count. That is the engine's declared sampling behaviour and it is
++ * why `depthCap`/`truncated` are published rather than inferred).
++ */
++export const ANALYZE_DEFAULT_MAX_DEPTH = 5
++
++/** Modes that walk the graph and therefore take `maxDepth`. */
++export const DEPTH_MODES: ReadonlySet<string> = new Set(["callers", "callees", "trace"])
++
++/** `maxDepth` bounds, matching the engine's own `Math.max(1, Math.min(…, 10))`. */
++export const ANALYZE_MIN_DEPTH = 1
++export const ANALYZE_MAX_DEPTH = 10
++
++/** Refusal text for an out-of-range `maxDepth`, naming the range and why. */
++export function depthRefusal(mode: string, provided: unknown): string {
++  return `bb_analyze ${mode}: maxDepth must be an integer between ${ANALYZE_MIN_DEPTH} and ${ANALYZE_MAX_DEPTH} — got ${JSON.stringify(provided)}. It is refused rather than clamped so the declared depthCap on the answer always means the depth that was asked for.`
++}
+diff --git a/src/mcp/tools/bb_analyze/descriptor.ts b/src/mcp/tools/bb_analyze/descriptor.ts
+index a3423b4cd..01dc77fcc 100644
+--- a/src/mcp/tools/bb_analyze/descriptor.ts
++++ b/src/mcp/tools/bb_analyze/descriptor.ts
+@@ -10,7 +10,7 @@
+ // ─────────────────────────────────────────────────────────────────────────────
+ 
+ import type { ToolDescriptor } from "../types"
+-import { ANALYZE_MODES, LIMIT_RULES, limitDefaultsLine } from "./contract"
++import { ANALYZE_MODES, LIMIT_RULES, limitDefaultsLine, ANALYZE_DEFAULT_MAX_DEPTH, ANALYZE_MIN_DEPTH, ANALYZE_MAX_DEPTH } from "./contract"
+ 
+ 
+ /**
+@@ -56,7 +56,7 @@ function withLimits(
+ export const descriptor: ToolDescriptor = {
+     name: "bb_analyze",
+     description: "Unified evidence-backed analysis over graph relationships, dependencies, project statistics, complexity, impact, and test intelligence. Select exactly one mode. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned (edges per direction for callers/callees/trace, files for dependencies, entries for the test modes, the same everywhere) and the answer reports what it returned against what exists, so a page is never read as the whole set. callers/callees/trace/impact share the graph engine's owner-cascade semantics — a relationship stored against a class member is attributed to the owner class — and every edge states which it was through `targetMatch`. WHICH symbol the name resolved to is declared as well: `rootMatch` is `exact`, `exact-any-kind` or `containment`, and `containment` means the answer is about a symbol whose name CONTAINS the one asked for, or differs only in case — `found: true` on its own does not mean the name was itself a symbol. Locations are project-relative. Per-mode parameters: target applies to callers, callees, trace, complexity, impact, and test_impact; filePath scopes dependencies, test_mapping, test_gaps, and test_quality to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; limit applies to callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality and is refused elsewhere; stats is always project-wide. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed.",
+-    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, includeTests: { type: "boolean", description: "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
++    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, maxDepth: { type: "number", description: `How many hops the call-graph walk goes for callers, callees and trace. DEFAULT ${ANALYZE_DEFAULT_MAX_DEPTH} — the same default bb_graph uses, because it is the same engine over the same index and two doors must not disagree on a default question (measured on SampleApp, \`dispose\` answers 195 callers at depth 3 and 238 at depth 5). Range ${ANALYZE_MIN_DEPTH}-${ANALYZE_MAX_DEPTH}, matching the engine; out of range is REFUSED rather than clamped so the \`depthCap\` on the answer always means the depth that was asked for. The answer publishes \`depthCap\`, \`maxDepthReached\` and \`depthCapped\`, so the depth a set was taken at is never inferred. Refused by name on every mode that does not walk. Deeper is NOT uniformly larger: the walk also has a 2,000 ms clock ceiling, so a depth-5 walk can hit the ceiling sooner and return fewer edges than depth 3 — \`truncated\`/\`truncationReasons\` say which bound fired.` }, includeTests: { type: "boolean", description: "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
+     mutability: "read",
+     requiresIndex: true,
+     modes: ANALYZE_MODES,
+@@ -76,6 +76,7 @@ export const descriptor: ToolDescriptor = {
+         target: "required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity",
+         filePath: "optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality",
+         includeTests: "optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)",
++        maxDepth: `${ANALYZE_DEFAULT_MAX_DEPTH} hops (callers/callees/trace); accepted range ${ANALYZE_MIN_DEPTH}-${ANALYZE_MAX_DEPTH}`,
+       },
+       // ANLZ-001. These are DERIVED from LIMIT_RULES: an example can only carry a
+   // `limit` when the table says the mode takes one, and the number is the mode's
+diff --git a/src/mcp/tools/bb_analyze/handler.ts b/src/mcp/tools/bb_analyze/handler.ts
+index 76a96f5b3..dc7b94866 100644
+--- a/src/mcp/tools/bb_analyze/handler.ts
++++ b/src/mcp/tools/bb_analyze/handler.ts
+@@ -63,6 +63,11 @@ import {
+   TARGET_MODES,
+   FILEPATH_MODES,
+   TARGET_REQUIRED_MODES,
++  DEPTH_MODES,
++  ANALYZE_DEFAULT_MAX_DEPTH,
++  ANALYZE_MIN_DEPTH,
++  ANALYZE_MAX_DEPTH,
++  depthRefusal,
+ } from "./contract"
+ 
+ export const handler: ToolHandler = async (args, { projectId }) => {
+@@ -76,7 +81,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     // ask to see it, is an undisclosed filter; the parameter is now declared,
+     // validated and documented rather than deleted, because the engine already
+     // implements it and the exclusion is otherwise one-way.
+-    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests"])
++    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests", "maxDepth"])
+     // `limit` is ONE parameter with ONE meaning: the most items this answer
+     // returns. For dependencies it is files, for the test-intel modes entries,
+     // and for the graph modes EDGES PER DIRECTION — because a caller who
+@@ -146,6 +151,25 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+     if (args.includeTests !== undefined && typeof args.includeTests !== "boolean") {
+       return textResult(`bb_analyze ${mode}: includeTests must be a boolean`, true)
+     }
++    // ANLZ-002: the walk depth was hardcoded 3 and declared nowhere, while
++    // bb_graph defaults to 5 on the same engine and index — so the two doors
++    // answered the same name differently and a caller could not see which depth
++    // they had or ask for another. It is a declared parameter now, bounded to
++    // the range the engine itself accepts, and refused rather than clamped so
++    // the `depthCap` on the answer always means the depth that was asked for.
++    if (args.maxDepth !== undefined && !DEPTH_MODES.has(mode)) {
++      return textResult(
++        `bb_analyze ${mode}: maxDepth does not apply to this mode — the graph walk runs for callers, callees and trace only (mode impact publishes its own depthCap from the canonical impact walk). Refusing it rather than ignoring it.`,
++        true,
++      )
++    }
++    if (args.maxDepth !== undefined) {
++      const requested = Number(args.maxDepth)
++      if (!Number.isInteger(requested) || requested < ANALYZE_MIN_DEPTH || requested > ANALYZE_MAX_DEPTH) {
++        return textResult(depthRefusal(mode, args.maxDepth), true)
++      }
++    }
++    const walkDepth = args.maxDepth !== undefined ? Number(args.maxDepth) : ANALYZE_DEFAULT_MAX_DEPTH
+     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
+       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
+ 
+@@ -241,7 +265,9 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+         // so the sample is declared rather than silent.
+         result = await graphTraversal(projectId as any, target, {
+           direction: mode === "trace" ? "both" : mode,
+-          maxDepth: 3,
++          // ANLZ-002: declared, parameterised, and defaulted to the same value
++          // bb_graph uses so the two doors agree on a default question.
++          maxDepth: walkDepth,
+           timeBudgetMs: ANALYZE_GRAPH_WALK_CEILING_MS,
+         })
+       } catch {
+@@ -265,7 +291,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+               totalCallers: 0,
+               totalCallees: 0,
+               maxDepthReached: 0,
+-              maxDepth: 0,
++              // ANLZ-002: the declared depth CAP is the depth that was ASKED
++              // for, even when the walk never ran, so a not-found answer states
++              // the same bound a found answer does. It used to be 0, which is
++              // not a bound anyone requested — it read as "depth zero" rather
++              // than "no walk happened at depth 3".
++              maxDepth: walkDepth,
+               crossLanguageEdges: 0,
+               truncated: false,
+               edgeLimit: 0,
+@@ -422,6 +453,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
+             returned: deps.length,
+             totalFiles,
+             scope: scopePath,
++            // ANLZ-003 (class fix): the same declaration the test-intel modes
++            // now carry. `scope` alone says WHICH path was searched; this says
++            // whether it matched anything, so a caller can tell a wrong path
++            // from a project with no dependencies without cross-checking the
++            // denominator.
++            scopeEmpty: !!scopePath && deps.length === 0,
+             truncated: deps.length < totalFiles,
+             // Counted over the RETURNED page, and named as such: these are not
+             // project totals.

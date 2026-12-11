@@ -1,0 +1,39 @@
+patterns: publish the ambiguity split, and retract PATT-021's 61%
+
+The orphan engine publishes a finding when NEITHER clearing channel fired, and it
+never said which channel's absence the finding rests on. It computes the answer
+already: a name declared once could have been attributed by a mention, so its
+absence is evidence; a name declared 2+ times had its mention DISCARDED as
+unattributable, so the finding and a missed reference are the same observation.
+
+Measured over the whole population rather than a page or a grep-disagreement
+subset -- bettercap, 514 orphaned_function findings, every one checked against
+source with comments, declarations, interface blocks, string literals, cgo
+prototypes and cross-package free calls excluded: 292 (56.8%) are proven used
+code. Split by the flag the engine already had: the 19 unique-name candidates
+are 0 wrong, the 495 ambiguous-name candidates are 292 wrong (59%).
+
+So the tool was calibrated and never said so, and 96% of its symbol page is the
+class that is 59% wrong. It now prints [dispatch-blindspot] with both counts,
+the measured per-class rates and the corpus they were measured on, and
+provenance.limitations names the class.
+
+This retracts the 61% the row previously carried. That denominator could only
+contain findings where grep disagreed, so it estimated grep's error rate
+conditional on disagreement, not this tool's precision. The mechanism in the row
+was wrong too: same-file use is 0.5% of the Go census, and the dominant class is
+interface dispatch -- session.Module has 14 implementers, so mod.Start()
+produces an edge to the interface method and never to the concrete
+func (mod *HIDRecon) Start().
+
+The analyzer fix is still src/ast and out of this lane. This is the half the lane
+owns: the tool states what it cannot settle instead of presenting it as dead code
+at one confidence.
+
+Gate: 0 matches (exit 1) before the fix, 1 match (exit 0) after, on
+node bin/bb tool bb_patterns --args scope=orphaned limit=3, grep -c
+dispatch-blindspot. npx tsc --noEmit exit 0.
+
+Also closes PATT-009's stated mismatch: dist and src both read timeBudgetMs
+60000 now. Its staleness class reproduced live -- this change was itself absent
+from dist until tsup ran.

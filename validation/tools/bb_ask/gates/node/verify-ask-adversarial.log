@@ -1,0 +1,61 @@
+  ok: empty query: rejected at the boundary Error: bb_ask requires a non-empty query
+  ok: empty query: engine returns explicit metadata without an index, no crash method=keyword-fallback
+  ok: missing index: never answers a fabricated count (no 'There are 0 symbols') [negative] I can't answer this: no index exists for this project. Index it first (bb_health refresh or full reindex), then ask agai
+  ok: missing index: provenance class is unknown unknown
+  ok: missing index: unknowns name the missing index ["No index exists for this project; run indexing first."]
+  ok: missing index: zero sources
+  ok: missing index: the read did not create an index database [negative] db exists=false before=false
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 80ms [plan=linear largest-intermediate=3]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 10ms
+        ⚠ 3 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 14ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(34ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 59ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 3 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 29ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+  ok: corrupt vector: retrieval still returns a shaped answer method=keyword-fallback
+  ok: corrupt vector: no result similarity is NaN [negative]
+  ok: foreign model: index model equals the query model (never compared across spaces) none vs none
+  ok: foreign model: its 4-dimension rows are not counted as comparable [negative] comparable=0 scanned=0
+  ok: comparison: comparable count equals the rows actually scanned when the scan is not capped comparable=0 scanned=0 capped=false
+  ok: tfidf rows are never scanned by the dense path [negative] none
+  ok: tfidf insertion leaves no NaN similarity [negative]
+  ok: empty embeddings: keyword fallback is engaged keyword-fallback
+  ok: empty embeddings: fallback carries a named reason no-query-vector
+  ok: empty embeddings: no similarity is fabricated as 0 [negative] [null]
+  ok: page size 0: refused with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: page size 101: refused with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: page size -1: refused with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: page size 2.5: refused with the page-size sentence [negative] bb_ask: limit must be a whole number between 1 and 100 — 0 would return no matches (it is refused, not silently answered
+  ok: engine: maxResults=0 is clamped to a bounded page, not treated as unlimited results=1
+A3: VERIFIED (22/22 passed, 11 negatives)
+[INFO] [00:27:48] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:27:49] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [00:27:51] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:27:51] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:27:52] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8649826c","danglingSources":3,"totalRelationships":3}
+[INFO] [00:27:52] [project-health] project health computed {"projectId":"8649826cfe732bf5ff8cabd0d30e8fe9540868de","complexityScore":95,"maintainabilityScore":77,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+
+[exit 0 in 8266 ms]

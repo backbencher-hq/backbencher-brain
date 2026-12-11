@@ -1,0 +1,7 @@
+[
+ {"label":"srch003.nooffset","args":{"query":"pagedSymbol"}},
+ {"label":"srch003.offset100","args":{"query":"pagedSymbol","offset":100}},
+ {"label":"srch003.offset5","args":{"query":"pagedSymbol","offset":5}},
+ {"label":"srch003.offset5.limit5","args":{"query":"pagedSymbol","offset":5,"limit":5}},
+ {"label":"srch003.offset0.limit5","args":{"query":"pagedSymbol","offset":0,"limit":5}}
+]

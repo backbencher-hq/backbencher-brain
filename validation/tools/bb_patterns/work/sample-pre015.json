@@ -1,0 +1,1793 @@
+[
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/ems/task_service.dart",
+  "line": 270,
+  "symbol": "watchTasksForStation",
+  "confidence": 0.3,
+  "loc": 3,
+  "description": "Function 'watchTasksForStation' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'watchTasksForStation' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 71 incoming usage edge(s) from 47 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/brand_analytics.freezed.dart",
+  "line": 97,
+  "symbol": "maybeMap",
+  "confidence": 0.3,
+  "loc": 8,
+  "description": "Function 'maybeMap' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'maybeMap' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 458 incoming usage edge(s) from 164 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/transaction/transaction_repository.dart",
+  "line": 114,
+  "symbol": "getOrDefault",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'getOrDefault' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getOrDefault' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 122 incoming usage edge(s) from 41 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/connections/connection_repository_impl.dart",
+  "line": 1348,
+  "symbol": "getUserPreferences",
+  "confidence": 0.3,
+  "loc": 37,
+  "description": "Function 'getUserPreferences' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getUserPreferences' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 264 incoming usage edge(s) from 64 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2871_e2e_fixture.mjs",
+  "line": 43,
+  "symbol": "loadEnv",
+  "confidence": 0.3,
+  "loc": 5,
+  "description": "Function 'loadEnv' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'loadEnv' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 199 incoming usage edge(s) from 48 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/user/connections/shoutout_screen.dart",
+  "line": 38,
+  "symbol": "route",
+  "confidence": 0.3,
+  "loc": 5,
+  "description": "Function 'route' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'route' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 8 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+  "line": 597,
+  "symbol": "createState",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'createState' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'createState' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 109 incoming usage edge(s) from 55 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/multimodal_indexer.py",
+  "line": 8,
+  "symbol": "__init__",
+  "confidence": 0.39999999999999997,
+  "loc": 2,
+  "description": "Function '__init__' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '__init__' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 15 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "functions/services/ad_payout_service.js",
+  "line": 205,
+  "symbol": "getEarningsForPeriod",
+  "confidence": 0.3,
+  "loc": 45,
+  "description": "Function 'getEarningsForPeriod' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getEarningsForPeriod' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 59 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 3856,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 34,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 463 incoming usage edge(s) from 161 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 1352,
+  "symbol": "operator ==",
+  "confidence": 0.3,
+  "loc": 2,
+  "description": "Function 'operator ==' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'operator ==' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 1705 incoming usage edge(s) from 1167 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/order_chain_e2e.js",
+  "line": 106,
+  "symbol": "get",
+  "confidence": 0.3,
+  "loc": 38,
+  "description": "Function 'get' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'get' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 92 incoming usage edge(s) from 17 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/ems/invitation_repository_impl.dart",
+  "line": 205,
+  "symbol": "getMyInvitations",
+  "confidence": 0.3,
+  "loc": 53,
+  "description": "Function 'getMyInvitations' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getMyInvitations' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 50 incoming usage edge(s) from 27 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/connections/common/participant_list_sheet.dart",
+  "line": 592,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 33,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 70 incoming usage edge(s) from 19 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/schema.sql",
+  "line": 5948,
+  "symbol": "get_server_time",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'get_server_time' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'get_server_time' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 2804 incoming usage edge(s) from 1543 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260914120000_m23_2886_order_tasks_handoff_reference.sql",
+  "line": 117,
+  "symbol": "trg_orders_propagate_handoff",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Function 'trg_orders_propagate_handoff' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'trg_orders_propagate_handoff' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 4 incoming usage edge(s) from 3 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "tools/brain/smart_test_generation_engine.py",
+  "line": 40,
+  "symbol": "__post_init__",
+  "confidence": 0.3,
+  "loc": 2,
+  "description": "Function '__post_init__' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '__post_init__' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 236 incoming usage edge(s) from 48 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/bloc/ems/station_cubit.dart",
+  "line": 404,
+  "symbol": "syncFromCms",
+  "confidence": 0.3,
+  "loc": 37,
+  "description": "Function 'syncFromCms' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'syncFromCms' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 118 incoming usage edge(s) from 40 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2873_mutations.sh",
+  "line": 40,
+  "symbol": "run_case",
+  "confidence": 0.39999999999999997,
+  "loc": 17,
+  "description": "Function 'run_case' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'run_case' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 306 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/widgets/auth/authentication_wrapper.dart",
+  "line": 557,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 26,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 47 incoming usage edge(s) from 20 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 1361,
+  "symbol": "toString",
+  "confidence": 0.3,
+  "loc": 2,
+  "description": "Function 'toString' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toString' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 1705 incoming usage edge(s) from 1167 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/mirror_control_screen.dart",
+  "line": 200,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 31,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 23 incoming usage edge(s) from 9 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "website/src/components/ui/popover.tsx",
+  "line": 38,
+  "symbol": "PopoverAnchor",
+  "confidence": 0.6,
+  "loc": 2,
+  "description": "Function 'PopoverAnchor' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 15 incoming usage edge(s) from 3 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/icebreaker/icebreaker_service.dart",
+  "line": 258,
+  "symbol": "getSession",
+  "confidence": 0.3,
+  "loc": 12,
+  "description": "Function 'getSession' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getSession' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 79 incoming usage edge(s) from 51 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/schema.sql",
+  "line": 8133,
+  "symbol": "trg_content_reports_csam_hold",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'trg_content_reports_csam_hold' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'trg_content_reports_csam_hold' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 2804 incoming usage edge(s) from 1543 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 614,
+  "symbol": "leaveSession",
+  "confidence": 0.3,
+  "loc": 1,
+  "description": "Function 'leaveSession' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'leaveSession' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 567 incoming usage edge(s) from 312 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/repositories/connections/queue/queue_repository_impl.dart",
+  "line": 390,
+  "symbol": "hasVotedBatch",
+  "confidence": 0.3,
+  "loc": 41,
+  "description": "Function 'hasVotedBatch' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'hasVotedBatch' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 75 incoming usage edge(s) from 23 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/clock_in_out_screen.dart",
+  "line": 981,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 30,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 112 incoming usage edge(s) from 33 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/reports_against_me_screen.dart",
+  "line": 372,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 30,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 33 incoming usage edge(s) from 10 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260924000000_m95_3007_moderation_queue.sql",
+  "line": 81,
+  "symbol": "trg_moderation_access_log_append_only",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'trg_moderation_access_log_append_only' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'trg_moderation_access_log_append_only' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 29 incoming usage edge(s) from 22 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+  "line": 423,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 52,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 63 incoming usage edge(s) from 21 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/mms/mms_capacity.dart",
+  "line": 141,
+  "symbol": "toString",
+  "confidence": 0.3,
+  "loc": 1,
+  "description": "Function 'toString' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toString' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 125 incoming usage edge(s) from 72 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m21_2793_gate_commits.cjs",
+  "line": 27,
+  "symbol": "isHex",
+  "confidence": 0.7,
+  "loc": 0,
+  "description": "Function 'isHex' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 8 incoming usage edge(s) from 2 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/countdown_control_screen.dart",
+  "line": 57,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 40,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 56 incoming usage edge(s) from 20 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/wallet/deposit/cubit/deposit_cubit.dart",
+  "line": 324,
+  "symbol": "reset",
+  "confidence": 0.3,
+  "loc": 4,
+  "description": "Function 'reset' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'reset' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 66 incoming usage edge(s) from 41 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3004_postgres_proof.js",
+  "line": 52,
+  "symbol": "requirePg",
+  "confidence": 0.39999999999999997,
+  "loc": 13,
+  "description": "Function 'requirePg' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'requirePg' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 176 incoming usage edge(s) from 12 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/wallet/two_factor_service.dart",
+  "line": 590,
+  "symbol": "sendOTP",
+  "confidence": 0.3,
+  "loc": 19,
+  "description": "Function 'sendOTP' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'sendOTP' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 214 incoming usage edge(s) from 91 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/website_analytics_screen.dart",
+  "line": 91,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 90,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 86 incoming usage edge(s) from 25 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_3071_regions.mjs",
+  "line": 38,
+  "symbol": "url",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Function 'url' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'url' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 46 incoming usage edge(s) from 10 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+  "line": 894,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 51,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 77 incoming usage edge(s) from 22 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2910_regions.mjs",
+  "line": 23,
+  "symbol": "forceDark",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'forceDark' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'forceDark' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 37 incoming usage edge(s) from 17 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/schema.sql",
+  "line": 3267,
+  "symbol": "trigger_business_stations_updated_at",
+  "confidence": 0.3,
+  "loc": 0,
+  "description": "Function 'trigger_business_stations_updated_at' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'trigger_business_stations_updated_at' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 2804 incoming usage edge(s) from 1543 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2932_currency_live.mjs",
+  "line": 64,
+  "symbol": "check",
+  "confidence": 0.3,
+  "loc": 3,
+  "description": "Function 'check' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'check' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 987 incoming usage edge(s) from 279 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/ems/employee_discovery_screen.dart",
+  "line": 396,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 20,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 46 incoming usage edge(s) from 16 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m17b_2876_public_site.mjs",
+  "line": 51,
+  "symbol": "val",
+  "confidence": 0.3,
+  "loc": 3,
+  "description": "Function 'val' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'val' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 94 incoming usage edge(s) from 10 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 1122,
+  "symbol": "build",
+  "confidence": 0.3,
+  "loc": 72,
+  "description": "Function 'build' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'build' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 87 incoming usage edge(s) from 29 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "supabase/migrations/20260820160000_connection_events_append_only.sql",
+  "line": 22,
+  "symbol": "prevent_connection_events_update_delete",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Function 'prevent_connection_events_update_delete' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'prevent_connection_events_update_delete' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 1 incoming usage edge(s) from 1 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "_dev/m95_3009_device_seed.js",
+  "line": 119,
+  "symbol": "bare",
+  "confidence": 0.3,
+  "loc": 7,
+  "description": "Function 'bare' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'bare' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 44 incoming usage edge(s) from 16 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "database/archive/2025/0017_add_create_invalidation_triggers.sql",
+  "line": 110,
+  "symbol": "trg_business_created_invalidation",
+  "confidence": 0.6,
+  "loc": 0,
+  "description": "Function 'trg_business_created_invalidation' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 5 incoming usage edge(s) from 5 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/models/brand_analytics.freezed.dart",
+  "line": 240,
+  "symbol": "toJson",
+  "confidence": 0.3,
+  "loc": 2,
+  "description": "Function 'toJson' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toJson' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 458 incoming usage edge(s) from 164 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/fms/fms_models.dart",
+  "line": 551,
+  "symbol": "toJson",
+  "confidence": 0.3,
+  "loc": 9,
+  "description": "Function 'toJson' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toJson' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 350 incoming usage edge(s) from 96 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/notification/notification_manager.dart",
+  "line": 554,
+  "symbol": "toString",
+  "confidence": 0.3,
+  "loc": 3,
+  "description": "Function 'toString' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toString' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 133 incoming usage edge(s) from 33 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 811,
+  "symbol": "call",
+  "confidence": 0.3,
+  "loc": 5,
+  "description": "Function 'call' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'call' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 1705 incoming usage edge(s) from 1167 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/proximity/proximity_models.dart",
+  "line": 469,
+  "symbol": "isMovingTowards",
+  "confidence": 0.6,
+  "loc": 13,
+  "description": "Function 'isMovingTowards' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 805 incoming usage edge(s) from 612 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/models/ens/ens_enums.dart",
+  "line": 350,
+  "symbol": "operator <=",
+  "confidence": 0.6,
+  "loc": 0,
+  "description": "Function 'operator <=' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 958 incoming usage edge(s) from 571 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 58,
+  "symbol": "maybeMap",
+  "confidence": 0.3,
+  "loc": 29,
+  "description": "Function 'maybeMap' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'maybeMap' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 1705 incoming usage edge(s) from 1167 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/connections/glow/glow_service.dart",
+  "line": 121,
+  "symbol": "getGlowsReceived",
+  "confidence": 0.3,
+  "loc": 2,
+  "description": "Function 'getGlowsReceived' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'getGlowsReceived' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 42 incoming usage edge(s) from 35 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/upload/image_compression_service.dart",
+  "line": 57,
+  "symbol": "toString",
+  "confidence": 0.3,
+  "loc": 3,
+  "description": "Function 'toString' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toString' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 106 incoming usage edge(s) from 40 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/ui/mixins/session_accessibility_mixin.dart",
+  "line": 130,
+  "symbol": "announceReconnected",
+  "confidence": 0.6,
+  "loc": 6,
+  "description": "Function 'announceReconnected' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 24 incoming usage edge(s) from 14 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_function",
+  "file": "lib/services/mms/mms_attachment_preparer.dart",
+  "line": 222,
+  "symbol": "toString",
+  "confidence": 0.3,
+  "loc": 1,
+  "description": "Function 'toString' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'toString' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 166 incoming usage edge(s) from 67 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_light.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsLight",
+  "confidence": 0.7,
+  "loc": 4542,
+  "description": "Type 'PhosphorIconsLight' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 675,
+  "symbol": "_EmptyState",
+  "confidence": 0.39999999999999997,
+  "loc": 47,
+  "description": "Type '_EmptyState' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_EmptyState' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 37 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/live_ops_dashboard.dart",
+  "line": 247,
+  "symbol": "_LiveOpsBody",
+  "confidence": 0.6,
+  "loc": 123,
+  "description": "Type '_LiveOpsBody' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 77 incoming usage edge(s) from 22 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/rate_limiting_service.js",
+  "line": 45,
+  "symbol": "string",
+  "confidence": 0.3,
+  "loc": 4,
+  "description": "Type 'string' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'string' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 113 incoming usage edge(s) from 14 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+  "line": 13,
+  "symbol": "DiscoveryFilterInfo",
+  "confidence": 0.7,
+  "loc": 45,
+  "description": "Type 'DiscoveryFilterInfo' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 4 incoming usage edge(s) from 1 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/vote_control_screen.dart",
+  "line": 49,
+  "symbol": "_VoteControlView",
+  "confidence": 0.6,
+  "loc": 46,
+  "description": "Type '_VoteControlView' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 23 incoming usage edge(s) from 12 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/notification_queue_service.js",
+  "line": 75,
+  "symbol": "string",
+  "confidence": 0.3,
+  "loc": 4,
+  "description": "Type 'string' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'string' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 195 incoming usage edge(s) from 19 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+  "line": 68,
+  "symbol": "_DateHeaderShimmer",
+  "confidence": 0.6,
+  "loc": 17,
+  "description": "Type '_DateHeaderShimmer' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 12 incoming usage edge(s) from 9 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/connection_preferences_screen.dart",
+  "line": 635,
+  "symbol": "_LoadingShimmer",
+  "confidence": 0.3,
+  "loc": 63,
+  "description": "Type '_LoadingShimmer' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_LoadingShimmer' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 45 incoming usage edge(s) from 17 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 1185,
+  "symbol": "_LoadingShimmer",
+  "confidence": 0.3,
+  "loc": 30,
+  "description": "Type '_LoadingShimmer' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_LoadingShimmer' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 169 incoming usage edge(s) from 49 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/disc/discovery/discovery_cubit.dart",
+  "line": 83,
+  "symbol": "BusinessDiscoveryError",
+  "confidence": 0.6,
+  "loc": 3,
+  "description": "Type 'BusinessDiscoveryError' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 91 incoming usage edge(s) from 34 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_access_screen.dart",
+  "line": 624,
+  "symbol": "_AccessSkeleton",
+  "confidence": 0.6,
+  "loc": 40,
+  "description": "Type '_AccessSkeleton' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 58 incoming usage edge(s) from 17 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_regular.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsRegular",
+  "confidence": 0.7,
+  "loc": 4547,
+  "description": "Type 'PhosphorIconsRegular' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 551,
+  "symbol": "_Skeleton",
+  "confidence": 0.3,
+  "loc": 32,
+  "description": "Type '_Skeleton' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_Skeleton' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 63 incoming usage edge(s) from 27 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/two_factor_service.js",
+  "line": 216,
+  "symbol": "TwoFactorService",
+  "confidence": 0.39999999999999997,
+  "loc": 935,
+  "description": "Type 'TwoFactorService' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'TwoFactorService' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 151 incoming usage edge(s) from 30 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/mirror_screen.dart",
+  "line": 456,
+  "symbol": "_EncryptionShield",
+  "confidence": 0.6,
+  "loc": 37,
+  "description": "Type '_EncryptionShield' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 39 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/mms/report_sheet.dart",
+  "line": 439,
+  "symbol": "_SheetHandle",
+  "confidence": 0.6,
+  "loc": 18,
+  "description": "Type '_SheetHandle' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 55 incoming usage edge(s) from 23 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/src/lib/theme/purchase.ts",
+  "line": 21,
+  "symbol": "ThemePurchaseStatus",
+  "confidence": 0.6,
+  "loc": 3,
+  "description": "Type 'ThemePurchaseStatus' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 19 incoming usage edge(s) from 5 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 1118,
+  "symbol": "_ContentCardsGrid",
+  "confidence": 0.6,
+  "loc": 77,
+  "description": "Type '_ContentCardsGrid' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 87 incoming usage edge(s) from 29 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/mms/capacity_cubit.dart",
+  "line": 124,
+  "symbol": "_CapacitiesUnavailable",
+  "confidence": 0.6,
+  "loc": 5,
+  "description": "Type '_CapacitiesUnavailable' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 26 incoming usage edge(s) from 13 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/brand/screens/distribution_points_screen.dart",
+  "line": 85,
+  "symbol": "DistributionPointsScreen",
+  "confidence": 0.7,
+  "loc": 519,
+  "description": "Type 'DistributionPointsScreen' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 24 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/jest.setup.tsx",
+  "line": 97,
+  "symbol": "MockResizeObserver",
+  "confidence": 0.6,
+  "loc": 4,
+  "description": "Type 'MockResizeObserver' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 8 incoming usage edge(s) from 4 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "supabase/migrations/20260910010000_m22_ml1_ml_signal_health_view.sql",
+  "line": 25,
+  "symbol": "ml_signal_health",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Type 'ml_signal_health' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'ml_signal_health' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "ios/Runner/GeneratedPluginRegistrant.m",
+  "line": 219,
+  "symbol": "GeneratedPluginRegistrant",
+  "confidence": 0.39999999999999997,
+  "loc": 40,
+  "description": "Type 'GeneratedPluginRegistrant' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'GeneratedPluginRegistrant' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 979,
+  "symbol": "_EmptyThread",
+  "confidence": 0.6,
+  "loc": 42,
+  "description": "Type '_EmptyThread' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 125 incoming usage edge(s) from 58 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ads/ad_management_screen.dart",
+  "line": 52,
+  "symbol": "_AdManagementView",
+  "confidence": 0.6,
+  "loc": 114,
+  "description": "Type '_AdManagementView' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 17 incoming usage edge(s) from 8 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 483,
+  "symbol": "_Skeleton",
+  "confidence": 0.3,
+  "loc": 30,
+  "description": "Type '_Skeleton' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_Skeleton' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 125 incoming usage edge(s) from 58 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/user_dashboard.dart",
+  "line": 144,
+  "symbol": "_PendingInvitationBanner",
+  "confidence": 0.6,
+  "loc": 131,
+  "description": "Type '_PendingInvitationBanner' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 19 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/connections/session/connection_session_event.dart",
+  "line": 178,
+  "symbol": "ReconnectAndSync",
+  "confidence": 0.6,
+  "loc": 7,
+  "description": "Type 'ReconnectAndSync' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 538 incoming usage edge(s) from 363 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/transaction_limit_service.js",
+  "line": 32,
+  "symbol": "string",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Type 'string' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'string' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 52 incoming usage edge(s) from 6 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "database/migrations/20260910010000_m22_ml1_ml_signal_health_view.sql",
+  "line": 25,
+  "symbol": "ml_signal_health",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Type 'ml_signal_health' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'ml_signal_health' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "ios/Runner/AppDelegate.swift",
+  "line": 5,
+  "symbol": "AppDelegate",
+  "confidence": 0.39999999999999997,
+  "loc": 0,
+  "description": "Type 'AppDelegate' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'AppDelegate' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 820,
+  "symbol": "_ShimmerCard",
+  "confidence": 0.39999999999999997,
+  "loc": 18,
+  "description": "Type '_ShimmerCard' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_ShimmerCard' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 37 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 38,
+  "symbol": "DisputeCubit",
+  "confidence": 0.7,
+  "loc": 362,
+  "description": "Type 'DisputeCubit' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 12 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/wallet/two_factor_service.dart",
+  "line": 84,
+  "symbol": "TwoFactorRequiredForOperationException",
+  "confidence": 0.6,
+  "loc": 11,
+  "description": "Type 'TwoFactorRequiredForOperationException' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 214 incoming usage edge(s) from 91 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/ads/ad_purchase_state.dart",
+  "line": 336,
+  "symbol": "AdPurchaseValidating",
+  "confidence": 0.6,
+  "loc": 2,
+  "description": "Type 'AdPurchaseValidating' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 395 incoming usage edge(s) from 162 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/exceptions/app_exception.dart",
+  "line": 300,
+  "symbol": "FileException",
+  "confidence": 0.6,
+  "loc": 14,
+  "description": "Type 'FileException' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 660 incoming usage edge(s) from 491 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "_local/phosphor_flutter_patched/lib/src/phosphor_icons_fill.dart",
+  "line": 7,
+  "symbol": "PhosphorIconsFill",
+  "confidence": 0.7,
+  "loc": 4540,
+  "description": "Type 'PhosphorIconsFill' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/ads/ad_purchase_state.dart",
+  "line": 385,
+  "symbol": "AdPurchasePaymentProcessing",
+  "confidence": 0.6,
+  "loc": 7,
+  "description": "Type 'AdPurchasePaymentProcessing' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 395 incoming usage edge(s) from 162 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 419,
+  "symbol": "_NoMatches",
+  "confidence": 0.6,
+  "loc": 12,
+  "description": "Type '_NoMatches' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 63 incoming usage edge(s) from 27 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/content/content_event.dart",
+  "line": 93,
+  "symbol": "ValidateContent",
+  "confidence": 0.6,
+  "loc": 7,
+  "description": "Type 'ValidateContent' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 102 incoming usage edge(s) from 85 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/bloc/connections/session/connection_session_state.dart",
+  "line": 201,
+  "symbol": "SessionOffline",
+  "confidence": 0.6,
+  "loc": 31,
+  "description": "Type 'SessionOffline' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 329 incoming usage edge(s) from 173 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+  "line": 952,
+  "symbol": "_LoadingShimmer",
+  "confidence": 0.3,
+  "loc": 62,
+  "description": "Type '_LoadingShimmer' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_LoadingShimmer' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 77 incoming usage edge(s) from 22 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/models/location/location_models.dart",
+  "line": 110,
+  "symbol": "SearchResult",
+  "confidence": 0.3,
+  "loc": 12,
+  "description": "Type 'SearchResult' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'SearchResult' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 41 incoming usage edge(s) from 33 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/pms/payment_methods_screen.dart",
+  "line": 66,
+  "symbol": "_PaymentMethodsContent",
+  "confidence": 0.6,
+  "loc": 54,
+  "description": "Type '_PaymentMethodsContent' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 37 incoming usage edge(s) from 12 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/ems/discovery_service.dart",
+  "line": 323,
+  "symbol": "_DefaultRepositoryFactory",
+  "confidence": 0.6,
+  "loc": 51,
+  "description": "Type '_DefaultRepositoryFactory' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 87 incoming usage edge(s) from 51 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/widgets/connections/session_offline_banner.dart",
+  "line": 36,
+  "symbol": "SessionOfflineBanner",
+  "confidence": 0.7,
+  "loc": 134,
+  "description": "Type 'SessionOfflineBanner' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 8 incoming usage edge(s) from 2 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/services/connections/synchronizer/meditation_sync_service.dart",
+  "line": 4,
+  "symbol": "MeditationSyncService",
+  "confidence": 0.7,
+  "loc": 19,
+  "description": "Type 'MeditationSyncService' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/fms_wallet_features.dart",
+  "line": 14,
+  "symbol": "FmsWalletFeatures",
+  "confidence": 0.7,
+  "loc": 159,
+  "description": "Type 'FmsWalletFeatures' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured)."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_dashboard.dart",
+  "line": 1056,
+  "symbol": "_InvitationsPage",
+  "confidence": 0.6,
+  "loc": 226,
+  "description": "Type '_InvitationsPage' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 135 incoming usage edge(s) from 45 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "website/src/types/database.ts",
+  "line": 839,
+  "symbol": "JobPosting",
+  "confidence": 0.3,
+  "loc": 16,
+  "description": "Type 'JobPosting' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'JobPosting' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 122 incoming usage edge(s) from 68 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/disc/discovery/category_filter.dart",
+  "line": 8,
+  "symbol": "CategoryFilter",
+  "confidence": 0.7,
+  "loc": 108,
+  "description": "Type 'CategoryFilter' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 16 incoming usage edge(s) from 7 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/location/location_map_view.dart",
+  "line": 756,
+  "symbol": "MapBottomControls",
+  "confidence": 0.6,
+  "loc": 129,
+  "description": "Type 'MapBottomControls' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 95 incoming usage edge(s) from 20 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/core/performance/widget_profiler.dart",
+  "line": 235,
+  "symbol": "ProfiledWidget",
+  "confidence": 0.6,
+  "loc": 17,
+  "description": "Type 'ProfiledWidget' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 136 incoming usage edge(s) from 89 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+  "line": 613,
+  "symbol": "_EmptyState",
+  "confidence": 0.3,
+  "loc": 42,
+  "description": "Type '_EmptyState' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_EmptyState' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 71 incoming usage edge(s) from 30 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/features/wallet/bank_account/bank_accounts_screen.dart",
+  "line": 215,
+  "symbol": "_MutationOverlay",
+  "confidence": 0.6,
+  "loc": 10,
+  "description": "Type '_MutationOverlay' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 23 incoming usage edge(s) from 11 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "functions/services/location_trust_service.js",
+  "line": 60,
+  "symbol": "LocationTrustService",
+  "confidence": 0.39999999999999997,
+  "loc": 320,
+  "description": "Type 'LocationTrustService' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but 'LocationTrustService' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 14 incoming usage edge(s) from 4 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/business/website_analytics_screen.dart",
+  "line": 610,
+  "symbol": "_AnalyticsSkeleton",
+  "confidence": 0.6,
+  "loc": 47,
+  "description": "Type '_AnalyticsSkeleton' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 86 incoming usage edge(s) from 25 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/widgets/disc/discovery/discovery_route_eta_bar.dart",
+  "line": 11,
+  "symbol": "DiscoveryRouteEtaBar",
+  "confidence": 0.7,
+  "loc": 131,
+  "description": "Type 'DiscoveryRouteEtaBar' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched cross-file reference (target_external) names this symbol, and its name is declared exactly once in the reporting scope, so a name reference would have been decisive if one existed.",
+   "heuristic::Its file has no incoming cross-file reference at all, which correlates with a lower false-positive rate (3.7% measured).",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 10 incoming usage edge(s) from 4 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ },
+ {
+  "rule": "orphaned_class",
+  "file": "lib/ui/screens/user/connections/session_preview_screen.dart",
+  "line": 414,
+  "symbol": "_LoadingIndicator",
+  "confidence": 0.3,
+  "loc": 12,
+  "description": "Type '_LoadingIndicator' has no incoming calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in relationship.",
+  "evidence": [
+   "relationship::No resolved incoming relationship of type calls/instantiates/extends/implements/uses/references/imports/overrides/renders/decorates/mixes_in names this symbol id. (contains/exports are indexer bookkeeping and are not usage.)",
+   "reference::No name-matched reference either, but '_LoadingIndicator' is declared 2+ times in the reporting scope, so a name reference could not have been attributed to this declaration. Candidates in this class measured 14.4% false positive against 0.0% for unambiguous names.",
+   "heuristic::Its file IS reached from other files by a resolved cross-file edge, which correlates with a higher false-positive rate (11.4% vs 3.7% measured across a 9-repository corpus): a reachable file is where an unrecorded reference is most likely.",
+   "heuristic::COVERAGE GAP INDICATOR: this symbol has no incoming usage edge at all, but its file receives 72 incoming usage edge(s) from 22 distinct source(s). The analyzer reached this file and recorded its other members; it did not record this one. That asymmetry is the signature of a missing reference rather than of an unused declaration, and it is why this finding should be checked against the source before anything is removed."
+  ]
+ }
+]

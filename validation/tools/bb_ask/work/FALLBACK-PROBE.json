@@ -1,0 +1,68 @@
+{
+  "probe": "ASK-018 non-code fallback",
+  "at": "2026-12-10T06:01:49.767Z",
+  "target": "<corpus-root>/SampleApp",
+  "query": "where is the database schema defined",
+  "controlScan": {
+    "pool": "code",
+    "poolRows": 74975,
+    "scanned": 20000,
+    "fallback": false
+  },
+  "forcedScan": {
+    "pool": "code",
+    "poolRows": 74975,
+    "scanned": 20000,
+    "fallback": false
+  },
+  "answerReason": "scan cap 20000 reached; candidates are a deterministic PSEUDO-RANDOM SAMPLE of the embedding table (hash order, not path order) — 20,000 of 74,975 code vectors (26.7% of the pool). Results are bounded by this sample, not by the whole corpus",
+  "passed": 6,
+  "failed": 3,
+  "checks": [
+    {
+      "name": "control: at the shipped threshold the scan reads the CODE pool",
+      "ok": true,
+      "detail": "pool=code — the code pool is not the default, so the fallback is being measured against the wrong shape"
+    },
+    {
+      "name": "control: no fallback is claimed when the code pool answered",
+      "ok": true,
+      "detail": "fallbackFromCodePool=undefined on an answer the code pool produced"
+    },
+    {
+      "name": "control: the pool size is published, so the answer can state a fraction",
+      "ok": true,
+      "detail": "poolRows=74975"
+    },
+    {
+      "name": "fallback FIRES when the code pool has nothing above the floor",
+      "ok": false,
+      "detail": "fallbackFromCodePool=undefined — the code pool was a one-way door"
+    },
+    {
+      "name": "fallback DECLARES the full pool it actually read",
+      "ok": false,
+      "detail": "pool=code — a full-pool scan reported as if it were code"
+    },
+    {
+      "name": "fallback publishes the FULL pool size, not the code pool size",
+      "ok": false,
+      "detail": "full poolRows=74975 did not exceed code poolRows=74975 — the declared denominator is the code pool's"
+    },
+    {
+      "name": "the answer's cap sentence is derived from the scan order (ASK-017 preserved)",
+      "ok": true,
+      "detail": "truncationReason did not describe the window: \"scan cap 20000 reached; candidates are a deterministic PSEUDO-RANDOM SAMPLE of the embedding table (hash order, not path order) — 20,000 of 74,975 code vectors (26.7% of the pool). Results are bounded\""
+    },
+    {
+      "name": "the answer states the sample FRACTION as a share of the pool",
+      "ok": true,
+      "detail": "no fraction in: \"scan cap 20000 reached; candidates are a deterministic PSEUDO-RANDOM SAMPLE of the embedding table (hash order, not path order) — 20,000 of 74,975 code vectors (26.7% of the pool). Results are bounded\""
+    },
+    {
+      "name": "the answer declares the fallback when it happened, and only then",
+      "ok": true,
+      "detail": "field=undefined prose=false — the text and the facts disagree"
+    }
+  ]
+}

@@ -1,0 +1,961 @@
+{
+ "seed": 20261210,
+ "n": 40,
+ "population": 618,
+ "sample": [
+  {
+   "rank": 406,
+   "rule": "orphaned_function",
+   "sym": "Track",
+   "file": "modules/http_proxy/http_proxy_base_hosttracker.go",
+   "line": 48,
+   "conf": 0.3,
+   "loc": 5,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+     "line": 155,
+     "code": "s.cookies.Track(req)"
+    },
+    {
+     "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+     "line": 185,
+     "code": "s.cookies.Track(res.Request)"
+    },
+    {
+     "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+     "line": 245,
+     "code": "s.hosts.Track(newHost, hostStripped)"
+    }
+   ]
+  },
+  {
+   "rank": 224,
+   "rule": "orphaned_function",
+   "sym": "EachDevice",
+   "file": "network/ble_unsupported.go",
+   "line": 58,
+   "conf": 0.39999999999999997,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 4,
+   "examples": [
+    {
+     "file": "session/session_completers.go",
+     "line": 56,
+     "code": "s.BLE.EachDevice(func(mac string, dev *network.BLEDevice) {"
+    },
+    {
+     "file": "session/session_completers.go",
+     "line": 64,
+     "code": "s.HID.EachDevice(func(mac string, dev *network.HIDDevice) {"
+    }
+   ]
+  },
+  {
+   "rank": 313,
+   "rule": "orphaned_function",
+   "sym": "Start",
+   "file": "modules/graph/module.go",
+   "line": 323,
+   "conf": 0.3,
+   "loc": 15,
+   "oracle": "LIKELY_USED",
+   "decls": 47,
+   "examples": [
+    {
+     "file": "main.go",
+     "line": 49,
+     "code": "if err = sess.Start(); err != nil {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy.go",
+     "line": 58,
+     "code": "return mod.Start()"
+    },
+    {
+     "file": "modules/api_rest/api_rest.go",
+     "line": 121,
+     "code": "return mod.Start()"
+    }
+   ]
+  },
+  {
+   "rank": 556,
+   "rule": "orphaned_function",
+   "sym": "SetEncryptionIfOpen",
+   "file": "network/wifi_ap.go",
+   "line": 70,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/wifi/wifi.go",
+     "line": 721,
+     "code": "station.SetEncryptionIfOpen(enc, cipher, auth)"
+    },
+    {
+     "file": "network/wifi_ap.go",
+     "line": 71,
+     "code": "return ap.Station().SetEncryptionIfOpen(enc, cipher, auth)"
+    }
+   ]
+  },
+  {
+   "rank": 363,
+   "rule": "orphaned_function",
+   "sym": "Devices",
+   "file": "network/ble.go",
+   "line": 97,
+   "conf": 0.3,
+   "loc": 9,
+   "oracle": "LIKELY_USED",
+   "decls": 3,
+   "examples": [
+    {
+     "file": "modules/ble/ble_recon.go",
+     "line": 304,
+     "code": "for _, dev := range mod.Session.BLE.Devices() {"
+    },
+    {
+     "file": "modules/ble/ble_show.go",
+     "line": 72,
+     "code": "devices = mod.Session.BLE.Devices()"
+    },
+    {
+     "file": "modules/can/can_show.go",
+     "line": 38,
+     "code": "devices := mod.Session.CAN.Devices()"
+    }
+   ]
+  },
+  {
+   "rank": 362,
+   "rule": "orphaned_function",
+   "sym": "Update",
+   "file": "modules/utils/view_selector.go",
+   "line": 98,
+   "conf": 0.3,
+   "loc": 9,
+   "oracle": "LIKELY_USED",
+   "decls": 3,
+   "examples": [
+    {
+     "file": "modules/ble/ble_show.go",
+     "line": 68,
+     "code": "if err = mod.selector.Update(); err != nil {"
+    },
+    {
+     "file": "modules/caplets/caplets.go",
+     "line": 43,
+     "code": "return mod.Update()"
+    },
+    {
+     "file": "modules/hid/hid_show.go",
+     "line": 47,
+     "code": "if err = mod.selector.Update(); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 169,
+   "rule": "orphaned_function",
+   "sym": "showStatusBar",
+   "file": "modules/net_recon/net_show.go",
+   "line": 217,
+   "conf": 0.39999999999999997,
+   "loc": 12,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/net_recon/net_show.go",
+     "line": 270,
+     "code": "mod.showStatusBar()"
+    },
+    {
+     "file": "modules/wifi/wifi_show.go",
+     "line": 382,
+     "code": "mod.showStatusBar()"
+    }
+   ]
+  },
+  {
+   "rank": 85,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "js/crypto.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 29,
+   "oracle": "PROVEN_USED",
+   "decls": null,
+   "examples": [
+    {
+     "sym": "cryptoSha1",
+     "file": "js/init.go",
+     "line": 33,
+     "code": ": cryptoSha1,"
+    }
+   ]
+  },
+  {
+   "rank": 71,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "routing/update_darwin.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 45,
+   "oracle": "PROVEN_USED",
+   "decls": null,
+   "examples": [
+    {
+     "sym": "update",
+     "file": "routing/tables.go",
+     "line": 19,
+     "code": "return update()"
+    }
+   ]
+  },
+  {
+   "rank": 468,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/dhcp6_spoof/dhcp6_spoof.go",
+   "line": 72,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 41,
+   "examples": [
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 45,
+     "code": "if mod.Description() ==   {"
+    },
+    {
+     "file": "modules/api_rest/api_rest_test.go",
+     "line": 50,
+     "code": "if mod.Description() ==   {"
+    },
+    {
+     "file": "modules/ble/ble_recon_test.go",
+     "line": 95,
+     "code": "if mod.Description() ==   {"
+    }
+   ]
+  },
+  {
+   "rank": 114,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "core/doc.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 2,
+   "oracle": "NO_EVIDENCE",
+   "decls": null,
+   "examples": []
+  },
+  {
+   "rank": 501,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/https_proxy/https_proxy.go",
+   "line": 97,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 41,
+   "examples": [
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 45,
+     "code": "if mod.Description() ==   {"
+    },
+    {
+     "file": "modules/api_rest/api_rest_test.go",
+     "line": 50,
+     "code": "if mod.Description() ==   {"
+    },
+    {
+     "file": "modules/ble/ble_recon_test.go",
+     "line": 95,
+     "code": "if mod.Description() ==   {"
+    }
+   ]
+  },
+  {
+   "rank": 580,
+   "rule": "orphaned_function",
+   "sym": "Len",
+   "file": "modules/hid/hid_show_sort.go",
+   "line": 9,
+   "conf": 0.3,
+   "loc": 0,
+   "oracle": "NO_EVIDENCE",
+   "decls": 12,
+   "examples": []
+  },
+  {
+   "rank": 23,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "modules/packet_proxy/packet_proxy_linux.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 241,
+   "oracle": "PROVEN_USED",
+   "decls": null,
+   "examples": [
+    {
+     "sym": "PacketProxy",
+     "file": "modules/packet_proxy/packet_proxy_darwin.go",
+     "line": 11,
+     "code": "func NewPacketProxy(s *session.Session) *PacketProxy {"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "rule": "orphaned_function",
+   "sym": "SetText",
+   "file": "modules/zerogod/zeroconf/server.go",
+   "line": 202,
+   "conf": 0.6,
+   "loc": 3,
+   "oracle": "NO_EVIDENCE",
+   "decls": 1,
+   "examples": []
+  },
+  {
+   "rank": 153,
+   "rule": "orphaned_function",
+   "sym": "getRow",
+   "file": "modules/hid/hid_show.go",
+   "line": 20,
+   "conf": 0.39999999999999997,
+   "loc": 17,
+   "oracle": "LIKELY_USED",
+   "decls": 5,
+   "examples": [
+    {
+     "file": "modules/ble/ble_show.go",
+     "line": 145,
+     "code": "rows = append(rows, mod.getRow(dev, hasName))"
+    },
+    {
+     "file": "modules/can/can_show.go",
+     "line": 42,
+     "code": "rows = append(rows, mod.getRow(dev))"
+    },
+    {
+     "file": "modules/hid/hid_show.go",
+     "line": 107,
+     "code": "rows = append(rows, mod.getRow(dev))"
+    }
+   ]
+  },
+  {
+   "rank": 47,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "modules/wifi/wifi_bruteforce_linux.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 98,
+   "oracle": "PROVEN_USED",
+   "decls": null,
+   "examples": [
+    {
+     "sym": "wifiBruteforce",
+     "file": "modules/wifi/wifi_bruteforce.go",
+     "line": 149,
+     "code": "if authenticated, err := wifiBruteforce(mod, job); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 597,
+   "rule": "orphaned_function",
+   "sym": "Swap",
+   "file": "modules/net_recon/net_show_sort.go",
+   "line": 63,
+   "conf": 0.3,
+   "loc": 0,
+   "oracle": "LIKELY_USED",
+   "decls": 12,
+   "examples": [
+    {
+     "file": "modules/events_stream/events_stream.go",
+     "line": 378,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    },
+    {
+     "file": "modules/events_stream/stdout_ownership_test.go",
+     "line": 152,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    },
+    {
+     "file": "modules/events_stream/stdout_ownership_test.go",
+     "line": 225,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 180,
+   "rule": "orphaned_function",
+   "sym": "getClientOptions",
+   "file": "modules/ble/ble_options_linux.go",
+   "line": 8,
+   "conf": 0.39999999999999997,
+   "loc": 5,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/ble/ble_recon.go",
+     "line": 222,
+     "code": "if mod.gattDevice, err = gatt.NewDevice(getClientOptions(mod.deviceId)...); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 258,
+   "rule": "orphaned_function",
+   "sym": "Enable",
+   "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+   "line": 81,
+   "conf": 0.3,
+   "loc": 33,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/can/can_recon.go",
+     "line": 35,
+     "code": "mod.obd2.Enable(parseOBD)"
+    },
+    {
+     "file": "modules/http_proxy/http_proxy_base.go",
+     "line": 224,
+     "code": "p.Stripper.Enable(stripSSL)"
+    },
+    {
+     "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+     "line": 49,
+     "code": "strip.Enable(enabled)"
+    }
+   ]
+  },
+  {
+   "rank": 358,
+   "rule": "orphaned_function",
+   "sym": "Remove",
+   "file": "network/wifi.go",
+   "line": 143,
+   "conf": 0.3,
+   "loc": 10,
+   "oracle": "LIKELY_USED",
+   "decls": 7,
+   "examples": [
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 111,
+     "code": "defer os.Remove(tempFile.Name())"
+    },
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 147,
+     "code": "defer os.Remove(tempFile.Name())"
+    },
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 184,
+     "code": "defer os.Remove(tempFile.Name())"
+    }
+   ]
+  },
+  {
+   "rank": 315,
+   "rule": "orphaned_function",
+   "sym": "MarshalJSON",
+   "file": "session/module.go",
+   "line": 303,
+   "conf": 0.3,
+   "loc": 15,
+   "oracle": "LIKELY_USED",
+   "decls": 18,
+   "examples": [
+    {
+     "file": "network/lan_test.go",
+     "line": 68,
+     "code": "data, err := lan.MarshalJSON()"
+    },
+    {
+     "file": "network/meta_test.go",
+     "line": 21,
+     "code": "_, err := buildExampleMeta().MarshalJSON()"
+    },
+    {
+     "file": "network/wifi_test.go",
+     "line": 64,
+     "code": "json, err := exampleWiFi.MarshalJSON()"
+    }
+   ]
+  },
+  {
+   "rank": 452,
+   "rule": "orphaned_function",
+   "sym": "Author",
+   "file": "modules/arp_spoof/arp_spoof.go",
+   "line": 129,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 42,
+   "examples": [
+    {
+     "file": "core/banner_test.go",
+     "line": 31,
+     "code": "t.Fatalf( ,  , Author)"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 41,
+     "code": "if mod.Author() !=   {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 42,
+     "code": "t.Errorf( , mod.Author())"
+    }
+   ]
+  },
+  {
+   "rank": 550,
+   "rule": "orphaned_function",
+   "sym": "Author",
+   "file": "modules/zerogod/zerogod.go",
+   "line": 133,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 42,
+   "examples": [
+    {
+     "file": "core/banner_test.go",
+     "line": 31,
+     "code": "t.Fatalf( ,  , Author)"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 41,
+     "code": "if mod.Author() !=   {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 42,
+     "code": "t.Errorf( , mod.Author())"
+    }
+   ]
+  },
+  {
+   "rank": 441,
+   "rule": "orphaned_function",
+   "sym": "Push",
+   "file": "modules/syn_scan/syn_scan_event.go",
+   "line": 22,
+   "conf": 0.3,
+   "loc": 3,
+   "oracle": "LIKELY_USED",
+   "decls": 3,
+   "examples": [
+    {
+     "file": "modules/graph/graph.go",
+     "line": 100,
+     "code": "stack.Push(root)"
+    },
+    {
+     "file": "modules/graph/graph.go",
+     "line": 134,
+     "code": "stack.Push(right)"
+    },
+    {
+     "file": "modules/net_sniff/net_sniff_dns.go",
+     "line": 63,
+     "code": ").Push()"
+    }
+   ]
+  },
+  {
+   "rank": 309,
+   "rule": "orphaned_function",
+   "sym": "GetHeader",
+   "file": "modules/http_proxy/http_proxy_js_response.go",
+   "line": 100,
+   "conf": 0.3,
+   "loc": 16,
+   "oracle": "NO_EVIDENCE",
+   "decls": 2,
+   "examples": []
+  },
+  {
+   "rank": 372,
+   "rule": "orphaned_function",
+   "sym": "IsForwardingEnabled",
+   "file": "firewall/firewall_darwin.go",
+   "line": 70,
+   "conf": 0.3,
+   "loc": 8,
+   "oracle": "LIKELY_USED",
+   "decls": 5,
+   "examples": [
+    {
+     "file": "firewall/firewall.go",
+     "line": 4,
+     "code": "IsForwardingEnabled() bool"
+    },
+    {
+     "file": "firewall/firewall_darwin.go",
+     "line": 38,
+     "code": "firewall.forwarding = firewall.IsForwardingEnabled()"
+    },
+    {
+     "file": "firewall/firewall_linux.go",
+     "line": 36,
+     "code": "firewall.forwarding = firewall.IsForwardingEnabled()"
+    }
+   ]
+  },
+  {
+   "rank": 292,
+   "rule": "orphaned_function",
+   "sym": "Render",
+   "file": "session/prompt.go",
+   "line": 70,
+   "conf": 0.3,
+   "loc": 20,
+   "oracle": "LIKELY_USED",
+   "decls": 2,
+   "examples": [
+    {
+     "file": "modules/c2/c2.go",
+     "line": 348,
+     "code": "mod.stream.Render(&out, e)"
+    },
+    {
+     "file": "modules/events_stream/events_view.go",
+     "line": 145,
+     "code": "mod.Render(mod.output, e)"
+    },
+    {
+     "file": "session/session.go",
+     "line": 422,
+     "code": "p, _ := s.parseEnvTokens(s.Prompt.Render(s))"
+    }
+   ]
+  },
+  {
+   "rank": 305,
+   "rule": "orphaned_function",
+   "sym": "GetHeaders",
+   "file": "modules/http_proxy/http_proxy_js_response.go",
+   "line": 118,
+   "conf": 0.3,
+   "loc": 17,
+   "oracle": "NO_EVIDENCE",
+   "decls": 2,
+   "examples": []
+  },
+  {
+   "rank": 613,
+   "rule": "orphaned_function",
+   "sym": "Parameters",
+   "file": "session/module.go",
+   "line": 22,
+   "conf": 0.3,
+   "loc": 0,
+   "oracle": "PROVEN_USED",
+   "decls": 1,
+   "examples": [
+    {
+     "file": "modules/can/can_test.go",
+     "line": 286,
+     "code": "params := mod.Parameters()"
+    },
+    {
+     "file": "session/module.go",
+     "line": 297,
+     "code": "Parameters  map[string]*ModuleParam"
+    },
+    {
+     "file": "session/module.go",
+     "line": 310,
+     "code": "Parameters:  m.Parameters(),"
+    }
+   ]
+  },
+  {
+   "rank": 17,
+   "rule": "orphaned_function",
+   "sym": "Param",
+   "file": "session/module.go",
+   "line": 130,
+   "conf": 0.6,
+   "loc": 2,
+   "oracle": "NO_EVIDENCE",
+   "decls": 1,
+   "examples": []
+  },
+  {
+   "rank": 345,
+   "rule": "orphaned_function",
+   "sym": "Push",
+   "file": "modules/graph/stack.go",
+   "line": 16,
+   "conf": 0.3,
+   "loc": 11,
+   "oracle": "LIKELY_USED",
+   "decls": 3,
+   "examples": [
+    {
+     "file": "modules/graph/graph.go",
+     "line": 100,
+     "code": "stack.Push(root)"
+    },
+    {
+     "file": "modules/graph/graph.go",
+     "line": 134,
+     "code": "stack.Push(right)"
+    },
+    {
+     "file": "modules/net_sniff/net_sniff_dns.go",
+     "line": 63,
+     "code": ").Push()"
+    }
+   ]
+  },
+  {
+   "rank": 187,
+   "rule": "orphaned_function",
+   "sym": "GetSupportedFrequencies",
+   "file": "network/net_windows.go",
+   "line": 52,
+   "conf": 0.39999999999999997,
+   "loc": 3,
+   "oracle": "LIKELY_USED",
+   "decls": 3,
+   "examples": [
+    {
+     "file": "modules/wifi/wifi.go",
+     "line": 202,
+     "code": "freqs, err := network.GetSupportedFrequencies(mod.iface.Name())"
+    },
+    {
+     "file": "modules/wifi/wifi.go",
+     "line": 493,
+     "code": "} else if freqs, err = network.GetSupportedFrequencies(mod.iface.Name()); err != nil {"
+    },
+    {
+     "file": "modules/wifi/wifi.go",
+     "line": 689,
+     "code": "if freqs, err := network.GetSupportedFrequencies(ifName); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 53,
+   "rule": "orphaned_file",
+   "sym": null,
+   "file": "modules/wifi/wifi_fake_auth.go",
+   "line": 1,
+   "conf": 0.5,
+   "loc": 74,
+   "oracle": "PROVEN_USED",
+   "decls": null,
+   "examples": [
+    {
+     "sym": "startFakeAuth",
+     "file": "modules/wifi/wifi.go",
+     "line": 317,
+     "code": "return mod.startFakeAuth(bssid, client)"
+    }
+   ]
+  },
+  {
+   "rank": 213,
+   "rule": "orphaned_function",
+   "sym": "Author",
+   "file": "modules/packet_proxy/packet_proxy_linux.go",
+   "line": 86,
+   "conf": 0.39999999999999997,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 42,
+   "examples": [
+    {
+     "file": "core/banner_test.go",
+     "line": 31,
+     "code": "t.Fatalf( ,  , Author)"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 41,
+     "code": "if mod.Author() !=   {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 42,
+     "code": "t.Errorf( , mod.Author())"
+    }
+   ]
+  },
+  {
+   "rank": 443,
+   "rule": "orphaned_function",
+   "sym": "Write",
+   "file": "session/events.go",
+   "line": 48,
+   "conf": 0.3,
+   "loc": 3,
+   "oracle": "LIKELY_USED",
+   "decls": 4,
+   "examples": [
+    {
+     "file": "js/crypto.go",
+     "line": 22,
+     "code": "hasher.Write([]byte(arg.String()))"
+    },
+    {
+     "file": "js/data.go",
+     "line": 120,
+     "code": "_, err := gzipWriter.Write(uncompressedBytes)"
+    },
+    {
+     "file": "js/fs.go",
+     "line": 106,
+     "code": "_, err = file.Write([]byte(data))"
+    }
+   ]
+  },
+  {
+   "rank": 351,
+   "rule": "orphaned_function",
+   "sym": "Start",
+   "file": "modules/dns_proxy/dns_proxy_base.go",
+   "line": 217,
+   "conf": 0.3,
+   "loc": 10,
+   "oracle": "LIKELY_USED",
+   "decls": 47,
+   "examples": [
+    {
+     "file": "main.go",
+     "line": 49,
+     "code": "if err = sess.Start(); err != nil {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy.go",
+     "line": 58,
+     "code": "return mod.Start()"
+    },
+    {
+     "file": "modules/api_rest/api_rest.go",
+     "line": 121,
+     "code": "return mod.Start()"
+    }
+   ]
+  },
+  {
+   "rank": 515,
+   "rule": "orphaned_function",
+   "sym": "Name",
+   "file": "modules/net_recon/net_recon.go",
+   "line": 69,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 46,
+   "examples": [
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 19,
+     "code": "t.Errorf( , name, cap.Name)"
+    },
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 111,
+     "code": "defer os.Remove(tempFile.Name())"
+    },
+    {
+     "file": "caplets/caplet_test.go",
+     "line": 114,
+     "code": "cap := NewCaplet( , tempFile.Name(), 100)"
+    }
+   ]
+  },
+  {
+   "rank": 581,
+   "rule": "orphaned_function",
+   "sym": "Swap",
+   "file": "modules/hid/hid_show_sort.go",
+   "line": 10,
+   "conf": 0.3,
+   "loc": 0,
+   "oracle": "LIKELY_USED",
+   "decls": 12,
+   "examples": [
+    {
+     "file": "modules/events_stream/events_stream.go",
+     "line": 378,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    },
+    {
+     "file": "modules/events_stream/stdout_ownership_test.go",
+     "line": 152,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    },
+    {
+     "file": "modules/events_stream/stdout_ownership_test.go",
+     "line": 225,
+     "code": "if fp := mod.outputFile.Swap(nil); fp != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 469,
+   "rule": "orphaned_function",
+   "sym": "Author",
+   "file": "modules/dhcp6_spoof/dhcp6_spoof.go",
+   "line": 76,
+   "conf": 0.3,
+   "loc": 2,
+   "oracle": "LIKELY_USED",
+   "decls": 42,
+   "examples": [
+    {
+     "file": "core/banner_test.go",
+     "line": 31,
+     "code": "t.Fatalf( ,  , Author)"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 41,
+     "code": "if mod.Author() !=   {"
+    },
+    {
+     "file": "modules/any_proxy/any_proxy_test.go",
+     "line": 42,
+     "code": "t.Errorf( , mod.Author())"
+    }
+   ]
+  }
+ ]
+}

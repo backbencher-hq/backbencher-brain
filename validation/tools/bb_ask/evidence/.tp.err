@@ -1,0 +1,5 @@
+  batch=1: 0.18 vectors/s, 0 err
+  batch=8: 1.11 vectors/s, 0 err
+  batch=32: 4.38 vectors/s, 0 err
+  batch=64: 7.36 vectors/s, 0 err
+  batch=100: 7.96 vectors/s, 0 err

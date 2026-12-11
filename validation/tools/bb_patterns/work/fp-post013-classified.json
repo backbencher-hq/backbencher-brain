@@ -1,0 +1,1262 @@
+[
+ {
+  "symbol": "mapOrNull",
+  "file": "lib/features/brand/models/distribution_point.freezed.dart",
+  "line": 180,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/features/orders/cubit/business_order_cubit.freezed.dart",
+   "line": 151,
+   "text": "@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _BusinessOrderState value)?  "
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "watchCountdown",
+  "file": "lib/repositories/connections/countdown/countdown_repository_impl.dart",
+  "line": 131,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/repositories/connections/countdown/countdown_repository.dart",
+   "line": 13,
+   "text": "Stream<CountdownSession?> watchCountdown(String sessionId);"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 397,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "updateBrand",
+  "file": "lib/features/brand/services/brand_service.dart",
+  "line": 252,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/features/brand/repositories/brand_repository.dart",
+   "line": 76,
+   "text": "Future<BrandProfile> updateBrand("
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/user/connections/challenge_games.dart",
+  "line": 96,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "initialize",
+  "file": "lib/services/analytics/user_analytics_service.dart",
+  "line": 327,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/system_tiered_index.py",
+   "line": 243,
+   "text": "'manage', 'connect', 'sync', 'initialize', 'configure'"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "bare",
+  "file": "_dev/m95_3011_application_thread_probe.js",
+  "line": 134,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 268,
+   "text": "Checks both qualified (pool.query) and bare (rpc) names."
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "onCapacityChanged",
+  "file": "_dev/m95_3000_visual_matrix.dart",
+  "line": 161,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 519,
+   "text": "Future<void> onCapacityChanged(MmsPartyScope? previous) async {"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/services/mms/mms_party_scope.dart",
+  "line": 193,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/pms/earnings_dashboard_screen.dart",
+  "line": 626,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 935,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/models/ems/fraud_flag.dart",
+  "line": 383,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/features/brand/widgets/campaign_performance_chart.dart",
+  "line": 48,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "createOrder",
+  "file": "lib/services/oms/order_service.dart",
+  "line": 175,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/cross_system_understanding_engine.py",
+   "line": 438,
+   "text": "entry_points=['OMS.createOrder'],"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/pms/payouts_screen.dart",
+  "line": 745,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "formatAmount",
+  "file": "lib/services/currency/currency_service.dart",
+  "line": 228,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/bloc/pms/earnings_cubit.dart",
+   "line": 240,
+   "text": "'Loaded earnings: available=${earnings.available.formatAmount()}, '"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "hex",
+  "file": "_dev/m17b_3071_midpoint.mjs",
+  "line": 65,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/sentinel.py",
+   "line": 109,
+   "text": "'msg': 'Hardcoded hex color \u2014 use context.pcExt',"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/services/mms/mms_attachment_preparer.dart",
+  "line": 222,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "call",
+  "file": "lib/features/brand/cubit/brand_state.freezed.dart",
+  "line": 664,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/ci/check_layer_violations.dart",
+   "line": 229,
+   "text": "'\ud83d\udd27 To fix: Move service calls to BLoC/Cubit, then call via context.read<>()',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "Create",
+  "file": "windows/runner/win32_window.h",
+  "line": 37,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/ultimate_brutal_stress_test_cross_system.py",
+   "line": 147,
+   "text": "\"\"\"Test 2: Memory Pressure Volcano - Create/destroy engines rapidly\"\"\""
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/widgets/connections/type_defaults/type_specific_config_fields.dart",
+  "line": 245,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "cleanup",
+  "file": "functions/scripts/e2e_support_seed.js",
+  "line": 141,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 632,
+   "text": "print('\u274c English source files not found, skipping cleanup');"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/widgets/connections/common/participant_management_panel.dart",
+  "line": 360,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "reviews",
+  "file": "lib/services/api/api_endpoints.dart",
+  "line": 742,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/cross_system_understanding_engine.py",
+   "line": 416,
+   "text": "{'step': 4, 'system': 'BMS', 'action': 'Admin reviews and approves business'},"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "toJson",
+  "file": "lib/models/mms/mms_api_models.dart",
+  "line": 88,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 297,
+   "text": "'noSuchMethod', 'runtimeType', 'toJson', 'fromJson',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 5380,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "clearPaymentError",
+  "file": "lib/features/orders/cubit/order_cubit.dart",
+  "line": 632,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/features/orders/cubit/order_cubit.dart",
+   "line": 642,
+   "text": "void clearPaymentError() {"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "getApprovedBusinessesByCategory",
+  "file": "lib/repositories/discovery/approved_business_discovery_repository.dart",
+  "line": 472,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/repositories/discovery/approved_business_discovery_repository.dart",
+   "line": 31,
+   "text": "Future<List<ApprovedBusiness>> getApprovedBusinessesByCategory({"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "initialize",
+  "file": "lib/services/security/security_service.dart",
+  "line": 271,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/system_tiered_index.py",
+   "line": 243,
+   "text": "'manage', 'connect', 'sync', 'initialize', 'configure'"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "cleanup",
+  "file": "_dev/m17_bare_profile_check.js",
+  "line": 44,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 632,
+   "text": "print('\u274c English source files not found, skipping cleanup');"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/disc/business_detail/widgets/content_sections.dart",
+  "line": 1169,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 759,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "createPaymentIntentWithCustomer",
+  "file": "lib/services/pms/stripe_service.dart",
+  "line": 936,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/bloc/pms/stripe_payment_cubit.dart",
+   "line": 296,
+   "text": "final result = await _stripeService.createPaymentIntentWithCustomer("
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "createState",
+  "file": "lib/features/wallet/two_factor/screens/widgets/setup_recovery_codes_step.dart",
+  "line": 41,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "setup_logging",
+  "file": "tools/brain/architectural_impact_radar.py",
+  "line": 38,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/system_interaction_analyzer.py",
+   "line": 27,
+   "text": "def setup_logging():"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "createState",
+  "file": "lib/features/wallet/bank_account/verify_bank_account_screen.dart",
+  "line": 49,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/ads/widgets/ad_filter_tabs.dart",
+  "line": 93,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/services/json/safe_json_parser.dart",
+  "line": 38,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "createState",
+  "file": "lib/ui/screens/business/inventory/inventory_filter_sheet.dart",
+  "line": 24,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 1374,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "requirePg",
+  "file": "_dev/m95_2996_postgres_proof.js",
+  "line": 41,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "_dev/m95_2989_postgres_proof.js",
+   "line": 41,
+   "text": "function requirePg() {"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "validateRequest",
+  "file": "functions/routes/refund_routes.js",
+  "line": 124,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/taint_analyzer.py",
+   "line": 71,
+   "text": "'validateRequest', 'sanitizeInput', 'verifyToken', 'validateSchema',"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "syncWithState",
+  "file": "lib/services/connections/synchronizer/audio_player_service_impl.dart",
+  "line": 184,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/services/connections/synchronizer/audio_player_service.dart",
+   "line": 76,
+   "text": "Future<void> syncWithState(MusicSyncState state);"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/auth/email_verification_screen.dart",
+  "line": 193,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "beforeSend",
+  "file": "website/sentry.edge.config.ts",
+  "line": 27,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/main.dart",
+   "line": 182,
+   "text": "options.beforeSend = (SentryEvent event, Hint hint) {"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "isFavorite",
+  "file": "lib/bloc/user/favorites_bloc.dart",
+  "line": 74,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/bloc/user/favorites_bloc.dart",
+   "line": 104,
+   "text": "final bool isFavorite;"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "createState",
+  "file": "lib/ui/widgets/connections/reactions/floating_reaction.dart",
+  "line": 17,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/dead_code_analyzer.py",
+   "line": 61,
+   "text": "'didChangeDependencies', 'createState', 'deactivate',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/user/connections/user_synchronizer_screen.dart",
+  "line": 132,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "initState",
+  "file": "lib/ui/screens/auth/contact_support_screen.dart",
+  "line": 875,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/ci/check_async_safety.dart",
+   "line": 133,
+   "text": "'Async in field initializer - WILL crash. Move to initState().',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "dispose",
+  "file": "lib/features/wms/widgets/social_links_editor.dart",
+  "line": 431,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/ci/check_async_safety.dart",
+   "line": 52,
+   "text": "reason: 'Timer should be stored for cancellation in dispose()',"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/core/performance/widget_profiler.dart",
+  "line": 242,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 3856,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "fileReport",
+  "file": "_dev/m95_3004_visual_matrix.dart",
+  "line": 201,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 477,
+   "text": "Future<MmsReportOutcome> fileReport("
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/business_settings_tab.dart",
+  "line": 2163,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "toString",
+  "file": "lib/models/business/business_models.dart",
+  "line": 659,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "translate.dart",
+   "line": 684,
+   "text": "final enText = enArb[key]?.toString() ?? '';"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "retryPendingSends",
+  "file": "_dev/m95_3002_visual_matrix.dart",
+  "line": 147,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "lib/repositories/mms/mms_repository_impl.dart",
+   "line": 324,
+   "text": "Future<List<MmsSendOutcome>> retryPendingSends(MmsPartyScope scope) async {"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "build",
+  "file": "lib/ui/screens/business/website_analytics_screen.dart",
+  "line": 1185,
+  "rule": "orphaned_function",
+  "site": {
+   "file": "tools/brain/performance_analyzer.py",
+   "line": 28,
+   "text": "BUILD_COMPLEXITY_THRESHOLD = 10  # Flutter build() methods"
+  },
+  "klass": "generic-or-lifecycle-name (collision)"
+ },
+ {
+  "symbol": "PaymentProvider",
+  "file": "functions/services/payment_providers/base.js",
+  "line": 61,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/models/wallet/payment_provider.dart",
+   "line": 57,
+   "text": "class PaymentProvider extends Equatable {"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "BrutalStressTester",
+  "file": "tools/brain/brutal_stress_test_context_ranker.py",
+  "line": 34,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "tools/brain/brutal_stress_test.py",
+   "line": 46,
+   "text": "class BrutalStressTester:"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "_LoadingShimmer",
+  "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+  "line": 952,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "DiscoveryRouteEtaBar",
+  "file": "lib/ui/widgets/disc/discovery/discovery_route_eta_bar.dart",
+  "line": 11,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/disc/discovery/discovery_route_eta_bar.dart",
+   "line": 18,
+   "text": "const DiscoveryRouteEtaBar({"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_CloseButton",
+  "file": "lib/ui/widgets/mms/report_sheet.dart",
+  "line": 411,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/mms/report_sheet.dart",
+   "line": 298,
+   "text": "const _CloseButton(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "GeneratedPluginRegistrant",
+  "file": "ios/Runner/GeneratedPluginRegistrant.m",
+  "line": 219,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "ios/Runner/AppDelegate.swift",
+   "line": 10,
+   "text": "GeneratedPluginRegistrant.register(with: self)"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "string",
+  "file": "functions/services/notification_queue_service.js",
+  "line": 75,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "DisputeCubit",
+  "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+  "line": 38,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/features/wallet/dispute/cubit/dispute_cubit.dart",
+   "line": 43,
+   "text": "DisputeCubit({required IDisputeService service})"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "JobPosting",
+  "file": "website/src/types/database.ts",
+  "line": 839,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "tools/brain/cross_system_understanding_engine.py",
+   "line": 196,
+   "text": "key_entities=['Website', 'Page', 'Template', 'JobPosting'],"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "string",
+  "file": "functions/services/user_segmentation_service.js",
+  "line": 30,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "MapBottomControls",
+  "file": "lib/ui/widgets/location/location_map_view.dart",
+  "line": 756,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/location/location_map_view.dart",
+   "line": 764,
+   "text": "const MapBottomControls({"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_LoadingShimmer",
+  "file": "lib/ui/screens/business/connections/session_history_detail_screen.dart",
+  "line": 1185,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "DiscoveryFilterInfo",
+  "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+  "line": 13,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/disc/discovery/discovery_filter_info.dart",
+   "line": 19,
+   "text": "const DiscoveryFilterInfo({"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_AnalyticsSkeleton",
+  "file": "lib/ui/screens/business/website_analytics_screen.dart",
+  "line": 610,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/website_analytics_screen.dart",
+   "line": 140,
+   "text": "return const _AnalyticsSkeleton();"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_Skeleton",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 551,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 148,
+   "text": "return _Skeleton(media: media, maxEdge: widget.maxEdge);"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "ProfiledWidget",
+  "file": "lib/core/performance/widget_profiler.dart",
+  "line": 235,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/core/performance/widget_profiler.dart",
+   "line": 239,
+   "text": "const ProfiledWidget({super.key, required this.name, required this.child});"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "StripeService",
+  "file": "functions/services/stripe_service.js",
+  "line": 160,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "tools/brain/test_smart_test_generation_engine.py",
+   "line": 101,
+   "text": "'[\"StripeService.charge\", \"WalletService.debit\", \"NotificationService.send\"]', NULL, 'method')"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "MockResizeObserver",
+  "file": "website/jest.setup.tsx",
+  "line": 97,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "website/jest.setup.tsx",
+   "line": 106,
+   "text": "value: MockResizeObserver,"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_EmptyThread",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 979,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/mms/thread_screen.dart",
+   "line": 671,
+   "text": "return const _EmptyThread();"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "TwoFactorService",
+  "file": "functions/services/two_factor_service.js",
+  "line": 216,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/features/wallet/two_factor/screens/two_factor_verify_screen.dart",
+   "line": 89,
+   "text": "service: TwoFactorService("
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_LoadingWidget",
+  "file": "lib/ui/screens/ens/notification_inbox_screen.dart",
+  "line": 131,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/ens/notification_inbox_screen.dart",
+   "line": 69,
+   "text": "ENSInitial() || ENSLoading() => const _LoadingWidget(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_ShimmerFill",
+  "file": "lib/ui/widgets/mms/attachment_tile.dart",
+  "line": 288,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 228,
+   "text": "progress == null ? child : const _ShimmerFill(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "string",
+  "file": "functions/services/ml_model_service.js",
+  "line": 28,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_DashboardCtaBanner",
+  "file": "lib/ui/screens/business/website_settings_screen.dart",
+  "line": 993,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/website_settings_screen.dart",
+   "line": 376,
+   "text": "const _DashboardCtaBanner(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "ValidateContent",
+  "file": "lib/bloc/content/content_event.dart",
+  "line": 93,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/bloc/content/content_bloc.dart",
+   "line": 54,
+   "text": "on<ValidateContent>(_onValidateContent);"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_LoadingState",
+  "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+  "line": 597,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/ems/employee_payments_screen.dart",
+   "line": 158,
+   "text": "EmployeePaymentsStatus.loading => const _LoadingState(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_CapacitiesUnavailable",
+  "file": "lib/bloc/mms/capacity_cubit.dart",
+  "line": 124,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/bloc/mms/capacity_cubit.dart",
+   "line": 67,
+   "text": "await _loadDegraded(const _CapacitiesUnavailable());"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_EmptyState",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 675,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/features/wallet/withdraw/widgets/withdraw_bank_step.dart",
+   "line": 133,
+   "text": "return _EmptyState();"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_DownloadButtonSection",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 384,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/features/wallet/statement/statement_download_screen.dart",
+   "line": 90,
+   "text": "bottomNavigationBar: const _DownloadButtonSection(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_EarningsDashboardView",
+  "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+  "line": 101,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+   "line": 76,
+   "text": "child: const _EarningsDashboardView(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "string",
+  "file": "functions/services/ab_testing_service.js",
+  "line": 21,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "SemanticImage",
+  "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+  "line": 209,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/common/semantic_wrappers.dart",
+   "line": 237,
+   "text": "const SemanticImage.network({"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "string",
+  "file": "functions/services/rate_limiting_service.js",
+  "line": 45,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "scripts/export_ml_training_data.js",
+   "line": 130,
+   "text": "const features = typeof row.features === 'string'"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_LoadingShimmer",
+  "file": "lib/ui/screens/user/connections/nearby_sessions_discovery_screen.dart",
+  "line": 806,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_Skeleton",
+  "file": "lib/ui/screens/mms/thread_screen.dart",
+  "line": 483,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/mms/attachment_tile.dart",
+   "line": 148,
+   "text": "return _Skeleton(media: media, maxEdge: widget.maxEdge);"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_LoadingIndicator",
+  "file": "lib/ui/screens/user/connections/session_preview_screen.dart",
+  "line": 414,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/ems/discovery_settings_screen.dart",
+   "line": 143,
+   "text": "DiscoveryStatus.loading => const _LoadingIndicator(),"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "SearchResult",
+  "file": "lib/models/location/location_models.dart",
+  "line": 110,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "tools/brain/semantic_embeddings.py",
+   "line": 71,
+   "text": "class SearchResult:"
+  },
+  "klass": "cross-language tool/probe mention"
+ },
+ {
+  "symbol": "_NoMatches",
+  "file": "lib/ui/screens/mms/inbox_screen.dart",
+  "line": 419,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/mms/inbox_screen.dart",
+   "line": 363,
+   "text": "if (state.hasNoMatches) return const _NoMatches();"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_DateHeaderShimmer",
+  "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+  "line": 68,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/widgets/wallet/transaction_shimmer.dart",
+   "line": 54,
+   "text": "const _DateHeaderShimmer(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "ReportType",
+  "file": "lib/models/location/location_models.dart",
+  "line": 129,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/models/location/location_models.dart",
+   "line": 136,
+   "text": "const ReportType(this.displayName, this.icon);"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "SessionDisconnected",
+  "file": "lib/bloc/connections/session/connection_session_event.dart",
+  "line": 381,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/bloc/connections/session/connection_session_event.dart",
+   "line": 384,
+   "text": "const SessionDisconnected(this.sessionId);"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_EmptyQueueView",
+  "file": "lib/ui/screens/user/connections/queue_screen.dart",
+  "line": 365,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/user/connections/queue_screen.dart",
+   "line": 285,
+   "text": "? const _EmptyQueueView()"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_StatementDownloadView",
+  "file": "lib/features/wallet/statement/statement_download_screen.dart",
+  "line": 37,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/features/wallet/statement/statement_download_screen.dart",
+   "line": 27,
+   "text": "child: const _StatementDownloadView(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "_PaymentMethodsContent",
+  "file": "lib/ui/screens/pms/payment_methods_screen.dart",
+  "line": 66,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/pms/payment_methods_screen.dart",
+   "line": 60,
+   "text": "child: const _PaymentMethodsContent(),"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "MockIntersectionObserver",
+  "file": "website/jest.setup.tsx",
+  "line": 84,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "website/jest.setup.tsx",
+   "line": 93,
+   "text": "value: MockIntersectionObserver,"
+  },
+  "klass": "same-file consumer"
+ },
+ {
+  "symbol": "BusinessCard",
+  "file": "lib/ui/widgets/business/business_card.dart",
+  "line": 70,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "website/src/app/[locale]/(marketing)/_components/showcase-section.tsx",
+   "line": 42,
+   "text": "function BusinessCard({ business, visitLabel }: { business: ShowcaseBusiness; visitLabel: string }) {"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "_LoadingShimmer",
+  "file": "lib/ui/screens/user/connections/user_session_history_screen.dart",
+  "line": 952,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+   "line": 72,
+   "text": "SessionAnalyticsInitial() => const _LoadingShimmer(),"
+  },
+  "klass": "real cross-file consumer the index missed"
+ },
+ {
+  "symbol": "GeneratedPluginRegistrant",
+  "file": "ios/Runner/GeneratedPluginRegistrant.h",
+  "line": 14,
+  "rule": "orphaned_class",
+  "site": {
+   "file": "ios/Runner/AppDelegate.swift",
+   "line": 10,
+   "text": "GeneratedPluginRegistrant.register(with: self)"
+  },
+  "klass": "real cross-file consumer the index missed"
+ }
+]

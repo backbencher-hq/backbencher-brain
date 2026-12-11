@@ -1,0 +1,1 @@
+\.[ \t]*createSession[ \t]*[(<]

@@ -1,0 +1,323 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 73ms [plan=linear largest-intermediate=7]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 3 relationships (0 patterns) in 17ms
+        ⚠ context 100% of 3 reachable rows (4 sources dangle), 4 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 5ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(2ms) + health(20ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 38ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 3 symbols are indexed.
+    ❌ Import Resolution: 1 of 1 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 100% (1 of 1), produced by a different pass over different rows. A 100-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 21ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 1 of 1 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 2 contains + 0 structural
+  ✓ resolved in 51ms [plan=linear largest-intermediate=3]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 3 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 3 reachable rows (1 sources dangle), 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(8ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 3 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3 row(s) of 3 symbol(s) in 7ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+A1: VERIFIED (9/7 passed, 2 negatives)
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 1 of 1 unscoped bare-leaf bindings
+  ✓ resolved in 84ms [plan=linear largest-intermediate=2]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 5ms
+        ⚠ 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(6ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 7ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+A2: VERIFIED (9/6 passed, 3 negatives)
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 31ms [plan=linear largest-intermediate=2]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 5ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 5ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(6ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  ⚠️  Index health: 74% — 5 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Taint Flow Population: brain_security_flow is EMPTY (0 rows) while 1 relationships exist and 100% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".
+    ❌ Relationship Phase Outcome: 100% of edges (1 of 1) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 9ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+A3: VERIFIED (2/1 passed, 1 negatives)
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 37ms [plan=linear largest-intermediate=4]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 1 reachable rows (3 sources dangle), 3 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(6ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Import Resolution: 1 of 1 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 100% (1 of 1), produced by a different pass over different rows. A 100-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 1 symbol(s), 0 package name(s) of 1 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 7ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 0ms
+A4: VERIFIED (3/3 passed, 0 negatives)
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 27ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 3ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(4ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 1 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 5ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+[brain] preparing the parallel worker pool (60 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 466ms [plan=linear largest-intermediate=1200]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 22ms
+        ⚠ 1,200 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 37ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(7ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 25ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 1200 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1,200 row(s) of 1,200 symbol(s) in 38ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 14ms
+A5: VERIFIED (4/4 passed, 0 negatives)
+[brain] preparing the parallel worker pool (44 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 49 of 49 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 547 contains + 27 structural
+        java override self-edge: withdrew 32 of 48 (cross-symbol 16)
+        js same-file preference: rebound 3 of 335
+  ✓ resolved in 1499ms [plan=linear largest-intermediate=946]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 2,032 relationships (66 patterns) in 335ms
+        patterns: override 48 · factory_consumer 15 · observer 3
+        ⚠ context 100% of 2,032 reachable rows (204 sources dangle), 204 dangling sources, 548 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 49ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(8ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 60ms
+  ⚠️  Index health: 74% — 5 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 595 symbols are indexed.
+    ❌ Import Resolution: 5 of 5 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 64 of 69 import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 10% (7 of 69), produced by a different pass over different rows. The two agree within the expected band.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 6ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 64 package name(s) of 69 row(s) — 5 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 595 row(s) of 595 symbol(s) in 22ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 21ms
+A6: VERIFIED (3/3 passed, 0 negatives)
+A7: VERIFIED (11/10 passed, 1 negatives)
+A8: VERIFIED (8/7 passed, 1 negatives)
+[INFO] [00:29:31] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:31] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [00:29:32] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:32] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:32] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"4f4d8589","danglingSources":4,"totalRelationships":7}
+[INFO] [00:29:32] [project-health] project health computed {"projectId":"4f4d8589c029eab8432b56f6ba4fb290cb5cfd77","complexityScore":95,"maintainabilityScore":77,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+[INFO] [00:29:32] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:32] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":1,"types":1}
+[INFO] [00:29:33] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [00:29:33] [parallel-indexer] override companion (ruby): 1 owners, 0 file(s) re-analyzed, 0 reapplied, 0 confirmed, 0 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 0 unconfirmed id(s)
+[WARN] [00:29:33] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:33] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"4580cb0f","danglingSources":1,"totalRelationships":4}
+[INFO] [00:29:33] [project-health] project health computed {"projectId":"4580cb0f81e3abe0e1a895fda9b8261b16d24b63","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:29:34] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:34] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":1,"types":0}
+[INFO] [00:29:34] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:29:35] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:35] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:35] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"d92dab78","danglingSources":2,"totalRelationships":2}
+[INFO] [00:29:35] [project-health] project health computed {"projectId":"d92dab78bf0111bf61c4e2c4cc290ea401539a98","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":2,"bottlenecks":0}
+[INFO] [00:29:36] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:36] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:29:37] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:37] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:37] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"ff7a46d9","danglingSources":1,"totalRelationships":1}
+[INFO] [00:29:37] [project-health] project health computed {"projectId":"ff7a46d9c04df393d7d4dd636b45b22d70d3b72a","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:29:37] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:37] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [00:29:38] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:38] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:38] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"193dad98","danglingSources":3,"totalRelationships":4}
+[INFO] [00:29:38] [project-health] project health computed {"projectId":"193dad981cab618c8ac67adc4779b95b3a504316","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:29:39] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:39] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:29:40] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:40] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:40] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"b8a3d541","danglingSources":1,"totalRelationships":1}
+[INFO] [00:29:40] [project-health] project health computed {"projectId":"b8a3d541a4306c999ce448d2bb7530ab739aaa5e","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:29:40] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:41] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":60,"types":0}
+[WARN] [00:29:45] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:29:47] [parallel-indexer] worker pool complete {"files":60,"workers":6,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:48] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:49] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"891f9894","danglingSources":1200,"totalRelationships":1200}
+[INFO] [00:29:49] [project-health] project health computed {"projectId":"891f98947053b2590b4e32c7f433440b0e5c4f3f","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+[INFO] [00:29:50] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:29:50] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":44,"types":45}
+[WARN] [00:29:54] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:29:56] [parallel-indexer] worker pool complete {"files":44,"workers":5,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:29:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:29:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:29:57] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [00:29:57] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [00:29:57] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_1785_cfsyyh5"}
+[INFO] [00:29:57] [parallel-indexer] override companion (ruby): 42 owners, 9 file(s) re-analyzed, 9 reapplied, 0 confirmed, 38 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 38 unconfirmed id(s)
+[INFO] [00:29:57] [parallel-indexer] override companion (ruby) CLAUSE 4 per id: 38 of 38 unconfirmed id(s) still below the floor, 0 MOVED to or above it, 0 absent from the store
+[INFO] [00:29:58] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":114,"pass":"deferred"}
+[WARN] [00:29:59] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"6c12680e","danglingSources":204,"totalRelationships":2236}
+[INFO] [00:29:59] [project-health] project health computed {"projectId":"6c12680e105f08de7d080393c0e973af2ed6d0cb","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+
+[exit 0 in 30004 ms]

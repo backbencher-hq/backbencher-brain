@@ -1,0 +1,9 @@
+<corpus-root>/mcp/backbencher-brain/src/intelligence/patterns/orphans.ts:642
+        `GROUP BY r.relationship_type, r.target_symbol_id, r.target_external`,
+                                                      ^
+
+ReferenceError: leafName is not defined
+    at detectOrphans (<corpus-root>/mcp/backbencher-brain/src/intelligence/patterns/orphans.ts:642:55)
+    at async <anonymous> (<corpus-root>/mcp/backbencher-brain/validation/tools/bb_patterns/work/engine-timing.mts:9:15)
+
+Node.js v22.22.1

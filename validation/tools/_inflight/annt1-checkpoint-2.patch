@@ -1,0 +1,541 @@
+diff --git a/validation/tools/bb_annotate/_diag.ts b/validation/tools/bb_annotate/_diag.ts
+new file mode 100644
+index 000000000..ef44901d2
+--- /dev/null
++++ b/validation/tools/bb_annotate/_diag.ts
+@@ -0,0 +1,22 @@
++import { getProjectId } from "../../../src/util/project-id"
++import { BrainDatabase } from "../../../src/brain/database"
++import { hover } from "../../../src/lsp/hover"
++
++async function main() {
++  const pid = getProjectId("validation/tools/bb_annotate/fixtures/multi")
++  const raw = await BrainDatabase.getRawInstance(pid as any)
++  const file = raw.prepare("SELECT id, path, relative_path FROM brain_file WHERE relative_path='src/app.ts'").get() as any
++  const syms = raw.prepare("SELECT id, name, qualified_name, line_start, line_end FROM brain_symbol WHERE project_id=? AND file_id=?").all(pid, file.id) as any[]
++  console.log("symbols in src/app.ts:")
++  for (const s of syms) console.log("  ", JSON.stringify(s.name), "qn=", JSON.stringify(s.qualified_name), "line", s.line_start)
++  const target = syms.find((s) => s.name === "handleRequest")
++  console.log("\ntarget:", JSON.stringify(target))
++  for (const ch of [2, 4, 8]) {
++    const h: any = await hover(raw, { filePath: file.path, position: { line: target.line_start - 1, character: ch } } as any)
++    const sec = String(h?.data?.annotationSection ?? "")
++    console.log(`char=${ch} sectionLen=${sec.length} hasNote=${sec.includes("note on qualified name")} section=${sec.slice(0,160).replace(/\n/g," | ")}`)
++  }
++  // All stored notes
++  console.log("\nstored notes:", JSON.stringify(raw.prepare("SELECT symbol_name, symbol_path FROM brain_annotation").all()))
++}
++main()
+diff --git a/validation/tools/bb_annotate/fixtures/multi/escape b/validation/tools/bb_annotate/fixtures/multi/escape
+new file mode 120000
+index 000000000..34ed534fa
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/escape
+@@ -0,0 +1 @@
++/etc
+\ No newline at end of file
+diff --git a/validation/tools/bb_annotate/fixtures/multi/lib/Thing.java b/validation/tools/bb_annotate/fixtures/multi/lib/Thing.java
+new file mode 100644
+index 000000000..26f48dbab
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/lib/Thing.java
+@@ -0,0 +1,10 @@
++package lib;
++
++public class Thing {
++    public int computeTotal(int[] items) {
++        int t = 0;
++        for (int i : items) t += i;
++        return t;
++    }
++    public static final String ONLY_JAVA = "java";
++}
+diff --git a/validation/tools/bb_annotate/fixtures/multi/lib/thing.go b/validation/tools/bb_annotate/fixtures/multi/lib/thing.go
+new file mode 100644
+index 000000000..477c4efc1
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/lib/thing.go
+@@ -0,0 +1,17 @@
++package lib
++
++func ComputeTotal(items []float64) float64 {
++	var total float64
++	for _, v := range items {
++		total += v
++	}
++	return total
++}
++
++type AccountService struct{}
++
++func (a *AccountService) HandleRequest(id string) string {
++	return "account:" + id
++}
++
++const OnlyGo = "go"
+diff --git a/validation/tools/bb_annotate/fixtures/multi/lib/thing.rs b/validation/tools/bb_annotate/fixtures/multi/lib/thing.rs
+new file mode 100644
+index 000000000..cb010e9ca
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/lib/thing.rs
+@@ -0,0 +1,13 @@
++pub fn compute_total(items: &[f64]) -> f64 {
++    items.iter().sum()
++}
++
++pub struct AccountService;
++
++impl AccountService {
++    pub fn handle_request(&self, id: &str) -> String {
++        format!("account:{}", id)
++    }
++}
++
++pub const ONLY_RUST: u32 = 1;
+diff --git a/validation/tools/bb_annotate/fixtures/multi/lib/util.py b/validation/tools/bb_annotate/fixtures/multi/lib/util.py
+new file mode 100644
+index 000000000..13848efc5
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/lib/util.py
+@@ -0,0 +1,14 @@
++def compute_total(items):
++    return sum(items)
++
++
++class AccountService:
++    def handle_request(self, account_id):
++        return f"account:{account_id}"
++
++
++ONLY_PYTHON = True
++
++
++def shared():
++    return "py"
+diff --git a/validation/tools/bb_annotate/fixtures/multi/src/app.ts b/validation/tools/bb_annotate/fixtures/multi/src/app.ts
+new file mode 100644
+index 000000000..d2768484f
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/src/app.ts
+@@ -0,0 +1,22 @@
++export class AccountService {
++  handleRequest(id: string): string {
++    return `account:${id}`
++  }
++}
++
++export interface Ledger {
++  post(amount: number): void
++}
++
++export function computeTotal(items: number[]): number {
++  return items.reduce((a, b) => a + b, 0)
++}
++
++// A name declared ONLY in this file.
++export const OnlyHere = 42
++
++// Shadow: a symbol named `Shared` declared in src/app.ts AND src/other.ts
++export function Shared(): string {
++  return "app"
++}
++
+diff --git a/validation/tools/bb_annotate/fixtures/multi/src/other.ts b/validation/tools/bb_annotate/fixtures/multi/src/other.ts
+new file mode 100644
+index 000000000..01fc775b8
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/multi/src/other.ts
+@@ -0,0 +1,13 @@
++// A name declared ONLY in this file — used to prove path-scoped reachability.
++export const OnlyThere = 7
++
++// Same NAME as in src/app.ts, different file: a note written under `Shared`
++// with a path must attach to THAT file's copy only.
++export function Shared(): string {
++  return "other"
++}
++
++// Nested: a qualified name the hover selects on.
++export class Outer {
++  inner(): void {}
++}
+diff --git a/validation/tools/bb_annotate/fixtures/unindexed/a.ts b/validation/tools/bb_annotate/fixtures/unindexed/a.ts
+new file mode 100644
+index 000000000..ef4c9d91a
+--- /dev/null
++++ b/validation/tools/bb_annotate/fixtures/unindexed/a.ts
+@@ -0,0 +1 @@
++export function lonely(): void {}
+diff --git a/validation/tools/bb_annotate/probe-boundary.ts b/validation/tools/bb_annotate/probe-boundary.ts
+new file mode 100644
+index 000000000..c4d55fce9
+--- /dev/null
++++ b/validation/tools/bb_annotate/probe-boundary.ts
+@@ -0,0 +1,171 @@
++// Boundary enforcement probe for bb_annotate (ANNT-001).
++//
++// THE PROPERTY: each declared bound is a REFUSAL, never a silent truncation, and the
++// boundary is exact — exactly `MAX` accepted, `MAX+1` refused. A note silently truncated
++// is corruption the author never sees, so every case asserts BOTH:
++//   (a) the tool's verdict (accepted / refused), and
++//   (b) what actually landed in the store, read back independently of the tool.
++//
++// Bounds under test: body 2000, toolIdentity 200, symbol 500, path 1024 (code points).
++// Run: BB_DATA_DIR=... npx tsx validation/tools/bb_annotate/probe-boundary.ts
++import { getProjectId } from "../../../src/util/project-id"
++import { BrainDatabase } from "../../../src/brain/database"
++
++const FIXTURE = "validation/tools/bb_annotate/fixtures/multi"
++
++let passed = 0
++let failed = 0
++const failures: string[] = []
++
++function check(name: string, ok: boolean, detail: string): void {
++  if (ok) {
++    passed++
++    console.log(`  PASS ${name}`)
++  } else {
++    failed++
++    failures.push(`${name}: ${detail}`)
++    console.log(`  FAIL ${name} — ${detail}`)
++  }
++}
++
++async function main(): Promise<void> {
++  const projectId = getProjectId(FIXTURE)
++  const raw = await BrainDatabase.getRawInstance(projectId as any)
++  console.log(`project ${projectId}  fixture ${FIXTURE}`)
++
++  const { handler } = await import("../../../src/mcp/tools/bb_annotate/handler")
++
++  const call = async (args: any) => {
++    const res: any = await handler(args, { projectId })
++    const text = String(res?.content?.[0]?.text ?? "")
++    const isError = res?.isError === true || res?.is_error === true
++    let json: any = null
++    try { json = JSON.parse(text) } catch { /* refusal is plain text */ }
++    return { text, isError, json }
++  }
++
++  // Independent read-back: never trust the tool's own echo of what it stored.
++  const storedBody = (symbol: string, path: string | null) => {
++    const row = raw
++      .prepare(
++        "SELECT body FROM brain_annotation WHERE project_id = ? AND symbol_name = ? AND COALESCE(symbol_path,'') = COALESCE(?,'')",
++      )
++      .get(projectId, symbol, path) as { body: string } | undefined
++    return row?.body ?? null
++  }
++
++  // ── body bound: 2000 ────────────────────────────────────────────────────────
++  console.log("\n[body 2000]")
++  const body2000 = "a".repeat(2000)
++  {
++    const r = await call({ symbol: "computeTotal", body: body2000 })
++    check("body=2000 accepted", !r.isError && r.json?.stored === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    const back = storedBody("computeTotal", null)
++    check(
++      "body=2000 stored at FULL length (no truncation)",
++      back !== null && [...back].length === 2000,
++      `stored len=${back === null ? "null" : [...back].length}`,
++    )
++    check("body=2000 echoed body equals input", r.json?.annotation?.body === body2000, "echo differs from input")
++  }
++  {
++    const r = await call({ symbol: "computeTotal", body: "a".repeat(2001) })
++    check("body=2001 REFUSED", r.isError === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    const txt = r.text.toLowerCase()
++    check("body=2001 refusal NAMES the limit", txt.includes("2000"), `text=${r.text.slice(0, 200)}`)
++    check("body=2001 refusal says 'refusal'/'truncation'", txt.includes("refus") || txt.includes("truncat"), `text=${r.text.slice(0, 200)}`)
++  }
++  {
++    // Code-point counting: an astral glyph is ONE character in the declared contract.
++    const bodyAstral2000 = "😀".repeat(2000) // 2000 code points, 4000 UTF-16 units
++    const r = await call({ symbol: "computeTotal", body: bodyAstral2000 })
++    check("body=2000 astral glyphs accepted (code-point counting)", !r.isError, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    const back = storedBody("computeTotal", null)
++    check("astral body stored at 2000 code points", back !== null && [...back].length === 2000, `stored cp=${back === null ? "null" : [...back].length}`)
++  }
++  {
++    const r = await call({ symbol: "computeTotal", body: "😀".repeat(2001) })
++    check("body=2001 astral glyphs REFUSED", r.isError === true, `isError=${r.isError}; a UTF-16 length check would see 4002`)
++  }
++  {
++    const r = await call({ symbol: "computeTotal", body: "   \n\t  " })
++    check("whitespace-only body REFUSED", r.isError === true, "an empty note must be a refusal, not a no-op")
++  }
++
++  // ── toolIdentity bound: 200 ─────────────────────────────────────────────────
++  console.log("\n[toolIdentity 200]")
++  {
++    const ti = "t".repeat(200)
++    const r = await call({ symbol: "handleRequest", body: "identity boundary 200", toolIdentity: ti })
++    check("toolIdentity=200 accepted", !r.isError && r.json?.stored === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    const row = raw
++      .prepare("SELECT tool_identity FROM brain_annotation WHERE project_id = ? AND symbol_name = ? AND COALESCE(symbol_path,'')=''")
++      .get(projectId, "handleRequest") as { tool_identity: string } | undefined
++    check("toolIdentity=200 stored at FULL length", row?.tool_identity === ti, `stored len=${row?.tool_identity?.length ?? "null"}`)
++  }
++  {
++    const r = await call({ symbol: "handleRequest", body: "too long identity", toolIdentity: "t".repeat(201) })
++    check("toolIdentity=201 REFUSED", r.isError === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    check("toolIdentity=201 refusal NAMES 200", r.text.includes("200"), r.text.slice(0, 200))
++  }
++  {
++    const r = await call({ symbol: "handleRequest", body: "control char identity", toolIdentity: "bb\nannotate" })
++    check("toolIdentity with line break REFUSED", r.isError === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++  }
++
++  // ── symbol bound: 500 ───────────────────────────────────────────────────────
++  console.log("\n[symbol 500]")
++  {
++    const sym = "s".repeat(500)
++    const r = await call({ symbol: sym, body: "symbol boundary 500" })
++    check("symbol=500 accepted", !r.isError && r.json?.stored === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    check("symbol=500 stored at FULL length", r.json?.annotation?.symbol_name === sym, `stored=${String(r.json?.annotation?.symbol_name).length}`)
++  }
++  {
++    const r = await call({ symbol: "s".repeat(501), body: "symbol boundary 501" })
++    check("symbol=501 REFUSED", r.isError === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    check("symbol=501 refusal NAMES 500", r.text.includes("500"), r.text.slice(0, 200))
++  }
++
++  // ── path bound: 1024 ────────────────────────────────────────────────────────
++  console.log("\n[path 1024]")
++  {
++    // A long path that does not exist in the index: stored faithfully, declared unmatched.
++    const p = "p".repeat(1024)
++    const r = await call({ symbol: "OnlyHere", body: "path boundary 1024", path: p })
++    check("path=1024 accepted (stored as given, unmatched declared)", !r.isError && r.json?.stored === true, `isError=${r.isError} text=${r.text.slice(0, 300)}`)
++    check("path=1024 editor=false declared", r.json?.surfacing?.editor === false, `editor=${r.json?.surfacing?.editor}`)
++    const back = raw
++      .prepare("SELECT symbol_path FROM brain_annotation WHERE project_id = ? AND symbol_name = 'OnlyHere'")
++      .get(projectId) as { symbol_path: string } | undefined
++    check("path=1024 stored at FULL length", back?.symbol_path === p, `stored len=${back?.symbol_path?.length ?? "null"}`)
++  }
++  {
++    const r = await call({ symbol: "OnlyHere", body: "path boundary 1025", path: "p".repeat(1025) })
++    check("path=1025 REFUSED", r.isError === true, `isError=${r.isError} text=${r.text.slice(0, 200)}`)
++    check("path=1025 refusal NAMES 1024", r.text.includes("1024"), r.text.slice(0, 200))
++  }
++
++  // ── absent required fields ──────────────────────────────────────────────────
++  console.log("\n[required]")
++  {
++    const r = await call({ body: "no symbol" })
++    check("missing symbol REFUSED", r.isError === true, `isError=${r.isError}`)
++  }
++  {
++    const r = await call({ symbol: "OnlyHere" })
++    check("missing body REFUSED", r.isError === true, `isError=${r.isError}`)
++  }
++
++  console.log(`\nBOUNDARY: ${passed} passed, ${failed} failed`)
++  if (failed > 0) {
++    console.log("FAILURES:")
++    for (const f of failures) console.log(`  - ${f}`)
++    process.exit(1)
++  }
++}
++
++main().catch((e) => {
++  console.error(e)
++  process.exit(2)
++})
+diff --git a/validation/tools/bb_annotate/probe-surfacing.ts b/validation/tools/bb_annotate/probe-surfacing.ts
+new file mode 100644
+index 000000000..11011f7c8
+--- /dev/null
++++ b/validation/tools/bb_annotate/probe-surfacing.ts
+@@ -0,0 +1,103 @@
++// Surfacing measurement probe for bb_annotate (ANNT-002).
++//
++// THE PROPERTY: `surfacing.editor` is a MEASUREMENT, not a promise. It must equal the
++// JOINT predicate every actual surface uses. The handler's statement says a note renders
++// "in the editor hover section AND graph badge". Those are TWO surfaces with DIFFERENT
++// predicates, so a single boolean cannot be true for both unless both agree.
++//
++// Method: write notes under (a) a simple name, (b) a qualified name, (c) a name+path,
++// then ask the REAL consumers whether each note surfaces:
++//   - hover:      src/lsp/hover.ts  (matches symbol_name = symbol.name OR qualified_name)
++//   - graph:      visualization-engine annotationOverlay (matches symbol_name = node.name)
++// A note the tool calls `editor: true` while the graph overlay drops it is a false claim.
++import { getProjectId } from "../../../src/util/project-id"
++import { BrainDatabase } from "../../../src/brain/database"
++
++const FIXTURE = "validation/tools/bb_annotate/fixtures/multi"
++
++let passed = 0, failed = 0
++const failures: string[] = []
++function check(name: string, ok: boolean, detail: string): void {
++  if (ok) { passed++; console.log(`  PASS ${name}`) }
++  else { failed++; failures.push(`${name}: ${detail}`); console.log(`  FAIL ${name} — ${detail}`) }
++}
++
++async function main(): Promise<void> {
++  const projectId = getProjectId(FIXTURE)
++  const raw = await BrainDatabase.getRawInstance(projectId as any)
++  const { handler } = await import("../../../src/mcp/tools/bb_annotate/handler")
++  const { visualizeProject } = await import("../../../src/intelligence/visualization/visualization-engine")
++
++  const call = async (args: any) => {
++    const res: any = await handler(args, { projectId })
++    return { isError: res?.isError === true, text: String(res?.content?.[0]?.text ?? ""), json: (() => { try { return JSON.parse(String(res?.content?.[0]?.text ?? "")) } catch { return null } })() }
++  }
++
++  // The REAL graph overlay predicate, lifted verbatim in behaviour: match symbol_name to
++  // node.name. We ask the engine itself rather than reimplement it.
++  const graphNotesFor = async (symbolName: string) => {
++    const res: any = await visualizeProject(projectId, { scope: "project", format: "json", maxNodes: 400, maxLinks: 4000 } as any)
++    const ov = res?.considered?.overlays?.annotations
++    if (!ov) return { present: false as const }
++    const hit = (ov.items ?? []).some((it: any) => it.name === symbolName)
++    return { present: true as const, notes: ov.notes, notesOnOtherPaths: ov.notesOnOtherPaths, hit }
++  }
++
++  // The REAL hover predicate: the SQL hover.ts issues.
++  const hoverSees = (symbolName: string, qualifiedName: string, relativePath: string, absPath: string) => {
++    const rows = raw.prepare(
++      "SELECT symbol_name, symbol_path, body FROM brain_annotation WHERE project_id = (SELECT project_id FROM brain_file WHERE relative_path = ?) AND (symbol_name = ? OR symbol_name = ?) AND (symbol_path IS NULL OR symbol_path = ? OR symbol_path = ?) ORDER BY time_updated DESC, id",
++    ).all(relativePath, symbolName, qualifiedName, relativePath, absPath) as any[]
++    return rows.map((r) => `${r.symbol_name}@[${r.symbol_path ?? "NULL"}]`)
++  }
++
++  // ── case 1: simple name, no path ─────────────────────────────────────────────
++  console.log("\n[case 1: simple name, no path — the documented happy path]")
++  {
++    const r = await call({ symbol: "computeTotal", body: "note on simple name" })
++    check("exact name declared editor:true", r.json?.surfacing?.editor === true, `editor=${r.json?.surfacing?.editor}`)
++    check("statement says it renders (hover+graph)", String(r.json?.surfacing?.statement).includes("renders"), r.json?.surfacing?.statement)
++    const seen = hoverSees("computeTotal", "lib.Thing.computeTotal", "lib/Thing.java", "/abs/lib/Thing.java")
++    check("hover predicate DOES show it", seen.length > 0, `hover rows=${JSON.stringify(seen)}`)
++  }
++
++  // ── case 2: qualified name — hover accepts it, graph overlay does not ───────
++  console.log("\n[case 2: qualified name — hover accepts, graph badge matches node.name only]")
++  {
++    const r = await call({ symbol: "AccountService.handleRequest", body: "note on qualified name" })
++    const editor = r.json?.surfacing?.editor
++    check("qualified name declared editor:true", editor === true, `editor=${editor} statement=${r.json?.surfacing?.statement}`)
++    const seen = hoverSees("handleRequest", "AccountService.handleRequest", "src/app.ts", "/abs/src/app.ts")
++    check("hover predicate DOES show it (qualified_name arm)", seen.length > 0, `hover rows=${JSON.stringify(seen)}`)
++    const g = await graphNotesFor("AccountService.handleRequest")
++    console.log(`    graph overlay: notes=${g.present ? g.notes : "n/a"} onOtherPaths=${g.present ? g.notesOnOtherPaths : "n/a"} hit=${g.present ? g.hit : "n/a"}`)
++    check(
++      "DECISIVE: editor:true must also mean the graph badge shows it",
++      !g.present || g.hit === true,
++      `tool said editor:true and the statement named the graph badge, but the graph overlay did not attach it (hit=${g.present ? g.hit : "n/a"}, notesOnOtherPaths=${g.present ? g.notesOnOtherPaths : "n/a"})`,
++    )
++  }
++
++  // ── case 3: name exists only in another file than the path ─────────────────
++  console.log("\n[case 3: name + path where the path does NOT declare the name]")
++  {
++    // `OnlyHere` is declared in src/app.ts only. Point at src/other.ts.
++    const r = await call({ symbol: "OnlyHere", body: "wrong file", path: "src/other.ts" })
++    check("editor:false when the path does not declare the name", r.json?.surfacing?.editor === false, `editor=${r.json?.surfacing?.editor}`)
++    check("fileMatched reported false", r.json?.surfacing?.fileMatched === false, `fileMatched=${r.json?.surfacing?.fileMatched}`)
++    check("reason names the file", String(r.json?.surfacing?.statement).includes("src/other.ts"), r.json?.surfacing?.statement)
++  }
++
++  // ── case 4: a name nowhere in the index ────────────────────────────────────
++  console.log("\n[case 4: a name the index does not publish]")
++  {
++    const r = await call({ symbol: "TotallyAbsentSymbol", body: "nowhere" })
++    check("editor:false for an unknown name", r.json?.surfacing?.editor === false, `editor=${r.json?.surfacing?.editor}`)
++    check("nameMatched false declared", r.json?.surfacing?.nameMatched === false, `nameMatched=${r.json?.surfacing?.nameMatched}`)
++    check("statement says NO surface will show it", String(r.json?.surfacing?.statement).toUpperCase().includes("NO EDITOR SURFACE"), r.json?.surfacing?.statement)
++  }
++
++  console.log(`\nSURFACING: ${passed} passed, ${failed} failed`)
++  if (failed) { for (const f of failures) console.log(`  - ${f}`); process.exit(1) }
++}
++main().catch((e) => { console.error(e); process.exit(2) })
+diff --git a/validation/tools/bb_annotate/verify-annotate-mcp-door.ts b/validation/tools/bb_annotate/verify-annotate-mcp-door.ts
+new file mode 100644
+index 000000000..5e4fd8ac0
+--- /dev/null
++++ b/validation/tools/bb_annotate/verify-annotate-mcp-door.ts
+@@ -0,0 +1,81 @@
++// verify-annotate-mcp-door.ts — §0.2 #3 + §0.9 for bb_annotate.
++//
++// The generic script/verify-mcp.ts never calls bb_annotate, so it proves nothing about
++// this tool. This gate spawns a REAL `bb mcp` over stdio, does the initialize handshake,
++// and exercises bb_annotate at the door with BOTH outcomes required:
++//   - a SUCCESS: a note written over the wire comes back with stored:true and lands in
++//     the store (read back independently through bb_annotations over the same door), and
++//   - a REFUSAL: body 2001 chars is refused at the door with a declared message.
++// Exit 0 only when every check passes.
++//
++// Run: BB_DATA_DIR=<workspace> bun run validation/tools/bb_annotate/verify-annotate-mcp-door.ts
++import { Client } from "@modelcontextprotocol/sdk/client/index.js"
++import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
++import { mkdirSync, writeFileSync } from "fs"
++import path from "path"
++
++let failures = 0
++function check(label: string, cond: boolean, detail = ""): void {
++  if (cond) console.log(`  ok: ${label}`)
++  else { failures++; console.log(`  FAIL: ${label} ${detail}`) }
++}
++
++const root = path.resolve("validation/tools/bb_annotate/fixtures/multi")
++mkdirSync(path.join(root, "src"), { recursive: true })
++
++const { getProjectId } = await import("../../../src/cli/index")
++const { indexProjectParallel } = await import("../../../src/ast/parallel-indexer")
++const pid = getProjectId(root)
++await indexProjectParallel(pid, root, {})
++console.log(`  indexed fixture (${pid.slice(0, 8)}) under BB_DATA_DIR=${process.env.BB_DATA_DIR}`)
++
++const entry = path.resolve("src/mcp/server.ts")
++const isBun = typeof Bun !== "undefined"
++const transport = new StdioClientTransport({
++  command: isBun ? "bun" : "npx",
++  args: isBun ? [entry, "--dir", root] : ["tsx", entry, "--dir", root],
++  cwd: process.cwd(),
++  // BB_DATA_DIR must survive into the child: the SDK's env allowlist drops it.
++  env: process.env as Record<string, string>,
++  stderr: "pipe",
++})
++const client = new Client({ name: "annt1-door", version: "1.0.0" }, { capabilities: {} })
++await client.connect(transport)
++console.log("  connected over stdio")
++
++const tools = await client.listTools()
++const names = (tools.tools ?? []).map((t) => t.name)
++check("tools/list advertises bb_annotate", names.includes("bb_annotate"), `got ${names.length} tools`)
++check("tools/list advertises bb_annotations", names.includes("bb_annotations"))
++
++const call = async (name: string, args: Record<string, unknown>) => {
++  const res: any = await client.callTool({ name, arguments: args })
++  const text = String(res?.content?.[0]?.text ?? "")
++  let json: any = null
++  try { json = JSON.parse(text) } catch { /* refusal is plain text */ }
++  return { isError: res?.isError === true, text, json }
++}
++
++// ── SUCCESS over the wire ────────────────────────────────────────────────────
++const ok = await call("bb_annotate", { symbol: "computeTotal", body: "door success note", path: "src/app.ts" })
++check("door: bb_annotate success is not an error", !ok.isError, ok.text.slice(0, 200))
++check("door: success reports stored:true", ok.json?.stored === true, ok.text.slice(0, 200))
++check("door: success reports editor:true for a name+path that agree", ok.json?.surfacing?.editor === true, JSON.stringify(ok.json?.surfacing ?? {}).slice(0, 300))
++check("door: provenance recorded as agent", ok.json?.annotation?.author_class === "agent", String(ok.json?.annotation?.author_class))
++
++// Read back through the OTHER door (bb_annotations) — the write and the read must agree.
++const back = await call("bb_annotations", { symbol: "computeTotal", path: "src/app.ts" })
++check("door: bb_annotations reads the note back", !back.isError && (back.json?.annotations ?? []).some((a: any) => a.body === "door success note"), back.text.slice(0, 300))
++
++// ── REFUSAL over the wire ────────────────────────────────────────────────────
++const refusal = await call("bb_annotate", { symbol: "computeTotal", body: "a".repeat(2001) })
++check("door: body=2001 is REFUSED", refusal.isError === true, `isError=${refusal.isError} text=${refusal.text.slice(0, 200)}`)
++check("door: refusal names the 2000 limit", refusal.text.includes("2000"), refusal.text.slice(0, 200))
++
++// ── provenance cannot be forged at the door ─────────────────────────────────
++const forged = await call("bb_annotate", { symbol: "computeTotal", body: "x", authorClass: "human" })
++check("door: forged authorClass refused", forged.isError === true, `isError=${forged.isError} text=${forged.text.slice(0, 200)}`)
++
++await client.close()
++console.log(failures === 0 ? "ANNOTATE MCP DOOR: ALL PASS" : `ANNOTATE MCP DOOR: ${failures} FAILED`)
++process.exit(failures === 0 ? 0 : 1)

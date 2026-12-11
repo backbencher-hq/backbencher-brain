@@ -1,0 +1,22 @@
+bun verify-ask-contract: exit=0 10327ms
+node verify-ask-contract: exit=0 46542ms
+bun verify-ask-provenance: exit=0 2950ms
+node verify-ask-provenance: exit=0 8988ms
+bun verify-ask-adversarial: exit=0 2396ms
+node verify-ask-adversarial: exit=0 8266ms
+bun verify-ask-integration: exit=1 4064ms
+node verify-ask-integration: exit=1 14704ms
+bun verify-ask-honesty: exit=0 9029ms
+node verify-ask-honesty: exit=0 18254ms
+bun verify-semantic: exit=0 2658ms
+node verify-semantic: exit=0 8609ms
+bun verify-ask-stats: exit=0 8006ms
+node verify-ask-stats: exit=0 31902ms
+bun verify-ask-deep: exit=0 30004ms
+node verify-ask-deep: exit=0 78594ms
+bun verify-ask-e2e-corpus: exit=0 253049ms
+node verify-ask-e2e-corpus: exit=0 224284ms
+bun verify-ask-docs: exit=1 1057ms
+node verify-ask-docs: exit=1 6610ms
+
+GATES: FAILED: verify-ask-integration, verify-ask-docs (10 gates × 2 runtimes, 75 negative cases)

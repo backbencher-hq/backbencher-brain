@@ -1,0 +1,9 @@
+=== ASK-009 VERIFICATION (owner ask2) — floor enforced before the scan ===
+date: 2026-12-09T01:54:07-05:00
+
+--- 1. the committed gate ---
+  ok: no-vector-above-threshold still means a comparison happened
+
+16/16 passed
+ASK-009: PASS
+exit=0

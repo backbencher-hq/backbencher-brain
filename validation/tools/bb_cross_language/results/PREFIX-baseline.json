@@ -1,0 +1,146 @@
+{
+  "project": "7baab08fedaf7aa67a927f3908243a282e890c15",
+  "at": "2026-12-09T03:54:02.285Z",
+  "calls": [
+    {
+      "name": "QueryRouter",
+      "ms": 51224,
+      "isError": false,
+      "factCount": 0,
+      "storedRowCount": 1,
+      "copyCount": 1,
+      "nameOnlyCandidateCount": 1,
+      "callSiteLines": [],
+      "availability": {
+        "status": "ok",
+        "reason": null,
+        "at": 1796783379112,
+        "projectFlaggedEdges": 4,
+        "absenceUninterpretable": false
+      },
+      "projectFlaggedEdges": 4,
+      "projectBoundaryEdges": 28,
+      "unmechanisedBoundaryEdges": 0,
+      "boundaryGapNote": "none of the 28 unflagged file-language boundary edge(s) in this project touch 'QueryRouter' — so the empty result here is about this symbol, not about a phase that never ran.",
+      "pairlessRowNote": "1 stored cross-language row(s) matched this name, and none could be reported as a fact: 1 are name-only bindings with no stored call site — a spelling collision, not a resolved edge (nameOnlyCandidateCount). The rows exist; each exclusion is counted in its own field."
+    },
+    {
+      "name": "norm",
+      "ms": 24218,
+      "isError": false,
+      "factCount": 1,
+      "storedRowCount": 1,
+      "copyCount": 4,
+      "nameOnlyCandidateCount": 0,
+      "callSiteLines": [
+        null
+      ],
+      "availability": {
+        "status": "ok",
+        "reason": null,
+        "at": 1796783379112,
+        "projectFlaggedEdges": 4,
+        "absenceUninterpretable": false
+      },
+      "projectFlaggedEdges": 4,
+      "projectBoundaryEdges": 28,
+      "unmechanisedBoundaryEdges": 0,
+      "boundaryGapNote": "none of the 28 unflagged file-language boundary edge(s) in this project touch 'norm' — so the empty result here is about this symbol, not about a phase that never ran.",
+      "pairlessRowNote": null
+    },
+    {
+      "name": "DB_PATH",
+      "ms": 18141,
+      "isError": false,
+      "factCount": 1,
+      "storedRowCount": 1,
+      "copyCount": 23,
+      "nameOnlyCandidateCount": 0,
+      "callSiteLines": [
+        null
+      ],
+      "availability": {
+        "status": "ok",
+        "reason": null,
+        "at": 1796783379112,
+        "projectFlaggedEdges": 4,
+        "absenceUninterpretable": false
+      },
+      "projectFlaggedEdges": 4,
+      "projectBoundaryEdges": 28,
+      "unmechanisedBoundaryEdges": 0,
+      "boundaryGapNote": "none of the 28 unflagged file-language boundary edge(s) in this project touch 'DB_PATH' — so the empty result here is about this symbol, not about a phase that never ran.",
+      "pairlessRowNote": null
+    },
+    {
+      "name": "_val",
+      "ms": 38402,
+      "isError": false,
+      "factCount": 1,
+      "storedRowCount": 1,
+      "copyCount": 1,
+      "nameOnlyCandidateCount": 0,
+      "callSiteLines": [
+        null
+      ],
+      "availability": {
+        "status": "ok",
+        "reason": null,
+        "at": 1796783379112,
+        "projectFlaggedEdges": 4,
+        "absenceUninterpretable": false
+      },
+      "projectFlaggedEdges": 4,
+      "projectBoundaryEdges": 28,
+      "unmechanisedBoundaryEdges": 0,
+      "boundaryGapNote": "none of the 28 unflagged file-language boundary edge(s) in this project touch '_val' — so the empty result here is about this symbol, not about a phase that never ran.",
+      "pairlessRowNote": null
+    },
+    {
+      "name": "processPayment",
+      "ms": 15,
+      "isError": true,
+      "refusal": "bb_cross_language: symbol 'processPayment' not found — declared error, not an empty set"
+    },
+    {
+      "name": "Class.method",
+      "ms": 8,
+      "isError": true,
+      "refusal": "bb_cross_language: symbol 'Class.method' not found — declared error, not an empty set"
+    },
+    {
+      "name": "queryrouter",
+      "ms": 5,
+      "isError": true,
+      "refusal": "bb_cross_language: symbol 'queryrouter' not found — declared error, not an empty set"
+    },
+    {
+      "name": "zzzNoSuchSymbolXyz",
+      "ms": 9,
+      "isError": true,
+      "refusal": "bb_cross_language: symbol 'zzzNoSuchSymbolXyz' not found — declared error, not an empty set"
+    },
+    {
+      "name": "_processPayment",
+      "ms": 18815,
+      "isError": false,
+      "factCount": 0,
+      "storedRowCount": 0,
+      "copyCount": 1,
+      "nameOnlyCandidateCount": 0,
+      "callSiteLines": [],
+      "availability": {
+        "status": "ok",
+        "reason": null,
+        "at": 1796783379112,
+        "projectFlaggedEdges": 4,
+        "absenceUninterpretable": false
+      },
+      "projectFlaggedEdges": 4,
+      "projectBoundaryEdges": 28,
+      "unmechanisedBoundaryEdges": 0,
+      "boundaryGapNote": "none of the 28 unflagged file-language boundary edge(s) in this project touch '_processPayment' — so the empty result here is about this symbol, not about a phase that never ran.",
+      "pairlessRowNote": null
+    }
+  ]
+}

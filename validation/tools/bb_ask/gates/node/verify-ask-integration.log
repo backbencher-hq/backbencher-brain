@@ -1,0 +1,90 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 96ms [plan=linear largest-intermediate=2]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 10ms
+        ⚠ 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 16ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(2ms) + health(37ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 104ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 2 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 9ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 2 row(s) of 2 symbol(s) in 40ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+  ok: integration: every answer source resolves to an indexed brain_file row [{"file":"src/alpha.ts","line":1,"context":"requestHandler"},{"file":"src/beta.ts","line":1,"context":"requestHandler"}]
+  ok: integration: answer is non-empty with provenance and bounds semantic_candidate
+  ok: integration: vector path unavailable at runtime (recorded, not failed) method=keyword-fallback reason=no-query-vector
+  ok: integration: a semantic answer leaves brain.db and its WAL unchanged [negative] before={"db":{"size":4096,"mtimeMs":1796794079920},"wal":{"size":1701592,"mtimeMs":1796794085539}} after={"db":{"size":4096,"mtimeMs":1796794079920},"wal":{"size":1701592,"mtimeMs":1796794085539}}
+  ok: integration: an aggregate answer leaves brain.db and its WAL unchanged [negative] before={"db":{"size":4096,"mtimeMs":1796794079920},"wal":{"size":1701592,"mtimeMs":1796794085539}} after={"db":{"size":4096,"mtimeMs":1796794079920},"wal":{"size":1701592,"mtimeMs":1796794085539}}
+  ok: integration: a changed file is marked STALE [negative] --- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [STALE — file changed since index
+  FAIL: integration: a deleted file is marked MISSING, not 'changed' [negative] --- File: src/alpha.ts (Line 1) [STALE — file changed since index] --- | [function] requestHandler [STALE — file changed since index] | --- File: src/beta.ts (Line 1) [STALE — file changed since index
+  ok: integration: the changed file's result carries stale=true and is not marked missing {"alphaStale":true}
+  FAIL: integration: the deleted file's result carries missing=true {"betaStale":true}
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 45ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 4ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 8ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(10ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 1 symbols are indexed.
+    ❌ Content Search Index: only 0 of 1 symbols are in the content-search index (0%) — content search is answering from a partial/no index, so a zero result may mean "not searchable" rather than "not present".
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 11ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+  ok: integration: after refresh the changed file is no longer stale stale=undefined
+  ok: integration: keyword-fallback path engages with an explicit reason {"method":"keyword-fallback","reason":"no-query-vector"}
+  ok: integration: fallback results resolve to indexed files results=1
+  ok: integration: fallback results carry no NaN similarity [negative]
+A4: KNOWN-GAP (11/13 passed, 5 negatives)
+[INFO] [00:28:01] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:28:02] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [00:28:04] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:28:04] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:28:05] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"fc32f7bf","danglingSources":2,"totalRelationships":2}
+[INFO] [00:28:05] [project-health] project health computed {"projectId":"fc32f7bf6081628b02776e3268e242ccf4266e9f","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:28:05] [parallel-indexer] ✅ Removed 1 deleted files from brain index
+[INFO] [00:28:07] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:28:07] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:28:11] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:28:11] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:28:11] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"fc32f7bf","danglingSources":1,"totalRelationships":1}
+[INFO] [00:28:11] [project-health] project health computed {"projectId":"fc32f7bf6081628b02776e3268e242ccf4266e9f","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+
+[exit 1 in 14704 ms]

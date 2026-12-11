@@ -1,0 +1,1 @@
+\.[ \t]*joinSession[ \t]*[(<]

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_ask",
+  "row": "ASK-004",
+  "gate": "script/m13/verify-ask-honesty.ts (A7)",
+  "command": "BB_DATA_DIR=validation/tools/bb_ask/bbdata/verify BB_NO_AUTO_REFRESH=1 npx tsx script/m13/verify-ask-honesty.ts",
+  "method": "The SAME gate was run twice, once with quick-answer.ts restored byte-identical to HEAD and once with the fix. The only difference in the FAIL set are the bounds checks below, so the movement is caused by the fix and not by the fixture.",
+  "red_on_HEAD": {
+    "exitCode": 1,
+    "summary": "A7: KNOWN-GAP (20/30 passed, 12 negatives)",
+    "bounds_checks": [
+      "FAIL: bounds: a page smaller than the match set is declared truncated {\"returned\":1,\"totalMatches\":0,\"truncated\":false}",
+      "FAIL: bounds: the truncation reason names the page size undefined",
+      "FAIL: bounds: totalMatches reports the match set, not the page {\"returned\":1,\"totalMatches\":0,\"truncated\":false}"
+    ]
+  },
+  "green_after_fix": {
+    "summary": "A7: KNOWN-GAP (23/30 passed, 12 negatives)",
+    "bounds_checks": [
+      "ok: bounds: a page smaller than the match set is declared truncated {\"returned\":1,\"totalMatches\":3,\"truncated\":true,\"truncationReason\":\"limit 1 of 3 keyword matches\"}",
+      "ok: bounds: the truncation reason names the page size limit 1 of 3 keyword matches",
+      "ok: bounds: totalMatches reports the match set, not the page {\"returned\":1,\"totalMatches\":3,\"truncated\":true,\"truncationReason\":\"limit 1 of 3 keyword matches\"}"
+    ]
+  },
+  "residual_failures_declared": {
+    "count": 7,
+    "identical_on_HEAD_and_after": [
+      "vector: results carry real numbers on the vector path [null,null,null]",
+      "ranking: the identical-body fixture is non-discriminative discriminative=undefined",
+      "confidence: capped and kind-labelled as non-discriminative 0.2/declared-floor",
+      "answer: says the ranking does not distinguish its top results",
+      "wire: no numeric confidence is printed beside the non-discriminative notice",
+      "wire: the confidence line says it is not a measurement",
+      "coverage: library coverage is larger than the compared space on a mixed-model index"
+    ],
+    "cause": "The gate's fixture runs with BB_EMBEDDING_DISABLED, so no query vector exists and the vector/discrimination legs cannot run. They are pre-existing and are filed as ASK-009 (fixture cannot exercise the vector path it asserts)."
+  }
+}

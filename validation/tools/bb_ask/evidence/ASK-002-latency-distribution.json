@@ -1,0 +1,243 @@
+{
+  "provider": {
+    "base": "https://integrate.api.nvidia.com/v1",
+    "model": "nvidia/nemotron-3.5-embed-8b"
+  },
+  "n": 30,
+  "ok": 30,
+  "failed": 0,
+  "failures": [],
+  "latencyMs": {
+    "min": 604,
+    "p50": 5917,
+    "p90": 8088,
+    "p95": 8909,
+    "p99": 9224,
+    "max": 9224,
+    "mean": 5873
+  },
+  "timeoutRiskAtCeiling": {
+    "2000ms": 0.933,
+    "5000ms": 0.7,
+    "8000ms": 0.133,
+    "10000ms": 0,
+    "15000ms": 0,
+    "20000ms": 0,
+    "30000ms": 0,
+    "60000ms": 0
+  },
+  "wallClockMs": 176199,
+  "callsPerMinuteSequential": 10.2,
+  "samples": [
+    {
+      "ms": 8299,
+      "chars": 45,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7969,
+      "chars": 38,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 8909,
+      "chars": 6,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 3491,
+      "chars": 46,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7036,
+      "chars": 57,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5480,
+      "chars": 32,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 4945,
+      "chars": 48,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 3555,
+      "chars": 42,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 3397,
+      "chars": 36,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 2203,
+      "chars": 47,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 1477,
+      "chars": 49,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7752,
+      "chars": 42,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 8088,
+      "chars": 10,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5917,
+      "chars": 50,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 9224,
+      "chars": 61,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 604,
+      "chars": 36,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7345,
+      "chars": 52,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7134,
+      "chars": 46,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 4649,
+      "chars": 40,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 4928,
+      "chars": 51,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5439,
+      "chars": 49,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5649,
+      "chars": 42,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 6196,
+      "chars": 10,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5827,
+      "chars": 50,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 5673,
+      "chars": 61,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7650,
+      "chars": 36,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 6399,
+      "chars": 52,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 6577,
+      "chars": 46,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 6540,
+      "chars": 40,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    },
+    {
+      "ms": 7847,
+      "chars": 51,
+      "ok": true,
+      "status": 200,
+      "note": ""
+    }
+  ]
+}

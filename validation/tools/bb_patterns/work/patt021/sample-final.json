@@ -1,0 +1,1037 @@
+{
+ "seed": 20261210,
+ "n": 40,
+ "population": 514,
+ "sample": [
+  {
+   "rank": 463,
+   "rule": "orphaned_function",
+   "sym": "Required",
+   "file": "session/module.go",
+   "line": 118,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "SessionModule",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "SAME_FILE_RECEIVER",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 249,
+     "code": "for _, modName := range m.Required() {"
+    }
+   ]
+  },
+  {
+   "rank": 446,
+   "rule": "orphaned_function",
+   "sym": "Author",
+   "file": "modules/zerogod/zerogod.go",
+   "line": 133,
+   "conf": 0.3,
+   "kind": "FUNC",
+   "recv": null,
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 207,
+   "rule": "orphaned_function",
+   "sym": "Get",
+   "file": "network/lan.go",
+   "line": 57,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "LAN",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "network/net.go",
+     "line": 173,
+     "code": "if e, found := lan.Get(mac.String()); found {"
+    }
+   ]
+  },
+  {
+   "rank": 502,
+   "rule": "orphaned_function",
+   "sym": "SetWPS",
+   "file": "network/wifi_ap.go",
+   "line": 62,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "AccessPoint",
+   "interfaces": [],
+   "verdict": "TEST_ONLY",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 0,
+   "testSites": 3,
+   "examples": [
+    {
+     "file": "network/wifi_concurrency_test.go",
+     "line": 52,
+     "code": "station.SetWPS( ,  )"
+    },
+    {
+     "file": "network/wifi_concurrency_test.go",
+     "line": 106,
+     "code": "ap.SetWPS( ,  )"
+    },
+    {
+     "file": "network/wifi_concurrency_test.go",
+     "line": 280,
+     "code": "station.SetWPS( , fmt.Sprint(i))"
+    }
+   ]
+  },
+  {
+   "rank": 501,
+   "rule": "orphaned_function",
+   "sym": "WPSInfo",
+   "file": "network/wifi_ap.go",
+   "line": 61,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "AccessPoint",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 357,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/can/can.go",
+   "line": 127,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "CANModule",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 183,
+   "rule": "orphaned_function",
+   "sym": "Start",
+   "file": "modules/http_proxy/http_proxy_base.go",
+   "line": 416,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "dumbResponseWriter",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 408,
+   "rule": "orphaned_function",
+   "sym": "Name",
+   "file": "modules/net_probe/net_probe.go",
+   "line": 70,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Prober",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "TEST_ONLY",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 0,
+   "testSites": 4,
+   "examples": [
+    {
+     "file": "modules/net_probe/net_probe_test.go",
+     "line": 79,
+     "code": "if mod.Name() ==   {"
+    },
+    {
+     "file": "modules/net_probe/net_probe_test.go",
+     "line": 89,
+     "code": "if mod.Name() ==   {"
+    },
+    {
+     "file": "modules/net_probe/net_probe_test.go",
+     "line": 230,
+     "code": "if mod.Name() !=   {"
+    }
+   ]
+  },
+  {
+   "rank": 127,
+   "rule": "orphaned_function",
+   "sym": "getRow",
+   "file": "modules/wifi/wifi_show.go",
+   "line": 24,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "WiFiModule",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "SAME_FILE_RECEIVER",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/wifi/wifi_show.go",
+     "line": 373,
+     "code": "if row, include := mod.getRow(s); include {"
+    }
+   ]
+  },
+  {
+   "rank": 279,
+   "rule": "orphaned_function",
+   "sym": "NewBLE",
+   "file": "network/ble.go",
+   "line": 33,
+   "conf": 0.3,
+   "kind": "FUNC",
+   "recv": null,
+   "interfaces": [],
+   "verdict": "TEST_ONLY",
+   "basis": "FREE_FUNCTION_CALL",
+   "prodSites": 0,
+   "testSites": 1,
+   "examples": [
+    {
+     "file": "network/ble_test.go",
+     "line": 37,
+     "code": "ble := NewBLE(aliases, nil, nil)"
+    }
+   ]
+  },
+  {
+   "rank": 146,
+   "rule": "orphaned_function",
+   "sym": "Run",
+   "file": "session/session.go",
+   "line": 461,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Session",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 9,
+   "testSites": 32,
+   "examples": [
+    {
+     "file": "modules/api_rest/api_rest_controller.go",
+     "line": 242,
+     "code": "if err = mod.Session.Run(aCommand); err != nil {"
+    },
+    {
+     "file": "modules/c2/c2.go",
+     "line": 297,
+     "code": "} else if err = mod.Session.Run(message); err == nil {"
+    },
+    {
+     "file": "modules/events_stream/events_triggers.go",
+     "line": 55,
+     "code": "if err := mod.Session.Run(cmd); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 298,
+   "rule": "orphaned_function",
+   "sym": "Get",
+   "file": "network/wifi_ap.go",
+   "line": 142,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "AccessPoint",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 3,
+   "testSites": 5,
+   "examples": [
+    {
+     "file": "modules/wifi/wifi_recon_handshakes.go",
+     "line": 48,
+     "code": "ap, found := mod.Session.WiFi.Get(apMac.String())"
+    },
+    {
+     "file": "modules/wifi/wifi_recon_handshakes.go",
+     "line": 61,
+     "code": "station, found := ap.Get(staMac.String())"
+    },
+    {
+     "file": "network/wifi.go",
+     "line": 206,
+     "code": "if client, found := ap.Get(mac); found {"
+    }
+   ]
+  },
+  {
+   "rank": 280,
+   "rule": "orphaned_function",
+   "sym": "EachDevice",
+   "file": "network/can.go",
+   "line": 97,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "CAN",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 267,
+   "rule": "orphaned_function",
+   "sym": "Skip",
+   "file": "session/session.go",
+   "line": 364,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Session",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 8,
+   "testSites": 20,
+   "examples": [
+    {
+     "file": "modules/arp_spoof/arp_spoof.go",
+     "line": 210,
+     "code": "if !mod.Session.Skip(addr) {"
+    },
+    {
+     "file": "modules/arp_spoof/arp_spoof.go",
+     "line": 228,
+     "code": "if !mod.Session.Skip(address) {"
+    },
+    {
+     "file": "modules/arp_spoof/arp_spoof.go",
+     "line": 244,
+     "code": "if !mod.Session.Skip(address) {"
+    }
+   ]
+  },
+  {
+   "rank": 55,
+   "rule": "orphaned_function",
+   "sym": "sendProbeUPNP",
+   "file": "modules/net_probe/net_probe_upnp.go",
+   "line": 10,
+   "conf": 0.39999999999999997,
+   "kind": "METHOD",
+   "recv": "Prober",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/net_probe/net_probe.go",
+     "line": 134,
+     "code": "mod.sendProbeUPNP(fromIP, fromHW)"
+    }
+   ]
+  },
+  {
+   "rank": 335,
+   "rule": "orphaned_function",
+   "sym": "Write",
+   "file": "modules/hid/hid.go",
+   "line": 173,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "dummyWriter",
+   "interfaces": [],
+   "verdict": "TEST_ONLY",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 0,
+   "testSites": 2,
+   "examples": [
+    {
+     "file": "modules/ble/ble_recon_test.go",
+     "line": 172,
+     "code": "n, err := writer.Write(testData)"
+    },
+    {
+     "file": "modules/ble/ble_recon_test.go",
+     "line": 609,
+     "code": "writer.Write(testData)"
+    }
+   ]
+  },
+  {
+   "rank": 421,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/syn_scan/syn_scan.go",
+   "line": 106,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "SynScanner",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 258,
+   "rule": "orphaned_function",
+   "sym": "Update",
+   "file": "modules/utils/view_selector.go",
+   "line": 98,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "ViewSelector",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 193,
+   "rule": "orphaned_function",
+   "sym": "Add",
+   "file": "session/events_ignore_list.go",
+   "line": 49,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "EventsIgnoreList",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 13,
+   "testSites": 6,
+   "examples": [
+    {
+     "file": "modules/events_stream/events_stream.go",
+     "line": 139,
+     "code": "return mod.Session.EventsIgnoreList.Add(args[0])"
+    },
+    {
+     "file": "session/session.go",
+     "line": 207,
+     "code": "s.Events.Add( , nil)"
+    },
+    {
+     "file": "session/session.go",
+     "line": 297,
+     "code": "s.Events.Add( , dev)"
+    }
+   ]
+  },
+  {
+   "rank": 134,
+   "rule": "orphaned_function",
+   "sym": "Configure",
+   "file": "modules/http_proxy/http_proxy_base.go",
+   "line": 175,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "HTTPProxy",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 2,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/http_proxy/http_proxy_base_filters.go",
+     "line": 23,
+     "code": "if p.shouldProxy(req) {"
+    },
+    {
+     "file": "modules/http_proxy/http_proxy_base_filters.go",
+     "line": 108,
+     "code": "if p.shouldProxy(res.Request) {"
+    }
+   ]
+  },
+  {
+   "rank": 181,
+   "rule": "orphaned_function",
+   "sym": "onPacket",
+   "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+   "line": 57,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "SSLStripper",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "SAME_FILE_RECEIVER",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/http_proxy/http_proxy_base_sslstriper.go",
+     "line": 109,
+     "code": "s.onPacket(packet)"
+    }
+   ]
+  },
+  {
+   "rank": 43,
+   "rule": "orphaned_function",
+   "sym": "Show",
+   "file": "modules/ble/ble_show.go",
+   "line": 129,
+   "conf": 0.39999999999999997,
+   "kind": "METHOD",
+   "recv": "BLERecon",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/ble/ble_recon.go",
+     "line": 84,
+     "code": "return mod.Show()"
+    }
+   ]
+  },
+  {
+   "rank": 262,
+   "rule": "orphaned_function",
+   "sym": "List",
+   "file": "network/lan.go",
+   "line": 94,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "LAN",
+   "interfaces": [],
+   "verdict": "TEST_ONLY",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 0,
+   "testSites": 5,
+   "examples": [
+    {
+     "file": "network/lan_test.go",
+     "line": 161,
+     "code": "list := lan.List()"
+    },
+    {
+     "file": "network/lan_test.go",
+     "line": 170,
+     "code": "list = lan.List()"
+    },
+    {
+     "file": "network/lan_test.go",
+     "line": 458,
+     "code": "_ = lan.List()"
+    }
+   ]
+  },
+  {
+   "rank": 294,
+   "rule": "orphaned_function",
+   "sym": "String",
+   "file": "modules/can/can_obd2_message.go",
+   "line": 59,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "OBD2MessageType",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 102,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/packet_proxy/packet_proxy_freebsd.go",
+   "line": 21,
+   "conf": 0.39999999999999997,
+   "kind": "METHOD",
+   "recv": "PacketProxy",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 141,
+   "rule": "orphaned_function",
+   "sym": "Register",
+   "file": "modules/zerogod/zerogod_service.go",
+   "line": 32,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "ServiceData",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/zerogod/zerogod_advertise.go",
+     "line": 144,
+     "code": "if err := svc.Register(mod, hostName); err != nil {"
+    }
+   ]
+  },
+  {
+   "rank": 240,
+   "rule": "orphaned_function",
+   "sym": "Dot",
+   "file": "modules/graph/edge.go",
+   "line": 32,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Edge",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 3,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/graph/graph.go",
+     "line": 188,
+     "code": "data += fmt.Sprintf( , node.Dot(filter == node.ID))"
+    },
+    {
+     "file": "modules/graph/graph.go",
+     "line": 214,
+     "code": "data += fmt.Sprintf( , c.edge.Dot(left, right, w))"
+    },
+    {
+     "file": "modules/graph/graph.go",
+     "line": 235,
+     "code": "data += fmt.Sprintf( , node.Dot(false))"
+    }
+   ]
+  },
+  {
+   "rank": 401,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/mac_changer/mac_changer.go",
+   "line": 57,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "MacChanger",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 49,
+   "rule": "orphaned_function",
+   "sym": "getRow",
+   "file": "modules/hid/hid_show.go",
+   "line": 20,
+   "conf": 0.39999999999999997,
+   "kind": "METHOD",
+   "recv": "HIDRecon",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "SAME_FILE_RECEIVER",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/hid/hid_show.go",
+     "line": 107,
+     "code": "rows = append(rows, mod.getRow(dev))"
+    }
+   ]
+  },
+  {
+   "rank": 64,
+   "rule": "orphaned_function",
+   "sym": "getInterfaceName",
+   "file": "network/net_windows.go",
+   "line": 33,
+   "conf": 0.39999999999999997,
+   "kind": "FUNC",
+   "recv": null,
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "FREE_FUNCTION_CALL",
+   "prodSites": 2,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "network/net.go",
+     "line": 191,
+     "code": "ifName := getInterfaceName(iface)"
+    },
+    {
+     "file": "network/net.go",
+     "line": 232,
+     "code": "ifName := getInterfaceName(iface)"
+    }
+   ]
+  },
+  {
+   "rank": 359,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/caplets/caplets.go",
+   "line": 53,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "CapletsModule",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 179,
+   "rule": "orphaned_function",
+   "sym": "Stop",
+   "file": "modules/dns_proxy/dns_proxy_base.go",
+   "line": 229,
+   "conf": 0.3,
+   "kind": "FUNC",
+   "recv": null,
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 289,
+   "rule": "orphaned_function",
+   "sym": "PathFriendlyName",
+   "file": "network/wifi_station.go",
+   "line": 406,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Station",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 2,
+   "testSites": 1,
+   "examples": [
+    {
+     "file": "modules/wifi/wifi_recon_handshakes.go",
+     "line": 36,
+     "code": "shakesFileName = path.Join(parentDir, fmt.Sprintf( , ap.PathFriendlyName()))"
+    },
+    {
+     "file": "network/wifi_ap.go",
+     "line": 59,
+     "code": "func (ap *AccessPoint) PathFriendlyName() string   { return ap.Station().PathFriendlyName() }"
+    }
+   ]
+  },
+  {
+   "rank": 204,
+   "rule": "orphaned_function",
+   "sym": "GetHeader",
+   "file": "modules/http_proxy/http_proxy_js_request.go",
+   "line": 119,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "JSRequest",
+   "interfaces": [],
+   "verdict": "NOT_PROVEN",
+   "basis": null,
+   "prodSites": 0,
+   "testSites": 0,
+   "examples": []
+  },
+  {
+   "rank": 114,
+   "rule": "orphaned_function",
+   "sym": "Start",
+   "file": "modules/packet_proxy/packet_proxy_windows.go",
+   "line": 33,
+   "conf": 0.39999999999999997,
+   "kind": "METHOD",
+   "recv": "PacketProxy",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/packet_proxy/packet_proxy_linux.go",
+     "line": 47,
+     "code": "return mod.Start()"
+    }
+   ]
+  },
+  {
+   "rank": 308,
+   "rule": "orphaned_function",
+   "sym": "Get",
+   "file": "network/hid.go",
+   "line": 47,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "HID",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 5,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/api_rest/api_rest_controller.go",
+     "line": 142,
+     "code": "} else if dev, found := mod.Session.BLE.Get(mac); found {"
+    },
+    {
+     "file": "modules/api_rest/api_rest_controller.go",
+     "line": 155,
+     "code": "} else if dev, found := mod.Session.HID.Get(mac); found {"
+    },
+    {
+     "file": "modules/api_rest/api_rest_controller.go",
+     "line": 184,
+     "code": "} else if host, found := mod.Session.Lan.Get(mac); found {"
+    }
+   ]
+  },
+  {
+   "rank": 388,
+   "rule": "orphaned_function",
+   "sym": "Info",
+   "file": "modules/http_proxy/http_proxy_base.go",
+   "line": 116,
+   "conf": 0.3,
+   "kind": "FUNC",
+   "recv": null,
+   "interfaces": [],
+   "verdict": "TEST_ONLY",
+   "basis": "FREE_FUNCTION_CALL",
+   "prodSites": 0,
+   "testSites": 2,
+   "examples": [
+    {
+     "file": "log/log_test.go",
+     "line": 37,
+     "code": "Info( )"
+    },
+    {
+     "file": "log/log_test.go",
+     "line": 72,
+     "code": "Info( ,  )"
+    }
+   ]
+  },
+  {
+   "rank": 426,
+   "rule": "orphaned_function",
+   "sym": "Description",
+   "file": "modules/ticker/ticker.go",
+   "line": 76,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Ticker",
+   "interfaces": [
+    "Module"
+   ],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "IFACE_DISPATCH",
+   "prodSites": 3,
+   "testSites": 8,
+   "examples": [
+    {
+     "file": "session/module.go",
+     "line": 308,
+     "code": "Description: m.Description(),"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 79,
+     "code": "s.Events.Printf( , tui.Yellow(m.Name()), status, tui.Dim(m.Description()))"
+    },
+    {
+     "file": "session/session_core_handlers.go",
+     "line": 144,
+     "code": "s.Events.Printf( , tui.Bold(m.Name()), tui.Dim(m.Description()))"
+    }
+   ]
+  },
+  {
+   "rank": 275,
+   "rule": "orphaned_function",
+   "sym": "AddTraffic",
+   "file": "network/wifi_station.go",
+   "line": 232,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Station",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "RECEIVER_FILE",
+   "prodSites": 1,
+   "testSites": 5,
+   "examples": [
+    {
+     "file": "network/wifi_ap.go",
+     "line": 65,
+     "code": "ap.Station().AddTraffic(sent, received)"
+    }
+   ]
+  },
+  {
+   "rank": 278,
+   "rule": "orphaned_function",
+   "sym": "mainloop",
+   "file": "modules/zerogod/zeroconf/server.go",
+   "line": 187,
+   "conf": 0.3,
+   "kind": "METHOD",
+   "recv": "Server",
+   "interfaces": [],
+   "verdict": "PROVEN_FALSE_ORPHAN",
+   "basis": "SAME_FILE_RECEIVER",
+   "prodSites": 2,
+   "testSites": 0,
+   "examples": [
+    {
+     "file": "modules/zerogod/zeroconf/server.go",
+     "line": 79,
+     "code": "go s.mainloop()"
+    },
+    {
+     "file": "modules/zerogod/zeroconf/server.go",
+     "line": 136,
+     "code": "go s.mainloop()"
+    }
+   ]
+  }
+ ]
+}

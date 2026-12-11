@@ -1,0 +1,325 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 72ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 10ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 11ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(40ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 59ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 1 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 6ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 25ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+  ok: CLI (source entry): stats answer carries provenance, bounds and the count answer: There are 1 symbols in this project
+
+confidence: 0.95 (exact aggregate over the index)
+
+[index: snapshot 2026-12-09T05:35:41.000Z (5 s ago); these counts describe the index
+  ok: CLI (source entry): empty query rejected [negative] error: bb_ask requires a non-empty query
+
+  ok: MCP (source entry): answer carries provenance and bounds answer: Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The matches below come fro
+  ok: MCP (source entry): empty query rejected [negative] error: bb_ask requires a non-empty query
+  ok: corpus: repository corpus is present on this machine <corpus-root>/bb_tests/repositories
+[brain] preparing the parallel worker pool (43 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 44 of 44 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 547 contains + 27 structural
+        java override self-edge: withdrew 32 of 48 (cross-symbol 16)
+        js same-file preference: rebound 3 of 335
+  ✓ resolved in 1359ms [plan=linear largest-intermediate=943]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 2,032 relationships (66 patterns) in 476ms
+        patterns: override 48 · factory_consumer 15 · observer 3
+        ⚠ context 100% of 2,032 reachable rows (135 sources dangle), 135 dangling sources, 547 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 44ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(3ms) + health(20ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 53ms
+  ⚠️  Index health: 74% — 5 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 592 symbols are indexed.
+    ❌ Import Resolution: 5 of 5 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 31 of 36 import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 19% (7 of 36), produced by a different pass over different rows. A 19-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 31 package name(s) of 36 row(s) — 5 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 592 row(s) of 592 symbol(s) in 27ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 37ms
+  ok: corpus rake/lib/rake (Ruby): stat answer matches indexed count exactly answer=There are 592 symbols in this project db=592
+  ok: corpus rake/lib/rake (Ruby): stat answer carries provenance, bounds and snapshot indexed
+  ok: corpus rake/lib/rake (Ruby): semantic answer carries a provenance class semantic_candidate
+  ok: corpus rake/lib/rake (Ruby): semantic answer declares its bounds {"returned":5,"totalMatches":21,"truncated":true,"truncationReason":"limit 5 of 21 keyword matches"}
+  ok: corpus rake/lib/rake (Ruby): every source resolves to a real file on disk [{"file":"application.rb","line":208,"context":"standard_exception_handling"},{"file":"promise.rb","line":42,"context":"
+  ok: corpus rake/lib/rake (Ruby): no fabricated count in a non-aggregate answer [negative] Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i
+[brain] preparing the parallel worker pool (375 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 38 of 38 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 1851 contains + 70 structural
+        java override self-edge: withdrew 1 of 83 (cross-symbol 82)
+        multi-lang type refusals: withdrew 5 (instantiation-of-value 0, production-to-test 5)
+        typescript i13 scoping: withdrew 2 of 249
+        js same-file preference: rebound 27 of 9619
+  markdown: bound 6 link(s) by file identity, 0 by same-document heading
+  ✓ resolved in 21330ms [plan=linear largest-intermediate=28308]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 14,969 relationships (335 patterns) in 3505ms
+        patterns: factory_consumer 127 · override 84 · event_handler 61 · observer 45 · adapter 15 · callback 2
+        ⚠ context 100% of 14,969 reachable rows (27,457 sources dangle), 27,457 dangling sources, 4,244 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 340ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(3ms) + health(27ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 316ms
+  ⚠️  Index health: 68% — 6 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 8066 symbols are indexed.
+    ❌ Import Resolution: 3779 of 3779 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 499 of 4278 import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 88% (3768 of 4278), produced by a different pass over different rows. A 88-point disagreement between two numbers that both describe "import resolution" — read whichever table you actually need, and do NOT substitute one for the other.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 3,772 symbol(s), 499 package name(s) of 4,278 row(s) (461 via re-export) — 0 specifier(s) name no indexed file, 7 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 8,066 row(s) of 8,066 symbol(s) in 354ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 512ms
+  ok: corpus graphql-js/src (TypeScript): stat answer matches indexed count exactly answer=There are 8,066 symbols in this project db=8066
+  ok: corpus graphql-js/src (TypeScript): stat answer carries provenance, bounds and snapshot indexed
+  ok: corpus graphql-js/src (TypeScript): semantic answer carries a provenance class semantic_candidate
+  ok: corpus graphql-js/src (TypeScript): semantic answer declares its bounds {"returned":5,"totalMatches":409,"truncated":true,"truncationReason":"limit 5 of 409 keyword matches"}
+  ok: corpus graphql-js/src (TypeScript): every source resolves to a real file on disk [{"file":"execution/incremental/WorkQueue.ts","line":209,"context":"createWorkQueue"},{"file":"execution/incremental/Inc
+  ok: corpus graphql-js/src (TypeScript): no fabricated count in a non-aggregate answer [negative] Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i
+[brain] preparing the parallel worker pool (203 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        r1 scoping: withdrew 6402 of 6402 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 4441 contains + 739 structural
+  ✓ resolved in 34415ms [plan=linear largest-intermediate=9690]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 28,245 relationships (277 patterns) in 6073ms
+        patterns: factory_consumer 132 · delegate 75 · observer 45 · callback 21 · adapter 4
+        ⚠ context 100% of 28,245 reachable rows (193 sources dangle), 193 dangling sources, 15,203 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 220ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(1ms) + health(16ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 225ms
+  ⚠️  Index health: 68% — 6 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 4833 symbols are indexed.
+    ❌ Relationship Phase Outcome: 54% of edges (15395 of 28438) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 248 package name(s) of 248 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4,833 row(s) of 4,833 symbol(s) in 149ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 386ms
+  ok: corpus rebar3/apps (Erlang): stat answer matches indexed count exactly answer=There are 4,833 symbols in this project db=4833
+  ok: corpus rebar3/apps (Erlang): stat answer carries provenance, bounds and snapshot indexed
+  ok: corpus rebar3/apps (Erlang): semantic answer carries a provenance class semantic_candidate
+  ok: corpus rebar3/apps (Erlang): semantic answer declares its bounds {"returned":5,"totalMatches":100,"truncated":true,"truncationReason":"limit 5 of 100 keyword matches"}
+  ok: corpus rebar3/apps (Erlang): every source resolves to a real file on disk [{"file":"rebar/src/rebar_user.erl","line":196,"context":"io_request"},{"file":"rebar/src/vendored/r3_hex_api.erl","line
+  ok: corpus rebar3/apps (Erlang): no fabricated count in a non-aggregate answer [negative] Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i
+[brain] preparing the parallel worker pool (432 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+  [1/10] resolving cross-file relationships…
+        bash command-substitution: withdrew 1 of 11
+        go qualified-external: withdrew 195 of 3206
+        go wrong-package qualifier: withdrew 204 of 3011
+        go bare-name-other-package: withdrew 32 of 2807
+        r1 scoping: withdrew 913 of 913 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 671 contains + 2617 structural
+        js same-file preference: rebound 56 of 909
+  ✓ resolved in 7986ms [plan=linear largest-intermediate=5251]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 13,519 relationships (13 patterns) in 2635ms
+        patterns: adapter 5 · observer 4 · factory_consumer 4 · channel_communication 2
+        ⚠ context 100% of 13,519 reachable rows (132 sources dangle), 132 dangling sources, 10,228 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 180ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+  ✓ taint(3ms) + health(15ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 148ms
+  ⚠️  Index health: 68% — 6 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 3375 symbols are indexed.
+    ❌ Taint Flow Population: brain_security_flow is EMPTY (0 rows) while 13651 relationships exist and 75% of them are unresolved — the taint pass produced nothing because the graph it derives from is incompletely bound. This is a downstream VOID, not "no flows found".
+    ❌ Relationship Phase Outcome: 75% of edges (10299 of 13651) have no bound target and the index status is "partial" — the resolution pass did not bind what it should have. The graph is missing these edges.
+    ❌ Import Resolution: 713 of 713 INTERNAL imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. 712 of 1425 import(s) are package imports and are excluded from this percentage: they name a dependency, not an indexed symbol. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 0% (1 of 1425), produced by a different pass over different rows. The two agree within the expected band.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 711 package name(s) of 1,425 row(s) — 713 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 3,375 row(s) of 3,375 symbol(s) in 117ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 223ms
+  ok: corpus go-tools/go/analysis/passes (Go): stat answer matches indexed count exactly answer=There are 3,375 symbols in this project db=3375
+  ok: corpus go-tools/go/analysis/passes (Go): stat answer carries provenance, bounds and snapshot indexed
+  ok: corpus go-tools/go/analysis/passes (Go): semantic answer carries a provenance class semantic_candidate
+  ok: corpus go-tools/go/analysis/passes (Go): semantic answer declares its bounds {"returned":5,"totalMatches":24,"truncated":true,"truncationReason":"limit 5 of 24 keyword matches"}
+  ok: corpus go-tools/go/analysis/passes (Go): every source resolves to a real file on disk [{"file":"asmdecl/asmdecl.go","line":153,"context":"run"},{"file":"hostport/hostport.go","line":51,"context":"run"},{"fi
+  ok: corpus go-tools/go/analysis/passes (Go): no fabricated count in a non-aggregate answer [negative] Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this i
+A5: VERIFIED (29/29 passed, 6 negatives)
+[INFO] [00:35:38] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:35:38] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [00:35:41] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:35:41] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:35:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"7505196d","danglingSources":1,"totalRelationships":1}
+[INFO] [00:35:41] [project-health] project health computed {"projectId":"7505196daed5c4b0cc1cacbffd3a6ba315cc3ddd","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:35:58] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:35:59] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":43,"types":45}
+[INFO] [00:36:06] [parallel-indexer] worker pool complete {"files":43,"workers":5,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [00:36:06] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:06] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:36:06] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[WARN] [00:36:06] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:36:06] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [00:36:06] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_3697_2nvzuyz1p6"}
+[INFO] [00:36:06] [parallel-indexer] override companion (ruby): 42 owners, 9 file(s) re-analyzed, 9 reapplied, 0 confirmed, 38 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 38 unconfirmed id(s)
+[INFO] [00:36:06] [parallel-indexer] override companion (ruby) CLAUSE 4 per id: 38 of 38 unconfirmed id(s) still below the floor, 0 MOVED to or above it, 0 absent from the store
+[INFO] [00:36:08] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":104,"pass":"deferred"}
+[WARN] [00:36:08] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"de84a586","danglingSources":135,"totalRelationships":2167}
+[INFO] [00:36:09] [project-health] project health computed {"projectId":"de84a586248f65b25dfef746831d8f88cef7f192","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+[INFO] [00:36:11] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:36:15] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":367,"types":508}
+[WARN] [00:36:16] [parallel-indexer] parent event loop was blocked {"ms":4356,"stalledTotalMs":4356}
+[WARN] [00:36:23] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:25] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:27] [parallel-indexer] parent event loop was blocked {"ms":1854,"stalledTotalMs":6210}
+[WARN] [00:36:28] [parallel-indexer] parent event loop was blocked {"ms":1021,"stalledTotalMs":7231}
+[WARN] [00:36:28] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:29] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:31] [parallel-indexer] parent event loop was blocked {"ms":2163,"stalledTotalMs":9394}
+[WARN] [00:36:31] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:32] [parallel-indexer] parent event loop was blocked {"ms":1077,"stalledTotalMs":10471}
+[WARN] [00:36:33] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:33] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:36] [parallel-indexer] parent event loop was blocked {"ms":1246,"stalledTotalMs":11717}
+[WARN] [00:36:36] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:38] [parallel-indexer] parent event loop was blocked {"ms":1590,"stalledTotalMs":13307}
+[WARN] [00:36:38] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:42] [parallel-indexer] parent event loop was blocked {"ms":3380,"stalledTotalMs":16687}
+[WARN] [00:36:44] [parallel-indexer] parent event loop was blocked {"ms":1514,"stalledTotalMs":18201}
+[WARN] [00:36:44] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:44] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:49] [parallel-indexer] parent event loop was blocked {"ms":3120,"stalledTotalMs":21321}
+[WARN] [00:36:52] [parallel-indexer] parent event loop was blocked {"ms":2515,"stalledTotalMs":23836}
+[WARN] [00:36:54] [parallel-indexer] parent event loop was blocked {"ms":1610,"stalledTotalMs":25446}
+[WARN] [00:36:56] [parallel-indexer] parent event loop was blocked {"ms":1495,"stalledTotalMs":26941}
+[WARN] [00:36:56] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:36:58] [parallel-indexer] parent event loop was blocked {"ms":1719,"stalledTotalMs":28660}
+[WARN] [00:37:01] [parallel-indexer] parent event loop was blocked {"ms":3007,"stalledTotalMs":31667}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:37:07] [parallel-indexer] worker pool complete {"files":375,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":31667}
+[WARN] [00:37:10] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:37:27] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1000,"pass":"deferred"}
+[WARN] [00:37:34] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8241fa6b","danglingSources":27457,"totalRelationships":42426}
+[INFO] [00:37:38] [project-health] project health computed {"projectId":"8241fa6b4c87f5edcc5892994dfc4dcbfa87a917","complexityScore":83,"maintainabilityScore":54,"techDebtScore":0,"codeQualityScore":46,"languages":2,"bottlenecks":20}
+[INFO] [00:37:42] [parallel-indexer] worker pool fork test passed — using parallel workers
+[WARN] [00:37:49] [parallel-indexer] parent event loop was blocked {"ms":1309,"stalledTotalMs":1309}
+[WARN] [00:37:51] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:51] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:55] [parallel-indexer] parent event loop was blocked {"ms":1102,"stalledTotalMs":2411}
+[WARN] [00:37:55] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:57] [parallel-indexer] parent event loop was blocked {"ms":1429,"stalledTotalMs":3840}
+[WARN] [00:37:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:37:59] [parallel-indexer] parent event loop was blocked {"ms":1599,"stalledTotalMs":5439}
+[WARN] [00:37:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:37:59] [parallel-indexer] worker pool complete {"files":203,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":5439}
+[WARN] [00:38:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:38:29] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":173,"pass":"deferred"}
+[WARN] [00:38:36] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"27111446","danglingSources":193,"totalRelationships":28438}
+[INFO] [00:38:42] [project-health] project health computed {"projectId":"27111446f4c87c995644ea266ee33d943a1662a3","complexityScore":0,"maintainabilityScore":0,"techDebtScore":0,"codeQualityScore":0,"languages":3,"bottlenecks":20}
+[INFO] [00:38:46] [parallel-indexer] worker pool fork test passed — using parallel workers
+[WARN] [00:38:51] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:53] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:54] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:55] [parallel-indexer] parent event loop was blocked {"ms":1097,"stalledTotalMs":1097}
+[WARN] [00:38:56] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:56] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:56] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:57] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:58] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:38:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:01] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:02] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:02] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [00:39:02] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:39:02] [parallel-indexer] worker pool complete {"files":432,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":1097}
+[WARN] [00:39:02] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[INFO] [00:39:09] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1238,"pass":"deferred"}
+[WARN] [00:39:11] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"622be45c","danglingSources":132,"totalRelationships":13651}
+[INFO] [00:39:14] [project-health] project health computed {"projectId":"622be45c5116025cd0035f8c825f9a1f7aa64c89","complexityScore":82,"maintainabilityScore":0,"techDebtScore":0,"codeQualityScore":27,"languages":1,"bottlenecks":20}
+
+[exit 0 in 224284 ms]

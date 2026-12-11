@@ -1,0 +1,4 @@
+2026-12-09T08:53:37.429Z | rust | 28B | /tmp/bb-ml-4zxwfQ/src/bad.rs | ENGINE_EMPTY: Syntax error (unexpected node) | Syntax error (unexpected node)
+2026-12-09T08:53:37.482Z | ruby | 29B | /tmp/bb-ml-4zxwfQ/src/bad.rb | ENGINE_EMPTY: Syntax ERROR detected. | Syntax error (unexpected node)
+2026-12-09T08:53:53.611Z | rust | 28B | /tmp/bb-ml-SPDacc/src/bad.rs | ENGINE_EMPTY: Syntax error (unexpected node) | Syntax error (unexpected node)
+2026-12-09T08:53:53.710Z | ruby | 29B | /tmp/bb-ml-SPDacc/src/bad.rb | ENGINE_EMPTY: Syntax ERROR detected. | Syntax error (unexpected node)

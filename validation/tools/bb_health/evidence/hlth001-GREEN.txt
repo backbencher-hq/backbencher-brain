@@ -1,0 +1,22 @@
+HLTH-001 — one store, a default call vs integrity:true
+  default    : healthy=null  healthStatus=undetermined  verdict=null
+  integrity  : healthy=false  healthStatus=unhealthy  verdict=broken
+  default head: health: UNDETERMINED — the integrity battery did not run, so nothing validated this store's derived surfaces — this is an ABSENCE of a verdict, not a pass. integrity=true runs it (it content-hashes the corpus, which is why it is opt-in); every count above is still measured.
+  integrity head: health: UNHEALTHY
+  ok: H1 a default call is NOT healthy:true — it declines to answer
+  ok: H1b and the third state is named, not merely falsy
+  ok: H1c the boolean projection of undetermined is null, not false
+  ok: H2 the result, the payload and the report agree on healthStatus
+  ok: H2b and the two `healthy` channels agree with each other
+  ok: H2c the TEXT form prints the same word the field carries
+  ok: H2d the undetermined state carries its REASON, not just the word
+  ok: H3 on a store whose integrity verdict is not-ok, the default does not claim healthy
+  ok: H3b the two calls differ ONLY by the knowledge the battery added (no contradiction)
+  ok: H4 integrity:true RESOLVES undetermined into a real boolean
+  ok: H4b and the resolved status is not still undetermined
+  ok: H4c the resolved boolean is the projection of the resolved status
+  ok: H4d the text and the field agree on the resolved answer too
+
+wrote validation/tools/bb_health/evidence/hlth001-GREEN.json
+HLTH-001: GREEN (13/13 checks)
+GREEN_EXIT=0

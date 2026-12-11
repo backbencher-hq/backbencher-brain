@@ -1,0 +1,4 @@
+  conc=1: 13.62 vectors/s -> 5.36 h
+  conc=2: 21.44 vectors/s -> 3.41 h
+  conc=4: 31.22 vectors/s -> 2.34 h
+  conc=8: 48.03 vectors/s -> 1.52 h

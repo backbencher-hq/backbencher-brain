@@ -1,0 +1,56 @@
+=== ASK-009 — INDEPENDENT RE-VERIFICATION (owner ask2, inherit-and-check) ===
+date: 2026-12-09T02:02:00-05:00
+purpose: the predecessor committed both the fix and the ledger row; this run
+         re-derives the RED/GREEN pair from the code as it stands, so the row is
+         NOT taken on trust.
+
+--- 0. I hold the pen: three owned files unchanged over 5 s ---
+c6a2e581f6d215be955679e8526b7e6a  src/intelligence/search/semantic-search.ts
+e7e1d2d8a7e7caabcb5ce44d0dd66edf  src/intelligence/search/quick-answer.ts
+19d3ff621760e9e9c415788fc8fb146e  src/mcp/tools/bb_ask/handler.ts
+
+--- 1. GREEN as committed ---
+$ npx tsx script/m13/verify-ask-009-floor-enforced.ts
+  16/16 passed
+  ASK-009: PASS
+  exit=0
+
+--- 2. RED: the shipped defect re-planted (the 1,290-byte enforcement block removed) ---
+$ # block excised from semantic-search.ts, then:
+$ npx tsx script/m13/verify-ask-009-floor-enforced.ts
+  FAIL: the reason names the measured coverage and the floor
+  FAIL: the declared unknown names the remedy as a backfill, not a scoring change
+  FAIL: the search path reads `compareModel` before the scan
+  13/16 passed, 3 failed
+  ASK-009: FAIL (3)
+  exit=1
+
+  and the LIVE answer on the read-only SampleApp index (BB_EMBEDDING_TIMEOUT_MS=60000):
+  [retrieval: method=keyword-fallback, queryModel=nvidia/nemotron-3.5-embed-8b,
+   dimension=4096, embeddingCoverage=0% (146/262907 symbols in this model space),
+   reason=no-vector-above-threshold, scanned=146/20000, filtered=146, ...]
+  ^ the exact pre-fix line: 146 rows scanned despite compareModel=null.
+
+--- 3. GREEN again after restore (md5 matches the pre-mutant value) ---
+$ npx tsx script/m13/verify-ask-009-floor-enforced.ts   -> 16/16, PASS, exit=0
+  live answer:
+  [retrieval: ... reason=configured-space-under-covered, scanned=0/20000, ...]
+  ^ the scan did not run, and the reason names the coverage.
+
+--- 4. Regression gates on the same tree ---
+verify-ask-contract    A1: VERIFIED (27/27 passed, 15 negatives)  exit=0
+verify-ask-honesty     A7: VERIFIED (32/32 passed, 12 negatives)  exit=0
+verify-ask-provenance  A2: VERIFIED (30/30 passed, 5 negatives)   exit=0
+verify-ask-discrimination-declared  PASS                          exit=0
+
+--- 5. Two gates sit at KNOWN-GAP, and NEITHER is caused by this row ---
+verify-ask-integration A4: KNOWN-GAP (11/13) — PRE-EXISTING AT HEAD:
+  the recorded baseline artifacts carry the same 11/13
+  (evidence/ASK-INTEGRATION-BASELINE-HEAD.txt, evidence/ASK-INTEGRATION-check.txt),
+  and the same 11/13 reproduces in a FRESH data dir with semantic-search.ts
+  byte-identical to HEAD. It is the beta.ts MISSING-vs-STALE fixture.
+verify-ask-docs        A6: KNOWN-GAP (53/54) — DOWNSTREAM of the above:
+  its one failure is `evidence: verify-ask-integration recorded verified in the
+  lane summary verified=false failed=1`, i.e. it reads gates/summary.json, which a
+  battery run at 2026-12-09T05:26:33Z (00:26 EST, before this session began)
+  rewrote with the integration gate red. Both are filed as ASK-012 below.
