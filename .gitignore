@@ -189,3 +189,62 @@ validation/m14/measurements/js-final/probe-*.txt
 # Read-only proxy of the reference corpus (bettercap 4c7590f1) — copied here because HOME is
 # read-only inside the sandbox, which makes SQLite fail to take locks there.
 .bbdata-readonly/
+
+# ── GENERATED STORES AND REPRODUCIBLE SCRATCH (root level) ──────────────────────────────────────
+# Session-generated SQLite stores. Each is a local index of a repo that is either on disk or
+# clones by one command; none is an input the repository needs. Largest here was 106 MB and the
+# fleet-wide scratch tree reached 2.3 GB. Never committed.
+/.bbdata-edit/
+/.bbdata-edit2/
+/.bbdata-annot/
+/.bbdata-corpus/
+/.bbdata-corpus2/
+/.idx1-apollo/
+/.idx1-apollo-pre/
+/.idx1-mcpdata/
+/.g3data/
+/.hlthdata/
+/.bbgate/
+/.sys011e2e/
+/.bb-reviewA/
+/.bb-reviewB/
+/.probe-py-r1/
+/.review-tmp/
+/.agentb/
+/.a2/
+/.scratch/
+/.xf-2c/
+/.xf-resfix/
+/tmp/
+/tmp_r2/
+/tmp-overlap/
+
+# Recorded index dumps: whole-population --dump output, reproduced by the arm command in the
+# lane doc. The derived .json/.md evidence beside them IS tracked.
+/validation/tools/_grph3-ml/
+/validation/tools/_grph3-data/
+validation/m14/measurements/py-r2/residual-dump-whole-population.tsv
+validation/m14/measurements/scala-r3/whole-dump1.txt
+validation/m14/measurements/tmp-rust/
+validation/m14/measurements/tmp/
+/validation/m14/measurements/dart-wholepop-2026-12-04/
+
+# Archived repository bundle and raw console dumps.
+.artifacts/dev-hold-archive/dev-hold-repo.bundle
+.artifacts/go-dump2.log
+/.log.txt
+
+# Stray output written into the repository root by a probe or a mis-quoted heredoc. These are
+# shell accident, not evidence: empty files, a bare dump, and two pattern-census JSONs whose
+# only content is a copied flutter tree path.
+/1
+/DB
+/E}
+/prog_B.txt
+/tmp_B
+/tmp-hi.out
+/cols.tsv
+/qualified(specifier)
+/cleared177.json
+/fixed.json
+/tf.json
