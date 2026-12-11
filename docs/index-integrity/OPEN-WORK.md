@@ -1526,3 +1526,91 @@ plants by arithmetic instead of by returned verdict, reporting 151 false passes)
 2. **221 rust + 0 kotlin ambiguous** rows refused: different signatures, no arity recorded on the call.
 3. **397 kotlin rows** remain on a property: 24 function-typed (correct) and 372 with no recorded type.
 4. **93 java rows** target a property with no callable in the file — left bound, possibly inherited.
+
+---
+
+## 13. SESSION RESUME — 2026-12-11, after the commit sweep
+
+**Written because the preceding session ended inside a conversational loop rather than at a
+stopping point.** The technical state below is what a new session must start from; it is derived from
+the tree, not from the transcript.
+
+### 13.1 What the sweep established
+
+The uncommitted tree was **4.0 GB** and is now **0 bytes**. 13 commits, 1,343 files, 622,825 lines,
+HEAD `ea008b46b`. Nothing was discarded: the 3.96 GB that is not committed is generated (local
+`brain.db` stores over repos that are on disk, whole-population `--dump` output that the lane doc's
+arm reproduces, a 385 MB git bundle duplicating this history) and is now ignored by exact path.
+
+The load-bearing file recovered by the sweep is **`/.verify-manifest.json`** — 290 lines mapping
+every claim id to the commit, the claim and the exact command that checks it. It had never been
+committed, so the board's citations could not be re-derived from a clone.
+
+### 13.2 Axis B — the honest table, 18 languages
+
+**14 quotable. 4 not.** Live source is `axis-b-registry.json`; this table is a copy and may not be
+edited independently of it.
+
+| language | wrong rate | wrong / decided | corpus | state |
+|---|---:|---:|---|---|
+| **r** | **19.079%** | 460 / 2,411 | ggplot2 | QUOTABLE — worst in the fleet |
+| ruby | 8.770% | 424 / 4,833 | ruby-sinatra | QUOTABLE |
+| javascript | 4.610% | 108 / 2,341 | lodash | QUOTABLE |
+| dart | 3.840% | 9,023 / 234,739 | flutter | QUOTABLE |
+| swift | 2.010% | 75 / 3,652 | swift-alamofire | QUOTABLE |
+| go | 1.005% | 756 / 75,256 | nomad | QUOTABLE |
+| clojure | 0.253% | 62 / 24,492 | clojure-clojurescript | QUOTABLE |
+| python | 0.230% | 9 / 3,947 | flask | QUOTABLE |
+| cpp | 0.140% | 102 / 70,744 | nlohmann-scoped | QUOTABLE |
+| solidity | 0.128% | 34 / 26,579 | openzeppelin-contracts | QUOTABLE |
+| elixir | 0.100% | 4 / 4,062 | elixir-plug | QUOTABLE |
+| c | 0.066% | 62 / 93,871 | redis | QUOTABLE |
+| rust | 0.020% | 3 / 14,687 | ripgrep | QUOTABLE |
+| scala | 0.015% | 1 / 6,725 | scalatra | QUOTABLE |
+| csharp | 0.003% | 1 / 29,709 | newtonsoft | QUOTABLE |
+| java | 0.001% | 1 / 196,029 | guava | QUOTABLE |
+| kotlin | 0.000% | 0 / 96,121 | kotlin-exposed | QUOTABLE |
+| **typescript** | **0.000%** | 1 / 665,491 | vscode-complete | **POPULATION-NOT-QUOTABLE** (store `partial`) |
+
+**Axis B is COMPLETE for 18 of 18 named languages.** The three the owner named last — scala,
+solidity, r — were measured on 2026-12-10 and are the last three; §21 had claimed all 15 complete
+while those three held no rate at all. That overclaim is closed.
+
+### 13.3 What is actually open, in priority order
+
+1. **`typescript`** — the only language without a quotable number. Store `partial`; six attempts died
+   on the same mechanism (another lane's `tsup` invalidating a chunk hash). Needs the `dist/` freeze
+   window. Not a measurement defect — an environment one.
+2. **The implied fix for R's 420-of-449 class.** The guard ALREADY EXISTS in source
+   (`src/ast/multi-lang-type-refusals.ts`, `refused-production-to-test-declaration`, commit
+   `15bf9a249`, 2026-12-08) and predates the R store. **So the 19.079% was measured against a store
+   indexed without it.** First action is therefore RE-INDEX AND RE-MEASURE R, not re-implement.
+   If the rate does not fall, the guard is not firing and that is the defect.
+3. **Solidity's 34 `calls` defects** — one class, `calls` bound to a state variable with no getter;
+   the correct target exists in every audited case. Doc says "the fix this implies (not done here)".
+   Check `306089037` before writing anything new.
+4. **`A-1` the gate's correctness hole** — the completion gate's `resolved` condition checks that
+   five buckets sum to the edge count. A 100%-wrong lane passes it. This is the one structural defect
+   that lets a lane be certified with no correctness evidence.
+5. **8 fixture regressions from R165 — real, and still the cheapest win.** `fixture-baseline.json`
+   records **0** failures for both `bash` and `markdown`, so against it these are regressions by
+   definition. Two distinct shapes, verified from the run log:
+   - **bash: 7 fixtures, symbol ABSENCE** — `array-element-binding`, `assigned-flag-is-file-level`,
+     `assigned-in-file`, `external-command-name-collision`, `module-owner-bd2`, `payload-and-complexity`,
+     `unbound-read-published`. The signature is an emission regression, not a range slip.
+   - **markdown: 1 fixture, systematic `endLine` off-by-one** on three separate assertions
+     (expected 21 got 20; 27→26; 2→1). One defect in range computation, not eight bugs.
+6. **`S-1..S-3` lane structure** — the combined C-family and small-languages lanes violate the
+   owner's standing rule (one language, one permanent lane), and dependent lanes have no briefing.
+7. **`OW-4/OW-5`** basis coverage on pre-backfill stores; `OW-6` sql's two populations.
+
+### 13.4 Rules that produced this ledger, restated for the next session
+
+- A `[A]` result never implies `[B]`. 50 well-formed instruments with 0 problems is not 50 correct
+  languages.
+- A number without its population and its instrument is not a number.
+- `resolved` means `target_symbol_id IS NOT NULL` — an ID was written, not that it is right.
+- **A checker that has only ever printed 0% has not been shown to be able to print anything else.**
+  Every rate here is admitted only with a falsifier: plant-target, plant-text, control-open.
+- Six instruments in this campaign were themselves the broken instrument before the store was. When a
+  rate moves, suspect the instrument first.
