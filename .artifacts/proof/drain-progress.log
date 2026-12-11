@@ -1,0 +1,10 @@
+pass 1: 77700 symbols (delta 77700)
+pass 2: 81550 symbols (delta 3850)
+pass 3: 81550 symbols (delta 0)
+pass 4: 81550 symbols (delta 0)
+pass 5: 91150 symbols (delta 9600)
+pass 6: 90997 symbols (delta -153)
+pass 7: 90997 symbols (delta 0)
+pass 8: 90997 symbols (delta 0)
+no progress across 3 passes; stopping
+FINAL: 90997 symbols

@@ -1,0 +1,44 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+
+Indexing 6,506 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/6,506 files elapsed=23s eta=…
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [16:54:39] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [16:54:39] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[index] 100% 6,506/6,506 files elapsed=25s eta=finishing
+[INFO] [16:54:40] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…  elapsed 37s
+[WARN] [16:55:46] [parallel-indexer] relationship resolution failed {"error":{"code":"SQLITE_BUSY"}}
+[WARN] [16:55:46] [parallel-indexer] relationship resolution failed {"error":"database is locked"}
+[WARN] [16:55:51] [cross-language-evidence] cross-language evidence could not be computed {"reason":"evidence derivation failed: database is locked"}
+[WARN] [16:55:56] [cross-language-evidence] could not record cross-language phase outcome {"error":"database is locked"}
+  ⚠ cross-language evidence UNAVAILABLE: evidence derivation failed: database is locked
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…  elapsed 1m 41s
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [16:56:53] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"557ce9cf","danglingSources":224968,"totalRelationships":941418}
+[WARN] [16:58:38] [relationship-enrichment] relationship enrichment: page failed, rows left un-enriched {"projectId":"557ce9cf","rows":20000,"error":"database is locked"}
+[WARN] [16:59:35] [relationship-enrichment] relationship enrichment: page failed, rows left un-enriched {"projectId":"557ce9cf","rows":20000,"error":"database is locked"}
+[WARN] [17:03:37] [relationship-enrichment] relationship enrichment: PARTIAL — some pages failed and were left un-enriched {"projectId":"557ce9cf","failedPages":2,"failedRows":40000,"firstError":"database is locked"}
+  enriching done 100%
+  ✅ Enriched 57,180 relationships (818 patterns) in 461143ms
+        patterns: factory_consumer 1,011 · callback 1,001 · observer 451 · adapter 282 · event_handler 73 · delegate 46
+        ⚠ context 100% of 716,450 reachable rows (224,968 sources dangle), 224,968 dangling sources, 181,847 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…  elapsed 9m 27s
+  ✓ gravity in 31307ms
+  [4/10] analyzing taint flows & security…  elapsed 9m 58s
+        security leads: 48 (tier leads; not findings)
+  [5/10] computing project health…  elapsed 9m 58s
+[WARN] [17:04:13] [parallel-indexer] post-indexing health computation failed {"error":"Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/project-health-5VDBTJ7W.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-VGFQZGWO.js"}
+  ✓ taint(3ms) + health(2ms)
+  [6/10] integrity & freshness…  elapsed 9m 58s
+[WARN] [17:04:13] [parallel-indexer] post-index health check failed {"error":{"code":"ERR_MODULE_NOT_FOUND","url":"file://<corpus-root>/mcp/backbencher-brain/dist/brain-index-health-OCU75X2P.js"}}
+  [7/10] vector blobs…  elapsed 9m 58s
+  ✓ vector blobs: 0/0 promoted in 1143ms
+  [8/10] resolving the import lane…  elapsed 9m 59s
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 28,802 row(s) — 123 specifier(s) name no indexed file, 977 name no symbol
+  [9/10] content-search index (FTS5 trigram)…  elapsed 10m 2s
+[WARN] [17:04:17] [parallel-indexer] content-search index build failed (content search falls back to its SQL path) {"error":"Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/content-search-IIPAJZE5.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-VGFQZGWO.js"}
+  [10/10] planner stats (ANALYZE)…  elapsed 10m 2s

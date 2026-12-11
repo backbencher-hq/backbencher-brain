@@ -1,0 +1,18 @@
+RV-A-1 — a healthy index reports real counts
+  ok: `bb stats` exits 0 on a readable index
+  ok: it reports a non-zero symbol count
+
+RV-A-1 — the SAME store with only its header corrupted
+  ok: `bb stats` exits NON-zero
+  ok: it does NOT claim there is no index (the file is right there)
+  ok: it does NOT print measured zeros
+  ok: it states that the store is UNREADABLE
+  ok: it says the counts are UNKNOWN rather than zero
+
+RV-A-1 — the machine-readable form distinguishes unknown from zero
+  ok: `--json` emits parseable JSON for an unreadable store
+  ok: files is null, not 0 (unknown is representable)
+  ok: symbols is null, not 0
+  ok: the unreadable reason is carried
+
+rva1-unreadable: 11 check(s) passed — ALL PASS

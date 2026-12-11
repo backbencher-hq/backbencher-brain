@@ -1,0 +1,48 @@
+  [1/10] resolving cross-file relationships…
+[INFO] [00:51:25] [cross-language-bridges] cross-language bridges derived {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","counts":{"generated-code":0,"subprocess":10,"ffi":0,"http-contract":0}}
+[INFO] [00:51:53] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":166460,"pass":"deferred"}
+  ✓ resolved in 1119703ms [plan=linear largest-intermediate=435393]
+        cross-language: 13 edges
+[INFO] [01:01:32] [cross-language-bridges] cross-language bridges derived {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","counts":{"generated-code":0,"subprocess":10,"ffi":0,"http-contract":0}}
+  ✓ cross-language: 13 evidenced of 13 language-conflicting edges [import-path=2 subprocess=10] [include-chain depth ceiling reached on 38 edge(s) — the closure is a FLOOR]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [01:01:45] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"557ce9cf","danglingSources":224968,"totalRelationships":941418}
+  enriching done 100%
+  ✅ Enriched 38,870 relationships (161 patterns) in 125228ms
+        patterns: callback 1,001 · factory_consumer 737 · observer 420 · adapter 282 · event_handler 73 · delegate 46
+        ⚠ context 100% of 716,450 reachable rows (224,968 sources dangle), 224,968 dangling sources, 253,109 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 20286ms
+  [4/10] analyzing taint flows & security…
+        security leads: 48 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [01:04:04] [project-health] project health computed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","complexityScore":55,"maintainabilityScore":77,"techDebtScore":0,"codeQualityScore":44,"languages":52,"bottlenecks":20}
+  ✓ taint(11ms) + health(1172ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 11971ms
+  ⚠️  Index health: 74% — 5 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: 8686 of 420400 embeddable symbols have vectors (2.1% of all 420675 symbols; function=3112 constant=1911 class=1420 property=1315 type=407 interface=201 module=179 method=54 variable=52 macro=21 constructor=12 struct=2). Counts DISTINCT entities, not rows, so a symbol embedded by several models counts once. Kinds absent from the embedding table are never attempted — that share of the gap is not a coverage failure. Models: nvidia/nemotron-3.5-embed-8b: 8686.
+    ❌ WAL Size: WAL file is 5500.5 MB (DB is 4458.9 MB). Large WAL files slow down read queries.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial" — post-processing phase(s) failed: parse, relationships, crossLanguage. An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 10ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 28,802 row(s) — 123 specifier(s) name no indexed file, 975 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 420,675 row(s) of 420,675 symbol(s) in 50460ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 18286ms
+✓ post-processing complete in 1932.8s
+  ✓ relationships  1119703ms
+  ✓ crossLanguage  580933ms
+  ✓ enrichment     125228ms
+  ✓ gravity        20286ms
+  ✓ taint          0ms
+  ✓ health         1172ms
+  ✓ integrity      11971ms
+  ✓ vectorBlobs    10ms
+  ✓ importLane     2212ms
+  ✓ contentFts     50460ms
+  ✓ analyze        18286ms

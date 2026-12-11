@@ -1,0 +1,149 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [15:13:44] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b: 12,684 vectors (observed dims 4096)
+      jina-embeddings-v5-omni-small: 11,250 vectors (observed dims 1024)
+  embeddings: configured model changed — nvidia/nemotron-3.5-embed-8b (4096d), jina-embeddings-v5-omni-small (1024d) → jina-embeddings-v5-omni-small; re-embedding 409,425 of 420,675 symbol(s) still on another model…
+  ✓ embeddings: re-embedded 66,450/409,425 pending symbols with jina-embeddings-v5-omni-small; BACKFILL PENDING — stopped early because the provider was unavailable: 342,975 symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state) [last provider error: database is locked]
+  index space: db 4458.9 MB, wal 0.0 MB, 3% free
+  index: <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2
+  ⚠ index health could not be re-checked after the embedding drain: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/brain-index-health-JAEA3B6G.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-JPAIX4I6.js
+✓ nothing to index — already up to date (6506 unchanged, 0 skipped, 7.6s)
+  stats: {"totalFiles":6506,"processed":6506,"errors":0}
+  graph: 13 cross-language edges · 716,450 relationships explained
+  patterns: callback 1,001 · factory_consumer 737 · observer 420 · adapter 282 · event_handler 73
+  ⚠ index holds 2 embedding models — bb_ask searches only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small (1024d): 77,700 vectors
+      nvidia/nemotron-3.5-embed-8b (4096d): 4,998 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+  built         6,506 files · 420,675 symbols · 941,418 relationships · 28,802 imports
+  semantic      remote ready
+  vectors       MIXED — jina-embeddings-v5-omni-small (1024d): 77,700 · nvidia/nemotron-3.5-embed-8b (4096d): 4,998
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 890ms · parse 0ms · embeddings + checks 58m 57s · total 59m 3s
+
+  breakdown: 0 newly parsed | 6506 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: discovery 890ms · parse 0ms · total 7.6s
+  derived: skipped-unchanged (no files parsed, so no derived pass ran)
+
+That took 59m 3s — longer than we expect for 6,506 files.
+If it felt like it hung, that is worth reporting: support@backbencher.cc
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [16:12:50] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small: 77,700 vectors (observed dims 1024)
+      nvidia/nemotron-3.5-embed-8b: 4,998 vectors (observed dims 4096)
+      (integrity census sampled 50,000 of 82,698 vectors)
+  embeddings: configured model changed — jina-embeddings-v5-omni-small (1024d), nvidia/nemotron-3.5-embed-8b (4096d) → jina-embeddings-v5-omni-small; re-embedding 342,975 of 420,675 symbol(s) still on another model…
+  ✓ embeddings: re-embedded 3,850/342,975 pending symbols with jina-embeddings-v5-omni-small; BACKFILL PENDING — stopped early because the provider was unavailable: 339,125 symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state) [last provider error: database is locked]
+  index space: db 4458.9 MB, wal 0.0 MB, 1% free
+  index: <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2
+  ⚠ index health could not be re-checked after the embedding drain: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/brain-index-health-W5BNZPAB.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-5ULTHQAX.js
+✓ nothing to index — already up to date (6506 unchanged, 0 skipped, 13.4s)
+  stats: {"totalFiles":6506,"processed":6506,"errors":0}
+  graph: 13 cross-language edges · 716,450 relationships explained
+  patterns: callback 1,001 · factory_consumer 737 · observer 420 · adapter 282 · event_handler 73
+  ⚠ index holds 2 embedding models — bb_ask searches only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small (1024d): 81,550 vectors
+      nvidia/nemotron-3.5-embed-8b (4096d): 4,875 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+    (integrity census scanned 50,000 of 82,698 vectors)
+  built         6,506 files · 420,675 symbols · 941,418 relationships · 28,802 imports
+  semantic      remote ready
+  vectors       MIXED — jina-embeddings-v5-omni-small (1024d): 81,550 · nvidia/nemotron-3.5-embed-8b (4096d): 4,875
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 2s · parse 0ms · embeddings + checks 3m 25s · total 3m 31s
+
+  breakdown: 0 newly parsed | 6506 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: discovery 2.1s · parse 0ms · total 13.4s
+  derived: skipped-unchanged (no files parsed, so no derived pass ran)
+
+Took 3m 31s.
+If this is slower than usual for your project, tell us: support@backbencher.cc
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [16:16:25] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small: 81,550 vectors (observed dims 1024)
+      nvidia/nemotron-3.5-embed-8b: 4,875 vectors (observed dims 4096)
+      (integrity census sampled 50,000 of 86,425 vectors)
+[ERROR] [16:16:45] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"database is locked"}
+error: database is locked
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [16:17:11] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small: 81,550 vectors (observed dims 1024)
+      nvidia/nemotron-3.5-embed-8b: 4,875 vectors (observed dims 4096)
+      (integrity census sampled 50,000 of 86,425 vectors)
+[ERROR] [16:17:31] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/index-status-J2LJAEAY.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-3QFFIZPJ.js"}
+error: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/index-status-J2LJAEAY.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-3QFFIZPJ.js
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [16:17:55] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small: 81,550 vectors (observed dims 1024)
+      nvidia/nemotron-3.5-embed-8b: 4,875 vectors (observed dims 4096)
+      (integrity census sampled 50,000 of 86,425 vectors)
+  embeddings: configured model changed — jina-embeddings-v5-omni-small (1024d), nvidia/nemotron-3.5-embed-8b (4096d) → jina-embeddings-v5-omni-small; re-embedding 339,125 of 420,675 symbol(s) still on another model…
+  ✓ embeddings: re-embedded 9,600/339,125 pending symbols with jina-embeddings-v5-omni-small; BACKFILL PENDING — stopped early because the provider was unavailable: 329,525 symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state) [last provider error: database is locked]
+  index space: db 4490.3 MB, wal 1742.7 MB, 1% free
+  index: <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2
+  ⚠ index health could not be re-checked after the embedding drain: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/brain-index-health-2MJKS3WK.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-U6L2OY37.js
+✓ nothing to index — already up to date (6506 unchanged, 0 skipped, 42.7s)
+  stats: {"totalFiles":6506,"processed":6506,"errors":0}
+  graph: 13 cross-language edges · 716,450 relationships explained
+  patterns: callback 1,001 · factory_consumer 737 · observer 420 · adapter 282 · event_handler 73
+  ⚠ index holds 2 embedding models — bb_ask searches only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small (1024d): 91,150 vectors
+      nvidia/nemotron-3.5-embed-8b (4096d): 4,275 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+    (integrity census scanned 50,000 of 86,425 vectors)
+  built         6,506 files · 420,675 symbols · 941,418 relationships · 28,802 imports
+  semantic      remote ready
+  vectors       MIXED — jina-embeddings-v5-omni-small (1024d): 91,150 · nvidia/nemotron-3.5-embed-8b (4096d): 4,275
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 10s · parse 0ms · embeddings + checks 10m 27s · total 10m 52s
+
+  breakdown: 0 newly parsed | 6506 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: discovery 10.7s · parse 0ms · total 42.7s
+  derived: skipped-unchanged (no files parsed, so no derived pass ran)
+
+Took 10m 52s.
+If this is slower than usual for your project, tell us: support@backbencher.cc
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+
+Indexing 6,506 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/6,506 files elapsed=29s eta=…
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [16:29:05] [parallel-indexer] worker pool fork test passed — using parallel workers
+[index] 100% 6,506/6,506 files elapsed=32s eta=finishing
+[INFO] [16:29:06] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[ERROR] [16:29:11] [parallel-indexer] storeResults failed {"error":"database is locked","batchSize":1,"chunkFiles":20}
+[ERROR] [16:29:11] [parallel-indexer] a batch failed to store, some files may be missing from DB {"symbols":-1,"relationships":-1}
+[ERROR] [16:29:11] [parallel-indexer] index is INCOMPLETE {"storeFailures":1,"storeFailureFiles":1,"missingAfterRecovery":0,"discoveredFiles":1}
+[ERROR] [16:29:24] [parallel-indexer] a batch failed to store, some files may be missing from DB {"symbols":-1,"relationships":-1}
+[ERROR] [16:29:32] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"database is locked"}
+error: database is locked
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [16:30:10] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      jina-embeddings-v5-omni-small: 90,997 vectors (observed dims 1024)
+      nvidia/nemotron-3.5-embed-8b: 4,275 vectors (observed dims 4096)
+      (integrity census sampled 50,000 of 95,272 vectors)
+[ERROR] [16:30:47] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/index-status-TYDGWIS4.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-2SUGP2S6.js"}
+error: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/index-status-TYDGWIS4.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-2SUGP2S6.js
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+
+Indexing 6,506 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/6,506 files elapsed=32s eta=…
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [16:31:31] [parallel-indexer] worker pool fork test passed — using parallel workers
+[index] 100% 6,506/6,506 files elapsed=40s eta=finishing
+[INFO] [16:31:34] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[ERROR] [16:31:39] [parallel-indexer] storeResults failed {"error":"database is locked","batchSize":1,"chunkFiles":20}
+[ERROR] [16:31:39] [parallel-indexer] a batch failed to store, some files may be missing from DB {"symbols":-1,"relationships":-1}
+[ERROR] [16:31:39] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/override-companion-pass-XR7MHTP7.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-B7JCXMPL.js"}
+error: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/override-companion-pass-XR7MHTP7.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-B7JCXMPL.js
+[ERROR] [16:31:39] [parallel-indexer] a batch failed to store, some files may be missing from DB {"symbols":-1,"relationships":-1}

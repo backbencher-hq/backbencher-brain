@@ -1,0 +1,14 @@
+RV-A-2 — `bb stats` counts what a query can read
+  ok: `bb stats` does not report the raw table count as usable embeddings
+  ok: `--json` reports usable count 0
+  ok: `--json` names the excluded population rather than dropping it
+
+RV-A-3 — a store that can answer nothing must not report healthy
+  ok: the coverage check FAILS on a store whose only rows are unreadable
+
+RV-A-3 — the check is not simply always-red (positive control)
+  ok: a readable vector is still counted, so the arm is not vacuous
+  ok: the coverage check counts the readable vector (value > 0)
+  ok: the check is no longer in its zero-vector error branch
+
+rva2-a3: 7 check(s) passed — ALL PASS

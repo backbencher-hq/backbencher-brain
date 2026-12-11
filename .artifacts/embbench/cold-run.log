@@ -1,0 +1,22 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [21:52:40] [parallel-indexer] no files to index (all skipped or none found)
+  embeddings: 410,475 of 420,675 symbol(s) have no vector yet under jina-embeddings-v5-omni-small; backfilling (existing vectors kept)…
+  embeddings: processed 78,000/410,475 symbols (19%)
+  ✓ embeddings: re-embedded 142,750/410,475 pending symbols with jina-embeddings-v5-omni-small; BACKFILL PENDING — stopped early because the provider was unavailable: 267,725 symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state) [last provider error: embedding API 502: HTTP Error 402: Payment Required]
+  index space: db 4532.6 MB, wal 0.0 MB, 57% free
+  index: <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2
+  ⚠ index health could not be re-checked after the embedding drain: Cannot find module '<corpus-root>/mcp/backbencher-brain/dist/brain-index-health-BDIZIGPC.js' imported from <corpus-root>/mcp/backbencher-brain/dist/chunk-7N3HU3CH.js
+✓ nothing to index — already up to date (6506 unchanged, 0 skipped, 9.3s)
+  stats: {"totalFiles":6506,"processed":6506,"errors":0}
+  embeddings: jina-embeddings-v5-omni-small (1024d)
+  built         6,506 files · 420,675 symbols · 0 relationships · 0 imports
+  semantic      remote ready
+  vectors       152,950 · jina-embeddings-v5-omni-small (1024d)
+  time          discovery 1s · parse 0ms · embeddings + checks 39m 0s · total 39m 6s
+
+  breakdown: 0 newly parsed | 6506 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: discovery 2.0s · parse 0ms · total 9.3s
+  derived: skipped-unchanged (no files parsed, so no derived pass ran)
+
+That took 39m 6s — longer than we expect for 6,506 files.
+If it felt like it hung, that is worth reporting: support@backbencher.cc

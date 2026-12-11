@@ -1,0 +1,89 @@
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [18:29:28] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [18:29:29] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":3,"types":3}
+[INFO] [18:29:30] [parallel-indexer] worker pool complete {"files":3,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [18:29:30] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+[INFO] [18:29:31] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":3,"pass":"deferred"}
+  ✓ resolved in 48ms [plan=linear largest-intermediate=12]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [18:29:31] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"dba1e2b8","danglingSources":9,"totalRelationships":21}
+  enriching done 100%
+  ✅ Enriched 12 relationships (0 patterns) in 11ms
+        ⚠ context 100% of 12 reachable rows (9 sources dangle), 9 dangling sources, 5 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [18:29:31] [project-health] project health computed {"projectId":"dba1e2b85b385b592baed259d7bbe210df9849a4","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 26ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 12 symbols are indexed.
+    ❌ Import Resolution: 2 of 2 imports in brain_import do NOT resolve to a stored symbol (0% resolved) — this import lane is mostly unbuilt, so cross-file answers miss these dependencies. NAMED SEPARATELY (ledger R7): the import EDGES in brain_relationship are bound at 0% (0 of 2), produced by a different pass over different rows. The two agree within the expected band.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 2 package name(s) of 2 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 12 row(s) of 12 symbol(s) in 17ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+Fix 3 — RETRACTED: an unproven receiver stays unresolved and NAMED
+  ok: the fixture exercises the unproven-receiver path at all
+  ok: an unproven receiver is NOT bound to a same-named member
+  ok: the withdrawal is NAMED on the row (Fix 1a's vocabulary)
+
+Fix 2 — a proven external import is DECLARED external, not left looking unresolved
+  ok: the fixture emits a call through an external binding
+  ok: every such call is DECLARED external (isExternalTarget = 1)
+  ok: the declaration names its reason
+  ok: no declared-external call holds a project target (the claim is honest)
+  ok: a relative import is NEVER declared external
+
+Fix 1a — no row may carry a binding basis for a target that is gone
+  ok: zero rows claim a binding basis while holding no target
+  ok: a bound referential edge names the basis that bound it
+  note: withdrawal markers present (withdrawn-unproven-receiver)
+
+Fix 1b — a refusal marker names the predicate that actually fired
+  ok: no row claims an external refusal without external evidence
+  ok: the field-access marker is only on field-access rows
+
+Fix 2c — a proof on the gate's key is visible to the store, unless it is refutable
+  ok: the seeded unrefutable claim starts INVISIBLE to the store
+  ok: an UNREFUTABLE claim on the gate key is promoted to the store key
+  ok: a REFUTABLE claim is NOT promoted (the guard is load-bearing)
+  ok: a `languageNamespace` claim on the third key is promoted too
+  ok: a `metadata.external = 1` claim is promoted
+  ok: a TEXT `metadata.external` marker is NOT promoted (only the boolean is a claim)
+
+Fix L-2b — a same-file edge is not refused as a non-code coincidence
+  ok: a same-file edge to a non-code symbol is NOT refused
+  ok: a CROSS-file edge to a non-code symbol is STILL refused (the guard still guards)
+
+TS-T1 — a property is bindable as a call only when its type is CALLABLE
+  ok: a callable property member IS bound as a call target
+  ok: a NON-callable property member is NOT bound (script-key guard holds)
+
+Gate A — a declared is_external=false survives the bare-specifier shape rule
+  ok: a declared-internal bare specifier is NOT reduced to an external package
+  ok: an UNDECLARED bare specifier still falls back to the shape rule (package root kept)
+
+TS-T3 — a born-NULL unresolvedReceiver row still records its cause
+  ok: a born-NULL unresolvedReceiver row receives its bindingPolicy
+  ok: and it stays UNBOUND (recording a reason must not create a binding)
+
+Go package locality — a bare callee is rebound to its own package, or refused
+  ok: a bare callee declared in the calling package is REBOUND to it
+  ok: a bare callee with MULTIPLE same-package candidates is REFUSED, not guessed
+  ok: a QUALIFIED reference is untouched (that is the import-path rule, not this one)
+
+resolution-fixes: 29 check(s) passed — ALL PASS

@@ -1,0 +1,5 @@
+  [1/10] resolving cross-file relationships…
+[INFO] [00:31:20] [cross-language-bridges] cross-language bridges derived {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","counts":{"generated-code":0,"subprocess":10,"ffi":0,"http-contract":0}}
+[INFO] [00:31:45] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":166460,"pass":"deferred"}
+  ✓ resolved in 1125506ms [plan=linear largest-intermediate=435393]
+        cross-language: 13 edges

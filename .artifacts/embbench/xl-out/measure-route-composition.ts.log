@@ -1,0 +1,40 @@
+store: <corpus-root>/.bb/projects/c5afae0c03be51447161b2dd36e59d49e4484f5d/brain.db
+route-carrying declarations (attribute on the leading block): 614
+
+BEFORE (absolute path on the action itself): 79 normalized paths
+  declarations with no absolute template of their own: 520
+
+AFTER (controller ∘ action composition): 423 of 614 declarations resolve
+  composed routes (rows):        464
+  composed routes (distinct):    381
+  of which PARAMETER patterns:   117
+
+DELTA
+  absolute paths normalized BEFORE: 79
+  distinct paths normalized AFTER:  381
+  declarations now resolving:       423 / 614
+  newly reachable paths:            304
+  declarations still unresolved:    191
+
+REFUSALS: 195 route(s)
+    184  empty-composition
+      6  not-a-path-after-composition
+      2  unresolved-token-in-action-template
+      2  action-template-not-a-literal
+      1  unresolved-token-in-class-template
+
+SAMPLE — 12 composed routes that were previously invisible:
+  /url                                     <- Get  [ ∘ url]
+  /Test/PostWithRequireAntiforgeryToken    <- PostWithRequireAntiforgeryToken  [[controller]/[action] ∘ ]
+  /Test/PostWithRequireAntiforgeryTokenAndSizeLimit <- PostWithRequireAntiforgeryTokenAndSizeLimit  [[controller]/[action] ∘ ]
+  /Test/PostWithRequireAntiforgeryTokenAndFormLimit <- PostWithRequireAntiforgeryTokenAndFormLimit  [[controller]/[action] ∘ ]
+  /TestWithBothAttributes/PostWithRequireAntiforgeryTokenAndFilterAttribute <- PostWithRequireAntiforgeryTokenAndFilterAttribute  [[controller]/[action] ∘ ]
+  /TestWithRequestSizeLimit/PostWithRequireAntiforgeryTokenAndDisableSizeLimit <- PostWithRequireAntiforgeryTokenAndDisableSizeLimit  [[controller]/[action] ∘ ]
+  /Xml                                     <- Get  [[controller] ∘ ]
+  /form-file                               <- FormFileParameter  [ ∘ form-file]
+  /form-file-collection                    <- FormFileCollectionParameter  [ ∘ form-file-collection]
+  /form-file-sequence                      <- FormFileSequenceParameter  [ ∘ form-file-sequence]
+  /stub/ThisIsAnAction                     <- ThisIsAnAction  [ ∘ stub/[ActIon]]
+  /stub/{}/{}                              <- Action1  [ ∘ stub/{controller}/{action}]
+
+[measure] before=79 after_distinct=381 declarations=614 resolved=423 newly=304 patterns=117 ratio_resolved=68.9%

@@ -1,0 +1,56 @@
+store: .cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db
+
+symbols in brain_symbol: 420,675
+
+BEFORE — baseline table A (COALESCE(source_text, name), as committed)
+  distinct texts       : 123,009
+  chars (distinct)     : 53,636,047
+  tokens@0.255 (dist)  : 13.68M
+
+BEFORE — the literal pre-change snippet (source_text || name qname doc @4000)
+  rows                 : 420,675
+  empty text           : 0  OK
+  own name missing     : 34,945  <-- FAIL
+  distinct texts       : 269,919
+  chars (all rows)     : 107,002,843
+  chars (distinct)     : 68,445,560
+  tokens@0.255 (all)   : 27.29M
+  tokens@0.255 (dist)  : 17.45M   <- the provider-relevant number (dedupe shares a vector)
+
+AFTER — shipped buildEmbeddingText()
+  rows                 : 420,675
+  empty text           : 0  OK
+  own name missing     : 0  OK
+  distinct texts       : 76,719
+  chars (all rows)     : 13,992,716
+  chars (distinct)     : 10,476,652
+  tokens@0.255 (all)   : 3.57M
+  tokens@0.255 (dist)  : 2.67M   <- the provider-relevant number (dedupe shares a vector)
+
+GATE 1 — coverage (shipped reconcile path, worst case: every symbol uncovered)
+  symbols              : 420,675
+  queue items          : 420,675  OK — no symbol lost
+  empty items          : 0  OK
+
+GATE 2 — builder totality on adversarial input
+  null name                -> "symbol"
+  empty name               -> "symbol"
+  whitespace only          -> "symbol"
+  structural, no name      -> "property"
+  name only, structural    -> "key"
+  empty results        : 0  OK — the builder cannot return empty text
+
+GATE 3 — structural-key shape (the 64%-of-tokens defect)
+  json symbol          : "tsconfig.gates-wide"
+  body length          : 729 chars
+  embedded text        : "tsconfig.gates-wide" (19 chars)
+  body excluded        : OK
+
+========================================================================
+coverage      : 420,675 / 420,675 symbols keep a vector (was 420,675)
+distinct texts: 269,919 -> 76,719
+tokens (dist) : 17.45M -> 2.67M  = 6.5x reduction
+
+RESULT: PASS
+(node:27) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

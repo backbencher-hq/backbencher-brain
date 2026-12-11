@@ -1,0 +1,49 @@
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [18:29:21] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [18:29:22] [parallel-indexer] project index built {"lang":"dart","exts":".dart","files":1,"types":2}
+[INFO] [18:29:22] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":1}
+[INFO] [18:29:24] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [18:29:24] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+[INFO] [18:29:24] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+  ✓ resolved in 54ms [plan=linear largest-intermediate=8]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [18:29:24] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"3088f3b7","danglingSources":1,"totalRelationships":9}
+  enriching done 100%
+  ✅ Enriched 8 relationships (1 patterns) in 15ms
+        patterns: override 1
+        ⚠ context 100% of 8 reachable rows (1 sources dangle), 1 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [18:29:24] [project-health] project health computed {"projectId":"3088f3b721c49c0eee3a42f25b757139ac521efb","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 34ms
+  ⚠️  Index health: 79% — 4 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 9 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 9 row(s) of 9 symbol(s) in 15ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+L-4 — one containment fact, one row
+  ok: no containment fact is stored twice (the qualified-vs-simple name collision)
+  ok: containment edges still exist (the fix did not over-dedupe)
+  ok: no containment edge is dangling
+
+L-4 — the reported number was 4.8x too large
+  ok: a planted duplicate IS detected (the measurement is live)
+  ok: NULL-source rows are excluded from the duplicate count (SQL groups NULLs together)
+
+l4-duplicates: 5 check(s) passed — ALL PASS

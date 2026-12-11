@@ -1,0 +1,18 @@
+RV-B-1 / RV-B-3 — a bridge row cites the SITE, and names its target
+  ok: the fixture produced a store
+  ok: a bridge row was recorded at all
+  ok: RV-B-1 subprocess: line_number is the bridge SITE, not the declaration
+  ok: RV-B-1 subprocess: the evidence line agrees with line_number
+  ok: RV-B-1 subprocess: the declaration line is still recorded, separately
+  ok: RV-B-3 subprocess: target_external is a NAME, not a path
+  ok: RV-B-3 subprocess: the name carries no directory separator
+
+RV-B-2 — scope-bounded same-file resolution
+  ok: the same-file resolver keeps every candidate, not one per name
+  ok: the resolver prefers the declaration at or above the reference
+  ok: a hoisted declaration BELOW the reference is still reachable
+  ok: the SET subquery does not reference the UPDATE target (SQLite refuses it)
+  ok: the same-file pass records which rule produced the binding
+  ok: the SECOND resolver (import-resolution.ts) carries the same rule
+
+rvb1-3-bridges: 13 check(s) passed — ALL PASS

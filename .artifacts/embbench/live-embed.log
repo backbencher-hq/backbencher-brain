@@ -1,0 +1,77 @@
+indexing <corpus-root>/mcp/backbencher-brain (project 1d3d5710…)
+[INFO] [12:59:55] [parallel-indexer] loaded .bbignore rules {"ruleCount":28}
+[INFO] [13:05:37] [parallel-indexer] ✅ Removed 200 deleted files from brain index
+
+Indexing 7,770 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/7,770 files elapsed=6m 22s eta=…
+[brain] preparing the parallel worker pool (2704 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [13:05:38] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [13:05:41] [parallel-indexer] project index built {"lang":"python","exts":".py","files":128,"types":7}
+[INFO] [13:06:24] [parallel-indexer] project index built {"lang":"typescript","exts":".ts,.tsx","files":1362,"types":1176}
+[INFO] [13:06:25] [parallel-indexer] project index built {"lang":"javascript","exts":".mjs,.js,.cjs","files":114,"types":4}
+[INFO] [13:06:25] [parallel-indexer] project index built {"lang":"cpp","exts":".cpp,.hpp","files":4,"types":1}
+[INFO] [13:06:26] [parallel-indexer] project index built {"lang":"dart","exts":".dart","files":2,"types":5}
+[INFO] [13:06:26] [parallel-indexer] project index built {"lang":"java","exts":".java","files":11,"types":124}
+[INFO] [13:06:26] [parallel-indexer] project index built {"lang":"clojure","exts":".clj","files":3,"types":0}
+[INFO] [13:06:26] [parallel-indexer] project index built {"lang":"fsharp","exts":".fs","files":1,"types":1}
+[INFO] [13:06:27] [parallel-indexer] project index built {"lang":"protobuf","exts":".proto","files":3,"types":10}
+[INFO] [13:06:28] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":4,"types":3}
+[INFO] [13:06:29] [parallel-indexer] project index built {"lang":"scss","exts":".scss","files":1,"types":1}
+[INFO] [13:06:29] [parallel-indexer] project index built {"lang":"solidity","exts":".sol","files":2,"types":3}
+[WARN] [13:06:30] [parallel-indexer] parent event loop was blocked {"ms":51419,"stalledTotalMs":51419}
+[index] past the halfway mark
+[index] 65% 5,067/7,770 files elapsed=7m 16s eta=1m 56s
+[WARN] [13:06:47] [parallel-indexer] parent event loop was blocked {"ms":13802,"stalledTotalMs":65221}
+[WARN] [13:07:14] [parallel-indexer] parent event loop was blocked {"ms":26780,"stalledTotalMs":92001}
+[WARN] [13:07:24] [parallel-indexer] parent event loop was blocked {"ms":8165,"stalledTotalMs":100166}
+[WARN] [13:07:37] [parallel-indexer] parent event loop was blocked {"ms":12202,"stalledTotalMs":112368}
+[WARN] [13:07:44] [parallel-indexer] parent event loop was blocked {"ms":6999,"stalledTotalMs":119367}
+[WARN] [13:07:55] [parallel-indexer] parent event loop was blocked {"ms":10303,"stalledTotalMs":129670}
+[WARN] [13:08:08] [parallel-indexer] parent event loop was blocked {"ms":12591,"stalledTotalMs":142261}
+[WARN] [13:08:35] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":22,"reason":"stall-too-short"}
+[WARN] [13:08:35] [parallel-indexer] Worker crashed before file_start. Dropping suspected poison pill. {"droppedFile":"<corpus-root>/mcp/backbencher-brain/docs/analyzers/csharp.md"}
+[WARN] [13:08:35] [parallel-indexer] parent event loop was blocked {"ms":26013,"stalledTotalMs":168274}
+[WARN] [13:09:00] [parallel-indexer] parent event loop was blocked {"ms":24543,"stalledTotalMs":192817}
+[WARN] [13:09:00] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":20,"currentFile":"<corpus-root>/mcp/backbencher-brain/python-lane-after1.json","stallMs":24543,"deferrals":1}
+[WARN] [13:09:00] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+[WARN] [13:09:23] [parallel-indexer] parent event loop was blocked {"ms":20054,"stalledTotalMs":212871}
+[WARN] [13:09:27] [parallel-indexer] parent event loop was blocked {"ms":4486,"stalledTotalMs":217357}
+[WARN] [13:09:33] [parallel-indexer] parent event loop was blocked {"ms":5210,"stalledTotalMs":222567}
+[WARN] [13:11:31] [parallel-indexer] parent event loop was blocked {"ms":116857,"stalledTotalMs":339424}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":32,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":33,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":34,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":35,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":36,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":37,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":38,"stallMs":116857,"deferrals":1}
+[WARN] [13:11:31] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:11:35] [parallel-indexer] parent event loop was blocked {"ms":4596,"stalledTotalMs":344020}
+[WARN] [13:11:45] [parallel-indexer] parent event loop was blocked {"ms":9138,"stalledTotalMs":353158}
+[WARN] [13:12:03] [parallel-indexer] parent event loop was blocked {"ms":16522,"stalledTotalMs":369680}
+[index] 70% 5,447/7,770 files elapsed=12m 53s eta=18m 29s
+[WARN] [13:12:08] [parallel-indexer] parent event loop was blocked {"ms":4822,"stalledTotalMs":374502}
+[WARN] [13:12:16] [parallel-indexer] parent event loop was blocked {"ms":7371,"stalledTotalMs":381873}
+[WARN] [13:12:27] [parallel-indexer] parent event loop was blocked {"ms":10723,"stalledTotalMs":392596}
+[WARN] [13:13:00] [parallel-indexer] parent event loop was blocked {"ms":18495,"stalledTotalMs":411091}
+[WARN] [13:13:32] [parallel-indexer] parent event loop was blocked {"ms":30174,"stalledTotalMs":441265}
+[WARN] [13:13:32] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":45,"currentFile":"<corpus-root>/mcp/backbencher-brain/src/ast/real-css-analyzer.ts","stallMs":30174,"deferrals":1}
+[WARN] [13:13:32] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":44,"currentFile":"<corpus-root>/mcp/backbencher-brain/src/ast/premerge-js-analyzer.ts","stallMs":30174,"deferrals":1}
+[WARN] [13:13:32] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":46,"currentFile":"<corpus-root>/mcp/backbencher-brain/src/ast/real-html-analyzer.ts","stallMs":30174,"deferrals":1}
+[WARN] [13:13:47] [parallel-indexer] parent event loop was blocked {"ms":13539,"stalledTotalMs":454804}
+[WARN] [13:13:47] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":48,"currentFile":"<corpus-root>/mcp/backbencher-brain/src/ast/real-rust-analyzer.ts","reason":"stall-too-short"}
+[WARN] [13:13:58] [parallel-indexer] parent event loop was blocked {"ms":10699,"stalledTotalMs":465503}
+[WARN] [13:14:08] [parallel-indexer] parent event loop was blocked {"ms":9710,"stalledTotalMs":475213}
+[WARN] [13:14:08] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:14:23] [parallel-indexer] parent event loop was blocked {"ms":11951,"stalledTotalMs":487164}
+[WARN] [13:14:30] [parallel-indexer] parent event loop was blocked {"ms":7282,"stalledTotalMs":494446}
+[WARN] [13:14:41] [parallel-indexer] parent event loop was blocked {"ms":10703,"stalledTotalMs":505149}
+[WARN] [13:15:00] [parallel-indexer] parent event loop was blocked {"ms":17656,"stalledTotalMs":522805}
+[WARN] [13:15:09] [parallel-indexer] parent event loop was blocked {"ms":8754,"stalledTotalMs":531559}
+[WARN] [13:15:17] [parallel-indexer] parent event loop was blocked {"ms":7384,"stalledTotalMs":538943}
+[WARN] [13:15:17] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:15:33] [parallel-indexer] parent event loop was blocked {"ms":14866,"stalledTotalMs":553809}
+[WARN] [13:15:41] [parallel-indexer] parent event loop was blocked {"ms":7328,"stalledTotalMs":561137}
+[WARN] [13:16:05] [parallel-indexer] parent event loop was blocked {"ms":23495,"stalledTotalMs":584632}

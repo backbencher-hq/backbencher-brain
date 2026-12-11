@@ -1,0 +1,15 @@
+XL-7 — a label boundary is not evidence of a hand-off
+  ok: the store records the cross-language LABEL separately from the bridge MECHANISM
+  ok: src/ast/cross-language-evidence.ts — a hand-off claim is backed by the mechanism column
+  ok: src/ast/cross-language-intelligence-persister.ts — a hand-off claim is backed by the mechanism column
+  measured: boundary 0, evidenced 0, labelled-without-evidence 0
+  ok: no row claims cross-language without a mechanism behind it
+  ok: the evidenced count never exceeds the boundary count
+
+XL-7 — nothing asserts that a label count BECAME a hand-off count
+  ok: src/ast/parallel-indexer.ts — no label count is asserted to be a hand-off count
+  ok: src/ast/cross-language-intelligence-persister.ts — no label count is asserted to be a hand-off count
+  ok: src/ast/cross-language-evidence.ts — no label count is asserted to be a hand-off count
+  ok: src/ast/cross-language-bridges.ts — no label count is asserted to be a hand-off count
+
+xl7-boundary-vs-evidence: 9 check(s) passed — ALL PASS

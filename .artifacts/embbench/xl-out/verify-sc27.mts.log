@@ -1,0 +1,7 @@
+  ok: the simulated old store HAS brain_query_cache (and its index) to begin with
+  ok: the migration drops brain_query_cache from the old store
+  ok: a second run is a no-op (idempotent)
+  ok: a read-only handle does not throw
+  ok: unrelated tables survive the migration
+
+sc27: 5 check(s) passed — ALL PASS

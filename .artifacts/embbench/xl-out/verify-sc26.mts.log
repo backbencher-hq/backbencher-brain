@@ -1,0 +1,11 @@
+A constant-command spawn is not a vulnerability
+  ok: execFileSync with a constant program and constant args yields no command_injection lead
+
+A spawn with a caller-influenced command IS a lead
+  ok: execSync on a req.query value yields a command_injection lead
+
+The named src/ spawn sites carry no user-input source
+  ok: no src/ spawn file contains a req.*/request.* source, so no lead can be justified
+
+sc26: 3 check(s) passed — ALL PASS
+SC-26 is WITHDRAWN: the 0-of-22 count is correct behaviour, not a miss.

@@ -1,0 +1,30 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [15:08:01] [parallel-indexer] no files to index (all skipped or none found)
+  ⚠ index holds 2 embedding models — search compares only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b: 16,782 vectors (observed dims 4096)
+      jina-embeddings-v5-omni-small: 7,150 vectors (observed dims 1024)
+  embeddings: configured model changed — nvidia/nemotron-3.5-embed-8b (4096d), jina-embeddings-v5-omni-small (1024d) → jina-embeddings-v5-omni-small; re-embedding 413,525 of 420,675 symbol(s) still on another model…
+[WARN] [15:08:23] [brain-semantic-engine] embedding provider rate-limited — retry 1 in 5s (backoff 5.4s) {"attempt":1,"delayMs":5398}
+  ✓ embeddings: re-embedded 850/413,525 pending symbols with jina-embeddings-v5-omni-small; BACKFILL PENDING — stopped early because the provider was unavailable: 412,675 symbol(s) still missing the configured model, existing vectors kept; rerun bb index when the provider is available (bb health reports the pending state) [last provider error: embedding API 429: {"detail":"Token rate limit exceeded: 101,403/100,000 tokens per minute. Reduce batch sizes or upgrade your plan at https://jina.ai/api-dashboard/key-manager.","request_id":"5be6aaf]
+  index space: db 4458.9 MB, wal 0.0 MB, 7% free
+  index: <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2/brain.db · remove with: rm -rf <corpus-root>/mcp/backbencher-brain/.cmp/ab/whead/projects/557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2
+  ⚠️  index health (after embeddings): 79% — 4 warning(s) (run bb health for details)
+    ❌ Embedding Coverage: 23933 of 420400 embeddable symbols have vectors (5.7% of all 420675 symbols; property=8301 type=4659 function=3928 constant=3591 class=2633 module=273 variable=242 interface=215 method=56 macro=21 constructor=12 struct=2). Counts DISTINCT entities, not rows, so a symbol embedded by several models counts once. Kinds absent from the embedding table are never attempted — that share of the gap is not a coverage failure. Models: jina-embeddings-v5-omni-small: 8000, nvidia/nemotron-3.5-embed-8b: 15933.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial" — post-processing phase(s) failed: parse, relationships, crossLanguage. An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+✓ nothing to index — already up to date (6506 unchanged, 0 skipped, 3.2s)
+  stats: {"totalFiles":6506,"processed":6506,"errors":0}
+  graph: 13 cross-language edges · 716,450 relationships explained
+  patterns: callback 1,001 · factory_consumer 737 · observer 420 · adapter 282 · event_handler 73
+  ⚠ index holds 2 embedding models — bb_ask searches only one, so the rest are ignored:
+      nvidia/nemotron-3.5-embed-8b (4096d): 15,933 vectors
+      jina-embeddings-v5-omni-small (1024d): 8,000 vectors
+    fix: rerun `bb index` to continue converting the remaining symbols (no re-parse); or use one provider and rebuild with `bb index --force`
+  built         6,506 files · 420,675 symbols · 941,418 relationships · 28,802 imports
+  semantic      remote ready
+  vectors       MIXED — nvidia/nemotron-3.5-embed-8b (4096d): 15,933 · jina-embeddings-v5-omni-small (1024d): 8,000
+                bb_ask searches one space only; rerun `bb index` to convert the rest
+  time          discovery 787ms · parse 0ms · embeddings + checks 31s · total 32s
+
+  breakdown: 0 newly parsed | 6506 unchanged | 0 skipped | 0 symbol-loss (parsed 0 symbols) | 0 errors | 0 timeouts
+  run: discovery 787ms · parse 0ms · total 3.2s
+  derived: skipped-unchanged (no files parsed, so no derived pass ran)

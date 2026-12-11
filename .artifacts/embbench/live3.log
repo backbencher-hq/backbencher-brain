@@ -1,0 +1,64 @@
+indexing <corpus-root>/mcp/backbencher-brain (project 1d3d5710…)
+[INFO] [13:29:34] [parallel-indexer] loaded .bbignore rules {"ruleCount":28}
+
+Indexing 7,773 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/7,773 files elapsed=3s eta=…
+[brain] preparing the parallel worker pool (615 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [13:29:37] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [13:29:39] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":513,"types":398}
+[INFO] [13:29:39] [parallel-indexer] project index built {"lang":"java","exts":".java","files":7,"types":74}
+[INFO] [13:29:39] [parallel-indexer] project index built {"lang":"python","exts":".py","files":2,"types":0}
+[INFO] [13:29:39] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":1,"types":0}
+[INFO] [13:29:39] [parallel-indexer] project index built {"lang":"javascript","exts":".js,.mjs,.cjs","files":24,"types":0}
+[WARN] [13:29:40] [parallel-indexer] parent event loop was blocked {"ms":3128,"stalledTotalMs":3128}
+[WARN] [13:29:41] [parallel-indexer] Worker died unexpectedly during batch {"batchId":6,"code":1,"signal":null}
+[WARN] [13:29:41] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":6,"currentFile":"<corpus-root>/mcp/backbencher-brain/validation/tools/bb_search/work/table-probe.ts","reason":"stall-too-short"}
+[index] in the final stretch
+[index] 92% 7,159/7,773 files elapsed=7s eta=0s
+[WARN] [13:29:47] [parallel-indexer] parent event loop was blocked {"ms":4781,"stalledTotalMs":7909}
+[WARN] [13:29:51] [parallel-indexer] parent event loop was blocked {"ms":4297,"stalledTotalMs":12206}
+[WARN] [13:29:56] [parallel-indexer] parent event loop was blocked {"ms":4307,"stalledTotalMs":16513}
+[WARN] [13:30:07] [parallel-indexer] parent event loop was blocked {"ms":10077,"stalledTotalMs":26590}
+[WARN] [13:30:15] [parallel-indexer] parent event loop was blocked {"ms":7664,"stalledTotalMs":34254}
+[WARN] [13:30:24] [parallel-indexer] parent event loop was blocked {"ms":8534,"stalledTotalMs":42788}
+[WARN] [13:30:31] [parallel-indexer] parent event loop was blocked {"ms":6928,"stalledTotalMs":49716}
+[WARN] [13:30:31] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":1,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-base-idx.json","reason":"stall-too-short"}
+[WARN] [13:30:38] [parallel-indexer] parent event loop was blocked {"ms":6770,"stalledTotalMs":56486}
+[WARN] [13:30:44] [parallel-indexer] parent event loop was blocked {"ms":5702,"stalledTotalMs":62188}
+[WARN] [13:30:50] [parallel-indexer] parent event loop was blocked {"ms":5614,"stalledTotalMs":67802}
+[index] almost there — finishing up
+[index] 95% 7,386/7,773 files elapsed=1m 21s eta=2m 1s
+[WARN] [13:30:59] [parallel-indexer] parent event loop was blocked {"ms":9125,"stalledTotalMs":76927}
+[WARN] [13:30:59] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:31:06] [parallel-indexer] parent event loop was blocked {"ms":5885,"stalledTotalMs":82812}
+[WARN] [13:31:17] [parallel-indexer] parent event loop was blocked {"ms":11151,"stalledTotalMs":93963}
+[WARN] [13:31:22] [parallel-indexer] parent event loop was blocked {"ms":5004,"stalledTotalMs":98967}
+[WARN] [13:31:31] [parallel-indexer] parent event loop was blocked {"ms":8489,"stalledTotalMs":107456}
+[WARN] [13:31:31] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":22,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/out-idx.json","reason":"stall-too-short"}
+[WARN] [13:31:35] [parallel-indexer] parent event loop was blocked {"ms":3737,"stalledTotalMs":111193}
+[WARN] [13:31:43] [parallel-indexer] parent event loop was blocked {"ms":7374,"stalledTotalMs":118567}
+[WARN] [13:31:48] [parallel-indexer] parent event loop was blocked {"ms":4800,"stalledTotalMs":123367}
+[WARN] [13:31:52] [parallel-indexer] parent event loop was blocked {"ms":4380,"stalledTotalMs":127747}
+[WARN] [13:31:59] [parallel-indexer] parent event loop was blocked {"ms":6163,"stalledTotalMs":133910}
+[WARN] [13:32:08] [parallel-indexer] parent event loop was blocked {"ms":8779,"stalledTotalMs":142689}
+[WARN] [13:32:16] [parallel-indexer] parent event loop was blocked {"ms":7702,"stalledTotalMs":150391}
+[WARN] [13:32:24] [parallel-indexer] parent event loop was blocked {"ms":7929,"stalledTotalMs":158320}
+[WARN] [13:32:29] [parallel-indexer] parent event loop was blocked {"ms":5204,"stalledTotalMs":163524}
+[WARN] [13:32:29] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":46,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-base-noidx.json","reason":"stall-too-short"}
+[WARN] [13:32:33] [parallel-indexer] parent event loop was blocked {"ms":3214,"stalledTotalMs":166738}
+[WARN] [13:32:38] [parallel-indexer] parent event loop was blocked {"ms":4716,"stalledTotalMs":171454}
+[index] 100% 7,773/7,773 files elapsed=3m 41s eta=finishing
+[INFO] [13:33:15] [parallel-indexer] worker pool complete {"files":615,"workers":7,"workerKills":4,"watchdogDeferrals":0,"parentStalledMs":171454}
+[brain] ⚠ 4 files missed, re-processing via worker pool...
+[INFO] [13:33:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [13:34:03] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  ✓ census-base-idx.json
+  ✓ census-base-noidx.json
+  ✓ out-idx.json
+  ✓ table-probe.ts
+  G6: classified 5066 file(s) as documentation/config from language (no parse needed)
+  embeddings: swept 7 orphan vector(s) whose symbol no longer exists
+  embeddings: removed 21922 row(s) of the retired local-word-vectors-v3 space
+  [1/10] resolving cross-file relationships…  elapsed 4m 47s

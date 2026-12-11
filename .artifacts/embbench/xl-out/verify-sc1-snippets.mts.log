@@ -1,0 +1,57 @@
+the shape test separates a collection from a scalar
+  ok: a Set([...]) of strings is a literal collection
+  ok: an array of strings is a literal collection
+  ok: a scalar number is NOT a literal collection
+  ok: a scalar string is NOT a literal collection (one quoted span, not two)
+  ok: an empty Set is NOT a literal collection
+  ok: `carriesSnippet` admits a name-only kind when the body is a collection
+  ok: `carriesSnippet` still refuses a name-only kind for a scalar body
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [18:29:39] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [18:29:39] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [18:29:41] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[WARN] [18:29:41] [parallel-indexer] background semantic embedding failed {"error":"embedding provider returned no vectors"}
+  [1/10] resolving cross-file relationships…
+  ✓ resolved in 35ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [18:29:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"8751f384","danglingSources":4,"totalRelationships":5}
+  enriching done 100%
+  ✅ Enriched 1 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 1 reachable rows (4 sources dangle), 4 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [18:29:41] [project-health] project health computed {"projectId":"8751f3847ff440fe8b851f8a4ee6779a130b65da","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(22ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 33ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Embedding Coverage: The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. 4 symbols are indexed.
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4 row(s) of 4 symbol(s) in 23ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+
+SC-1 — a word inside a literal initialiser is reachable
+  ok: a literal-collection constant stores its body
+  ok: a literal-collection array constant stores its body
+  ok: the token "itertools" is now findable by the content predicate
+  ok: the token "plaintext" is now findable by the content predicate
+  ok: the token "CompletableFuture" is now findable by the content predicate
+
+the 167k-row argument still holds — a scalar body is still not stored
+  ok: a scalar constant stores NO body
+  ok: the scalar CONSTANT itself carries no body (the 167k exclusion is unchanged)
+
+sc1-snippets: 14 check(s) passed — ALL PASS

@@ -1,0 +1,3 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+[WARN] [14:59:56] [parallel-indexer] no files to index (all skipped or none found)
+  embeddings: configured model changed — nvidia/nemotron-3.5-embed-8b (4096d) → jina-embeddings-v5-omni-small; re-embedding 420,675 of 420,675 symbol(s) still on another model…

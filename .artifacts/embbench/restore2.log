@@ -1,0 +1,6 @@
+indexing <corpus-root>/mcp/backbencher-brain/.cmp/snap2 (project 557ce9cf…)
+wiped 557ce9cf index in place (file kept)
+  index space: db 1130.2 MB, wal 0.2 MB
+[WARN] [02:52:26] [parallel-indexer] no files to index (all skipped or none found)
+[ERROR] [02:52:36] [parallel-indexer] parallel indexing failed {"projectId":"557ce9cf7fe58a308b7d511c9bceb85d56f0e3a2","error":"database is locked"}
+error: database is locked

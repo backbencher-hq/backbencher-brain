@@ -1,0 +1,115 @@
+indexing <corpus-root>/mcp/backbencher-brain (project 1d3d5710…)
+[INFO] [13:17:09] [parallel-indexer] loaded .bbignore rules {"ruleCount":28}
+
+Indexing 7,773 files — large project — this takes a while. Grab a coffee; bb keeps working in the background
+
+[index] 0% 0/7,773 files elapsed=4s eta=…
+[brain] preparing the parallel worker pool (2009 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [13:17:11] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [13:17:22] [parallel-indexer] project index built {"lang":"typescript","exts":".ts,.tsx","files":1051,"types":634}
+[INFO] [13:17:22] [parallel-indexer] project index built {"lang":"javascript","exts":".mjs,.cjs,.js","files":90,"types":1}
+[INFO] [13:17:23] [parallel-indexer] project index built {"lang":"python","exts":".py","files":63,"types":6}
+[INFO] [13:17:23] [parallel-indexer] project index built {"lang":"clojure","exts":".clj","files":3,"types":0}
+[INFO] [13:17:23] [parallel-indexer] project index built {"lang":"cpp","exts":".cpp,.hpp","files":3,"types":1}
+[INFO] [13:17:24] [parallel-indexer] project index built {"lang":"dart","exts":".dart","files":1,"types":1}
+[INFO] [13:17:24] [parallel-indexer] project index built {"lang":"fsharp","exts":".fs","files":1,"types":1}
+[INFO] [13:17:25] [parallel-indexer] project index built {"lang":"java","exts":".java","files":10,"types":110}
+[INFO] [13:17:25] [parallel-indexer] project index built {"lang":"protobuf","exts":".proto","files":3,"types":10}
+[INFO] [13:17:25] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":4,"types":3}
+[INFO] [13:17:26] [parallel-indexer] project index built {"lang":"scss","exts":".scss","files":1,"types":1}
+[INFO] [13:17:26] [parallel-indexer] project index built {"lang":"solidity","exts":".sol","files":2,"types":3}
+[WARN] [13:17:27] [parallel-indexer] parent event loop was blocked {"ms":15313,"stalledTotalMs":15313}
+[index] past the halfway mark
+[index] 74% 5,765/7,773 files elapsed=21s eta=6s
+[WARN] [13:17:40] [parallel-indexer] parent event loop was blocked {"ms":9627,"stalledTotalMs":24940}
+[WARN] [13:17:46] [parallel-indexer] parent event loop was blocked {"ms":5441,"stalledTotalMs":30381}
+[WARN] [13:17:55] [parallel-indexer] parent event loop was blocked {"ms":8553,"stalledTotalMs":38934}
+[index] 75% 5,838/7,773 files elapsed=48s eta=14s
+[WARN] [13:21:45] [parallel-indexer] parent event loop was blocked {"ms":228707,"stalledTotalMs":267641}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":7,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-base-idx.json","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":8,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-fix-idx.json","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":9,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/out-idx.json","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":12,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/py-lane/verify-python-v3.mts","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":13,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/schrev/gen.py","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":11,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/py-lane/sim-patch.mts","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] watchdog deferred — the parent's event loop was blocked, the worker was not {"batchId":10,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/py-lane/probe-flask.mts","stallMs":228707,"deferrals":1}
+[WARN] [13:21:45] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:22:19] [parallel-indexer] parent event loop was blocked {"ms":33370,"stalledTotalMs":301011}
+[WARN] [13:22:24] [parallel-indexer] parent event loop was blocked {"ms":5263,"stalledTotalMs":306274}
+[WARN] [13:22:33] [parallel-indexer] parent event loop was blocked {"ms":8026,"stalledTotalMs":314300}
+[WARN] [13:22:33] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":7,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-base-idx.json","reason":"stall-too-short"}
+[WARN] [13:22:33] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":8,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-fix-idx.json","reason":"stall-too-short"}
+[WARN] [13:22:33] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":9,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/out-idx.json","reason":"stall-too-short"}
+[WARN] [13:22:38] [parallel-indexer] parent event loop was blocked {"ms":4382,"stalledTotalMs":318682}
+[WARN] [13:22:47] [parallel-indexer] parent event loop was blocked {"ms":9185,"stalledTotalMs":327867}
+[WARN] [13:22:47] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:22:58] [parallel-indexer] parent event loop was blocked {"ms":9156,"stalledTotalMs":337023}
+[WARN] [13:23:02] [parallel-indexer] parent event loop was blocked {"ms":3883,"stalledTotalMs":340906}
+[WARN] [13:23:07] [parallel-indexer] parent event loop was blocked {"ms":5311,"stalledTotalMs":346217}
+[WARN] [13:23:12] [parallel-indexer] parent event loop was blocked {"ms":4635,"stalledTotalMs":350852}
+[WARN] [13:23:17] [parallel-indexer] parent event loop was blocked {"ms":3941,"stalledTotalMs":354793}
+[WARN] [13:23:21] [parallel-indexer] parent event loop was blocked {"ms":3767,"stalledTotalMs":358560}
+[WARN] [13:23:35] [parallel-indexer] parent event loop was blocked {"ms":13830,"stalledTotalMs":372390}
+[WARN] [13:23:35] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":22,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/fixed-copy.ts","reason":"stall-too-short"}
+[WARN] [13:23:40] [parallel-indexer] parent event loop was blocked {"ms":3868,"stalledTotalMs":376258}
+[WARN] [13:23:43] [parallel-indexer] parent event loop was blocked {"ms":3316,"stalledTotalMs":379574}
+[WARN] [13:23:51] [parallel-indexer] parent event loop was blocked {"ms":6086,"stalledTotalMs":385660}
+[WARN] [13:23:56] [parallel-indexer] parent event loop was blocked {"ms":4200,"stalledTotalMs":389860}
+[WARN] [13:24:01] [parallel-indexer] parent event loop was blocked {"ms":4990,"stalledTotalMs":394850}
+[WARN] [13:24:09] [parallel-indexer] parent event loop was blocked {"ms":6956,"stalledTotalMs":401806}
+[index] in the final stretch
+[index] 80% 6,226/7,773 files elapsed=7m 7s eta=7m 14s
+[WARN] [13:24:15] [parallel-indexer] parent event loop was blocked {"ms":5653,"stalledTotalMs":407459}
+[WARN] [13:24:22] [parallel-indexer] parent event loop was blocked {"ms":7327,"stalledTotalMs":414786}
+[WARN] [13:24:28] [parallel-indexer] parent event loop was blocked {"ms":5122,"stalledTotalMs":419908}
+[WARN] [13:24:32] [parallel-indexer] parent event loop was blocked {"ms":4231,"stalledTotalMs":424139}
+[WARN] [13:24:32] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":41,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-base-noidx.json","reason":"stall-too-short"}
+[WARN] [13:24:44] [parallel-indexer] parent event loop was blocked {"ms":10844,"stalledTotalMs":434983}
+[WARN] [13:24:48] [parallel-indexer] parent event loop was blocked {"ms":3962,"stalledTotalMs":438945}
+[WARN] [13:24:56] [parallel-indexer] parent event loop was blocked {"ms":7172,"stalledTotalMs":446117}
+[WARN] [13:25:07] [parallel-indexer] parent event loop was blocked {"ms":11331,"stalledTotalMs":457448}
+[WARN] [13:25:07] [parallel-indexer] background semantic embedding failed {"error":"embedding provider call exceeded 60000ms bound"}
+[WARN] [13:25:16] [parallel-indexer] parent event loop was blocked {"ms":7782,"stalledTotalMs":465230}
+[WARN] [13:25:21] [parallel-indexer] parent event loop was blocked {"ms":5196,"stalledTotalMs":470426}
+[WARN] [13:25:26] [parallel-indexer] parent event loop was blocked {"ms":4707,"stalledTotalMs":475133}
+[WARN] [13:25:26] [parallel-indexer] Worker timed out or crashed, killing process {"batchId":62,"currentFile":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-mutant-noidx.json","reason":"stall-too-short"}
+[WARN] [13:25:26] [parallel-indexer] Skipping file after max retries {"file":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-mutant-idx.json","retries":4}
+[WARN] [13:25:26] [parallel-indexer] Skipping file after max retries {"file":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-fix-noidx.json","retries":4}
+[WARN] [13:25:26] [parallel-indexer] Skipping file after max retries {"file":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-final-noidx.json","retries":4}
+[WARN] [13:25:26] [parallel-indexer] Skipping file after max retries {"file":"<corpus-root>/mcp/backbencher-brain/tmp/lane-java/census-final-idx.json","retries":4}
+[WARN] [13:25:34] [parallel-indexer] parent event loop was blocked {"ms":7176,"stalledTotalMs":482309}
+[WARN] [13:25:39] [parallel-indexer] parent event loop was blocked {"ms":4804,"stalledTotalMs":487113}
+[WARN] [13:25:44] [parallel-indexer] parent event loop was blocked {"ms":4243,"stalledTotalMs":491356}
+[WARN] [13:25:54] [parallel-indexer] parent event loop was blocked {"ms":9261,"stalledTotalMs":500617}
+[WARN] [13:25:58] [parallel-indexer] parent event loop was blocked {"ms":3842,"stalledTotalMs":504459}
+[WARN] [13:26:01] [parallel-indexer] parent event loop was blocked {"ms":2483,"stalledTotalMs":506942}
+[index] 85% 6,611/7,773 files elapsed=9m 9s eta=6m 54s
+[WARN] [13:26:17] [parallel-indexer] parent event loop was blocked {"ms":15230,"stalledTotalMs":522172}
+[WARN] [13:26:28] [parallel-indexer] parent event loop was blocked {"ms":10769,"stalledTotalMs":532941}
+[WARN] [13:26:37] [parallel-indexer] parent event loop was blocked {"ms":8724,"stalledTotalMs":541665}
+[WARN] [13:26:42] [parallel-indexer] parent event loop was blocked {"ms":5229,"stalledTotalMs":546894}
+[WARN] [13:26:49] [parallel-indexer] parent event loop was blocked {"ms":5947,"stalledTotalMs":552841}
+[WARN] [13:26:52] [parallel-indexer] parent event loop was blocked {"ms":2970,"stalledTotalMs":555811}
+[WARN] [13:26:56] [parallel-indexer] parent event loop was blocked {"ms":3362,"stalledTotalMs":559173}
+[WARN] [13:27:00] [parallel-indexer] parent event loop was blocked {"ms":3900,"stalledTotalMs":563073}
+[WARN] [13:27:02] [parallel-indexer] parent event loop was blocked {"ms":2231,"stalledTotalMs":565304}
+[WARN] [13:27:05] [parallel-indexer] parent event loop was blocked {"ms":2221,"stalledTotalMs":567525}
+[WARN] [13:27:08] [parallel-indexer] parent event loop was blocked {"ms":2712,"stalledTotalMs":570237}
+[WARN] [13:27:12] [parallel-indexer] parent event loop was blocked {"ms":3396,"stalledTotalMs":573633}
+[WARN] [13:27:14] [parallel-indexer] parent event loop was blocked {"ms":2407,"stalledTotalMs":576040}
+[WARN] [13:27:17] [parallel-indexer] parent event loop was blocked {"ms":2456,"stalledTotalMs":578496}
+[WARN] [13:27:21] [parallel-indexer] parent event loop was blocked {"ms":3980,"stalledTotalMs":582476}
+[WARN] [13:27:26] [parallel-indexer] parent event loop was blocked {"ms":4763,"stalledTotalMs":587239}
+[WARN] [13:27:29] [parallel-indexer] parent event loop was blocked {"ms":2226,"stalledTotalMs":589465}
+[WARN] [13:27:35] [parallel-indexer] parent event loop was blocked {"ms":5383,"stalledTotalMs":594848}
+[WARN] [13:27:37] [parallel-indexer] parent event loop was blocked {"ms":2235,"stalledTotalMs":597083}
+[index] 90% 7,011/7,773 files elapsed=10m 33s eta=1m 59s
+[WARN] [13:27:40] [parallel-indexer] parent event loop was blocked {"ms":2539,"stalledTotalMs":599622}
+[WARN] [13:27:45] [parallel-indexer] parent event loop was blocked {"ms":4452,"stalledTotalMs":604074}
+[WARN] [13:27:51] [parallel-indexer] parent event loop was blocked {"ms":6206,"stalledTotalMs":610280}
+[WARN] [13:27:55] [parallel-indexer] parent event loop was blocked {"ms":3753,"stalledTotalMs":614033}
+[WARN] [13:28:01] [parallel-indexer] parent event loop was blocked {"ms":5623,"stalledTotalMs":619656}
+[WARN] [13:28:05] [parallel-indexer] parent event loop was blocked {"ms":4005,"stalledTotalMs":623661}
+[WARN] [13:28:10] [parallel-indexer] parent event loop was blocked {"ms":4601,"stalledTotalMs":628262}
+[WARN] [13:28:16] [parallel-indexer] parent event loop was blocked {"ms":5685,"stalledTotalMs":633947}
