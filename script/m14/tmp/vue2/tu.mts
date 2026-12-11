@@ -1,0 +1,15 @@
+const file = process.argv[2]
+const { readFileSync } = await import("node:fs")
+const content = readFileSync(file, "utf8")
+const { deriveVueTemplateUsesTruth } = await import("../../oracles/vue-template-uses")
+const { deriveEmbeddedScriptTrees } = await import("../../differential")
+const { parseVue } = await import("../vue-mr/harness")
+const root = await parseVue(content)
+const trees = await deriveEmbeddedScriptTrees(root, content, "vue")
+const stem = (file.split("/").pop() ?? "component").replace(/\.[^.]+$/, "")
+const t = deriveVueTemplateUsesTruth(root, trees, stem)
+console.log("TRUTH", t.map(r=>`${r.from}->${r.target}`).join(" "))
+const eng: any = await import("../../../../src/ast/engine")
+const res = await eng.ASTEngine.parseFile(file, content) as any
+const a = (res.relationships??[]).filter((x:any)=>x.type==="uses")
+console.log("ANLZ ", a.map((x:any)=>`${x.source}->${x.target}${x.metadata?.isTemplateInterpolation?"(interp)":""}`).join(" "))
