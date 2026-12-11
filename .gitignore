@@ -281,3 +281,6 @@ validation/m14/measurements/tmp/
 /.renders.log
 /.probe-copy.db-shm
 /.probe-copy.db-wal
+
+# A 0-byte file named `1` written by a mis-quoted heredoc.
+/1
