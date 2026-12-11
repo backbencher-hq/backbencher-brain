@@ -1,0 +1,26 @@
+{
+  "total": 461,
+  "arms": {
+    "P": 224,
+    "H": 56,
+    "S": 0,
+    "none": 181
+  },
+  "bound": {
+    "total": 0,
+    "byTargetBasis": {
+      "unresolved": 461
+    },
+    "unresolved": 461
+  },
+  "reasons": {
+    "external-claim": 55,
+    "same-document-heading": 56,
+    "file-identity": 224,
+    "name-coincidence-only:class@json": 1,
+    "nothing-in-project-has-this-name": 123,
+    "name-coincidence-only:type@markdown": 2
+  },
+  "nonCodeFileTargets": 0,
+  "codeFileTargets": 0
+}

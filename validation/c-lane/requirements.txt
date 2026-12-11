@@ -1,0 +1,4 @@
+# The C whole-population instrument parses C with the real grammar instead of matching regexes.
+# Exact pins so the number can be reproduced: a grammar bump can change what the index sees.
+tree-sitter==0.27.0
+tree-sitter-c==0.24.2
