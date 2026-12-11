@@ -237,7 +237,6 @@ validation/m14/measurements/tmp/
 # Stray output written into the repository root by a probe or a mis-quoted heredoc. These are
 # shell accident, not evidence: empty files, a bare dump, and two pattern-census JSONs whose
 # only content is a copied flutter tree path.
-/1
 /DB
 /E}
 /prog_B.txt
@@ -248,3 +247,37 @@ validation/m14/measurements/tmp/
 /cleared177.json
 /fixed.json
 /tf.json
+/validation/tools/bb_ask/bbdata-ro/
+
+# ── EPHEMERAL PROBE OUTPUT AT THE ROOT ──────────────────────────────────────────────────────────
+# Single-use stdout captures, one-off shell loops and list files written while chasing one
+# question. Each was read once and superseded; the durable form of anything needed is the lane
+# doc or the result JSON under validation/. Kept ignored rather than committed so the tree stops
+# carrying a file per probe.
+/.untracked-files.txt
+/.untracked-all.txt
+/.ut-tools.txt
+/.a1.txt
+/.c2.out
+/.corpus.out
+/.exact.txt
+/.gates-chain.json
+/.jr1.txt
+/.jr2.txt
+/.jsm2.txt
+/.jsmerged.txt
+/.j120.log
+/.j120b.log
+/.j120c.log
+/.langs.txt
+/.placeholders.txt
+/.r-css.txt
+/.r-html.txt
+/.r-scss.txt
+/.x-css.txt
+/.x-html.txt
+/.x-scss.txt
+/.x-erlang.txt
+/.renders.log
+/.probe-copy.db-shm
+/.probe-copy.db-wal
