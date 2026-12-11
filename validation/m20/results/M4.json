@@ -7,10 +7,10 @@
   "passed": 31,
   "failed": 0,
   "negativeCases": 3,
-  "currentCommit": "2e88195ffc3cdd801d709d1ea504685d3afea9e7",
+  "currentCommit": "5a43adf3e46b6fd7f7962a188f890f19cb8398e6",
   "verifierCommand": "npx tsx script/m20/verify-migration-dictionary.ts",
   "evidenceFile": "M4.json",
-  "generatedAt": "2026-11-04T04:03:48.554Z",
+  "generatedAt": "2026-12-09T22:45:23.736Z",
   "measured": {
     "sources": [
       "bash",

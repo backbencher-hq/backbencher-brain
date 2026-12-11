@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "779035707744ee34e4ef517d35f3c30e4be017f398b946b7374eb42c018a867e",
-    "sealedAt": "2026-12-03T10:32:30.000Z"
+    "contentSha256": "84795348921accc617d1051fdbaef8574d71038cbb7c91a05c3208da9a9af71a",
+    "sealedAt": "2026-12-10T02:37:38.000Z"
   },
   "checks": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "description": "javascript adversarial fixtures",
-      "detail": "104/104 fixtures pass",
+      "detail": "110/110 fixtures pass",
       "id": "fixtures-javascript",
       "status": "pass"
     },
@@ -271,9 +271,9 @@
     },
     {
       "description": "markdown adversarial fixtures",
-      "detail": "11/12 fixtures pass",
+      "detail": "12/12 fixtures pass",
       "id": "fixtures-markdown",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "description": "scss adversarial fixtures",
@@ -283,9 +283,9 @@
     },
     {
       "description": "bash adversarial fixtures",
-      "detail": "33/40 fixtures pass",
+      "detail": "40/40 fixtures pass",
       "id": "fixtures-bash",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "description": "json adversarial fixtures",
@@ -307,8 +307,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "9c8aa185d36bb8803f218f6a468e11a4b875b436",
-  "committedAt": "2026-12-03T05:32:30-05:00",
+  "commit": "9b35e38406b68b5ddb24e915e04053be2a5f0c3a",
+  "committedAt": "2026-12-09T21:37:38-05:00",
   "data": {
     "details": [
       {
@@ -922,6 +922,11 @@
         "problems": []
       },
       {
+        "fixture": "javascript/bare-reads-are-not-field-access",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "javascript/barrel-named-clause",
         "ok": true,
         "problems": []
@@ -1097,6 +1102,11 @@
         "problems": []
       },
       {
+        "fixture": "javascript/export-alias-local-name",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "javascript/export-alias",
         "ok": true,
         "problems": []
@@ -1128,6 +1138,11 @@
       },
       {
         "fixture": "javascript/exports-rebind",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "javascript/expression-receiver-withdrawn",
         "ok": true,
         "problems": []
       },
@@ -1227,6 +1242,16 @@
         "problems": []
       },
       {
+        "fixture": "javascript/literal-receiver-claim",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "javascript/literal-receiver-is-builtin-proto",
+        "ok": true,
+        "problems": []
+      },
+      {
         "fixture": "javascript/local-binding-claims",
         "ok": true,
         "problems": []
@@ -1248,6 +1273,11 @@
       },
       {
         "fixture": "javascript/non-name-callee-refused",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "fixture": "javascript/object-literal-this-withdrawn",
         "ok": true,
         "problems": []
       },
@@ -9458,13 +9488,8 @@
       },
       {
         "fixture": "markdown/payload-lines-evidence",
-        "ok": false,
-        "problems": [
-          "expected code_block.python range endLine=21; got 20 (full: {\"startLine\":18,\"startColumn\":0,\"endLine\":20,\"endColumn\":0,\"startIndex\":810,\"endIndex\":841})",
-          "expected Column/Value range endLine=27; got 26 (full: {\"startLine\":24,\"startColumn\":0,\"endLine\":26,\"endColumn\":0,\"startIndex\":875,\"endIndex\":922})",
-          "expected Every edge carries a 1-based line and an evidence class range endLine=2; got 1 (full: {\"startLine\":1,\"startColumn\":0,\"endLine\":1,\"endColumn\":0,\"startIndex\":0,\"endIndex\":58})",
-          "expected Both classes, on named edges range endLine=23; got 22 (full: {\"startLine\":22,\"startColumn\":0,\"endLine\":22,\"endColumn\":0,\"startIndex\":842,\"endIndex\":874})"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "markdown/reference-links",
@@ -9588,27 +9613,18 @@
       },
       {
         "fixture": "bash/array-element-binding",
-        "ok": false,
-        "problems": [
-          "expected symbol not found: {\"name\":\"i\",\"kind\":\"variable\",\"ownerName\":\"rewrite_completion\",\"meta.isArray\":false,\"note\":\"The contrast for the `isArray` pair: declared by `local i`, whose value node is not an `array`, so the flag is `false` here and `true` on `NEVER_DECLARED`. A fixture that asserted `true` on the array alone would pass an implementation that set it unconditionally; these two rows cannot both be satisfied by that.\"}; got: array-element-binding.sh:module, NEVER_DECLARED:variable, TOP_LEVEL:variable, COMPREPLY:variable, rewrite_completion:function, COMPREPLY:variable, declare_local_array:function",
-          "expected symbol not found: {\"name\":\"scoped\",\"kind\":\"variable\",\"ownerName\":\"declare_local_array\",\"note\":\"`local -a scoped` at line 45, which reaches the analyzer through `extractDeclaration` rather than `extractAssignment` — kept so the element-assignment path is a contrast and not the only thing exercised.\"}; got: array-element-binding.sh:module, NEVER_DECLARED:variable, TOP_LEVEL:variable, COMPREPLY:variable, rewrite_completion:function, COMPREPLY:variable, declare_local_array:function"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/assigned-flag-is-file-level",
-        "ok": false,
-        "problems": [
-          "expected symbol not found: {\"name\":\"SHADOWED\",\"kind\":\"variable\",\"ownerName\":\"inner_shadow\",\"note\":\"Declared only inside `inner_shadow`, and read from BOTH functions. The read in `outer_shadow` is the case a positional reading gets wrong twice over: it is in a different scope AND textually above the only declaration. It must still carry the flag, because the question is about the file.\"}; got: assigned-flag-is-file-level.sh:module, LATE:variable, reads_module_late:function, reads_implicit:function, IMPLICIT_TARGET:variable, outer_shadow:function, inner_shadow:function",
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"inner_shadow\",\"target\":\"inner_shadow.SHADOWED\",\"line_number\":59,\"meta.isAssignedInFile\":true}; got: uses[assigned-flag-is-file-level.sh->LATE]@0.8; uses[assigned-flag-is-file-level.sh->validation/m14/fixtures/bash/assigned-flag-is-file-level_sh.LATE]@0.8; uses[reads_module_late->validation/m14/fixtures/bash/assigned-flag-is-file-level_sh.LATE]@0.8; uses[reads_implicit->IMPLICIT_TARGET]@0.8; uses[outer_shadow->SHADOWED]@0.8; uses[inner_shadow->SHADOWED]@0.8; calls[assigned-flag-is-file-level.sh->outer_shadow]@1; calls[assigned-flag-is-file-level.sh->inner_shadow]@1; uses[assigned-flag-is-file-level.sh->FROM_THE_ENVIRONMENT]@0.8; uses[assigned-flag-is-file-level.sh->ALSO_FROM_THE_ENVIRONMENT]@0.8; calls[assigned-flag-is-file-level.sh->reads_module_late]@1; calls[assigned-flag-is-file-level.sh->reads_implicit]@1; contains[assigned-flag-is-file-level.sh->LATE]@1; contains[assigned-flag-is-file-level.sh->reads_module_late]@1; contains[assigned-flag-is-file-level.sh->reads_implicit]@1; contains[assigned-flag-is-file-level.sh->IMPLICIT_TARGET]@1; contains[assigned-flag-is-file-level.sh->outer_shadow]@1; contains[assigned-flag-is-file-level.sh->inner_shadow]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/assigned-in-file",
-        "ok": false,
-        "problems": [
-          "expected symbol not found: {\"name\":\"who\",\"kind\":\"variable\",\"ownerName\":\"greet\"}; got: assigned-in-file.sh:module, PORT:variable, configure_port:function, greet:function, BASE_DIR:variable",
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"greet\",\"note\":\"A function parameter, which is an assignment of a different kind again.\",\"meta.isAssignedInFile\":true,\"target\":\"greet.who\",\"line_number\":20}; got: uses[configure_port->validation/m14/fixtures/bash/assigned-in-file_sh.PORT]@0.8; uses[greet->who]@0.8; uses[assigned-in-file.sh->CACHE_ROOT]@0.8; uses[assigned-in-file.sh->CURRENT_USER]@0.8; uses[assigned-in-file.sh->validation/m14/fixtures/bash/assigned-in-file_sh.BASE_DIR]@0.8; calls[assigned-in-file.sh->configure_port]@1; calls[assigned-in-file.sh->greet]@1; contains[assigned-in-file.sh->PORT]@1; contains[assigned-in-file.sh->configure_port]@1; contains[assigned-in-file.sh->greet]@1; contains[assigned-in-file.sh->BASE_DIR]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/builtin-name-shadowed-bd20",
@@ -9667,14 +9683,8 @@
       },
       {
         "fixture": "bash/external-command-name-collision",
-        "ok": false,
-        "problems": [
-          "expected symbol not found: {\"name\":\"xargs\",\"kind\":\"variable\",\"ownerName\":\"external-command-name-collision.sh\"}; got: external-command-name-collision.sh:module, greet:function",
-          "expected symbol not found: {\"name\":\"ripgrep\",\"kind\":\"variable\",\"ownerName\":\"external-command-name-collision.sh\"}; got: external-command-name-collision.sh:module, greet:function",
-          "expected symbol not found: {\"name\":\"key\",\"kind\":\"variable\",\"ownerName\":\"external-command-name-collision.sh\"}; got: external-command-name-collision.sh:module, greet:function",
-          "expected relationship not found: {\"type\":\"calls\",\"from\":\"external-command-name-collision.sh\",\"target\":\"xargs\",\"meta.targetResolution\":\"commandNameIsExternal\",\"meta.collidesWithLocalDeclaration\":true,\"note\":\"THE row for this change: the corpus shape, minimal. The name is declared as a variable twice and RUN as a command, so the edge is right about a binary and the published symbol table offers two variables a consumer could mistake it for. This is the pair at ohmyzsh/plugins/pip/pip.plugin.zsh:107/115, and the whole point is that BOTH the resolution and the collision flag must be present — resolution alone still leaves a consumer free to pick variable@106, and the collision flag alone says the name is taken without saying that this edge does not denote what took it.\"}; got: calls[external-command-name-collision.sh->xargs]@1; calls[external-command-name-collision.sh->xargs]@1; calls[external-command-name-collision.sh->ripgrep]@1; calls[external-command-name-collision.sh->greet]@1; calls[external-command-name-collision.sh->curl]@1; calls[external-command-name-collision.sh->key]@1; contains[external-command-name-collision.sh->greet]@1",
-          "expected relationship not found: {\"type\":\"calls\",\"from\":\"external-command-name-collision.sh\",\"target\":\"ripgrep\",\"meta.targetResolution\":\"commandNameIsExternal\",\"meta.collidesWithLocalDeclaration\":true,\"note\":\"THE row a count of bare edges would have missed. One local declaration leaves the candidate set at 1, so this edge was never ambiguous and never appeared in the 5 the probe found — but a consumer resolving within the file still meets `ripgrep` as a variable, and the label is what tells it to discard that candidate. Publishing only when the candidate set exceeds 1 measures the problem as 'ambiguity' when the actual failure is 'a name-matching consumer cannot tell which kind of declaration the edge denotes', and the one-declaration case is the commoner of the two.\"}; got: calls[external-command-name-collision.sh->xargs]@1; calls[external-command-name-collision.sh->xargs]@1; calls[external-command-name-collision.sh->ripgrep]@1; calls[external-command-name-collision.sh->greet]@1; calls[external-command-name-collision.sh->curl]@1; calls[external-command-name-collision.sh->key]@1; contains[external-command-name-collision.sh->greet]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/function-declared-in-damaged-span",
@@ -9693,12 +9703,8 @@
       },
       {
         "fixture": "bash/module-owner-bd2",
-        "ok": false,
-        "problems": [
-          "expected symbol not found: {\"name\":\"inner\",\"kind\":\"variable\",\"ownerName\":\"top_level_helper\"}; got: module-owner-bd2.sh:module, SCRIPT_NAME:constant, LOG_LEVEL:constant, top_level_helper:function",
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"top_level_helper\",\"target\":\"top_level_helper.inner\",\"line_number\":12}; got: exports[module-owner-bd2.sh->validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL]@1; uses[top_level_helper->inner]@0.8; calls[module-owner-bd2.sh->docker]@1; calls[module-owner-bd2.sh->top_level_helper]@1; uses[module-owner-bd2.sh->validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL]@0.8; contains[module-owner-bd2.sh->SCRIPT_NAME]@1; contains[module-owner-bd2.sh->LOG_LEVEL]@1; contains[module-owner-bd2.sh->top_level_helper]@1",
-          "expected relationship not found: {\"type\":\"contains\",\"from\":\"top_level_helper\",\"target\":\"inner\",\"line_number\":11}; got: exports[module-owner-bd2.sh->validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL]@1; uses[top_level_helper->inner]@0.8; calls[module-owner-bd2.sh->docker]@1; calls[module-owner-bd2.sh->top_level_helper]@1; uses[module-owner-bd2.sh->validation/m14/fixtures/bash/module-owner-bd2_sh.LOG_LEVEL]@0.8; contains[module-owner-bd2.sh->SCRIPT_NAME]@1; contains[module-owner-bd2.sh->LOG_LEVEL]@1; contains[module-owner-bd2.sh->top_level_helper]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/no-instantiation",
@@ -9722,11 +9728,8 @@
       },
       {
         "fixture": "bash/payload-and-complexity",
-        "ok": false,
-        "problems": [
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"setup\",\"target\":\"setup.count\",\"line_number\":24,\"meta.evidenceClass\":\"usage_contextual\"}; got: uses[setup->count]@0.8; uses[setup->fixtures/bash/payload-and-complexity_sh.LIMIT]@0.8; uses[setup->count]@0.8; uses[setup->x]@0.8; calls[payload-and-complexity.sh->setup]@1; contains[payload-and-complexity.sh->LIMIT]@1; contains[payload-and-complexity.sh->setup]@1",
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"setup\",\"target\":\"setup.x\",\"line_number\":27,\"meta.evidenceClass\":\"usage_contextual\"}; got: uses[setup->count]@0.8; uses[setup->fixtures/bash/payload-and-complexity_sh.LIMIT]@0.8; uses[setup->count]@0.8; uses[setup->x]@0.8; calls[payload-and-complexity.sh->setup]@1; contains[payload-and-complexity.sh->LIMIT]@1; contains[payload-and-complexity.sh->setup]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/per-site-lines-821",
@@ -9775,10 +9778,8 @@
       },
       {
         "fixture": "bash/unbound-read-published",
-        "ok": false,
-        "problems": [
-          "expected relationship not found: {\"type\":\"uses\",\"from\":\"boundary_fixture_reader\",\"target\":\"boundary_fixture_reader.BOUNDARY_FIXTURE_TWICE\",\"meta.variableDeclaredInFile\":true,\"meta.targetResolution\":\"innermostScope\",\"line_number\":29}; got: exports[unbound-read-published.sh->validation/m14/fixtures/bash/unbound-read-published_sh.BOUNDARY_FIXTURE_DECLARED]@1; uses[unbound-read-published.sh->BOUNDARY_FIXTURE_UNDECLARED]@0.8; uses[unbound-read-published.sh->validation/m14/fixtures/bash/unbound-read-published_sh.BOUNDARY_FIXTURE_SINGLE]@0.8; uses[boundary_fixture_reader->BOUNDARY_FIXTURE_TWICE]@0.8; calls[unbound-read-published.sh->boundary_fixture_reader]@1; uses[unbound-read-published.sh->BOUNDARY_FIXTURE_ONLY_A_FUNCTION]@0.8; contains[unbound-read-published.sh->BOUNDARY_FIXTURE_DECLARED]@1; contains[unbound-read-published.sh->BOUNDARY_FIXTURE_SINGLE]@1; contains[unbound-read-published.sh->BOUNDARY_FIXTURE_TWICE]@1; contains[unbound-read-published.sh->boundary_fixture_reader]@1; contains[unbound-read-published.sh->boundary_fixture_only_a_function]@1"
-        ]
+        "ok": true,
+        "problems": []
       },
       {
         "fixture": "bash/unset-ruled-bd6",
@@ -10248,8 +10249,8 @@
     ],
     "summary": {
       "bash": {
-        "fail": 7,
-        "pass": 33
+        "fail": 0,
+        "pass": 40
       },
       "c": {
         "fail": 0,
@@ -10321,7 +10322,7 @@
       },
       "javascript": {
         "fail": 0,
-        "pass": 104
+        "pass": 110
       },
       "json": {
         "fail": 0,
@@ -10344,8 +10345,8 @@
         "pass": 11
       },
       "markdown": {
-        "fail": 1,
-        "pass": 11
+        "fail": 0,
+        "pass": 12
       },
       "matlab": {
         "fail": 0,
@@ -10462,8 +10463,8 @@
       "description": "fixture failures document CURRENT analyzer defects honestly; they convert to passes during wave fixes, never by editing expectations to match buggy output"
     }
   ],
-  "regeneratedAt": "2026-12-03T05:32:30-05:00",
-  "regeneratedAtCommit": "9c8aa185d36bb8803f218f6a468e11a4b875b436",
+  "regeneratedAt": "2026-12-09T21:37:38-05:00",
+  "regeneratedAtCommit": "9b35e38406b68b5ddb24e915e04053be2a5f0c3a",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Adversarial fixture corpus"

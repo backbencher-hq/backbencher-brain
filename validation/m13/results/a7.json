@@ -98,19 +98,19 @@
       "name": "read-only: a vector answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1796867322083},\"wal\":{\"size\":1812832,\"mtimeMs\":1796867324565}} after={\"db\":{\"size\":4096,\"mtimeMs\":1796867322083},\"wal\":{\"size\":1812832,\"mtimeMs\":1796867324565}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1796936780373},\"wal\":{\"size\":1812832,\"mtimeMs\":1796936785066}} after={\"db\":{\"size\":4096,\"mtimeMs\":1796936780373},\"wal\":{\"size\":1812832,\"mtimeMs\":1796936785066}}"
     },
     {
       "name": "read-only: an aggregate answer leaves brain.db and its WAL unchanged [negative]",
       "pass": true,
       "negative": true,
-      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1796867322083},\"wal\":{\"size\":1812832,\"mtimeMs\":1796867324565}} after={\"db\":{\"size\":4096,\"mtimeMs\":1796867322083},\"wal\":{\"size\":1812832,\"mtimeMs\":1796867324565}}"
+      "detail": "before={\"db\":{\"size\":4096,\"mtimeMs\":1796936780373},\"wal\":{\"size\":1812832,\"mtimeMs\":1796936785066}} after={\"db\":{\"size\":4096,\"mtimeMs\":1796936780373},\"wal\":{\"size\":1812832,\"mtimeMs\":1796936785066}}"
     },
     {
       "name": "read-only: asking about an unindexed project creates no database [negative]",
       "pass": true,
       "negative": true,
-      "detail": "/tmp/bb-gate-data-U1oAry/projects/bb-ask-honesty-missing-1796867328709/brain.db"
+      "detail": "<corpus-root>/mcp/backbencher-brain/.bbdata-readonly/projects/bb-ask-honesty-missing-1796936791799/brain.db"
     },
     {
       "name": "bounds: aggregate answer declares returned/totalMatches/truncated",
@@ -201,5 +201,5 @@
   "limitations": [
     "The lexical-fallback leg's read-only status depends on shared engines outside this lane; when they still open read-write the check passes only with those files named as a blocked-on-bb_search leg (reported in the result detail and the lane evidence)."
   ],
-  "generatedAt": "2026-12-10T01:48:48.744Z"
+  "generatedAt": "2026-12-10T21:06:31.853Z"
 }

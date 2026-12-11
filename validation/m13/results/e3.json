@@ -766,5 +766,5 @@
     "Vue/Svelte embedded <script> content is an opaque raw_text node (the JS grammar is not injected in the bundled WASM), so // comments inside it are not masked — but no identifiers or braces are parsed there either, so bb_edit rename/insert are unaffected. Tracked as analyzer completeness.",
     "Markdown HTML comments (<!-- -->) parse as html_block, not comment, and are not masked — markdown has no identifiers or brace bodies, so bb_edit is unaffected."
   ],
-  "generatedAt": "2026-11-05T04:12:09.399Z"
+  "generatedAt": "2026-12-10T21:24:54.540Z"
 }

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-09T03:38:36.633Z",
-  "commit": "d3ac261f991a81141663cfc5d48d1c80ac24cf2d",
-  "passed": 45,
-  "failed": 1,
+  "generatedAt": "2026-12-09T23:42:38.138Z",
+  "commit": "be0ee390235176d05ecf271fb9593c3f1bb348fa",
+  "passed": 46,
+  "failed": 0,
   "skipped": 8,
   "rows": [
     {
@@ -56,7 +56,7 @@
         "query": "where is request handling implemented"
       },
       "status": "PASS",
-      "detail": "answer: Note: semantic embeddings are unavailable or insufficient for this query (coverage too low), so the matches below are lexical, not semantic — I cannot c"
+      "detail": "answer: Note: the embedding step returned nothing at all, so NOTHING was compared against the index — this is a provider problem, not a coverage problem. The ma"
     },
     {
       "tool": "bb_ask",
@@ -65,7 +65,7 @@
         "limit": 1
       },
       "status": "PASS",
-      "detail": "answer: Closest matches from the AST index for your query (search results, not a verified answer):"
+      "detail": "answer: Exact name match in the AST index (`handleRequest`, a function):"
     },
     {
       "tool": "bb_health",
@@ -73,7 +73,7 @@
         "verbose": true
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -91,7 +91,7 @@
         "wait": false
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -99,7 +99,7 @@
         "force": true
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -107,7 +107,7 @@
         "integrity": true
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -115,7 +115,7 @@
         "freshness": "complete"
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -123,7 +123,7 @@
         "includeAnalysisRuns": true
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_health",
@@ -141,7 +141,7 @@
         "checkUnindexed": true
       },
       "status": "PASS",
-      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-zcuCqO"
+      "detail": "project: <corpus-root>/mcp/backbencher-brain/.example-fixture-JjUX25"
     },
     {
       "tool": "bb_patterns",
@@ -165,7 +165,7 @@
         "recordRun": true
       },
       "status": "PASS",
-      "detail": "patterns (9 found, 9 recorded) recorded run b90fa19e-804c-4917-a77d-0c71384be9db: new=9 repeated=0 resolved=0"
+      "detail": "patterns (9 found, 9 recorded) recorded run 80b34204-1551-4ff0-b524-017cb929ac7c: new=9 repeated=0 resolved=0"
     },
     {
       "tool": "bb_security",
@@ -257,7 +257,8 @@
       "tool": "bb_analyze",
       "example": {
         "mode": "callers",
-        "target": "handleRequest"
+        "target": "handleRequest",
+        "limit": 25
       },
       "status": "PASS",
       "detail": "{"
@@ -274,7 +275,8 @@
     {
       "tool": "bb_analyze",
       "example": {
-        "mode": "test_quality"
+        "mode": "test_quality",
+        "limit": 50
       },
       "status": "PASS",
       "detail": "{"
@@ -283,7 +285,8 @@
       "tool": "bb_analyze",
       "example": {
         "mode": "dependencies",
-        "filePath": "src/core"
+        "filePath": "src/core",
+        "limit": 20
       },
       "status": "PASS",
       "detail": "{"
@@ -292,11 +295,10 @@
       "tool": "bb_analyze",
       "example": {
         "mode": "impact",
-        "target": "handleRequest",
-        "limit": 50
+        "target": "handleRequest"
       },
-      "status": "FAIL",
-      "detail": "handler refused the published example: bb_analyze impact: limit does not apply to this mode (it bounds callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality) — refusing it rather than ignoring it"
+      "status": "PASS",
+      "detail": "{"
     },
     {
       "tool": "bb_doc",

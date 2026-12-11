@@ -94,7 +94,7 @@
     {
       "name": "CLI (source entry): valid query returns an answer with provenance and bounds",
       "pass": true,
-      "detail": "answer: Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no clo"
+      "detail": "answer: Note: the embedding provider did not answer within 2000 ms, and there is no local fallback model, so this question could not be embedded (the request was abandoned, not ans"
     },
     {
       "name": "CLI (source entry): empty query rejected [negative]",
@@ -135,7 +135,7 @@
     {
       "name": "MCP (source entry): valid query returns an answer with provenance and bounds",
       "pass": true,
-      "detail": "answer: Note: vectors WERE compared in this query's model space and none cleared the similarity floor, so the matches below are lexical rather than semantic — this query has no clo"
+      "detail": "answer: Note: the embedding provider did not answer within 2000 ms, and there is no local fallback model, so this question could not be embedded (the request was abandoned, not ans"
     },
     {
       "name": "MCP (source entry): empty query rejected [negative]",
@@ -177,5 +177,5 @@
     "The gate drives the SOURCE CLI/MCP entries (dist/ is a build artifact, rebuilt centrally).",
     "The corpus leg lives in verify-ask-e2e-corpus; this gate is a small fixture by design."
   ],
-  "generatedAt": "2026-12-10T01:49:47.153Z"
+  "generatedAt": "2026-12-10T21:05:58.145Z"
 }

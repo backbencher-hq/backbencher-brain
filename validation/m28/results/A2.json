@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "tool": "bb_annotate",
   "gate": "A2",
-  "status": "verified",
-  "checks": 23,
-  "passed": 23,
+  "status": "known-gap",
+  "checks": 12,
+  "passed": 12,
   "failed": 0,
-  "mutantsCaught": 6,
-  "mutantsTotal": 6,
+  "mutantsCaught": 5,
+  "mutantsTotal": 5,
   "mutantRecords": [
     {
       "name": "A2 mutant: author-label-dropping renderer is caught by the label rule",
@@ -27,10 +27,6 @@
     },
     {
       "name": "A2 mutant: annotation-less model renders NO badge, annotated model renders exactly one author-labeled badge (real DOM rules)",
-      "caught": true
-    },
-    {
-      "name": "A2 mutant: lying in-editor driver is caught by the assertion set",
       "caught": true
     }
   ],
@@ -54,15 +50,18 @@
     {
       "name": "A2 mutant: annotation-less model renders NO badge, annotated model renders exactly one author-labeled badge (real DOM rules)",
       "caught": true
-    },
-    {
-      "name": "A2 mutant: lying in-editor driver is caught by the assertion set",
-      "caught": true
     }
   ],
-  "blockedLegs": [],
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "0cdfd202ca60c1d48ecc10e7f0435234ae7a6e88e53618eadcddc4d2a1da7b7b",
+  "blockedLegs": [
+    {
+      "leg": "in-editor (headless Neovim)",
+      "reason": ".tools/nvim-linux-x86_64/bin/nvim is absent from this environment",
+      "command": "npx tsx script/m28/verify-annotation-ui.ts",
+      "output": "A2: nvim provisioned — .tools/nvim-linux-x86_64/bin/nvim missing"
+    }
+  ],
+  "currentCommit": "32f24d89215843ef1ccdcd7e1186a415301f378a",
+  "sourceFingerprint": "ad02c1644291aa1041cf3ecdaeeef9c22886a12784282b84064ae91545a60cf5",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m28/verify-annotation-ui.ts",
@@ -72,12 +71,12 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-annotation-ui.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2026-11-09T08:40:46.172Z",
+  "generatedAt": "2026-12-09T23:57:46.248Z",
   "claimLevel": "annotations render in the real editor hover (author-labeled) and ride bb/graph — verified for every executable leg; the in-editor leg is a declared blocked leg when no editor binary exists",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:40:46.172Z",
-    "contentSha256": "70b0c5b5fc076636376e281d6d1081780347fa8c85b56ab2192eaeb5e3b8a525"
+    "sealedAt": "2026-12-09T23:57:46.249Z",
+    "contentSha256": "d9ec4d7da576d043ae60b56c3f9fccc39e3de35642c8919e16520c7d46b8f8c5"
   }
 }

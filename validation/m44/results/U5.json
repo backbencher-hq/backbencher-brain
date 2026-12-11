@@ -8,8 +8,8 @@
   "failed": 0,
   "mutantsCaught": 5,
   "mutantsTotal": 5,
-  "currentCommit": "75448b02991e6f6f5b1dfa0630b4e07c06436109",
-  "sourceFingerprint": "8698064a1db73fc75021c43de86529e1f03b5fb29a0cda78e00015125b435809",
+  "currentCommit": "56e31c243619437d16d0c5bc17aa549d57db08ed",
+  "sourceFingerprint": "171066c6adf9573d8f951568e50abc3e0083a59775ba20e9df4c96c5218dbd40",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m44/verify-impact-resolution.ts",
@@ -22,7 +22,7 @@
   ],
   "verifierCommand": "npx tsx script/m44/verify-impact-resolution.ts",
   "evidenceFile": "U5.json",
-  "generatedAt": "2026-11-19T00:35:24.554Z",
+  "generatedAt": "2026-12-09T13:20:23.415Z",
   "fixture": "script/m44/u5-fixture.ts (real indexer + real dist server)",
   "laws": [
     "R0 fixture truth from the REAL indexer (seed can never drift)",
@@ -39,7 +39,7 @@
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-19T00:35:24.558Z",
-    "contentSha256": "dee3a8473e7c936c1039fc13b2138812eecfb215b695c571fdca5c27b6db2529"
+    "sealedAt": "2026-12-09T13:20:23.416Z",
+    "contentSha256": "d1642458502d0ffbf2e68700d007ef31398b7a3dd79d005c9d17ef9008597777"
   }
 }

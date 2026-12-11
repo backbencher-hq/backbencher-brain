@@ -2,11 +2,11 @@
   "issue": "M28.T1",
   "code": "T1",
   "milestone": "M28",
-  "status": "verified",
+  "status": "known-gap",
   "checks": 26,
-  "passed": 26,
-  "failed": 0,
-  "mutantsCaught": 2,
+  "passed": 23,
+  "failed": 3,
+  "mutantsCaught": 1,
   "mutantsTotal": 2,
   "mutantRecords": [
     {
@@ -15,10 +15,10 @@
     },
     {
       "name": "T1 mutant: fabricated cross-language fact for unknown symbol is caught",
-      "caught": true
+      "caught": false
     }
   ],
-  "currentCommit": "560301bb9ea087a58f5e860f8c2052e415e8ad8b",
+  "currentCommit": "56e31c243619437d16d0c5bc17aa549d57db08ed",
   "sourceFingerprint": "e446e306df11bc1f772fd57c50fed4973d4d0e405b491db6080ecd8594b16773",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
@@ -28,14 +28,14 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-mcp-tools.ts",
   "evidenceFile": "T1.json",
-  "generatedAt": "2026-11-20T23:52:23.520Z",
+  "generatedAt": "2026-12-09T13:21:49.266Z",
   "claimLevel": "verified — three MCP read tools over the real indexer's fixture, reusing the IDE components",
   "limitations": [
     "Fixture is java+scala (the M26.A1 polyglot pair); cross-language absence asserted on Warehouse (scala-side symbol with no stored incoming rows)."
   ],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-20T23:52:23.522Z",
-    "contentSha256": "faeb6c82c7ac042fdf80cf453a66cc20e4877035f407ae3ab3d430aacc71684d"
+    "sealedAt": "2026-12-09T13:21:49.266Z",
+    "contentSha256": "7e8b82e7e4b721263eb8118998ad1d46be5be1867198badec60f44f95d4099a4"
   }
 }

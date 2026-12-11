@@ -103,7 +103,7 @@
       "detail": ""
     },
     {
-      "name": "guide: states local vocabulary is 205 words at 50 dimensions",
+      "name": "guide: states the local word-vector space is gone and a timeout embeds nothing",
       "pass": true,
       "detail": ""
     },
@@ -118,7 +118,7 @@
       "detail": ""
     },
     {
-      "name": "guide: states provider wait ceiling min(2 s, BB_EMBEDDING_TIMEOUT_MS)",
+      "name": "guide: states provider wait ceiling: 2 s default, BB_EMBEDDING_TIMEOUT_MS raises it to 60 s",
       "pass": true,
       "detail": ""
     },
@@ -131,6 +131,17 @@
       "name": "guide: states the question is sent to the configured provider at ask time",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "guide: every fallback reason the engine can emit is in the reason table",
+      "pass": true,
+      "detail": "10 reasons documented"
+    },
+    {
+      "name": "guide: no fallback reason is documented that the engine cannot emit [negative]",
+      "pass": true,
+      "negative": true,
+      "detail": "10 emitted"
     },
     {
       "name": "guide: no milestone narrative (M##.# codes, 'shipped in M', 'regression' framing) [negative]",
@@ -276,10 +287,10 @@
       "detail": "all verifier references intact"
     }
   ],
-  "negativeCases": 4,
+  "negativeCases": 5,
   "summary": {
-    "total": 52,
-    "passed": 52,
+    "total": 54,
+    "passed": 54,
     "failed": 0
   },
   "decisions": {
@@ -292,5 +303,5 @@
     "Page byte-freshness is proven by the generator's own verify mode for this tool only (the campaign regenerates shared artifacts centrally).",
     "Lane evidence is produced by validation/tools/bb_ask/work/run-gates.mjs; this gate reads it rather than trusting the tree."
   ],
-  "generatedAt": "2026-11-05T04:04:57.056Z"
+  "generatedAt": "2026-12-10T21:06:46.966Z"
 }

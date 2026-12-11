@@ -222,7 +222,7 @@
       "detail": "the generated page does not state the measured commit cost"
     },
     {
-      "name": "docs: generator verify mode passes for bb_edit (bb_edit.md byte-fresh) — bun",
+      "name": "docs: generator verify mode passes for bb_edit (bb_edit.md byte-fresh) — node",
       "pass": true,
       "detail": ""
     },
@@ -289,7 +289,7 @@
     {
       "name": "evidence: all 12 E-issues claim verified with negatives",
       "pass": true,
-      "detail": "E1:33neg E2:21neg E3:88neg E4:9neg E5:5neg E6:1neg E7:25neg E8:1neg E9:14neg E10:3neg E11:1neg E13:19neg"
+      "detail": "E1:33neg E2:24neg E3:88neg E4:9neg E5:5neg E6:1neg E7:25neg E8:1neg E9:14neg E10:3neg E11:1neg E13:19neg"
     },
     {
       "name": "gate: verify-edit-boundary.ts wired into quality gate",
@@ -445,5 +445,5 @@
     "This gate covers bb_edit only; every other tool has its own verifier.",
     "The hand-page checks are phrase-level: they prove the page STATES each contract and that the enumerations it must match (the accepted sets, the entry cap) come from the enforcing constants, not that every sentence on the page is checked."
   ],
-  "generatedAt": "2026-11-05T04:10:46.424Z"
+  "generatedAt": "2026-12-10T21:22:14.017Z"
 }

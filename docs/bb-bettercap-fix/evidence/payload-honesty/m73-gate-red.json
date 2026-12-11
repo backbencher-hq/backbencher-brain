@@ -1,10 +1,10 @@
 {
   "gate": "M73 P1-4/P2-5",
   "status": "RED",
-  "passed": 72,
+  "passed": 77,
   "failed": 1,
   "failures": [
-    "D1: docs/BB_SECURITY.md shows the corrected unit label — docs/BB_SECURITY.md must not contain an unlabelled `N leads`"
+    "B2: the declared returned counts equal the rows returned after the cut — {\"totalCallers\":80,\"rows\":0,\"totalCallees\":0,\"returnedEdges\":0}"
   ],
-  "generatedAt": "2026-11-19T00:31:49.901Z"
+  "generatedAt": "2026-12-09T13:38:41.591Z"
 }

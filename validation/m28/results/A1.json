@@ -83,8 +83,8 @@
     }
   ],
   "blockedLegs": [],
-  "currentCommit": "49908bc21ee47bc0ef388b184469060f0a81f7b5",
-  "sourceFingerprint": "7f97794df5a1d3e1606f2e3d0381d0c754c3de2c4bfad27f47c983b38ed07460",
+  "currentCommit": "32f24d89215843ef1ccdcd7e1186a415301f378a",
+  "sourceFingerprint": "648637497a8c8cd48a79c06c4c63b39245d810ab4a0cda69ec05a0852239e3f4",
   "sourceFingerprintAlgorithm": "sha256 over the covered paths in DECLARED ORDER; each path contributes <repo-relative path> NUL <64-hex sha256 of the file's RAW BYTES> NUL; per-file digest = script/m24/portability.ts sha256File() (node:crypto, no process spawn)",
   "sourceFingerprintCovers": [
     "script/m28/verify-annotation-store.ts",
@@ -94,12 +94,12 @@
   ],
   "verifierCommand": "npx tsx script/m28/verify-annotation-store.ts",
   "evidenceFile": "A1.json",
-  "generatedAt": "2026-11-09T08:40:31.653Z",
+  "generatedAt": "2026-12-09T23:54:43.416Z",
   "claimLevel": "verified — store guarantees proven against a real sqlite db; the tool's wire contract, joint reachability, hostile-body rendering and declared bounds proven through a real bb mcp stdio session; five planted handler mutants caught",
   "failures": [],
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-11-09T08:40:31.654Z",
-    "contentSha256": "7e8f5f668a08b7b83d4bb7fa0e0bcf3cfd17188386359f68e419cd6feac91828"
+    "sealedAt": "2026-12-09T23:54:43.416Z",
+    "contentSha256": "170a0bfacbd86c48bc5447dc4ec9381492cfd778b6569155e21b64b7d0d6482d"
   }
 }
