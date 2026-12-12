@@ -2300,7 +2300,7 @@ externality; 7 are `arguments`).
 
 ---
 
-## 25. ONE DEFECT SHAPE, THREE TIMES IN TWO ROUNDS: A SELECTION THAT EXCLUDES ITS OWN WORK (2026-12-12)
+## 30. ONE DEFECT SHAPE, THREE TIMES IN TWO ROUNDS: A SELECTION THAT EXCLUDES ITS OWN WORK (2026-12-12)
 
 Three separate guards were found this round that were wired, looked correct, and did nothing —
 because a **second predicate** silently excluded the rows the guard was written to protect. Recorded
