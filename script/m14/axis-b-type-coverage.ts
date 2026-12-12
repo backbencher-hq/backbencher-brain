@@ -65,6 +65,7 @@ import { readFileSync, existsSync } from "node:fs"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import Database from "better-sqlite3"
+import { byDesignPolicySql } from "../../src/ast/binding-policy-taxonomy"
 
 // `import.meta.dir` is bun-only; tsx needs fileURLToPath. Both runtimes are supported so the
 // script cannot be silently broken by whichever one a lane happens to use.
@@ -129,6 +130,11 @@ interface Cell {
 }
 
 const cells: Cell[] = []
+/**
+ * Rows in a store that name NO resolvable source symbol, therefore belong to no language line.
+ * Measured and printed rather than dropped: an omitted population reads as a clean store.
+ */
+const unattributedRows = new Map<string, number>()
 const noStore: string[] = []
 const noStatusRow: string[] = []
 const partialStores: string[] = []
@@ -168,25 +174,83 @@ for (const lang of TOP15) {
      * bindingPolicy reason is BY DESIGN even if it also looks external, because the policy is the
      * decision the analyzer recorded. A row that is external without a policy is still external.
      * Whatever is left reaches neither control and is the only real gap.
+     *
+     * ── DEFECT 1 (fixed 2026-12-11): A POLICY THAT IS A DECISION WAS COUNTED AS A GAP ───────────
+     *
+     * The BY-DESIGN branch matched `refused-%`, `withdrawn-%`, `declined-%`, `suppressed-%` and
+     * NOTHING ELSE. But `parallel-indexer.ts` statement 2c-bis writes the policy
+     * **`terminal-local-binding`** for a row whose name the analyzer PROVED is bound in a local
+     * scope (a parameter, a block `const`, a loop variable) — a row that by construction can never
+     * name a project declaration. That is the definition of by-design, and the instrument did not
+     * know the spelling, so every such row fell through to INTERNAL_UNRESOLVED.
+     *
+     * MEASURED on the JavaScript store (403,002 edges, react @ 6ff2574), and the decomposition is
+     * EXACT rather than argued:
+     *
+     *   uses    published GAP 73,894 = 57,154 `terminal-local-binding` + 16,740 genuinely unexplained
+     *   renders published GAP 11,766 = 11,659 `terminal-local-binding` +    107 genuinely unexplained
+     *
+     * Two independent kinds reconstructing their published GAP to the row is not a correlation.
+     * 68,813 of the language's 118,721 GAP — **58.0%** — was a DECIDED row labelled `unresolved`.
+     *
+     * This is the same class of defect the file's own header records for `inbound` and the schema
+     * marker: a consumer that enumerates the spellings it happens to know, in a store that grows new
+     * ones. The fix is therefore stated as the CONTRACT, not as a longer list — a row is by-design
+     * when its policy is not one of the two EXTERNAL spellings. A future policy inherits the right
+     * bucket instead of silently inflating the gap.
+     *
+     * ── DEFECT 2 (fixed 2026-12-11): THE LINE WAS NOT FILTERED BY LANGUAGE ──────────────────────
+     *
+     * `WHERE r.project_id = ?` was the whole predicate, so the `javascript` line was **every
+     * relationship row in the store**, not the rows whose SOURCE file is JavaScript. Measured on
+     * the react store: 67,757 of 135,756 `uses` rows have a JavaScript source, and 4,202 have a
+     * NON-JavaScript source (rust 6,889, markdown 4,202, typescript 3,366, json 816, …); 52,325
+     * have no source symbol at all. The line therefore described a 2.0x-larger population than the
+     * language it was filed under, and the same over-count applied to every language sharing a
+     * store. A rate is `resolved / (edges - external)`; if `edges` is the wrong population the rate
+     * is about nothing.
+     *
+     * The fix keeps the project scope and adds the source-file language test, which is what the
+     * STORES map already claims the store is for. Rows with no resolvable source symbol are
+     * reported SEPARATELY (`unattributed`) rather than silently folded into the language — they
+     * are measured, not dropped, because dropping them would make coverage look better than it is.
      */
     const stmt = db.prepare(`
       SELECT r.relationship_type AS t,
              COUNT(*) AS edges,
              SUM(CASE WHEN r.target_symbol_id IS NOT NULL THEN 1 ELSE 0 END) AS resolved,
              SUM(CASE WHEN r.target_symbol_id IS NOT NULL THEN 0
-                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'refused-%'    THEN 1
-                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'withdrawn-%'  THEN 1
-                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'declined-%'   THEN 1
-                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'suppressed-%' THEN 1
-                      WHEN json_extract(r.metadata,'$.bindingPolicy')='declared-external' THEN 1
                       WHEN json_extract(r.metadata,'$.isExternalTarget')=1                THEN 1
                       WHEN json_extract(r.metadata,'$.externalReason') IS NOT NULL        THEN 1
-                      ELSE 0 END) AS declared
+                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'declared-external%' THEN 1
+                      WHEN json_extract(r.metadata,'$.bindingPolicy') IS NOT NULL         THEN 1
+                      ELSE 0 END) AS declared,
+             SUM(CASE WHEN r.target_symbol_id IS NOT NULL THEN 0
+                      WHEN json_extract(r.metadata,'$.bindingPolicy') LIKE 'declared-external%' THEN 0
+                      WHEN json_extract(r.metadata,'$.isExternalTarget')=1                THEN 0
+                      WHEN json_extract(r.metadata,'$.externalReason') IS NOT NULL        THEN 0
+                      WHEN json_extract(r.metadata,'$.bindingPolicy') IS NOT NULL         THEN 1
+                      ELSE 0 END) AS byDesign
         FROM brain_relationship r
-       WHERE r.project_id = ?
+        JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+        JOIN brain_file   sf ON sf.id = ss.file_id
+       WHERE r.project_id = ? AND sf.language = ?
        GROUP BY 1 ORDER BY 2 DESC
     `)
-    const byType = stmt.all(proj) as any[]
+    const byType = stmt.all(proj, lang) as any[]
+
+    /**
+     * Rows this language's store holds that name NO resolvable source symbol. They cannot be
+     * attributed to any language, so they are not part of this line — but they are COUNTED and
+     * PRINTED, because a silently omitted population is how the first version of this file
+     * reported a language it had not measured.
+     */
+    const unattributed = db.prepare(`
+      SELECT COUNT(*) AS n
+        FROM brain_relationship r
+       WHERE r.project_id = ?
+         AND NOT EXISTS (SELECT 1 FROM brain_symbol s WHERE s.id = r.source_symbol_id)
+    `).get(proj) as any
 
     /**
      * DIRECTION, computed from the file's language at each end of the edge.
@@ -205,22 +269,17 @@ for (const lang of TOP15) {
           JOIN brain_file   fsl ON fsl.id = ss.file_id
           LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
           LEFT JOIN brain_file   ftl ON ftl.id = ts.file_id
-         WHERE r.project_id = ? AND r.relationship_type = ?
-      `).get(lang, lang, proj, r.t) as any
+         WHERE r.project_id = ? AND r.relationship_type = ? AND fsl.language = ?
+      `).get(lang, lang, proj, r.t, lang) as any
 
+      // `byDesign` and `declared` are computed in the SAME query as `edges` now, so the two cannot
+      // describe different populations. The old second query re-derived byDesign over the WHOLE
+      // project with the old four-spelling matcher, which is how a by-design row could be counted as
+      // a gap by an instrument that simultaneously reported it as by-design.
       const edges = Number(r.edges)
       const resolved = Number(r.resolved)
       const declared = Number(r.declared ?? 0)
-      const pooled = db
-        .prepare(`SELECT SUM(CASE WHEN json_extract(metadata,'$.bindingPolicy') LIKE 'refused-%'
-                                    OR json_extract(metadata,'$.bindingPolicy') LIKE 'withdrawn-%'
-                                    OR json_extract(metadata,'$.bindingPolicy') LIKE 'declined-%'
-                                    OR json_extract(metadata,'$.bindingPolicy') LIKE 'suppressed-%'
-                               THEN 1 ELSE 0 END) AS byDesign
-                          FROM brain_relationship
-                         WHERE project_id = ? AND relationship_type = ? AND target_symbol_id IS NULL`)
-        .get(proj, r.t) as any
-      const byDesign = Number(pooled?.byDesign ?? 0)
+      const byDesign = Number(r.byDesign ?? 0)
       const external = Math.max(declared - byDesign, 0)
 
       cells.push({
@@ -230,6 +289,7 @@ for (const lang of TOP15) {
         inbound: Number(dir?.inbound ?? 0),
       })
     }
+    unattributedRows.set(lang, Number(unattributed?.n ?? 0))
   } finally { try { db.close() } catch {} }
 }
 
@@ -273,6 +333,11 @@ for (const lang of TOP15) {
   const rate = (wrong != null && judged) ? `${((wrong / judged) * 100).toFixed(3)}% of ${Number(judged).toLocaleString()} judged` : "no rate recorded"
 
   console.log(`  ${lang.padEnd(11)} edges ${e.toLocaleString().padStart(10)}  resolved ${r.toLocaleString().padStart(9)} (${pct(r, internal).padStart(5)}%)  external ${x.toLocaleString().padStart(8)}  by-design ${d.toLocaleString().padStart(8)}  GAP ${g.toLocaleString().padStart(8)}   [${rate}]`)
+
+  const unattr = unattributedRows.get(lang) ?? 0
+  if (unattr > 0) {
+    console.log(`      └ source-attributed: the line above is rows whose SOURCE file is \`${lang}\`. This store also holds ${unattr.toLocaleString()} rows with NO resolvable source symbol, which belong to no language line and are NOT in it.`)
+  }
 
   for (const c of list) {
     if (c.edges === 0) continue
