@@ -1,0 +1,6 @@
+  ok   the 4 KB budget actually cut this answer (the assertion is not vacuous)
+  ok   the ENGINE total is NOT overwritten by the returned page (W20 split)
+  ok   the total is genuinely larger than the page it bounds (not an identity)
+  ok   the declared RETURNED counts equal the rows delivered
+
+GREEN (0 failure(s))

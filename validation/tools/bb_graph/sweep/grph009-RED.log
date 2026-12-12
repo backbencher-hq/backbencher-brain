@@ -1,0 +1,7 @@
+Run      unbounded total= 425 lower=true | tb=1 total=   1 rows=   1 exhausted=true lower=false | CONTRADICTION  L=16.01
+Exec     unbounded total= 138 lower=false | tb=1 total=  39 rows=  39 exhausted=true lower=false | CONTRADICTION  L=16.01
+Start    unbounded total= 175 lower=false | tb=1 total=   9 rows=   9 exhausted=true lower=false | CONTRADICTION  L=16.01
+Stop     unbounded total= 179 lower=false | tb=1 total=   8 rows=   8 exhausted=true lower=false | CONTRADICTION  L=16.01
+Get      unbounded total= 234 lower=false | tb=1 total=   3 rows=   3 exhausted=true lower=false | CONTRADICTION  L=16.01
+
+contradicting=5 verdict=RED

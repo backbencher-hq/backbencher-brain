@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_graph",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "question": "Under a forced 4 KB transport budget, is the engine TOTAL preserved and the RETURNED page separately declared?",
+  "full": {
+    "totalCallers": 425,
+    "returnedCallers": 63
+  },
+  "tight": {
+    "totalCallers": 425,
+    "returnedCallers": 0,
+    "rows": 0,
+    "returnedCallees": 0,
+    "calleeRows": 0,
+    "byteBudgetExhausted": true
+  },
+  "checks": [
+    {
+      "label": "the 4 KB budget actually cut this answer (the assertion is not vacuous)",
+      "ok": true,
+      "detail": "byteBudgetExhausted=true returned 0 vs 63"
+    },
+    {
+      "label": "the ENGINE total is NOT overwritten by the returned page (W20 split)",
+      "ok": true,
+      "detail": "default totalCallers=425, forced-4KB totalCallers=425"
+    },
+    {
+      "label": "the total is genuinely larger than the page it bounds (not an identity)",
+      "ok": true,
+      "detail": "totalCallers=425 returnedCallers=0"
+    },
+    {
+      "label": "the declared RETURNED counts equal the rows delivered",
+      "ok": true,
+      "detail": "returnedCallers=0 rows=0; returnedCallees=0 calleeRows=0"
+    }
+  ],
+  "load1": 11.49,
+  "verdict": "GREEN"
+}

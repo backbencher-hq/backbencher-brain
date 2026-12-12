@@ -1,0 +1,6 @@
+  ok   the 4 KB budget actually cut this answer (the assertion is not vacuous)
+  FAIL the ENGINE total is NOT overwritten by the returned page (W20 split) — default totalCallers=63, forced-4KB totalCallers=0
+  FAIL the total is genuinely larger than the page it bounds (not an identity) — totalCallers=0 returnedCallers=0
+  ok   the declared RETURNED counts equal the rows delivered
+
+RED (2 failure(s))

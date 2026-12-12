@@ -110,6 +110,19 @@ The declarations worth reading, in the order a careful reader checks them:
 1. **`summary.truncated` / `truncationReason` / `truncationReasons`** — a declared
    bound bit and evidence inside the requested scope was withheld. A depth cap is
    **not** one of these (see `depthCapped`).
+   **`summary.totalsAreLowerBounds`** is the companion flag: when it is `true` the
+   counts (`totalCallers`/`totalCallees`) are FLOORS, not censuses. EVERY bound that
+   can cut the walk sets it — a per-query site clip (`edgeLimit`), the whole-answer
+   cap (`maxEdges`), the counting-scan ceiling, and the WALL CLOCK
+   (`timeBudgetExhausted`). A clock that fired means the walk returned a sample of
+   the set, so the counts it publishes are floors in exactly the same sense. Read
+   the two together: `truncated` says *a bound bit*, `totalsAreLowerBounds` says
+   *these totals are the floor that bound left behind*.
+   `totalCallers` is the engine's count of the edges the traversal PRODUCED;
+   `returnedCallers` is how many rows this answer carries. They are deliberately
+   different numbers, and under a tight transport budget the gap is the honest
+   report of a cut — a forced 4 KB budget on `Run` answers
+   `totalCallers: 425, returnedCallers: 0, droppedRows: 800`.
 2. **`summary.rootMatch`** — `{requested, via, nameMatches, picked, disambiguatedBy}`.
    `via` names the resolver step: `exact`, `exact-any-kind`, `qualified` (a hit on
    a stored key — a real identity match), or `fuzzy-containment` (a **near miss**,
@@ -184,6 +197,15 @@ Go's low number is explained by facts 1 and 2 above rather than by a lost edge, 
 the practical advice is the same in both: quote the graph's number with the
 declaration beside it, or use `rg` for a site census.
 Full tables: `validation/tools/bb_graph/DEEP-MATRIX.md`.
+
+**A count taken under a bound is a floor, and the answer says so.** When any bound
+cut the walk, `totalsAreLowerBounds` is `true` and the totals above are floors. The
+wall clock is one of those bounds, and it is the easiest to misread because the
+answer looks complete: on the 1,981-file bettercap index,
+`{"symbol":"Run","timeBudgetMs":1}` answers `totalCallers: 1` against an unbounded
+**425** — a sample, and it is declared as one (`timeBudgetExhausted: true`,
+`totalsAreLowerBounds: true`, `truncationReasons: ["walk-time-budget-exhausted"]`).
+Gate: `npx tsx validation/tools/bb_graph/verify-clock-floor.ts`.
 
 ## Performance
 

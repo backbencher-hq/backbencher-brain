@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_graph",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "question": "When the walk stops on its clock, does the answer declare the counts it publishes as FLOORS?",
+  "generatedAt": "2026-12-12T01:51:42.364Z",
+  "rows": [
+    {
+      "symbol": "Run",
+      "unboundedTotalCallers": 425,
+      "clockCut": {
+        "totalCallers": 1,
+        "returnedCallers": 1,
+        "timeBudgetExhausted": true,
+        "totalsAreLowerBounds": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ]
+      },
+      "load1": 11.68
+    },
+    {
+      "symbol": "Exec",
+      "unboundedTotalCallers": 138,
+      "clockCut": {
+        "totalCallers": 39,
+        "returnedCallers": 39,
+        "timeBudgetExhausted": true,
+        "totalsAreLowerBounds": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ]
+      },
+      "load1": 11.68
+    },
+    {
+      "symbol": "Start",
+      "unboundedTotalCallers": 175,
+      "clockCut": {
+        "totalCallers": 9,
+        "returnedCallers": 9,
+        "timeBudgetExhausted": true,
+        "totalsAreLowerBounds": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ]
+      },
+      "load1": 11.68
+    },
+    {
+      "symbol": "Stop",
+      "unboundedTotalCallers": 179,
+      "clockCut": {
+        "totalCallers": 8,
+        "returnedCallers": 8,
+        "timeBudgetExhausted": true,
+        "totalsAreLowerBounds": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ]
+      },
+      "load1": 11.68
+    }
+  ],
+  "skipped": 0,
+  "failures": [],
+  "verdict": "GREEN"
+}

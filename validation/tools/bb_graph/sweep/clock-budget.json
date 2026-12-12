@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_graph",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "question": "When the walk stops on its clock, does the answer declare its counts as LOWER BOUNDS (totalsAreLowerBounds), or does it present a sample as an exact count?",
+  "generatedAt": "2026-12-12T01:46:31.255Z",
+  "rows": [
+    {
+      "symbol": "Run",
+      "unbounded": {
+        "totalCallers": 425,
+        "returnedCallers": 63,
+        "totalsAreLowerBounds": true
+      },
+      "clockCut": {
+        "totalCallers": 1,
+        "returnedCallers": 1,
+        "rows": 1,
+        "timeBudgetExhausted": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ],
+        "totalsAreLowerBounds": true,
+        "callersIfUncapped": null
+      },
+      "clockFired": true,
+      "claimsExact": false,
+      "smaller": true,
+      "contradiction": false,
+      "load1": 14.26
+    },
+    {
+      "symbol": "Exec",
+      "unbounded": {
+        "totalCallers": 138,
+        "returnedCallers": 138,
+        "totalsAreLowerBounds": false
+      },
+      "clockCut": {
+        "totalCallers": 39,
+        "returnedCallers": 39,
+        "rows": 39,
+        "timeBudgetExhausted": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ],
+        "totalsAreLowerBounds": true,
+        "callersIfUncapped": null
+      },
+      "clockFired": true,
+      "claimsExact": false,
+      "smaller": true,
+      "contradiction": false,
+      "load1": 14.26
+    },
+    {
+      "symbol": "Start",
+      "unbounded": {
+        "totalCallers": 175,
+        "returnedCallers": 140,
+        "totalsAreLowerBounds": false
+      },
+      "clockCut": {
+        "totalCallers": 9,
+        "returnedCallers": 9,
+        "rows": 9,
+        "timeBudgetExhausted": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ],
+        "totalsAreLowerBounds": true,
+        "callersIfUncapped": null
+      },
+      "clockFired": true,
+      "claimsExact": false,
+      "smaller": true,
+      "contradiction": false,
+      "load1": 14.26
+    },
+    {
+      "symbol": "Stop",
+      "unbounded": {
+        "totalCallers": 179,
+        "returnedCallers": 139,
+        "totalsAreLowerBounds": false
+      },
+      "clockCut": {
+        "totalCallers": 8,
+        "returnedCallers": 8,
+        "rows": 8,
+        "timeBudgetExhausted": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ],
+        "totalsAreLowerBounds": true,
+        "callersIfUncapped": null
+      },
+      "clockFired": true,
+      "claimsExact": false,
+      "smaller": true,
+      "contradiction": false,
+      "load1": 14.26
+    },
+    {
+      "symbol": "Get",
+      "unbounded": {
+        "totalCallers": 234,
+        "returnedCallers": 160,
+        "totalsAreLowerBounds": false
+      },
+      "clockCut": {
+        "totalCallers": 3,
+        "returnedCallers": 3,
+        "rows": 3,
+        "timeBudgetExhausted": true,
+        "truncationReasons": [
+          "walk-time-budget-exhausted"
+        ],
+        "totalsAreLowerBounds": true,
+        "callersIfUncapped": null
+      },
+      "clockFired": true,
+      "claimsExact": false,
+      "smaller": true,
+      "contradiction": false,
+      "load1": 14.26
+    }
+  ],
+  "contradicting": 0,
+  "verdict": "GREEN"
+}

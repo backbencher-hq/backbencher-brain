@@ -1,0 +1,8 @@
+  ok   GRPH-009: Run — a walk stopped on the clock declares its counts as FLOORS
+  ok   GRPH-009: Exec — a walk stopped on the clock declares its counts as FLOORS
+  ok   GRPH-009: Start — a walk stopped on the clock declares its counts as FLOORS
+  ok   GRPH-009: Stop — a walk stopped on the clock declares its counts as FLOORS
+  ok   GRPH-009 control: an UNBOUNDED walk does not blanket-declare floors
+  ok   GRPH-009 control: the gate is not vacuous — a clock bound really was exercised
+
+GREEN (0 failure(s), 0 skipped)

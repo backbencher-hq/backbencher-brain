@@ -1,0 +1,10 @@
+  FAIL A: Run — a walk stopped on the clock declares its counts as FLOORS — timeBudgetExhausted=true, totalCallers 0 vs 425 unbounded, totalsAreLowerBounds=false
+  FAIL A: Exec — a walk stopped on the clock declares its counts as FLOORS — timeBudgetExhausted=true, totalCallers 0 vs 138 unbounded, totalsAreLowerBounds=false
+  FAIL A: Start — a walk stopped on the clock declares its counts as FLOORS — timeBudgetExhausted=true, totalCallers 9 vs 175 unbounded, totalsAreLowerBounds=false
+  FAIL A: Stop — a walk stopped on the clock declares its counts as FLOORS — timeBudgetExhausted=true, totalCallers 0 vs 179 unbounded, totalsAreLowerBounds=false
+  B setup: full total=425 returned=63 | 4KB total=425 returned=0 rows=0
+  ok   B: the byte budget really cut this answer (the assertion is not vacuous)
+  ok   B: the ENGINE total is unchanged by a transport cut (total is not the page)
+  ok   B: the declared returned counts equal the rows delivered after the cut
+
+RED (4 failure(s))

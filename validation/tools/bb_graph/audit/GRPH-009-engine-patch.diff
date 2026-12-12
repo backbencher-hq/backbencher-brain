@@ -1,0 +1,18 @@
+diff --git a/src/intelligence/graph/graph-engine.ts b/src/intelligence/graph/graph-engine.ts
+index 046afe4f7..9faa4c42c 100644
+--- a/src/intelligence/graph/graph-engine.ts
++++ b/src/intelligence/graph/graph-engine.ts
+@@ -1759,6 +1759,13 @@ export async function traverseGraph(
+     edgesByType[edge.relationshipType] = (edgesByType[edge.relationshipType] ?? 0) + 1
+   }
+ 
++  // The clock is a bound, so a walk that stopped on it returns a SAMPLE. The
++  // counts below are then floors, and the one field whose entire job is to say
++  // "a bound fired, so these are floors" must say so. Without this a
++  // `timeBudgetMs` that fired published `totalCallers: 1` against an unbounded
++  // 425 with `totalsAreLowerBounds: false` — a sample presented as a census.
++  totalsAreLowerBounds = totalsAreLowerBounds || timeBudgetExhausted
++
+   return {
+     callers,
+     callees,

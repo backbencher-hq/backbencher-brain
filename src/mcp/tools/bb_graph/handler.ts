@@ -342,7 +342,30 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         cappedQueries: result.summary?.cappedQueries ?? 0,
         callersIfUncapped: result.summary?.callersIfUncapped ?? null,
         calleesIfUncapped: result.summary?.calleesIfUncapped ?? null,
-        totalsAreLowerBounds: result.summary?.totalsAreLowerBounds === true,
+        // A CLOCK THAT FIRED MAKES THE COUNTS FLOORS. `totalsAreLowerBounds`
+        // says "a bound fired, so the counts are floors", and a walk that
+        // stopped on `timeBudgetMs` returns a SAMPLE — so the clock belongs in
+        // this flag exactly like a site clip does. It was missing: measured on
+        // the 1,981-file bettercap index, `{"symbol":"Run","timeBudgetMs":1}`
+        // published `totalCallers: 1` against an unbounded 425 with
+        // `totalsAreLowerBounds: false`, i.e. a sample presented as a census,
+        // and the same on 4 of 4 further symbols. The engine derives the flag
+        // from its clip paths only, so the fact is completed here, at the
+        // surface that publishes it, rather than by reaching into a shared
+        // engine three other tools also call.
+        // A CLOCK THAT FIRED MAKES THE COUNTS FLOORS. `totalsAreLowerBounds`
+        // says "a bound fired, so the counts are floors", and a walk that
+        // stopped on `timeBudgetMs` returns a SAMPLE — so the clock belongs in
+        // this flag exactly like a site clip does. It was missing: measured on
+        // the 1,981-file bettercap index, `{"symbol":"Run","timeBudgetMs":1}`
+        // published `totalCallers: 1` against an unbounded 425 with
+        // `totalsAreLowerBounds: false`, i.e. a sample presented as a census,
+        // and the same on 4 of 4 further symbols. The engine derives the flag
+        // from its clip paths only, so the fact is completed here, at the
+        // surface that publishes it, rather than by reaching into a shared
+        // engine three other tools also call.
+        totalsAreLowerBounds:
+          result.summary?.totalsAreLowerBounds === true || result.summary?.timeBudgetExhausted === true,
         // DEPTH 0 only: how much of the answer is about the symbol that was asked
         // for, and how much the owner cascade folded in from its members. Edges at
         // depth >= 1 are about discovered symbols and are counted as `deeper*`, so
