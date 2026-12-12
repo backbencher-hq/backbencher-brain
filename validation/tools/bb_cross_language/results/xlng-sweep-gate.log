@@ -1,0 +1,14 @@
+  caught: M1 row-level project leak (row project predicate dropped)
+  caught: M2 cross-language flag dropped (a same-language row becomes a fact)
+  caught: M3 storedRowCount drops the member section (rows silently uncounted)
+  caught: M4 the deeper count is target-only again (outgoing descendant rows vanish)
+  caught: M5 a member fact's self goes back to the owner (pair no longer recomputable)
+  caught: M6 absence keyed on emitted facts again (a stored row is declared absent)
+  caught: M7 own-first budget broken (a member's edge crowds out the symbol's own)
+  caught: M9 the machine-readable absence object is dropped again
+  caught: M10 excluded rows are declared absent again
+  caught: M11 the boundary comparison goes back to raw language labels
+  caught: M8 a pair is fabricated for a row that cannot name one
+error: missing config key GIT_CONFIG_KEY_0
+fatal: unable to parse command-line config
+GATE: VERIFIED (57/57 passed, 11/11 mutants caught)

@@ -350,9 +350,16 @@ export interface CrossLanguageNameResult {
    *  fact list. A minifier-minted identifier (`N`, `to`, `r`) is not a bridge. */
   excludedAssetRowCount: number
   /** Rows whose only basis is a name collision (`bindingBasis: "name-only"` or
-   *  `bridge_mechanism: "name-resolution"`), excluded from the fact list as
-   *  candidates. Measured on 0.1.8: 110 of 122 edges, and 85 from the letter N. */
+   *  `bridge_mechanism: "name-resolution"`), EXCLUDED from the fact list because they carry
+   *  no call site. Measured on 0.1.8: 110 of 122 edges, and 85 from the letter N. */
   nameOnlyCandidateCount: number
+  /** XLNG-014: name-only rows that were RETAINED in `facts` because they DO carry a call site,
+   *  each marked `candidate: true` on the fact itself. Published beside
+   *  `nameOnlyCandidateCount` so the two reconcile: `candidateFactCount` is how many of the
+   *  facts a reader is looking at are only a name match, which `nameOnlyCandidateCount`
+   *  (the rows dropped) cannot answer. Without it the answer said 0 candidates while printing
+   *  candidate:true on every fact. */
+  candidateFactCount: number
   /** rows dropped because the same row id was matched from both directions */
   collapsedRowCount: number
   /** distinct members that contributed a member fact */
@@ -567,7 +574,7 @@ SELECT COUNT(*) AS n FROM (
  *  fact's own `self` and `other` ends. `owner` is the attribution and rides the
  *  owner-cascade facts only. A row whose ends cannot name a pair is counted and not
  *  emitted — no language is ever substituted to manufacture a pair. */
-function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { unpairable: number; excludedAssetRows: number; nameOnlyCandidates: number }): CrossLanguageAgentFact | null {
+function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { unpairable: number; excludedAssetRows: number; nameOnlyCandidates: number; candidateFacts: number }): CrossLanguageAgentFact | null {
   const pair = row.self_language && row.other_language && row.self_language.toLowerCase() !== row.other_language.toLowerCase()
     ? `${row.self_language} → ${row.other_language}`
     : null
@@ -617,15 +624,27 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
     return null
   }
   // `candidate` now means what its own doc says — a name-coincidence candidate.
-  // NOTE ON REACHABILITY: the drop above returns null for exactly
-  // `isNameOnly && callSiteLine === null`, so every row reaching this line has
-  // `isNameOnly === false` — this fact's `candidate` is therefore always false,
-  // BY CONSTRUCTION, not by accident. That is the intended contract for THIS
-  // surface: the agent projection is a fact list, and a candidate is not a fact.
-  // The hover projection (`factsFromRows`) deliberately differs — it KEEPS the
-  // row and renders the `[candidate: …]` note, because a hover should say "this
-  // is only a name match" rather than show nothing. Same derivation, two
-  // policies, each stated where it is chosen.
+  //
+  // REACHABILITY — CORRECTED (XLNG-014). This comment used to claim that "the drop above
+  // returns null for exactly `isNameOnly && callSiteLine === null`, so every row reaching this
+  // line has `isNameOnly === false` — `candidate` is therefore ALWAYS FALSE, BY CONSTRUCTION".
+  // That reasoning is wrong, and MEASURED wrong: the drop rejects only the conjunction, so a
+  // name-only row that DOES carry a call site passes through and prints `candidate: true`.
+  // Measured on bettercap: 12 of 12 sampled facts over 12 symbols carried `candidate: true`
+  // while `nameOnlyCandidateCount` reported 0 — the two facts a reader reconciles were
+  // describing different populations with no field naming the second one.
+  //
+  // The real invariant: `candidate === true` exactly when the row is name-only, whether or not
+  // it has a call site. `nameOnlyCandidateCount` counts only the rows DROPPED for having no
+  // call site; `candidateFactCount` (below) counts the name-only rows RETAINED in the list. A
+  // reader needs both to reconcile "how many of these facts are only a name match", so both
+  // are published and they are asserted to sum to the name-only rows seen.
+  //
+  // This surface KEEPS a name-only row that has a call site rather than hiding it: the site is
+  // real evidence that SOMETHING was called, the tier already says `inferred`, and the fact
+  // carries `candidate: true` so the claim is labelled where it is read. The hover projection
+  // (`factsFromRows`) additionally renders a `[candidate: …]` note. Same derivation, two
+  // presentations, each stated where it is chosen.
   const candidate = isNameOnly && callSiteLine === null
   const fact: CrossLanguageAgentFact = {
     self,
@@ -655,6 +674,9 @@ function factFromRow(row: AgentFactRow, match: CrossLanguageMatch, counters: { u
     fact.matchedMember = self
     fact.matchedMemberId = row.self_id
   }
+  // XLNG-014: a name-only row that survived the drop (because it HAS a call site) is still a
+  // candidate, and the answer must be able to say how many of its facts are one.
+  if (isNameOnly) counters.candidateFacts++
   return fact
 }
 
@@ -690,7 +712,7 @@ export function storedCrossLanguageFactsByName(
   const facts: CrossLanguageAgentFact[] = []
   const memberFacts: CrossLanguageAgentFact[] = []
   const members = new Set<string>()
-  const counters = { unpairable: 0, excludedAssetRows: 0, nameOnlyCandidates: 0 }
+  const counters = { unpairable: 0, excludedAssetRows: 0, nameOnlyCandidates: 0, candidateFacts: 0 }
   let collapsed = 0
 
   for (const row of rows) {
@@ -744,6 +766,7 @@ export function storedCrossLanguageFactsByName(
     unpairableRowCount: counters.unpairable,
     excludedAssetRowCount: counters.excludedAssetRows,
     nameOnlyCandidateCount: counters.nameOnlyCandidates,
+    candidateFactCount: counters.candidateFacts,
     collapsedRowCount: collapsed,
     memberCount: members.size,
   }

@@ -1,0 +1,110 @@
+STORE: 125 flagged cross-language row(s)
+  mechanism name-resolution: 125
+
+AUDITED 12 fact(s) over 12 symbol(s)
+tier histogram: {"inferred":12}
+mechanism-tier checks: 0
+
+FINDINGS BY KIND:
+  candidate-contradicts-counter: 12
+      BenchmarkAppendFile: candidateFactCount=0 but 1 printed fact(s) carry candidate:true
+      BenchmarkArpSpooferGetTargets: candidateFactCount=0 but 1 printed fact(s) carry candidate:true
+      BenchmarkArpSpooferWhitelisting: candidateFactCount=0 but 1 printed fact(s) carry candidate:true
+  call-site-does-not-mention-target: 2
+      BenchmarkDoFilter: modules/ble/ble_recon_test.go:318 reads "" — does not mention "N"
+      BenchmarkDummyWriter: modules/ble/ble_recon_test.go:308 reads "" — does not mention "N"
+
+{
+  "corpus": "<corpus-root>/bettercap",
+  "flaggedRows": 125,
+  "mechanisms": [
+    {
+      "mechanism": "name-resolution",
+      "rows": 125
+    }
+  ],
+  "symbolsAudited": 12,
+  "factsAudited": 12,
+  "tierHistogram": {
+    "inferred": 12
+  },
+  "mechanismTierChecks": 0,
+  "findingsByKind": {
+    "candidate-contradicts-counter": 12,
+    "call-site-does-not-mention-target": 2
+  },
+  "findings": [
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkAppendFile",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkArpSpooferGetTargets",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkArpSpooferWhitelisting",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkAtob",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkBtoa",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkBuildPayload",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkCapletEval",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkChannelSet",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkConfigure",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkDoFilter",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "call-site-does-not-mention-target",
+      "symbol": "BenchmarkDoFilter",
+      "detail": "modules/ble/ble_recon_test.go:318 reads \"\" — does not mention \"N\""
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkDummyWriter",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    },
+    {
+      "kind": "call-site-does-not-mention-target",
+      "symbol": "BenchmarkDummyWriter",
+      "detail": "modules/ble/ble_recon_test.go:308 reads \"\" — does not mention \"N\""
+    },
+    {
+      "kind": "candidate-contradicts-counter",
+      "symbol": "BenchmarkGateway",
+      "detail": "candidateFactCount=0 but 1 printed fact(s) carry candidate:true"
+    }
+  ]
+}
+
+XLNG TIER AUDIT: FAIL (12 honesty finding(s))

@@ -414,6 +414,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // why — the caller had no way to tell "this symbol is unconnected" from "the
     // surface dropped the rows". Declared, so the emptiness is accountable.
     nameOnlyCandidateCount: result.nameOnlyCandidateCount,
+    // XLNG-014: name-only rows RETAINED in `facts` (they carry a call site) and marked
+    // `candidate: true`. Published beside the dropped count so a reader can reconcile
+    // "how many of these facts are only a name match" without reading every fact.
+    candidateFactCount: result.candidateFactCount,
     excludedAssetRowCount: result.excludedAssetRowCount,
     collapsedRowCount: result.collapsedRowCount,
     limit,
@@ -498,6 +502,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           }
           if (result.nameOnlyCandidateCount > 0) {
             reasons.push(`${result.nameOnlyCandidateCount} are name-only bindings with no stored call site — a spelling collision, not a resolved edge (nameOnlyCandidateCount)`)
+          }
+          // A name-only row WITH a call site is kept and marked candidate:true, so the count of
+          // those must be stated too — otherwise the answer reports 0 candidates while every
+          // line it prints is one (measured: 12 of 12 facts on bettercap).
+          if (result.candidateFactCount > 0) {
+            reasons.push(`${result.candidateFactCount} of the facts below rest on a NAME match only (each carries candidate=true); the call site is real but the binding is a spelling collision, so treat the pair as inferred rather than as an interop edge (candidateFactCount)`)
           }
           if (result.excludedAssetRowCount > 0) {
             reasons.push(`${result.excludedAssetRowCount} point into a minified or vendor asset (excludedAssetRowCount)`)
