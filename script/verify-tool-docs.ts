@@ -65,7 +65,13 @@ function artifact(): Record<string, unknown> {
 // sides derive from the same source here.
 export const FRESHNESS_TOOLS: Record<string, { modes: string[]; surfaces: string }> = {
   bb_search: { modes: ["symbol", "content", "file"], surfaces: "per-row `stale` flags + `freshness` block (`{ fresh, stale, missing, staleRatio, mode, remediation }`)" },
-  bb_analyze: { modes: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], surfaces: "`freshness` block (`{ fresh, stale, missing, staleRatio, mode, remediation }`); graph nodes and report rows carry `stale` flags (project-wide modes sample or resolve visible rows only — the block names its coverage mode)" },
+  // ANLZ-016: the mode list is DERIVED from the registry, not transcribed. It was a
+  // hand-written literal of all eleven modes, which is the same defect shape ANLZ-001
+  // documents ("the limit rules were transcribed THREE times with nothing forcing them
+  // to agree"): retiring a mode in contract.ts left this list advertising it, so the
+  // generated page promised a mode the handler refuses. A freshness surface cannot
+  // own a private copy of the mode set — the registry is the authority.
+  bb_analyze: { modes: [...(PUBLIC_TOOL_DESCRIPTORS.find((t) => t.name === "bb_analyze")?.modes ?? [])] as string[], surfaces: "`freshness` block (`{ fresh, stale, missing, staleRatio, mode, remediation }`); graph nodes and report rows carry `stale` flags (project-wide modes sample or resolve visible rows only — the block names its coverage mode)" },
   // M13.F8 (#701): bb_visualize EMITS the envelope but does NOT auto-refresh, and the page said
   // the opposite — it quoted the registered constants ("reads auto-refresh stale files within
   // budget when enabled — disable with ... refresh=false") for a read path that never calls
