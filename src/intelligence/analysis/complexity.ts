@@ -267,7 +267,14 @@ export async function analyzeComplexity(
       //    directory is a mistake, and the honest answer says so.
       throw new Error(
         `complexity: no indexed file matches "${options.target}" — pass a project-relative file path (e.g. src/core/engine.ts) or a directory prefix (e.g. src/core). ` +
-          `A symbol NAME is not a scope for this mode; use bb_analyze mode=callers target="${options.target}" instead.`,
+          // ANLZ-017: this sentence used to say "use bb_analyze mode=callers",
+          // and ANLZ-016 RETIRED `callers` — so the remediation sent the caller
+          // out of one refusal and straight into a second one. A remediation
+          // that names a door that no longer exists is a confident wrong
+          // instruction, which is worse than a vague one. The question this
+          // sentence is really answering is "where do I ask about a symbol
+          // instead of a path", and that door is bb_graph.
+          `A symbol NAME is not a scope for this mode; to ask about a symbol, use bb_graph with {"symbol":"${options.target}","direction":"callers"} instead.`,
       )
     }
   } else {

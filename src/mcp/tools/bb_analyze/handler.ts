@@ -417,5 +417,10 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         { sample: 64, onRows: (statuses) => { for (const f of page as any[]) f.stale = statuses.get(relIds.get(f.relativePath) ?? "") !== "fresh" } },
       )
     }
-    return textResult("bb_analyze requires mode: callers|callees|trace|dependencies|stats|complexity|impact|test_mapping|test_gaps|test_impact|test_quality", true)
+    // ANLZ-017 caught this: the message listed all ELEVEN modes, including the
+    // four ANLZ-016 retired, so a caller who omitted `mode` was handed a menu
+    // with four items that no longer exist. It is DERIVED now — the same table
+    // the schema enum comes from — because a hand-written mode list is a second
+    // transcription of one fact and will drift on the next retirement.
+    return textResult(`bb_analyze requires one of these modes: ${ANALYZE_MODES.join(", ")}`, true)
 }

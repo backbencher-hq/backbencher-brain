@@ -1,0 +1,10 @@
+=== 1. every emitted `bb_analyze mode=<x>` pointer names a LIVE mode ===
+  scanned 360 source files, found 1 emitted bb_analyze mode pointer(s)
+  ok: src/intelligence/search/quick-answer.ts: pointer to mode "dependencies" is a live mode
+
+=== 2. the contract these pointers are measured against ===
+  ok: ANALYZE_MODES is non-empty
+  ok: no mode is both live and retired
+  ok: the four ANLZ-016 retirements are recorded
+
+REMEDIATION POINTERS: 4 passed, 0 failed
