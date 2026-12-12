@@ -66,6 +66,41 @@ export interface UnifiedHealthReport {
   projectId: string
   projectPath: string
   timestamp: number
+  /**
+   * SYS-014: WHEN this measurement was taken, and how far the index it measured
+   * had already drifted from the tree when it was taken.
+   *
+   * The measurement is a point in time; the corpus is not. SampleApp is a LIVE
+   * project under active development by another session — 15 modified files and
+   * three commits were observed inside 16 minutes mid-campaign, and its index
+   * re-refreshes as files change (`brain_symbol` 262,907 → 262,997;
+   * `brain_relationship` 980,883 → 980,903 within one round). A count printed
+   * without the moment it was taken is not reproducible, and a before/after pair
+   * spanning a reindex is invalid — which is exactly how a delta becomes a false
+   * finding.
+   *
+   * So the moment is published as DATA, and so is the honest gap between the
+   * index that was measured and the tree it describes. `indexAgeMs` cannot be
+   * recovered later from the report, which is why it is computed here rather
+   * than left to a reader to derive from two fields on different lines.
+   */
+  measurement: {
+    /** Epoch ms when this report was computed (the `timestamp` above, named). */
+    takenAt: number
+    /** The index's own last full/incremental write, if recorded — never inferred. */
+    indexWrittenAt: number | null
+    /**
+     * `takenAt - indexWrittenAt`: how old the measured index already was when it
+     * was measured, in ms. `null` when the store records no index time, because
+     * "unknown" is not "zero".
+     */
+    indexAgeMs: number | null
+    /**
+     * Why the age matters, in one sentence a JSON consumer can carry onward.
+     * Present only when there IS an age to declare.
+     */
+    driftCaveat: string | null
+  }
   counts: {
     files: number
     symbols: number
@@ -755,8 +790,13 @@ function emptyIndexReport(
   }
   timing.totalMs = Date.now() - startedCall
   const zeroReasons = { "metadata-fast-path": 0, "hash-match": 0, "hash-differs": 0, "file-gone": 0, unreadable: 0, "no-row": 0 }
+  const emptyTimestamp = Date.now()
   return {
-    projectId, projectPath, timestamp: Date.now(),    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0, syntaxErrorFiles: [] },
+    projectId, projectPath, timestamp: emptyTimestamp,    // SYS-014: an EMPTY index has no index write time to be older than, so the age
+    // is UNKNOWN (null), not zero — there is no measurement here to date, and
+    // `0` would claim the index was written at the instant of this call.
+    measurement: { takenAt: emptyTimestamp, indexWrittenAt: null, indexAgeMs: null, driftCaveat: null },
+    counts: { files: 0, symbols: 0, relationships: 0, imports: 0, syntaxErrors: 0, recordedParseFailures: 0, declaredDialectParseWarnings: 0, unexplainedParseFailures: 0, syntaxErrorFiles: [] },
     indexStatus: { lastFullIndex: null, lastIncrementalIndex: null, indexedFiles: null, totalFilesDiscovered: null, indexShortfall: 0, isIncomplete: false, indexingVersion: null, status: null, derivedStatus: "unrecorded", statusContradicted: false, runSkippedFiles: null, runUnchangedFiles: null, runErrorFiles: null, unexplainedShortfall: 0, shortfallCause: "unrecorded", errors: [], recordPresent: false, errorsIgnoreCompleteness: { completeWithErrors: false, errorCount: 0, rule: "derivedStatus counts FILES WRITTEN, not parse success — read the error count as the independent second signal." } },
     performanceStats: { schemaVersion: null, runs: [], latestRun: null },
     // No index at all: cross-language evidence cannot have been computed, and
@@ -1722,9 +1762,77 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
       severity: "error",
     })
   }
-  // The configured embedding space's durable pending state. `bb_ask` declares a
-  // populated-space fallback for this (semantic-search.ts); the index side must
-  // say the backfill is pending so a reader knows why coverage is split.
+  // ══ IDX-013: THE COUNT LINE AND THE STATUS LINE DESCRIBED DIFFERENT STORES ══
+  //
+  // MEASURED (workspace fixture, validation/tools/bb_health/work/idx013-probe.mts):
+  // with brain_index_status still recording `complete` / 120 discovered / 120
+  // written over a store holding 76 of those file rows, the report printed
+  //
+  //     files=76 symbols=988 relationships=3384 …
+  //     index: version=v1.0.0 indexedFiles=120/120 status=complete errors=0
+  //
+  // and carried NO warning of ANY severity. Every number above the status line is
+  // a census of 76 files; the status line is a statement about a record claiming
+  // 120 files were written. Neither line says they describe different populations,
+  // so the reader reconciles them into one false belief — "the index holds 120
+  // files and is complete" — from two true statements.
+  //
+  // The `status=partial` case is the same defect in the vocabulary the INDEXER
+  // itself uses (parallel-indexer.ts writes `partial` while the derived half is
+  // outstanding, and leaves it there if the run dies): `index … status=partial`
+  // with the counts unqualified, and nothing at error/warning severity, so
+  // `healthStatus` stayed `undetermined` on a store the writer had already called
+  // partial. A partial index is a KNOWN-incomplete one; that must not be quieter
+  // than an unknown one.
+  //
+  // WHY A NEW FINDING AND NOT A WIDER `INCOMPLETE_INDEX`: that one is about a
+  // RECORDED SHORTFALL (walk found N, run wrote M < N) and it is an error because
+  // a rebuild can fix it. Neither state here is that: the stored counters can
+  // agree with each other perfectly while disagreeing with the store, and a
+  // `partial` left by an interrupted derived pass is not a file-count shortfall at
+  // all. Widening `INCOMPLETE_INDEX` would have made it fire on stores it cannot
+  // diagnose — the defect class this lane keeps closing.
+  //
+  // The comparison is the honest minimum: the record's own `indexed_files` against
+  // the number of file rows the report actually counted. When the record claims
+  // MORE files than exist, some rows are gone and every count is describing a
+  // store the record does not describe.
+  //
+  // Deliberately NOT an error-severity finding: a single lost file row is
+  // recoverable churn and must not make `bb health` exit non-zero, which is the
+  // same judgement HLTH-002 made at >50% (a rate, not an absolute). It IS reported
+  // at warning severity with the two numbers named, on BOTH lines, so the count
+  // line cannot be read as a census of the recorded population.
+  //
+  // An HONEST-by-design state must not trip it: an incremental `--changed` run
+  // legitimately writes fewer files than the index holds, and the guard below
+  // compares in the only direction that cannot be explained away — the record
+  // claiming MORE than the store HAS.
+  const storedClaimsMoreThanStore =
+    statusRecordPresent &&
+    recordedIndexed !== null &&
+    files > 0 &&
+    recordedIndexed > files
+  if (storedClaimsMoreThanStore) {
+    warnings.push({
+      code: "INDEX_POPULATION_MISMATCH",
+      message: `the index status record claims ${recordedIndexed} file(s) written, but the index HOLDS ${files} — ${recordedIndexed - files} file row(s) the record counts are not in the store. The counts on the count line describe the ${files} files that exist; the status line describes the ${recordedIndexed} the last run recorded. They are different populations, and a reader who reconciles them gets a census of a store that is not there. This is not a lost write this tool can attribute (the record's own counters agree with each other), so the remedy is a full re-walk: refresh=true, wait=true (or bb index --force).`,
+      severity: "warning",
+    })
+  }
+  // The indexer's own `partial` is a KNOWN-incomplete claim and must never be
+  // quieter than an unknown one. It is surfaced on the count line as well as the
+  // status line (see indexLine's qualifier below), so the two cannot be read as
+  // describing a complete census.
+  const storedStatusPartial = statusRecordPresent && status?.status === "partial"
+  if (storedStatusPartial) {
+    warnings.push({
+      code: "INDEX_STATUS_PARTIAL",
+      message: `the indexer recorded this run's status as "partial", which is its own claim that the index is INCOMPLETE — every count on the count line (${files} file(s), ${symbols} symbol(s)) describes only the part that was written, not the project. Resolve it before trusting any derived answer: refresh=true, wait=true (or bb index --post if a derived phase is what failed).`,
+      severity: "error",
+    })
+  }
+
   if (embeddingPlan?.pendingBackfill && embeddingPlan.configuredModel) {
     const configured = embeddingPlan.configuredSpace
     const pct = Math.round((embeddingPlan.configuredCoverage * 1000) / 10)
@@ -1938,8 +2046,31 @@ export async function getUnifiedHealth(projectId: string, projectPath: string, o
     })
   }
 
+  // ONE clock for the whole report: `timestamp` and `measurement.takenAt` are the
+  // same instant by construction, and `startedCall` (above) remains the call's
+  // start for timing. Declared here so neither can be a second reading of a
+  // different clock.
+  let timestampNow: number
   return {
-    projectId, projectPath, timestamp: Date.now(),
+    projectId, projectPath, timestamp: (timestampNow = Date.now()),
+    // SYS-014: the measurement's own moment, and how old the measured index
+    // already was. Computed from the SAME `status`/`timestampNow` the rest of the
+    // report uses, so a consumer cannot re-derive a different answer (§0.8b).
+    measurement: (() => {
+      const indexWrittenAt =
+        typeof status?.last_full_index === "number" ? status.last_full_index
+          : typeof status?.last_incremental_index === "number" ? status.last_incremental_index
+            : null
+      const indexAgeMs = indexWrittenAt !== null ? Math.max(0, timestampNow - indexWrittenAt) : null
+      return {
+        takenAt: timestampNow,
+        indexWrittenAt,
+        indexAgeMs,
+        driftCaveat: indexAgeMs === null
+          ? null
+          : `this report was computed ${Math.round(indexAgeMs / 1000)}s after the index it describes was last written — the counts are a census of the INDEX at that moment, not of the tree now. A source file edited since then is invisible here (freshness is a separate, sampled check), and any before/after comparison must name this moment.`,
+      }
+    })(),
     counts: { files, symbols, relationships, imports, syntaxErrors, recordedParseFailures, declaredDialectParseWarnings, unexplainedParseFailures, syntaxErrorFiles },
     indexStatus: {
       lastFullIndex: status?.last_full_index ?? null,
@@ -2298,6 +2429,27 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
   const staleShown = staleIsEstimate
     ? `${f.stale} of ${f.checked} sampled stale (${ratePct}%; 95% CI ${loPct}–${hiPct}% ≈ ${Math.floor(staleCi.low * f.total)}–${Math.ceil(staleCi.high * f.total)} of ${f.total})`
     : `${f.stale} of ${f.total} stale`
+  // ══ IDX-013: ONE derivation, read by BOTH the count line and the status line ══
+  //
+  // The count line and the status line are two statements about the same store,
+  // and they were only ever reconciled by the reader. Here is the single
+  // expression that says whether they describe the same population; both lines
+  // consult it, so neither can be qualified in a way the other contradicts
+  // (§0.8b: never let two consumers re-derive the same fact independently).
+  //
+  // It is `null` when the two agree — the common, correct case, which must print
+  // exactly as it always did. It is a QUALIFIER only when they disagree.
+  const populationQualifier = (() => {
+    const recorded = report.indexStatus.indexedFiles
+    if (!report.indexStatus.recordPresent || recorded === null) return null
+    if (recorded > c.files && c.files > 0) {
+      return `a census of the ${c.files} file(s) the index HOLDS — the stored record claims ${recorded} written, ${recorded - c.files} more than exist (see INDEX_POPULATION_MISMATCH)`
+    }
+    if (report.indexStatus.status === "partial") {
+      return `a census of the ${c.files} file(s) written so far, NOT the project — the indexer recorded status="partial" (see INDEX_STATUS_PARTIAL)`
+    }
+    return null
+  })()
   const lines = [
     `project: ${report.projectPath}`,
     `projectId: ${report.projectId}`,
@@ -2307,7 +2459,7 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // result said `healthy:true` while this text said nothing, and the same
     // store under `integrity:true` said `broken`. One store, one word.
     `health: ${renderHealthStatus(report)}`,
-    `files=${c.files} symbols=${c.symbols} relationships=${c.relationships} imports=${c.imports} syntaxErrors=${c.syntaxErrors}`,
+    `files=${c.files} symbols=${c.symbols} relationships=${c.relationships} imports=${c.imports} syntaxErrors=${c.syntaxErrors}${populationQualifier ? ` — ${populationQualifier}` : ""}`,
     `freshness: ${f.fresh} fresh / ${staleShown} / ${f.missing} missing (${f.checked}/${f.total} checked, ${f.mode}${f.mode === "sampled" ? " — SAMPLE, not a census" : ""})`,
     // .R: the breakdown is in the DEFAULT output, not verbose, because the
     // defect is that "215 stale" is not actionable. "stale" is three conditions
@@ -2367,7 +2519,7 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // The stored value is still shown, but labelled as the record it is, so
     // `status=complete` can never print as this tool's verdict beside an
     // INCOMPLETE count.
-    `index: version=${report.indexStatus.indexingVersion ?? "unrecorded"} indexedFiles=${report.indexStatus.indexedFiles ?? "unrecorded"}/${report.indexStatus.totalFilesDiscovered ?? "unrecorded"}${report.indexStatus.isIncomplete ? ` — INCOMPLETE, ${report.indexStatus.indexShortfall} file(s) found by the walk were never written (${report.indexStatus.shortfallCause === "deliberate-skip" ? "deliberate skip; force will not fix it" : report.indexStatus.shortfallCause === "mixed" ? `${report.indexStatus.unexplainedShortfall} unexplained + deliberate skips` : "write/parse loss; a rebuild can fix it"})` : ""}${lastRunCountersOnly ? " (last-run counters, not an index total)" : ""} status=${report.indexStatus.derivedStatus}${report.indexStatus.statusContradicted ? ` (recordedStatus=${report.indexStatus.status ?? "unrecorded"} contradicts the counts)` : ""} errors=${report.indexStatus.recordPresent ? report.indexStatus.errors.length : "unrecorded"}${report.indexStatus.recordPresent ? "" : " (no brain_index_status row for this project)"}${report.indexStatus.recordPresent && report.indexStatus.errors.length > 0 && report.indexStatus.derivedStatus === "complete" ? ` — NOT a contradiction: status counts FILES WRITTEN (all ${report.indexStatus.indexedFiles ?? "?"} were), errors counts files whose PARSE failed (${report.indexStatus.errors.length} were recorded and their content is missing from the index). Two different measurements; read both.` : ""}`,
+    `index: version=${report.indexStatus.indexingVersion ?? "unrecorded"} indexedFiles=${report.indexStatus.indexedFiles ?? "unrecorded"}/${report.indexStatus.totalFilesDiscovered ?? "unrecorded"}${report.indexStatus.isIncomplete ? ` — INCOMPLETE, ${report.indexStatus.indexShortfall} file(s) found by the walk were never written (${report.indexStatus.shortfallCause === "deliberate-skip" ? "deliberate skip; force will not fix it" : report.indexStatus.shortfallCause === "mixed" ? `${report.indexStatus.unexplainedShortfall} unexplained + deliberate skips` : "write/parse loss; a rebuild can fix it"})` : ""}${lastRunCountersOnly ? " (last-run counters, not an index total)" : ""} status=${report.indexStatus.derivedStatus}${report.indexStatus.statusContradicted ? ` (recordedStatus=${report.indexStatus.status ?? "unrecorded"} contradicts the counts)` : ""} errors=${report.indexStatus.recordPresent ? report.indexStatus.errors.length : "unrecorded"}${report.indexStatus.recordPresent ? "" : " (no brain_index_status row for this project)"}${report.indexStatus.recordPresent && report.indexStatus.errors.length > 0 && report.indexStatus.derivedStatus === "complete" ? ` — NOT a contradiction: status counts FILES WRITTEN (all ${report.indexStatus.indexedFiles ?? "?"} were), errors counts files whose PARSE failed (${report.indexStatus.errors.length} were recorded and their content is missing from the index). Two different measurements; read both.` : ""}${populationQualifier ? ` — THE TWO POPULATIONS DIFFER: the counters above are the RECORD's (${report.indexStatus.indexedFiles ?? "?"} written); the counts on the files= line are what the store HOLDS (${c.files}).` : ""}`,
     // The last INDEX RUN, labelled as such: this is not the cost of the call you
     // just made, and the two were previously on adjacent lines under a bare
     // `perf:` with nothing to say which was which.
@@ -2375,6 +2527,15 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // this call, measured. `total` is the number to act on; the phases
     // explain it, and are named only when non-zero so a warm call stays short.
     `this call: ${renderTiming(report.timing)}`,
+    // SYS-014: WHEN this measurement was taken, and how far the index it measured
+    // had already drifted from the tree. Without this line a count is a number
+    // with no clock, and a before/after pair spanning a reindex silently becomes
+    // a false finding — the exact way a live corpus invalidates measurements.
+    //
+    // It prints in BOTH cases: with an age it states the age and what it means;
+    // with no recorded index time it says the age is unknown rather than printing
+    // 0, because "unknown" and "just written" are different facts.
+    `measured: ${new Date(report.measurement.takenAt).toISOString().replace("T", " ").slice(0, 19)}Z${report.measurement.indexWrittenAt !== null ? ` — the index it describes was last written ${Math.round((report.measurement.indexAgeMs ?? 0) / 1000)}s earlier${report.measurement.indexAgeMs !== null && report.measurement.indexAgeMs >= 60000 ? " (STALE-AGE: a source change since then is invisible to every count here; freshness is the separate check)" : ""}` : " — the store records no index write time, so how old the measured index already was is UNKNOWN (not zero)"}. Quote this moment with any figure taken from this report.`,
     `runtime: ${report.runtime.runtime} ${report.runtime.version} / ${report.runtime.database}`,
   ]
   if (report.refresh.requested) {

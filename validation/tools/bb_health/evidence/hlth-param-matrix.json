@@ -71,7 +71,7 @@
    "integrity": true
   },
   "isError": false,
-  "healthStatus": "unhealthy",
+  "healthStatus": "healthy",
   "hasIntegrity": true,
   "statusResolved": true
  },
@@ -106,10 +106,9 @@
   "args": {
    "paths": []
   },
-  "isError": false,
-  "healthStatus": "undetermined",
-  "refused": false,
-  "firstLine": "project: /tmp/bb-params-Kq2iMV"
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health paths must name at least one file — an empty list would check nothing while looking like a"
  },
  {
   "args": {
@@ -118,10 +117,9 @@
     "a.ts"
    ]
   },
-  "isError": false,
-  "healthStatus": "undetermined",
-  "refused": false,
-  "firstLine": "SCOPED ANSWER for 2 path(s) you named — everything below this block is PROJECT-WIDE:"
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health paths contains duplicate entries: a.ts — each file is checked once, and a duplicate would "
  },
  {
   "args": {
@@ -129,19 +127,17 @@
     "   "
    ]
   },
-  "isError": false,
-  "healthStatus": "unhealthy",
-  "refused": false,
-  "firstLine": "SCOPED ANSWER for 0 path(s) you named — everything below this block is PROJECT-WIDE:"
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health paths entries must be non-empty strings"
  },
  {
   "args": {
    "paths": "../escape.ts"
   },
-  "isError": false,
-  "healthStatus": "undetermined",
-  "refused": false,
-  "firstLine": "project: /tmp/bb-params-Kq2iMV"
+  "isError": true,
+  "refused": true,
+  "firstLine": "bb_health: paths must be an array of project-relative file paths"
  },
  {
   "args": {

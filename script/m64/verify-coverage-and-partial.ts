@@ -268,6 +268,157 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+// ══ 2b. IDX-013: the count line and the status line described DIFFERENT STORES ══
+//
+// The half-built-index block above covers the RECORDED SHORTFALL (walk found N,
+// run wrote M<N). IDX-013 is the other shape, and it was invisible: the counts
+// are a census of the store, the status line is a statement about a RECORD, and
+// when the record claims MORE files than the store holds, the two describe
+// different populations with nothing saying so.
+//
+// Measured before this fix, on a 120-file index with 44 file rows deleted behind
+// the tool's back (the same half state the IDX-005 kill probe reaches, made
+// deterministic):
+//
+//     files=76 symbols=988 relationships=3384 …          <- a census of 76
+//     index: version=v1.0.0 indexedFiles=120/120 status=complete errors=0
+//
+// and ZERO warnings of any severity — `healthStatus` stayed `undetermined`, so
+// not one of the three states moved. A reader reconciles those two true
+// statements into one false belief.
+//
+// The second arm is the vocabulary the INDEXER ITSELF uses: it writes
+// `status:"partial"` while the derived half is outstanding and leaves it there if
+// the run dies. That is a KNOWN-incomplete claim from the writer, and it was
+// quieter than an unknown one — no warning, no error severity, `undetermined`.
+{
+  const { root, pid } = await fixture(12)
+  try {
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+    const fileRows = raw.prepare("SELECT id FROM brain_file WHERE project_id=? ORDER BY relative_path").all(pid) as any[]
+
+    // CONTROL: on an agreeing store the counts line must be UNCHANGED, byte for
+    // byte. A qualifier that also fires on the clean case is noise, and would
+    // have made every healthy report longer for nothing.
+    const clean = await getUnifiedHealth(pid, root, {})
+    const cleanCounts = formatUnifiedHealth(clean).split("\n").find((l) => l.startsWith("files="))!
+    harness.check("IDX-013 control: on an agreeing store the count line carries NO qualifier",
+      /^files=\d+ symbols=\d+ relationships=\d+ imports=\d+ syntaxErrors=\d+$/.test(cleanCounts),
+      cleanCounts)
+    harness.negative("IDX-013 control: and no population/partial finding is raised",
+      !clean.warnings.some((w) => w.code === "INDEX_POPULATION_MISMATCH" || w.code === "INDEX_STATUS_PARTIAL"),
+      `warnings=${JSON.stringify(clean.warnings.map((w) => w.code))}`)
+
+    // ARM A: rows removed behind the tool's back; the record still says it wrote them all.
+    const drop = fileRows.slice(0, Math.ceil(fileRows.length / 3)).map((r: any) => r.id)
+    raw.prepare(`DELETE FROM brain_symbol WHERE file_id IN (${drop.map(() => "?").join(",")})`).run(...drop)
+    raw.prepare(`DELETE FROM brain_file WHERE id IN (${drop.map(() => "?").join(",")})`).run(...drop)
+    const half = await getUnifiedHealth(pid, root, {})
+    const halfText = formatUnifiedHealth(half)
+    const halfCounts = halfText.split("\n").find((l) => l.startsWith("files="))!
+    const halfIndex = halfText.split("\n").find((l) => l.startsWith("index:"))!
+    const mismatch = half.warnings.find((w) => w.code === "INDEX_POPULATION_MISMATCH")
+
+    harness.check("IDX-013: a record claiming MORE files than the store holds raises INDEX_POPULATION_MISMATCH",
+      !!mismatch, `files=${half.counts.files} recorded=${half.indexStatus.indexedFiles} warnings=${JSON.stringify(half.warnings.map((w) => w.code))}`)
+    harness.check("IDX-013: the finding names BOTH populations, not just the disagreement",
+      new RegExp(`claims ${half.indexStatus.indexedFiles} file\\(s\\) written`).test(mismatch?.message ?? "") &&
+        new RegExp(`HOLDS ${half.counts.files}`).test(mismatch?.message ?? ""),
+      mismatch?.message?.slice(0, 180) ?? "no finding")
+    harness.check("IDX-013: the COUNT line itself is qualified, so it cannot be read as a census",
+      /the index HOLDS/.test(halfCounts) && /the stored record claims/.test(halfCounts),
+      halfCounts.slice(0, 220))
+    harness.check("IDX-013: the STATUS line says the two populations differ",
+      /THE TWO POPULATIONS DIFFER/.test(halfIndex),
+      halfIndex.slice(-200))
+    harness.negative("IDX-013: it is NOT escalated to an error (recoverable churn must not fail bb health)",
+      mismatch?.severity === "warning", String(mismatch?.severity))
+
+    // ARM B: the indexer's own `partial` over a store whose counters agree.
+    // Counters restored to the store's real count so ONLY the status differs.
+    raw.prepare("UPDATE brain_index_status SET indexed_files=?, total_files=?, status='partial' WHERE project_id=?")
+      .run(half.counts.files, half.counts.files, pid)
+    const part = await getUnifiedHealth(pid, root, {})
+    const partText = formatUnifiedHealth(part)
+    const partCounts = partText.split("\n").find((l) => l.startsWith("files="))!
+    const partialFinding = part.warnings.find((w) => w.code === "INDEX_STATUS_PARTIAL")
+    harness.check("IDX-013: the indexer's own status=partial is a finding, not a silent word",
+      !!partialFinding, `warnings=${JSON.stringify(part.warnings.map((w) => w.code))}`)
+    harness.check("IDX-013: and the count line names it as a census of what was written so far",
+      /a census of the \d+ file\(s\) written so far, NOT the project/.test(partCounts), partCounts.slice(0, 220))
+    harness.check("IDX-013: a KNOWN-incomplete store cannot read `undetermined` (quieter than unknown)",
+      part.healthStatus === "unhealthy",
+      `healthStatus=${part.healthStatus}`)
+
+    // ARM C: the incremental case must NOT be accused. An incremental run
+    // legitimately writes fewer files than the store holds; the guard compares
+    // only in the direction that no legitimate run can produce.
+    raw.prepare("UPDATE brain_index_status SET indexed_files=?, total_files=?, status='complete' WHERE project_id=?")
+      .run(Math.max(1, half.counts.files - 3), half.counts.files, pid)
+    const incr = await getUnifiedHealth(pid, root, {})
+    harness.negative("IDX-013: an incremental record (fewer written than held) is NOT accused",
+      !incr.warnings.some((w) => w.code === "INDEX_POPULATION_MISMATCH"),
+      `recorded=${incr.indexStatus.indexedFiles} holds=${incr.counts.files} warnings=${JSON.stringify(incr.warnings.map((w) => w.code))}`)
+  } finally { drop(root, pid) }
+}
+
+// ══ 2c. SYS-014: a measurement against a moving corpus must say WHEN it was taken ══
+//
+// The reference corpus is a LIVE project: another session commits to it, and its
+// index re-refreshes as files change (measured mid-campaign: brain_symbol
+// 262,907 -> 262,997 and brain_relationship 980,883 -> 980,903 within one round).
+// So a count printed with no clock is not reproducible, and a before/after pair
+// spanning a reindex silently becomes a false finding. That is not a theoretical
+// risk — it invalidated two lanes' figures.
+//
+// The declaration half is what this asserts: the moment, the measured index's own
+// age, and an UNKNOWN that is genuinely unknown rather than a plausible zero.
+{
+  const { root, pid } = await fixture(8)
+  try {
+    const raw = await BrainDatabase.getRawInstance(pid as any)
+    const fresh = await getUnifiedHealth(pid, root, {})
+    const freshText = formatUnifiedHealth(fresh)
+    const measuredLine = freshText.split("\n").find((l) => l.startsWith("measured:")) ?? ""
+
+    harness.check("SYS-014: the report carries a measurement moment as DATA",
+      typeof fresh.measurement?.takenAt === "number" && fresh.measurement.takenAt > 0,
+      JSON.stringify(fresh.measurement))
+    harness.check("SYS-014: takenAt IS the report timestamp (one clock, not two readings)",
+      fresh.measurement.takenAt === fresh.timestamp,
+      `takenAt=${fresh.measurement.takenAt} timestamp=${fresh.timestamp}`)
+    harness.check("SYS-014: the default TEXT states when it was measured",
+      /^measured: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}Z/.test(measuredLine),
+      measuredLine.slice(0, 160))
+    harness.check("SYS-014: and it names the index age it measured, as data",
+      typeof fresh.measurement.indexAgeMs === "number" && fresh.measurement.indexAgeMs >= 0,
+      `indexAgeMs=${fresh.measurement.indexAgeMs}`)
+
+    // THE HONEST-ABSENCE ARM: a store with no index write time must report
+    // UNKNOWN. Rendering that as 0 would claim the index was written at the
+    // instant of the call — a fabricated measurement, which is the defect class
+    // this whole lane exists to close.
+    raw.prepare("UPDATE brain_index_status SET last_full_index=NULL, last_incremental_index=NULL WHERE project_id=?").run(pid)
+    const noTime = await getUnifiedHealth(pid, root, {})
+    const noTimeLine = formatUnifiedHealth(noTime).split("\n").find((l) => l.startsWith("measured:")) ?? ""
+    harness.check("SYS-014: with no recorded index time the age is null, NOT zero",
+      noTime.measurement.indexAgeMs === null && noTime.measurement.indexWrittenAt === null,
+      `indexAgeMs=${JSON.stringify(noTime.measurement.indexAgeMs)}`)
+    harness.check("SYS-014: and the text says UNKNOWN rather than printing a fake age",
+      /UNKNOWN \(not zero\)/.test(noTimeLine), noTimeLine.slice(0, 170))
+    harness.negative("SYS-014: it never prints a fabricated 0s age for an unrecorded index",
+      !/last written 0s earlier/.test(noTimeLine), noTimeLine.slice(0, 140))
+
+    // And an index that IS old must be flagged, not printed as if current.
+    raw.prepare("UPDATE brain_index_status SET last_full_index=? WHERE project_id=?").run(Date.now() - 10 * 60_000, pid)
+    const old = await getUnifiedHealth(pid, root, {})
+    const oldLine = formatUnifiedHealth(old).split("\n").find((l) => l.startsWith("measured:")) ?? ""
+    harness.check("SYS-014: an index older than a minute is flagged STALE-AGE, not silently dated",
+      old.measurement.indexAgeMs !== null && old.measurement.indexAgeMs >= 600_000 && /STALE-AGE/.test(oldLine),
+      `indexAgeMs=${old.measurement.indexAgeMs} line=${oldLine.slice(0, 150)}`)
+  } finally { drop(root, pid) }
+}
+
 // ══ 3. Refresh concurrency ════════════════════════════════════════════════
 // The refresh queue chains per projectId so two refreshes cannot interleave
 // their wipes. That was a comment, not a measurement.

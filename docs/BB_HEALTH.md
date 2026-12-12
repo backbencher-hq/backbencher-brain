@@ -130,7 +130,51 @@ freshness: 194 fresh / 6 of 200 sampled stale (3%; 95% CI 1.4–6.4% ≈ 90–41
 freshness why: 194 fresh by mtime+size only (file not read …); 6 stale: content changed (reindex these) — over the 200-file SAMPLE, not the project
 index: version=v1.0.0 indexedFiles=1/1 (last-run counters, not an index total) status=complete errors=0
 this call: total=211ms (freshness=18ms aggregates=58ms)
+measured: 2026-12-12 01:30:39Z — the index it describes was last written 0s earlier. Quote this moment with any figure taken from this report.
 ```
+
+### Two populations that must never be silently reconciled (IDX-013)
+
+The `files=` count line is a census of the rows the index **`HOLDS`**. The `index:`
+line is a statement about the last run's **record**. Those are different
+populations, and when they disagree the report names the disagreement on both
+lines instead of leaving the reader to reconcile two true statements into one
+false belief:
+
+```
+files=76 symbols=988 … — a census of the 76 file(s) the index HOLDS — the stored record claims 120 written, 44 more than exist (see INDEX_POPULATION_MISMATCH)
+index: … indexedFiles=120/120 status=complete errors=0 — THE TWO POPULATIONS DIFFER: the counters above are the RECORD's (120 written); the counts on the files= line are what the store HOLDS (76).
+```
+
+Three states, three findings, and none of them is a false alarm:
+
+- `INDEX_POPULATION_MISMATCH` (warning) — the record claims **more** files than
+  the store holds. Only that direction: an incremental run legitimately writes
+  fewer files than the index holds, so the reverse is not a defect and is not
+  accused.
+- `INDEX_STATUS_PARTIAL` (error) — the indexer recorded its own `status="partial"`.
+  A **known**-incomplete index must not be quieter than an unknown one, so this
+  resolves `healthStatus` to `unhealthy` on the cheap path exactly as the
+  integrity battery already graded it.
+- A clean, agreeing store prints the count line **unchanged**, with no qualifier —
+  asserted as a negative, because a warning that also fires on the healthy case
+  is noise.
+
+### When the measurement was taken (SYS-014)
+
+The reference corpus is a **live** project, so a count with no clock is not
+reproducible and a before/after pair spanning a reindex is invalid. Every report
+therefore carries `measurement: { takenAt, indexWrittenAt, indexAgeMs,
+driftCaveat }` and prints a `measured:` line naming the moment **and** how old the
+index it describes already was:
+
+- `takenAt` **is** `report.timestamp` — one clock, so the two cannot drift.
+- `indexAgeMs` is `null` when the store records no index write time, and the text
+  says `UNKNOWN (not zero)`. Reporting `0` there would claim the index was written
+  at the instant of the call — a fabricated measurement.
+- An age of a minute or more is flagged `STALE-AGE`: a source change since then is
+  invisible to every count in the report (freshness is the separate, sampled
+  check).
 
 - In sampled mode the stale count is a **rate over the sample**, not a project
   total, and it is printed as one: `3 of 200 sampled stale (1.5%; 95% CI
