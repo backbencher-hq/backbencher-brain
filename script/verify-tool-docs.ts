@@ -282,7 +282,7 @@ function renderReference(tool: any): string {
     "-->",
     "",
   ].join("\n")
-  return `${authorHeader}# \`${tool.name}\`\n\n${tool.description}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${tool.performance}\n\n## Safety\n\n${tool.safety}\n\n## Evidence Semantics\n\n${tool.evidence}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${stalenessSection(tool)}\n\nThis page is generated from the executable registry and curated documentation. Run \`npm run docs:generate\` to update it, or \`npx tsx script/verify-tool-docs.ts --only <tool> --write\` for a single page.\n`
+  return `${authorHeader}# \`${tool.name}\`\n\n${tool.description}\n\n## Contract\n\n- Category: \`${tool.documentation.category}\`\n- Mutability: \`${tool.mutability}\`\n- Requires index: \`${tool.requiresIndex}\`${indexRequirementNote(tool)}\n- Modes: ${tool.modes.map((mode: string) => `\`${mode}\``).join(", ")}\n- Planned modes (roadmap, not executable): ${(tool.plannedModes ?? []).map((mode: string) => `\`${mode}\``).join(", ") || "(none)"}\n- Defaults: \`${JSON.stringify(tool.documentation.defaults)}\`\n\n## Input Schema\n\n\`\`\`json\n${schema}\n\`\`\`\n\n## Returns\n\n${bullets(tool.returns)}\n\n## Examples\n\n${examples}\n\n## Errors\n\n${bullets(tool.errors)}\n\n## Limitations\n\n${bullets(tool.limitations)}\n\n## Performance\n\n${tool.performance}\n\n## Safety\n\n${tool.safety}\n\n## Evidence Semantics\n\n${tool.evidence}\n\n## Relationship to other tools\n\n${RELATIONS[tool.name] ?? ""}\n\n${guideSection(tool.name)}## Staleness\n\n${stalenessSection(tool)}\n\nThis page is generated from the executable registry and curated documentation. Regenerate THIS page with \`npx tsx script/verify-tool-docs.ts --only ${tool.name} --write\` — one page, which cannot touch another tool's page. A whole-tree regeneration is deliberate and explicit (\`--write --all\`); a bare \`--write\` refuses and names every artifact it would rewrite (SYS-015).\n`
 }
 
 // M56.T1 (#781): the website's tool reference is generated HERE, in the same
@@ -318,12 +318,91 @@ if (ONLY !== undefined && !PUBLIC_TOOL_DESCRIPTORS.some((tool) => tool.name === 
   console.error(`tool docs: --only names an unknown public tool: ${ONLY}`)
   process.exit(2)
 }
+const WRITE = process.argv.includes("--write")
+const ALL = process.argv.includes("--all")
 const files = expectedFiles(ONLY)
-if (process.argv.includes("--write")) {
+
+// ── SYS-015: a FULL `--write` cannot be destructive by default ────────────────
+//
+// THE DEFECT: `--write` with no `--only` regenerated EVERY page from the committed
+// descriptors. A lane that ran it to refresh its OWN page therefore also overwrote
+// every other tool's page with whatever the generator produced from the tree as it
+// stood — discarding descriptor/curation work another lane had made in the working
+// tree but not yet reflected in a page. Reproduced live on 2026-12-09 and again on
+// 2026-12-11: the full run rolled `docs/tools/bb_health.md` back from the three-state
+// `healthStatus` contract to the older `healthy` boolean paragraph.
+//
+// WHY THE OTHER DESIGNS WERE REJECTED, MEASURED RATHER THAN PREFERRED:
+//
+//  (a) "refuse when it would change a page whose descriptor did not change" and
+//  (b) "write a page only when the tool's descriptor/curation changed since the last
+//      generation" both need to know WHICH INPUTS produced the page on disk. There is
+//      no such record: a page carries no input stamp, and `docs/data/public-tools.json`
+//      is written from the SAME inputs, so when the two disagree it cannot say which
+//      side is stale. Measured on the reproduced incident: the aggregate entry carried
+//      the tri-state bullet while the curation module did not, so an input-vs-baseline
+//      comparison classified bb_health as "input changed → rewrite the page" and would
+//      have re-destroyed the newer page text. A guard keyed on an unverifiable
+//      baseline is a guard that says "safe" while destroying the file (ledger §0.3).
+//
+//  (c) THE DECISION — the full run is a DRY RUN unless `--all` is passed. Safety here
+//      needs no provenance at all: a command that does not write cannot overwrite
+//      anything, and that holds however the tree got into its state. The documented,
+//      habitual command (`npm run docs:generate`) is therefore non-destructive, which
+//      is the requirement — the old one was destructive and documented.
+//
+// WHAT STILL WORKS: `--only <tool> --write` for a lane refreshing its own page (the
+// rule every lane already follows, one page, cannot touch another's); and `--all`
+// for a deliberate whole-tree regeneration, which prints every artifact it rewrites
+// so the blast radius is visible in the output rather than discovered in `git status`.
+if (WRITE && ONLY === undefined && !ALL) {
+  const changed: string[] = []
+  for (const [path, expected] of files) {
+    let actual = ""
+    try { actual = readFileSync(path, "utf8") } catch {}
+    if (actual !== expected) changed.push(path.slice(root.length + 1))
+  }
+  if (changed.length === 0) {
+    console.log(`TOOL DOCS: nothing to regenerate — all ${files.size} artifacts already match the generator.`)
+    process.exit(0)
+  }
+  console.error(`tool docs: REFUSING a full --write (SYS-015). ${changed.length} of ${files.size} artifacts would change:`)
+  for (const file of changed) console.error(`  would rewrite: ${file}`)
+  console.error("")
+  console.error("A full --write regenerates EVERY tool's page, so it can overwrite another")
+  console.error("lane's uncommitted descriptor or curation work with the tree as it stands —")
+  console.error("which is exactly how the bb_health tri-state docs were rolled back twice.")
+  console.error("")
+  console.error("Regenerate only your own tool's page:")
+  console.error("  npx tsx script/verify-tool-docs.ts --only <tool> --write")
+  console.error("")
+  console.error("For a deliberate whole-tree regeneration, say so explicitly — this prints")
+  console.error("every artifact it writes:")
+  console.error("  npx tsx script/verify-tool-docs.ts --write --all")
+  process.exit(1)
+}
+
+if (WRITE) {
   mkdirSync(dirname(artifactPath), { recursive: true })
   mkdirSync(referenceDir, { recursive: true })
-  for (const [path, content] of files) writeFileSync(path, content)
-  console.log(`Generated ${files.size} canonical tool documentation artifacts.`)
+  const rewritten: string[] = []
+  for (const [path, content] of files) {
+    let previous = ""
+    try { previous = readFileSync(path, "utf8") } catch {}
+    writeFileSync(path, content)
+    if (previous !== content) rewritten.push(path.slice(root.length + 1))
+  }
+  if (ALL) {
+    console.log(`Generated ${files.size} canonical tool documentation artifacts (--all: whole-tree regeneration requested).`)
+    if (rewritten.length) {
+      console.log(`Rewritten artifacts (${rewritten.length}):`)
+      for (const file of rewritten) console.log(`  ${file}`)
+    } else {
+      console.log("No artifact content changed.")
+    }
+  } else {
+    console.log(`Generated ${files.size} canonical tool documentation artifacts.`)
+  }
   process.exit(0)
 }
 
