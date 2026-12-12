@@ -195,6 +195,87 @@ const HOST_GLOBALS: Readonly<Record<string, string>> = {
   NaN: "ECMA-262 §6.1.6 NaN",
   Infinity: "ECMA-262 §6.1.6 Infinity",
   undefined: "ECMA-262 §6.1.1 undefined",
+
+  // ── ECMA-262 INDEXED COLLECTIONS, BUFFERS AND ATOMICS (§23, §24, §25) ────────────────────────
+  //
+  // A SECOND CLASS THE FIRST LIST MISSED ENTIRELY: the TYPED ARRAYS and the buffer/view objects.
+  // They are globals in exactly the sense `Object` and `Array` are — a bare `new Uint8Array(n)` or
+  // `x instanceof ArrayBuffer` names the language's own constructor, and no repository declaration
+  // can be its target. The original list enumerated the §20–§22, §24.1–§24.4, §25.5 and §27.2
+  // constructors and stopped, so the ENTIRE typed-array family plus `BigInt`/`Intl`/`eval` were
+  // invisible and landed in INTERNAL_UNRESOLVED as if nobody had looked.
+  //
+  // MEASURED on the JavaScript store (react @ 6ff2574, source-scoped): 106 rows named a name on
+  // this extension and were counted as a resolution failure. `Uint8Array` alone is 18.
+  //
+  // KEPT APART FROM `JS_BUILTIN_CHAINS` FOR THE SAME REASON THE HEADER GIVES: that table answers
+  // "what members does this builtin TYPE have" (needed for override resolution); this one answers
+  // "is this BARE NAME an external global". `Uint8Array` belongs to both questions and the two
+  // answers are independent, which is why several names appear in both tables.
+  Uint8Array: "ECMA-262 §23.1.1 Uint8Array",
+  Int8Array: "ECMA-262 §23.1.2 Int8Array",
+  Uint8ClampedArray: "ECMA-262 §23.1.3 Uint8ClampedArray",
+  Uint16Array: "ECMA-262 §23.1.4 Uint16Array",
+  Int16Array: "ECMA-262 §23.1.5 Int16Array",
+  Uint32Array: "ECMA-262 §23.1.6 Uint32Array",
+  Int32Array: "ECMA-262 §23.1.7 Int32Array",
+  BigInt64Array: "ECMA-262 §23.1.8 BigInt64Array",
+  BigUint64Array: "ECMA-262 §23.1.9 BigUint64Array",
+  Float32Array: "ECMA-262 §23.1.10 Float32Array",
+  Float64Array: "ECMA-262 §23.1.11 Float64Array",
+  ArrayBuffer: "ECMA-262 §25.1.4 ArrayBuffer",
+  SharedArrayBuffer: "ECMA-262 §25.2.3 SharedArrayBuffer",
+  DataView: "ECMA-262 §25.3.3 DataView",
+  Atomics: "ECMA-262 §25.4 The Atomics Object",
+  // ECMA-262 §19–§21 (the remaining global-object properties and namespaces).
+  eval: "ECMA-262 §19.2.1 eval",
+  BigInt: "ECMA-262 §21.2 The BigInt Object",
+  Intl: "ECMA-262 §8 The Intl Object (ECMA-402)",
+  // ECMA-262 §26 — weak references and finalization.
+  WeakRef: "ECMA-262 §26.1 WeakRef",
+  FinalizationRegistry: "ECMA-262 §26.2 FinalizationRegistry",
+  // ECMA-262 §20.5.7 — the aggregate error constructor.
+  AggregateError: "ECMA-262 §20.5.7.1 AggregateError",
+
+  // ── WHATWG / Web IDL INTERFACES EXPOSED AS GLOBALS ───────────────────────────────────────────
+  //
+  // The first list covered the `Window` interface's own properties but not the INTERFACE
+  // CONSTRUCTORS that `Window` exposes. `new Blob([...])`, `new Headers()` and
+  // `new AbortController()` are the platform's API surface, not a repository's, and each is
+  // documented as a global by the spec it belongs to.
+  //
+  // Each citation names the specification and the interface's own section, not a secondary page.
+  Blob: "File API §3 Blob (https://w3c.github.io/FileAPI/#blob-section)",
+  File: "File API §4 File (https://w3c.github.io/FileAPI/#file-section)",
+  FileReader: "File API §5 FileReader (https://w3c.github.io/FileAPI/#APIASynch)",
+  FormData: "WHATWG XHR §5.1 FormData (https://xhr.spec.whatwg.org/#interface-formdata)",
+  Headers: "WHATWG Fetch §2.2 Headers (https://fetch.spec.whatwg.org/#headers-class)",
+  Request: "WHATWG Fetch §2.3 Request (https://fetch.spec.whatwg.org/#request-class)",
+  Response: "WHATWG Fetch §2.4 Response (https://fetch.spec.whatwg.org/#response-class)",
+  URL: "WHATWG URL §5 URL (https://url.spec.whatwg.org/#url-class)",
+  URLSearchParams: "WHATWG URL §6 URLSearchParams (https://url.spec.whatwg.org/#interface-urlsearchparams)",
+  TextEncoder: "Encoding §8.1 TextEncoder (https://encoding.spec.whatwg.org/#interface-textencoder)",
+  TextDecoder: "Encoding §9.1 TextDecoder (https://encoding.spec.whatwg.org/#interface-textdecoder)",
+  AbortController: "WHATWG DOM §3.3 AbortController (https://dom.spec.whatwg.org/#interface-abortcontroller)",
+  AbortSignal: "WHATWG DOM §3.3 AbortSignal (https://dom.spec.whatwg.org/#interface-abortsignal)",
+  Event: "WHATWG DOM §4.5 Event (https://dom.spec.whatwg.org/#interface-event)",
+  EventTarget: "WHATWG DOM §4.4 EventTarget (https://dom.spec.whatwg.org/#interface-eventtarget)",
+  CustomEvent: "WHATWG DOM §4.9 CustomEvent (https://dom.spec.whatwg.org/#interface-customevent)",
+  DOMRect: "CSSOM View §5.1 DOMRect (https://drafts.csswg.org/cssom-view/#dom-domrect)",
+  MutationObserver: "WHATWG DOM §4.3 MutationObserver (https://dom.spec.whatwg.org/#interface-mutationobserver)",
+  MessageChannel: "WHATWG HTML §9.4 MessageChannel (https://html.spec.whatwg.org/multipage/web-messaging.html#message-channels)",
+  MessagePort: "WHATWG HTML §9.4 MessagePort (https://html.spec.whatwg.org/multipage/web-messaging.html#message-ports)",
+  BroadcastChannel: "WHATWG HTML §9.5 BroadcastChannel (https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts)",
+  Worker: "WHATWG HTML §10.2 Worker (https://html.spec.whatwg.org/multipage/workers.html#dedicated-workers-and-the-worker-interface)",
+  WebSocket: "WHATWG WebSockets §4 WebSocket (https://websockets.spec.whatwg.org/#the-websocket-interface)",
+  crypto: "WHATWG Web Crypto §2 Crypto (https://w3c.github.io/webcrypto/#crypto-interface)",
+  PerformanceObserver: "W3C Performance Timeline §4.2 PerformanceObserver (https://w3c.github.io/performance-timeline/#the-performanceobserver-interface)",
+  IntersectionObserver: "W3C Intersection Observer §3 IntersectionObserver (https://w3c.github.io/IntersectionObserver/#intersectionobserver-interface)",
+  ResizeObserver: "W3C Resize Observer §3 ResizeObserver (https://drafts.csswg.org/resize-observer/#resize-observer-interface)",
+  requestIdleCallback: "W3C requestIdleCallback (https://w3c.github.io/requestidlecallback/#the-requestidlecallback-method)",
+  cancelIdleCallback: "W3C requestIdleCallback (https://w3c.github.io/requestidlecallback/#the-cancelidlecallback-method)",
+  matchMedia: "CSSOM View §7.2 matchMedia (https://drafts.csswg.org/cssom-view/#dom-window-matchmedia)",
+  getComputedStyle: "CSSOM View §7.1 getComputedStyle (https://drafts.csswg.org/cssom-view/#dom-window-getcomputedstyle)",
 }
 
 /**

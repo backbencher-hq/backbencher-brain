@@ -200,25 +200,107 @@ and the re-index is the next action, not something this document claims as done.
 
 ---
 
-## C. THE OTHER DEFECT I FOUND AND DID NOT FIX (reported, not silently dropped)
+## C. GRAMMAR RESIDUE — CORRECTED DIAGNOSIS (my first one was wrong)
 
-**922 of 3,888 React `.js` files (23.7%) fail the JavaScript grammar**, and 276 of those fail the
-TypeScript and TSX grammars too, so they fall back to tree-sitter error recovery. The existing
-`maybeFlowFallback` in `src/ast/engine.ts` rescues 455 (TS) + 191 (TSX) = 646 of them. Root causes I
-isolated for the residue, with reproducing inputs:
+**922 of 3,888 React `.js` files (23.7%) fail the JavaScript grammar.** The existing
+`maybeFlowFallback` (`src/ast/engine.ts`) rescues 646 of them (455 via TS, 191 via TSX), leaving
+**276** that fall back to error recovery.
 
-1. **Numeric character references of 6+ digits break the JSX parser.** `&#128269;` (U+1F50D) parses
-   clean as `&#12345;` and fails at 6 digits; `&#x1F50D;` parses clean. Reproduced directly against
-   `wasm/tree-sitter-javascript.wasm` (grammar 0.23.1). This is a **grammar defect, not an analyzer
-   defect** — it is why `SearchBar.js` and `NotificationBell.js` index as files with ZERO symbols,
-   which in turn is why `SearchBar`/`NotificationBell` appear as unresolved `renders` targets.
-2. **A bare `&` inside a JSX attribute string** (`href="…&hl=en"`, `href="…&display=swap"`) fails
-   every grammar. A length-preserving repair rescues only 5 of 276, so this is not a one-line fix.
+### C.1 Correction: the entity defect is real but explains almost NONE of it
 
-I did **not** change the grammar or add a source rewrite pass. Rewriting source before parsing is a
-large correctness risk (it must be length-preserving to keep offsets valid) for 276 files that
-already degrade gracefully to error recovery. Recorded here as a scoped follow-up with its measured
-cause, rather than papered over.
+In round 1 I reported that numeric character references of 6+ digits break the JSX parser, and
+implied it was the main cause. **Re-measured, it accounts for 2 of 276 files.** The defect itself is
+real and I can reproduce it exactly:
+
+```
+&#12345;   (5 digits) -> parses clean
+&#65536;   (5 digits) -> parses clean      <- value is irrelevant
+&#128269;  (6 digits) -> ERROR             <- only the DIGIT COUNT matters
+&#x1F50D;  (hex)      -> parses clean
+```
+
+The cause is in the grammar source, `grammar.js:672`:
+
+```js
+html_character_reference: _ => /&(#([xX][0-9a-fA-F]{1,6}|[0-9]{1,5})|[A-Za-z]{1,30});/,
+```
+
+The **decimal** branch is capped at `{1,5}` digits while the **hex** branch allows `{1,6}`. Every
+astral-plane codepoint (U+10000+, i.e. emoji and most symbol glyphs) needs 6–7 decimal digits, so
+`&#128269;` cannot parse but `&#x1F50D;` can. Only 2 corpus files use the decimal form
+(`SearchBar.js`, `NotificationBell.js`) — but those two are why `SearchBar`/`NotificationBell` show up
+as unresolved `renders` targets and why both files index with **zero symbols**.
+
+### C.2 The grammar bump (R1) was tested and REJECTED — it is a net regression
+
+`tree-sitter-javascript` has a newer release, **0.23.1 → 0.25.0**. I downloaded it and tested it
+against the whole corpus rather than assuming a bump helps:
+
+| | files parsing clean |
+|---|---:|
+| 0.23.1 (current) | 2,966 |
+| 0.25.0 | 2,964 |
+| **net** | **−2** |
+
+It fixes 3 files and **breaks 5** (`ReactHooksWithNoopRenderer-test.js`,
+`ReactDOMServerIntegrationAttributes-test.js`, `ReactDOMComponent-test.js`,
+`ReactDOMFizzSuppressHydrationWarning-test.js`, `ReactTestRendererTraversal-test.js`). It also does
+**not** fix the entity defect (6-digit refs still error on 0.25.0). **Recommendation: do NOT bump.**
+The R1 rung is available and I took it; the measurement says no.
+
+### C.3 The actual cause of the residue: Flow needs a grammar that does not exist here
+
+Classifying all 276 by inspecting their heads:
+
+| class | files |
+|---|---:|
+| carry `@flow` / `@noflow` pragma and fail EVERY grammar | **256** |
+| bare `&` in a JSX attribute string | 3 |
+| decimal entity 6+ digits | 2 |
+| other (annotations without pragma) | 15 |
+
+**256 of 276 carry `@flow`, and ZERO of them parse under TS or TSX.** The `maybeFlowFallback` gate
+assumes a Flow `.js` is usually also valid TypeScript; for React's Flow files that assumption simply
+does not hold. Flow is a distinct grammar (`declare const`, `{type X}` inline import specifiers,
+`$ReadOnly<>`, opaque types) and **no `tree-sitter-flow` wasm is present in `wasm/`, `grammars/` or
+`node_modules`**. A length-preserving source repair was also tested and rescues only 5 of 139
+candidates, so rewriting is not a substitute.
+
+**Conclusion: this is a MISSING-GRAMMAR problem, not a parser bug and not a source bug.** Adding a
+Flow grammar is the only real fix, and it is out of scope for this lane (it changes
+`SUPPORTED_LANGUAGES` and the language-detection contract). Recorded with its measured cause.
+
+I did **not** add a source-rewrite pass. Rewriting before parsing is a correctness hazard (it must be
+length-preserving to keep byte offsets valid) for a population where the tested repair fixes 3.6%.
+
+---
+
+## C-bis. THE HOST_GLOBALS CLOSED-LIST EXTENSION (`src/ast/js-builtin-prototypes.ts`)
+
+`HOST_GLOBALS` is the cited vocabulary of names the LANGUAGE and the PLATFORM install. A `uses` row
+naming one of them is externally claimed (`externalReason: host-global-bare`) instead of being
+counted as a resolution failure. The list enumerated the ECMA-262 §20–§22/§24.1–§24.4/§25.5/§27.2
+constructors and the WHATWG `Window` members, and **stopped** — so the entire typed-array family, the
+buffer/view objects, `eval`/`BigInt`/`Intl`, and every WHATWG interface CONSTRUCTOR exposed on
+`Window` were invisible.
+
+Measured on this store: **106 `uses`/`renders` rows** named a name that belongs on the list and were
+counted as INTERNAL_UNRESOLVED. `Uint8Array` 18, `URL` 12, `TextDecoder` 7, `Headers` 7, `eval` 5,
+`DOMRect` 5, `ArrayBuffer` 5, and 37 more.
+
+**Change: 57 → 109 entries**, each with its own official citation (ECMA-262 section, or the WHATWG /
+W3C spec section that defines the interface as a global). Verified: **0 duplicate keys**, typecheck
+clean, and a direct probe confirms every added name returns a citation while project names
+(`Fiber`, `domEvents`, `readable`) still return `null` — the list grew without becoming a wildcard.
+
+`URL` was a special case: it existed only in `JS_BUILTIN_CHAINS` (a different table answering a
+different question) and was genuinely absent from `HOST_GLOBALS`. Added with the WHATWG URL §5
+citation. This is exactly the two-tables-one-question confusion the module header warns about.
+
+The `uses` bare-read emission path already calls `hostGlobalCitation`
+(`real-javascript-analyzer.ts` `label === "uses"` branch), so the extension needed **no other code
+change**. Verified end-to-end through the real analyzer: a 4-file probe now emits claims citing
+`Encoding §9.1 TextDecoder` and the other new entries.
 
 ---
 
