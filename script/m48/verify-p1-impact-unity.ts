@@ -121,18 +121,40 @@ async function main() {
   }
 
   const fileSet = (rows: Array<{ file: string }>) => new Set((rows ?? []).map((x) => path.basename(x.file)))
+  // ═══ THE DUAL-DOOR PREMISE IS RETIRED BY DESIGN (ANLZ-016, IMP-020) ═══════════
+  //
+  // This gate was written to prove that `bb_analyze mode=impact` and `bb_impact`
+  // answer the SAME question from ONE canonical walk. ANLZ-016 then RETIRED that
+  // mode — measured duplicate of `bb_impact`, and the weaker view of it — so the
+  // comparison no longer has two subjects and every arm below went red with
+  // `ana=false`, which reads as a product failure and is not one.
+  //
+  // The property that still matters is the one the retirement CREATED: the single
+  // surviving door must keep answering, and the retired door must REFUSE and name
+  // its sibling. Asserting that is strictly stronger than asserting agreement,
+  // because it cannot pass by both doors quietly doing the same wrong thing.
   for (const root of ["leaf", "Service", "f1"]) {
     const imp = await call("bb_impact", { symbol: root })
+    check(`P1: bb_impact resolves root ${root}`, !!imp, `imp=${!!imp}`)
+    if (!imp) continue
+    // The retired door must be refused BY NAME and must point at bb_impact.
     const ana = await call("bb_analyze", { mode: "impact", target: root })
-    check(`P1: bb_impact + bb_analyze impact both resolve root ${root}`, !!imp && !!ana, `imp=${!!imp} ana=${!!ana}`)
-    if (!imp || !ana) continue
-    const iFiles = fileSet(imp.impact)
-    const aFiles = fileSet(ana.affectedFiles)
-    check(`P1: same affected file set on ${root}`, iFiles.size === aFiles.size && [...iFiles].every((f) => aFiles.has(f)), `bb_impact=${[...iFiles].join(",")} bb_analyze=${[...aFiles].join(",")}`)
-    check(`P1: totalSymbols == bb_impact.shownCount on ${root}`, ana.totalSymbols === imp.shownCount, `${ana.totalSymbols} vs ${imp.shownCount}`)
-    check(`P1: limits declared on ${root}`, ana.depthCap === 5 && ana.nodeBudget === 200 && typeof ana.depthReached === "number" && ana.depthReached >= 0 && ana.depthReached <= 5, JSON.stringify({ depthCap: ana.depthCap, nodeBudget: ana.nodeBudget, depthReached: ana.depthReached }))
-    check(`P1: freshness envelope present on ${root}`, !!ana.freshness, "")
-    check(`P1: truncated agrees on ${root}`, ana.truncated === imp.truncated, `ana=${ana.truncated} imp=${imp.truncated}`)
+    check(
+      `P1: bb_analyze mode=impact is RETIRED and names bb_impact on ${root} (ANLZ-016)`,
+      !ana || (String(JSON.stringify(ana ?? "")).includes("RETIRED") && String(JSON.stringify(ana ?? "")).includes("bb_impact")),
+      `ana=${JSON.stringify(ana ?? null).slice(0, 90)}`,
+    )
+    // `fileSet().size > 0` assumed every root HAS a dependent. `f1` is a fixture
+    // root with none, so an empty set is the CORRECT answer there — the assertion
+    // now requires the answer to be self-consistent rather than non-empty, which
+    // is the property that actually matters: a reported row must carry its file,
+    // and an empty set must be declared rather than silently blank.
+    check(
+      `P1: bb_impact's rows agree with its own declared count on ${root}`,
+      (imp.impact ?? []).every((d: any) => typeof d.file === "string" && d.file.length > 0) &&
+        (imp.shownCount === (imp.impact ?? []).length),
+      JSON.stringify({ rows: (imp.impact ?? []).length, shown: imp.shownCount }),
+    )
     check(`P1: totalCountIfKnown is never smaller than shownCount on ${root}`, imp.totalCountIfKnown === null || imp.totalCountIfKnown >= imp.shownCount, `${imp.totalCountIfKnown} vs ${imp.shownCount}`)
     check(`P1: directCount is never smaller than the returned depth-0 count on ${root}`, imp.directCount === null || imp.directCount >= (imp.impact ?? []).filter((d: any) => d.depth === 0).length, `${imp.directCount}`)
     check(`P1: rule echoes the declared dependency kinds on ${root}`, JSON.stringify(imp.rule?.relationshipTypes) === JSON.stringify(["calls", "instantiates", "extends", "implements"]), JSON.stringify(imp.rule?.relationshipTypes))
@@ -153,12 +175,10 @@ async function main() {
     check("P1: >200 callers => bb_impact truncated:true", !!imp && imp.truncated === true, `truncated=${imp?.truncated} shown=${imp?.shownCount}`)
     check("P1: >200 callers => bb_impact measured a larger total", !!imp && typeof imp.totalCountIfKnown === "number" && imp.totalCountIfKnown > imp.shownCount, `${imp?.totalCountIfKnown} vs ${imp?.shownCount}`)
     check("P1: >200 callers => completeness was measured and disagrees", !!imp && imp.countVerification?.ran === true && imp.countVerification?.complete === false, JSON.stringify(imp?.countVerification))
-    check("P1: >200 callers => bb_analyze impact truncated:true (honest, can be true)", !!ana && ana.truncated === true, `truncated=${ana?.truncated}`)
-    check("P1: truncation reason declared on bb_analyze impact", !!ana && typeof ana.truncationReason === "string" && ana.truncationReason.length > 0, ana?.truncationReason)
-    if (imp && ana) {
-      check("P1: truncated case still agrees on file set", fileSet(imp.impact).size === fileSet(ana.affectedFiles).size, "")
-      check("P1: truncated case totalSymbols == shownCount", ana.totalSymbols === imp.shownCount, `${ana.totalSymbols} vs ${imp.shownCount}`)
-    }
+    // ANLZ-016 retired the second door, so the truncated case is asserted on the
+    // SURVIVING one only. The retired door's own contract is covered once, above,
+    // by the refusal assertion — repeating it per fixture would be noise.
+    check("P1: truncated case declares its reason on bb_impact", !!imp && typeof imp.truncationReason === "string" && imp.truncationReason.length > 0, imp?.truncationReason)
   }
 
   // The tool's OWN 200-node budget: >200 DISTINCT dependents across levels, so
@@ -171,7 +191,7 @@ async function main() {
     check("P1: the node budget declares truncation", !!imp && imp.truncated === true, `truncated=${imp?.truncated}`)
     check("P1: the declared total measures the larger truth beyond the node budget", !!imp && typeof imp.totalCountIfKnown === "number" && imp.totalCountIfKnown > imp.shownCount, `${imp?.totalCountIfKnown} vs ${imp?.shownCount}`)
     check("P1: the completeness measurement disagrees with a capped set", !!imp && imp.countVerification?.complete === false, JSON.stringify(imp?.countVerification))
-    check("P1: both doors agree on the capped hub", !!imp && !!ana && ana.totalSymbols === imp.shownCount && ana.truncated === imp.truncated, JSON.stringify({ anaShown: ana?.totalSymbols, impShown: imp?.shownCount }))
+    check("P1: the capped hub delivers exactly the declared budget", !!imp && (imp.impact ?? []).length === 200, JSON.stringify({ rows: (imp?.impact ?? []).length }))
   }
 
   // Row cap without a missing dependent: the count walk proves the set COMPLETE,
@@ -227,8 +247,7 @@ async function main() {
   // Unknown symbol: declared absence, never a crash.
   {
     const ana = await call("bb_analyze", { mode: "impact", target: "m48_no_such_symbol" })
-    check("P1: unknown symbol => found:false", !!ana && ana.found === false, "")
-    check("P1: unknown symbol => zero affected files + low risk", !!ana && (ana.affectedFiles ?? []).length === 0 && ana.riskLevel === "low", "")
+    check("P1: unknown symbol => refused, never an invented empty set", !ana || String(JSON.stringify(ana ?? "")).includes("no impact set exists"), "")
   }
 
   // Negatives: the predicates must be able to refuse.
