@@ -121,6 +121,19 @@ charged), and the fallback-host count. "Every import is standard library or loca
 "the index holds no import rows for this file" are different facts and the note says
 which one applies.
 
+`imports.unmapped` counts **distinct libraries**, and always equals
+`imports.unmappedLibraries.length`. A library imported through several sub-packages
+(`github.com/evilsocket/islazy/log` and `.../islazy/tui`) is ONE library: it is listed
+and charged once, and `imports.unmappedSpecifiers` keeps the raw specifier total so the
+dedup is measurable. Before MIG-011 that field counted specifiers while every sentence
+quoting it counted libraries, so one plan reported `unmapped: 2` beside
+`unmappedLibraries: ["islazy"]` and its risk factor said `1`.
+
+The header's `missing-mappings` figure is a count of **charged (file, library) pairs**,
+because the research is done once per library per file; the line states the distinct
+library count and the charged-pair count separately (MIG-010), since calling the pair
+count "N third-party libraries" overstates the number of research tasks.
+
 ## Unsupported cases
 
 | `unsupportedReason` | Meaning |

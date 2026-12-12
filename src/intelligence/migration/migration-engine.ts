@@ -1181,10 +1181,31 @@ export function formatMigrationPlans(result: MigrationPlanResult, format: "text"
             .join(", ")}${result.dependencyGraph.omittedFromOrder.length > 12 ? `, … and ${result.dependencyGraph.omittedFromOrder.length - 12} more` : ""}`,
         ]
       : []),
-    `methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h` +
-      (result.methodology.missingMappingCount > 0
-        ? `  (${result.methodology.missingMappingCount} third-party librar${result.methodology.missingMappingCount === 1 ? "y has" : "ies have"} no registered mapping; each needs a target-language equivalent chosen by a human)`
-        : ""),
+    // MIG-010: `missingMappingCount` is a count of CHARGED (file, library) PAIRS, not
+    // of libraries. It is right that the CHARGE is per pair — the research is to pick
+    // a target equivalent for a library once per file that imports it — but the
+    // sentence called that number "N third-party libraries have no registered
+    // mapping", so on bettercap `paths:["session"]` it printed "4 third-party
+    // libraries have no registered mapping" beside a cohort importing exactly TWO
+    // (`islazy`, `readline`). A reader budgeting research tasks from that line plans
+    // twice the work there is. The sentence now names the two quantities separately:
+    // the charged pairs (what the hours are made of) and the distinct libraries (what
+    // the research actually is). The distinct set is derived from the same
+    // `unmappedLibraries` the charge is derived from, so the two cannot drift.
+    ...(() => {
+      if (result.methodology.missingMappingCount <= 0) return [`methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h`]
+      const libraries = [...new Set(
+        (result.plans as any[]).flatMap((plan) => Array.isArray(plan?.dependencyProvenance?.imports?.unmappedLibraries) ? plan.dependencyProvenance.imports.unmappedLibraries : []),
+      )].sort()
+      const pairs = result.methodology.missingMappingCount
+      const libraryFigure = libraries.length
+        ? `${libraries.length} distinct third-party librar${libraries.length === 1 ? "y has" : "ies have"} no registered mapping (${libraries.join(", ")})`
+        : `${pairs} third-party import${pairs === 1 ? "" : "s"} ${pairs === 1 ? "has" : "have"} no registered mapping`
+      return [
+        `methodology: base=${result.methodology.baseHours}h relationships=${result.methodology.relationshipHours}h missing-mappings=${result.methodology.missingMappingHours}h` +
+          `  (${libraryFigure}; charged as ${pairs} (file, library) pair${pairs === 1 ? "" : "s"} at ${result.methodology.rates.hoursPerUnmappedLibrary}h each, because the research is done once per library per file — each needs a target-language equivalent chosen by a human)`,
+      ]
+    })(),
     // The rate is one number, so which edges it is being applied to is part of the
     // number. Printing only the total let a reader assume it was mostly call sites
     // to port, and measured, it usually is not.

@@ -1,0 +1,10 @@
+  ok: payload is non-empty — 100 plan(s) from <corpus-root>/bettercap
+  ok: A2 unmappedSpecifiers is published and is >= unmapped — raw specifier total available on every plan
+  ok: A4 the header's distinct-library figure equals the payload's distinct libraries — header says 2, payload holds 2 distinct (islazy, readline)
+  ok: A4 the header's charged-pair figure equals methodology.missingMappingCount — header says 4, methodology.missingMappingCount is 4
+  ok: A3 the cross-surface predicate rejects a plan whose note overcounts [negative] — rewriting the note's count while the risk factor keeps the real one is detected
+  ok: A4 the header predicate rejects the pre-fix sentence [negative] — a sentence that calls the charged-pair count a library count does not satisfy A4
+  FAIL A1 imports.unmapped equals unmappedLibraries.length on every plan: 35 plan(s) disagree, e.g. 2 vs ["islazy"]
+  FAIL A3 risk factor, provenance note and imports.unmapped state ONE count: 35 plan(s) disagree, e.g. risk=1 note=2 imports.unmapped=2
+  FAIL A5 a library imported as several sub-packages is counted once, and the specifiers are still visible: no plan in this cohort deduplicates a library, so the dedup is UNPROVEN here
+MIG IMPORT ACCOUNTING: FAIL — 3 of 9 failed

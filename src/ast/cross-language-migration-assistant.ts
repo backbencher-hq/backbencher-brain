@@ -2109,8 +2109,19 @@ export namespace CrossLanguageMigrationAssistant {
       unclassifiedWithoutRowLibraries: string[]
       /** Third-party imports with a registered mapping for the pair. */
       mapped: number
-      /** Third-party imports with NO registered mapping: real libraries, unported. */
+      /**
+       * DISTINCT third-party LIBRARIES with NO registered mapping: real libraries,
+       * unported. Equals `unmappedLibraries.length` by construction (MIG-011); it
+       * counted specifiers before, so one library imported as two sub-packages read
+       * as two libraries.
+       */
       unmapped: number
+      /**
+       * The RAW specifier total behind `unmapped`. `unmappedSpecifiers - unmapped` is
+       * how many specifiers named a library already counted — the dedup, as a
+       * measurable number rather than a claim.
+       */
+      unmappedSpecifiers: number
       unmappedLibraries: string[]
       /** Standard-library imports with no row: visible, not charged, not libraries. */
       stdlibWithoutRow: number
@@ -2165,7 +2176,10 @@ export namespace CrossLanguageMigrationAssistant {
     const supplied: string[] = Array.isArray((symbol as any)?.metadata?.imports) ? (symbol as any).metadata.imports : []
     const declared: string[] = [...new Set([...indexed.map((x) => String(x).trim()).filter(Boolean), ...supplied.map((x) => String(x).trim()).filter(Boolean)])]
     const suppliedOnly = declared.filter((specifier) => !indexed.some((row) => String(row).trim() === specifier))
-    const importCounts = { standardLibrary: 0, thirdParty: 0, localCrate: 0, selfImports: 0, unclassified: 0, mapped: 0, unmapped: 0, stdlibWithoutRow: 0, unclassifiedWithoutRow: 0, fallbackHostNames: 0 }
+    // `unmapped` is a count of DISTINCT LIBRARIES (MIG-011); `unmappedSpecifiers`
+    // keeps the raw per-specifier total so the dedup ratio stays visible and nothing
+    // measured before the fix is lost.
+    const importCounts = { standardLibrary: 0, thirdParty: 0, localCrate: 0, selfImports: 0, unclassified: 0, mapped: 0, unmapped: 0, unmappedSpecifiers: 0, stdlibWithoutRow: 0, unclassifiedWithoutRow: 0, fallbackHostNames: 0 }
     const sourceLang = normalizeMigrationLanguage(String(symbol?.language ?? ""))
     const targetLang = normalizeMigrationLanguage(String(targetLanguage ?? ""))
     for (const entry of declared) {
@@ -2234,8 +2248,17 @@ export namespace CrossLanguageMigrationAssistant {
         fallbackHostLibraries.add(name ?? specifier)
       }
       if (!name) {
+        // MIG-011: this branch bumps the RAW specifier total only. A specifier with no
+        // canonical name has no entry in `unmappedLibraries`, so incrementing
+        // `unmapped` here would restore exactly the divergence the fix removes. An
+        // EXCLUDED specifier (relative, absolute, `node:`-builtin, malformed) is not a
+        // library at all and is named by its exclusion in the debug log; a nameless but
+        // otherwise valid specifier is a genuine unresolved dependency, so it joins
+        // `unmappedLibraries` and the invariant `unmapped === unmappedLibraries.length`
+        // holds for the same reason the charge does.
         if (excluded) log.debug(`canonicalPackageName: excluded import "${specifier}" (${excluded})`)
-        importCounts.unmapped++
+        importCounts.unmappedSpecifiers++
+        if (!excluded) unmappedLibraries.add(specifier)
         continue
       }
       // A language either side of the pair that this tool does not know makes a
@@ -2260,7 +2283,19 @@ export namespace CrossLanguageMigrationAssistant {
       } else if (isLibrary) {
         // A third-party library with no registered mapping: a real research task,
         // named and charged once per library.
-        importCounts.unmapped++
+        //
+        // MIG-011: this used to `importCounts.unmapped++` PER SPECIFIER while the
+        // reader-facing sentence printed that number and then named the LIBRARIES.
+        // A file importing `github.com/evilsocket/islazy/log` and
+        // `github.com/evilsocket/islazy/tui` canonicalizes both to `islazy`, so
+        // `unmapped` was 2 while `unmappedLibraries` held 1 — and the note said
+        // "2 do NOT (islazy)", claiming two libraries and naming one, inside the same
+        // plan whose `riskAssessment` said "1 third-party library has no registered
+        // equivalence". Measured on bettercap `paths:["session"]`: 35 of 100 plans
+        // carried the contradiction. `unmapped` is now the count of DISTINCT
+        // LIBRARIES, which is what every sentence that quotes it means, and the raw
+        // specifier total is kept beside it so nothing measured is lost.
+        importCounts.unmappedSpecifiers++
         unmappedLibraries.add(name)
       } else if (klass === "standard-library") {
         // A STANDARD-LIBRARY import with no row — `fmt`, `bytes`, `errors`. It is
@@ -2343,7 +2378,24 @@ export namespace CrossLanguageMigrationAssistant {
          */
         unclassifiedLibraries: [...unclassifiedLibraries].sort(),
         mapped: importCounts.mapped,
-        unmapped: importCounts.unmapped,
+        /**
+         * MIG-011 — COUNT OF DISTINCT LIBRARIES, which is what `unmappedLibraries`
+         * holds and what every sentence quoting this number means. It counted
+         * SPECIFIERS: `github.com/evilsocket/islazy/log` and
+         * `github.com/evilsocket/islazy/tui` canonicalize to one library, so a file
+         * importing both reported `unmapped: 2` beside `unmappedLibraries:
+         * ["islazy"]` and the note read "2 do NOT (islazy)". Two properties now hold
+         * by construction: `unmapped === unmappedLibraries.length`, and the risk
+         * factor and the provenance note (which both derive from these two fields)
+         * cannot state different counts for the same fact.
+         */
+        unmapped: unmappedLibraries.size,
+        /**
+         * The RAW per-specifier total, so the dedup a reader can now see is
+         * measurable rather than asserted: `unmappedSpecifiers - unmapped` is the
+         * number of specifiers that named a library already counted.
+         */
+        unmappedSpecifiers: importCounts.unmappedSpecifiers,
         unmappedLibraries: [...unmappedLibraries].sort(),
         stdlibWithoutRow: importCounts.stdlibWithoutRow,
         stdlibWithoutRowLibraries: [...stdlibWithoutRowLibraries].sort(),

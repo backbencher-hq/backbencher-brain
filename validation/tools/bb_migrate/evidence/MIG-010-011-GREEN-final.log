@@ -1,0 +1,10 @@
+  ok: payload is non-empty — 100 plan(s) from <corpus-root>/bettercap
+  ok: A1 imports.unmapped equals unmappedLibraries.length on every plan — 100/100 plans agree
+  ok: A2 unmappedSpecifiers is published and is >= unmapped — raw specifier total available on every plan
+  ok: A3 risk factor, provenance note and imports.unmapped state ONE count — 77 plan(s) state the count on both surfaces and all agree
+  ok: A4 the header's distinct-library figure equals the payload's distinct libraries — header says 2, payload holds 2 distinct (islazy, readline)
+  ok: A4 the header's charged-pair figure equals methodology.missingMappingCount — header says 4, methodology.missingMappingCount is 4
+  ok: A5 a library imported as several sub-packages is counted once, and the specifiers are still visible — session/events.go: unmapped=1 library name(s) from 2 unmapped specifier(s)
+  ok: A3 the cross-surface predicate rejects a plan whose note overcounts [negative] — rewriting the note's count while the risk factor keeps the real one is detected
+  ok: A4 the header predicate rejects the pre-fix sentence [negative] — a sentence that calls the charged-pair count a library count does not satisfy A4
+MIG IMPORT ACCOUNTING: PASS (7 checks, 2 negatives, corpus <corpus-root>/bettercap)
