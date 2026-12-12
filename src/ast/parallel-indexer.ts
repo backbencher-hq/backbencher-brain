@@ -6968,9 +6968,14 @@ const insertFile = rawDb.prepare(`
                }).sort((a: any, b: any) => (b.startIndex ?? b.range?.startIndex) - (a.startIndex ?? a.range?.startIndex))
                if (owners.length) ownerSymbolId = symbolStorageId(owners[0])
              }
+             // LANGUAGE-SCOPED: `arguments` is a JavaScript implicit binding and an ordinary
+             // Kotlin/Java/C/Rust declaration. The blanket list dropped every real declaration of
+             // it at store time — measured 0 symbols named `arguments` in kotlin/java/c/rust/swift/
+             // typescript stores while the Kotlin corpus declares 27 of them, which cost 17
+             // bindable `overrides` rows plus 50 further Kotlin rows.
              const nameIsArtifact = isFallbackResult
-               ? isIndexArtifactNameStrict(symbol.name)
-               : isIndexArtifactName(symbol.name)
+               ? isIndexArtifactNameStrict(symbol.name, fileLang)
+               : isIndexArtifactName(symbol.name, fileLang)
              if (symbolStartLine < 1 || nameIsArtifact) continue
              stmt.insertSymbol.run(
                symbolId,

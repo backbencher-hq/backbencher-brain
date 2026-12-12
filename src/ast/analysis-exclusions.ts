@@ -185,16 +185,47 @@ export function isNoiseSymbolName(name: string): boolean {
  * Dotted chains are NOT dropped here either — Dart named constructors
  * (Type.fromJson) are legitimate and must reach the index.
  */
-export function isIndexArtifactName(name: string): boolean {
+/**
+ * NAMES THAT ARE KEYWORDS IN SOME LANGUAGES AND ORDINARY IDENTIFIERS IN OTHERS.
+ *
+ * `arguments` is an implicit binding in JavaScript only. In Kotlin it is an ordinary identifier —
+ * `abstract fun arguments()` in Exposed's Statement hierarchy, `override fun arguments()` 15 times
+ * in the corpus — and the exclusion list dropped EVERY declaration of it at store time. Measured:
+ * `brain_symbol` held 0 symbols named `arguments` in kotlin, java, c, rust, swift and typescript
+ * stores, while the Kotlin corpus declares 27 of them. The cost was 17 `overrides` rows that a real
+ * ancestor chain could not bind, plus 50 further unresolved Kotlin rows.
+ *
+ * The list is language-scoped rather than deleted, because on a JavaScript corpus `arguments` really
+ * is an implicit binding and dropping it is correct there.
+ */
+const KEYWORD_NAMES_BY_LANGUAGE: Record<string, ReadonlySet<string>> = {
+  javascript: new Set(["this", "global", "window", "super", "arguments", "undefined", "null"]),
+  jsx: new Set(["this", "global", "window", "super", "arguments", "undefined", "null"]),
+  typescript: new Set(["this", "global", "window", "super", "arguments", "undefined", "null"]),
+  tsx: new Set(["this", "global", "window", "super", "arguments", "undefined", "null"]),
+}
+
+/** Languages where one of these spellings is still never a declared identifier. */
+const UNIVERSAL_KEYWORD_NAMES = new Set(["this", "super", "undefined", "null"])
+
+function isKeywordNameInLanguage(name: string, language: string | null | undefined): boolean {
+  if (UNIVERSAL_KEYWORD_NAMES.has(name)) return true
+  const lang = String(language ?? "").toLowerCase()
+  const set = KEYWORD_NAMES_BY_LANGUAGE[lang]
+  return set ? set.has(name) : false
+}
+
+export function isIndexArtifactName(name: string, language?: string | null): boolean {
   if (!name) return true
   if (name.length > 500) return true
   if (/^(anonymous|anon|unnamed)[_-]/i.test(name)) return true
   if (/^(block|lambda)[_-]\d+/i.test(name)) return true
   if (/^object_\d+$/.test(name)) return true
-  // Language keywords can never be declared identifiers in real code — see the
-  // JSD44 note on the same regex in `isNoiseSymbolName` above for why `self` is not
-  // here and for the measured set that is.
-  if (/^(this|global|window|super|arguments|undefined|null)$/.test(name)) return true
+  // Keyword names are language-scoped. `arguments` is a JavaScript implicit binding and an ordinary
+  // Kotlin/Java/C/Rust declaration; the blanket list dropped real declarations and cost 17 bindable
+  // overrides rows plus 50 other Kotlin rows. See KEYWORD_NAMES_BY_LANGUAGE.
+  if (language !== undefined && isKeywordNameInLanguage(name, language)) return true
+  if (language === undefined && /^(this|global|window|super|arguments|undefined|null)$/.test(name)) return true
   // Absolute file paths indexed as symbol names.
   if (name.startsWith("/") && name.includes("/")) return true
   return false
@@ -207,8 +238,8 @@ export function isIndexArtifactName(name: string): boolean {
  * extraction — quoted string leaks, parenthesized placeholders, numeric
  * literals, embedded whitespace, and pure punctuation.
  */
-export function isIndexArtifactNameStrict(name: string): boolean {
-  if (isIndexArtifactName(name)) return true
+export function isIndexArtifactNameStrict(name: string, language?: string | null): boolean {
+  if (isIndexArtifactName(name, language)) return true
   if (name.includes('"') || name.includes("'")) return true
   if (name.startsWith("(")) return true
   // Numeric garbage parsed from fixtures (-1.0, 0.000…, 1.., .1, 1.2e-20).
@@ -260,13 +291,25 @@ const NOISE_NAME_GLOBS = ["object_[0-9]*"]
 // SQL-side mirror of the regex above, and the same JSD44 removal applies: `self`
 // left this list with the symbol filter, or the store would hide the very rows the
 // filter now admits from every analysis query that builds on this condition.
-const NOISE_KEYWORD_NAMES = ["this", "global", "window", "super", "arguments", "undefined", "null"]
+// Only the UNIVERSAL four are unconditional here. `arguments` is a JavaScript implicit binding and
+// an ordinary Kotlin/Java/C/Rust declaration; keeping it in the blanket list would hide from every
+// analysis query the rows the store filter now admits, which is the exact mismatch the JSD44 note on
+// `self` above warns about. It is excluded per-language below instead.
+const NOISE_KEYWORD_NAMES = ["this", "super", "undefined", "null"]
+const JS_ONLY_KEYWORD_NAMES = ["global", "window", "arguments"]
+const JS_LANGUAGE_TAGS = ["javascript", "jsx", "typescript", "tsx"]
 
 export function analysisSymbolNameConditions(): SQL[] {
   return [
     ...NOISE_NAME_LIKES.map((pattern) => notLike(BrainSymbolTable.name, pattern)),
     ...NOISE_NAME_GLOBS.map((pattern) => sql`${BrainSymbolTable.name} NOT GLOB ${pattern}`),
     sql`${BrainSymbolTable.name} NOT IN (${sql.join(NOISE_KEYWORD_NAMES.map((k) => sql`${k}`), sql`, `)})`,
+    // `global` / `window` / `arguments` are implicit bindings ONLY in the JS family; on any other
+    // language they are ordinary identifiers and dropping them loses real declarations.
+    sql`(${BrainSymbolTable.name} NOT IN (${sql.join(JS_ONLY_KEYWORD_NAMES.map((k) => sql`${k}`), sql`, `)})
+         OR EXISTS (SELECT 1 FROM brain_file _bf
+                     WHERE _bf.id = ${BrainSymbolTable.file_id}
+                       AND lower(COALESCE(_bf.language, '')) IN (${sql.join(JS_LANGUAGE_TAGS.map((l) => sql`${l}`), sql`, `)})))`,
     sql`LENGTH(${BrainSymbolTable.name}) < 200`,
     // Symbols without a real location can't be jumped to — indexer artifacts.
     sql`COALESCE(${BrainSymbolTable.line_start}, 0) > 0`,
@@ -279,6 +322,11 @@ export function analysisSymbolNameScopeSQL(symbolAlias: string): string {
   const clauses = NOISE_NAME_LIKES.map((pattern) => `${symbolAlias}.name NOT LIKE '${pattern}'`)
   clauses.push(...NOISE_NAME_GLOBS.map((pattern) => `${symbolAlias}.name NOT GLOB '${pattern}'`))
   clauses.push(`${symbolAlias}.name NOT IN (${NOISE_KEYWORD_NAMES.map((k) => `'${k}'`).join(",")})`)
+  clauses.push(
+    `(${symbolAlias}.name NOT IN (${JS_ONLY_KEYWORD_NAMES.map((k) => `'${k}'`).join(",")})` +
+      ` OR EXISTS (SELECT 1 FROM brain_file _bf WHERE _bf.id = ${symbolAlias}.file_id` +
+      ` AND lower(COALESCE(_bf.language, '')) IN (${JS_LANGUAGE_TAGS.map((l) => `'${l}'`).join(",")})))`,
+  )
   clauses.push(`LENGTH(${symbolAlias}.name) < 200`)
   clauses.push(`COALESCE(${symbolAlias}.line_start, 0) > 0`)
   clauses.push(`${symbolAlias}.name NOT LIKE '/%/%'`)
