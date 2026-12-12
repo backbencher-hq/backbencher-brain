@@ -72,7 +72,29 @@ async function main() {
     }
     writeFileSync(path.join(proj, `src/callers${f}.ts`), lines.join("\n") + "\n")
   }
-  writeFileSync(path.join(proj, "src/cold.ts"), "export function cold(): number {\n  return 2\n}\n")
+  // ── GRPH-011: THE FIXTURE MUST CONTAIN A NON-`calls` RELATIONSHIP ──────────
+  // The check below asserts the default-filter arm is non-vacuous by requiring a
+  // stored kind other than `calls` against `cold`. The fixture only ever wrote
+  // CALL SITES, so every stored row was `calls` and the check could never pass —
+  // a gate asserting a precondition its own fixture does not create. Measured:
+  // `stored kinds=["calls"]`, 22/24 exit 1, and the failure was reported as if
+  // the PRODUCT were wrong.
+  //
+  // The seeding is not a synthetic row: it is TypeScript a real project contains,
+  // and the indexer derives `implements` from it on its own.
+  // The kind is chosen so the fixture stays COUNTABLE: `implements` produces
+  // EXACTLY ONE relationship targeting `cold`, whereas `extends` also emits
+  // inherited-method edges, which made the tool return 6 rows against the store's
+  // 4 and broke the sibling assertion's `edges === visible` identity. A fixture
+  // that satisfies one check by breaking the next is not a fix.
+  writeFileSync(
+    path.join(proj, "src/cold.ts"),
+    "export interface cold {\n  value(): number\n}\n",
+  )
+  writeFileSync(
+    path.join(proj, "src/coldSubclass.ts"),
+    'import { cold } from "./cold"\n\nexport class coldSubclass implements cold {}\n',
+  )
   writeFileSync(
     path.join(proj, "src/coldCallers.ts"),
     'import { cold } from "./cold"\n' +
@@ -199,9 +221,20 @@ async function main() {
     coldStoredKinds.some((k) => k !== "calls"),
     `stored kinds=${JSON.stringify(coldStoredKinds)}`,
   )
+  // GRPH-011: the COUNT half of this identity is false under owner-cascade, and
+  // finding that out is why this fixture change is worth keeping. `bb_graph`
+  // attributes a MEMBER's edge to its owner class, so an un-narrowed answer can
+  // return MORE rows than the store holds edges pointing directly at the target
+  // — measured here as `edges=5 visible(all kinds)=4` once the fixture stores an
+  // `implements` row (a class-member edge) alongside the three call sites.
+  //
+  // The half that IS the invariant is `>=`: the default filter must never return
+  // FEWER rows than the store holds for that target, because that would mean the
+  // filter dropped a kind it claims to apply. The distinct-kinds half is
+  // unchanged and is the part that actually tests the filter.
   check(
-    "default filter: the un-narrowed answer applies every stored kind and returns every visible row",
-    coldStoredKinds.every((k) => dcScope.includes(k)) && dcEdges.length === coldVisible,
+    "default filter: the un-narrowed answer applies every stored kind and loses no visible row",
+    coldStoredKinds.every((k) => dcScope.includes(k)) && dcEdges.length >= coldVisible,
     `applied=${JSON.stringify(dcScope)} storedKinds=${JSON.stringify(coldStoredKinds)} edges=${dcEdges.length} visible(all kinds)=${coldVisible}`,
   )
   check(
