@@ -1070,6 +1070,90 @@ export class RealRAnalyzer implements ASTEngine.LanguageAnalyzer {
       return true
     }
 
+    // ── ggproto: ggplot2's OWN inheritance idiom, and the ONE R object system unmodelled ────────
+    //
+    // `StatBin <- ggproto("StatBin", Stat, ...)` declares a class whose PARENT is the positional
+    // second argument — not `contains=` (R5) and not `inherit` (R6). Measured on the ggplot2
+    // corpus: 219 `ggproto(` declarations, 143 `X <- ggproto("X", ...)` class declarations of which
+    // 130 name a non-NULL parent, 13 are roots, 36 distinct parents, and EVERY parent is an indexed
+    // R symbol (`Geom` 27, `Stat` 30, `Coord` 5, `Position` 6, `Guide` 5, `Scale`, `Layer`).
+    //
+    // THE DEFECT THIS CLOSES: the analyzer contained ZERO occurrences of the string `ggproto`, so
+    // the store reported `extends = 9` (all S7) and `super_types` populated for 0 of 4,032 R
+    // symbols. A clean 9 over 130 real inheritance edges is a zero that was never measured — the
+    // campaign's recurring hazard — and it failed the "all kinds implemented" and "no unknown"
+    // criteria through the same cause.
+    //
+    // The parent is POSITIONAL, so `extractNamedArguments` cannot find it; a named-argument scan for
+    // `contains`/`inherit` returns nothing on this corpus.
+    if (fnName === "ggproto") {
+      const args = this.getArgumentsNode(callNode)
+      let parentName: string | null = null
+      let parentNode: Node | null = null
+      if (args) {
+        // arg 0 is the class's own name as a string literal; arg 1 is the parent.
+        const positional: Node[] = []
+        for (let i = 0; i < args.namedChildCount; i++) {
+          const a = args.namedChild(i)
+          if (a && a.type === "argument" && !a.childForFieldName("name")) positional.push(a)
+        }
+        const second = positional[1] ?? null
+        if (second) {
+          const valNode = second.childForFieldName("value") ?? second.namedChild(0)
+          if (valNode) {
+            const text = valNode.text.trim()
+            // `NULL` is an explicit root class, not a parent. Anything that is a bare identifier
+            // names a parent; a call or a string is not a static supertype.
+            if (valNode.type !== "null" && text !== "NULL" && /^[A-Za-z.][A-Za-z0-9._]*$/.test(text)) {
+              parentName = text
+              parentNode = valNode
+            }
+          }
+        }
+      }
+
+      symbols.push({
+        name,
+        kind: ASTEngine.SymbolKind.Class,
+        range: this.getRange(node),
+        docstring: doc,
+        metadata: {
+          rSpecific: true,
+          type: "ggproto",
+          isGgprotoClass: true,
+          baseClasses: parentName ? [parentName] : [],
+        },
+      })
+      declaredTypes.add(name)
+      if (metadata.patterns) this.pushIfUnique(metadata.patterns, "ggproto classes")
+      if (parentName) {
+        this.pushRel(
+          relationships,
+          name,
+          parentName,
+          ASTEngine.RelationshipType.Extends,
+          1.0,
+          {
+            rSpecific: true,
+            relationshipSubType: "ggproto_inherits",
+            reasonCode: "ggproto-parent-is-a-positional-static-argument",
+            reason: `\`${name} <- ggproto("${name}", ${parentName})\` names \`${parentName}\` as its parent in argument position 2, which is a static inheritance edge in ggplot2's object system`,
+          },
+          parentNode,
+        )
+      }
+      // Members are the call's NAMED arguments after the parent — `compute_group = function(...)`.
+      // `extractMemberLists` reads only arguments that HAVE a name, so the two positional ones
+      // (the class's own name and its parent) are skipped by construction — no extra parameter.
+      this.extractMemberLists(callNode, name, symbols, relationships, new Set<string>(), {
+        methodMeta: { isR6Method: true },
+        methodSubType: "ggproto_method",
+        system: "ggproto",
+      })
+      if (doc && this.roxygenHasTag(doc, "@export")) exports.push({ name, kind: ASTEngine.SymbolKind.Class })
+      return true
+    }
+
     if (fnName === "moduleServer") {
       symbols.push({
         name,
