@@ -1,0 +1,132 @@
+{
+  "summary": {
+    "truncated": false,
+    "truncationReason": null,
+    "truncationReasons": [],
+    "target": "WiFi",
+    "found": true,
+    "depthCap": 5,
+    "nodeBudget": 200,
+    "depthReached": 2,
+    "totalSymbols": 40,
+    "totalSymbolsIfKnown": 40,
+    "directSymbols": 8,
+    "transitiveFiles": 5,
+    "crossLanguageFiles": 0,
+    "unresolvedEdges": 0,
+    "riskLevel": "high",
+    "freshness": {
+      "fresh": 8,
+      "stale": 0,
+      "missing": 0,
+      "staleRatio": 0,
+      "mode": "complete",
+      "remediation": ""
+    },
+    "payloadBytes": 3500,
+    "payloadBudgetBytes": 262144,
+    "droppedRows": 0,
+    "droppedByArray": {},
+    "byteBudgetRule": "payload-byte-budget",
+    "byteBudgetExhausted": false
+  },
+  "data": {
+    "target": "WiFi",
+    "found": true,
+    "root": {
+      "name": "WiFi",
+      "symbolType": "struct",
+      "file": "network/wifi.go",
+      "line": 76,
+      "candidates": 1,
+      "match": "exact"
+    },
+    "scope": "transitive",
+    "directSymbols": 8,
+    "affectedFiles": [
+      {
+        "file": "network/wifi_concurrency_test.go",
+        "via": "TestWiFiAndAccessPointCallbacksCanReenter",
+        "depth": 0,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "network/wifi.go",
+        "via": "MarshalJSON",
+        "depth": 0,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "session/session_completers.go",
+        "via": "WiFiCompleter",
+        "depth": 0,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "modules/api_rest/api_rest_test.go",
+        "via": "TestShowWiFiJSONContract",
+        "depth": 1,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "modules/ui/ui_contract_test.go",
+        "via": "TestBundledWebUIWiFiAPIContract",
+        "depth": 1,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "modules/wifi/wifi_test.go",
+        "via": "createMockSession",
+        "depth": 1,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "network/wifi_test.go",
+        "via": "buildExampleWiFi",
+        "depth": 1,
+        "crossLanguage": false,
+        "stale": false
+      },
+      {
+        "file": "session/session.go",
+        "via": "Start",
+        "depth": 1,
+        "crossLanguage": false,
+        "stale": false
+      }
+    ],
+    "transitiveFiles": 5,
+    "crossLanguageFiles": 0,
+    "unresolvedEdges": 0,
+    "riskLevel": "high",
+    "truncated": false,
+    "truncationReason": null,
+    "depthCap": 5,
+    "nodeBudget": 200,
+    "depthReached": 2,
+    "totalSymbols": 40,
+    "totalSymbolsIfKnown": 40,
+    "source": "impact@lsp-canonical (computeImpact)",
+    "provenance": {
+      "truncated": false,
+      "sampled": false,
+      "unknowns": [],
+      "evidenceClass": "inferred",
+      "engine": "impact@lsp-canonical",
+      "engineVersion": "m48.01",
+      "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "source": "brain_relationship+brain_symbol+brain_file via computeImpact",
+      "limitations": [
+        "Impact set, truncation, and totals come from the editor-canonical calculator (src/lsp/impact.ts).",
+        "Depth cap 5 and node budget 200 are declared; depthReached states how far the walk actually went.",
+        "Static impact cannot establish runtime behavior; unresolved external edges are counted but not followed."
+      ]
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "corpusNote": "bettercap — the only corpus reachable in this sandbox. RESEARCH-FINAL §8.1's 238/238/175/25 figures are SampleApp and are CITED, not re-run here.",
+  "latencyNote": "No latency is claimed: machine load measured 14.11/8 CPUs during this lane and startup ran ~2x slow. Correctness measurement only.",
+  "targets": {
+    "graph": "Run",
+    "impact": "WiFi"
+  },
+  "duplicatesProven": 4,
+  "duplicatesExpected": 4,
+  "uniqueModesAnswered": 7,
+  "uniqueExpected": 7,
+  "comparisons": [
+    {
+      "name": "callers ≡ bb_graph callers (target Run)",
+      "duplicate": true,
+      "declaredTotal": {
+        "analyze": 425,
+        "graph": 425
+      },
+      "rootResolutionIdentical": true,
+      "returnedRows": {
+        "analyze": 25,
+        "graph": 143
+      },
+      "rowIdOverlap": "24 of analyze's 24 rows appear in graph's set",
+      "evidence": "same declared total (425) and same rootMatch; bb_analyze returns 25 rows where bb_graph returns 143 — the WEAKER view of one answer"
+    },
+    {
+      "name": "callees ≡ bb_graph callees (target Run)",
+      "duplicate": true,
+      "declaredTotal": {
+        "analyze": 375,
+        "graph": 375
+      },
+      "returnedRows": {
+        "analyze": 25,
+        "graph": 192
+      },
+      "evidence": "same declared total (375); bb_analyze returns 25 rows where bb_graph returns 192"
+    },
+    {
+      "name": "trace ≡ bb_graph direction=both (target Run)",
+      "duplicate": true,
+      "declaredTotals": {
+        "analyze": {
+          "callers": 425,
+          "callees": 375
+        },
+        "graph": {
+          "callers": 425,
+          "callees": 375
+        }
+      },
+      "evidence": "analyze 425/375 vs graph 425/375 (callers/callees) — trace is the union of the two directions bb_graph already returns"
+    },
+    {
+      "name": "impact ≡ bb_impact (target WiFi)",
+      "duplicate": true,
+      "declaredCounts": {
+        "analyze": {
+          "direct": 8,
+          "total": 40,
+          "files": 5
+        },
+        "impact": {
+          "direct": 8,
+          "total": 40,
+          "rows": 40
+        }
+      },
+      "rootIdentical": true,
+      "fileSetsIdentical": true,
+      "returnedRows": {
+        "analyze": 8,
+        "impact": 40
+      },
+      "evidence": "same calculator (computeImpact): direct 8/8, total 40/40, ROOT WiFi@network/wifi.go identical, SAME 8/8 affected files — bb_analyze returns only a file rollup where bb_impact returns all 40 symbol rows with per-edge evidence"
+    }
+  ],
+  "uniqueEvidence": {
+    "dependencies": {
+      "question": "file-level dependency edges (imports between files)",
+      "answered": true,
+      "topKeys": [
+        "dependencies",
+        "provenance",
+        "summary",
+        "freshness"
+      ]
+    },
+    "stats": {
+      "question": "project inventory: files / LOC / symbols / relationships",
+      "answered": true,
+      "topKeys": [
+        "files",
+        "linesOfCode",
+        "avgFileSize",
+        "avgFileSizeUnit",
+        "symbols",
+        "symbolsWithComplexity",
+        "avgComplexity",
+        "relationships"
+      ]
+    },
+    "complexity": {
+      "question": "per-file cyclomatic metrics + coupling",
+      "answered": true,
+      "topKeys": [
+        "target",
+        "scope",
+        "metrics",
+        "breakdown",
+        "symbolCount",
+        "breakdownReturned",
+        "breakdownTruncated",
+        "filesInScope"
+      ]
+    },
+    "test_mapping": {
+      "question": "symbol → test linkage with strongestEvidence",
+      "answered": true,
+      "topKeys": [
+        "entries",
+        "provenance",
+        "summary",
+        "freshness"
+      ]
+    },
+    "test_gaps": {
+      "question": "untested symbols",
+      "answered": true,
+      "topKeys": [
+        "gaps",
+        "provenance",
+        "summary",
+        "freshness"
+      ]
+    },
+    "test_impact": {
+      "question": "which TESTS a change affects",
+      "answered": true,
+      "topKeys": [
+        "target",
+        "found",
+        "directTests",
+        "indirectTests",
+        "affectedTestFiles",
+        "truncated",
+        "truncationReason",
+        "summary"
+      ]
+    },
+    "test_quality": {
+      "question": "per-file test dimension scores",
+      "answered": true,
+      "topKeys": [
+        "files",
+        "aggregate",
+        "provenance",
+        "summary",
+        "freshness"
+      ]
+    }
+  },
+  "verdict": "PASS"
+}

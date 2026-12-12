@@ -1,0 +1,4988 @@
+{
+  "summary": {
+    "rootMatch": {
+      "requested": "Run",
+      "via": "exact",
+      "nameMatches": 2,
+      "picked": {
+        "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+        "name": "Run",
+        "file": "session/session.go",
+        "line": 461
+      },
+      "disambiguatedBy": "gravity"
+    },
+    "totalCallers": 425,
+    "totalCallees": 375,
+    "maxDepthReached": 4,
+    "maxDepth": 5,
+    "depthCapped": true,
+    "crossLanguageEdges": 0,
+    "noiseFiltered": {
+      "callers": 0,
+      "callees": 0
+    },
+    "unattributed": {
+      "callers": 0,
+      "callees": 0,
+      "maxConfidence": null,
+      "note": null
+    },
+    "crossLanguageExcluded": {
+      "callers": 0,
+      "callees": 0
+    },
+    "truncated": true,
+    "truncationReason": "caller-site-limit-at-depth+caller-budget-exhausted+callee-site-limit-at-depth+callee-budget-exhausted+payload-byte-budget-exhausted",
+    "truncationReasons": [
+      "caller-site-limit-at-depth",
+      "caller-budget-exhausted",
+      "callee-site-limit-at-depth",
+      "callee-budget-exhausted",
+      "payload-byte-budget-exhausted"
+    ],
+    "filterNarrowed": false,
+    "filterReason": null,
+    "edgeLimit": 200,
+    "maxEdges": 1000,
+    "timeBudgetMs": 0,
+    "timeBudgetExhausted": false,
+    "totalEdgeLimitReached": false,
+    "cappedQueries": 2,
+    "callersIfUncapped": null,
+    "calleesIfUncapped": null,
+    "totalsAreLowerBounds": true,
+    "exactCallers": 1,
+    "cascadedCallers": 0,
+    "exactCallees": 25,
+    "cascadedCallees": 0,
+    "deeperCallers": 424,
+    "deeperCallees": 350,
+    "callerBudget": 50,
+    "calleeBudget": 50,
+    "callerBudgetExhausted": true,
+    "calleeBudgetExhausted": true,
+    "edgesInBothDirections": 0,
+    "edgesByType": {
+      "contains": 36,
+      "instantiates": 12,
+      "uses": 310,
+      "calls": 317,
+      "exports": 26,
+      "mixes_in": 3,
+      "references": 96
+    },
+    "edgeKindPriority": [
+      "calls",
+      "instantiates",
+      "extends",
+      "implements",
+      "mixes_in",
+      "renders",
+      "overrides",
+      "decorates",
+      "uses",
+      "references",
+      "imports",
+      "exports",
+      "contains",
+      "part_of"
+    ],
+    "dedupedAtToolLayer": {
+      "cascadeRepeatsCollapsed": 53,
+      "spellingVariantsCollapsed": 0
+    },
+    "scope": {
+      "direction": "both",
+      "relationshipTypes": [
+        "calls",
+        "extends",
+        "implements",
+        "uses",
+        "instantiates",
+        "overrides",
+        "contains",
+        "references",
+        "imports",
+        "exports",
+        "decorates",
+        "renders",
+        "mixes_in",
+        "part_of"
+      ],
+      "includeCrossLanguage": true,
+      "aggregation": "single-copy",
+      "ambiguousCrossCopies": true
+    },
+    "crossCopy": {
+      "nameMatches": 2,
+      "copiesMeasured": 2,
+      "copiesMeasuredCapped": false,
+      "callersAcrossCopies": 3,
+      "pickedCallers": 1,
+      "pickedRank": 2
+    },
+    "returnedCallers": 63,
+    "returnedCallees": 55,
+    "returnedEdges": 118,
+    "nodes": 99,
+    "freshness": {
+      "fresh": 117,
+      "stale": 9,
+      "missing": 0,
+      "staleRatio": 0.07142857142857142,
+      "mode": "complete",
+      "remediation": "9 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
+    },
+    "staleEdges": 43,
+    "payloadBytes": 162896,
+    "payloadBudgetBytes": 262144,
+    "droppedRows": 682,
+    "droppedByArray": {
+      "callers": 362,
+      "callees": 320
+    },
+    "byteBudgetRule": "payload-byte-budget",
+    "byteBudgetExhausted": true
+  },
+  "data": {
+    "root": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "name": "Run",
+      "symbolType": "method",
+      "file": "session/session.go",
+      "line": 461,
+      "filePath": "<corpus-root>/bettercap/session/session.go",
+      "candidates": 2,
+      "match": "exact"
+    },
+    "callers": [
+      {
+        "direction": "caller",
+        "from": "session/session.go:Session:72",
+        "to": "session/session.go:Run:461",
+        "relationshipType": "contains",
+        "confidence": 1,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_1"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 461
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72:Run:contains:461",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "session/session.go:WithOptions:101",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "instantiates",
+        "confidence": 0.8,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "producer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_19"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 107
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:WithOptions:101:Session:instantiates:107",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "main.go:main:20",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_3"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "main.go",
+          "line": 79
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Active",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20:Active:uses:79",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/any_proxy/any_proxy.go:Configure:82",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_18"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/any_proxy/any_proxy.go",
+          "line": 158
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Firewall",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Configure:82:Firewall:uses:158",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/any_proxy/any_proxy.go:Stop:181",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_18"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/any_proxy/any_proxy.go",
+          "line": 184
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Firewall",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Stop:181:Firewall:uses:184",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:showEnv:162",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_76"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 163
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEnv:162:Env:uses:163",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:showModules:174",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_17"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 175
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Modules",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showModules:174:Modules:uses:175",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:showLAN:178",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_46"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 183
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showLAN:178:Lan:uses:183",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:showStartedAt:199",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_4"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 200
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "StartedAt",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showStartedAt:199:StartedAt:uses:200",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:getEvents:255",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 257
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:getEvents:255:Events:uses:257",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:showEvents:274",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 278
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEvents:274:Events:uses:278",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_controller.go:clearEvents:319",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_controller.go",
+          "line": 320
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:clearEvents:319:Events:uses:320",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 104
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95:Lan:uses:104",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestConfigureErrors:412",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 425
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestConfigureErrors:412:Env:uses:425",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestServerConfiguration:448",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 453
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerConfiguration:448:Env:uses:453",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestServerAddr:560",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 565
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerAddr:560:Env:uses:565",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestTLSConfiguration:577",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 582
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestTLSConfiguration:577:Env:uses:582",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:BenchmarkConfigure:614",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 620
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:BenchmarkConfigure:614:Env:uses:620",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_83",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_test.go",
+          "line": 725
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713:Events:uses:725",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/api_rest_ws.go:streamWriter:51",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/api_rest_ws.go",
+          "line": 55
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_ws.go:streamWriter:51:Events:uses:55",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/stdout_restore_test.go",
+          "line": 92
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78:Env:uses:92",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/api_rest/stdout_restore_test.go",
+          "line": 145
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131:Env:uses:145",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof.go:Configure:133",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_46"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof.go",
+          "line": 153
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133:Lan:uses:153",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof.go:Configure:133",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_18"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof.go",
+          "line": 164
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Firewall",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133:Firewall:uses:164",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof.go:Stop:271",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_18"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof.go",
+          "line": 281
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Firewall",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Stop:271:Firewall:uses:281",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:setupMockSession:117",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 121
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:setupMockSession:117:Lan:uses:121",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:FindMAC:125",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 131
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:FindMAC:125:Lan:uses:131",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:createMockSession:195",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_17",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 250
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Modules",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:createMockSession:195:Modules:uses:250",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestNewArpSpoofer:263",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 283
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestNewArpSpoofer:263:Env:uses:283",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferConfigure:304",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 322
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferConfigure:304:Lan:uses:322",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferConfigure:304",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 415
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferConfigure:304:Env:uses:415",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferStartStop:440",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 447
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferStartStop:440:Lan:uses:447",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferStartStop:440",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 451
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferStartStop:440:Env:uses:451",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferBanMode:488",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 495
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferBanMode:488:Lan:uses:495",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferBanMode:488",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 499
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferBanMode:488:Env:uses:499",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferFullDuplex:572",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 579
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferFullDuplex:572:Lan:uses:579",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferFullDuplex:572",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 583
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferFullDuplex:572:Env:uses:583",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferInternalMode:613",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 625
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferInternalMode:613:Lan:uses:625",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferInternalMode:613",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 631
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferInternalMode:613:Env:uses:631",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSkipRestore:700",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 706
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSkipRestore:700:Env:uses:706",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSkipRestore:700",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 717
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSkipRestore:700:Lan:uses:717",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferRestoresForwarding:727",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 735
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferRestoresForwarding:727:Lan:uses:735",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferRestoresForwarding:727",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 737
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferRestoresForwarding:727:Env:uses:737",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferEmptyTargets:810",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 815
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferEmptyTargets:810:Env:uses:815",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferNewParams:829",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 835
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferNewParams:829:Env:uses:835",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSpoofedParam:841",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 847
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSpoofedParam:841:Lan:uses:847",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSpoofedParam:841",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 851
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSpoofedParam:841:Env:uses:851",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferIntervalParam:866",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 871
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferIntervalParam:866:Lan:uses:871",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferIntervalParam:866",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 872
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferIntervalParam:866:Env:uses:872",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferForwardingParam:884",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 892
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferForwardingParam:884:Lan:uses:892",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferForwardingParam:884",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "high",
+          "frequency": "one_of_76",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 894
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Env",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:TestArpSpooferForwardingParam:884:Env:uses:894",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/arp_spoof/arp_spoof_test.go:BenchmarkArpSpooferGetTargets:942",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "test→core",
+          "criticality": "medium",
+          "frequency": "one_of_46",
+          "isTestCode": true
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/arp_spoof/arp_spoof_test.go",
+          "line": 950
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Lan",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:BenchmarkArpSpooferGetTargets:942:Lan:uses:950",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/ble/ble_recon.go:enumAllTheThings:267",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/ble/ble_recon.go",
+          "line": 286
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/ble/ble_recon.go:enumAllTheThings:267:Events:uses:286",
+        "stale": true
+      },
+      {
+        "direction": "caller",
+        "from": "modules/ble/ble_recon_events.go:onPeriphDisconnected:36",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/ble/ble_recon_events.go",
+          "line": 37
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/ble/ble_recon_events.go:onPeriphDisconnected:36:Events:uses:37",
+        "stale": true
+      },
+      {
+        "direction": "caller",
+        "from": "modules/ble/ble_recon_events.go:onPeriphConnected:45",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/ble/ble_recon_events.go",
+          "line": 62
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/ble/ble_recon_events.go:onPeriphConnected:45:Events:uses:62",
+        "stale": true
+      },
+      {
+        "direction": "caller",
+        "from": "modules/ble/ble_show.go:Show:129",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/ble/ble_show.go",
+          "line": 149
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/ble/ble_show.go:Show:129:Events:uses:149",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/ble/ble_show_services.go:showServices:272",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/ble/ble_show_services.go",
+          "line": 290
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/ble/ble_show_services.go:showServices:272:Events:uses:290",
+        "stale": true
+      },
+      {
+        "direction": "caller",
+        "from": "modules/c2/c2.go:NewC2:50",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/c2/c2.go",
+          "line": 198
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/c2/c2.go:NewC2:50:Events:uses:198",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/c2/c2.go:Configure:215",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/c2/c2.go",
+          "line": 246
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/c2/c2.go:Configure:215:Events:uses:246",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/c2/c2.go:Stop:379",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/c2/c2.go",
+          "line": 382
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/c2/c2.go:Stop:379:Events:uses:382",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/can/can_recon.go:onFrame:76",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/can/can_recon.go",
+          "line": 86
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/can/can_recon.go:onFrame:76:Events:uses:86",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/can/can_show.go:Show:37",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/can/can_show.go",
+          "line": 45
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/can/can_show.go:Show:37:Events:uses:45",
+        "stale": false
+      },
+      {
+        "direction": "caller",
+        "from": "modules/caplets/caplets.go:Show:73",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_83"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "modules/caplets/caplets.go",
+          "line": 94
+        },
+        "match": "owner-cascade",
+        "matchedMember": {
+          "name": "Events",
+          "file": "session/session.go"
+        },
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/caplets/caplets.go:Show:73:Events:uses:94",
+        "stale": false
+      }
+    ],
+    "callees": [
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:TrimRight",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 462
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:TrimRight:calls:462",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:ReplaceAllString",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 466
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:ReplaceAllString:calls:466",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:parseEnvTokens",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 469
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:parseEnvTokens:calls:469",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Parse",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 476
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Parse:calls:476",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Exec",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 477
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Exec:calls:477",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Handlers",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 483
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Handlers:calls:483",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Parse",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 484
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Parse:calls:484",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Exec",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 485
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Exec:calls:485",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Prompt",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 487
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Prompt:calls:487",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Set",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 490
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Set:calls:490",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Refresh",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 491
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Refresh:calls:491",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Eval",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 500
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Eval:calls:500",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Run",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 501
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Run:calls:501",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:UnkCmdCallback",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 506
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:UnkCmdCallback:calls:506",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:Errorf",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 510
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Errorf:calls:510",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:parseCapletCommand:443",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_1"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 499
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:parseCapletCommand:calls:499",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:BOLD",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 510
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:BOLD:uses:510",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "ext:RESET",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 510
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:RESET:uses:510",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/prompt.go:PromptVariable:13",
+        "relationshipType": "uses",
+        "confidence": 0.6,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_4"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 490
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:PromptVariable:uses:490",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:reCmdSpaceCleaner:43",
+        "relationshipType": "uses",
+        "confidence": 1,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_1"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 466
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:reCmdSpaceCleaner:uses:466",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:CoreHandlers:91",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_5"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 475
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:CoreHandlers:uses:475",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:Modules:86",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_17"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 482
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Modules:uses:482",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:Env:76",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "high",
+          "frequency": "one_of_76"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 490
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Env:uses:490",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:UnkCmdCallback:94",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_2"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 506
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:UnkCmdCallback:uses:506",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:Run:461",
+        "to": "session/session.go:Session:72",
+        "relationshipType": "references",
+        "confidence": 0.95,
+        "tier": "reference_qualified",
+        "evidenceClass": "reference_qualified",
+        "storedTierClaim": "reference_qualified",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_19"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 0,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 461
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Session:references:461",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:parseCapletCommand:443",
+        "to": "ext:Trim",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 444
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443:Trim:calls:444",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:parseCapletCommand:443",
+        "to": "ext:Split",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 445
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443:Split:calls:445",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:parseCapletCommand:443",
+        "to": "caplets/manager.go:Load:47",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": "import-path",
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_13"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 454
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443:Load:calls:454",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "session/session.go:parseCapletCommand:443",
+        "to": "caplets/caplet.go:Caplet:25",
+        "relationshipType": "references",
+        "confidence": 0.95,
+        "tier": "reference_qualified",
+        "evidenceClass": "reference_qualified",
+        "storedTierClaim": "reference_qualified",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292087532,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_23"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 1,
+        "callSite": {
+          "kind": "call-site",
+          "file": "session/session.go",
+          "line": 443
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443:Caplet:references:443",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Lock",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 48
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Lock:calls:48",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Unlock",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 49
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Unlock:calls:49",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:HasSuffix",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 57
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:HasSuffix:calls:57",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:IsAbs",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 61
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:IsAbs:calls:61",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Join",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 63
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Join:calls:63",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Stat",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 70
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Stat:calls:70",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Size",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 72
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Size:calls:72",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:LineReader",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 78
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:LineReader:calls:78",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Errorf",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 79
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Errorf:calls:79",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Contains",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 86
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Contains:calls:86",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Dir",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 87
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Dir:calls:87",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:ReadDir",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 89
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:ReadDir:calls:89",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Name",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 91
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Name:calls:91",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "ext:Size",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "unresolved",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→unresolved",
+          "criticality": "low",
+          "frequency": "one_of_0"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 94
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "unresolved",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Size:calls:94",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:newScript:17",
+        "relationshipType": "calls",
+        "confidence": 0.8,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "pattern": "factory_consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_3"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 72
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:newScript:calls:72",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:Caplet:25",
+        "relationshipType": "instantiates",
+        "confidence": 0.8,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "producer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_23"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 71
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Caplet:instantiates:71",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:Code:14",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795292194547,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_16"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 82
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Code:uses:82",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:Scripts:28",
+        "relationshipType": "uses",
+        "confidence": 0.7,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_5"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 98
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Scripts:uses:98",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/env.go:Suffix:14",
+        "relationshipType": "uses",
+        "confidence": 0.6,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_4"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 57
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Suffix:uses:57",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/env.go:LoadPaths:35",
+        "relationshipType": "uses",
+        "confidence": 0.6,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_20"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 62
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:LoadPaths:uses:62",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/manager.go:cacheLock:17",
+        "relationshipType": "uses",
+        "confidence": 1,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "low",
+          "frequency": "one_of_1"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 48
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:cacheLock:uses:48",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/manager.go:cache:16",
+        "relationshipType": "uses",
+        "confidence": 1,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_13"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 51
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:cache:uses:51",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:Caplet:25",
+        "relationshipType": "references",
+        "confidence": 0.95,
+        "tier": "reference_qualified",
+        "evidenceClass": "reference_qualified",
+        "storedTierClaim": "reference_qualified",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_23"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 47
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Caplet:references:47",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/manager.go:Load:47",
+        "to": "caplets/caplet.go:Script:11",
+        "relationshipType": "references",
+        "confidence": 0.95,
+        "tier": "usage_contextual",
+        "evidenceClass": "usage_contextual",
+        "storedTierClaim": "usage_contextual",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_13"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 2,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/manager.go",
+          "line": 74
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/manager.go:Load:47:Script:references:74",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/caplet.go:newScript:17",
+        "to": "caplets/caplet.go:Script:11",
+        "relationshipType": "instantiates",
+        "confidence": 0.8,
+        "tier": "structural",
+        "evidenceClass": "structural",
+        "storedTierClaim": "structural",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "producer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_13"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 3,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/caplet.go",
+          "line": 18
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/caplet.go:newScript:17:Script:instantiates:18",
+        "stale": false
+      },
+      {
+        "direction": "callee",
+        "from": "caplets/caplet.go:newScript:17",
+        "to": "caplets/caplet.go:Script:11",
+        "relationshipType": "references",
+        "confidence": 0.95,
+        "tier": "reference_qualified",
+        "evidenceClass": "reference_qualified",
+        "storedTierClaim": "reference_qualified",
+        "bindingBasis": null,
+        "resolutionBasis": "symbol",
+        "tierMechanism": null,
+        "enrichment": {
+          "inferredAt": 1795281974501,
+          "role": "consumer",
+          "layerFlow": "core→core",
+          "criticality": "medium",
+          "frequency": "one_of_13"
+        },
+        "isCrossLanguage": false,
+        "bridgeMechanism": null,
+        "depth": 3,
+        "callSite": {
+          "kind": "call-site",
+          "file": "caplets/caplet.go",
+          "line": 17
+        },
+        "match": "exact",
+        "matchedMember": null,
+        "targetBasis": "symbol",
+        "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:caplets/caplet.go:newScript:17:Script:references:17",
+        "stale": false
+      }
+    ],
+    "nodes": {
+      "session/session.go:Session:72": {
+        "name": "Session",
+        "symbolType": "struct",
+        "file": "session/session.go",
+        "line": 72,
+        "isExternal": false
+      },
+      "session/session.go:Run:461": {
+        "name": "Run",
+        "symbolType": "method",
+        "file": "session/session.go",
+        "line": 461,
+        "isExternal": false
+      },
+      "session/session.go:WithOptions:101": {
+        "name": "WithOptions",
+        "symbolType": "function",
+        "file": "session/session.go",
+        "line": 101,
+        "isExternal": false
+      },
+      "main.go:main:20": {
+        "name": "main",
+        "symbolType": "function",
+        "file": "main.go",
+        "line": 20,
+        "isExternal": false
+      },
+      "modules/any_proxy/any_proxy.go:Configure:82": {
+        "name": "Configure",
+        "symbolType": "method",
+        "file": "modules/any_proxy/any_proxy.go",
+        "line": 82,
+        "isExternal": false
+      },
+      "modules/any_proxy/any_proxy.go:Stop:181": {
+        "name": "Stop",
+        "symbolType": "method",
+        "file": "modules/any_proxy/any_proxy.go",
+        "line": 181,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:showEnv:162": {
+        "name": "showEnv",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 162,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:showModules:174": {
+        "name": "showModules",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 174,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:showLAN:178": {
+        "name": "showLAN",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 178,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:showStartedAt:199": {
+        "name": "showStartedAt",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 199,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:getEvents:255": {
+        "name": "getEvents",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 255,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:showEvents:274": {
+        "name": "showEvents",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 274,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_controller.go:clearEvents:319": {
+        "name": "clearEvents",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 319,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95": {
+        "name": "TestShowWiFiJSONContract",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 95,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestConfigureErrors:412": {
+        "name": "TestConfigureErrors",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 412,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestServerConfiguration:448": {
+        "name": "TestServerConfiguration",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 448,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestServerAddr:560": {
+        "name": "TestServerAddr",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 560,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestTLSConfiguration:577": {
+        "name": "TestTLSConfiguration",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 577,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:BenchmarkConfigure:614": {
+        "name": "BenchmarkConfigure",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 614,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713": {
+        "name": "TestGetEventsWithLimit",
+        "symbolType": "function",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 713,
+        "isExternal": false
+      },
+      "modules/api_rest/api_rest_ws.go:streamWriter:51": {
+        "name": "streamWriter",
+        "symbolType": "method",
+        "file": "modules/api_rest/api_rest_ws.go",
+        "line": 51,
+        "isExternal": false
+      },
+      "modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78": {
+        "name": "TestSuccessfulCommandCapturesOutput",
+        "symbolType": "function",
+        "file": "modules/api_rest/stdout_restore_test.go",
+        "line": 78,
+        "isExternal": false
+      },
+      "modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131": {
+        "name": "TestEventsStreamOffViaAPIRouteKeepsStdout",
+        "symbolType": "function",
+        "file": "modules/api_rest/stdout_restore_test.go",
+        "line": 131,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof.go:Configure:133": {
+        "name": "Configure",
+        "symbolType": "method",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 133,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof.go:Stop:271": {
+        "name": "Stop",
+        "symbolType": "method",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 271,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:setupMockSession:117": {
+        "name": "setupMockSession",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 117,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:FindMAC:125": {
+        "name": "FindMAC",
+        "symbolType": "method",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 125,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:createMockSession:195": {
+        "name": "createMockSession",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 195,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestNewArpSpoofer:263": {
+        "name": "TestNewArpSpoofer",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 263,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferConfigure:304": {
+        "name": "TestArpSpooferConfigure",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 304,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferStartStop:440": {
+        "name": "TestArpSpooferStartStop",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 440,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferBanMode:488": {
+        "name": "TestArpSpooferBanMode",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 488,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferFullDuplex:572": {
+        "name": "TestArpSpooferFullDuplex",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 572,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferInternalMode:613": {
+        "name": "TestArpSpooferInternalMode",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 613,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSkipRestore:700": {
+        "name": "TestArpSpooferSkipRestore",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 700,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferRestoresForwarding:727": {
+        "name": "TestArpSpooferRestoresForwarding",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 727,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferEmptyTargets:810": {
+        "name": "TestArpSpooferEmptyTargets",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 810,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferNewParams:829": {
+        "name": "TestArpSpooferNewParams",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 829,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferSpoofedParam:841": {
+        "name": "TestArpSpooferSpoofedParam",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 841,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferIntervalParam:866": {
+        "name": "TestArpSpooferIntervalParam",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 866,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:TestArpSpooferForwardingParam:884": {
+        "name": "TestArpSpooferForwardingParam",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 884,
+        "isExternal": false
+      },
+      "modules/arp_spoof/arp_spoof_test.go:BenchmarkArpSpooferGetTargets:942": {
+        "name": "BenchmarkArpSpooferGetTargets",
+        "symbolType": "function",
+        "file": "modules/arp_spoof/arp_spoof_test.go",
+        "line": 942,
+        "isExternal": false
+      },
+      "modules/ble/ble_recon.go:enumAllTheThings:267": {
+        "name": "enumAllTheThings",
+        "symbolType": "method",
+        "file": "modules/ble/ble_recon.go",
+        "line": 267,
+        "isExternal": false
+      },
+      "modules/ble/ble_recon_events.go:onPeriphDisconnected:36": {
+        "name": "onPeriphDisconnected",
+        "symbolType": "method",
+        "file": "modules/ble/ble_recon_events.go",
+        "line": 36,
+        "isExternal": false
+      },
+      "modules/ble/ble_recon_events.go:onPeriphConnected:45": {
+        "name": "onPeriphConnected",
+        "symbolType": "method",
+        "file": "modules/ble/ble_recon_events.go",
+        "line": 45,
+        "isExternal": false
+      },
+      "modules/ble/ble_show.go:Show:129": {
+        "name": "Show",
+        "symbolType": "method",
+        "file": "modules/ble/ble_show.go",
+        "line": 129,
+        "isExternal": false
+      },
+      "modules/ble/ble_show_services.go:showServices:272": {
+        "name": "showServices",
+        "symbolType": "method",
+        "file": "modules/ble/ble_show_services.go",
+        "line": 272,
+        "isExternal": false
+      },
+      "modules/c2/c2.go:NewC2:50": {
+        "name": "NewC2",
+        "symbolType": "function",
+        "file": "modules/c2/c2.go",
+        "line": 50,
+        "isExternal": false
+      },
+      "modules/c2/c2.go:Configure:215": {
+        "name": "Configure",
+        "symbolType": "method",
+        "file": "modules/c2/c2.go",
+        "line": 215,
+        "isExternal": false
+      },
+      "modules/c2/c2.go:Stop:379": {
+        "name": "Stop",
+        "symbolType": "method",
+        "file": "modules/c2/c2.go",
+        "line": 379,
+        "isExternal": false
+      },
+      "modules/can/can_recon.go:onFrame:76": {
+        "name": "onFrame",
+        "symbolType": "method",
+        "file": "modules/can/can_recon.go",
+        "line": 76,
+        "isExternal": false
+      },
+      "modules/can/can_show.go:Show:37": {
+        "name": "Show",
+        "symbolType": "method",
+        "file": "modules/can/can_show.go",
+        "line": 37,
+        "isExternal": false
+      },
+      "modules/caplets/caplets.go:Show:73": {
+        "name": "Show",
+        "symbolType": "method",
+        "file": "modules/caplets/caplets.go",
+        "line": 73,
+        "isExternal": false
+      },
+      "ext:TrimRight": {
+        "name": "TrimRight",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:ReplaceAllString": {
+        "name": "ReplaceAllString",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:parseEnvTokens": {
+        "name": "parseEnvTokens",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Parse": {
+        "name": "Parse",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Exec": {
+        "name": "Exec",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Handlers": {
+        "name": "Handlers",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Prompt": {
+        "name": "Prompt",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Set": {
+        "name": "Set",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Refresh": {
+        "name": "Refresh",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Eval": {
+        "name": "Eval",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Run": {
+        "name": "Run",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:UnkCmdCallback": {
+        "name": "UnkCmdCallback",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Errorf": {
+        "name": "Errorf",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "session/session.go:parseCapletCommand:443": {
+        "name": "parseCapletCommand",
+        "symbolType": "function",
+        "file": "session/session.go",
+        "line": 443,
+        "isExternal": false
+      },
+      "ext:BOLD": {
+        "name": "BOLD",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:RESET": {
+        "name": "RESET",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "session/prompt.go:PromptVariable:13": {
+        "name": "PromptVariable",
+        "symbolType": "constant",
+        "file": "session/prompt.go",
+        "line": 13,
+        "isExternal": false
+      },
+      "session/session.go:reCmdSpaceCleaner:43": {
+        "name": "reCmdSpaceCleaner",
+        "symbolType": "variable",
+        "file": "session/session.go",
+        "line": 43,
+        "isExternal": false
+      },
+      "session/session.go:CoreHandlers:91": {
+        "name": "CoreHandlers",
+        "symbolType": "property",
+        "file": "session/session.go",
+        "line": 91,
+        "isExternal": false
+      },
+      "session/session.go:Modules:86": {
+        "name": "Modules",
+        "symbolType": "property",
+        "file": "session/session.go",
+        "line": 86,
+        "isExternal": false
+      },
+      "session/session.go:Env:76": {
+        "name": "Env",
+        "symbolType": "property",
+        "file": "session/session.go",
+        "line": 76,
+        "isExternal": false
+      },
+      "session/session.go:UnkCmdCallback:94": {
+        "name": "UnkCmdCallback",
+        "symbolType": "property",
+        "file": "session/session.go",
+        "line": 94,
+        "isExternal": false
+      },
+      "ext:Trim": {
+        "name": "Trim",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Split": {
+        "name": "Split",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "caplets/manager.go:Load:47": {
+        "name": "Load",
+        "symbolType": "function",
+        "file": "caplets/manager.go",
+        "line": 47,
+        "isExternal": false
+      },
+      "caplets/caplet.go:Caplet:25": {
+        "name": "Caplet",
+        "symbolType": "struct",
+        "file": "caplets/caplet.go",
+        "line": 25,
+        "isExternal": false
+      },
+      "ext:Lock": {
+        "name": "Lock",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Unlock": {
+        "name": "Unlock",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:HasSuffix": {
+        "name": "HasSuffix",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:IsAbs": {
+        "name": "IsAbs",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Join": {
+        "name": "Join",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Stat": {
+        "name": "Stat",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Size": {
+        "name": "Size",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:LineReader": {
+        "name": "LineReader",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Contains": {
+        "name": "Contains",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Dir": {
+        "name": "Dir",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:ReadDir": {
+        "name": "ReadDir",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "ext:Name": {
+        "name": "Name",
+        "symbolType": "external",
+        "file": "",
+        "line": 0,
+        "isExternal": true
+      },
+      "caplets/caplet.go:newScript:17": {
+        "name": "newScript",
+        "symbolType": "function",
+        "file": "caplets/caplet.go",
+        "line": 17,
+        "isExternal": false
+      },
+      "caplets/caplet.go:Code:14": {
+        "name": "Code",
+        "symbolType": "property",
+        "file": "caplets/caplet.go",
+        "line": 14,
+        "isExternal": false
+      },
+      "caplets/caplet.go:Scripts:28": {
+        "name": "Scripts",
+        "symbolType": "property",
+        "file": "caplets/caplet.go",
+        "line": 28,
+        "isExternal": false
+      },
+      "caplets/env.go:Suffix:14": {
+        "name": "Suffix",
+        "symbolType": "constant",
+        "file": "caplets/env.go",
+        "line": 14,
+        "isExternal": false
+      },
+      "caplets/env.go:LoadPaths:35": {
+        "name": "LoadPaths",
+        "symbolType": "variable",
+        "file": "caplets/env.go",
+        "line": 35,
+        "isExternal": false
+      },
+      "caplets/manager.go:cacheLock:17": {
+        "name": "cacheLock",
+        "symbolType": "variable",
+        "file": "caplets/manager.go",
+        "line": 17,
+        "isExternal": false
+      },
+      "caplets/manager.go:cache:16": {
+        "name": "cache",
+        "symbolType": "variable",
+        "file": "caplets/manager.go",
+        "line": 16,
+        "isExternal": false
+      },
+      "caplets/caplet.go:Script:11": {
+        "name": "Script",
+        "symbolType": "struct",
+        "file": "caplets/caplet.go",
+        "line": 11,
+        "isExternal": false
+      }
+    },
+    "provenance": {
+      "truncated": true,
+      "sampled": false,
+      "unknowns": [
+        "root-scope: 2 stored symbols carry the name \"Run\" and this answer is about ONE of them (session/session.go:461). Its edge sets are that copy's dependents, not the name's: across 2 measured copies there are 3 incoming rows of the searched kinds, of which this copy accounts for 1. The copies are separate declarations and their callers are NOT interchangeable, so do not read these totals as the name's. Re-ask with `file` to name another copy."
+      ],
+      "evidenceClass": "inferred",
+      "engine": "graph@intelligence",
+      "engineVersion": "m10.02",
+      "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+      "source": "brain_relationship",
+      "limitations": [
+        "Traversal is bounded and unresolved external nodes cannot be recursively traversed.",
+        "provenance.evidenceClass is `inferred` for the ANSWER, not for every edge: root resolution, the owner cascade, the noise policy and any cap are constructions over stored rows, so the whole object cannot claim `structural` even when each returned edge carries a stored row. Per-row evidence is on `edge.tier` (a stored `calls` row is `structural`)."
+      ]
+    }
+  }
+}

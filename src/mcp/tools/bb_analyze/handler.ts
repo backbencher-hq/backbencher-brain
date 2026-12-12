@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { ToolHandler, ToolContext, ToolResult, ToolArguments } from "../shared"
-import { derivedStaleness, SECURITY_FINDINGS_WINDOW, SECURITY_SUSPICIOUS_WINDOW, SECURITY_SCAN_CAP, SECURITY_RECORD_RUN_CENSUS_CAP, ANALYZE_GRAPH_WALK_CEILING_MS, textResult, boundedResult, autoRefreshFile, readSnippet, resolveProjectPath, ensureWithinProject, resolveSafeReadPath, readIndexedFile, describeUnknownFilters, canonicalImpactReport } from "../shared"
+import { derivedStaleness, SECURITY_FINDINGS_WINDOW, SECURITY_SUSPICIOUS_WINDOW, SECURITY_SCAN_CAP, SECURITY_RECORD_RUN_CENSUS_CAP, ANALYZE_GRAPH_WALK_CEILING_MS, textResult, boundedResult, autoRefreshFile, readSnippet, resolveProjectPath, ensureWithinProject, resolveSafeReadPath, readIndexedFile, describeUnknownFilters, } from "../shared"
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { BrainDatabase } from "../../../brain/database"
@@ -33,12 +33,6 @@ import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/hea
 import { generateDocumentation, formatDocumentation, type DocRequest } from "../../../intelligence/documentation/doc-engine"
 import { visualizeProject, formatVisualization, renderVisualizationStudio, type VisualizationRequest, type VisualizationScope, type VisualizationLayout } from "../../../intelligence/visualization/visualization-engine"
 import { generateMigrationPlans, formatMigrationPlans } from "../../../intelligence/migration/migration-engine"
-import { graphTraversal } from "../../../intelligence/graph/graph-engine"
-// The MCP surface reuses the EXACT components the editor surface uses — one
-// truth, two doors, no reimplementation. `bb_analyze` impact aggregates the same
-// canonical calculator (computeImpact + its declared budget) as `bb_impact`, so
-// the two doors cannot disagree.
-import { computeImpact, IMPACT_BUDGET } from "../../../lsp/impact"
 // The ONE owner of the evidence-tier vocabulary and derivation. The agent
 // door CALLS it. It used to carry a drifted copy of the rule — see the
 // `tierFor` delegation in bb_graph below for the shape of
@@ -65,14 +59,22 @@ import {
   TARGET_REQUIRED_MODES,
   FILE_DISAMBIGUATION_MODES,
   DEPTH_MODES,
-  ANALYZE_DEFAULT_MAX_DEPTH,
-  ANALYZE_MIN_DEPTH,
-  ANALYZE_MAX_DEPTH,
-  depthRefusal,
+  isRetiredMode,
+  retiredModeRefusal,
 } from "./contract"
 
 export const handler: ToolHandler = async (args, { projectId }) => {
     const mode = String(args.mode ?? "")
+    // ANLZ-016 — THE RETIREMENT GUARD.
+    //
+    // Four modes were cut because they duplicated a sibling tool and answered it
+    // less completely. The MCP/CLI boundary normally refuses an unknown enum
+    // value before this function runs, so this guard is what answers a caller
+    // that reaches the handler directly (in-process, a host that validates
+    // loosely, or the gate that asserts the retirement). It exists so that the
+    // HELPFUL refusal is a property of the tool rather than of one transport:
+    // a caller learns WHICH door answers their question and WHY this one stopped.
+    if (isRetiredMode(mode)) return textResult(retiredModeRefusal(mode), true)
     // ANLZ-005: `includeTests` was READ below but was absent from this set and
     // from the schema, so validation rejected it before the handler could ever
     // see it — the line was dead and the engine could never be told to include
@@ -82,7 +84,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     // ask to see it, is an undisclosed filter; the parameter is now declared,
     // validated and documented rather than deleted, because the engine already
     // implements it and the exclusion is otherwise one-way.
-    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests", "maxDepth", "file"])
+    //
+    // ANLZ-016 removed `maxDepth` and `file` from this set WITH the four modes
+    // that were the only ones taking them. Leaving them here would accept a
+    // parameter that every surviving mode then refuses — the same defect shape
+    // as ANLZ-001 in the other direction.
+    const allowed = new Set(["mode", "target", "filePath", "limit", "includeTests"])
     // `limit` is ONE parameter with ONE meaning: the most items this answer
     // returns. For dependencies it is files, for the test-intel modes entries,
     // and for the graph modes EDGES PER DIRECTION — because a caller who
@@ -152,39 +159,24 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     if (args.includeTests !== undefined && typeof args.includeTests !== "boolean") {
       return textResult(`bb_analyze ${mode}: includeTests must be a boolean`, true)
     }
-    // ANLZ-002: the walk depth was hardcoded 3 and declared nowhere, while
-    // bb_graph defaults to 5 on the same engine and index — so the two doors
-    // answered the same name differently and a caller could not see which depth
-    // they had or ask for another. It is a declared parameter now, bounded to
-    // the range the engine itself accepts, and refused rather than clamped so
-    // the `depthCap` on the answer always means the depth that was asked for.
-    if (args.maxDepth !== undefined && !DEPTH_MODES.has(mode)) {
-      return textResult(
-        `bb_analyze ${mode}: maxDepth does not apply to this mode — the graph walk runs for callers, callees and trace only (mode impact publishes its own depthCap from the canonical impact walk). Refusing it rather than ignoring it.`,
-        true,
-      )
-    }
-    if (args.maxDepth !== undefined) {
-      const requested = Number(args.maxDepth)
-      if (!Number.isInteger(requested) || requested < ANALYZE_MIN_DEPTH || requested > ANALYZE_MAX_DEPTH) {
-        return textResult(depthRefusal(mode, args.maxDepth), true)
-      }
-    }
-    const walkDepth = args.maxDepth !== undefined ? Number(args.maxDepth) : ANALYZE_DEFAULT_MAX_DEPTH
-    // SYS-010: `file` names WHICH copy of an ambiguous name to walk. Its absence
-    // was a contradiction — the graph engine's own unknowns text tells the caller
-    // to "Re-ask with `file` to name another copy", bb_graph and bb_impact both
-    // accept it, and bb_analyze refused it. A remediation a tool will not honour
-    // is worse than none, because the caller follows it and hits a refusal.
-    if (args.file !== undefined && !FILE_DISAMBIGUATION_MODES.has(mode)) {
-      return textResult(
-        `bb_analyze ${mode}: file does not apply to this mode — it disambiguates WHICH copy of a name to walk, on callers, callees and trace. Refusing it rather than ignoring it.`,
-        true,
-      )
-    }
-    if (args.file !== undefined && typeof args.file !== "string") {
-      return textResult(`bb_analyze ${mode}: file must be a string (a project-relative or absolute path)`, true)
-    }
+    // ANLZ-016: the `maxDepth` and `file` handling that lived here is GONE with
+    // the four modes that were the only ones taking either parameter.
+    //
+    // ANLZ-002 made depth a declared, parameterised bound so `bb_analyze callers`
+    // and `bb_graph` could not disagree on a default question; SYS-010 made `file`
+    // a declared parameter so the tool would honour the remediation its own
+    // engine published. Both rows are still satisfied — by the door that owns
+    // those questions now. `bb_graph` takes `maxDepth` and `file`, defaults depth
+    // to the same 5, and publishes the same `depthCap`/`rootMatch`/`crossCopy`
+    // declaration. Deleting a duplicate must not delete the CONTRACT, and it does
+    // not: it moves the parameter to the mode that keeps the answer.
+    //
+    // A parameter still declared here but accepted by no surviving mode would be
+    // the ANLZ-001 defect in mirror image — so `maxDepth` and `file` are absent
+    // from `allowed` too, and an attempt to pass one is refused as irrelevant by
+    // the generic check above rather than half-accepted.
+    void DEPTH_MODES
+    void FILE_DISAMBIGUATION_MODES
     if (TARGET_REQUIRED_MODES.has(mode) && !target.trim())
       return textResult(`bb_analyze ${mode} requires a non-empty target`, true)
 
@@ -259,183 +251,6 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return map
     }
 
-    if (mode === "callers" || mode === "callees" || mode === "trace") {
-      // Not-found used to THROW out of the handler, so three of the five
-      // target modes answered a missing symbol with `isError: true` and a bare
-      // text line while the other two returned JSON with `found: false`. An
-      // agent branching on `found` got an exception instead of a value, and
-      // neither branch carried a remediation. The declared shape is the same
-      // for all five, and the key set does not change with the result.
-      let result
-      try {
-        // This walk keeps a wall-clock ceiling EXPLICITLY, because the engine's
-        // default applies none (graph-engine's DEFAULT_WALK_TIME_BUDGET_MS is 0:
-        // a bound there sampled the default answer without bounding its
-        // latency).
-        // `mode=trace` on a hub is the walk that motivated a clock bound at
-        // all — measured at 613 s before one existed — so the ceiling stays
-        // here, at this mode's own declared value, instead of being inherited by
-        // every other door from a constant they never asked for. When it fires
-        // the answer carries `timeBudgetExhausted: true` in its graph summary,
-        // so the sample is declared rather than silent.
-        result = await graphTraversal(projectId as any, target, {
-          direction: mode === "trace" ? "both" : mode,
-          // ANLZ-002: declared, parameterised, and defaulted to the same value
-          // bb_graph uses so the two doors agree on a default question.
-          maxDepth: walkDepth,
-          // The copy to walk, when the caller named one — the argument the
-          // engine's own ambiguity remediation tells them to pass.
-          ...(args.file !== undefined ? { rootFile: String(args.file) } : {}),
-          timeBudgetMs: ANALYZE_GRAPH_WALK_CEILING_MS,
-        })
-      } catch {
-        return withFreshness(
-          {
-            mode,
-            target: echo(target),
-            found: false,
-            // The reason must name the ACTUAL cause. When a `file`
-            // disambiguator was supplied and no copy of the name lives in it,
-            // the symbol is not "absent from the index" — it is absent from
-            // THAT FILE, and there may be hundreds of copies elsewhere. Telling
-            // the caller to "check the spelling" of a name with 223 indexed
-            // copies sends them to fix a non-problem.
-            notFoundReason: args.file !== undefined ? "absent-in-file" : "absent",
-            reason:
-              args.file !== undefined
-                ? `bb_analyze ${mode}: no copy of '${echo(target)}' is stored in the file '${echo(String(args.file))}' — so there is nothing to walk there. This is NOT "the symbol does not exist": the name may be indexed in other files. Re-ask without \`file\` to see which copy a gravity tie-break picks, or name a file the symbol is actually declared in (the ambiguity text lists them).`
-                : `bb_analyze ${mode}: symbol '${echo(target)}' is not in the indexed graph — no caller or callee set exists for it (this is a declared absence, not an empty answer). Index the project (bb index), or check the spelling.`,
-            root: null,
-            rootCandidates: 0,
-            // No root, so no step: null, not a guess.
-            rootMatch: null,
-            callers: [],
-            callees: [],
-            nodes: {},
-            // The key set must not change with the result, or every consumer
-            // has to branch on presence before it can read a field.
-            summary: {
-              totalCallers: 0,
-              totalCallees: 0,
-              maxDepthReached: 0,
-              // ANLZ-002: the declared depth CAP is the depth that was ASKED
-              // for, even when the walk never ran, so a not-found answer states
-              // the same bound a found answer does. It used to be 0, which is
-              // not a bound anyone requested — it read as "depth zero" rather
-              // than "no walk happened at depth 3".
-              maxDepth: walkDepth,
-              crossLanguageEdges: 0,
-              truncated: false,
-              edgeLimit: 0,
-              cappedQueries: 0,
-              callersIfUncapped: null,
-              calleesIfUncapped: null,
-              totalsAreLowerBounds: false,
-              dedupedAtToolLayer: { cascadeRepeatsCollapsed: 0, spellingVariantsCollapsed: 0 },
-              // Declare the walk bound even for a declared absence, so the
-              // not-found summary has the same bound fields as a found answer
-              // (F-001). No walk ran, so the budget was not exhausted.
-              timeBudgetMs: ANALYZE_GRAPH_WALK_CEILING_MS,
-              timeBudgetExhausted: false,
-            },
-            provenance: makeProvenance({
-              evidenceClass: "unknown",
-              engine: "graph@intelligence",
-              engineVersion: "m10.02",
-              projectId,
-              source: "brain_symbol",
-              limitations: ["The target does not exist in the index, so no relationship set was computed. Nothing is claimed about what depends on it."],
-              unknowns: ["target-not-found"],
-            }),
-          },
-          [],
-          { scope: { kind: "dir" } },
-        )
-      }
-      // ── the response page ──────────────────────────────────────────────
-      // Three things were wrong with the wire shape, all measured on the
-      // corpus and on bb's own src:
-      //
-      //   1. NO PAGE. `limit` was refused here, so a high-fan-in symbol
-      //      returned everything: 87,038 bytes (~24k tokens) for one `callers`
-      //      call, 89,929 for `trace`.
-      //   2. PER-EDGE DECORATION. Every edge carried a `metadata.enrichment`
-      //      block (role / layerFlow / criticality / frequency) that no tool
-      //      page documents and no caller can cite — 64 of 64 edges, and the
-      //      bulk of the payload. `evidenceClass` IS documented, so it stays.
-      //   3. ABSOLUTE PATHS. `nodes[].filePath` embedded the checkout's
-      //      absolute path 59 times in one answer, so the same question
-      //      returns different bytes on a different machine and no two answers
-      //      can be diffed or cached.
-      // 25, not 50: measured per-edge payload is ~800 bytes pretty-printed
-      // (from / to / rowId / callSite / evidenceClass, all of which are load-
-      // bearing), so 50 edges is ~56 KB ≈ 15k tokens before the caller has
-      // read a line of it. 25 edges is ~28 KB — enough to see the SHAPE of a
-      // fan-in, which is what the question is usually for — and the true
-      // count is in `summary.callersIfUncapped` / `calleesIfUncapped`, so a
-      // caller who needs the rest passes `limit`.
-      const GRAPH_EDGE_PAGE = 25
-      const edgeLimit = args.limit != null ? Number(args.limit) : GRAPH_EDGE_PAGE
-      const fullCallers = ((result as any).callers ?? []) as any[]
-      const fullCallees = ((result as any).callees ?? []) as any[]
-      // The enrichment block is the indexer's internal inference. Dropping it
-      // from THIS surface is not a contract change: it was never in the
-      // registry description, the schema, or any tool page.
-      const trim = (e: any) => (e?.metadata?.enrichment ? { ...e, metadata: { evidenceClass: e.metadata.evidenceClass } } : e)
-      const pageCallers = fullCallers.slice(0, edgeLimit).map(trim)
-      const pageCallees = fullCallees.slice(0, edgeLimit).map(trim)
-      // Nodes are rebuilt from the RETURNED edges plus the root, so the
-      // payload contains exactly what the answer cites.
-      const allNodes = (result as { nodes: Record<string, any> }).nodes ?? {}
-      const nodeIds = new Set<string>([result.root?.id])
-      for (const e of [...pageCallers, ...pageCallees]) {
-        if (e.from) nodeIds.add(e.from)
-        if (e.to) nodeIds.add(e.to)
-      }
-      const nodes: any[] = []
-      for (const id of nodeIds) {
-        const n = allNodes[id]
-        if (n) nodes.push({ ...n })
-      }
-      // `file` is the project-relative path and is what the answer cites.
-      // `filePath` was the absolute one: it is dropped AFTER freshness is
-      // resolved from it, so the envelope is unaffected.
-      for (const n of nodes) delete n.filePath
-      // The root carried its own absolute `filePath` outside the nodes map, so
-      // one checkout path survived the trim above.
-      const rootNode: any = (result as any).root ? { ...(result as any).root } : null
-      if (rootNode) delete rootNode.filePath
-      const freshable = nodes.filter((n) => !n.isExternal)
-      return withFreshness(
-        {
-          ...(result as unknown as Record<string, unknown>),
-          mode,
-          target,
-          found: true,
-          root: rootNode ?? (result as any).root,
-          callers: pageCallers,
-          callees: pageCallees,
-          nodes: Object.fromEntries(nodes.map((n) => [n.id, n])),
-          summary: {
-            ...(result as any).summary,
-            // What was returned against what the traversal found.
-            // `callersIfUncapped` / `calleesIfUncapped` above are the
-            // traversal's own bounded count, so "showing 50 of 390" is a real
-            // pair of numbers whenever a cap fired.
-            returnedCallers: pageCallers.length,
-            returnedCallees: pageCallees.length,
-            pageEdgeLimit: edgeLimit,
-            pageTruncated: pageCallers.length < fullCallers.length || pageCallees.length < fullCallees.length,
-          },
-        } as Record<string, unknown>,
-        freshable.map((n) => ({ filePath: allNodes[n.id]?.filePath ?? n.file })),
-        {
-          onRows: (statuses) => {
-            for (const n of freshable) n.stale = statuses.get(allNodes[n.id]?.filePath || n.file) !== "fresh"
-          },
-        },
-      )
-    }
     if (mode === "dependencies") {
       // The scope is normalized ONCE, here, and the NORMALIZED value goes to
       // both the engine and the denominator. Previously the engine stripped
@@ -543,49 +358,6 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         (report.breakdown ?? []).map((b) => ({ fileId: relIds.get(b.file) ?? null })),
         { onRows: (statuses) => { for (const b of report.breakdown as any[]) b.stale = statuses.get(relIds.get(b.file) ?? "") !== "fresh" } },
       )
-    }
-    if (mode === "impact") {
-      // ONE impact calculator. The report aggregates the SAME
-      // canonical walk bb_impact and the editor use (computeImpact: callers
-      // direction, declared budget 200 nodes / depth 5, truncation + declared
-      // total) — the file-level risk aggregation is layered on top, never a
-      // second math. The depth cap and depth actually reached are DECLARED
-      // fields, so the old silent depth-3 undercount (5 files while claiming
-      // truncated:false, dropping real dependents) is impossible.
-      const rep = await canonicalImpactReport(raw, projectId as any, target)
-      // Not-found reports carry an empty freshness block, as before — the
-      // shared envelope over zero rows IS that block, so no special case.
-      const affected = rep.found ? ((rep as any).affectedFiles as Array<{ file: string }>) : []
-      const rows = affected.map((a) => ({ fileId: relToFileId().get(a.file) ?? null }))
-      const detail = rows.length ? resolveRowsFreshnessDetailed(raw, projectId as any, rows) : null
-      const statuses = detail?.statuses ?? new Map<string, string>()
-      for (const a of affected as any[]) a.stale = statusFor(statuses, a.file) !== "fresh"
-      const freshness = detail
-        ? buildStalenessEnvelope(detail.summary, { kind: "dir" })
-        : buildStalenessEnvelope({ fresh: 0, stale: 0, missing: 0, staleRatio: 0, freshnessMode: "complete" } as any, { kind: "dir" })
-      // ONE bounded envelope, summary FIRST: bb_impact and bb_analyze mode=impact
-      // publish the same declared bounds from the same canonical walk, so they
-      // order them the same way (a host cap must not be able to remove the
-      // declaration from one door but not the other).
-      const summary = {
-        truncated: rep.truncated,
-        truncationReason: rep.truncationReason,
-        truncationReasons: rep.truncated && rep.truncationReason ? [String(rep.truncationReason)] : [],
-        target: rep.target,
-        found: rep.found,
-        depthCap: rep.depthCap,
-        nodeBudget: rep.nodeBudget,
-        depthReached: rep.depthReached,
-        totalSymbols: rep.totalSymbols,
-        totalSymbolsIfKnown: rep.totalSymbolsIfKnown,
-        directSymbols: rep.directSymbols,
-        transitiveFiles: rep.transitiveFiles,
-        crossLanguageFiles: rep.crossLanguageFiles,
-        unresolvedEdges: rep.unresolvedEdges,
-        riskLevel: rep.riskLevel,
-        freshness,
-      }
-      return boundedResult(summary, rep as unknown as Record<string, unknown>)
     }
     if (mode === "test_mapping") {
       const report = await testMapping(projectId as any, {

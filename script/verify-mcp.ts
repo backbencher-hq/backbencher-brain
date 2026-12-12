@@ -117,9 +117,39 @@ try {
   const selectText = (selectRes.content ?? []).map((c: any) => c.text ?? "").join("\n")
   check("bb_search symbol mode extracts the symbol", selectText.includes("handleRequest") && selectText.includes("src/app.ts"), selectText.slice(0, 140))
 
-  const relRes: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "callees", target: "handle" } })
+  // ANLZ-016 — THIS CHECK WAS PASSING ON ITS OWN REFUSAL TEXT.
+  //
+  // It called `bb_analyze {mode:"callees"}` and asserted
+  // `relText.includes('"callees"')`. ANLZ-016 RETIRED `callees` as a duplicate of
+  // `bb_graph`, and the retirement message quotes the word: `mode "callees" was
+  // RETIRED … Use bb_graph with {"symbol":"<name>","direction":"callees"}`. So the
+  // assertion was satisfied by an ERROR answer, and this gate printed
+  // `MCP VERIFY: ALL PASS` for a call the tool refused — measured: exit 0 here
+  // while the same call through the CLI exited 1. That is §0.3's exact defect
+  // ("a gate that passes on its own refusal text, exits 0 on failure").
+  //
+  // Two fixes, and the second is the one that keeps it honest:
+  //  1. exercise a SERVING mode and assert a VALUE a refusal cannot produce —
+  //     `stats` answers `symbols=<n>`, and `<n>` is a digit, not a quoted name.
+  //  2. assert the RETIREMENT through this same stdio door with `isError` and the
+  //     named sibling — never on the mode word alone, which is what fooled the
+  //     old check. This is also ANLZ-016's proof that the boundary hook speaks at
+  //     the real MCP transport rather than only in-process.
+  const relRes: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "stats" } })
   const relText = (relRes.content ?? []).map((c: any) => c.text ?? "").join("\n")
-  check("bb_analyze returns callees", relText.includes('"callees"'), relText.slice(0, 140))
+  check(
+    "bb_analyze stats returns counts (a VALUE, not a quoted mode name)",
+    relRes.isError !== true && /"symbols":\s*\d+/.test(relText),
+    relText.slice(0, 140),
+  )
+
+  const retiredRes: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "callees", target: "handle" } })
+  const retiredText = (retiredRes.content ?? []).map((c: any) => c.text ?? "").join("\n")
+  check(
+    "bb_analyze REFUSES the retired `callees` mode and names bb_graph",
+    retiredRes.isError === true && retiredText.includes("bb_graph") && retiredText.includes("RETIRED"),
+    retiredText.slice(0, 200),
+  )
 
   const askRes: any = await client.callTool({ name: "bb_ask", arguments: { query: "how does the request handler respond" } })
   const askText = (askRes.content ?? []).map((c: any) => c.text ?? "").join("\n")

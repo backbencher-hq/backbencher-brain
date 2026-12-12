@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { ToolDescriptor } from "../types"
-import { ANALYZE_MODES, LIMIT_RULES, limitDefaultsLine, ANALYZE_DEFAULT_MAX_DEPTH, ANALYZE_MIN_DEPTH, ANALYZE_MAX_DEPTH } from "./contract"
+import { ANALYZE_MODES, LIMIT_RULES, limitDefaultsLine, RETIRED_MODES, retiredModeRefusal, TARGET_MODES, FILEPATH_MODES } from "./contract"
 
 
 /**
@@ -53,31 +53,58 @@ function withLimits(
   })
 }
 
+/**
+ * ANLZ-016 — the retirement notice, DERIVED from RETIRED_MODES so the schema
+ * cannot describe a different cut from the one the handler enforces.
+ *
+ * It sits in the `mode` property's description because that is what an agent
+ * reads when it is choosing a mode. The boundary hook in tool-validation.ts
+ * answers a caller who already TYPED a retired mode; this answers the caller who
+ * is still deciding. Both read the same table.
+ */
+const RETIRED_NOTICE =
+  Object.keys(RETIRED_MODES).length === 0
+    ? ""
+    : " ANLZ-016 RETIRED FOUR MODES — " +
+      Object.entries(RETIRED_MODES)
+        .map(([mode, r]) => `\`${mode}\` (use ${r.use})`)
+        .join("; ") +
+      ". Each duplicated a sibling tool and answered it less completely. The surviving modes are exactly the questions no other tool answers, and the test-intel modes are the ONLY door to test linkage in this tool set."
+
 export const descriptor: ToolDescriptor = {
     name: "bb_analyze",
-    description: "Unified evidence-backed analysis over graph relationships, dependencies, project statistics, complexity, impact, and test intelligence. Select exactly one mode. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned (edges per direction for callers/callees/trace, files for dependencies, entries for the test modes, the same everywhere) and the answer reports what it returned against what exists, so a page is never read as the whole set. callers/callees/trace/impact share the graph engine's owner-cascade semantics — a relationship stored against a class member is attributed to the owner class — and every edge states which it was through `targetMatch`. WHICH symbol the name resolved to is declared as well: `rootMatch` is `exact`, `exact-any-kind` or `containment`, and `containment` means the answer is about a symbol whose name CONTAINS the one asked for, or differs only in case — `found: true` on its own does not mean the name was itself a symbol. Locations are project-relative. Per-mode parameters: target applies to callers, callees, trace, complexity, impact, and test_impact; filePath scopes dependencies, test_mapping, test_gaps, and test_quality to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; limit applies to callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality and is refused elsewhere; stats is always project-wide. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed.",
-    inputSchema: { type: "object", properties: { mode: { type: "string", enum: ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"], description: "analysis mode" }, target: { type: "string", description: "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, maxDepth: { type: "number", description: `How many hops the call-graph walk goes for callers, callees and trace. DEFAULT ${ANALYZE_DEFAULT_MAX_DEPTH} — the same default bb_graph uses, because it is the same engine over the same index and two doors must not disagree on a default question (measured on SampleApp, \`dispose\` answers 195 callers at depth 3 and 238 at depth 5). Range ${ANALYZE_MIN_DEPTH}-${ANALYZE_MAX_DEPTH}, matching the engine; out of range is REFUSED rather than clamped so the \`depthCap\` on the answer always means the depth that was asked for. The answer publishes \`depthCap\`, \`maxDepthReached\` and \`depthCapped\`, so the depth a set was taken at is never inferred. Refused by name on every mode that does not walk. Deeper is NOT uniformly larger: the walk also has a 2,000 ms clock ceiling, so a depth-5 walk can hit the ceiling sooner and return fewer edges than depth 3 — \`truncated\`/\`truncationReasons\` say which bound fired.` }, file: { type: "string", description: "Disambiguates WHICH copy of a name to walk, on callers, callees and trace: a project-relative or absolute path, and the name must match within that file. When a name is stored many times (measured on SampleApp: 223 copies of `dispose`, 1,384 of `build`, 7,839 of `title`) the answer is about ONE copy chosen by a gravity tie-break, and its callers are NOT the name's callers. The answer always declares this — `rootMatch.requested`/`via`/`nameMatches` plus `picked` (which copy it answered about) and `disambiguatedBy` — and `summary.crossCopy` gives the cross-copy denominator. Pass `file` to ask about another copy; this is the same argument and the same declaration shape `bb_graph` and `bb_impact` publish, so one vocabulary describes the ambiguity at every door. Refused by name on every other mode." }, includeTests: { type: "boolean", description: "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
+    description: "Typed analysis over four questions no sibling tool answers: file dependency edges (`dependencies`), project inventory (`stats`), per-file cyclomatic complexity and coupling (`complexity`), and — uniquely in this tool set — TEST LINKAGE (`test_mapping`, `test_gaps`, `test_impact`, `test_quality`). Select exactly one mode. ANLZ-016 RETIRED this tool's four duplicate modes: `callers`/`callees`/`trace` now belong to `bb_graph` (same engine, same index, and a fuller page — measured on bettercap both doors declared 425 callers for `Run` while bb_graph returned 143 rows and this tool returned 25) and `impact` belongs to `bb_impact` (same canonical computeImpact walk: measured on `WiFi`, direct 8/8, total 40/40, identical root and the same 8 affected files, but bb_impact publishes all 40 symbol rows with per-edge evidence where this tool returned only a file rollup). The cut follows the owner's rule — a mode that copies another tool's question is removed, a unique one stays. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned — files for `dependencies`, entries for `test_mapping`/`test_gaps`, files for `test_quality` — and the answer reports what it returned against what exists, so a page is never read as the whole set. Per-mode parameters: `target` applies to `complexity` (a project-relative FILE PATH or directory prefix, never a symbol name) and `test_impact` (a symbol name); `filePath` scopes `dependencies`, `test_mapping`, `test_gaps` and `test_quality` to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; `limit` applies to `dependencies`, `test_mapping`, `test_gaps` and `test_quality` and is refused elsewhere; `stats` is always project-wide. A parameter accepted and silently ignored is a defect, and so is one advertised and refused. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed. For the per-symbol call graph use `bb_graph`; for bounded blast radius use `bb_impact`.",
+    inputSchema: { type: "object", properties: { mode: { type: "string", enum: [...ANALYZE_MODES], description: `The analysis mode — exactly one. Each surviving mode answers a question no sibling tool answers: dependencies (file-level import edges), stats (project inventory), complexity (per-file cyclomatic metrics and coupling), test_mapping / test_gaps / test_impact / test_quality (the ONLY test-linkage door in this tool set).${RETIRED_NOTICE}` }, target: { type: "string", description: "A symbol name for test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string." }, filePath: { type: "string", description: "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`." }, includeTests: { type: "boolean", description: "Restores test-file dependencies in mode `dependencies`, which filters them out by default (a test file is real coupling but not blast radius). Each row publishes `testFilesExcluded` so the exclusion is visible either way, and `summary.includeTests` states which set the rows are from. Refused by name on every other mode — the test-intel modes are about test files and take `filePath` instead." }, limit: { type: "number", description: `Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `${m} = ${LIMIT_RULES[m].unit}`).join(", ")}. Defaults: ${limitDefaultsLine()}. Accepted range per mode: ${ANALYZE_MODES.filter((m) => LIMIT_RULES[m].applies).map((m) => `1-${LIMIT_RULES[m].ceiling} for ${m}`).join(", ")}. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on ${ANALYZE_MODES.filter((m) => !LIMIT_RULES[m].applies).join(", ")} — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect.` } }, required: ["mode"] },
     mutability: "read",
     requiresIndex: true,
     modes: ANALYZE_MODES,
     // Every bb_analyze mode is a read path over the index — all carry
     // the staleness envelope on their output.
     freshnessModes: ANALYZE_MODES,
+    // ANLZ-016 — the boundary hook reads THIS map, and it is built from
+    // contract.ts's RETIRED_MODES with `retiredModeRefusal()`, so the message the
+    // MCP/CLI door speaks is the SAME sentence the handler speaks in-process and
+    // the same one the schema's `mode` description summarises. One author, one
+    // table, three readers — the opposite of ANLZ-001's three transcriptions.
+    retiredModes: Object.fromEntries(
+      Object.keys(RETIRED_MODES).map((mode) => [mode, retiredModeRefusal(mode)]),
+    ),
     aliases: [],
     deprecated: false,
     documentation: {
       category: "analysis",
       summary: "One typed analysis surface over the graph, the file graph, project counts, complexity, impact and test evidence. Every mode is bounded, declares its own bounds, and reports what it returned against what exists.",
       // The REAL defaults, per mode. A single number was wrong in every mode:
-      // 25 edges per direction for the graph modes, 20 files for dependencies,
-      // 50 entries for test_mapping/test_gaps, 50 files for test_quality.
+      // ANLZ-016: every line here is DERIVED from the contract table, because a
+      // hand-written default is a second transcription of one fact — the exact
+      // shape that produced ANLZ-001. `limit` in particular used to spell out
+      // "25 edges per direction (callers/callees/trace); …" by hand, and would
+      // have gone on advertising a retired mode after the cut.
       defaults: {
-        limit: "25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)",
-        target: "required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity",
-        filePath: "optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality",
+        limit: limitDefaultsLine(),
+        target: `required for ${[...TARGET_MODES].filter((m) => m !== "complexity").join(", ")}; optional file path or directory prefix for complexity`,
+        filePath: `optional path prefix (or an exact file) for ${[...FILEPATH_MODES].join(", ")}`,
         includeTests: "optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)",
-        file: "optional path, callers/callees/trace only; names which copy of an ambiguous symbol to walk",
-        maxDepth: `${ANALYZE_DEFAULT_MAX_DEPTH} hops (callers/callees/trace); accepted range ${ANALYZE_MIN_DEPTH}-${ANALYZE_MAX_DEPTH}`,
       },
       // ANLZ-001. These are DERIVED from LIMIT_RULES: an example can only carry a
   // `limit` when the table says the mode takes one, and the number is the mode's
@@ -88,15 +115,17 @@ export const descriptor: ToolDescriptor = {
   // hand-written example list is a second derivation of the limit contract, and
   // it drifted; this one cannot, because it is built from the same table the
   // handler refuses on.
+  // ANLZ-016: the four retired modes' examples are gone with the modes. Two of
+  // them (`callers`, `impact`) had been the long-standing published examples and
+  // one of those was the ANLZ-001 defect itself — the example list is now exactly
+  // the surviving surface, and `withLimits` still THROWS if an example names a
+  // mode the contract does not hold, which is how this list was caught still
+  // advertising `callers` moments after the cut.
   examples: withLimits([
-    { mode: "callers", target: "handleRequest" },
     { mode: "complexity", target: "src/api" },
     { mode: "test_quality" },
     { mode: "dependencies", filePath: "src/core" },
-    // was `{ mode: "impact", target: "handleRequest", limit: 50 }` — impact takes
-    // no page, so the corrected example drops the limit AND the example list now
-    // exercises impact without inventing a parameter for it.
-    { mode: "impact", target: "handleRequest" },
+    { mode: "test_impact", target: "handleRequest" },
   ]),
     },
 }

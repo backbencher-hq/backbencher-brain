@@ -1,8 +1,9 @@
 <!--
 Author: Muhammad Ishaq Khan
 
-WHAT THIS DOCUMENT IS — the prose reference for bb_analyze: what each of the eleven modes
-actually computes, where its numbers come from, and every declared bound.
+WHAT THIS DOCUMENT IS — the prose reference for bb_analyze: what each of the SEVEN surviving
+modes actually computes, where its numbers come from, and every declared bound. (It said "eleven"
+until ANLZ-016 removed four modes that duplicated bb_graph/bb_impact.)
 WHO IT IS FOR — callers who need the behaviour behind the generated
 docs/tools/bb_analyze.md contract page.
 EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_analyze/{descriptor,handler}.ts,
@@ -12,9 +13,42 @@ scripts named in the Verification section.
 
 # bb_analyze reference
 
-`bb_analyze` is one typed surface over five engines in `src/intelligence/`. It
-has eleven modes, and every one of them is **bounded** and says so: what it
+`bb_analyze` is one typed surface over three engines in `src/intelligence/`. It
+has **seven** modes, and every one of them is **bounded** and says so: what it
 returned, what exists, and whether the answer is the whole set.
+
+## What was removed, and why (ANLZ-016)
+
+This tool used to have eleven modes. Four were **cut** because each answered a
+question a sibling tool answers, and answered it less completely. The owner's
+rule is "if some mods are copy of others we need to cut, but unique no".
+
+| retired mode | use instead | the measurement behind the cut |
+| --- | --- | --- |
+| `callers` | `bb_graph {"direction":"callers"}` | bettercap, `Run`: **both doors declare 425** callers and the `rootMatch` is byte-identical, but `bb_graph` returned **143 rows** where this tool returned **25** |
+| `callees` | `bb_graph {"direction":"callees"}` | same symbol: both declare **375**, `bb_graph` returned 192 rows against this tool's 25 |
+| `trace` | `bb_graph {"direction":"both"}` | the union of the two directions `bb_graph` already returns — 425 callers / 375 callees at both doors |
+| `impact` | `bb_impact {"symbol":"<name>"}` | `WiFi`: direct **8/8**, total **40/40**, identical root, the **same 8 affected files** — but `bb_impact` publishes all **40 symbol rows with per-edge evidence**, where this tool returned only a file rollup |
+
+Two doors answering one question in two vocabularies is worse than a straight
+copy, because an agent that reads both learns nothing. That divergence is part
+of what the duplication WAS: this tool emitted fully-qualified
+`<projectId>:<file>:<name>:<line>` endpoints while `bb_graph` emitted
+`<file>:<name>:<line>`, so a naive string comparison of the two answers reports
+zero overlap on byte-identical edges even though both declared the same totals.
+
+**Removing a mode here was not a deletion of the contract.** `maxDepth` and
+`file` existed only to parameterise the graph walks, so they left with those
+modes rather than staying declared-but-always-refused. `bb_graph` accepts both,
+defaults depth to the same 5, and publishes the same `depthCap`, `rootMatch` and
+`crossCopy` declaration — which is where ANLZ-002's and SYS-010's contracts live
+now. A remedy for a retired mode is not silence, either: the MCP/CLI boundary
+answers a retired name with the sibling call to make, because a tool must be
+helpful, not forced.
+
+The seven that remain are exactly the questions nothing else in the suite
+answers — and the four test modes are the **only** door to test linkage in the
+whole sixteen-tool surface.
 
 The generated per-tool page is [`docs/tools/bb_analyze.md`](tools/bb_analyze.md);
 it is produced from the executable registry plus a curated block in
@@ -31,11 +65,9 @@ fixture.
 
 | Mode | Engine | Returns |
 | --- | --- | --- |
-| `callers` / `callees` / `trace` | `graph/graph-engine.ts` | Relationship edges for one symbol, and the nodes they cite |
 | `dependencies` | `analysis/dependencies.ts` | File→file edges, each labelled with how it was resolved |
 | `stats` | `analysis/project-stats.ts` | Project counts, including a per-language breakdown |
 | `complexity` | `analysis/complexity.ts` | Scope-correct metrics, each `{ value, available }` |
-| `impact` | the canonical `src/lsp/impact.ts` walk, aggregated | Blast radius with a file-level risk rollup |
 | `test_mapping` / `test_gaps` / `test_quality` / `test_impact` | `testing/test-intel.ts`, `testing/quality.ts` | Static test evidence, and its declared absence |
 
 There is **no `coupling` mode.** `analysis/coupling.ts` exists and is exercised
@@ -83,7 +115,6 @@ symbol the answer never named.
 
 | mode | unit | default |
 | --- | --- | --- |
-| `callers` / `callees` / `trace` | **edges per direction** | 25 |
 | `dependencies` | files | 20 |
 | `test_mapping` / `test_gaps` | entries / rows | 50 |
 | `test_quality` | files analysed **and returned** (`summary.returned` / `totalFiles` / `truncated`) | 50 |
@@ -133,7 +164,7 @@ repository's own `src`:
   internal branch's 10 ms** for the same symbol, to contribute 15 of 21 rows.
 
 At a 50-node budget that is seconds per target, and the recursion multiplies it:
-`mode:"callers" target:"push"` was measured at **613 seconds** for `trace`.
+a `trace` walk was measured at **613 seconds** on a hub (that mode is retired; `bb_graph` bounds the same walk with its own declared `timeBudgetMs`).
 
 **A bound that is declared but does not bound is the defect**, so there is now a
 wall-clock budget. It preserves every current answer exactly: a bound that fires
@@ -160,8 +191,8 @@ Emitting the same nine `NULL`s as literals took the statement to **828 ms**.
 | | before | after |
 |---|---|---|
 | one callee statement | 28,864 ms | **828 ms** |
-| `mode:"callees" target:"push"` | no answer in 30 s | 1,675 ms |
-| `mode:"callees" target:"getProjectStats"` | no answer in 45 s | 2,105 ms |
+| one callee walk of `push` | no answer in 30 s | 1,675 ms |
+| one callee walk of `getProjectStats` | no answer in 45 s | 2,105 ms |
 | all nine gate cases | four did not answer | **all ≤ 2,328 ms** |
 
 The query belongs to the graph engine, so `bb_graph` and `bb_impact` were on the
@@ -179,7 +210,7 @@ same 29-second floor. The behaviour gates in the Verification section cover it.
 This distinction was the most consequential defect in the tool's history. The
 wrapper caught *every* error and reported `found: false` with the limitation
 **"Target not found in the indexed graph"** — a false statement — for symbols
-that are indexed and that `mode:"callers"` answers for. On this repository's
+that are indexed and that `bb_graph direction:"callers"` answers for. On this repository's
 `src` that was **78 of 140 distinct symbol names** (98% of constants, 92% of
 type aliases, 83% of namespaces), including `ASTEngine` with **390 caller
 edges**, answered `found: false, riskLevel: "low", directSymbols: 0`.
@@ -309,7 +340,7 @@ available: false` — never a substituted number.
 **The scope is resolved, not guessed.** `target` is a file path: an exact
 `brain_file.relative_path` first, then a directory prefix on a segment boundary
 **at any depth, including a top-level directory**. Anything else is **refused**,
-naming the mistake and pointing at `mode:"callers"`.
+naming the mistake and pointing at `bb_graph direction:"callers"`.
 
 The prefix branch used to require a `/` in the target, so **every top-level
 directory was an invalid scope on every project**: `target: "ast"` was refused
@@ -350,10 +381,19 @@ Each metric covers the **whole scope**, and the report says how wide it is:
 - `depthOfInheritance` — **always unavailable.** Hierarchy analysis is not
   implemented and is not fabricated.
 
-## `impact`
+## `impact` — RETIRED (ANLZ-016)
 
-Change blast radius over the **canonical** `src/lsp/impact.ts` walk, so the
-numbers are identical to `bb_impact` by gate. The aggregation adds only what the
+**This mode no longer exists.** It was cut because it duplicated `bb_impact`:
+both run the SAME canonical `src/lsp/impact.ts` walk, and measured on bettercap
+for `WiFi` they agreed on direct **8**, total **40**, the root, and the same 8
+affected files — but `bb_impact` publishes all 40 symbol rows with per-edge
+evidence while this mode returned only a file rollup. Use
+`bb_impact {"symbol":"<name>"}`.
+
+The text below is kept because it documents what the aggregation DID, and
+`bb_impact`'s own page is the authority for the fields that survive. It is
+retained rather than deleted so a reader who lands here from an old answer
+learns what changed instead of meeting a 404 of the mind. The aggregation adds only what the
 report needs — a file-level rollup, a risk level, cross-language and
 unresolved-edge counts — all from the SAME traversal.
 
@@ -435,12 +475,12 @@ trust. That is the whole point of publishing the denominators.
 
 Every gate below runs from this checkout and was executed for this revision:
 
-- `npx tsx script/m13/verify-analyze-modes.ts` — all eleven modes, called through
+- `npx tsx script/m13/verify-analyze-modes.ts` — every mode, called through
   the validation → handler path, each asserted on a field only that mode produces;
   the declared refusals asserted as `isError` with the rule named.
 - `npx tsx script/m13/verify-analyze-handler.ts` — descriptor, validation layer
   and handler registry agree about modes, parameters, defaults and aliases.
-- `npx tsx script/m13/verify-analyze-e2e-corpus.ts` — the same eleven modes over
+- `npx tsx script/m13/verify-analyze-e2e-corpus.ts` — the same modes over
   a real MCP stdio session and the CLI source entry, plus the rake/graphql-js
   corpus legs.
 - `npx tsx script/m13/verify-analyze-docs.ts` — this page, the generated page and

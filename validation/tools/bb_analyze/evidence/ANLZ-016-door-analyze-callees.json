@@ -1,0 +1,917 @@
+{
+  "root": {
+    "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+    "name": "Run",
+    "symbolType": "method",
+    "file": "session/session.go",
+    "line": 461,
+    "lineEnd": 511,
+    "language": "go",
+    "complexity": 12,
+    "isExternal": false
+  },
+  "rootCandidates": 2,
+  "rootMatch": "exact",
+  "rootResolution": {
+    "requested": "Run",
+    "via": "exact",
+    "nameMatches": 2,
+    "picked": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "name": "Run",
+      "file": "session/session.go",
+      "line": 461
+    },
+    "disambiguatedBy": "gravity"
+  },
+  "callers": [],
+  "callees": [
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:TrimRight",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 462
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:TrimRight:calls:462",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:ReplaceAllString",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 466
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:ReplaceAllString:calls:466",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:parseEnvTokens",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 469
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:parseEnvTokens:calls:469",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Parse",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 476
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Parse:calls:476",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Exec",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 477
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Exec:calls:477",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Handlers",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 483
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Handlers:calls:483",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Parse",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 484
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Parse:calls:484",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Exec",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 485
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Exec:calls:485",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Prompt",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 487
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Prompt:calls:487",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Set",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 490
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Set:calls:490",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Refresh",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 491
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Refresh:calls:491",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Eval",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 500
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Eval:calls:500",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Run",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 501
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Run:calls:501",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:UnkCmdCallback",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 506
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:UnkCmdCallback:calls:506",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:Errorf",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 510
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Errorf:calls:510",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443",
+      "relationshipType": "calls",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 499
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:parseCapletCommand:calls:499",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:BOLD",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 510
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:BOLD:uses:510",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "ext:RESET",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 510
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:RESET:uses:510",
+      "sourceMatch": "exact",
+      "targetBasis": "unresolved",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/prompt.go:PromptVariable:13",
+      "relationshipType": "uses",
+      "confidence": 0.6,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 490
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:PromptVariable:uses:490",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:reCmdSpaceCleaner:43",
+      "relationshipType": "uses",
+      "confidence": 1,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 466
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:reCmdSpaceCleaner:uses:466",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:CoreHandlers:91",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 475
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:CoreHandlers:uses:475",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Modules:86",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 482
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Modules:uses:482",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Env:76",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 490
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Env:uses:490",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:UnkCmdCallback:94",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 506
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:UnkCmdCallback:uses:506",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "references",
+      "confidence": 0.95,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 461
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461:Session:references:461",
+      "sourceMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "reference_qualified"
+      }
+    }
+  ],
+  "nodes": {
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "name": "Run",
+      "symbolType": "method",
+      "file": "session/session.go",
+      "line": 461,
+      "lineEnd": 511,
+      "language": "go",
+      "complexity": 12,
+      "isExternal": false,
+      "stale": false
+    },
+    "ext:TrimRight": {
+      "id": "ext:TrimRight",
+      "name": "TrimRight",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:ReplaceAllString": {
+      "id": "ext:ReplaceAllString",
+      "name": "ReplaceAllString",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:parseEnvTokens": {
+      "id": "ext:parseEnvTokens",
+      "name": "parseEnvTokens",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Parse": {
+      "id": "ext:Parse",
+      "name": "Parse",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Exec": {
+      "id": "ext:Exec",
+      "name": "Exec",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Handlers": {
+      "id": "ext:Handlers",
+      "name": "Handlers",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Prompt": {
+      "id": "ext:Prompt",
+      "name": "Prompt",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Set": {
+      "id": "ext:Set",
+      "name": "Set",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Refresh": {
+      "id": "ext:Refresh",
+      "name": "Refresh",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Eval": {
+      "id": "ext:Eval",
+      "name": "Eval",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Run": {
+      "id": "ext:Run",
+      "name": "Run",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:UnkCmdCallback": {
+      "id": "ext:UnkCmdCallback",
+      "name": "UnkCmdCallback",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:Errorf": {
+      "id": "ext:Errorf",
+      "name": "Errorf",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:parseCapletCommand:443",
+      "name": "parseCapletCommand",
+      "symbolType": "function",
+      "file": "session/session.go",
+      "line": 443,
+      "lineEnd": 459,
+      "language": "go",
+      "complexity": 3,
+      "isExternal": false,
+      "stale": false
+    },
+    "ext:BOLD": {
+      "id": "ext:BOLD",
+      "name": "BOLD",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "ext:RESET": {
+      "id": "ext:RESET",
+      "name": "RESET",
+      "symbolType": "external",
+      "file": "",
+      "line": 0,
+      "lineEnd": 0,
+      "language": "unknown",
+      "complexity": 0,
+      "isExternal": true
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/prompt.go:PromptVariable:13": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/prompt.go:PromptVariable:13",
+      "name": "PromptVariable",
+      "symbolType": "constant",
+      "file": "session/prompt.go",
+      "line": 13,
+      "lineEnd": 13,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:reCmdSpaceCleaner:43": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:reCmdSpaceCleaner:43",
+      "name": "reCmdSpaceCleaner",
+      "symbolType": "variable",
+      "file": "session/session.go",
+      "line": 43,
+      "lineEnd": 43,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:CoreHandlers:91": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:CoreHandlers:91",
+      "name": "CoreHandlers",
+      "symbolType": "property",
+      "file": "session/session.go",
+      "line": 91,
+      "lineEnd": 91,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Modules:86": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Modules:86",
+      "name": "Modules",
+      "symbolType": "property",
+      "file": "session/session.go",
+      "line": 86,
+      "lineEnd": 86,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Env:76": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Env:76",
+      "name": "Env",
+      "symbolType": "property",
+      "file": "session/session.go",
+      "line": 76,
+      "lineEnd": 76,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:UnkCmdCallback:94": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:UnkCmdCallback:94",
+      "name": "UnkCmdCallback",
+      "symbolType": "property",
+      "file": "session/session.go",
+      "line": 94,
+      "lineEnd": 94,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "name": "Session",
+      "symbolType": "struct",
+      "file": "session/session.go",
+      "line": 72,
+      "lineEnd": 99,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    }
+  },
+  "provenance": {
+    "truncated": true,
+    "sampled": false,
+    "unknowns": [
+      "root-scope: 2 stored symbols carry the name \"Run\" and this answer is about ONE of them (session/session.go:461). Its edge sets are that copy's dependents, not the name's: across 2 measured copies there are 3 incoming rows of the searched kinds, of which this copy accounts for 1. The copies are separate declarations and their callers are NOT interchangeable, so do not read these totals as the name's. Re-ask with `file` to name another copy."
+    ],
+    "evidenceClass": "inferred",
+    "engine": "graph@intelligence",
+    "engineVersion": "m10.02",
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "source": "brain_relationship",
+    "limitations": [
+      "Traversal is bounded and unresolved external nodes cannot be recursively traversed.",
+      "provenance.evidenceClass is `inferred` for the ANSWER, not for every edge: root resolution, the owner cascade, the noise policy and any cap are constructions over stored rows, so the whole object cannot claim `structural` even when each returned edge carries a stored row. Per-row evidence is on `edge.tier` (a stored `calls` row is `structural`)."
+    ]
+  },
+  "summary": {
+    "totalCallers": 0,
+    "totalCallees": 375,
+    "maxDepthReached": 4,
+    "maxDepth": 5,
+    "depthCapped": true,
+    "timeBudgetMs": 2000,
+    "timeBudgetExhausted": false,
+    "noiseFiltered": {
+      "callers": 0,
+      "callees": 0
+    },
+    "unattributed": {
+      "callers": 0,
+      "callees": 0,
+      "maxConfidence": null,
+      "note": null
+    },
+    "crossLanguageExcluded": {
+      "callers": 0,
+      "callees": 0
+    },
+    "crossLanguageEdges": 0,
+    "truncated": true,
+    "truncationReason": "callee-site-limit-at-depth+callee-budget-exhausted",
+    "truncationReasons": [
+      "callee-site-limit-at-depth",
+      "callee-budget-exhausted"
+    ],
+    "filterNarrowed": false,
+    "filterReason": null,
+    "edgeLimit": 200,
+    "maxEdges": 1000,
+    "totalEdgeLimitReached": false,
+    "cappedQueries": 1,
+    "callersIfUncapped": null,
+    "calleesIfUncapped": null,
+    "totalsAreLowerBounds": true,
+    "exactCallers": 0,
+    "cascadedCallers": 0,
+    "exactCallees": 25,
+    "cascadedCallees": 0,
+    "deeperCallers": 0,
+    "deeperCallees": 350,
+    "callerBudget": 50,
+    "calleeBudget": 50,
+    "callerBudgetExhausted": false,
+    "calleeBudgetExhausted": true,
+    "edgesByType": {
+      "calls": 160,
+      "uses": 95,
+      "references": 84,
+      "instantiates": 9,
+      "contains": 25,
+      "mixes_in": 2
+    },
+    "relationshipTypesUsed": [
+      "calls",
+      "extends",
+      "implements",
+      "uses",
+      "instantiates",
+      "overrides",
+      "contains",
+      "references",
+      "imports",
+      "exports",
+      "decorates",
+      "renders",
+      "mixes_in",
+      "part_of"
+    ],
+    "edgeKindPriority": [
+      "calls",
+      "instantiates",
+      "extends",
+      "implements",
+      "mixes_in",
+      "renders",
+      "overrides",
+      "decorates",
+      "uses",
+      "references",
+      "imports",
+      "exports",
+      "contains",
+      "part_of"
+    ],
+    "edgesInBothDirections": 0,
+    "dedupedAtToolLayer": {
+      "cascadeRepeatsCollapsed": 32,
+      "spellingVariantsCollapsed": 0
+    },
+    "scope": {
+      "aggregation": "single-copy",
+      "ambiguousCrossCopies": true
+    },
+    "crossCopy": {
+      "nameMatches": 2,
+      "copiesMeasured": 2,
+      "copiesMeasuredCapped": false,
+      "callersAcrossCopies": 3,
+      "pickedCallers": 1,
+      "pickedRank": 2
+    },
+    "returnedCallers": 0,
+    "returnedCallees": 25,
+    "pageEdgeLimit": 25,
+    "pageTruncated": true
+  },
+  "mode": "callees",
+  "target": "Run",
+  "found": true,
+  "freshness": {
+    "fresh": 2,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

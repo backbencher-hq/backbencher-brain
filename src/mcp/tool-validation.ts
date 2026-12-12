@@ -85,6 +85,22 @@ export function validateToolArguments(descriptor: ToolDescriptor, args: unknown)
   for (const required of descriptor.inputSchema.required ?? []) {
     if (!(required in object) || object[required] === undefined || object[required] === null) throw new Error(`${descriptor.name}: missing required option: ${required}`)
   }
+  // ANLZ-016 — A RETIRED MODE IS ANSWERED, NOT JUST REJECTED.
+  //
+  // The enum check below says `mode must be one of: …`, which is true and tells
+  // a caller who typed a retired mode nothing about where the question moved.
+  // A tool that cuts a duplicate owes the caller the sibling's name — the owner's
+  // rule is that a tool is HELPFUL, not forced, and a cut that abandons the
+  // caller at the boundary is the forced kind. So a tool may declare
+  // `retiredModes` (verbatim refusal text, authored beside the tool that owns the
+  // decision) and it is raised HERE, ahead of the generic enum message.
+  //
+  // Inert when the field is absent: every other tool takes the identical path it
+  // took before, including the same enum error.
+  if (descriptor.retiredModes !== undefined && typeof object.mode === "string") {
+    const retired = descriptor.retiredModes[object.mode]
+    if (retired !== undefined) throw new Error(retired)
+  }
   for (const [name, value] of Object.entries(object)) validateProperty(descriptor.name, name, value, properties[name]!)
   validateModeSpecificArguments(descriptor.name, object)
   return object

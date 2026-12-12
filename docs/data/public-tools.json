@@ -885,42 +885,30 @@
     },
     {
       "name": "bb_analyze",
-      "description": "Unified evidence-backed analysis over graph relationships, dependencies, project statistics, complexity, impact, and test intelligence. Select exactly one mode. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned (edges per direction for callers/callees/trace, files for dependencies, entries for the test modes, the same everywhere) and the answer reports what it returned against what exists, so a page is never read as the whole set. callers/callees/trace/impact share the graph engine's owner-cascade semantics — a relationship stored against a class member is attributed to the owner class — and every edge states which it was through `targetMatch`. WHICH symbol the name resolved to is declared as well: `rootMatch` is `exact`, `exact-any-kind` or `containment`, and `containment` means the answer is about a symbol whose name CONTAINS the one asked for, or differs only in case — `found: true` on its own does not mean the name was itself a symbol. Locations are project-relative. Per-mode parameters: target applies to callers, callees, trace, complexity, impact, and test_impact; filePath scopes dependencies, test_mapping, test_gaps, and test_quality to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; limit applies to callers, callees, trace, dependencies, test_mapping, test_gaps and test_quality and is refused elsewhere; stats is always project-wide. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed.",
+      "description": "Typed analysis over four questions no sibling tool answers: file dependency edges (`dependencies`), project inventory (`stats`), per-file cyclomatic complexity and coupling (`complexity`), and — uniquely in this tool set — TEST LINKAGE (`test_mapping`, `test_gaps`, `test_impact`, `test_quality`). Select exactly one mode. ANLZ-016 RETIRED this tool's four duplicate modes: `callers`/`callees`/`trace` now belong to `bb_graph` (same engine, same index, and a fuller page — measured on bettercap both doors declared 425 callers for `Run` while bb_graph returned 143 rows and this tool returned 25) and `impact` belongs to `bb_impact` (same canonical computeImpact walk: measured on `WiFi`, direct 8/8, total 40/40, identical root and the same 8 affected files, but bb_impact publishes all 40 symbol rows with per-edge evidence where this tool returned only a file rollup). The cut follows the owner's rule — a mode that copies another tool's question is removed, a unique one stays. Every read mode carries a freshness block (fresh/stale/missing counts + remediation) resolved against the live working tree, and report rows carry a stale flag when their file changed after indexing. Every mode is BOUNDED and says so: `limit` is the most items returned — files for `dependencies`, entries for `test_mapping`/`test_gaps`, files for `test_quality` — and the answer reports what it returned against what exists, so a page is never read as the whole set. Per-mode parameters: `target` applies to `complexity` (a project-relative FILE PATH or directory prefix, never a symbol name) and `test_impact` (a symbol name); `filePath` scopes `dependencies`, `test_mapping`, `test_gaps` and `test_quality` to a project-relative path PREFIX and is REFUSED (not ignored) on every other mode; `limit` applies to `dependencies`, `test_mapping`, `test_gaps` and `test_quality` and is refused elsewhere; `stats` is always project-wide. A parameter accepted and silently ignored is a defect, and so is one advertised and refused. test_mapping/test_gaps/test_impact validate every candidate link: a stored call or instantiation is not test evidence until the test can reach the target (same package/module or an actual import), and rows that fail validation are counted per reason (`unvalidatedLinks`/`unvalidatedByReason`) and declared in `provenance.unknowns` instead of being published; `test_impact` applies the same contract to every caller edge it publishes, so a name-resolved row that does not prove a test link is never reported as test impact. For selector calls, the receiver is proven from the calling file's own declarations (hash-gated); unknown receivers fail closed. For the per-symbol call graph use `bb_graph`; for bounded blast radius use `bb_impact`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "mode": {
             "type": "string",
             "enum": [
-              "callers",
-              "callees",
-              "trace",
               "dependencies",
               "stats",
               "complexity",
-              "impact",
               "test_mapping",
               "test_gaps",
               "test_impact",
               "test_quality"
             ],
-            "description": "analysis mode"
+            "description": "The analysis mode — exactly one. Each surviving mode answers a question no sibling tool answers: dependencies (file-level import edges), stats (project inventory), complexity (per-file cyclomatic metrics and coupling), test_mapping / test_gaps / test_impact / test_quality (the ONLY test-linkage door in this tool set). ANLZ-016 RETIRED FOUR MODES — `callers` (use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callers\"}); `callees` (use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callees\"}); `trace` (use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"both\"}); `impact` (use bb_impact with {\"symbol\":\"<name>\"}). Each duplicated a sibling tool and answered it less completely. The surviving modes are exactly the questions no other tool answers, and the test-intel modes are the ONLY door to test linkage in this tool set."
           },
           "target": {
             "type": "string",
-            "description": "A symbol name for callers/callees/trace/impact/test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string."
+            "description": "A symbol name for test_impact, or a project-relative FILE PATH for complexity (an exact file, or a directory prefix at any depth INCLUDING a top-level one; anything else is refused rather than treated as a path fragment). `symbol`/`symbolName`/`query` are accepted as aliases. A target is a VALUE, never a pattern: `%`, `_` and `\\` are escaped and match themselves. Echoed back bounded at 200 characters with its full length stated — the search always uses the whole string."
           },
           "filePath": {
             "type": "string",
             "description": "Project-relative path PREFIX scoping dependencies, test_mapping, test_gaps and test_quality. Refused on every other mode. Matched on a whole segment boundary, so `src/util` does not match `src/utilities`."
-          },
-          "maxDepth": {
-            "type": "number",
-            "description": "How many hops the call-graph walk goes for callers, callees and trace. DEFAULT 5 — the same default bb_graph uses, because it is the same engine over the same index and two doors must not disagree on a default question (measured on SampleApp, `dispose` answers 195 callers at depth 3 and 238 at depth 5). Range 1-10, matching the engine; out of range is REFUSED rather than clamped so the `depthCap` on the answer always means the depth that was asked for. The answer publishes `depthCap`, `maxDepthReached` and `depthCapped`, so the depth a set was taken at is never inferred. Refused by name on every mode that does not walk. Deeper is NOT uniformly larger: the walk also has a 2,000 ms clock ceiling, so a depth-5 walk can hit the ceiling sooner and return fewer edges than depth 3 — `truncated`/`truncationReasons` say which bound fired."
-          },
-          "file": {
-            "type": "string",
-            "description": "Disambiguates WHICH copy of a name to walk, on callers, callees and trace: a project-relative or absolute path, and the name must match within that file. When a name is stored many times (measured on SampleApp: 223 copies of `dispose`, 1,384 of `build`, 7,839 of `title`) the answer is about ONE copy chosen by a gravity tie-break, and its callers are NOT the name's callers. The answer always declares this — `rootMatch.requested`/`via`/`nameMatches` plus `picked` (which copy it answered about) and `disambiguatedBy` — and `summary.crossCopy` gives the cross-copy denominator. Pass `file` to ask about another copy; this is the same argument and the same declaration shape `bb_graph` and `bb_impact` publish, so one vocabulary describes the ambiguity at every door. Refused by name on every other mode."
           },
           "includeTests": {
             "type": "boolean",
@@ -928,7 +916,7 @@
           },
           "limit": {
             "type": "number",
-            "description": "Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: callers = edges per direction, callees = edges per direction, trace = edges per direction, dependencies = files, test_mapping = entries, test_gaps = entries, test_quality = files. Defaults: 25 edges per direction (callers); 25 edges per direction (callees); 25 edges per direction (trace); 20 files (dependencies); 50 entries (test_mapping); 50 entries (test_gaps); 50 files (test_quality). Accepted range per mode: 1-5000 for callers/callees/trace, 1-2000 for dependencies and the test modes. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on stats, complexity, impact, test_impact — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect."
+            "description": "Maximum items returned. It counts a DIFFERENT unit per mode, and the unit is part of the contract: dependencies = files, test_mapping = entries, test_gaps = entries, test_quality = files. Defaults: 20 files (dependencies); 50 entries (test_mapping); 50 entries (test_gaps); 50 files (test_quality). Accepted range per mode: 1-2000 for dependencies, 1-2000 for test_mapping, 1-2000 for test_gaps, 1-2000 for test_quality. 0 and anything above a mode's ceiling are REFUSED rather than clamped, because a returned page must mean the page that was asked for. The answer reports what it returned against what exists, so a short page is never read as the whole set. REFUSED by name on stats, complexity, test_impact — those return one fixed-shape report rather than a page, and a parameter that is accepted and ignored is a defect."
           }
         },
         "required": [
@@ -938,50 +926,41 @@
       "mutability": "read",
       "requiresIndex": true,
       "modes": [
-        "callers",
-        "callees",
-        "trace",
         "dependencies",
         "stats",
         "complexity",
-        "impact",
         "test_mapping",
         "test_gaps",
         "test_impact",
         "test_quality"
       ],
       "freshnessModes": [
-        "callers",
-        "callees",
-        "trace",
         "dependencies",
         "stats",
         "complexity",
-        "impact",
         "test_mapping",
         "test_gaps",
         "test_impact",
         "test_quality"
       ],
+      "retiredModes": {
+        "callers": "bb_analyze: mode \"callers\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callers\"} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: same engine and index, and bb_graph returns the fuller page — measured on bettercap, both doors declare 425 callers for `Run` while bb_graph returned 143 rows and bb_analyze returned 25. bb_analyze now owns ONLY the questions no sibling tool answers: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality.",
+        "callees": "bb_analyze: mode \"callees\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"callees\"} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: same engine and index, fuller page — both doors declare 375 callees for `Run`, bb_graph returned 192 rows against bb_analyze's 25. bb_analyze now owns ONLY the questions no sibling tool answers: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality.",
+        "trace": "bb_analyze: mode \"trace\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_graph with {\"symbol\":\"<name>\",\"direction\":\"both\"} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: trace was the union of the two directions bb_graph already returns; measured on bettercap both doors declare 425 callers / 375 callees for `Run`. bb_analyze now owns ONLY the questions no sibling tool answers: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality.",
+        "impact": "bb_analyze: mode \"impact\" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. Use bb_impact with {\"symbol\":\"<name>\"} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: same canonical computeImpact walk — measured on `WiFi` both doors declare direct 8 / total 40 / the same root and the same 8 affected files, but bb_impact publishes all 40 symbol rows with per-edge evidence where bb_analyze returned only a file rollup. bb_analyze now owns ONLY the questions no sibling tool answers: dependencies, stats, complexity, test_mapping, test_gaps, test_impact, test_quality."
+      },
       "aliases": [],
       "deprecated": false,
       "documentation": {
         "category": "analysis",
         "summary": "One typed analysis surface over the graph, the file graph, project counts, complexity, impact and test evidence. Every mode is bounded, declares its own bounds, and reports what it returned against what exists.",
         "defaults": {
-          "limit": "25 edges per direction (callers/callees/trace); 20 files (dependencies); 50 entries (test_mapping/test_gaps); 50 files (test_quality)",
-          "target": "required for callers, callees, trace, impact, test_impact; optional file path or directory prefix for complexity",
+          "limit": "20 files (dependencies); 50 entries (test_mapping); 50 entries (test_gaps); 50 files (test_quality)",
+          "target": "required for test_impact; optional file path or directory prefix for complexity",
           "filePath": "optional path prefix (or an exact file) for dependencies, test_mapping, test_gaps, test_quality",
-          "includeTests": "optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)",
-          "file": "optional path, callers/callees/trace only; names which copy of an ambiguous symbol to walk",
-          "maxDepth": "5 hops (callers/callees/trace); accepted range 1-10"
+          "includeTests": "optional boolean, mode `dependencies` only (default false: test-file dependencies are filtered out and counted in `testFilesExcluded`)"
         },
         "examples": [
-          {
-            "mode": "callers",
-            "target": "handleRequest",
-            "limit": 25
-          },
           {
             "mode": "complexity",
             "target": "src/api"
@@ -996,14 +975,14 @@
             "limit": 20
           },
           {
-            "mode": "impact",
+            "mode": "test_impact",
             "target": "handleRequest"
           }
         ]
       },
       "referencePath": "docs/tools/bb_analyze.md",
       "returns": [
-        "Mode-specific typed analysis: graph edges, file dependency edges, project counts, complexity metrics, impact, or test evidence",
+        "Mode-specific typed analysis: file dependency edges, project counts, complexity metrics, or test evidence",
         "A declared bound on every answer — what was returned, what exists, and whether the set is the whole one",
         "Explicit unavailable states: a metric or target that cannot be computed is `available: false` / `notFoundReason`, never a substituted number"
       ],
@@ -1017,9 +996,9 @@
       "limitations": [
         "Static relationships cannot establish runtime behavior",
         "Test results describe indexed static evidence, not executed coverage; a project whose tests the indexer did not recognise is reported as having none, with the reason",
-        "Callers/callees/trace/impact modes share the graph engine's owner-cascade semantics: a relationship stored against a class member is attributed to the owner class. Every edge states which it was through `targetMatch` (`exact` or `owner-cascade`); absent means the engine could not tell, which is not the same as `exact`",
-        "Callers/callees/trace answer from the graph engine's DEFAULT kind set, which is EVERY kind the index stores — so a `callers` set means \"who has a stored edge INTO this\", not only who calls it. `contains` is the parent→member edge, so a class that CONTAINS a symbol is reported as that member's caller (membership, not dependency); `uses`/`references` are lexical evidence and `imports`/`exports` are module-level. Measured on this engine's own answers: lodash `baseConvert` answered 99 `calls` rows of 230 edges, cobra `getCompletions` 36 of 65, rake `standard_rake_options` 72 of 76. Every edge carries its stored `relationshipType`, so the composition is readable per answer. Mode `impact` does NOT share that set: it walks the declared dependency kinds (`calls`, `instantiates`, `extends`, `implements` — `src/lsp/impact.ts` `IMPACT_REL_TYPES`) and states the rule it applied, so a `callers` count and an `impact` count about the same symbol answer different questions",
-        "A name resolves to ONE stored symbol, and WHICH one is declared in `rootMatch`: `exact` (a structural symbol of that name), `exact-any-kind` (a symbol of that name the graph cannot traverse — a constant, a type alias — which still has callers), or `containment`. `containment` is the documented near-miss fallback and means the answer is about a symbol whose name CONTAINS the one asked for. Measured on this repository's src: `target: \"us\"` answered `found: true` rooted at `analyzeCSharpBareIdentifierUses`, and `target: \"_\"` answered `found: true` rooted at `build_registry` when no symbol is named `_`. `found: true` alone does not mean the name was a symbol",
+        "ANLZ-016 RETIRED this tool's four duplicate modes, so the graph semantics that used to be documented here now live with the doors that own those questions. `callers`/`callees`/`trace` were duplicates of `bb_graph` (same engine, same index, and a fuller page: measured on bettercap both doors declared 425 callers for `Run` while bb_graph returned 143 rows and this tool returned 25) and `impact` duplicated `bb_impact` (same canonical computeImpact walk: measured on `WiFi` both declared direct 8 / total 40 / the same root / the same 8 affected files, but bb_impact publishes all 40 symbol rows with per-edge evidence where this tool returned only a file rollup). Their owner-cascade semantics, their ambiguity declaration (`rootMatch`) and their depth/`file` parameters all remain available at those two doors",
+        "ANLZ-016: the graph kind-set semantics (`contains` is membership not dependency, `uses`/`references` are lexical, the stored `relationshipType` composition) moved to `bb_graph` with the modes that reported it, and that tool states the same measured composition per answer. `bb_impact` states the rule it applies (`IMPACT_REL_TYPES`) the same way. Nothing about those rules is restated here, because a second transcription is exactly ANLZ-001's defect shape.",
+        "ANLZ-016: the ambiguity declaration (`rootMatch`: `exact` / `exact-any-kind` / `containment`, with `picked` and the cross-copy denominator) belongs to the doors that still answer graph questions — `bb_graph` and `bb_impact`. This tool kept no mode that resolves a name through the graph, so it publishes no `rootMatch` and must not be read as having one.",
         "A CASE difference resolves by containment, because the exact step is `name = ?` (case-sensitive) and SQLite's `LIKE` is case-insensitive for ASCII. So `target: \"HUB\"` and `target: \"hub\"` are the same answer, reached by the weaker step — which is why `rootMatch` says `containment` for the first",
         "`limit` has two ends and both are declared: refused below 1 (an empty page is indistinguishable from a real answer) and refused above 5,000 for the graph modes / 2,000 for the rest. It is refused rather than clamped, because a returned page must mean the page that was asked for. Measured on this repository's src, `limit: 2147483648` was accepted before this and answered with the whole corpus",
         "`complexity` accepts a directory prefix at ANY depth, including a top-level directory. It did not: the prefix branch required a `/` in the target, so `target: \"ast\"` was refused as \"no indexed file matches\" while 84 indexed files sat under it, and the same for every top-level directory on every project",
@@ -1027,14 +1006,14 @@
         "`test_mapping.summary.productionSymbols` and `test_gaps.summary.productionSymbols` are the SAME number, and each report also states `excludedAsNoise`, so `productionSymbols + excludedAsNoise` is the store's population under the mode's own filter. `test_gaps.summary.total` is a count of GAPS, not of production symbols — it is the population minus `directlyTested`, and the identity closes in public",
         "A `not-found` answer is bounded: the target is echoed at most 200 characters with its full length stated. A 4,000-character target produced a 9,409-byte answer (~2.6k tokens for two words of information) before this. The bound is on the ECHO only — the search always uses the whole string",
         "A name resolves among several stored symbols. `rootCandidates` says how many — 1 means the name was unique, more means the answer is about one of several",
-        "mode `impact` refuses a target the graph cannot root at, with `notFoundReason: \"not-traversable\"` and the symbol type. Measured on a fixture: a type alias and a namespace refuse; a constant and an enum DO root (`found: true`, `rootMatch: \"exact-any-kind\"`), so the kind alone does not predict the outcome — the field does. Such a symbol IS in the index; `callers`/`callees` resolve the same name because they match any type",
+        "ANLZ-016: `impact` is retired (`bb_impact` keeps it, including its `notFoundReason: \"not-traversable\"` contract and the measured finding that a constant and an enum DO root while a type alias and a namespace refuse). The only surviving mode that resolves a SYMBOL name is `test_impact`, and its not-found answer is declared the same way: `found: false` plus an explanation, never an exception.",
         "A depth-capped walk is TRUNCATION and says so: `summary.truncated` is true with `truncationReason` naming the depth cap, beside `maxDepth` and `maxDepthReached`",
         "`test_impact` refuses `limit`, so its declared bound is the same 2,000 ms walk ceiling the command accepts no page size for: `summary` carries `returned`, `total`, `truncated`, `truncationReason`, `timeBudgetMs`, `timeBudgetExhausted` and `depthCap`. An answer with `truncated: true` names the bound that fired",
         "`test_quality`'s `limit` bounds the files ANALYSED and the files RETURNED: `summary` carries `returned`, `totalFiles` and `truncated`, so `limit: 1` answers one row and says it is one of three, not three rows with no page statement",
         "`complexity`'s `breakdown` is a page of at most the 20 highest-complexity symbols; `breakdownReturned` and `breakdownTruncated` state what was cut, beside `symbolCount` (the population)",
-        "A record's `stale` flag means its file changed after indexing OR is gone from disk: `missing` is not `fresh`, and the modes that carry row flags (callers/callees/trace/dependencies/complexity/impact/test_mapping/test_gaps/test_quality) all mark it",
+        "A record's `stale` flag means its file changed after indexing OR is gone from disk: `missing` is not `fresh`, and the modes that carry row flags (dependencies/complexity/test_mapping/test_gaps/test_quality) all mark it",
         "`dependencies` and the three test modes accept an EXACT project-relative file as `filePath`, not only a directory prefix; matching is on a whole segment boundary, so `src/util` does not match `src/utilities`",
-        "These three modes' walks run under a wall-clock ceiling THIS TOOL declares — 2,000 ms, published on the answer as `summary.timeBudgetMs` with `summary.timeBudgetExhausted` saying whether it fired (`walk-time-budget-exhausted` among the reasons). It is not an inherited engine default: the graph engine applies no clock bound unless a caller asks for one, so the ceiling is visible here rather than implicit. It is kept because `mode=trace` on a hub is the walk that motivated a clock bound at all. A node is not a unit of work: the per-node caller query is priced by the reproducible ORDER BY, which SQLite applies before the LIMIT, so `edgeLimit` cannot bound it. Measured on this repository's own src: 2,436 matching rows for one symbol cost 85.8 ms of the 87.8 ms, and the walk was unbounded until this budget existed",
+        "ANLZ-016: the graph modes' 2,000 ms walk ceiling moved to `bb_graph` with the modes it bounded. The one surviving walk — `test_impact` — keeps its own declared ceiling, published as `summary.timeBudgetMs` with `summary.timeBudgetExhausted` saying whether it fired (`walk-time-budget-exhausted` among the reasons). It is declared rather than inherited: the engine applies no clock bound unless a caller asks for one, so the bound is visible here instead of implicit, and an answer that hit it says so.",
         "`dependencies` resolves an internal specifier against the importing file's own directory and LABELS each edge `resolved` / `suffix-match` / `unresolved`. It is not a guess from a basename: on this repository's own src only 74 of 906 `imports` relationships carry both endpoints and `brain_import.resolved_symbol_id` is empty, so specifier resolution is the primary path, not a fallback",
         "A file's `dependents` and `dependencies` lists are capped per row; `dependentsTotal` / `dependenciesTotal` are the real sizes and the Truncated flags say the list was cut",
         "Neither list carries `fileId` — a file id is `<40-hex project id>:<relative path>`, so it repeated the path printed beside it (56,540 of 121,340 bytes on a default page of this repository's src). The path is the locator, `resolution` says how it was reached, and the row above carries the id for the file the row is about",
@@ -1044,7 +1023,7 @@
         "A mapping entry carries at most 20 links (`linksTruncated` says when more exist); the ranking and every summary count use the complete set",
         "`provenance` on a `dependencies` page is on the REPORT, not repeated per row"
       ],
-      "performance": "Every collection mode is a page and says so. `limit` bounds the answer — 25 edges per direction for callers/callees/trace (default), 20 files for dependencies, 50 entries for test_mapping/test_gaps, 50 files for test_quality. Measured warm (five runs, p50/p95, in validation/tools/bb_analyze/LATENCY.json): on a 5-file fixture every default mode answers in under 60 ms; on a 97-file synthetic index under 404 ms. On this workspace's reference index (6,452 files, 310,423 symbols, 820,040 relationships) stats answers in 5.2/7.4 s, complexity 2.8/2.9 s, test_quality 0.16/0.31 s, and the graph modes are bounded by a declared 2,000 ms walk ceiling that a single SQL statement can exceed — callers answered 11.0/12.4 s and callees 29.3/64.0 s on that index under fleet load. Default payloads on the reference index: stats 6.2 KB, complexity 5.4 KB, callers (hub) 33.6 KB, dependencies 203.8 KB, test_mapping 66.1 KB, test_quality 73.1 KB. A caller who wants less passes `limit` where the mode accepts it. The graph walk is additionally bounded by depth, per-node site limit, fan-out budget, and the wall-clock budget; whichever fires is named in `truncationReason`.",
+      "performance": "Every collection mode is a page and says so. `limit` bounds the answer — 20 files for dependencies, 50 entries for test_mapping/test_gaps, 50 files for test_quality; `stats`, `complexity` and `test_impact` take no page and REFUSE `limit` by name rather than ignoring it. ANLZ-016 removed the graph modes from this tool, and with them the only latency figures quoted here that were dominated by the graph walk — `bb_graph` and `bb_impact` carry their own declared budgets (`edgeLimit`, `nodeBudget`, `depthCap` and a wall-clock ceiling published on the answer), so a caller who needs a latency figure for a graph question reads it from the door that answers it. The four surviving collection modes are bounded by `limit` on the row side and by their engines' own declared sampling on the file side, and each answer reports what it returned against what exists because a short page is never the whole set. NO LATENCY FIGURE IS PUBLISHED FOR THIS TOOL IN THIS ROW: the last honest measurement predates the cut and quoted retired modes, so the numbers would describe an answer the tool no longer serves. Measure before quoting.",
       "safety": "Read-only. Analysis never creates tests or edits source.",
       "evidence": "Findings derive from brain_* symbols, files, relationships, complexity, and test-file classifications. `provenance.evidenceClass` classifies what kind of claim the answer is; `unknowns` names every absence the answer rests on."
     },

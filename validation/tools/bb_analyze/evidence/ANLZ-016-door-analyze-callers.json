@@ -1,0 +1,1037 @@
+{
+  "root": {
+    "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+    "name": "Run",
+    "symbolType": "method",
+    "file": "session/session.go",
+    "line": 461,
+    "lineEnd": 511,
+    "language": "go",
+    "complexity": 12,
+    "isExternal": false
+  },
+  "rootCandidates": 2,
+  "rootMatch": "exact",
+  "rootResolution": {
+    "requested": "Run",
+    "via": "exact",
+    "nameMatches": 2,
+    "picked": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "name": "Run",
+      "file": "session/session.go",
+      "line": 461
+    },
+    "disambiguatedBy": "gravity"
+  },
+  "callers": [
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "relationshipType": "contains",
+      "confidence": 1,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 461
+      },
+      "depth": 0,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72:Run:contains:461",
+      "targetMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "structural"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:WithOptions:101",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "instantiates",
+      "confidence": 0.8,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "session/session.go",
+        "line": 107
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:WithOptions:101:Session:instantiates:107",
+      "targetMatch": "exact",
+      "targetBasis": "symbol",
+      "metadata": {
+        "evidenceClass": "structural"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "main.go",
+        "line": 79
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20:Active:uses:79",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Active",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Configure:82",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/any_proxy/any_proxy.go",
+        "line": 158
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Configure:82:Firewall:uses:158",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Firewall",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Stop:181",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/any_proxy/any_proxy.go",
+        "line": 184
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Stop:181:Firewall:uses:184",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Firewall",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEnv:162",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 163
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEnv:162:Env:uses:163",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showModules:174",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 175
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showModules:174:Modules:uses:175",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Modules",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showLAN:178",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 183
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showLAN:178:Lan:uses:183",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Lan",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showStartedAt:199",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 200
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showStartedAt:199:StartedAt:uses:200",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "StartedAt",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:getEvents:255",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 257
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:getEvents:255:Events:uses:257",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Events",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEvents:274",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 278
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEvents:274:Events:uses:278",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Events",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:clearEvents:319",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_controller.go",
+        "line": 320
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:clearEvents:319:Events:uses:320",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Events",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 104
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95:Lan:uses:104",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Lan",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestConfigureErrors:412",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 425
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestConfigureErrors:412:Env:uses:425",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerConfiguration:448",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 453
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerConfiguration:448:Env:uses:453",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerAddr:560",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 565
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerAddr:560:Env:uses:565",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestTLSConfiguration:577",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 582
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestTLSConfiguration:577:Env:uses:582",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:BenchmarkConfigure:614",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 620
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:BenchmarkConfigure:614:Env:uses:620",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_test.go",
+        "line": 725
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713:Events:uses:725",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Events",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_ws.go:streamWriter:51",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/api_rest_ws.go",
+        "line": 55
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_ws.go:streamWriter:51:Events:uses:55",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Events",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/stdout_restore_test.go",
+        "line": 92
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78:Env:uses:92",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/api_rest/stdout_restore_test.go",
+        "line": 145
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131:Env:uses:145",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Env",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 153
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133:Lan:uses:153",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Lan",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 164
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133:Firewall:uses:164",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Firewall",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    },
+    {
+      "from": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Stop:271",
+      "to": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "relationshipType": "uses",
+      "confidence": 0.7,
+      "isCrossLanguage": false,
+      "callSite": {
+        "kind": "call-site",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 281
+      },
+      "depth": 1,
+      "rowId": "4c7590f1cba319aac298a50453c0ec440f2dc857:rel:4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Stop:271:Firewall:uses:281",
+      "targetMatch": "owner-cascade",
+      "targetBasis": "symbol",
+      "matchedMember": {
+        "name": "Firewall",
+        "file": "session/session.go"
+      },
+      "metadata": {
+        "evidenceClass": "usage_contextual"
+      }
+    }
+  ],
+  "callees": [],
+  "nodes": {
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Run:461",
+      "name": "Run",
+      "symbolType": "method",
+      "file": "session/session.go",
+      "line": 461,
+      "lineEnd": 511,
+      "language": "go",
+      "complexity": 12,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "name": "Session",
+      "symbolType": "struct",
+      "file": "session/session.go",
+      "line": 72,
+      "lineEnd": 99,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:WithOptions:101": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:WithOptions:101",
+      "name": "WithOptions",
+      "symbolType": "function",
+      "file": "session/session.go",
+      "line": 101,
+      "lineEnd": 160,
+      "language": "go",
+      "complexity": 11,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:main.go:main:20",
+      "name": "main",
+      "symbolType": "function",
+      "file": "main.go",
+      "line": 20,
+      "lineEnd": 99,
+      "language": "go",
+      "complexity": 19,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Configure:82": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Configure:82",
+      "name": "Configure",
+      "symbolType": "method",
+      "file": "modules/any_proxy/any_proxy.go",
+      "line": 82,
+      "lineEnd": 171,
+      "language": "go",
+      "complexity": 25,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Stop:181": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/any_proxy/any_proxy.go:Stop:181",
+      "name": "Stop",
+      "symbolType": "method",
+      "file": "modules/any_proxy/any_proxy.go",
+      "line": 181,
+      "lineEnd": 189,
+      "language": "go",
+      "complexity": 3,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEnv:162": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEnv:162",
+      "name": "showEnv",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 162,
+      "lineEnd": 164,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showModules:174": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showModules:174",
+      "name": "showModules",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 174,
+      "lineEnd": 176,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showLAN:178": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showLAN:178",
+      "name": "showLAN",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 178,
+      "lineEnd": 189,
+      "language": "go",
+      "complexity": 3,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showStartedAt:199": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showStartedAt:199",
+      "name": "showStartedAt",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 199,
+      "lineEnd": 201,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:getEvents:255": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:getEvents:255",
+      "name": "getEvents",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 255,
+      "lineEnd": 272,
+      "language": "go",
+      "complexity": 5,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEvents:274": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:showEvents:274",
+      "name": "showEvents",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 274,
+      "lineEnd": 317,
+      "language": "go",
+      "complexity": 9,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:clearEvents:319": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_controller.go:clearEvents:319",
+      "name": "clearEvents",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_controller.go",
+      "line": 319,
+      "lineEnd": 321,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestShowWiFiJSONContract:95",
+      "name": "TestShowWiFiJSONContract",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 95,
+      "lineEnd": 230,
+      "language": "go",
+      "complexity": 30,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestConfigureErrors:412": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestConfigureErrors:412",
+      "name": "TestConfigureErrors",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 412,
+      "lineEnd": 446,
+      "language": "go",
+      "complexity": 2,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerConfiguration:448": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerConfiguration:448",
+      "name": "TestServerConfiguration",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 448,
+      "lineEnd": 470,
+      "language": "go",
+      "complexity": 5,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerAddr:560": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestServerAddr:560",
+      "name": "TestServerAddr",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 560,
+      "lineEnd": 575,
+      "language": "go",
+      "complexity": 4,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestTLSConfiguration:577": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestTLSConfiguration:577",
+      "name": "TestTLSConfiguration",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 577,
+      "lineEnd": 590,
+      "language": "go",
+      "complexity": 1,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:BenchmarkConfigure:614": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:BenchmarkConfigure:614",
+      "name": "BenchmarkConfigure",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 614,
+      "lineEnd": 624,
+      "language": "go",
+      "complexity": 2,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_test.go:TestGetEventsWithLimit:713",
+      "name": "TestGetEventsWithLimit",
+      "symbolType": "function",
+      "file": "modules/api_rest/api_rest_test.go",
+      "line": 713,
+      "lineEnd": 740,
+      "language": "go",
+      "complexity": 4,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_ws.go:streamWriter:51": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/api_rest_ws.go:streamWriter:51",
+      "name": "streamWriter",
+      "symbolType": "method",
+      "file": "modules/api_rest/api_rest_ws.go",
+      "line": 51,
+      "lineEnd": 89,
+      "language": "go",
+      "complexity": 10,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestSuccessfulCommandCapturesOutput:78",
+      "name": "TestSuccessfulCommandCapturesOutput",
+      "symbolType": "function",
+      "file": "modules/api_rest/stdout_restore_test.go",
+      "line": 78,
+      "lineEnd": 125,
+      "language": "go",
+      "complexity": 8,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/api_rest/stdout_restore_test.go:TestEventsStreamOffViaAPIRouteKeepsStdout:131",
+      "name": "TestEventsStreamOffViaAPIRouteKeepsStdout",
+      "symbolType": "function",
+      "file": "modules/api_rest/stdout_restore_test.go",
+      "line": 131,
+      "lineEnd": 182,
+      "language": "go",
+      "complexity": 9,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Configure:133",
+      "name": "Configure",
+      "symbolType": "method",
+      "file": "modules/arp_spoof/arp_spoof.go",
+      "line": 133,
+      "lineEnd": 185,
+      "language": "go",
+      "complexity": 17,
+      "isExternal": false,
+      "stale": false
+    },
+    "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Stop:271": {
+      "id": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:Stop:271",
+      "name": "Stop",
+      "symbolType": "method",
+      "file": "modules/arp_spoof/arp_spoof.go",
+      "line": 271,
+      "lineEnd": 286,
+      "language": "go",
+      "complexity": 2,
+      "isExternal": false,
+      "stale": false
+    }
+  },
+  "provenance": {
+    "truncated": true,
+    "sampled": false,
+    "unknowns": [
+      "root-scope: 2 stored symbols carry the name \"Run\" and this answer is about ONE of them (session/session.go:461). Its edge sets are that copy's dependents, not the name's: across 2 measured copies there are 3 incoming rows of the searched kinds, of which this copy accounts for 1. The copies are separate declarations and their callers are NOT interchangeable, so do not read these totals as the name's. Re-ask with `file` to name another copy."
+    ],
+    "evidenceClass": "inferred",
+    "engine": "graph@intelligence",
+    "engineVersion": "m10.02",
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "source": "brain_relationship",
+    "limitations": [
+      "Traversal is bounded and unresolved external nodes cannot be recursively traversed.",
+      "provenance.evidenceClass is `inferred` for the ANSWER, not for every edge: root resolution, the owner cascade, the noise policy and any cap are constructions over stored rows, so the whole object cannot claim `structural` even when each returned edge carries a stored row. Per-row evidence is on `edge.tier` (a stored `calls` row is `structural`)."
+    ]
+  },
+  "summary": {
+    "totalCallers": 425,
+    "totalCallees": 0,
+    "maxDepthReached": 4,
+    "maxDepth": 5,
+    "depthCapped": true,
+    "timeBudgetMs": 2000,
+    "timeBudgetExhausted": false,
+    "noiseFiltered": {
+      "callers": 0,
+      "callees": 0
+    },
+    "unattributed": {
+      "callers": 0,
+      "callees": 0,
+      "maxConfidence": null,
+      "note": null
+    },
+    "crossLanguageExcluded": {
+      "callers": 0,
+      "callees": 0
+    },
+    "crossLanguageEdges": 0,
+    "truncated": true,
+    "truncationReason": "caller-site-limit-at-depth+caller-budget-exhausted",
+    "truncationReasons": [
+      "caller-site-limit-at-depth",
+      "caller-budget-exhausted"
+    ],
+    "filterNarrowed": false,
+    "filterReason": null,
+    "edgeLimit": 200,
+    "maxEdges": 1000,
+    "totalEdgeLimitReached": false,
+    "cappedQueries": 1,
+    "callersIfUncapped": null,
+    "calleesIfUncapped": null,
+    "totalsAreLowerBounds": true,
+    "exactCallers": 1,
+    "cascadedCallers": 0,
+    "exactCallees": 0,
+    "cascadedCallees": 0,
+    "deeperCallers": 424,
+    "deeperCallees": 0,
+    "callerBudget": 50,
+    "calleeBudget": 50,
+    "callerBudgetExhausted": true,
+    "calleeBudgetExhausted": false,
+    "edgesByType": {
+      "contains": 11,
+      "instantiates": 3,
+      "uses": 215,
+      "calls": 157,
+      "exports": 26,
+      "mixes_in": 1,
+      "references": 12
+    },
+    "relationshipTypesUsed": [
+      "calls",
+      "extends",
+      "implements",
+      "uses",
+      "instantiates",
+      "overrides",
+      "contains",
+      "references",
+      "imports",
+      "exports",
+      "decorates",
+      "renders",
+      "mixes_in",
+      "part_of"
+    ],
+    "edgeKindPriority": [
+      "calls",
+      "instantiates",
+      "extends",
+      "implements",
+      "mixes_in",
+      "renders",
+      "overrides",
+      "decorates",
+      "uses",
+      "references",
+      "imports",
+      "exports",
+      "contains",
+      "part_of"
+    ],
+    "edgesInBothDirections": 0,
+    "dedupedAtToolLayer": {
+      "cascadeRepeatsCollapsed": 21,
+      "spellingVariantsCollapsed": 0
+    },
+    "scope": {
+      "aggregation": "single-copy",
+      "ambiguousCrossCopies": true
+    },
+    "crossCopy": {
+      "nameMatches": 2,
+      "copiesMeasured": 2,
+      "copiesMeasuredCapped": false,
+      "callersAcrossCopies": 3,
+      "pickedCallers": 1,
+      "pickedRank": 2
+    },
+    "returnedCallers": 25,
+    "returnedCallees": 0,
+    "pageEdgeLimit": 25,
+    "pageTruncated": true
+  },
+  "mode": "callers",
+  "target": "Run",
+  "found": true,
+  "freshness": {
+    "fresh": 8,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": ""
+  }
+}

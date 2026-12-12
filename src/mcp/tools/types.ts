@@ -105,5 +105,27 @@ export interface ToolDescriptor {
     tool: string
     mode?: string
   }
+  /**
+   * Modes this tool USED to advertise and has deliberately removed, mapped to
+   * the refusal text a caller receives when it asks for one.
+   *
+   * WHY THIS EXISTS — `replacement` above answers "this TOOL was superseded";
+   * this answers "this MODE was superseded", which is the same concept one level
+   * down. ANLZ-016 removed four duplicate modes from `bb_analyze` because each
+   * duplicated a sibling tool's question and answered it less completely. The
+   * enum check in `tool-validation.ts` is generic per tool, so without this the
+   * boundary could only say "mode must be one of: …" — true, and useless to the
+   * caller who typed the retired name. The owner's rule is that a tool must be
+   * HELPFUL, not forced: a cut that names the door that wins the question is the
+   * helpful form of the cut, so the pointer belongs at the door the caller
+   * actually knocked on.
+   *
+   * OPTIONAL AND INERT BY DEFAULT — a tool that does not declare it behaves
+   * byte-identically to before. The value is the VERBATIM refusal text, so the
+   * wording lives beside the tool that owns the decision instead of being
+   * re-derived in the validation layer (ANLZ-001: two transcriptions of one fact
+   * is the defect's own shape).
+   */
+  retiredModes?: Readonly<Record<string, string>>
   documentation: ToolDocumentation
 }

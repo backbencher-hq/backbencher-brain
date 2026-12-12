@@ -22,16 +22,42 @@
 //   schema without giving it a rule here is a gate failure, not a runtime surprise.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Every executable mode, in schema order. The descriptor's `modes` and the
- *  handler's dispatch must both cover exactly this set (asserted by the matrix gate). */
+/**
+ * Every executable mode, in schema order. The descriptor's `modes` and the
+ * handler's dispatch must both cover exactly this set (asserted by the matrix gate).
+ *
+ * ANLZ-016 — THE UNIQUENESS CUT. This list held ELEVEN modes. Four of them were
+ * removed because each answered a question another tool already answers, and
+ * answered it worse:
+ *
+ *   callers / callees / trace  →  `bb_graph`        (same engine, same index, same
+ *                                                   declared totals, a BIGGER page:
+ *                                                   measured on bettercap, both doors
+ *                                                   declare 425 callers for `Run` and
+ *                                                   bb_graph returns 143 rows where
+ *                                                   this tool returned 25)
+ *   impact                     →  `bb_impact`      (same `computeImpact` calculator:
+ *                                                   measured on `WiFi`, direct 8/8,
+ *                                                   total 40/40, identical root, the
+ *                                                   same 8 affected files — this tool
+ *                                                   returned a file rollup where
+ *                                                   bb_impact returns all 40 symbol
+ *                                                   rows WITH per-edge evidence)
+ *
+ * The seven that remain are the only door in the whole tool suite to test linkage
+ * (`test_mapping`, `test_gaps`, `test_impact`, `test_quality`) plus file-graph,
+ * project-inventory and complexity questions no sibling answers. The owner's rule
+ * is verbatim "if some mods are copy of others we need to cut, but unique no".
+ *
+ * REMOVING A MODE IS A ONE-LINE EDIT HERE, ON PURPOSE: every surface (schema
+ * enum, `modes`, `freshnessModes`, LIMIT_RULES' consumers, the refusal texts,
+ * the examples, the matrix gate) derives from this array. That is the whole
+ * lesson of ANLZ-001 — the limit rules were transcribed three times and drifted.
+ */
 export const ANALYZE_MODES = [
-  "callers",
-  "callees",
-  "trace",
   "dependencies",
   "stats",
   "complexity",
-  "impact",
   "test_mapping",
   "test_gaps",
   "test_impact",
@@ -39,6 +65,61 @@ export const ANALYZE_MODES = [
 ] as const
 
 export type AnalyzeMode = (typeof ANALYZE_MODES)[number]
+
+/**
+ * The modes ANLZ-016 retired, each with the sibling that answers its question
+ * better and the measured reason.
+ *
+ * WHY THIS IS DECLARED AND NOT JUST DELETED — a removal that only deletes leaves
+ * a caller who remembers `mode:"callers"` with a bare "mode must be one of: …".
+ * The owner's second law is that a tool must be HELPFUL, not forced: cutting a
+ * duplicate is helpful, and naming the door that wins the question is the helpful
+ * form of the cut. So the reason and the pointer live in ONE place, which the
+ * schema description, the handler's refusal and the gate all read.
+ *
+ * The order is the order they were advertised in, so the schema diff is legible.
+ */
+export const RETIRED_MODES: Readonly<Record<string, { use: string; reason: string }>> = {
+  callers: {
+    use: 'bb_graph with {"symbol":"<name>","direction":"callers"}',
+    reason: "same engine and index, and bb_graph returns the fuller page — measured on bettercap, both doors declare 425 callers for `Run` while bb_graph returned 143 rows and bb_analyze returned 25",
+  },
+  callees: {
+    use: 'bb_graph with {"symbol":"<name>","direction":"callees"}',
+    reason: "same engine and index, fuller page — both doors declare 375 callees for `Run`, bb_graph returned 192 rows against bb_analyze's 25",
+  },
+  trace: {
+    use: 'bb_graph with {"symbol":"<name>","direction":"both"}',
+    reason: "trace was the union of the two directions bb_graph already returns; measured on bettercap both doors declare 425 callers / 375 callees for `Run`",
+  },
+  impact: {
+    use: 'bb_impact with {"symbol":"<name>"}',
+    reason: "same canonical computeImpact walk — measured on `WiFi` both doors declare direct 8 / total 40 / the same root and the same 8 affected files, but bb_impact publishes all 40 symbol rows with per-edge evidence where bb_analyze returned only a file rollup",
+  },
+}
+
+/** True when `mode` names a mode ANLZ-016 retired. */
+export function isRetiredMode(mode: string): boolean {
+  return Object.prototype.hasOwnProperty.call(RETIRED_MODES, mode)
+}
+
+/**
+ * The refusal for a retired mode — names the RETIREMENT, the sibling that
+ * answers the question, and the measurement that justified the cut.
+ *
+ * Structured as a teaching message rather than "invalid mode", because the
+ * caller's next step is knowable and this is the only place that knows it.
+ */
+export function retiredModeRefusal(mode: string): string {
+  const entry = RETIRED_MODES[mode]
+  if (!entry) return `bb_analyze: mode "${mode}" is not a mode of this tool`
+  return (
+    `bb_analyze: mode "${mode}" was RETIRED (ANLZ-016) — it duplicated another tool and answered it less completely. ` +
+    `Use ${entry.use} instead, which answers the same question with more of the answer. Here is why the duplicate was cut: ${entry.reason}. ` +
+    `bb_analyze now owns ONLY the questions no sibling tool answers: ${ANALYZE_MODES.join(", ")}.`
+  )
+}
+
 
 /**
  * The one `limit` rule per mode.
@@ -67,24 +148,18 @@ export interface LimitRule {
 }
 
 export const LIMIT_RULES: Readonly<Record<AnalyzeMode, LimitRule>> = {
-  // Graph modes: `limit` is EDGES PER DIRECTION because a caller who passes
-  // limit:10 to `callers` means ten callers. 25 keeps a hub answer (~800 bytes
-  // per edge pretty-printed) inside a readable payload while still showing the
-  // SHAPE of the fan-in.
-  callers: { applies: true, unit: "edges per direction", defaultLimit: 25, ceiling: 5_000 },
-  callees: { applies: true, unit: "edges per direction", defaultLimit: 25, ceiling: 5_000 },
-  trace: { applies: true, unit: "edges per direction", defaultLimit: 25, ceiling: 5_000 },
+  // ANLZ-016 removed the three graph modes' rules (edges per direction) with the
+  // modes themselves — `bb_graph` publishes its own `edgeLimit`, which is the
+  // page bound for that question. What is left is one rule per surviving mode.
   dependencies: { applies: true, unit: "files", defaultLimit: 20, ceiling: 2_000 },
   test_mapping: { applies: true, unit: "entries", defaultLimit: 50, ceiling: 2_000 },
   test_gaps: { applies: true, unit: "entries", defaultLimit: 50, ceiling: 2_000 },
   test_quality: { applies: true, unit: "files", defaultLimit: 50, ceiling: 2_000 },
   // Fixed-shape reports. `stats` and `complexity` return one object whose facts
-  // are counts and metrics; `impact` returns the canonical bounded walk whose
-  // declared bounds are the node budget, the depth cap and the clock, not a page
-  // number; `test_impact` refuses a page for the same reason.
+  // are counts and metrics; `test_impact` returns a bounded walk whose declared
+  // bound is the clock, not a page number.
   stats: { applies: false },
   complexity: { applies: false },
-  impact: { applies: false },
   test_impact: { applies: false },
 }
 
@@ -96,11 +171,7 @@ export const LIMIT_MODES: ReadonlySet<string> = new Set(
 /** Modes for which `target` is meaningful. `complexity` takes a file path or a
  *  directory prefix here rather than a symbol name — see the schema. */
 export const TARGET_MODES: ReadonlySet<string> = new Set([
-  "callers",
-  "callees",
-  "trace",
   "complexity",
-  "impact",
   "test_impact",
 ])
 
@@ -114,10 +185,6 @@ export const FILEPATH_MODES: ReadonlySet<string> = new Set([
 
 /** Modes that cannot answer without a `target`. */
 export const TARGET_REQUIRED_MODES: ReadonlySet<string> = new Set([
-  "callers",
-  "callees",
-  "trace",
-  "impact",
   "test_impact",
 ])
 
@@ -193,26 +260,28 @@ export function limitDefaultsLine(): string {
  */
 export const ANALYZE_DEFAULT_MAX_DEPTH = 5
 
-/** Modes that walk the graph and therefore take `maxDepth`. */
-export const DEPTH_MODES: ReadonlySet<string> = new Set(["callers", "callees", "trace"])
-
-/** `maxDepth` bounds, matching the engine's own `Math.max(1, Math.min(…, 10))`. */
-export const ANALYZE_MIN_DEPTH = 1
-export const ANALYZE_MAX_DEPTH = 10
-
-/** Refusal text for an out-of-range `maxDepth`, naming the range and why. */
-export function depthRefusal(mode: string, provided: unknown): string {
-  return `bb_analyze ${mode}: maxDepth must be an integer between ${ANALYZE_MIN_DEPTH} and ${ANALYZE_MAX_DEPTH} — got ${JSON.stringify(provided)}. It is refused rather than clamped so the declared depthCap on the answer always means the depth that was asked for.`
-}
+/**
+ * ANLZ-016: NOTHING here walks the graph any more.
+ *
+ * `maxDepth`, `file` and the depth bounds existed to parameterise the
+ * `callers`/`callees`/`trace` walks. Those modes are retired, so no surviving
+ * mode takes either parameter — and a parameter the schema advertises that every
+ * mode refuses is EXACTLY the ANLZ-001 defect shape. Both were therefore removed
+ * from the schema, the handler's accepted set and the descriptor's `defaults`
+ * together, rather than left declared-but-always-refused.
+ *
+ * `bb_graph` accepts `maxDepth` and `file` on the same engine and publishes the
+ * same `depthCap`/`rootMatch` declaration — see the retirement pointer in
+ * RETIRED_MODES.
+ */
+export const DEPTH_MODES: ReadonlySet<string> = new Set()
 
 /**
- * Modes that accept `file` — the copy disambiguator.
+ * ANLZ-016: empty for the same reason as DEPTH_MODES.
  *
- * SYS-010 / the graph engine's own remediation. When a name is stored many times
- * the engine's `provenance.unknowns` says in so many words: "Re-ask with `file`
- * to name another copy." `bb_graph` and `bb_impact` both accept that argument;
- * `bb_analyze` did NOT, so the tool published an instruction it refused to
- * honour — the worst shape of a remediation, because the caller follows it and
- * gets "irrelevant options: file".
+ * SYS-010 is NOT undone by this — `bb_graph` and `bb_impact` still accept `file`
+ * and still publish the copy disambiguation, and RETIRED_MODES points a caller
+ * who used it here at exactly those doors.
  */
-export const FILE_DISAMBIGUATION_MODES: ReadonlySet<string> = new Set(["callers", "callees", "trace"])
+export const FILE_DISAMBIGUATION_MODES: ReadonlySet<string> = new Set()
+

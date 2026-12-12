@@ -1,0 +1,122 @@
+corpus: <corpus-root>/SampleApp — 5830 files; discovered target="init" scope="lib"
+
+=== 0. the contract itself: 7 surviving modes, 4 retired, and the cut is real ===
+  ok: the tool advertises exactly 7 modes (ANLZ-016)
+  ok: no retired mode is still in the contract
+  ok: the 4 retired duplicates are named
+  ok: the surviving set IS the measured-unique set
+  ok: callers: is REFUSED as retired
+  ok: callers: the refusal NAMES the sibling door that answers the question
+  ok: callers: the refusal names the replacement call, not just a rejection
+  ok: callees: is REFUSED as retired
+  ok: callees: the refusal NAMES the sibling door that answers the question
+  ok: callees: the refusal names the replacement call, not just a rejection
+  ok: trace: is REFUSED as retired
+  ok: trace: the refusal NAMES the sibling door that answers the question
+  ok: trace: the refusal names the replacement call, not just a rejection
+  ok: impact: is REFUSED as retired
+  ok: impact: the refusal NAMES the sibling door that answers the question
+  ok: impact: the refusal names the replacement call, not just a rejection
+
+=== 1. every advertised mode answers ===
+  ok: dependencies: answers without isError
+  ok: dependencies: answer carries a freshness block
+  ok: dependencies: answer is non-empty
+  ok: stats: answers without isError
+  ok: stats: answer carries a freshness block
+  ok: stats: answer is non-empty
+  ok: complexity: answers without isError
+  ok: complexity: answer carries a freshness block
+  ok: complexity: answer is non-empty
+  ok: test_mapping: answers without isError
+  ok: test_mapping: answer carries a freshness block
+  ok: test_mapping: answer is non-empty
+  ok: test_gaps: answers without isError
+  ok: test_gaps: answer carries a freshness block
+  ok: test_gaps: answer is non-empty
+  ok: test_impact: answers without isError
+  ok: test_impact: answer carries a freshness block
+  ok: test_impact: answer is non-empty
+  ok: test_quality: answers without isError
+  ok: test_quality: answer carries a freshness block
+  ok: test_quality: answer is non-empty
+
+=== 2. limit: honored where it applies, refused BY NAME where it does not ===
+  ok: dependencies: limit:1 returns at most 1 files
+  ok: dependencies: a larger limit does not return fewer
+  ok: dependencies: limit:0 is REFUSED (empty page is not an answer)
+  ok: dependencies: a limit above the ceiling is REFUSED not clamped
+  ok: dependencies: the answer declares its page bound
+  ok: stats: limit is REFUSED by name (mode takes none)
+  ok: complexity: limit is REFUSED by name (mode takes none)
+  ok: test_mapping: limit:1 returns at most 1 entries
+  ok: test_mapping: a larger limit does not return fewer
+  ok: test_mapping: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_mapping: a limit above the ceiling is REFUSED not clamped
+  ok: test_mapping: the answer declares its page bound
+  ok: test_gaps: limit:1 returns at most 1 entries
+  ok: test_gaps: a larger limit does not return fewer
+  ok: test_gaps: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_gaps: a limit above the ceiling is REFUSED not clamped
+  ok: test_gaps: the answer declares its page bound
+  ok: test_impact: limit is REFUSED by name (mode takes none)
+  ok: test_quality: limit:1 returns at most 1 files
+  ok: test_quality: a larger limit does not return fewer
+  ok: test_quality: limit:0 is REFUSED (empty page is not an answer)
+  ok: test_quality: a limit above the ceiling is REFUSED not clamped
+  ok: test_quality: the answer declares its page bound
+
+=== 3. target: required where it applies, ignored nowhere ===
+  ok: dependencies: target is REFUSED by name (mode takes none)
+  ok: stats: target is REFUSED by name (mode takes none)
+  ok: test_mapping: target is REFUSED by name (mode takes none)
+  ok: test_gaps: target is REFUSED by name (mode takes none)
+  ok: test_impact: a missing target is REFUSED by name
+  ok: test_impact: a BLANK target is refused, not treated as absent
+  ok: test_quality: target is REFUSED by name (mode takes none)
+
+=== 4. filePath: scopes where it applies, refused elsewhere ===
+  ok: dependencies: filePath echoes the scope it used
+  ok: stats: filePath is REFUSED by name
+  ok: complexity: filePath is REFUSED by name
+  ok: test_mapping: filePath echoes the scope it used
+  ok: test_gaps: filePath echoes the scope it used
+  ok: test_impact: filePath is REFUSED by name
+  ok: test_quality: filePath echoes the scope it used
+
+=== 5. ANLZ-016: maxDepth and file are gone from EVERY surviving mode ===
+  ok: dependencies: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: dependencies: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: stats: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: stats: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: complexity: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: complexity: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: test_mapping: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: test_mapping: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: test_gaps: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: test_gaps: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: test_impact: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: test_impact: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+  ok: test_quality: maxDepth is REFUSED (the parameter moved to bb_graph)
+  ok: test_quality: file is REFUSED (the parameter moved to bb_graph/bb_impact)
+
+=== 6. not-found is DECLARED, not an empty answer ===
+  ok: test_impact: a missing symbol answers found:false (not an exception)
+  ok: test_impact: the not-found answer explains itself
+
+=== 7. irrelevant options are always refused ===
+  ok: dependencies: an unknown option is REFUSED
+  ok: stats: an unknown option is REFUSED
+  ok: complexity: an unknown option is REFUSED
+  ok: test_mapping: an unknown option is REFUSED
+  ok: test_gaps: an unknown option is REFUSED
+  ok: test_impact: an unknown option is REFUSED
+  ok: test_quality: an unknown option is REFUSED
+
+=== 8. the mode itself is required and valid ===
+  ok: no mode: refused by name
+  ok: unknown mode: refused by name
+  ok: unknown mode: does NOT claim it was retired
+
+MATRIX: 100 passed, 0 failed
+green exit=0
