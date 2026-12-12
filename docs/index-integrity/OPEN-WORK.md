@@ -1872,3 +1872,70 @@ and the GAP bucket, and a census reports `GAP 0` against a true 33,866. Found by
 hit it twice: its first fix coalesced each TERM but left the disjunction nullable and reproduced the
 same zero. **Coalesce the WHOLE disjunction, not each term.** Any lane whose census uses
 `NOT (...)` over a json_extract predicate has this.
+
+---
+
+## 18. A REJECTED FIX AND TWO SELF-CORRECTIONS (JavaScript lane, 2026-12-11)
+
+Recorded because a fix measured and REFUSED is worth as much as one adopted, and because two of the
+three items below are the lane correcting its own earlier work.
+
+### 18.1 The grammar bump was tried and REJECTED on measurement
+
+`tree-sitter-javascript` 0.23.1 -> 0.25.0 exists. It was downloaded and run over all 3,888 JS files:
+
+| | clean parses |
+|---|---:|
+| 0.23.1 (pinned) | 2,966 |
+| 0.25.0 | 2,964 |
+| **net** | **-2** (fixes 3, breaks 5) |
+
+It also does not fix the entity defect. **The pin stays at 0.23.1.** This is the R1 rung taken and
+found unavailable ON MEASUREMENT rather than on difficulty — which is the standard the campaign's
+own doctrine sets.
+
+### 18.2 The lane's own round-1 diagnosis was wrong, and it corrected it
+
+Round 1 blamed 6+ digit numeric character references (`&#128269;`) for the 276 dead JS files.
+Re-measured, they explain **2**. The defect is real — `grammar.js:672` caps decimal at `[0-9]{1,5}`
+while hex allows `{1,6}`, so astral codepoints cannot parse in decimal form — but it is tiny.
+
+**The real cause: 256 of the 276 carry `@flow`, and ZERO of them parse under TypeScript or TSX.**
+Flow needs its own grammar and no `tree-sitter-flow` wasm exists in this tree. A length-preserving
+repair rescues 5 of 139 (3.6%), so rewriting source is not a substitute. **This is a
+missing-grammar problem, and it belongs to the fleet, not to a repair.**
+
+Aonther lane's round-1 claim of "922 of 3,888 files fail the JS grammar" therefore decomposes into:
+~276 dead files, 256 of them Flow, and a much larger set that parse with error nodes but still yield
+symbols. The "922" figure should not be quoted as "922 unusable files".
+
+### 18.3 `premerge-js-analyzer.ts` is DEAD CODE — verified by the Lead
+
+The lane reported patching it "for lockstep" while noting only `real-javascript-analyzer.ts` is on
+the index path. Verified: a repo-wide grep finds **one** mention, and it is a COMMENT at
+`real-graphql-analyzer.ts:625`. The file is never imported. `engine.ts:2531` instantiates
+`RealJavaScriptAnalyzer` from `real-javascript-analyzer.ts`, and vue/svelte import the same.
+
+So the two-file change is **one load-bearing edit plus one edit to a file that does not run.** Worth
+recording so a future reader does not treat the premerge edit as evidence that both paths changed.
+
+### 18.4 HOST_GLOBALS extended, with citations, verified
+
+**57 -> 108 entries** (verified by the Lead by counting the record's keys), each carrying its own
+citation — an ECMA-262 section, or a WHATWG/W3C section. Adds the typed-array family, buffers/views,
+`eval`/`BigInt`/`Intl` and WHATWG interface constructors, targeting **106 measured rows**.
+
+`URL` was a genuine omission: present in `JS_BUILTIN_CHAINS` but absent from `HOST_GLOBALS` —
+exactly the two-tables-one-question confusion the module's own header warns about. Verified present
+now, and 0 duplicate keys.
+
+### 18.5 The marker->withdrawal chain, proved on a scoped corpus
+
+The full react re-index stalled at 2,862 of 7,008 files under host load ~35 on 8 cores (other lanes'
+index runs), and was NOT reported as complete. Instead the lane indexed a 33-file scoped corpus with
+the same `dist` and measured the chain directly: **229 rows carrying `javascriptUnresolvedReceiver`,
+229 carrying `withdrawn-unproven-receiver`.** A 1:1 chain.
+
+That is the right move — it proves emission reaches the store, the withdrawal pass selects on it, and
+the taxonomy moves the row out of the GAP, without claiming a full-population number it had not
+measured. The full-corpus figure stays a **PROJECTION (GAP 7,425 -> 2,988)** until the reindex lands.
