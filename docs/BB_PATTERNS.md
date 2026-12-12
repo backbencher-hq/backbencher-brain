@@ -291,7 +291,8 @@ T1 remains p50 632/773 ms at 404-607 ms process CPU, measured on the 97-file
 `.perf-fixtures/bb-scale/n100` fixture.
 
 **A call that is larger than its budget is safe only because it is bounded and declared.**
-The engine takes a `timeBudgetMs` ceiling (default 20,000 ms via the tool) and, when it
+The engine takes a `timeBudgetMs` ceiling (default 60,000 ms via the tool; the engine's own
+default is 0 = unbounded, so a direct engine caller gets no ceiling unless it asks for one) and, when it
 fires, returns a report whose `summary.budget` block names the phases that ran and sets
 `provenance.truncated`/`sampled` — never a silently short answer. The ceiling is checked
 between phases, so one statement can overshoot it; the overrun is reported, not hidden.

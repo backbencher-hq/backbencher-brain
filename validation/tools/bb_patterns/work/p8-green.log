@@ -1,0 +1,10 @@
+  ok: D1 the descriptor publishes 60000 in its schema, its defaults block and its prose schema=60000 defaults=60000
+  ok: D2 the handler constant equals the descriptor default 60000
+  ok: D3 every timeBudgetMs default the curated page claims is the published one 60000
+  ok: D4 the engine default is 0 and the page says so the tool/engine distinction the page draws is measured
+  ok: D5 the passage stating the default exists and carries the measured value
+  ok: N1 the pre-fix sentence (default 20,000 ms) is rejected by D3's predicate [negative]
+  ok: N2 a hypothetical engine default of 60000 is rejected by D4's predicate [negative]
+  ok: N3 an empty/short passage is rejected by D5's vacuity guard [negative]
+
+P8: VERIFIED (8/8 passed, 3 negatives)

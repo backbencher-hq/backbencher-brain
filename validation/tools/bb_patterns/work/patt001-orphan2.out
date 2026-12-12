@@ -1,0 +1,30 @@
+orphaned code (4384 found):
+  orphaned_function errNoDevice — modules/hid/hid_inject.go:29 (70%)
+  orphaned_function errNoType — modules/hid/hid_inject.go:33 (70%)
+  orphaned_function OmnibarComponent — modules/ui/ui/main.js:1888 (60%)
+  orphaned_function ApiService — modules/ui/ui/main.js:2878 (60%)
+  orphaned_function showCommandModal — modules/ui/ui/main.js:432 (60%)
+  orphaned_function showInjectModal — modules/ui/ui/main.js:1111 (60%)
+  orphaned_function invokeCallback — modules/ui/ui/assets/fontawesome/js/fontawesome.js:348 (60%)
+  orphaned_function AppComponent — modules/ui/ui/main.js:148 (60%)
+  orphaned_function HidTableComponent — modules/ui/ui/main.js:1059 (60%)
+  orphaned_function LanTableComponent — modules/ui/ui/main.js:1231 (60%)
+  orphaned_function MainHeaderComponent — modules/ui/ui/main.js:1617 (60%)
+  orphaned_function ParseForm — modules/http_proxy/http_proxy_js_request.go:217 (60%)
+  orphaned_function saveParam — modules/ui/ui/main.js:412 (60%)
+  orphaned_function onModuleToggleClicked — modules/ui/ui/main.js:2073 (60%)
+  orphaned_function AdvancedComponent — modules/ui/ui/main.js:378 (60%)
+  orphaned_function onSpoofStart — modules/ui/ui/main.js:1312 (60%)
+  orphaned_function MergeDifferentFields — network/meta.go:115 (60%)
+  orphaned_function LoginComponent — modules/ui/ui/main.js:1488 (60%)
+  orphaned_function updateSpoofingList — modules/ui/ui/main.js:1297 (60%)
+  orphaned_function groupMetas — modules/ui/ui/main.js:1410 (60%)
+[scan: 4384 orphan candidate(s) (orphaned_function=2686 orphaned_file=1698); showing 20 — raise `limit` to see more (maximum 500)]
+[scan-budget: complete — the scan finished inside its 60000 ms ceiling (the ceiling did not fire), so the census is the whole candidate set]
+[orphan-ranking: no candidate sits in a known-partial file, so this page's order carries no truncation artefact]
+[suppressed: testPath=756 entryPointName=42 nonCodeFile=18564 manifestFile=1 usageUnresolved=46 unreferencableByDesign=114]
+[usage-evidence: refused 32808 row(s) (selfLoop=44, inferred=261, lowConfidence=32503); imports: 1947 row(s), 1939 attributed to a file, 0 resolved by THIS ENGINE'S path-walk, 0 file(s) cleared; store: 0 of 1947 import edge(s) carry a bound target_symbol_id (the INDEX's own resolution, a different measurement from the engine's path-walk above — read both, they are not meant to agree)]
+[provenance: static_finding via orphans@intelligence; scanned 23957 symbol(s) in 1899 file(s); limitations: 6]
+[call-resolution: javascript 6.0% (1872/31282), go 49.2% (12970/26360) — WEAK in javascript, go: a candidate there may be a reference the analyzer could not resolve rather than dead code. Resolved/named usage edges BY THE SOURCE LANGUAGE - this BOUNDS one error source (edges the analyzer wrote but could not resolve) and is NOT a precision estimate: a reference that produced no row at all is invisible to it, so a high rate does not certify the census]
+[dispatch-blindspot: of 2686 symbol candidate(s), 99 have a name declared ONCE (a mention would have been decisive, so the absence is real evidence) and 2587 (96%) have a name declared 2+ times — for those, a mention WAS seen and DISCARDED as unattributable, so the finding and a missed reference are the same observation. Measured against source on bettercap (Go) (514 findings): unique-name candidates were 0% false orphans (19 sampled), ambiguous-name candidates 59% (495 sampled). Treat the ambiguous-name rows as LEADS requiring a source check, not as dead code; a use reached by interface dispatch, same-file call, reflection or build-tag variant produces no resolvable edge here]
+[orphan-input: ORPHAN DETECTION INPUT IS PARTIAL: 8 of 1981 indexed file(s) did not parse completely (8 recorded a syntax error; 0 store symbols whose line extents run past their own recorded line_count, which a whole-file parse cannot produce). An orphan is "no inbound edge", and a region that never reached the index cannot have emitted one — so a candidate in one of those files may be a CALLED function whose call site was never parsed. Treat those candidates as UNVERIFIED, not as dead code. Reindex the affected files to settle it.]
