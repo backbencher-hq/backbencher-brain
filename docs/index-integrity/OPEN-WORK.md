@@ -2213,3 +2213,87 @@ Four derived phases (enrichment, health, integrity, contentFts) failed on **both
 relationship pass, and the relationships phase completed both runs (3,617s, then 1,702s), so the
 20,065 rows are intact and the contract closes. But those four derived tables are stale, and anything
 reading enrichment/health/FTS from that store must be re-run once `dist/` is quiescent.
+
+---
+
+## 24. STATUS AFTER THE 14-HOUR GAP — WHERE THE CAMPAIGN ACTUALLY STANDS (2026-12-12 16:15)
+
+Re-verified from disk, not from memory. Everything below is measured at HEAD `d2f86da5d`.
+
+### My work is all intact
+
+All nine commits are ancestors of HEAD, and all ten guards still have live call sites in
+`parallel-indexer.ts`:
+
+    applyReflexiveEdgeRefusal · applyCrossFileContainsRefusal · applyDartLibraryReachabilityRestore
+    applySwiftModuleScopeRestore · applyJavaStaticCrossFileReceiverRebind
+    applyGoQualifierExternalDeclaration · resolveFileClaims · declareAnalyzerAssertedExternals (2 paths)
+    applyJavaExternalDeclaration · applyCSharpExternalDeclaration
+
+HEAD is 453 commits ahead of `origin/main`. **Nothing has been pushed.** That risk has been noted
+since the first round and has now survived two machine-level incidents.
+
+### The fleet moved substantially, and two languages are mid-rebuild
+
+```
+TOP-15  3,218,896 edges = 1,577,259 resolved + 425,276 external + 1,100,963 by_design + 115,398 GAP
+        internal coverage 56.5%                                    contract PASSES
+```
+
+| language | edges | resolved | external | by_design | GAP | internal cov |
+|---|---:|---:|---:|---:|---:|---:|
+| typescript | 1,108,789 | 665,633 | 47,493 | 366,964 | 28,699 | 62.7% |
+| java | 761,976 | 282,031 | 256,816 | 221,424 | **1,705** | 55.8% |
+| dart | 454,075 | 225,405 | 12,275 | 186,584 | 29,811 | 51.0% |
+| go | 312,849 | 93,131 | 53,895 | 152,022 | **13,801** | 36.0% |
+| kotlin | 144,291 | 98,773 | 25,085 | 15,298 | **5,135** | **82.9%** |
+| javascript | 124,573 | 23,742 | 12,954 | 80,452 | 7,425 | 21.3% |
+| c | 106,271 | 91,235 | 4,771 | 3,914 | 6,351 | 89.9% |
+| csharp | 101,831 | 30,135 | 1,892 | 58,927 | 10,877 | **30.2%** |
+| cpp | 32,674 | 26,850 | 541 | 2,329 | 2,954 | 83.6% |
+| rust | 27,005 | 20,116 | 3,722 | 17 | 3,150 | 86.4% |
+| swift | 19,339 | 6,916 | 1,621 | 9,407 | 1,395 | 39.0% |
+| ruby | 10,867 | 6,498 | 256 | 1,482 | 2,631 | 61.2% |
+| python | 9,227 | 3,090 | 2,947 | 2,126 | 1,064 | 49.2% |
+| elixir | 5,129 | 3,704 | 1,008 | 17 | 400 | 89.9% |
+| **r** | — | — | — | — | **MID-REBUILD** | — |
+
+### The two languages that are NOT quotable, and why
+
+**R** holds 809 files and 126,236 symbols but **0 relationships**, status `partial`. That is the §20
+reindex signature exactly: the file and symbol tables are written, the relationship table is emptied
+and refilled at the end. R's store is being rebuilt; its row will be wrong until that finishes, and
+the instrument reports it as absent rather than as zero — which is the correct behaviour, and the
+reason §20 exists.
+
+**C#** was reported as `NO STORE` until this round because the STORES map still said
+`csharp: null`. Verified working, then fixed (`d2f86da5d`). C# measured: **30.2% internal coverage,
+the lowest in the set** — and its blank row had been hiding that.
+
+### What the numbers say about the campaign
+
+The GAP total fell from **174,986 to 115,398** — a 34% reduction — and it is attributable, not
+diffuse:
+
+- **java 23,394 → 1,705** (external declaration passes; verified live by the lane)
+- **go 33,866 → 13,801** (measured live, projection matched to the row)
+- **kotlin 31,502 → 5,135** (verified live by me; the `arguments` repair plus the declared-external ladder)
+- **csharp UNKNOWN → 10,877** (a row that did not exist before)
+
+Kotlin at 82.9% is now the best-covered language in the set. Java's 1,705 is a classified residue
+(1,698 are separate artifacts sharing guava's package PREFIX — refused because a prefix cannot prove
+externality; 7 are `arguments`).
+
+### What is still NOT done, stated plainly
+
+1. **No language meets all ten criteria.** Kotlin came closest and its own strict reading said 7 of
+   10, with 1/5/7 failing on the self-edges and cross-file `contains` that the guards now refuse but
+   the store has not been re-posted to carry.
+2. **Six guards are proven on copies and not in any store.** The reflexive, cross-file-contains,
+   overrides same-line and module-scope guards all need a re-post. Until then their effects are
+   copy-proofs, not measurements.
+3. **The `dist/` exclusion is still a convention, not a lock.** It broke two reindexes (§22).
+4. **Dart's 29,811 is a corpus boundary** — 28,345 rows name targets in packages never indexed.
+   That is a corpus work item, not a resolver fix.
+5. **`bin/bb` runs stale `dist/` silently.** A source fix does not reach a reindex until
+   `npm run build`, and nothing warns you. That has already produced one near-miss (§23).
