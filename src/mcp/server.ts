@@ -7,7 +7,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { BrainDatabase } from "../brain/database"
 import { getProjectId } from "../util/project-id"
 import { BACKBENCHER_BRAIN_VERSION } from "../version"
-import { detectBuildStaleness } from "../build-identity"
+import { detectBuildStaleness, isModuleLoadFailure } from "../build-identity"
 import { createToolHandlers, type ToolContext } from "./tool-handlers"
 import { TOOL_DESCRIPTORS, PUBLIC_TOOL_DESCRIPTORS, toMcpToolList, type ToolDescriptor } from "./tool-registry"
 import { validateToolArguments } from "./tool-validation"
@@ -207,7 +207,7 @@ export async function startMcpServer(projectPath: string): Promise<void> {
       // `Cannot find module '…/dist/<chunk>-<HASH>.js'`, which reads as a broken
       // tool. Name the actual condition instead of passing the raw module error
       // through: the session is stale, and restarting it is the entire fix.
-      const buildGone = /Cannot find module|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND/.test(message)
+      const buildGone = isModuleLoadFailure(message)
       const staleness = detectBuildStaleness()
       if (buildGone || staleness.stale) {
         const note = staleness.note ??

@@ -158,3 +158,27 @@ export function detectBuildStaleness(
       `process, not a broken tool. Restart the host's MCP session to pick up the new build.`,
   }
 }
+
+/**
+ * Does this error message describe a module that the runtime could not load?
+ *
+ * A stale MCP session surfaces as one of three runtime codes. Naming them here
+ * keeps the test structural (charter §0.7: regex is not recommended — AST or
+ * plain comparison over text) and, more importantly, puts the rule next to the
+ * build identity it is a symptom of, so a gate can drive it directly.
+ *
+ * The markers are matched as CASE-SENSITIVE SUBSTRINGS and nothing else. The
+ * previous form was a regular expression with three alternatives, which is the
+ * same predicate but owed the campaign's allowlist and an edge-case test file;
+ * none of the three alternatives needs pattern machinery, so a regex was the
+ * wrong instrument for a fixed literal set. Lower-case prose ("cannot find
+ * module") must NOT match: it is a tool's own wording, not a Node module error.
+ */
+export function isModuleLoadFailure(message: string): boolean {
+  if (!message) return false
+  const markers = ["Cannot find module", "ERR_MODULE_NOT_FOUND", "MODULE_NOT_FOUND"]
+  for (const marker of markers) {
+    if (message.includes(marker)) return true
+  }
+  return false
+}
