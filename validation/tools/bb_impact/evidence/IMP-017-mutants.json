@@ -1,0 +1,62 @@
+{
+  "baseline": "GREEN",
+  "mutants": 6,
+  "caught": 6,
+  "restoredGreen": true,
+  "results": [
+    {
+      "id": "M-S1-absence-invented",
+      "defect": "an unknown symbol answers an empty impact set instead of a declared error",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "refuses with the DECLARED absence shape",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G1 absence: 'ZZNoSuchSymbolZZ' refuses with the DECLARED absence shape — bb_impact: Symbol 'ZZNoSuchSymbolZZ' not found",
+      "red": true
+    },
+    {
+      "id": "M-S2-budget-silent",
+      "defect": "the node budget cuts the set and BOTH the declaration and its re-derivation are suppressed, so the answer reads truncated:false",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "declares truncated:true with a reason",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G2 budget: the capped answer declares truncated:true with a reason — {\"root\":\"hubRoot\",\"callerFunctions\":250,\"shownCount\":200,\"directCount\":250,\"totalCountIfKnown\":250,\"truncated\":false,\"truncationReason\":null,\"maxNodes\":200,\"rowsDelivered\":200}",
+      "red": true
+    },
+    {
+      "id": "M-S3-filter-not-echoed",
+      "defect": "the applied relationship kinds are replaced by the engine default in the echo",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "no returned row carries a kind the caller did not ask for",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G3 filter: no returned row carries a kind the caller did not ask for — [\"calls\"]",
+      "red": true
+    },
+    {
+      "id": "M-S4-crosscopy-silent",
+      "defect": "the cross-copy declaration is dropped at the handler boundary",
+      "file": "src/mcp/tools/bb_impact/handler.ts",
+      "expectedFailure": "publishes crossCopy",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G4 ambiguity: an ambiguous name publishes crossCopy — null",
+      "red": true
+    },
+    {
+      "id": "M-S5-scopestatement-silent",
+      "defect": "the plain-language scope statement is dropped",
+      "file": "src/mcp/tools/bb_impact/handler.ts",
+      "expectedFailure": "plain-language scope statement",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G4 ambiguity: a plain-language scope statement rides the summary — null",
+      "red": true
+    },
+    {
+      "id": "M-S6-directcount-inflated",
+      "defect": "the direct count is inflated so it does not match an independent walk",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "agree with an independent SQL walk",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G6 ground truth: direct and transitive counts agree with an independent SQL walk — [{\"symbol\":\"NewArpSpoofer\",\"toolDirect\":18,\"truthDirect\":18,\"toolTotal\":27,\"truthTotal\":20,\"complete\":true},{\"symbol\":\"createMockLAN\",\"toolDirect\":17,\"truthDirect\":17,\"toolTotal\":24,\"truthTotal\":17,\"complete\":true},{\"symbol\":\"NewWiFi\",\"toolDirect\":10,\"truthDirect\":10,\"toolTotal\":40,\"truthTotal\":33,\"complete\":true}]",
+      "red": true
+    }
+  ]
+}

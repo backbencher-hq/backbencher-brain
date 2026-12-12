@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_impact",
+  "corpus": "<corpus-root>/bettercap",
+  "passed": 29,
+  "failed": 0,
+  "negatives": 6,
+  "failures": []
+}
