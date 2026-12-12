@@ -28,7 +28,7 @@
 
 import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
-import { bbDataDir } from "../util/bb-data-dir"
+import { bbDataDir, homeConfigPath } from "../util/bb-data-dir"
 import { fingerprintKey } from "./setup-wizard"
 import {
   buildEmbeddingDiagnosis,
@@ -109,9 +109,35 @@ function completeTier(tier: TierId, baseURL: unknown, model: unknown, key: unkno
 // function is deterministic and testable — the CLI calls it with defaults.
 export function describeEmbeddingConfig(cwd = process.cwd(), env: Record<string, string | undefined> = process.env, dataDir: string = bbDataDir()): SetupShowState {
   const globalFile = path.join(dataDir, "config.json")
-  const global = readJsonSafe(globalFile)
   const projectFile = path.join(cwd, "bb.json")
   const project = readJsonSafe(projectFile)
+
+  // ── SYS-024: THE DIAGNOSIS MUST READ THE SAME FILES THE RUNTIME DOES ───────
+  // This function used to read ONLY `<dataDir>/config.json`, while `Config.get()`
+  // merges `{...homeCfg, ...dataDirCfg, ...local, ...explicit}` — and SYS-011 exists
+  // precisely because a scratch BB_DATA_DIR must not hide the key a user put in
+  // `~/.bb`. The RUNTIME was fixed; the DIAGNOSIS was not, so the two disagreed by
+  // construction. Measured: with a key in `~/.bb/config.json` and BB_DATA_DIR set to
+  // any scratch path, `Config.get()` resolved `configured: true` while `bb doctor`
+  // printed "No embedding configuration. bb runs in keyword-only mode" — the wrong
+  // answer, delivered by the tool an operator runs FIRST when semantic search looks
+  // broken, and it sends them hunting for a key they already have.
+  //
+  // The global tier is now the MERGED file pair in the runtime's own order
+  // (`{...home, ...dataDir}`, data-dir winning), so `describeEmbeddingConfig` cannot
+  // drift from `Config.get()` again. `homeConfigPath()` returns null when the home
+  // file IS the data-dir file, so this does not read the same file twice.
+  // The real `~/.bb/config.json` IS read here, deliberately: a scratch BB_DATA_DIR must
+  // not hide the user's key (SYS-011). A TEST isolates itself by pinning HOME to its
+  // fixture — which is what `script/m32/verify-setup-show.ts` does — rather than by an
+  // env flag that only works when the runner remembers to set it.
+  const homeFile = homeConfigPath(dataDir)
+  const home = homeFile ? readJsonSafe(homeFile) : null
+  const dataFile = readJsonSafe(globalFile)
+  const global = home || dataFile ? { ...(home ?? {}), ...(dataFile ?? {}) } : null
+  // The SOURCE file named for the global tier: whichever of the pair actually
+  // contributed, so a reader is told where the winning config lives.
+  const globalSourceFile = dataFile && Object.keys(dataFile).length > 0 ? globalFile : (homeFile ?? globalFile)
 
   const envTier = completeTier(
     "env",
@@ -125,7 +151,7 @@ export function describeEmbeddingConfig(cwd = process.cwd(), env: Record<string,
     global?.embedding_base_url,
     global?.embedding_model,
     global?.embedding_api_key,
-    globalFile,
+    globalSourceFile,
     global?.setup_skipped === true,
   )
   if (global && global.setup_skipped === true) globalTier.skippedMarker = true

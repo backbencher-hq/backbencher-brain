@@ -65,11 +65,24 @@ function tmpEnv(): { dir: string; dataDir: string; proj: string; cleanup: () => 
   const proj = path.join(dir, "proj")
   mkdirSync(dataDir, { recursive: true })
   mkdirSync(proj, { recursive: true })
+  // SYS-024: `describeEmbeddingConfig` now reads the SAME merged file set the runtime
+  // does — including `~/.bb/config.json` — because a scratch BB_DATA_DIR must not hide
+  // a user's real key (SYS-011/SYS-024). That is correct PRODUCT behaviour and it is
+  // exactly what a fixture must isolate: without pinning HOME, this gate read the
+  // developer's own `~/.bb/config.json` and every "no config" arm saw a provider.
+  // Pinning HOME to the fixture is the honest isolation; `BB_HOME_CONFIG=off` was the
+  // first attempt and it let the gate pass only when the RUNNER remembered to set it.
+  const priorHome = process.env.HOME
+  process.env.HOME = dir
   return {
     dir,
     dataDir,
     proj,
-    cleanup: () => rmSync(dir, { recursive: true, force: true }),
+    cleanup: () => {
+      if (priorHome === undefined) delete process.env.HOME
+      else process.env.HOME = priorHome
+      rmSync(dir, { recursive: true, force: true })
+    },
   }
 }
 
