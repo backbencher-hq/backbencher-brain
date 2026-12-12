@@ -134,10 +134,26 @@ export function byDesignPolicySql(policyExpr = "json_extract(r.metadata, '$.bind
  * `target_basis` is a GENERATED column in the schema whose external branch tests exactly
  * `$.isExternalTarget`. Restating that test here would let the two drift, so a caller that has the
  * column should read `target_basis` and a caller that does not should use this.
+ *
+ * ── COALESCED, AND THAT IS THE WHOLE POINT (fixed 2026-12-12) ────────────────────────────────
+ *
+ * Both disjuncts are NULLABLE. `json_extract` on a missing path returns NULL, and
+ * `NULL = 'declared-external'` is NULL, and `NULL OR NULL` is NULL. A caller that writes
+ * `NOT (${declaredExternalSql()})` — which is how every census splits "external" from "by-design or
+ * GAP" — therefore gets NULL for a row with no `bindingPolicy`, NOT TRUE, and the row is SILENTLY
+ * DROPPED from BOTH the by-design bucket and the GAP bucket.
+ *
+ * MEASURED, twice, in two lanes:
+ *   java   a census reported `by_design 0 / GAP 0` over 761,976 edges and summed to 538,847.
+ *   dart   the census said GAP 29,811 while the classifier said GAP 0 — both "correct" SQL, one lying.
+ *
+ * The fix is to make each term non-null so the disjunction is non-null. Coalescing each TERM is not
+ * enough on its own if the caller negates the whole thing, so the surrounding parentheses keep the
+ * predicate 0/1-valued: `NOT` of it is then always defined.
  */
 export function declaredExternalSql(
   policyExpr = "json_extract(r.metadata, '$.bindingPolicy')",
   metadataExpr = "r.metadata",
 ): string {
-  return `(${policyExpr} = '${DECLARED_EXTERNAL_POLICY}' OR json_extract(${metadataExpr}, '$.isExternalTarget') = 1)`
+  return `(COALESCE(${policyExpr} = '${DECLARED_EXTERNAL_POLICY}', 0) OR COALESCE(json_extract(${metadataExpr}, '$.isExternalTarget') = 1, 0))`
 }
