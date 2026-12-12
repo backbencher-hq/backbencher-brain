@@ -1749,3 +1749,58 @@ declare that its name is a corpus, not a language.
 This is the third denominator defect found in one round — after "rate over resolved instead of
 decided" and "gap excludes policy refusals". Each one made a number look worse or better than the
 truth, and none was visible without dividing by the right population.
+
+---
+
+## 16. TWO LEAD CLAIMS FALSIFIED BY THE JS LANE, AND ONE FIX IT FOUND (2026-12-11)
+
+Recorded because I asserted both in a commit message and in the goal, and both are wrong.
+
+### 16.1 "lodash is a fragment — 55 of ~1,000 files" — FALSE
+
+lodash's complete git tree at HEAD (`a666ba5`) has **exactly 55 `.js` files** out of 160 files
+total. Verified directly: `git -C .corpus/lodash ls-tree -r HEAD --name-only | grep -c '\.js$'` = 55.
+
+The "~1,000" number is `lodash-es`, the per-method ESM distribution — **a different package**, not a
+larger copy of this one. There was never a fragment, and the `--skip-post-processing`-style blocker I
+described does not exist for JavaScript's corpus.
+
+### 16.2 "the javascript store measures lodash" — FALSE
+
+The store at `.tmp-js-lane/bb-react-clean/…` records
+`codebase_git = https://github.com/facebook/react.git 6ff257439b3919fc8dcc643b635e09d62fa74d0e`.
+It measures **react**, and holds **3,899 of the 3,913 JS-family files in that tree = 99.64%**.
+The 14 absent are 10 prebuilt `*.min.js` (no authored source) and 4 authored files that hit a parse
+timeout. Not a fragment.
+
+I carried "lodash" forward from an older lane's corpus note without checking the store's own
+`codebase_git` column. The store states its own provenance and I did not read it.
+
+### 16.3 The fix the lane found, and its honest size
+
+The `uses` read arm wrote `bindReason: receiver-type-unknown` but **not** the
+`javascriptUnresolvedReceiver` marker that `member-owner-resolution.ts` tests *alone* to withdraw
+untyped-receiver rows. The `calls` arm pairs them; the read arm never did — so the row recorded that
+it was untyped and was then left to the name model. Fixed in both JS analyzers.
+
+Controlled A/B through the real analyzer, same 2,356 `uses` emissions: marker present on **0/439
+before, 439/439 after**; host-global receivers correctly kept at 0/49.
+
+Projected, NOT measured: javascript GAP **7,425 → 2,988**, coverage 21.3% → 26.5%. The store predates
+the fix and has not been re-indexed, so this is a projection until a re-index runs. It is recorded as
+a projection.
+
+### 16.4 Two things it found and did not paper over
+
+- **922 of 3,888 JS files fail the JS grammar.** Root cause isolated: 6+ digit numeric character
+  references (`&#128269;`) break the JSX parser at grammar 0.23.1. A length-preserving source repair
+  rescues only 5 of 276, so it was recorded rather than attempted — correctly, since a rewrite that
+  shifts offsets would corrupt every line number in the store.
+- **1,352 residual rows** name no declaration anywhere in the project (namespace imports, Flow
+  types, free variables) — a documented deliberate refusal, not a defect.
+
+### The lesson, which is the same one §15 taught
+
+A lane owner checked the corpus against its own git tree instead of accepting the figure it was
+handed, and the figure was wrong. **Every corpus claim must be verified against the corpus, and every
+store must be asked what it actually indexed** (`codebase_git`) before its name is trusted.
