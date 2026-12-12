@@ -90,7 +90,7 @@ Unified index health: file/symbol/relationship/imports counts, embedding model +
 - When `paths` is given: a separate five-state block (fresh / stale / gone / not-indexed / absent) for exactly those files, while every other number stays project-wide
 - When `checkUnindexed` is given: files on disk the indexer would index but the index does not contain, with the population named
 - When `integrity` is given: the integrity checks with their status and remediation, naming each non-ok check rather than only a score
-- When `includeAnalysisRuns` is given: persisted run/finding totals as full-table counts; `history` instead answers with JSON `{ health, history, healthy, healthStatus }`
+- When `includeAnalysisRuns` is given: persisted run/finding totals as full-table counts; `history` instead answers with JSON `{ health, history, healthy }`
 - A THREE-STATE health answer on the result (and inside the history JSON): `healthStatus` is `"healthy" | "unhealthy" | "undetermined"` and is always present; `healthy: boolean | null` is its projection, where `null` means the integrity battery did not run so nothing validated the store — an absence of a verdict, never a pass. `unhealthy` is exactly when the report contains an error-severity finding or a PROVEN structural void.
 
 ## Examples

@@ -66,7 +66,7 @@ Optional answers, each opt-in because it costs real work:
 | `integrity: true` | the integrity check list with status and remediation | with the default sampled freshness, a complete disk pass over the indexed files |
 | `checkUnindexed: true` | files on disk the indexer would index but the index does not contain | one stat per eligible file (a project walk) |
 | `includeAnalysisRuns: true` | persisted analysis run/finding totals | two full-table counts |
-| `history: true` | JSON `{ health, history, healthy }`; uses `limit` (default 20, minimum 1) | reads the analysis-history tables |
+| `history: true` | JSON `{ health, history, healthy, healthStatus }`; uses `limit` (default 20, minimum 1) | reads the analysis-history tables |
 | `paths: [...]` | a separate five-state block for the named files (fresh / stale / gone / not-indexed / absent) | O(files named) — checks only those files |
 | `refresh: true` | report computed after an incremental reindex (bounded derived pass) | a reindex |
 | `force: true` | report computed after a full wipe-and-rebuild; destructive | a full reindex |
@@ -149,7 +149,11 @@ this call: total=211ms (freshness=18ms aggregates=58ms)
 - Pass `freshness: "complete"` when you need the exact census.
 - `metadata-fast-path` fresh verdicts never read the file; a same-size edit that
   preserves the mtime reads fresh (the same trade-off as git's stat-cache).
-- `healthy` is on the MCP result object and inside the history JSON.
+- `healthStatus` (`"healthy" | "unhealthy" | "undetermined"`) is on the MCP
+  result object, on the report itself, and inside the history JSON; `healthy:
+  boolean | null` is its projection, where `null` is the third state — the
+  integrity battery did not run, so nothing validated the store. `null` is an
+  ABSENCE of a verdict, never a pass, and it never means the tool failed.
 
 ## MCP usage
 
