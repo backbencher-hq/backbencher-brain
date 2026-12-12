@@ -1,0 +1,29 @@
+  ok: file:main.go: no citation to an indexed file reports `unknown`
+  ok: file:main.go: quality.references.stale counts every stale cited file
+  ok: file:main.go: staleClaims is not smaller than the stale citations emitted
+  ok: file:network/arp.go: no citation to an indexed file reports `unknown`
+  ok: file:network/arp.go: quality.references.stale counts every stale cited file
+  ok: file:network/arp.go: staleClaims is not smaller than the stale citations emitted
+  ok: project: no citation to an indexed file reports `unknown`
+  ok: project: quality.references.stale counts every stale cited file
+  ok: project: staleClaims is not smaller than the stale citations emitted
+  ok: module:network: no citation to an indexed file reports `unknown`
+  ok: module:network: quality.references.stale counts every stale cited file
+  ok: module:network: staleClaims is not smaller than the stale citations emitted
+  ok: module:modules: no citation to an indexed file reports `unknown`
+  ok: module:modules: quality.references.stale counts every stale cited file
+  ok: module:modules: staleClaims is not smaller than the stale citations emitted
+  ok: api:http: no citation to an indexed file reports `unknown`
+  ok: api:http: quality.references.stale counts every stale cited file
+  ok: api:http: staleClaims is not smaller than the stale citations emitted
+  ok: symbol:ArpUpdate: no citation to an indexed file reports `unknown`
+  ok: symbol:ArpUpdate: quality.references.stale counts every stale cited file
+  ok: symbol:ArpUpdate: staleClaims is not smaller than the stale citations emitted
+  ok: coverage:network: no citation to an indexed file reports `unknown`
+  ok: coverage:network: quality.references.stale counts every stale cited file
+  ok: coverage:network: staleClaims is not smaller than the stale citations emitted
+
+citations to indexed files left `unknown`: 0
+stale citations not counted in quality.references.stale: 0
+FRESHNESS TRUTH: 24/24 checks passed
+FRESHNESS TRUTH: PASS — every cited file carries its real verdict and the count is complete

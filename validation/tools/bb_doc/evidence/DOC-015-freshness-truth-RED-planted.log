@@ -1,0 +1,29 @@
+  FAIL: file:main.go: no citation to an indexed file reports `unknown` — 8 such citation(s): finding core/options.go, finding modules/api_rest/api_rest.go, finding modules/arp_spoof/arp_spoof.go
+  FAIL: file:main.go: quality.references.stale counts every stale cited file — declared 0, but 2 cited file(s) are stale and 2 are not counted (finding modules/ble/ble_recon.go says unknown; finding modules/dns_proxy/dns_proxy_base.go says unknown)
+  FAIL: file:main.go: staleClaims is not smaller than the stale citations emitted — staleClaims=0 but 2 stale citation(s) were emitted
+  FAIL: file:network/arp.go: no citation to an indexed file reports `unknown` — 6 such citation(s): finding core/options.go, finding modules/api_rest/api_rest.go, finding modules/arp_spoof/arp_spoof.go
+  FAIL: file:network/arp.go: quality.references.stale counts every stale cited file — declared 0, but 1 cited file(s) are stale and 1 are not counted (finding modules/ble/ble_recon.go says unknown)
+  FAIL: file:network/arp.go: staleClaims is not smaller than the stale citations emitted — staleClaims=0 but 1 stale citation(s) were emitted
+  FAIL: project: no citation to an indexed file reports `unknown` — 1 such citation(s): symbol session/module_param.go
+  ok: project: quality.references.stale counts every stale cited file
+  ok: project: staleClaims is not smaller than the stale citations emitted
+  FAIL: module:network: no citation to an indexed file reports `unknown` — 5 such citation(s): symbol modules/api_rest/api_rest.go, symbol session/module_param.go, symbol modules/graph/node.go
+  ok: module:network: quality.references.stale counts every stale cited file
+  ok: module:network: staleClaims is not smaller than the stale citations emitted
+  FAIL: module:modules: no citation to an indexed file reports `unknown` — 3 such citation(s): symbol session/module_param.go, symbol caplets/caplet.go, symbol session/session.go
+  ok: module:modules: quality.references.stale counts every stale cited file
+  ok: module:modules: staleClaims is not smaller than the stale citations emitted
+  ok: api:http: no citation to an indexed file reports `unknown`
+  ok: api:http: quality.references.stale counts every stale cited file
+  ok: api:http: staleClaims is not smaller than the stale citations emitted
+  FAIL: symbol:ArpUpdate: no citation to an indexed file reports `unknown` — 1 such citation(s): test modules/net_recon/net_recon_test.go
+  ok: symbol:ArpUpdate: quality.references.stale counts every stale cited file
+  ok: symbol:ArpUpdate: staleClaims is not smaller than the stale citations emitted
+  ok: coverage:network: no citation to an indexed file reports `unknown`
+  ok: coverage:network: quality.references.stale counts every stale cited file
+  ok: coverage:network: staleClaims is not smaller than the stale citations emitted
+
+citations to indexed files left `unknown`: 24
+stale citations not counted in quality.references.stale: 3
+FRESHNESS TRUTH: 14/24 checks passed
+FRESHNESS TRUTH: FAIL (10)
