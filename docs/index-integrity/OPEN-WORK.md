@@ -2038,3 +2038,52 @@ was computed over a store that had lost its rows. The last fully-quiet measureme
 
 with Kotlin's pass LIVE (91.1%) and Go's not yet reindexed. Every later number must be re-taken once
 the rebuilds settle, and the re-take must record which stores were quiet.
+
+---
+
+## 21. THE SHARED-CHECKOUT HAZARD, REALISED TWICE IN ONE ROUND (2026-12-12)
+
+Two separate breakages, both from concurrent agents, both caught by lanes rather than by me.
+
+### 21.1 HEAD did not build — a commit staged another agent's lines
+
+`git add <one file>` in this checkout does **not** mean only that file is staged. Other agents stage
+their own paths into the shared index continuously, so whatever is staged rides along into the next
+commit.
+
+Concretely: commit `7bdf8266b` (swift wiring) carried another agent's uncommitted
+`parallel-indexer.ts` lines — the `applyCSharpExternalDeclaration` import and call site — but **not**
+`src/ast/csharp-external-declaration.ts`. HEAD then imported a module that did not exist at HEAD.
+
+Verified before fixing: `git cat-file -e HEAD:src/ast/csharp-external-declaration.ts` →
+*"exists on disk, but not in HEAD."* The working tree typechecked **clean** the whole time, because
+the file was present and merely untracked. **A green typecheck proves nothing about HEAD.**
+
+Fixed in `1aa3e191e`, then proved properly: a detached `git worktree` of HEAD, with
+`npx tsc --noEmit -p tsconfig.json` → clean.
+
+**The rule:** every commit verifies (a) `git diff --cached --name-only` shows only intended paths,
+and (b) after committing, HEAD still resolves — ideally by typechecking a clean worktree, not the
+dirty tree.
+
+### 21.2 The same shape nearly recurred
+
+Commit `f2d38b6a3` was mine, and the java lane's staging collision (`d4f76b5c1`) was adjacent. Three
+commits in a row had cross-agent contamination. That is not carelessness by any one agent; it is the
+structural cost of one shared index and eight writers.
+
+### 21.3 `dist/` rebuilds break concurrent index runs, silently
+
+The kotlin lane reported its store status `partial` with enrichment/health/integrity/contentFts
+FAILED — because `dist/` was rebuilt by another agent **mid-run** and chunk hashes shifted, producing
+`ERR_MODULE_NOT_FOUND`. Relationship resolution completed and its numbers are sound, but the derived
+phases died.
+
+**A `dist/` rebuild is a global operation that any concurrent `bb index` consumes.** Lanes must not
+rebuild `dist/` while another lane is indexing.
+
+### 21.4 The measurement that made all of this survivable
+
+Every lane reported **what it could not prove** — a copy instead of a live store, a floor instead of a
+measurement, a corpus boundary instead of a resolver miss. That is why the two breakages above cost
+minutes rather than a lost round: the claims were narrow enough to check.
