@@ -185,6 +185,7 @@ function scanCapSentence(r: {
   scanPool?: "code" | "all"
   scanPoolRows?: number
   scanFallbackFromCodePool?: boolean
+  scanKindFilterRemoved?: number
 }): string {
   const cap = r.scanCap
   const poolText = r.scanPool === "code" ? "code vectors" : "vectors"
@@ -204,7 +205,16 @@ function scanCapSentence(r: {
     r.scanFallbackFromCodePool === true
       ? "; the CODE pool produced nothing above the similarity floor, so this scan fell back to the FULL pool (non-code vectors included)"
       : ""
-  return `scan cap ${cap} reached; candidates are ${how}${covered}${fellBack}. Results are bounded by this sample, not by the whole corpus`
+  // ASK-014: the KIND filter's effect is declared where the reader already is.
+  // Without it a filtered ranking and an unfiltered one look identical, and they
+  // have different recall — a `.constant`/`.property` answer is structurally
+  // unreachable in the filtered pool. Stated as "removed N", not implied by a
+  // smaller pool number, so the two facts cannot be confused.
+  const kindFiltered =
+    typeof r.scanKindFilterRemoved === "number" && r.scanKindFilterRemoved > 0
+      ? ` (the pool is code symbols whose kind carries behaviour — property/variable/constant/enum_member excluded, removing ${r.scanKindFilterRemoved.toLocaleString("en-US")} vector(s))`
+      : ""
+  return `scan cap ${cap} reached; candidates are ${how}${covered}${fellBack}${kindFiltered}. Results are bounded by this sample, not by the whole corpus`
 }
 
 function semanticProvenance(projectId: ProjectID, inner: EvidenceProvenance): EvidenceProvenance {
@@ -902,6 +912,7 @@ function retrievalFacts(semantic: Awaited<ReturnType<typeof semanticVectorSearch
     ...(scan.pool ? { scanPool: scan.pool } : {}),
     ...(typeof scan.poolRows === "number" ? { scanPoolRows: scan.poolRows } : {}),
     ...(scan.fallbackFromCodePool ? { scanFallbackFromCodePool: true } : {}),
+    ...(typeof scan.kindFilterRemoved === "number" ? { scanKindFilterRemoved: scan.kindFilterRemoved } : {}),
     embeddingWaitCeilingMs: semantic.embeddingBound?.waitCeilingMs,
     embeddingTimedOut: semantic.embeddingBound?.timedOut,
     embeddingFellBackTo: semantic.embeddingBound?.fellBackTo ?? null,
@@ -977,6 +988,7 @@ function exactNameResult(
             scanPool: retrieval.scanPool,
             scanPoolRows: retrieval.scanPoolRows,
             scanFallbackFromCodePool: retrieval.scanFallbackFromCodePool,
+            scanKindFilterRemoved: retrieval.scanKindFilterRemoved,
             embeddingWaitCeilingMs: retrieval.embeddingWaitCeilingMs,
             embeddingTimedOut: retrieval.embeddingTimedOut,
             embeddingFellBackTo: retrieval.embeddingFellBackTo,

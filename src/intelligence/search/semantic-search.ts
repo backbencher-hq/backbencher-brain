@@ -30,6 +30,10 @@ import { checkResultsFreshness } from "../../brain/freshness"
 import { SemanticEngine } from "../../brain/semantic/engine"
 import { cosineFloat32, readRowVector } from "../../brain/semantic/vector-binary"
 import { AnalysisExclusions } from "../../ast/analysis-exclusions"
+// ASK-014: the behaviour-kind filter is DERIVED from the indexer's own enum rather
+// than transcribed, so a kind the indexer adds later cannot be silently dropped
+// from the vector pool. See the DATA_KINDS block for why this is a denylist.
+import { ASTEngine } from "../../ast/engine"
 import type { ProjectID } from "../../project/schema"
 import type { SemanticResult, SemanticSearchOptions, SemanticSearchResults } from "../contracts"
 import { readSymbolSnippet } from "../source-utils"
@@ -254,6 +258,20 @@ export interface SemanticScan {
    * from a whole-corpus ranking, and the two have different reach.
    */
   fallbackFromCodePool?: boolean
+  /**
+   * ASK-014: rows the behaviour-KIND filter removed from the code pool, so the
+   * answer can state its own composition. `poolRows` is what survived BOTH
+   * filters; without this number a reader cannot tell a ranking narrowed to
+   * behaviour symbols from one that was not, and the two have different recall
+   * (a `.constant`/`.property` answer is structurally unreachable in the filtered
+   * pool). This is the filter's effect made visible rather than implied.
+   *
+   * ABSENT, never 0, when the full pool was scanned by request
+   * (`BB_ASK_SCAN_CODE_ONLY=0`): no kind filter ran, so there is no removed count
+   * to report and publishing a 0 would be a measured-looking claim about a filter
+   * that never executed (ASK-003's defect shape).
+   */
+  kindFilterRemoved?: number
 }
 
 /** What the ask-time embedding did: whether the provider answered inside the tool's
@@ -701,7 +719,56 @@ export async function semanticVectorSearch(
   // OR binds looser than the ANDs above, so the parenthesised disjunction is what
   // keeps the model/width predicates in force. Getting that wrong would scan every
   // space in the table.
-  const codePoolWhere = `AND f.language IN (${codeLanguagesSql}) `
+  //
+  // ── ASK-014: THE BEHAVIOUR-KIND FILTER (query-side; no re-index) ──────────
+  // DERIVED, NOT TRANSCRIBED. This is the indexer's OWN vocabulary
+  // (`ASTEngine.SymbolKind`) minus the kinds that carry DATA rather than
+  // behaviour. It is deliberately a DENYLIST over the canonical enum: a
+  // hand-written allowlist is ANLZ-001's defect shape (the same rule transcribed
+  // three times with nothing forcing agreement), and it silently DROPS any kind
+  // the indexer learns later — measured: an explicit allowlist cut `extension` 50
+  // and `mixin` 18 on SampleApp, and both are Dart behaviour carriers. Keying on
+  // the enum means a new behaviour kind is retained by default, which is the
+  // failure direction that degrades gracefully instead of emptying the pool.
+  //
+  // THE DATA KINDS, and why each is excluded:
+  //   property · variable · constant — a value, not an implementation. These are
+  //     what a JSON translation table, a config dump or a CSS/SCSS block produces,
+  //     and they are ~43,248 of SampleApp's 76,453 code vectors.
+  //   enum_member — a member of a constant table (same shape as `constant`).
+  // `enum`/`type`/`interface`/`struct`/`trait`/`record`/`macro`/`class`/`module`
+  // are RETAINED because they carry behaviour in at least one language: `struct`
+  // is the behaviour carrier in Go/Rust/C (bettercap: 131 struct rows, e.g.
+  // `httpPackage`, `AnyProxy`, `RestAPI` — dropping them degraded a Go corpus,
+  // which is exactly the ASK-013 failure class), `extension`/`mixin` in Dart.
+  //
+  // The four data kinds are read OFF `ASTEngine.SymbolKind` so a rename in the
+  // indexer breaks the build here instead of silently changing what the vector
+  // pool contains.
+  const DATA_KINDS = [
+    ASTEngine.SymbolKind.Property,
+    ASTEngine.SymbolKind.Variable,
+    ASTEngine.SymbolKind.Constant,
+    ASTEngine.SymbolKind.EnumMember,
+  ]
+  const dataKindsSql = DATA_KINDS.map((k) => `'${k}'`).join(",")
+  // ── LOAD-BEARING PAIR — DO NOT SEPARATE THESE TWO PREDICATES ──────────────
+  // The LANGUAGE filter above and the KIND filter below are load-bearing
+  // TOGETHER, and neither is sufficient alone:
+  //   · the kind filter alone cannot exclude a style-sheet "class": in the
+  //     embedding space `class` is 6,671 rows of bettercap, of which yaml 2,705 ·
+  //     scss 2,006 · css 1,016 · xml 483 · json 461 — a CSS or YAML class is
+  //     indexed as a `class`, i.e. a kind this filter deliberately KEEPS;
+  //   · the language filter alone cannot exclude a code-language `property`,
+  //     which is 26,294 rows on SampleApp.
+  // So `class` is safe here ONLY because the language filter has already removed
+  // those non-code files. An edit that drops or widens the language filter MUST
+  // revisit this kind list, or it resurrects thousands of style-sheet and YAML
+  // symbols as "behaviour". Measured justification for the pair (bettercap code
+  // pool 1,662): language-only keeps 1,662; +kind keeps 1,239 (drops property 321
+  // · variable 60 · constant 42).
+  const codePoolWhere =
+    `AND f.language IN (${codeLanguagesSql}) AND s.symbol_type NOT IN (${dataKindsSql}) `
 
   /**
    * Run one pool scan: how many rows the pool HOLDS, and the capped page of them.
@@ -712,7 +779,7 @@ export async function semanticVectorSearch(
    * cannot return a window and its partition size in one statement without a
    * window function the plan would then have to materialise.
    */
-  const runScan = (codeOnly: boolean): { rows: EmbeddingRow[]; poolRows: number } => {
+  const runScan = (codeOnly: boolean): { rows: EmbeddingRow[]; poolRows: number; langOnlyRows: number } => {
     const from =
       "FROM brain_semantic_embedding " +
       (codeOnly ? codeFilterJoin : "") +
@@ -727,6 +794,20 @@ export async function semanticVectorSearch(
         (raw.prepare(`SELECT COUNT(*) AS c ${from.replace(/ORDER BY[\s\S]*$/, "")}`).get(projectId, queryModel, dimension) as any)?.c ?? 0,
       )
     } catch { poolRows = 0 }
+    // ASK-014: count the pool with the LANGUAGE filter only, so the number the
+    // KIND filter removed is measurable rather than asserted. Without this the
+    // answer could state a pool size but never the filter's effect on it. Only
+    // meaningful for the code pool; 0 (absent) otherwise.
+    let langOnlyRows = 0
+    if (codeOnly) {
+      try {
+        langOnlyRows = Number(
+          (raw
+            .prepare(`SELECT COUNT(*) AS c FROM brain_semantic_embedding ${codeFilterJoin} ${scanWhere} AND f.language IN (${codeLanguagesSql}) `)
+            .get(projectId, queryModel, dimension) as any)?.c ?? 0,
+        )
+      } catch { langOnlyRows = 0 }
+    }
     const bind = [projectId, queryModel, dimension, VECTOR_SCAN_CAP] as const
     let rows: EmbeddingRow[]
     if (hasBlobColumn(raw)) {
@@ -741,7 +822,7 @@ export async function semanticVectorSearch(
     } else {
       rows = raw.prepare(columnsJson + from).all(...bind) as EmbeddingRow[]
     }
-    return { rows, poolRows }
+    return { rows, poolRows, langOnlyRows }
   }
 
   // Same scoring math as before, on float32 buffers: the blob path becomes a
@@ -793,6 +874,13 @@ export async function semanticVectorSearch(
   let scored = scoreRows(codePool.rows)
   let pool: "code" | "all" = codeOnlyRequested ? "code" : "all"
   let fellBackFromCodePool = false
+  // ASK-014: what the KIND filter removed, measured (language-only pool minus the
+  // pool that survived both filters). Undefined — absent — when no kind filter ran,
+  // so a reader is never handed a 0 that reads as "the filter did nothing".
+  let kindFilterRemoved: number | undefined =
+    codeOnlyRequested && codePool.langOnlyRows >= codePool.poolRows
+      ? codePool.langOnlyRows - codePool.poolRows
+      : undefined
 
   if (codeOnlyRequested && !scored.some((s) => s.similarity >= threshold)) {
     // The code pool produced no candidate that clears the floor. Retry over the
@@ -804,6 +892,10 @@ export async function semanticVectorSearch(
       activePoolRows = fullPool.poolRows
       scannedRows = fullPool.rows.length
       scored = scoreRows(fullPool.rows)
+      // The ranking is now over the FULL pool, so the kind filter does not
+      // describe it. Declaring a removal count here would attribute a filter
+      // effect to an answer the filter did not produce.
+      kindFilterRemoved = undefined
     }
   }
 
@@ -829,6 +921,7 @@ export async function semanticVectorSearch(
     pool,
     poolRows: activePoolRows,
     ...(fellBackFromCodePool ? { fallbackFromCodePool: true } : {}),
+    ...(typeof kindFilterRemoved === "number" ? { kindFilterRemoved } : {}),
   }
 
   if (ranked.length === 0) {

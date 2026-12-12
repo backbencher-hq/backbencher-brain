@@ -1,0 +1,493 @@
+{
+  "file": "validation/tools/bb_ask/work/MEASURE-asklead-r2-kindfilter.json",
+  "cards": [
+    {
+      "label": "asklead-r2-kindfilter · ceiling {\"id\":\"default\",\"ms\":2000,\"label\":\"shipped default 2000 ms\"}",
+      "questions": 18,
+      "fileExactTop3": 14,
+      "moduleLevelTop3": 17,
+      "fileExactPct": 77.8,
+      "moduleLevelPct": 94.4,
+      "wrongSiblingCount": 5,
+      "detail": [
+        {
+          "q": "how does the HTTP proxy downgrade HTTPS links to plain HTTP",
+          "expect": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go",
+            "modules/http_proxy/http_proxy.go"
+          ]
+        },
+        {
+          "q": "how are cookies remembered per host while stripping TLS",
+          "expect": "modules/http_proxy/http_proxy_base_cookietracker.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the proxy map a stripped domain back to its original hostname",
+          "expect": "modules/http_proxy/http_proxy_base_hosttracker.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the wifi module hop between channels",
+          "expect": "modules/wifi/wifi_hopping.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/wifi/wifi_hopping.go"
+          ]
+        },
+        {
+          "q": "what events are emitted when a client associates with an access point",
+          "expect": "modules/wifi/wifi_events.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/wifi/wifi_events.go",
+            "modules/graph/module.go"
+          ]
+        },
+        {
+          "q": "how are zerogod services advertised so they can be discovered",
+          "expect": "modules/zerogod/zerogod_advertise.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/zerogod/zerogod.go",
+          "method": "vector",
+          "got": [
+            "modules/zerogod/zerogod.go",
+            "modules/zerogod/zerogod_discovery.go",
+            "modules/zerogod/zerogod_service.go"
+          ]
+        },
+        {
+          "q": "how is an OBD2 PID resolved to a human readable name",
+          "expect": "modules/can/can_obd2_pid_request.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/can/can_obd2_pid_request.go"
+          ]
+        },
+        {
+          "q": "how is a wifi deauthentication frame built",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "packets/dot11.go",
+            "modules/wifi/wifi_events.go"
+          ]
+        },
+        {
+          "q": "how is the encryption type read out of a beacon frame",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "packets/dot11.go",
+            "network/wifi_ap.go"
+          ]
+        },
+        {
+          "q": "how are spoofing host entries loaded from a hosts file",
+          "expect": "modules/dns_spoof/dns_spoof_hosts.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/dns_spoof/dns_spoof_hosts.go",
+            "modules/arp_spoof/arp_spoof.go"
+          ]
+        },
+        {
+          "q": "how is the keyboard layout chosen for a ducky script language",
+          "expect": "modules/hid/keymaps.go",
+          "rank": 2,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "keyword-fallback",
+          "got": [
+            "modules/ui/ui/assets/fontawesome/metadata/icons.yml",
+            "modules/hid/keymaps.go",
+            "modules/ui/ui/assets/fontawesome/css/all.css"
+          ]
+        },
+        {
+          "q": "how is a DBC file compiled into a CAN database",
+          "expect": "modules/can/can_dbc_compile.go",
+          "rank": 2,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": "modules/can/can_dbc.go",
+          "method": "vector",
+          "got": [
+            "modules/can/can_dbc.go",
+            "modules/can/can_dbc_compile.go"
+          ]
+        },
+        {
+          "q": "how does the SYN port scanner distribute work across workers",
+          "expect": "modules/syn_scan/syn_scan.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/syn_scan/syn_scan.go"
+          ]
+        },
+        {
+          "q": "how are session events streamed to a websocket client",
+          "expect": "modules/api_rest/api_rest_ws.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/api_rest/api_rest_ws.go",
+            "session/module_handler.go"
+          ]
+        },
+        {
+          "q": "how does the ticker module run commands on a repeating period",
+          "expect": "modules/ticker/ticker.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/ticker/ticker.go"
+          ]
+        },
+        {
+          "q": "how is the current session saved to a recording file",
+          "expect": "modules/api_rest/api_rest_record.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": false,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "session/module_handler.go",
+            "session/script_builtin.go",
+            "session/script.go"
+          ]
+        },
+        {
+          "q": "how is an incoming CAN frame matched against the loaded database",
+          "expect": "modules/can/can_dbc.go",
+          "rank": 3,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": "modules/can/can_recon.go",
+          "method": "vector",
+          "got": [
+            "modules/can/can_recon.go",
+            "modules/can/can_fuzz.go",
+            "modules/can/can_dbc.go"
+          ]
+        },
+        {
+          "q": "how are modules registered into a new session",
+          "expect": "modules/modules.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/modules.go",
+            "modules/packet_proxy/packet_proxy_darwin.go",
+            "modules/packet_proxy/packet_proxy_windows.go"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "asklead-r2-kindfilter · ceiling {\"id\":\"armed\",\"ms\":45000,\"label\":\"45 s (past provider latency)\"}",
+      "questions": 18,
+      "fileExactTop3": 14,
+      "moduleLevelTop3": 17,
+      "fileExactPct": 77.8,
+      "moduleLevelPct": 94.4,
+      "wrongSiblingCount": 5,
+      "detail": [
+        {
+          "q": "how does the HTTP proxy downgrade HTTPS links to plain HTTP",
+          "expect": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go",
+            "modules/http_proxy/http_proxy.go"
+          ]
+        },
+        {
+          "q": "how are cookies remembered per host while stripping TLS",
+          "expect": "modules/http_proxy/http_proxy_base_cookietracker.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the proxy map a stripped domain back to its original hostname",
+          "expect": "modules/http_proxy/http_proxy_base_hosttracker.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/http_proxy/http_proxy_base_sslstriper.go",
+          "method": "vector",
+          "got": [
+            "modules/http_proxy/http_proxy_base_sslstriper.go"
+          ]
+        },
+        {
+          "q": "how does the wifi module hop between channels",
+          "expect": "modules/wifi/wifi_hopping.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/wifi/wifi_hopping.go"
+          ]
+        },
+        {
+          "q": "what events are emitted when a client associates with an access point",
+          "expect": "modules/wifi/wifi_events.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/wifi/wifi_events.go",
+            "modules/graph/module.go"
+          ]
+        },
+        {
+          "q": "how are zerogod services advertised so they can be discovered",
+          "expect": "modules/zerogod/zerogod_advertise.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": true,
+          "wrongSibling": "modules/zerogod/zerogod.go",
+          "method": "vector",
+          "got": [
+            "modules/zerogod/zerogod.go",
+            "modules/zerogod/zerogod_discovery.go",
+            "modules/zerogod/zerogod_service.go"
+          ]
+        },
+        {
+          "q": "how is an OBD2 PID resolved to a human readable name",
+          "expect": "modules/can/can_obd2_pid_request.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/can/can_obd2_pid_request.go"
+          ]
+        },
+        {
+          "q": "how is a wifi deauthentication frame built",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "packets/dot11.go",
+            "modules/wifi/wifi_events.go"
+          ]
+        },
+        {
+          "q": "how is the encryption type read out of a beacon frame",
+          "expect": "packets/dot11.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "packets/dot11.go",
+            "network/wifi_ap.go"
+          ]
+        },
+        {
+          "q": "how are spoofing host entries loaded from a hosts file",
+          "expect": "modules/dns_spoof/dns_spoof_hosts.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/dns_spoof/dns_spoof_hosts.go",
+            "modules/arp_spoof/arp_spoof.go"
+          ]
+        },
+        {
+          "q": "how is the keyboard layout chosen for a ducky script language",
+          "expect": "modules/hid/keymaps.go",
+          "rank": 2,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "keyword-fallback",
+          "got": [
+            "modules/ui/ui/assets/fontawesome/metadata/icons.yml",
+            "modules/hid/keymaps.go",
+            "modules/ui/ui/assets/fontawesome/css/all.css"
+          ]
+        },
+        {
+          "q": "how is a DBC file compiled into a CAN database",
+          "expect": "modules/can/can_dbc_compile.go",
+          "rank": 2,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": "modules/can/can_dbc.go",
+          "method": "vector",
+          "got": [
+            "modules/can/can_dbc.go",
+            "modules/can/can_dbc_compile.go"
+          ]
+        },
+        {
+          "q": "how does the SYN port scanner distribute work across workers",
+          "expect": "modules/syn_scan/syn_scan.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/syn_scan/syn_scan.go"
+          ]
+        },
+        {
+          "q": "how are session events streamed to a websocket client",
+          "expect": "modules/api_rest/api_rest_ws.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/api_rest/api_rest_ws.go",
+            "session/module_handler.go"
+          ]
+        },
+        {
+          "q": "how does the ticker module run commands on a repeating period",
+          "expect": "modules/ticker/ticker.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/ticker/ticker.go"
+          ]
+        },
+        {
+          "q": "how is the current session saved to a recording file",
+          "expect": "modules/api_rest/api_rest_record.go",
+          "rank": null,
+          "fileExact": false,
+          "moduleLevel": false,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "session/module_handler.go",
+            "session/script_builtin.go",
+            "session/script.go"
+          ]
+        },
+        {
+          "q": "how is an incoming CAN frame matched against the loaded database",
+          "expect": "modules/can/can_dbc.go",
+          "rank": 3,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": "modules/can/can_recon.go",
+          "method": "vector",
+          "got": [
+            "modules/can/can_recon.go",
+            "modules/can/can_fuzz.go",
+            "modules/can/can_dbc.go"
+          ]
+        },
+        {
+          "q": "how are modules registered into a new session",
+          "expect": "modules/modules.go",
+          "rank": 1,
+          "fileExact": true,
+          "moduleLevel": true,
+          "wrongSibling": null,
+          "method": "vector",
+          "got": [
+            "modules/modules.go",
+            "modules/packet_proxy/packet_proxy_darwin.go",
+            "modules/packet_proxy/packet_proxy_windows.go"
+          ]
+        }
+      ]
+    }
+  ]
+}

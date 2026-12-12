@@ -1,0 +1,21 @@
+GREEN  exit=0 pool=pool=code of 1,662, scanned=600/600 (cap reached kindRemoved=null
+CONTROL exit=0 scanned=scanned=600/600 poolAll=8343
+{
+  "measuredAt": "2026-12-12T01:02:58.465Z",
+  "target": "<corpus-root>/bettercap",
+  "query": "how does the ticker module run commands on a repeating period",
+  "green": {
+    "exit": 0,
+    "pool": "pool=code of 1,662,",
+    "scanned": "600/600 (cap reached",
+    "kindRemoved": null
+  },
+  "controlFullPool": {
+    "exit": 0,
+    "scanned": "scanned=600/600",
+    "poolAll": 8343
+  },
+  "failures": [
+    "GREEN: the answer does not state how many vectors the kind filter removed"
+  ]
+}
