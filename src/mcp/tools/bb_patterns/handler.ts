@@ -449,9 +449,9 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         ? `the ${timeBudgetMs} ms ceiling FIRED and ${phasesSkipped} phase(s) did not run, so this answer is bounded by the ceiling rather than by the corpus`
         : `the ${timeBudgetMs} ms ceiling did not fire, so the scan completed on this corpus`
     return `\n[scan-cost: ${elapsed} ms of scan work on ${corpusText}. Guard: ${guard}. ` +
-      `The scan is a set of aggregates over the relationship table, and the recorded cost floor was ` +
+      `COST GROWS WITH CORPUS SIZE — the scan is a set of aggregates over the relationship table, and the recorded cost floor was ` +
       `measured on a corpus ~8.8x larger than the largest one reachable here (981k vs 112k rows, where a 15 s floor was recorded). ` +
-      `That larger corpus was not re-tested; ` +
+      `That larger corpus is NOT available in this environment, so an unbounded-time outcome at that scale has never been re-tested; ` +
       `set \`timeBudgetMs\` whenever the corpus is large or unknown and treat a fired ceiling as a sample, not a census]`
   }
 

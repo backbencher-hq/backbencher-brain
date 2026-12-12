@@ -1,0 +1,44 @@
+  FAIL: N1 the exclusion is missing or not wired into the query hasExclusion=true usesIt=false
+  ok: N2 the rule does not require an executable-position flag — a row with no metadata is KEPT [negative]
+  FAIL: N3 the exclusion is not ANDed (or not parenthesised) — an OR here would admit every row anded=false parenthesised=true
+  ok: N4 on the real corpus the rule stops clearing a MINORITY of names and over-clears none before=8664 after=7160 dropped=1504 (17.4%)
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [23:34:36] [parallel-indexer] worker pool fork test passed — using parallel workers
+[WARN] [23:34:38] [parallel-indexer] parent event loop was blocked {"ms":1327,"stalledTotalMs":1327}
+[INFO] [23:34:38] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":2,"types":0}
+[INFO] [23:34:49] [parallel-indexer] worker pool complete {"files":3,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":1327}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 2 contains + 0 structural
+  ✓ resolved in 148ms [plan=linear largest-intermediate=5]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [23:34:52] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"c9e2f77f","danglingSources":2,"totalRelationships":4}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 19ms
+        ⚠ context 100% of 2 reachable rows (2 sources dangle), 2 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 11ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [23:34:52] [project-health] project health computed {"projectId":"c9e2f77f15e2b2bb29cbfea0a4f330618286fc4a","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":2,"bottlenecks":0}
+  ✓ taint(2ms) + health(71ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 158ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 10ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 5 row(s) of 5 symbol(s) in 177ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 28ms
+  ok: N5 the answer declares the name-channel rule and the excluded flag
+  ok: N6 the declaration states its declared residual rather than implying full coverage
+
+P10: KNOWN-GAP (4/6 passed, 1 negatives)
