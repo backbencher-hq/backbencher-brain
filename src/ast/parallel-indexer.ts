@@ -37,6 +37,7 @@ import { resolveFileClaims } from "./file-claim-resolution"
 import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file-receiver"
 import { applyJavaExternalDeclaration } from "./java-external-declaration"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
+import { applyCrossFileContainsRefusal } from "./cross-file-contains-refusal"
 const require = createRequire(import.meta.url)
 
 import * as os from "os"
@@ -12395,6 +12396,39 @@ export async function runPostProcessing(
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
+      }
+      // ── A `contains` EDGE CANNOT CROSS A FILE BOUNDARY ─────────────────────────────────────────
+      //
+      // `contains` asserts LEXICAL ENCLOSURE — the target is written inside the source's body — and
+      // enclosure is a property of ONE file's text. Two declarations in different files are not
+      // nested in one another whatever their names are, so a cross-file `contains` row is a
+      // relationship the language cannot express: it refuses on impossibility, not implausibility.
+      //
+      // WHAT PRODUCES THEM: the resolver takes the nearest same-name declaration, and a corpus that
+      // carries a declaration twice — a vendored copy, a parallel source tree, a snippet directory —
+      // gives it two candidates with one name. `exposed-dao/…/CompositeEntity.kt` joins
+      // `exposed-dao-r2dbc/…/CompositeEntity.kt`; `guava/…/Sets.java containsAll` joins
+      // `AbstractMapBasedMultimap.java containsAll`, and that one is also production -> test.
+      //
+      // MEASURED cross-file `contains`, all of them currently RESOLVED:
+      //   kotlin 1,370  ·  java 271  ·  c 2  ·  typescript 0  ·  go 0
+      // Kotlin's 1,370 is 6.4% of its 21,368 resolved `contains` rows — a sixth of the kind's
+      // resolved column, and every one sits inside the 84.0% that language reports.
+      //
+      // RUNS HERE because these rows resolve DURING resolution; a pass that only claims unresolved
+      // rows (like the declared-external arm) can never reach them.
+      //
+      // REFUSES rather than rebinds to a same-file twin, deliberately: the row's target was chosen
+      // by qualified name project-wide, so "the twin" is a SECOND guess about which copy was meant.
+      // A refused row is one no consumer trusts; a rebound row is a claim. The twin-rebind is a
+      // separate question for a lane to measure with its own falsifier.
+      try {
+        const xfc = applyCrossFileContainsRefusal(rawDb as any, projectId)
+        if (xfc.withdrawn > 0) {
+          _log.log(`        cross-file contains: withdrew ${xfc.withdrawn} of ${xfc.scanned} bound containment edges`)
+        }
+      } catch (xfcErr: any) {
+        log.warn("cross-file contains refusal failed", { error: xfcErr?.message })
       }
       // C-FAMILY LINKAGE REFUSALS run here for the same reason as r1: they select on facts the
       // resolution pass WRITES, so they must run after it, not in `storeResults`.
