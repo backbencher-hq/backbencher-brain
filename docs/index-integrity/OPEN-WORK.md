@@ -1939,3 +1939,62 @@ the same `dist` and measured the chain directly: **229 rows carrying `javascript
 That is the right move — it proves emission reaches the store, the withdrawal pass selects on it, and
 the taxonomy moves the row out of the GAP, without claiming a full-population number it had not
 measured. The full-corpus figure stays a **PROJECTION (GAP 7,425 -> 2,988)** until the reindex lands.
+
+---
+
+## 19. A CROSS-LANE STORE DEFECT: `arguments` WAS DROPPED FROM EVERY LANGUAGE (2026-12-11)
+
+Found by the Kotlin lane while explaining 17 `overrides` rows it could not resolve. Fixed by the Lead
+in `03b089d37` because the filter is shared by every language.
+
+### The defect
+
+`src/ast/analysis-exclusions.ts` carried one blanket list of "language keywords":
+
+```ts
+this | global | window | super | arguments | undefined | null
+```
+
+**Only `arguments` is language-specific, and it is JavaScript-specific.** In Kotlin it is an ordinary
+identifier: Exposed's `Statement.kt:25` declares `abstract fun arguments()` and the corpus carries 15
+`override fun arguments()` declarations. The filter dropped **every one** at store time.
+
+MEASURED: `brain_symbol` held **0** symbols named `arguments` in the kotlin, java, c, rust and
+typescript stores, while the Kotlin corpus declares 27. `global` and `window` are likewise ECMAScript/
+WHATWG bindings, not C/Kotlin/Rust identifiers.
+
+### What it cost
+
+- **17 Kotlin `overrides` rows** whose ancestor chain was fully intact in the store (extends rows to
+  Statement, InsertStatement, UpdateStatement, BatchInsertStatement all resolved) could not bind,
+  because the LEAF declaration was never written. No arm ever decided them — they carried no policy
+  at all (`first-supertype-guess` 16, `in-file-verified` 1).
+- **50 further Kotlin rows** (calls 16, contains 20, uses 14) and 27 missing declarations.
+
+### The fix, and why the SQL half mattered as much
+
+Scoped, not deleted — on a JS corpus `arguments` really is an implicit binding and dropping it is
+correct:
+
+- UNIVERSAL: `this`, `super`, `undefined`, `null`
+- JS family only (javascript, jsx, typescript, tsx): `global`, `window`, `arguments`
+
+**The SQL mirror had the same blanket list.** `analysisSymbolNameConditions` and
+`analysisSymbolNameScopeSQL` decide what every analysis query can SEE, so leaving `arguments` there
+would have hidden exactly the rows the store filter now admits — the mismatch the file's own JSD44
+note about `self` already warns about. `brain_symbol` has no language column, so the SQL resolves it
+through `brain_file`.
+
+Verified both directions, 14/14: `arguments` is not an artifact for kotlin/java/c and is for
+javascript/typescript; `super`/`this`/`undefined`/`null` stay artifacts everywhere; `global`/`window`
+are artifacts for javascript and not for kotlin; an ordinary name is never one.
+
+**Re-indexing is required before the 17 rows can bind.** The fix changes what is WRITTEN, so no
+existing store benefits without a rebuild.
+
+### The general lesson
+
+**A store-time filter is a claim about a language, and this repo has 50 of them.** A list written for
+JavaScript was applied to all fifty. Whenever a declaration is missing from the store and the source
+plainly declares it, the artifact filter is a first suspect — check it before suspecting the parser
+or the resolver.
