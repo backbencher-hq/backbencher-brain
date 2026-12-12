@@ -208,6 +208,25 @@ async function main(): Promise<void> {
           tight?.summary?.returnedEdges === (tight?.data?.callers?.length ?? 0) + (tight?.data?.callees?.length ?? 0),
         JSON.stringify({ returnedCallers: tight?.summary?.returnedCallers, rows: tight?.data?.callers?.length, returnedCallees: tight?.summary?.returnedCallees, returnedEdges: tight?.summary?.returnedEdges }),
       )
+      // THE ASSERTION THAT ACTUALLY DISCRIMINATES. `total >= returned` alone is
+      // satisfied by the pre-W20 defect, where the page OVERWRITES the total so
+      // both read 0 — measured: re-planting `totalCallers: callerEdges.length`
+      // left this whole gate GREEN (71/71). A bound that is satisfied by the
+      // defect it guards is the §0.3 failure in its quietest form.
+      //
+      // What W20 established, and what a truncation must therefore show, is that
+      // the TOTAL and the PAGE are DIFFERENT numbers when rows were dropped: the
+      // engine counted the whole set and the byte budget delivered a prefix. So
+      // when the budget cut rows, total must be STRICTLY greater than returned.
+      // If the total has been replaced by the page, they are equal and this fails.
+      check(
+        "B2: when the budget CUT rows, the TOTAL is strictly greater than the page (catches the pre-W20 overwrite)",
+        (tight?.summary?.droppedRows ?? 0) === 0 ||
+          (typeof tight?.summary?.totalCallers === "number" &&
+            typeof tight?.summary?.returnedCallers === "number" &&
+            tight.summary.totalCallers > tight.summary.returnedCallers),
+        JSON.stringify({ totalCallers: tight?.summary?.totalCallers, returnedCallers: tight?.summary?.returnedCallers, droppedRows: tight?.summary?.droppedRows }),
+      )
       check(
         "B2: the TOTAL is a declared bound the page does not exceed (total >= returned)",
         typeof tight?.summary?.totalCallers === "number" &&
