@@ -2138,3 +2138,78 @@ A `dist/` rebuild is a **global, exclusive** operation. While any `bb index` is 
 
 **A lane must also check `dist/` mtime against its run start time before quoting any number from that
 run.** If `dist/` changed during the run, the derived phases are suspect and the store is not quotable.
+
+---
+
+## 23. GO: THE PROJECTION BECAME A MEASUREMENT — AND THE THREE RULES IT PRODUCED (2026-12-12)
+
+The go lane reindexed for real and the projection held to the row. Verified by me independently.
+
+### The measurement
+
+```
+go, live store, language-scoped:
+  312,849 edges = 93,131 resolved + 53,895 external + 152,022 by_design + 13,801 GAP    PASS
+  internal coverage 36.0%      (was 33.4% before the passes, GAP 33,866)
+```
+
+```
+16,686 rows  externalProvenance = go-qualifier-external-declaration   (0 carry a target)
+ 3,379 rows  externalProvenance = go-import-external-declaration      (0 carry a target)
+```
+
+**The projection predicted 13,801 and the measurement read 13,801.** That agreement is the point of
+labelling projections as projections: the claim was testable before it was true, and it was tested.
+
+### Rule 1 — `BB_DATA_DIR` must be the dir CONTAINING `projects/`
+
+`.tmp-go-whole/data`, not `.tmp-go-whole`. The wrong value fails with *"no index for project
+a34162e6"* while the store it means sits one level away, and it silently creates a stray empty store
+at the wrong level.
+
+### Rule 2 — `bin/bb` runs the COMPILED `dist/`, so a source change is invisible until `npm run build`
+
+The lane checked and the pass **was not in `dist/`**. A reindex then would have reproduced the old
+numbers **with no error at all**. This is the silent-stale failure mode in one line, and it is the
+same family as the `dist/` hazard in §21.3/§22 — except this one produces a *plausible wrong answer*
+rather than a failed phase, which is worse.
+
+### Rule 3 — the falsifier was the bug, not the pass
+
+The lane's live re-check first reported **3,360 of 16,686 REFUTED**. The pass was correct: the
+verification query read only `metadata.callExpression`, but 3,360 labelled rows carry their expression
+in `selectorText` (978) or `qualifiedType` (2,382), and the pass reads all three in that fallback
+order. Re-derived with the same chain: **0 refuted on both passes**.
+
+**A verifier that reads a narrower surface than the thing it verifies will always manufacture a
+failure.** That is the fifth instrument in this campaign found wrong before the store was.
+
+### The nullability rules, now exported rather than retold
+
+`gapSql()` and `unattributedRowsSql()` in `binding-policy-taxonomy.ts` (commit `6eee97304`) encode
+the two shapes so no lane has to rediscover them:
+
+- **GAP is defined POSITIVELY.** A null test cannot be defeated by a null, and a metadata key a
+  future lane invents lands in by_design rather than in the gap.
+- **Coalesce the WHOLE expression, not its terms.** `COALESCE(a,0) OR COALESCE(b,0)` is still NULL
+  when both are absent. The lane's first fix made exactly that mistake and reproduced the identical
+  zero; so did mine in a different file.
+- **`unattributedRowsSql`** — rows naming no resolvable source symbol are 34,562 in the go store,
+  8.5% of it. Report them separately: measured and excluded, never folded in and never silently
+  dropped.
+
+### Scope of the audit, stated so it is not overstated
+
+Traced and fixed: the go lane's own measure script, `binding-policy-taxonomy.ts`, and the fleet
+instrument (`a40b2292d`). Confirmed safe by construction: `validation/kotlin-lane/gapcensus.py`, which
+classifies in Python with an explicit else. **NOT traced: the java/js/swift-lane censuses.** They read
+`bindingPolicy` as a column and branch in a host language, which is the safe shape — but
+safe-by-shape is not audited, and this ledger does not claim it was.
+
+### The one caveat the lane refused to bury
+
+Four derived phases (enrichment, health, integrity, contentFts) failed on **both** post runs with
+`ERR_MODULE_NOT_FOUND` on `dist/*.js` chunk hashes — another lane rebuilt `dist/` mid-run. None is a
+relationship pass, and the relationships phase completed both runs (3,617s, then 1,702s), so the
+20,065 rows are intact and the contract closes. But those four derived tables are stale, and anything
+reading enrichment/health/FTS from that store must be re-run once `dist/` is quiescent.
