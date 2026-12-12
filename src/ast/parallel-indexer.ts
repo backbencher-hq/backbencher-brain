@@ -38,6 +38,7 @@ import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file
 import { applyJavaExternalDeclaration } from "./java-external-declaration"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 import { applyCrossFileContainsRefusal } from "./cross-file-contains-refusal"
+import { applyReflexiveEdgeRefusal } from "./reflexive-edge-refusal"
 const require = createRequire(import.meta.url)
 
 import * as os from "os"
@@ -12396,6 +12397,34 @@ export async function runPostProcessing(
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
+      }
+      // ── A DECLARATION CANNOT CONTAIN, IMPLEMENT OR EXTEND ITSELF ──────────────────────────────
+      //
+      // Enclosure and conformance are IRREFLEXIVE by construction: `contains` is a strict relation on
+      // a syntax tree and `implements`/`extends` join two DIFFERENT types. A self-edge on those kinds
+      // is a statement the language cannot make, so it refuses on impossibility.
+      //
+      // MEASURED on code files only (JSON/YAML sources excluded — on the C store 1,701 of 1,723
+      // self-`contains` rows are json, a different question about document structure):
+      //   contains    kotlin 405 (385 constructors + 20 properties) · c 21 · dart 2 · java 2 · ts 1
+      //   implements  typescript 62 · swift 5 · dart 4
+      //   extends     typescript 2
+      //
+      // The Swift 5 are all `enum Error: Swift.Error` — five local enums each conforming to a
+      // PLATFORM protocol whose name collides with their own. Verified at source:
+      // `ParameterEncoding.swift:247 public enum Error: Swift.Error`.
+      //
+      // `instantiates` IS DELIBERATELY NOT REFUSED: a factory type may construct an instance of
+      // itself, and there are 1,299 of them fleet-wide. Refusing those would delete real structure.
+      // Same discipline the override guard applies when it declines Scala's self-type `extends`.
+      try {
+        const refl = applyReflexiveEdgeRefusal(rawDb as any, projectId)
+        if (refl.withdrawn > 0) {
+          const detail = Object.entries(refl.byKind).map(([k, v]) => `${k} ${v}`).join(", ")
+          _log.log(`        reflexive edges: withdrew ${refl.withdrawn} of ${refl.scanned} (${detail})`)
+        }
+      } catch (reflErr: any) {
+        log.warn("reflexive edge refusal failed", { error: reflErr?.message })
       }
       // ── A `contains` EDGE CANNOT CROSS A FILE BOUNDARY ─────────────────────────────────────────
       //
