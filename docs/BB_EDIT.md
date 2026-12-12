@@ -26,6 +26,14 @@ they stay gone.
 - Paths are resolved with `path.relative`, not string-prefix checks.
 - Existing path components are canonicalized with `realpath`; symlink escapes
   are rejected. New nested files are allowed only below the canonical project root.
+- A file that is **not valid UTF-8** is refused before anything is written by
+  `update`, `insert`, `delete` and `refactor`. Those modes splice into a decoded
+  string, so a lossy decode would replace every undecodable byte with U+FFFD and
+  write it back — the original bytes would be gone on an edit reported as
+  successful. The refusal names the file and the remedy (convert to UTF-8, or use
+  a byte-preserving tool). `write` is exempt because it replaces the whole file
+  from caller-supplied text, so the old bytes are what the caller asked to
+  discard.
 - Symbol operations require a unique indexed symbol with byte bounds and a fresh
   indexed file hash. Stale bounds fail before any write.
 - `insert` body positions are found from the language's own BODY NODE in the

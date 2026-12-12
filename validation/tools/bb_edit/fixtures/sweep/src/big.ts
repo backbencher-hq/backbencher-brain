@@ -1,0 +1,12 @@
+export const line01 = 1
+export const line02 = 2
+export const line03 = 3
+export const line04 = 4
+export const line05 = 5
+export const line06 = 6
+export const line07 = 7
+export const line08 = 8
+export const line09 = 9
+export const line10 = 10
+export const line11 = 11
+export const line12 = 12

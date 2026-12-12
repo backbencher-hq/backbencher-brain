@@ -1,0 +1,19 @@
+=== bb_edit gate RED-before-GREEN battery (canonical runner: bun run) ===
+engine sha256 (restore target): ea7ae30e00790c006d99db571cf3c5f66967690837368938a54d8d2301456f35
+boundary sha256 (restore target): affbf6369eafe1dd6076de0e735aee35b0a87f607d85ef4fe5354a0d37d05e55
+safety-primitives sha256 (restore target): c357c68d0c73f824a8cfaa8b811df4f8dbb92807ccae64ecc0ecf3aa6157e16b
+ARM boundary | per-mode option rejection disabled | RED exit=1 <verdict> -> GREEN exit=0 :: E1: VERIFIED (151/151 passed, 33 negatives)
+ARM rename | reference-site classification always false | RED exit=1 <verdict> -> GREEN exit=0 :: E2: VERIFIED (92/92 passed, 24 negatives)
+ARM mask | mask reports every offset as code | RED exit=1 <verdict> -> GREEN exit=0 :: E3: VERIFIED (130/130 passed, 88 negatives)
+ARM body | inside-bottom treated as inside-top | RED exit=1 <verdict> -> GREEN exit=0 :: E4: VERIFIED (39/39 passed, 9 negatives)
+ARM freshness | stale caller no longer blocks a rename | RED exit=1 <verdict> -> GREEN exit=0 :: E5: VERIFIED (14/14 passed, 5 negatives)
+ARM atomicity | rollback stops restoring committed files | RED exit=1 <verdict> -> GREEN exit=0 :: E6: VERIFIED (14/14 passed, 1 negative)
+ARM unit | overwrite guard never fires | RED exit=1 <verdict> -> GREEN exit=0 :: E7: VERIFIED (107/107 passed, 25 negatives)
+ARM integration | post-edit reindex skipped | RED exit=1 <verdict> -> GREEN exit=0 :: E8: VERIFIED (17/17 passed, 1 negative)
+ARM e2e | dry run actually writes | RED exit=1 <verdict> -> GREEN exit=0 :: E9: VERIFIED (34/34 passed, 14 negatives)
+ARM honesty | raw-text identifierOffsets scan reintroduced | RED exit=1 <verdict> -> GREEN exit=0 :: E11: VERIFIED (10/10 passed, 1 negative)
+ARM batch | duplicate batch target no longer refused | RED exit=1 <verdict> -> GREEN exit=0 :: E13: VERIFIED (61/61 passed, 19 negatives)
+ARM corpus | dry-run succeeds with zero planned changes (silent no-op) | RED exit=1 <verdict> -> GREEN exit=0 :: E10: VERIFIED (9/9 passed, 3 negatives)
+ARM docs | registry modes disagree with the generated page | RED exit=1 <verdict> -> GREEN exit=0 :: E12: VERIFIED (83/83 passed, 2 negatives)
+
+RESULT passed=13 failed=0

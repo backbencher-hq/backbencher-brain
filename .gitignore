@@ -291,3 +291,10 @@ validation/m14/measurements/tmp/
 .node-gyp/
 .npm-cache/
 .build-cache/
+
+# bb_edit sweep fixture: the escape symlink is created by the probe at run time
+# because it must point at THIS workspace (a committed absolute link would be
+# machine-specific), and the per-arm source files are reset by every run.
+validation/tools/bb_edit/fixtures/sweep/escape-link
+validation/tools/bb_edit/fixtures/sweep/src/rodir/
+validation/tools/bb_edit/work/mutants/

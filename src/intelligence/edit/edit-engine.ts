@@ -1527,16 +1527,46 @@ function readPreImage(
   file: string,
   preImages: Map<string, string | null>,
   preImageBytes: Map<string, number | null>,
-): { existed: boolean; text: string } {
+): { existed: boolean; text: string; lossless: boolean } {
   if (!existsSync(file)) {
     preImages.set(file, null)
     preImageBytes.set(file, null)
-    return { existed: false, text: "" }
+    return { existed: false, text: "", lossless: true }
   }
   const bytes = readFileSync(file)
   preImages.set(file, createHash("sha256").update(bytes).digest("hex"))
   preImageBytes.set(file, bytes.length)
-  return { existed: true, text: bytes.toString("utf8") }
+  return { existed: true, text: bytes.toString("utf8"), lossless: Buffer.byteLength(bytes.toString("utf8"), "utf8") === bytes.length }
+}
+
+/**
+ * A FILE A SPLICE MODE CANNOT ROUND-TRIP IS REFUSED, NOT DECODED.
+ *
+ * `bytes.toString("utf8")` does not fail on invalid input: it substitutes U+FFFD
+ * for every byte sequence it cannot decode. The plan then works from that lossy
+ * string, the commit writes it back (`writeFileSync(temporary, change.after,
+ * "utf8")`), and the file's original bytes are GONE — on a successful edit, with
+ * `validated: true` and no warning. Measured on a latin-1 source: a `café` comment,
+ * an `"éüñ"` literal and a `0xFF` byte came back with all five bytes replaced by
+ * U+FFFD and the file 10 bytes larger, reported ok.
+ *
+ * The rollback path already held raw BYTES for exactly this reason (`snapshotOf`),
+ * but the forward path still decoded, so the loss was written before any rollback
+ * could see it. Refusing is the honest answer: every byte range a splice uses is an
+ * index into a DECODED string, so a lossless round-trip of arbitrary bytes is not
+ * available here, and a `validated: true` answer that quietly rewrote them is worse
+ * than a refusal.
+ *
+ * `write` is exempt because it REPLACES the whole file from caller-supplied UTF-8
+ * text: the old bytes are what the caller asked to discard, and the overwrite guard
+ * only counts lines from the lossy decode (U+FFFD never introduces a newline), so
+ * nothing it measures is corrupted.
+ */
+function assertLosslessPreImage(file: string, lossless: boolean): void {
+  if (lossless) return
+  throw new Error(
+    `refused before writing: ${file} is not valid UTF-8, so an edit could not round-trip it losslessly — bb_edit edits source TEXT and a lossy decode would replace those bytes with U+FFFD. No change was made. Convert the file to UTF-8, or edit it with a byte-preserving tool.`,
+  )
 }
 
 async function planEdit(projectPath: string, projectId: string, request: EditRequest): Promise<EditPlan> {
@@ -1655,7 +1685,9 @@ async function planEditInto(
   if (!symbolName) throw new Error(`${request.mode} requires ${request.mode === "insert" ? "targetSymbolName" : "symbolName"}`)
   const match = await uniqueSymbol(projectId, symbolName, request.filePath, request.lineStart, request.allowStaleIndex === true, projectPath, warnings)
   resolveSafeEditPath(projectPath, match.fileId)
-  const original = readPreImage(match.fileId, preImages, preImageBytes).text
+  const preImage = readPreImage(match.fileId, preImages, preImageBytes)
+  assertLosslessPreImage(match.fileId, preImage.lossless)
+  const original = preImage.text
 
   // parse the file once, lazily — the declaration-range normalisation needs
   // it in update/insert/delete, and update/insert already parse for other

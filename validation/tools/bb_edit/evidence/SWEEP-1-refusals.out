@@ -1,0 +1,259 @@
+  PASS [unknown-symbol/update] call was REFUSED
+  PASS [unknown-symbol/update] refusal names its cause (/doesNotExist/)
+  PASS [unknown-symbol/update] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [unknown-symbol/update] envelope claims nothing left committed
+  PASS [unknown-symbol/update] every written file was restored (failed list empty)
+  PASS [unknown-symbol/update] rolledBack is true (no failed restore)
+  PASS [unknown-symbol/update] plan-stage refusal carries refusedBeforeWriting
+  PASS [unknown-symbol/delete] call was REFUSED
+  PASS [unknown-symbol/delete] refusal names its cause (/doesNotExist/)
+  PASS [unknown-symbol/delete] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [unknown-symbol/delete] envelope claims nothing left committed
+  PASS [unknown-symbol/delete] every written file was restored (failed list empty)
+  PASS [unknown-symbol/delete] rolledBack is true (no failed restore)
+  PASS [unknown-symbol/delete] plan-stage refusal carries refusedBeforeWriting
+  PASS [unknown-symbol/refactor] call was REFUSED
+  PASS [unknown-symbol/refactor] refusal names its cause (/doesNotExist/)
+  PASS [unknown-symbol/refactor] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [unknown-symbol/refactor] envelope claims nothing left committed
+  PASS [unknown-symbol/refactor] every written file was restored (failed list empty)
+  PASS [unknown-symbol/refactor] rolledBack is true (no failed restore)
+  PASS [unknown-symbol/refactor] plan-stage refusal carries refusedBeforeWriting
+  PASS [unknown-symbol/insert-target] call was REFUSED
+  PASS [unknown-symbol/insert-target] refusal names its cause (/doesNotExist/)
+  PASS [unknown-symbol/insert-target] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [unknown-symbol/insert-target] envelope claims nothing left committed
+  PASS [unknown-symbol/insert-target] every written file was restored (failed list empty)
+  PASS [unknown-symbol/insert-target] rolledBack is true (no failed restore)
+  PASS [unknown-symbol/insert-target] plan-stage refusal carries refusedBeforeWriting
+  PASS [ambiguous/cross-file] call was REFUSED
+  PASS [ambiguous/cross-file] refusal names its cause (/ambiguous/)
+  PASS [ambiguous/cross-file] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [ambiguous/cross-file] envelope claims nothing left committed
+  PASS [ambiguous/cross-file] every written file was restored (failed list empty)
+  PASS [ambiguous/cross-file] rolledBack is true (no failed restore)
+  PASS [ambiguous/cross-file] plan-stage refusal carries refusedBeforeWriting
+  PASS [ambiguous/one-file-overload] call was REFUSED
+  PASS [ambiguous/one-file-overload] refusal names its cause (/ambiguous/)
+  PASS [ambiguous/one-file-overload] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [ambiguous/one-file-overload] envelope claims nothing left committed
+  PASS [ambiguous/one-file-overload] every written file was restored (failed list empty)
+  PASS [ambiguous/one-file-overload] rolledBack is true (no failed restore)
+  PASS [ambiguous/one-file-overload] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/dotdot-traversal] call was REFUSED
+  PASS [path/dotdot-traversal] refusal names its cause (/escapes project root/)
+  PASS [path/dotdot-traversal] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/dotdot-traversal] envelope claims nothing left committed
+  PASS [path/dotdot-traversal] every written file was restored (failed list empty)
+  PASS [path/dotdot-traversal] rolledBack is true (no failed restore)
+  PASS [path/dotdot-traversal] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/dotdot-traversal-deep] call was REFUSED
+  PASS [path/dotdot-traversal-deep] refusal names its cause (/escapes project root/)
+  PASS [path/dotdot-traversal-deep] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/dotdot-traversal-deep] envelope claims nothing left committed
+  PASS [path/dotdot-traversal-deep] every written file was restored (failed list empty)
+  PASS [path/dotdot-traversal-deep] rolledBack is true (no failed restore)
+  PASS [path/dotdot-traversal-deep] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/absolute-outside] call was REFUSED
+  PASS [path/absolute-outside] refusal names its cause (/escapes project root/)
+  PASS [path/absolute-outside] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/absolute-outside] envelope claims nothing left committed
+  PASS [path/absolute-outside] every written file was restored (failed list empty)
+  PASS [path/absolute-outside] rolledBack is true (no failed restore)
+  PASS [path/absolute-outside] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/symlink-escape-existing] call was REFUSED
+  PASS [path/symlink-escape-existing] refusal names its cause (/through symlink/)
+  PASS [path/symlink-escape-existing] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/symlink-escape-existing] envelope claims nothing left committed
+  PASS [path/symlink-escape-existing] every written file was restored (failed list empty)
+  PASS [path/symlink-escape-existing] rolledBack is true (no failed restore)
+  PASS [path/symlink-escape-existing] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/symlink-escape-update] call was REFUSED
+  PASS [path/symlink-escape-update] refusal names its cause (/through symlink/)
+  PASS [path/symlink-escape-update] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/symlink-escape-update] envelope claims nothing left committed
+  PASS [path/symlink-escape-update] every written file was restored (failed list empty)
+  PASS [path/symlink-escape-update] rolledBack is true (no failed restore)
+  PASS [path/symlink-escape-update] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/protected-git] call was REFUSED
+  PASS [path/protected-git] refusal names its cause (/protected path/)
+  PASS [path/protected-git] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/protected-git] envelope claims nothing left committed
+  PASS [path/protected-git] every written file was restored (failed list empty)
+  PASS [path/protected-git] rolledBack is true (no failed restore)
+  PASS [path/protected-git] plan-stage refusal carries refusedBeforeWriting
+  PASS [path/protected-node_modules] call was REFUSED
+  PASS [path/protected-node_modules] refusal names its cause (/protected path/)
+  PASS [path/protected-node_modules] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [path/protected-node_modules] envelope claims nothing left committed
+  PASS [path/protected-node_modules] every written file was restored (failed list empty)
+  PASS [path/protected-node_modules] rolledBack is true (no failed restore)
+  PASS [path/protected-node_modules] plan-stage refusal carries refusedBeforeWriting
+  PASS [overwrite-guard/most-of-file] call was REFUSED
+  PASS [overwrite-guard/most-of-file] refusal names its cause (/overwrite/)
+  PASS [overwrite-guard/most-of-file] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [overwrite-guard/most-of-file] envelope claims nothing left committed
+  PASS [overwrite-guard/most-of-file] every written file was restored (failed list empty)
+  PASS [overwrite-guard/most-of-file] rolledBack is true (no failed restore)
+  PASS [overwrite-guard/most-of-file] plan-stage refusal carries refusedBeforeWriting
+  PASS [overwrite-guard/create-only-exists] call was REFUSED
+  PASS [overwrite-guard/create-only-exists] refusal names its cause (/overwrite/)
+  PASS [overwrite-guard/create-only-exists] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [overwrite-guard/create-only-exists] envelope claims nothing left committed
+  PASS [overwrite-guard/create-only-exists] every written file was restored (failed list empty)
+  PASS [overwrite-guard/create-only-exists] rolledBack is true (no failed restore)
+  PASS [overwrite-guard/create-only-exists] plan-stage refusal carries refusedBeforeWriting
+  PASS [refactor/invalid-name:"1nope"] call was REFUSED
+  PASS [refactor/invalid-name:"1nope"] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [refactor/invalid-name:"1nope"] envelope claims nothing left committed
+  PASS [refactor/invalid-name:"1nope"] every written file was restored (failed list empty)
+  PASS [refactor/invalid-name:"1nope"] rolledBack is true (no failed restore)
+  PASS [refactor/invalid-name:"1nope"] plan-stage refusal carries refusedBeforeWriting
+  PASS [refactor/invalid-name:"has space"] call was REFUSED
+  PASS [refactor/invalid-name:"has space"] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [refactor/invalid-name:"has space"] envelope claims nothing left committed
+  PASS [refactor/invalid-name:"has space"] every written file was restored (failed list empty)
+  PASS [refactor/invalid-name:"has space"] rolledBack is true (no failed restore)
+  PASS [refactor/invalid-name:"has space"] plan-stage refusal carries refusedBeforeWriting
+  PASS [refactor/invalid-name:"has-dash"] call was REFUSED
+  PASS [refactor/invalid-name:"has-dash"] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [refactor/invalid-name:"has-dash"] envelope claims nothing left committed
+  PASS [refactor/invalid-name:"has-dash"] every written file was restored (failed list empty)
+  PASS [refactor/invalid-name:"has-dash"] rolledBack is true (no failed restore)
+  PASS [refactor/invalid-name:"has-dash"] plan-stage refusal carries refusedBeforeWriting
+  PASS [refactor/invalid-name:""] call was REFUSED
+  PASS [refactor/invalid-name:""] ZERO BYTES CHANGED on disk (whole-tree sha256)
+[INFO] [00:13:02] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [00:13:03] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [00:13:03] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  PASS [refactor/invalid-name:"class"] call was REFUSED
+  PASS [refactor/invalid-name:"class"] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [refactor/invalid-name:"class"] envelope claims nothing left committed
+  PASS [refactor/invalid-name:"class"] every written file was restored (failed list empty)
+  PASS [refactor/invalid-name:"class"] rolledBack is true (no failed restore)
+  PASS [refactor/same-name] call was REFUSED
+  PASS [refactor/same-name] refusal names its cause (/same|current name/)
+  PASS [refactor/same-name] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [refactor/same-name] envelope claims nothing left committed
+  PASS [refactor/same-name] every written file was restored (failed list empty)
+  PASS [refactor/same-name] rolledBack is true (no failed restore)
+  PASS [refactor/same-name] plan-stage refusal carries refusedBeforeWriting
+  PASS [delete/live-caller] call was REFUSED
+  PASS [delete/live-caller] refusal names its cause (/caller|force/)
+  PASS [delete/live-caller] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [delete/live-caller] envelope claims nothing left committed
+  PASS [delete/live-caller] every written file was restored (failed list empty)
+  PASS [delete/live-caller] rolledBack is true (no failed restore)
+  PASS [delete/live-caller] plan-stage refusal carries refusedBeforeWriting
+  PASS [boundary/wrong-option-per-mode] call was REFUSED
+  PASS [boundary/wrong-option-per-mode] refusal names its cause (/does not accept|unknown/)
+  PASS [boundary/wrong-option-per-mode] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/missing-mode] call was REFUSED
+  PASS [boundary/missing-mode] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/unknown-option] call was REFUSED
+  PASS [boundary/unknown-option] refusal names its cause (/unknown|irrelevant/)
+  PASS [boundary/unknown-option] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/batch-nested] call was REFUSED
+  PASS [boundary/batch-nested] refusal names its cause (/batch/)
+  PASS [boundary/batch-nested] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/batch-empty] call was REFUSED
+  PASS [boundary/batch-empty] refusal names its cause (/edits/)
+  PASS [boundary/batch-empty] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/batch-per-entry-dryRun] call was REFUSED
+  PASS [boundary/batch-per-entry-dryRun] refusal names its cause (/dryRun|batch entry/)
+  PASS [boundary/batch-per-entry-dryRun] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [boundary/batch-per-entry-format] call was REFUSED
+  PASS [boundary/batch-per-entry-format] refusal names its cause (/format|batch entry/)
+  PASS [boundary/batch-per-entry-format] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [batch/duplicate-file] call was REFUSED
+  PASS [batch/duplicate-file] refusal names its cause (/both resolve|same file|discard/)
+  PASS [batch/duplicate-file] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [batch/duplicate-file] envelope claims nothing left committed
+  PASS [batch/duplicate-file] every written file was restored (failed list empty)
+  PASS [batch/duplicate-file] rolledBack is true (no failed restore)
+  PASS [batch/duplicate-file] plan-stage refusal carries refusedBeforeWriting
+  PASS [batch/second-entry-unknown] call was REFUSED
+  PASS [batch/second-entry-unknown] refusal names its cause (/batch entry 1/)
+  PASS [batch/second-entry-unknown] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [batch/second-entry-unknown] envelope claims nothing left committed
+  PASS [batch/second-entry-unknown] every written file was restored (failed list empty)
+  PASS [batch/second-entry-unknown] rolledBack is true (no failed restore)
+  PASS [batch/second-entry-unknown] plan-stage refusal carries refusedBeforeWriting
+  PASS [write/target-is-a-directory] call was REFUSED
+  PASS [write/target-is-a-directory] ZERO BYTES CHANGED on disk (whole-tree sha256)
+  PASS [write/target-is-a-directory] envelope claims nothing left committed
+  PASS [write/target-is-a-directory] every written file was restored (failed list empty)
+  PASS [write/target-is-a-directory] rolledBack is true (no failed restore)
+  PASS [write/target-is-a-directory] plan-stage refusal carries refusedBeforeWriting
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:13:08] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:13:13] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 5 cross-file edge(s) into re-parsed files
+  bounded: resolved 6 relationship row(s) in changed files or their importers
+[WARN] [00:13:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[INFO] [00:13:14] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+  PASS [CONTROL/valid-edit] the valid edit SUCCEEDS
+  PASS [CONTROL/valid-edit] exactly one file changed (the control is live)
+  PASS [CONTROL/valid-edit] the changed file is src/a.ts
+  PASS [CONTROL/valid-edit] the write landed the new bytes
+  PASS [path/symlink-escape] nothing was created THROUGH the symlink
+  PASS [path/protected] .git/hooks/pre-commit is unchanged
+  PASS [path/protected] node_modules/dep.js is unchanged
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [00:13:17] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [00:13:21] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 5 cross-file edge(s) into re-parsed files
+  bounded: resolved 6 relationship row(s) in changed files or their importers
+[WARN] [00:13:22] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[INFO] [00:13:22] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+  PASS [refactor/keyword-name-rollback] the call was refused
+  PASS [refactor/keyword-name-rollback] the file holds its ORIGINAL bytes again
+  PASS [refactor/keyword-name-rollback] the new name is NOT on disk
+  PASS [refactor/keyword-name-rollback] envelope reports committed==restored
+{
+  "title": "SWEEP-1 refusal classes write nothing",
+  "verdict": "GREEN",
+  "passed": 195,
+  "checks": 195,
+  "arms": [
+    "unknown-symbol/update",
+    "unknown-symbol/delete",
+    "unknown-symbol/refactor",
+    "unknown-symbol/insert-target",
+    "ambiguous/cross-file",
+    "ambiguous/one-file-overload",
+    "path/dotdot-traversal",
+    "path/dotdot-traversal-deep",
+    "path/absolute-outside",
+    "path/symlink-escape-existing",
+    "path/symlink-escape-update",
+    "path/protected-git",
+    "path/protected-node_modules",
+    "overwrite-guard/most-of-file",
+    "overwrite-guard/create-only-exists",
+    "refactor/invalid-name:\"1nope\"",
+    "refactor/invalid-name:\"has space\"",
+    "refactor/invalid-name:\"has-dash\"",
+    "refactor/invalid-name:\"\"",
+    "refactor/invalid-name:\"class\"",
+    "refactor/same-name",
+    "delete/live-caller",
+    "boundary/wrong-option-per-mode",
+    "boundary/missing-mode",
+    "boundary/unknown-option",
+    "boundary/batch-nested",
+    "boundary/batch-empty",
+    "boundary/batch-per-entry-dryRun",
+    "boundary/batch-per-entry-format",
+    "batch/duplicate-file",
+    "batch/second-entry-unknown",
+    "write/target-is-a-directory",
+    "CONTROL/valid-edit",
+    "path/symlink-escape",
+    "path/protected",
+    "refactor/keyword-name-rollback"
+  ],
+  "failures": []
+}
