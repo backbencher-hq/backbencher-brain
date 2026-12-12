@@ -1,5 +1,5 @@
 === bb_edit gate RED-before-GREEN battery (canonical runner: bun run) ===
-engine sha256 (restore target): ea7ae30e00790c006d99db571cf3c5f66967690837368938a54d8d2301456f35
+engine sha256 (restore target): fe47a7c9675946fd605651d442fb26100ca4ee15a977d19f4a6025997d578e74
 boundary sha256 (restore target): affbf6369eafe1dd6076de0e735aee35b0a87f607d85ef4fe5354a0d37d05e55
 safety-primitives sha256 (restore target): c357c68d0c73f824a8cfaa8b811df4f8dbb92807ccae64ecc0ecf3aa6157e16b
 ARM boundary | per-mode option rejection disabled | RED exit=1 <verdict> -> GREEN exit=0 :: E1: VERIFIED (151/151 passed, 33 negatives)
