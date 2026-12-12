@@ -12,6 +12,7 @@ import { applyKotlinFieldVsMethodRebind } from "./kotlin-field-vs-method-rebind"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
+import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -26,6 +27,7 @@ import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
+import { applySwiftModuleScopeRestore } from "./swift-module-scope"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import {
   applyGoQualifierExternalDeclaration,
@@ -33,6 +35,7 @@ import {
 } from "./go-qualifier-external-declaration"
 import { resolveFileClaims } from "./file-claim-resolution"
 import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file-receiver"
+import { applyJavaExternalDeclaration } from "./java-external-declaration"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
@@ -12451,6 +12454,46 @@ export async function runPostProcessing(
       } catch (dartErr: any) {
         log.warn("dart library reachability restore failed", { error: dartErr?.message })
       }
+      // ── SWIFT: THE SAME r1 PREMISE, ON A LANGUAGE WITH NO IMPORTS AT ALL ────────────────────────
+      //
+      // MUST RUN AFTER `applyR1ScopingRefusal` and BEFORE `declareAnalyzerAssertedExternals` on both
+      // index paths. Measured in that order: module-scope restores 4,651, then declare-external
+      // declares 987 of the remaining 4,234.
+      //
+      // `applyR1ScopingRefusal` decides reachability from `brain_import.import_path` — the JS/Python
+      // arm, where a file must import what it uses. A SWIFT MODULE IS ONE FLAT NAMESPACE: every file
+      // sees every internal/public declaration with no import statement. Measured — the complete
+      // import vocabulary of all 102 corpus files is platform modules plus the module's own name,
+      // and NOT ONE names a sibling file. So the reachability test is false for every cross-file
+      // Swift row, and it withdrew 9,193 rows of which 9,193 (100%) name a symbol the project
+      // DECLARES. This is the same defect dart-library-reachability.ts documents for Dart: the
+      // THIRD lane to find the r1 arm applied to a language whose module semantics differ.
+      //
+      // THE FIX REPLACES reachability-over-paths with uniqueness-over-the-MODULE. A logical member
+      // is (owner_symbol_id, symbol_type) + name, because an extension may declare the same member
+      // from another file and that is ONE member, not two candidates. No declaration (126) or
+      // several logical members (3,716) stay withdrawn.
+      //
+      // `decorates` IS REFUSED BY KIND, NOT BY NAME, and that is load-bearing: an attribute is not a
+      // declaration, and the project declares a real property named `available`
+      // (Tests/TestLifetimes.swift:59), so a name test would bind `@available(...)` to it.
+      //
+      // VERIFIED against corpus text over the whole population: target name == edge spelling
+      // 4,651/4,651 · name on the edge's own line 4,645/4,651 (the 6 are `super.init`, where the
+      // superclass is not written on the line) · target FILE declares the name 4,651/4,651 ·
+      // non-Swift targets 0 · docs/-page targets 0. Falsifier 4/4, including the load-bearing case
+      // that a unique name BINDS (without it, a pass that does nothing would satisfy the refusals).
+      try {
+        const swiftM = applySwiftModuleScopeRestore(rawDb as any, projectId)
+        if (swiftM.restored > 0) {
+          _log.log(
+            `        swift module scope: restored ${swiftM.restored} of ${swiftM.scanned} ` +
+              `(ambiguous ${swiftM.ambiguous}, undeclared ${swiftM.undeclared}, refused-by-kind ${swiftM.refusedByKind})`,
+          )
+        }
+      } catch (swiftErr: any) {
+        log.warn("swift module scope restore failed", { error: swiftErr?.message })
+      }
       // JAVA CROSS-REACTOR AND OVERRIDE-REBIND. Guard 3 refuses a Java row that binds across
       // two MAVEN REACTORS (guava ships `android/pom.xml` building its own guava as
       // 33.8.0-android, so the root and android trees are alternative builds of the same
@@ -12815,6 +12858,52 @@ export async function runPostProcessing(
       } catch (fvmErr: any) {
         log.warn("java field-vs-method rebind failed", { error: fvmErr?.message })
       }
+      // ── JAVA: DECLARE THE EXTERNALS AND THE NON-DECLARATIONS THE LANE LEFT IN THE GAP ────────
+      //
+      // THE MEASUREMENT THAT SCOPES THIS PASS. Scoped to Java-source rows on the guava store
+      // (761,976 edges), the four-way split was resolved 282,031 / external 241,124 / by_design
+      // 215,427 / GAP 23,394. The DECISIVE FIRST TEST — does any GAP row name a project symbol? —
+      // answered NO on all three spellings: 0 of 719 distinct targets match a project symbol by
+      // qualified name, by simple name, or by leaf (case-exact). 23,394 of 23,394.
+      //
+      // (The first pass reported 10 leaf matches. Every one was SQL LIKE comparing case-insensitively
+      // — `Test` matching the lowercase symbol `test`. The guard below re-checks case-exactly in
+      // TypeScript and the answer is 0.)
+      //
+      // So NOT ONE of these rows was a missed resolution: the resolver had no candidate to choose
+      // from. They split into two populations needing two different outcomes, and the split is a
+      // LANGUAGE fact rather than a threshold:
+      //   · EXTERNAL — an import path outside the project's own package space (12,866 rows; a JVM
+      //     codebase imports far more than it declares), and primitive-type targets (`int`, `byte`,
+      //     … — 2,826 rows; JLS §4.2 makes a primitive a keyword, so no project may declare it).
+      //   · BY_DESIGN — `contains` on an `anonymous_*` container (4,316 rows; measured, 0 symbols in
+      //     the whole store carry such a name, so no strategy can bind it) and reserved-keyword
+      //     receivers `super`/`this`/`Outer.super` (1,681 rows; JLS §3.9 keywords are not
+      //     identifiers).
+      //
+      // WHY IT IS A RESULT AND NOT A BUCKET-SHUFFLE, MEASURED: GAP 23,394 -> 1,705. The 1,698 rows
+      // it REFUSES are `com.google.common.truth.*` / `com.google.common.jimfs.*` — separate artifacts
+      // that share guava's package PREFIX, so the package-space guard declines to call a path external
+      // merely because it looks local; they stay in the GAP rather than becoming a false claim. The
+      // remaining 7 are `arguments` (4 `uses`, 3 `contains`) on a class-body container name.
+      //
+      // FALSIFIED, not merely asserted: planting a project symbol `Nullable` (whose leaf matches the
+      // 1,351 `org.jspecify.annotations.Nullable` claims) drops external claims by 2,702 and raises
+      // `projectKeySpace` to 2,702 on a single clean run — the guard is capable of firing and fires.
+      // It never touches a BOUND row (`target_symbol_id IS NULL`), so `resolved` cannot change by
+      // construction; verified unchanged at 282,031.
+      try {
+        const jxd = applyJavaExternalDeclaration(rawDb as any, projectId)
+        if (jxd.external > 0 || jxd.byDesign > 0) {
+          _log.log(
+            `        java external declaration: external ${jxd.external}, by-design ${jxd.byDesign} ` +
+              `of ${jxd.scanned} scanned (project key space ${jxd.projectKeySpace}, ` +
+              `project package space ${jxd.projectPackageSpace}, no proof ${jxd.noProof})`,
+          )
+        }
+      } catch (jxdErr: any) {
+        log.warn("java external declaration failed", { error: jxdErr?.message })
+      }
       // ORDERING: rebind FIRST, then refuse. The refusal below withdraws every property-targeted
       // call; 303 of them have a same-file function of that name and must be moved before it runs.
       try {
@@ -12928,6 +13017,41 @@ export async function runPostProcessing(
         }
       } catch (kxdErr: any) {
         log.warn("kotlin external declaration failed", { error: kxdErr?.message })
+      }
+      // ── C#: DECLARE THE EXTERNALS THE ANALYZER PROVED, PER ROW ─────────────────────────────
+      //
+      // C# was the last top-15 language with NO STORE, so it had no coverage row at all. Measured
+      // on the rebuilt store (`.corpus2/newtonsoft`, commit 52fa3ae): edges 101,831 · resolved
+      // 30,135 · external 0 · by-design 58,927 · GAP 12,769.
+      //
+      // The zero is the anomaly. `real-csharp-analyzer.ts` writes NO `isExternalTarget` marker, so
+      // a row that IS a `using System.IO;` directive — the analyzer states this in the row's own
+      // `metadata.isUsingDirective = 1` — sat in INTERNAL_UNRESOLVED, the column that means
+      // "nobody has looked", when the analyzer had already said what the construct was.
+      //
+      // THE SCOPE IS THE LANGUAGE FACT, NOT A NAME SHAPE: a C# `using` directive binds a NAMESPACE,
+      // never a declaration by leaf name. So a using row whose path no project namespace declares
+      // (and which is not a PARENT of one) cannot be project code. Measured: 2,071 rows carry the
+      // mark, 1,892 are claimable and 179 name a namespace the project does partially contain
+      // (`System.Runtime.Serialization` 124, `System.Diagnostics` 54, `System.Runtime` 1) — those
+      // stay in the GAP because the namespace tree makes them genuinely ambiguous.
+      //
+      // FALSIFIED AGAINST SOURCE, NOT THE STORE: the corpus declares exactly three `System.*`
+      // namespaces (System.Diagnostics.CodeAnalysis, System.Runtime.CompilerServices,
+      // System.Runtime.Serialization.Formatters) — none of the claimed targets.
+      //
+      // It NEVER touches a bound row (`target_symbol_id IS NULL`), so `resolved` cannot move.
+      try {
+        const csx = applyCSharpExternalDeclaration(rawDb as any, projectId)
+        if (csx.declared > 0) {
+          _log.log(
+            `        csharp external declaration: declared ${csx.declared} of ${csx.scanned} scanned ` +
+              `(refuted by an exact project namespace ${csx.refutedExact}, parent-of-project ${csx.refutedParent}, ` +
+              `no target ${csx.noTarget})`,
+          )
+        }
+      } catch (csxErr: any) {
+        log.warn("csharp external declaration failed", { error: csxErr?.message })
       }
       // ORDERING: the rebind runs FIRST. `applyRustFieldCallRefusal` below clears EVERY field-call
       // binding, so a row that can be moved to a real function of the same name must be moved before
