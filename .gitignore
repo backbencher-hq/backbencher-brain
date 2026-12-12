@@ -284,3 +284,10 @@ validation/m14/measurements/tmp/
 
 # A 0-byte file named `1` written by a mis-quoted heredoc.
 /1
+
+# ── NATIVE-MODULE BUILD CACHES (workspace-local, to survive a read-only $HOME) ──────────────────
+# `~/.npm` and the node-gyp devdir are read-only under the sandbox, so a native rebuild has to
+# point its caches inside the workspace. They are machine-local build output, never inputs.
+.node-gyp/
+.npm-cache/
+.build-cache/
