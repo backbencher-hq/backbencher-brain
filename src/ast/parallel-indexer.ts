@@ -26,7 +26,10 @@ import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
-import { applyGoQualifierExternalDeclaration } from "./go-qualifier-external-declaration"
+import {
+  applyGoQualifierExternalDeclaration,
+  applyGoImportExternalDeclaration,
+} from "./go-qualifier-external-declaration"
 import { resolveFileClaims } from "./file-claim-resolution"
 import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file-receiver"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
@@ -12360,6 +12363,26 @@ export async function runPostProcessing(
                 `(not-an-import ${goExt.notAnImport}, ambiguous ${goExt.ambiguousImport}, shadowed ${goExt.shadowed})`,
             )
           }
+          // THE FIFTH ARM — the import edge itself. An `imports` row's target is a module PATH, and
+          // `goImportExternality` already decided where that path lives against the project's own
+          // go.mod, writing the verdict to `brain_import.is_external`. The relationship row never
+          // received it, so an import the module file places OUTSIDE the module sat unexplained and
+          // was counted as a resolution failure.
+          //
+          // MEASURED on the nomad whole-store: Go-source `imports` GAP 8,498 = 3,379 outside the
+          // module (every one already carrying `brain_import.is_external = 1`) + 5,119 INSIDE it.
+          // Only the first class is declared here. The second is a PACKAGE — every `.go` file in one
+          // directory — and the store has no package entity (2,185 per-file `module` symbols across
+          // 271 directories), so binding it to one of a directory's file symbols would be an
+          // arbitrary pick among peers presented as a resolution. Those rows stay in the GAP and are
+          // reported as a structural class rather than a resolver miss.
+          const goImpExt = applyGoImportExternalDeclaration(rawDb as any, projectId, gmPath)
+          if (goImpExt.declared > 0) {
+            _log.log(
+              `        go import-external: declared ${goImpExt.declared} external of ${goImpExt.scanned} scanned ` +
+                `(in-module-package ${goImpExt.inModulePackage}, no-proof ${goImpExt.noProof})`,
+            )
+          }
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
@@ -12832,14 +12855,30 @@ export async function runPostProcessing(
       //
       // It NEVER touches a bound row (`target_symbol_id IS NULL`), so `resolved` cannot change by
       // construction; it writes `declared-external`, which the contract's arithmetic reads as the
-      // EXTERNAL bucket (see `binding-policy-taxonomy.ts` — that policy is excluded from by-design
-      // precisely because it is its own column).
+      // ── KOTLIN: DECLARE THE EXTERNALS THE ANALYZER PROVED, PER ROW ────────────────────────────
+      //
+      // The per-row guard, not a per-file one. A file's star imports widen what it can see, but the
+      // question that decides this pass is narrower and exact: COULD A PROJECT DECLARATION BE THIS
+      // TARGET? Kotlin resolves a bare name through explicit imports -> own package -> star imports
+      // -> default imports, so a project declaration reached by the file's own package or any of its
+      // star imports OUTRANKS the default import. That test fires 773 times on already-RESOLVED rows
+      // (the positive control) and 0 times on the 15,802 candidates, so it refuses nothing it should
+      // and protects everything it must.
+      //
+      // THE BLANKET PER-FILE GUARD WAS MEASURED WRONG and replaced: refusing to claim anything in a
+      // file carrying a star import skipped 13,779 of 30,267 candidates — 45% of Kotlin's GAP — to
+      // prevent a refutation that does not occur on this corpus.
+      //
+      // WHY THIS IS A RESULT AND NOT A BUCKET-SHUFFLE: of all 31,502 GAP rows, ZERO name a project
+      // symbol by name, qualified name or leaf. Not one was a missed resolution. Kotlin emits no
+      // externality claim at all, so provably-external rows were sitting in the bucket that means
+      // "nobody has looked".
       try {
         const kxd = applyKotlinExternalDeclaration(rawDb as any, projectId)
         if (kxd.declared > 0) {
           _log.log(
             `        kotlin external declaration: declared ${kxd.declared} of ${kxd.scanned} scanned ` +
-              `(wildcard-file left ${kxd.wildcardFile}, project key space ${kxd.projectKeySpace}, ` +
+              `(refuted by visible project declaration ${kxd.refutedVisible}, project key space ${kxd.projectKeySpace}, ` +
               `no proof ${kxd.noProof})`,
           )
         }
@@ -14233,6 +14272,21 @@ export async function runBoundedPostProcessing(
       }
     } catch (e: any) {
       log.warn("bounded binding gates failed", { error: e?.message })
+    }
+    // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
+    // this file records: a resolver wired to one index path is a correct answer nobody reaches.
+    // Here it is LAST in the relation phase, after the gates above and after the bounded
+    // resolution arms, because its whole eligibility is "resolution examined this row and bound
+    // nothing" — running earlier would let it claim rows a later arm could still have bound.
+    try {
+      const asserted = declareAnalyzerAssertedExternals(rawDb as any, projectId)
+      if (asserted.declared > 0) {
+        _log.log(
+          `  bounded: analyzer-asserted externals declared ${asserted.declared} of ${asserted.scanned} scanned`,
+        )
+      }
+    } catch (e: any) {
+      log.warn("bounded analyzer-asserted external declaration failed", { error: e?.message })
     }
   }
 

@@ -6,37 +6,29 @@
  "totals": {
   "resolved": 820,
   "ok": 715,
-  "wrong": 12,
-  "unverifiable": 93,
-  "decided": 727,
-  "wrongRateOfDecided": 0.016506189821182942
+  "wrong": 7,
+  "unverifiable": 98,
+  "decided": 722,
+  "wrongRateOfDecided": 0.009695290858725761
  },
  "perType": {
   "calls": {
    "resolved": 483,
    "ok": 393,
-   "wrong": 11,
-   "unverifiable": 79,
+   "wrong": 6,
+   "unverifiable": 84,
    "reasons": {
     "ok": {
      "function-valued-target-invoked": 393
     },
     "wrong": {
-     "calls-row-with-no-call-on-its-line": 5,
      "target-name-absent-from-line": 6
     },
     "unverifiable": {
-     "target-is-a-factory-call-or-unclassified": 79
+     "target-is-a-factory-call-or-unclassified": 84
     }
    },
    "wrong_samples": [
-    {
-     "src": "R/aes.R:160",
-     "line": "class_mapping(`[`(S7::S7_data(x), i, ...))",
-     "boundTo": "[",
-     "in": "R/aes.R",
-     "why": "a `calls` row, but `[` is not invoked on this line"
-    },
     {
      "src": "R/quick-plot.R:128",
      "line": "facetvars <- all.vars(facets)",
@@ -66,25 +58,18 @@
      "why": "the target name does not occur on the row's line"
     },
     {
-     "src": "R/plot.R:256",
-     "line": "`[`(S7::props(x), i)",
-     "boundTo": "[",
-     "in": "R/plot.R",
-     "why": "a `calls` row, but `[` is not invoked on this line"
+     "src": "tests/testthat/test-stat-density.R:52",
+     "line": "data.frame(x = dens$x, y = dens$y),",
+     "boundTo": "fortify.data.frame",
+     "in": "R/fortify.R",
+     "why": "the target name does not occur on the row's line"
     },
     {
-     "src": "R/theme-elements.R:517",
-     "line": "`[[`(S7::props(x), i)",
-     "boundTo": "[[",
-     "in": "R/theme-elements.R",
-     "why": "a `calls` row, but `[[` is not invoked on this line"
-    },
-    {
-     "src": "R/theme-elements.R:525",
-     "line": "`[`(S7::props(x), i)",
-     "boundTo": "[",
-     "in": "R/theme-elements.R",
-     "why": "a `calls` row, but `[` is not invoked on this line"
+     "src": "tests/testthat/test-stat-manual.R:2",
+     "line": "centroid <- function(data) data.frame(x = mean(data$x), y = mean(data$y))",
+     "boundTo": "fortify.data.frame",
+     "in": "R/fortify.R",
+     "why": "the target name does not occur on the row's line"
     }
    ]
   },

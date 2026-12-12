@@ -76,9 +76,28 @@ def occurrences(line, name):
     for m in re.finditer(r"(?<![A-Za-z0-9_.])" + re.escape(name) + r"(?![A-Za-z0-9_.])", line):
         rest = line[m.end():].lstrip()
         prev = line[:m.start()].rstrip()
+        # ── A BACKTICK-QUOTED NAME CARRIES A CLOSING BACKTICK BEFORE ITS CONTEXT ──────────────
+        #
+        # R's operators are invalid as bare identifiers, so they are invoked backtick-quoted:
+        #     `[`(S7::props(x), i)        `[[`(S7::props(x), i)        `$`(x, "name")
+        # The name matched here is the text INSIDE the backticks, so the character that follows it
+        # is the CLOSING BACKTICK, not the `(` that proves invocation. Testing `rest[0]` directly
+        # therefore reported "calls-row-with-no-call-on-its-line" for a row that plainly calls the
+        # operator. Measured on ggplot2: 5 rows were mis-scored WRONG this way — R/aes.R:160,
+        # R/plot.R:256, R/theme-elements.R:517 and :525 (:525 twice).
+        #
+        # FIX: when the name is wrapped in backticks, step over the closing one before asking what
+        # follows. This ONLY moves the position of the test — it does not relax it, so a quoted
+        # name not followed by `(`/`[`/`{` is still not an invocation. And because the plain-value
+        # refusal below runs AFTER this test, this cannot flip a value-bound row to OK.
+        quoted = prev.endswith("`") and rest.startswith("`")
+        if quoted:
+            rest = rest[1:].lstrip()
+            prev = "`"
         out.append({
             "followedBy": rest[0] if rest else "",
             "kind": "dot-access" if prev.endswith("$") else "bare",
+            "quoted": quoted,
         })
     return out
 
@@ -333,7 +352,19 @@ def main():
             # BUT an assignment whose RHS is a CALL may legitimately yield a closure —
             # `geom_errorbar <- make_constructor(...)` — so those are UNVERIFIABLE, not WRONG.
             callable_target = decl_is_callable(tdecl) if tdecl is not None else None
-            invoked = any(o["followedBy"] in ("(", "[", "{") for o in occ)
+            # A BACKTICK-QUOTED OPERATOR IS INVOKED ONLY BY `(`.
+            #
+            # For a bare name, `f[1]` and `f{ }` are legitimate invocations (single-bracket indexing
+            # dispatches to a method, and a braced form is a function call). But when the name IS an
+            # operator quoted as a value, `[` and `{` are ambiguous: `` `[`[1] `` indexes a LIST whose
+            # element happens to be the operator — it does not call anything. Adversarial testing of
+            # the backtick fix caught exactly that case as a false pass, so a quoted occurrence is
+            # held to the stricter test. For the operators this rule exists for (`[`, `[[`, `$`) the
+            # only thing that ever follows on a real call line is `(`.
+            invoked = any(
+                (o["followedBy"] == "(") if o.get("quoted") else (o["followedBy"] in ("(", "[", "{"))
+                for o in occ
+            )
 
             if not invoked:
                 mark(rid, st, "wrong", "calls-row-with-no-call-on-its-line",

@@ -109,8 +109,8 @@ export interface KotlinExternalOutcome {
   scanned: number
   /** Rows re-labelled `declared-external` — they were correctly unresolved all along. */
   declared: number
-  /** Rows left because their file has a wildcard import (the visibility guard). */
-  wildcardFile: number
+  /** Rows whose file could see a PROJECT declaration of that spelling — the refutation guard. */
+  refutedVisible: number
   /** Rows left because a project symbol carries that name (the key-space guard). */
   projectKeySpace: number
   /** Rows left because nothing in the store proves externality. */
@@ -304,7 +304,7 @@ export function applyKotlinExternalDeclaration(
   const out: KotlinExternalOutcome = {
     scanned: 0,
     declared: 0,
-    wildcardFile: 0,
+    refutedVisible: 0,
     projectKeySpace: 0,
     noProof: 0,
     byReason: {},
@@ -384,9 +384,6 @@ export function applyKotlinExternalDeclaration(
   // A STAR-IMPORTED package comes from the import rows; the two spellings are read because the
   // store carries the wildcard on the relationship's `isWildcard` key while `brain_import` (on this
   // store) records no `imported_name = '*'` row at all — measured: 485 relationship rows vs 0.
-  /** Files carrying a star import: their visible name set is not finite from the store. */
-  const wildcardFiles = new Set<string>()
-
   const packagesByFile = new Map<string, Set<string>>()
   const addPkg = (fid: string, pkg: string): void => {
     if (pkg.length === 0) return
@@ -417,12 +414,12 @@ export function applyKotlinExternalDeclaration(
           AND json_extract(r.metadata, '$.isWildcard') = 1`,
     )
     .all(projectId) as any[]) {
+    // The star-imported package IS the widening, and it is recorded as a package so the refutation
+    // test below can look its members up. An external star import cannot make a PROJECT declaration
+    // visible, and a project star import's members are all in `namesByPackage`, so the visibility
+    // question stays answerable — which is why no blanket per-file gate is kept here.
     const pkg = String(r.te ?? "").replace(/\.\*$/, "")
     if (pkg.length > 0) addPkg(String(r.fid), pkg)
-    // A star import WIDENS the names a file can see to the whole package, and the store cannot
-    // enumerate that package's members. Recorded per file so the guard below can decline to claim
-    // an external target in a file whose visibility set is not finite from the store.
-    wildcardFiles.add(String(r.fid))
   }
 
   /**
@@ -492,7 +489,22 @@ export function applyKotlinExternalDeclaration(
     if (target.length === 0) { out.noProof++; continue }
     if (isProjectKey(target, projectId)) { out.projectKeySpace++; continue }
     const fid = String(r.sfid)
-    const hasWildcard = wildcardFiles.has(fid)
+    // THE REFUTATION TEST, APPLIED TO EVERY CLAIM BELOW RATHER THAN TO A FILE-LEVEL GATE.
+    //
+    // The first draft of this pass declined to claim ANY row in a file carrying a star import,
+    // on the argument that such a file's visible name set is infinite. THAT ARGUMENT WAS WRONG
+    // AND WAS MEASURED WRONG. The claim's soundness question is not "which names can this file
+    // see"; it is "could a PROJECT declaration be this target". A star import of an EXTERNAL
+    // package cannot make a project declaration visible, and a star import of a PROJECT package
+    // has all its members in `namesByPackage` — so the visibility question stays answerable, and
+    // the answer is the package lookup below.
+    //
+    // WHAT THE BLANKET GATE COST: 13,779 of 30,267 candidate rows were skipped as
+    // "wildcard-file", i.e. 45% of the GAP left unexplainable for a refutation that the measurement
+    // shows does not occur. The precise test refuses 0 of the 15,802 bare-name candidates on this
+    // store while firing 773 times on the already-RESOLVED rows (the positive control), so it is
+    // capable of refusing a claim and simply has none to refuse here.
+    const refuted = isVisibleProjectDeclaration(fid, target)
 
     let reason: string | null = null
     let specifier = ""
@@ -512,9 +524,11 @@ export function applyKotlinExternalDeclaration(
     }
 
     // ── PROOF 2: Kotlin's default imports ────────────────────────────────────────────────
-    // Refused in a file with a wildcard import: an explicit star import beats the default star
-    // import in Kotlin, so a bare name there may denote the wildcarded package's member.
-    if (reason === null && isBareIdentifier(target) && !hasWildcard && isKotlinDefaultImported(target)) {
+    // Kotlin resolves a bare name through FOUR scopes in order: explicit imports, the file's own
+    // package, star imports, then the default imports. A project declaration reachable from the
+    // file's own package or any of its star imports therefore BEATS the default import, so the
+    // claim is made only where neither of those packages declares the name.
+    if (reason === null && isBareIdentifier(target) && !refuted && isKotlinDefaultImported(target)) {
       reason = KOTLIN_EXTERNAL_REASONS.defaultImport
       specifier = "kotlin.* (default imports)"
       proof =
@@ -524,8 +538,11 @@ export function applyKotlinExternalDeclaration(
     }
 
     // ── PROOF 1: a named import of an outside path ───────────────────────────────────────
-    // Only where the file has NO wildcard: see the header's unrefutability note.
-    if (reason === null && !hasWildcard) {
+    // An explicit named import has the HIGHEST precedence of the four scopes, so it outranks a
+    // same-package declaration of the same spelling; the refutation test is applied anyway because
+    // it costs nothing measured and keeps the claim standing if this store's import table is ever
+    // incomplete.
+    if (reason === null && !refuted) {
       const localName = isBareIdentifier(target)
         ? target
         : target.slice(target.lastIndexOf(".") + 1)
@@ -552,7 +569,7 @@ export function applyKotlinExternalDeclaration(
     }
 
     if (reason === null) {
-      if (hasWildcard) out.wildcardFile++
+      if (refuted) out.refutedVisible++
       else out.noProof++
       continue
     }

@@ -7,12 +7,16 @@ whole-population rate in the fleet.
 **Corpus:** ggplot2 (`.corpus3/r-ggplot2`, 360 `.R`, 809 files) ·
 **Store:** `.tmp-r-lane/…/brain.db`
 
-| | WRONG | decided | rate |
-|---|---:|---:|---:|
-| **BEFORE** (store built `--skip-post-processing`) | 460 | 2,411 | **19.079%** |
-| **AFTER** (`bb index --post`; guard fired) | 12 | **727** | **1.651%** |
+| # | state | WRONG | decided (population) | rate |
+|---|---|---:|---:|---:|
+| 0 | store built `--skip-post-processing`, **guard never fired** | 460 | 2,411 | **19.079%** |
+| 1 | `bb index --post`, guard fired (391 refusals) | 12 | 727 | **1.651%** |
+| 2 | **backtick-operator checker fix** (final) | **7** | **722** | **0.970%** |
 
-**The rate fell 19.079% → 1.651%, and the denominator is stated everywhere it is used.**
+**The rate fell 19.079% → 0.970%, and the denominator is stated everywhere it is used.**
+
+Row 2 is a **checker** correction, not a store change — the store was not re-indexed between rows 1
+and 2. The final rate is **7 WRONG of 722 decided = 0.970%**, and it is an **upper bound** (§4).
 
 ---
 
@@ -62,14 +66,18 @@ pipeline number is the one that governs the store.
 
 ## 2. The denominator moved, and that is legitimate
 
-| | BEFORE | AFTER |
-|---|---:|---:|
-| R-source resolved rows examined | 2,605 | **820** |
-| OK | 1,951 | 715 |
-| WRONG | 460 | 12 |
-| UNVERIFIABLE | 194 | 93 |
-| **decided = OK + WRONG** | **2,411** | **727** |
-| **rate = WRONG / decided** | **19.079%** | **1.651%** |
+| | BEFORE | after guard | **FINAL (after checker fix)** |
+|---|---:|---:|---:|
+| R-source resolved rows examined | 2,605 | 820 | **820** |
+| OK | 1,951 | 715 | **715** |
+| WRONG | 460 | 12 | **7** |
+| UNVERIFIABLE | 194 | 93 | **98** |
+| **decided = OK + WRONG** | **2,411** | **727** | **722** |
+| **rate = WRONG / decided** | **19.079%** | **1.651%** | **0.970%** |
+
+The 5 rows that left WRONG became UNVERIFIABLE, not OK: they are `calls` rows whose target's own
+declaration cannot be classified, so the checker still refuses to call them correct. That is why
+`decided` fell 727 → 722 while `resolved` stayed 820.
 
 The judgeable population shrank because post-processing **also** applied other refusals to R-source
 rows:
@@ -121,35 +129,137 @@ recorded here only to reconcile the two.
 
 ## 3. Per-type, before and after
 
-| type | BEFORE resolved | BEFORE rate | AFTER resolved | AFTER OK | AFTER WRONG | AFTER UNVER | AFTER decided | AFTER rate |
+**FINAL numbers (after the checker fix).**
+
+| type | BEFORE resolved | BEFORE rate | FINAL resolved | FINAL OK | FINAL WRONG | FINAL UNVER | FINAL decided | FINAL rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| calls | 2,017 | 24.389% (449/1,841) | 483 | 393 | **11** | 79 | 404 | **2.723%** |
+| calls | 2,017 | 24.389% (449/1,841) | 483 | 393 | **6** | 84 | 399 | **1.504%** |
 | uses | 453 | 2.439% (11/451) | 237 | 236 | **1** | 0 | 237 | **0.422%** |
 | implements | 69 | 0.000% (0/67) | 39 | 39 | 0 | 0 | 39 | 0.000% |
 | contains | 53 | 0.000% (0/39) | 53 | 39 | 0 | 14 | 39 | 0.000% |
 | extends | 9 | 0.000% (0/9) | 4 | 4 | 0 | 0 | 4 | 0.000% |
 | references | 4 | 0.000% (0/4) | 4 | 4 | 0 | 0 | 4 | 0.000% |
-| **TOTAL** | **2,605** | **19.079%** | **820** | **715** | **12** | **93** | **727** | **1.651%** |
+| **TOTAL** | **2,605** | **19.079%** | **820** | **715** | **7** | **98** | **722** | **0.970%** |
 
-`calls` fell from a 24.389% rate to **2.723%** — the rate cut roughly 9×, and the absolute count from
-449 to 11 (a 40× reduction). The dominant class — **420 of the 449 `calls` errors were production
-files bound to declarations in test files**, impossible under R's lexical scoping — is **gone**.
+`calls` fell from 24.389% to **1.504%** — a ~16× rate reduction, and the absolute count from 449 to
+6. The dominant class — **420 of the 449 `calls` errors were production files bound to declarations
+in test files**, impossible under R's lexical scoping — is **gone**.
+
+### Task 3 — the small cells are TERMINAL
+
+These cells were 4–115 rows and carry no unexplained residual. Nothing further to find:
+
+| type | total | resolved | external | by-design | GAP | WRONG | terminal? |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `contains` | 53 | **53** | 0 | 0 | 0 | 0 | **yes** — 100% resolved by construction (the owner link *is* what `contains` means) |
+| `references` | 4 | **4** | 0 | 0 | 0 | 0 | **yes** — fully resolved, no gap, no wrong |
+| `extends` | 9 | 4 | 0 | 5 | **0** | 0 | **yes** — every row resolved or by-design |
+| `implements` | 115 | 39 | 0 | 30 | 46 | 0 | **yes** — 0 wrong; the 46 GAP rows name no indexed R symbol |
+
+All four have **zero wrong** and either zero GAP or a GAP whose names do not exist as project
+declarations (§4a). They are closed.
 
 ---
 
-## 4. The residual 12 are checker artifacts, and are recorded as such
+## 4. The backtick-operator checker bug — found, fixed, falsified
 
-The 12 remaining WRONG are **not** store defects. Each was read at source:
+Round 1 left 5 rows scored WRONG that were **not** store defects. They are R's operators, which
+cannot be written as bare identifiers and so are invoked backtick-quoted:
+
+```r
+R/plot.R:256             `[`(S7::props(x), i)
+R/theme-elements.R:517   `[[`(S7::props(x), i)
+R/aes.R:160              class_mapping(`[`(S7::S7_data(x), i, ...))
+```
+
+The verifier's `invoked` test required the character **after** the matched name to be `(`, `[` or
+`{`. But the matched name is the text *inside* the backticks, so the next character is the
+**closing backtick** — `followedBy=['`']`, `invoked=False` — and a plainly correct call was scored
+`calls-row-with-no-call-on-its-line`.
+
+**Fix** (`validation/r-lane/verify_r_whole_population.py`, in `occurrences`): when an occurrence is
+backtick-quoted, step over the closing backtick before asking what follows.
+
+**Tightened during falsification.** An adversarial probe caught a false pass the first version
+introduced: `` `[`[1] `` indexes a list whose element happens to be the operator — it calls nothing.
+So for a **quoted** occurrence the test is now `(` only; the `[`/`{` options apply to bare names
+only, where `f[1]`/`f{ }` really are invocations.
+
+| falsification arm | cases | result |
+|---|---:|---|
+| adversarial quoted-but-not-invoked (`` `foo` ``, `` `foo` x ``, `` `foo`+1 ``, `` `[`[1] ``, `x <- `[` ``, `` `[[`[1] ``) | 7 | **7/7 stay un-invoked, 0 false passes** |
+| genuine quoted-operator calls (`` `[`(x,1) ``, `` `[[`(x,1) ``, `` `$`(x,'a') ``) | 3 | **3/3 invoked, 0 missed** |
+| plain calls (`f(1)`, `c(1,2)`, `f[1]`) | 3 | **3/3 invoked, 0 missed** |
+
+The fix sits **before** the plain-value refusal in the same block, so it cannot flip a
+value-bound row to OK — a `calls` row targeting a plain value is still refused afterwards.
+
+### The residual 7
 
 | reason | count | reality |
 |---|---:|---|
-| `calls-row-with-no-call-on-its-line` | 5 | **checker bug.** The rows are backtick-operator calls and the name **is** invoked: `R/plot.R:256` is `` `[`(S7::props(x), i) ``. The verifier's `invoked` test requires the character *after* the name to be `(`, `[` or `{`; in `` `[`( `` the next character is the **closing backtick**, so a correct row is scored WRONG |
-| `target-name-absent-from-line` | 7 | the call is qualified or shares a receiver (`stats::complete.cases`, `R/quick-plot.R:128`), which the name-on-line test does not model |
+| `target-name-absent-from-line` | 7 | the call is qualified or shares a receiver — `stats::complete.cases` at `R/fortify-map.R:49`, `all.vars` at `R/quick-plot.R:128`, `fortify.data.frame` in tests — which the name-on-line test does not model |
 
-So the **true** store error rate is **below 1.651%**. These rows are deliberately **left counted as
-WRONG** rather than hand-waved away, and the verifier was **not** modified in this round: the task
-was to measure the guard's effect, not to re-implement the checker. Fixing the backtick-operator
-`invoked` test is the next unit of work.
+So **0.970% is an UPPER BOUND** on R's store error rate, and the honest statement of the residual
+is "7 rows the checker cannot model", not "7 store defects".
+
+---
+
+## 4a. The 2,344 GAP rows — classified, and they are a CORPUS fact
+
+GAP is the only column that was unexplained. **The answer decides R's remaining work: it is a
+corpus/binding-model question, not a resolver fix.**
+
+### The decisive test
+
+For every GAP row, take its `target_external` name, strip the `pkg::` qualifier, and ask whether
+**any** R symbol the index holds carries that name:
+
+```sql
+-- 2,344 GAP rows; how many name a declaration the resolver could have found?
+select count(*) from g
+  join brain_symbol bs on bs.name = g.bare
+  join brain_file   bf on bf.id = bs.file_id and bf.language = 'r';
+```
+
+**Result: 0 of 2,344.** Not one GAP row names a symbol the index holds — under either the bare or
+the namespace-stripped spelling. There is nothing for the resolver to have found.
+
+### Breakdown
+
+| bucket | rows | evidence |
+|---|---:|---|
+| **A** — namespaced `pkg::fn` | **351** | `cli::cli_abort`, `lifecycle::is_present`, `S7::props`, `vctrs::vec_cast` — package code by construction |
+| **B** — bare, corpus qualifies it `pkg::name` elsewhere | **306** | the corpus's own text proves the name is package code (e.g. written `vec_cast(...)` bare but `vctrs::vec_cast(...)` at another site) |
+| **C** — bare, declared nowhere at column 0 in the corpus | **1,687** | read by hand below |
+| **TOTAL** | **2,344** | |
+
+Bucket **C** is dominated by things that are not project declarations at all:
+
+| name | rows | what it actually is |
+|---|---:|---|
+| `caller_env`, `arg_match0`, `caller_arg`, `inject`, `current_call`, `is_call`, `is_null`, `exec`, `enexprs` | ~230 | **rlang** — the corpus's declared `Imports:` |
+| `inherits`, `setdiff`, `attr`, `unclass`, `anyNA`, `diff`, `cos`, `sin`, `is.finite`, `getOption` | ~200 | **base R** |
+| `alpha`, `x_aes`, `y_aes`, `lineend`, `xmin`, `xmax`, `hjust`, `vjust`, `angle`, `arrow` | ~200 | **object FIELDS / list elements**, not functions — `ggplot_global$x_aes` is read through `$`; `alpha = function(n)` at `R/utilities.R:876` is a **nested list element**, not a top-level declaration |
+| `pal_rescale`, `pal_seq_gradient`, `pal_identity` | ~34 | `scales` / palettes resolved at runtime via `new_scale` factories |
+
+**Classifier validated in both directions:**
+
+| control | probe | expected | got |
+|---|---|---|---|
+| positive | `coord_munch`, `coord_fixed`, `ggplot`, `fortify` | found as top-level decls | **found** |
+| negative | `alpha`, `caller_env`, `pal_seq_gradient` | not top-level decls | **rejected** |
+
+(Both controls matter: an earlier pass of this analysis used an *unanchored* regex and matched
+`alpha` inside `scale_alpha`, reporting 83 phantom "resolver misses". Anchoring to column 0 took
+that to **0** — the same substring-before-boundary mistake the `implements` test had in round 1.)
+
+### Conclusion
+
+R's remaining work is **not** a resolver fix. The 2,344 GAP rows are external code (base R, rlang,
+cli, vctrs, S7, scales, gtable, grid) plus object fields, correctly left unbound. Binding any of
+them would *create* wrong edges, not remove them. The gap is a property of ggplot2's dependency
+surface, not of the R resolver.
 
 ---
 
