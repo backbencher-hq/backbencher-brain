@@ -90,6 +90,27 @@ MUTANTS = {
         "from": '  return `COALESCE(\n      (SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = ${sourceSymbolIdExpr}),\n      (SELECT sbf.id FROM brain_file sbf\n        WHERE sbf.project_id = ${projectIdExpr} AND sbf.relative_path = ${sourceExternalExpr})\n    )`',
         "to":   '  return `(SELECT ss.file_id FROM brain_symbol ss WHERE ss.id = ${sourceSymbolIdExpr})`',
     },
+    # M12: revert IDX-021 — echo the caller's RAW spelling again, which is the pre-fix
+    #      shape: the same file then answers three different `path` values depending only
+    #      on how it was spelled, and `errorDetail.file` goes back to machine-absolute.
+    #      This mutant proves the IDX-021 gate asserts on the INVARIANT (one value across
+    #      spellings) rather than on a single spelling an echo would also satisfy.
+    "M12-report-path-echo": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        "from": '                        path: projectRelative(projectPath, raw),\n                        indexed: r.indexed,',
+        "to":   '                        path: raw,\n                        indexed: r.indexed,',
+    },
+    # M13: revert IDX-022 — the settled-tree arm answers in its old vocabulary again
+    #      (`unchanged: true` boolean, no `derived`, no `walCheckpointed`), so dir mode
+    #      reports two different shapes for one mode. Proves the key-set/type assertion is
+    #      load-bearing rather than satisfied by any well-formed JSON.
+    "M13-dir-two-shapes": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        "from": '                        unchanged: 0,\n                        declined: 0,\n                        skipped: 0,\n                        outcome: "no-op",',
+        "to":   '                        unchanged: true as any,\n                        outcome: "no-op",',
+    },
     # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
     "M4-noop-writes": {
         "file": "src/mcp/tools/bb_index/handler.ts",

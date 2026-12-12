@@ -50,6 +50,37 @@ function outsideRefusal(raw: string, absolutePath: string, projectPath: string, 
     )
 }
 
+/**
+ * IDX-021 — the report echoes PROJECT-RELATIVE paths, whatever spelling was asked for.
+ *
+ * The descriptor has always promised "Paths in the report are PROJECT-RELATIVE, so the
+ * same request returns the same bytes on any machine", and it was FALSE in two fields:
+ * `path` was a verbatim echo of the caller's own string (so `src/a.ts`, `./src/a.ts`
+ * and `/abs/project/src/a.ts` produced three different answers for one identical
+ * request), and `errorDetail[].file` carried the indexer's machine-absolute path, which
+ * made the ONE field a caller reads when a file fails the only field that could not be
+ * matched against the rest of the answer.
+ *
+ * ONE derivation, both modes and both fields, so the promise cannot drift between them
+ * (§0.8b). A path that is not inside the project is returned unchanged rather than
+ * being silently mangled: containment is a REFUSAL decision, and re-spelling a path
+ * here would hide it from the refusal branch that is supposed to name it.
+ */
+function projectRelative(projectPath: string, p: string): string {
+    try {
+        const rel = path.relative(realpathSync(projectPath), path.resolve(projectPath, p))
+        if (rel === "") return "."
+        return rel.startsWith("..") || path.isAbsolute(rel) ? p : rel
+    } catch {
+        return p
+    }
+}
+
+/** The report form of `errorDetail`: same rows, project-relative `file`. */
+function projectRelativeErrors<T extends { file: string; error: string }>(projectPath: string, rows: T[]): T[] {
+    return rows.map((r) => ({ ...r, file: projectRelative(projectPath, r.file) }))
+}
+
 /** Shape the file-mode answer so "nothing happened" is never ambiguous. */
 function fileOutcome(r: Awaited<ReturnType<typeof reindexFilesParallel>>): { outcome: string; reason?: string } {
     if (r.indexed > 0 || r.deleted > 0 || r.errors > 0) return { outcome: r.errors > 0 ? "partial" : "indexed" }
@@ -97,7 +128,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         const { runPostProcessing } = await import("../../../ast/parallel-indexer")
         try {
             const post = await runPostProcessing(projectId as any, { logger: { log: () => {}, write: () => {} } })
-            return textResult(JSON.stringify({ mode: "post", path: raw, phases: post.phases, totalMs: post.totalMs, integrityHealth: post.integrityHealth }, null, 2))
+            return textResult(JSON.stringify({ mode: "post", path: projectRelative(projectPath, raw), phases: post.phases, totalMs: post.totalMs, integrityHealth: post.integrityHealth }, null, 2))
         } catch (e: any) {
             return textResult(`bb_index mode=post failed: ${e?.message}`, true)
         }
@@ -120,14 +151,14 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
                 JSON.stringify(
                     {
                         mode: "file",
-                        path: raw,
+                        path: projectRelative(projectPath, raw),
                         indexed: r.indexed,
                         deleted: r.deleted,
                         errors: r.errors,
                         unchanged: r.unchanged,
                         declined: r.declined,
                         skipped: r.skipped,
-                        ...(r.errors > 0 ? { errorDetail: r.errorDetail ?? [] } : {}),
+                        ...(r.errors > 0 ? { errorDetail: projectRelativeErrors(projectPath, r.errorDetail ?? []) } : {}),
                         outcome,
                         ...(reason ? { reason } : {}),
                         walCheckpointed: r.walCheckpointed,
@@ -151,18 +182,40 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         const { collectDirChanges } = await import("../../../ast/parallel-indexer")
         const changes = await collectDirChanges(projectId as any, projectPath, abs)
         if (changes.length === 0) {
+            // IDX-022 — this branch answers with the SAME shape as its sibling below.
+            //
+            // Measured before the fix: the settled-tree answer and the changed-tree answer
+            // carried DIFFERENT key sets and, worse, `unchanged` was a BOOLEAN here and a
+            // NUMBER there. So a caller that read `unchanged` got `true` on a settled tree and
+            // `0` on a changed one — "how many were already current" answered with a truth
+            // value in one arm and a count in the other, which is unreadable to any consumer
+            // that compares or sums it. `derived` and `walCheckpointed` were simply ABSENT in
+            // this arm, so a caller could not tell whether the derived pass ran (it does not,
+            // with no candidates) — a declared absence must say so rather than be missing.
+            //
+            // The counters are 0 because that is the truth for a settled tree: no candidate was
+            // present, so none was processed, deleted, declined or skipped. `unchanged` counts
+            // FILES ONLY when the walk actually reports them; with no candidate set the honest
+            // count is 0 and `candidates: 0` is what carries "nothing to do".
             return textResult(
                 JSON.stringify(
                     {
                         mode: "dir",
-                        path: raw,
+                        path: projectRelative(projectPath, raw),
                         candidates: 0,
                         processed: 0,
                         deleted: 0,
                         errors: 0,
-                        unchanged: true,
+                        unchanged: 0,
+                        declined: 0,
+                        skipped: 0,
                         outcome: "no-op",
                         reason: "no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)",
+                        // Nothing ran, so nothing was reclaimed — declared, not omitted.
+                        walCheckpointed: false,
+                        // The SAME declared "deferred" default file mode uses: no derived pass
+                        // ran, and saying so is the difference between "not needed" and unknown.
+                        derived: { pass: "deferred", phases: [], repairedInEdges: 0, touchedSymbols: 0 },
                     },
                     null,
                     2,
@@ -175,7 +228,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
             JSON.stringify(
                 {
                     mode: "dir",
-                    path: raw,
+                    path: projectRelative(projectPath, raw),
                     candidates: changes.length,
                     processed: r.indexed,
                     deleted: r.deleted,
@@ -183,7 +236,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
                     unchanged: r.unchanged,
                     declined: r.declined,
                     skipped: r.skipped,
-                    ...(r.errors > 0 ? { errorDetail: r.errorDetail ?? [] } : {}),
+                    ...(r.errors > 0 ? { errorDetail: projectRelativeErrors(projectPath, r.errorDetail ?? []) } : {}),
                     outcome,
                     ...(outcome === "no-op" ? { reason: "every candidate was already current in the index" } : {}),
                     walCheckpointed: r.walCheckpointed,

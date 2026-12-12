@@ -1,0 +1,174 @@
+SWEEP 2 — bb_index independent sweep (campaign gate 5, §0.4)
+Date: 2026-12-12 · node v24.24.0 · dist verified fresh (verify-dist-freshness.ts PASS) before every run
+Environment: load average recorded beside each timing; BB_DATA_DIR=<workspace fixture>; BB_NO_AUTO_REFRESH=1
+Corpus: workspace fixtures only. SampleApp never touched (READ-ONLY). No reindex of any shared store.
+
+PRE-EXISTING GATE (unchanged rows): BB INDEX: PASS — 48/48 checks, exit 0
+  BB_DATA_DIR=validation/tools/bb_index/bbdata-sweep-final npx tsx validation/tools/bb_index/verify-bb-index.ts
+
+================================================================================
+1 · ATOMICITY — the store is the OLD one or the NEW one, never a blend
+================================================================================
+Method: SIGKILL (no cleanup handler) fired the instant the WAL file GROWS, which is the
+moment rows are genuinely being committed. A wall-clock kill lands in the parse phase and
+proves nothing; the WAL-growth trigger is what makes the kill provably mid-write.
+
+  npx tsx validation/tools/bb_index/work/atomic-midwrite.ts   (120-file / 1560-symbol corpus)
+
+  reference: files=120 symbols=1560 rels=4440 status=complete quick=ok orphans=0
+  killed on WAL growth=true after 6860ms  (WAL had reached 1,133,032 bytes = mid-write)
+  after kill: files=120 symbols=1560 rels=4440 status=complete quick=ok orphans=0
+
+  ok  the kill actually landed during a write (WAL had grown)
+  ok  kill-during-write: database is structurally sound          (quick_check = ok)
+  ok  kill-during-write: no orphan symbol rows                   (orphans = 0)
+  ok  kill-during-write: a partial store never claims "complete"  (status=complete over 120/120)
+  ok  a later full run restores the reference exactly
+  ok  the recovered store passes quick_check
+  verdict: GREEN — 7/7 checks   exit 0
+
+FINDING: atomicity HOLDS. The surviving store was byte-equivalent to the OLD complete
+state, not a subset carrying the previous run's "complete". SQLite's WAL guarantees this:
+an uncommitted transaction rolls back at open, so an interrupted run leaves the previous
+committed image. Recoverability proved separately: a later full run returns the exact
+reference {120, 1560, 4440}.
+
+================================================================================
+2 · WRITE-THEN-READ LOOP — does the very next read SEE the write?
+================================================================================
+Fixture: validation/tools/bb_index/fixtures/sweep-dec, cold-indexed, then a NEW file
+src/afterWrite2.ts written to disk and indexed with mode=file.
+
+  READ BEFORE:  bb_search {"query":"afterWrite2"}  -> no results for "afterWrite2"
+  WRITE:        bb_index  {"path":"src/afterWrite2.ts","mode":"file"}
+                  -> {"indexed":1,"unchanged":0,"declined":0,"outcome":"indexed"}
+  READ AFTER (BB_NO_AUTO_REFRESH=1, so the reader could not refresh it itself):
+                bb_search {"query":"afterWrite2"}   -> afterWrite2 [function] src/afterWrite2.ts:1 (typescript)
+                bb_search {"mode":"symbol"}         -> id ...:src/afterWrite2.ts:afterWrite2:1, relativePath src/afterWrite2.ts
+
+FINDING: the write is VISIBLE to the next read with auto-refresh disabled. This is the
+decisive form of the test — auto-refresh left ON would have let the READER do the work
+and the measurement would have proven nothing about bb_index.
+
+================================================================================
+3 · REFUSAL HONESTY — each names its own condition
+================================================================================
+Every refusal below quoted verbatim from `node bin/bb tool bb_index`.
+
+  (a) ../ traversal                 -> "refusing a path outside the project. \"../gate-outside.ts\"
+                                        resolves to /…/fixtures/gate-outside.ts, which is not inside /…/sweep-dec."
+  (b) absolute path elsewhere       -> "refusing a path outside the project. \"/etc/hostname\" resolves to
+                                        /etc/hostname, which is not inside /…/sweep-dec."
+  (c) foreign directory             -> "refusing a path outside the project. \"<corpus-root>/bettercap\"
+                                        resolves to <corpus-root>/bettercap, which is not inside /…/sweep-dec."
+  (d) SYMLINK inside pointing OUT   -> "refusing a path outside the project. \"src/escape-link.ts\" resolves
+                                        to /etc/hostname, which is not inside /…/sweep-dec."
+  (e) FILE passed to mode=post      -> "mode=post: /…/src/real.ts is a file — mode=post re-derives the
+                                        phases of the PROJECT, so \`path\` must be the project root…"
+  (f) nonexistent path              -> "no such path: /…/src/nope.ts"
+
+  (d) is the decisive one: realpathSync on BOTH sides means a lexical-only containment check
+  (the naive startsWith shape) would pass (a)/(b) and FAIL this one.
+
+  mode=post on an EMPTY dir is NOT a silent no-op claiming success: it runs the project-wide
+  phases and reports each phase's outcome beside totalMs/integrityHealth — it says what it
+  actually did (11 phase rows), not a file census it never made.
+  mode=dir on an empty dir: candidates:0, outcome:"no-op", with a reason naming the method.
+
+================================================================================
+4 · IDEMPOTENCE — and BOTH no-op reasons are reachable
+================================================================================
+  unchanged FILE, second run:
+    {"indexed":0,"unchanged":1,"declined":0,"skipped":0,"outcome":"no-op",
+     "reason":"nothing changed: 1 file(s) already match the index (mtime, size and sha256 agree)"}
+
+  a file holding nothing the indexer extracts (src/notes.zzz):
+    {"unchanged":0,"declined":1,"outcome":"no-op",
+     "reason":"1 file(s) hold nothing the indexer extracts (the extension is not one this indexer parses)"}
+
+  unchanged DIR:
+    {"candidates":0,"outcome":"no-op",
+     "reason":"no change detected under the requested directory (mtime+size comparison; the walk applies the indexer's own skip rules)"}
+
+FINDING: both descriptor-promised reasons are reachable and DISTINCT — "already current"
+(latency fact) never masquerades as "holds nothing" (coverage fact). The third dir reason is
+a third honest statement, not a merge of the two.
+
+================================================================================
+5 · DOES IT REPORT WHAT HAPPENED?  (outcome / counters / errorDetail / walCheckpointed)
+================================================================================
+  outcome vocabulary observed live: indexed, partial, no-op — all three produced.
+  errorDetail names file AND message, observed by making a file unreadable (chmod 000):
+    {"errors":1,
+     "errorDetail":[{"file":"/…/src/broken.ts",
+                     "error":"EACCES: permission denied, open '/…/src/broken.ts'"}],
+     "outcome":"partial"}
+  walCheckpointed: present and boolean (false) in file and dir modes.
+  deleted-file accounting: rm src/doomed.ts -> dir mode {"candidates":1,"deleted":1,
+    "outcome":"indexed"}; and mode=file on the deleted path refuses "no such path" rather
+    than silently reporting a no-op about a file that no longer exists.
+
+================================================================================
+6 · DEFECTS FOUND — TWO, both fixed, both RED-before-GREEN
+================================================================================
+IDX-021 (medium) — THE REPORT ECHOED THE CALLER'S SPELLING, CONTRADICTING ITS OWN
+DESCRIPTOR, AND `errorDetail.file` WAS MACHINE-ABSOLUTE.
+  Descriptor: "Paths in the report are PROJECT-RELATIVE, so the same request returns the
+  same bytes on any machine." Measured FALSE in two fields.
+  Before (one identical request, three spellings, three different answers):
+    {"path":"src/real.ts"}  {"path":"./src/real.ts"}  {"path":"/home/…/src/real.ts"}
+  and errorDetail.file was ALWAYS absolute even when the caller passed a relative path —
+  so the one field a caller reads when a file FAILS was the one field that could not be
+  matched against the rest of the answer.
+  FIX: one derivation (`projectRelative`) used by every mode and by errorDetail.
+    RED:  python3 work/mutate.py apply M12-report-path-echo -> gate exit 1, 2 FAIL
+          ["src/one.ts","./src/one.ts","/home/…/src/one.ts"]
+    GREEN: mutant restored -> exit 0, 43/43, both IDX-021 checks ok.
+
+IDX-022 (medium) — DIR MODE ANSWERED WITH TWO DIFFERENT SHAPES, AND `unchanged` WAS A
+BOOLEAN IN ONE ARM AND A NUMBER IN THE OTHER.
+  The settled-tree early-exit arm and the changed-tree arm are different code paths through
+  the SAME mode. This is IDX-009's defect recurring on the branch IDX-009 never checked.
+  Before:
+    settled: keys=9   unchanged = True  (bool)  derived ABSENT  walCheckpointed ABSENT
+    changed: keys=12  unchanged = 0     (int)   derived present walCheckpointed present
+  A consumer comparing `unchanged` to a count got a truth value in one arm; a caller could
+  not tell whether the derived pass ran (it does not, with no candidates) because the field
+  was missing rather than declared.
+  FIX: the settled arm publishes the same counters (`declined`/`skipped` included) and the
+  same declared defaults (`walCheckpointed:false`, `derived:{pass:"deferred",…}`).
+    RED:  python3 work/mutate.py apply M13-dir-two-shapes -> gate exit 1, 2 FAIL
+          "…SAME counter key set — settled=[…,deleted,derived,…,unchanged,walCheckpointed]
+           moved=[…,declined,deleted,derived,…,skipped,unchanged,walCheckpointed]"
+          "`unchanged` is the SAME type in both dir arms — settled=boolean moved=number"
+    GREEN: mutant restored -> exit 0, 48/48.
+
+  NOTE ON THE RED ITSELF: the first IDX-022 RED was caught by the PRECONDITION
+  ("both dir arms report a settled/changed answer to compare — settled=3") and the three
+  invariant checks passed VACUOUSLY while the mutant was planted. That is the campaign's
+  "gate that cannot fail" shape reappearing inside a NEW check; the precondition was fixed
+  (drain with a warm-up reindex, then require candidates===0) and the RED re-proven against
+  the FINAL assertion before GREEN was claimed. Both RED runs are recorded above.
+
+================================================================================
+7 · GATES
+================================================================================
+  verify-bb-index.ts            BB INDEX: PASS — 48/48, exit 0   (was 41 before this sweep)
+  script/verify-mcp.ts          MCP VERIFY: ALL PASS, exit 0
+  script/tools/verify-ledger.ts LEDGER: PASS — 242 rows, exit 0
+  script/tools/verify-regex-policy.ts  REGEX POLICY: PASS, exit 0
+  script/verify-tool-docs.ts --only bb_index  TOOL DOCS: PASS, exit 0
+  npx tsc --noEmit              1 error, NOT in this lane:
+                                src/lsp/cross_language_hover.ts(679,28) TS2339
+                                'candidateFacts' — another lane's uncommitted file.
+                                This lane's files: 0 errors (grepped).
+  verify-dist-freshness.ts      DIST FRESHNESS: PASS
+
+DOC-TRUTH FOLLOW-UP (NOT applied — script/tool-docs/curation/bb_index.ts is outside this
+lane's write scope): its `returns` entry still says "`unchanged: true` when the tree is
+settled", which is now the stale half of IDX-022. Requested from the Lead.
+
+FINAL COUNT: 20 rows -> 22. Both new rows are closed by a RED-before-GREEN check. The
+sweep found no defect in atomicity, in containment/refusal honesty, in the write-then-read
+loop, in idempotence, or in the accounting counters — those five measurements are the
+record that says so.

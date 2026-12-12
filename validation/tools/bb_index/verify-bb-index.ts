@@ -150,6 +150,20 @@ function tableDigests(): Record<string, string> {
   } finally { d.close() }
 }
 
+/**
+ * Make ONE file a genuine change candidate by rewriting its bytes.
+ *
+ * A bare `touch` is not reliable here: the dir walk compares `Math.floor(mtimeMs)` and the
+ * size, so a touch can land inside the same second (or be restored by the previous arm) and
+ * leave `candidates: 0` — which would make the IDX-022 comparison assert over two identical
+ * answers and pass vacuously.
+ */
+function touchForChange(): void {
+  const p = path.join(FIX, "src/two.ts")
+  const cur = readFileSync(p, "utf8")
+  writeFileSync(p, cur.includes("twoB") ? cur.replace("twoB", "twoC") : cur + "\nexport function twoB(): number {\n  return 2\n}\n")
+}
+
 function build(): void {
   if (existsSync(FIX)) rmSync(FIX, { recursive: true })
   mkdirSync(path.join(FIX, "src"), { recursive: true })
@@ -291,6 +305,59 @@ const main = () => {
   check("IDX-007", "a missing path is REFUSED by the schema boundary", noPath.isError && /missing required option: path/.test(noPath.raw), noPath.raw.slice(0, 140))
   const emptyPath = call({ path: "" })
   check("IDX-007", "an empty path is REFUSED by the handler's own guard", emptyPath.isError && /bb_index requires path/.test(emptyPath.raw), emptyPath.raw.slice(0, 140))
+
+  // ── IDX-021 · report paths are PROJECT-RELATIVE against every input spelling ──
+  //
+  // The descriptor promises "Paths in the report are PROJECT-RELATIVE, so the same request
+  // returns the same bytes on any machine". Before IDX-021 `path` was a verbatim echo, so the
+  // SAME file answered `src/one.ts`, `./src/one.ts` and `/abs/…/src/one.ts` depending only on how
+  // the caller spelled it. Three spellings must collapse to ONE value; asserting one spelling
+  // would be satisfied by an echo.
+  const relSpellings = ["src/one.ts", "./src/one.ts", path.join(FIX, "src/one.ts")]
+  const relAnswers = relSpellings.map((sp) => call({ path: sp, mode: "file" }))
+  const echoed = relAnswers.map((a) => a.json?.path)
+  check(
+    "IDX-021",
+    "the same file reports ONE project-relative path under every spelling",
+    echoed.every((p) => p === "src/one.ts"),
+    `got ${JSON.stringify(echoed)}`,
+  )
+  check(
+    "IDX-021",
+    "no report path is machine-absolute",
+    echoed.every((p) => typeof p === "string" && !p.startsWith("/")),
+    `got ${JSON.stringify(echoed)}`,
+  )
+
+  // ── IDX-022 · dir mode answers with ONE shape, and `unchanged` is ONE type ──
+  //
+  // The settled-tree arm and the changed-tree arm are different code paths through the SAME
+  // mode, so they must not answer in different vocabularies. Measured before the fix: the
+  // settled answer had 9 keys and `unchanged: true` (boolean) while the changed answer had 12
+  // and `unchanged: 0` (number) — so a consumer comparing `unchanged` to a count got a truth
+  // value in one arm. The assertion is the INVARIANT (same key set, same typeof), which no
+  // echo-style fix can satisfy accidentally.
+  // The SETTLED state must be established, not assumed: an earlier arm in this gate leaves
+  // real changes behind, so a first "settled" read reported `candidates: 3`. Drain them with a
+  // warm-up reindex, then require candidates===0 before comparing — otherwise these assertions
+  // compare a changed answer to a changed answer and pass while proving nothing.
+  call({ path: "src", mode: "dir" })
+  const settled = call({ path: "src", mode: "dir" })
+  touchForChange()
+  const moved = call({ path: "src", mode: "dir" })
+  check("IDX-022", "both dir arms report a settled/changed answer to compare", settled.json?.candidates === 0 && moved.json?.candidates > 0, `settled=${settled.json?.candidates} moved=${moved.json?.candidates}`)
+  // Two keys are OUTCOME-CONDITIONAL BY CONTRACT and are named here rather than being allowed
+  // to drift: `reason` is documented as carried by a no-op ("a no-op also carries `reason`"),
+  // and `errorDetail` is carried only when `errors > 0`. Every OTHER key must be identical
+  // across the two arms, which is the property IDX-022 is about — before the fix the settled
+  // arm was missing `declined`/`skipped` as well, and those are unconditional counters.
+  const CONDITIONAL = new Set(["reason", "errorDetail"])
+  const arms = (o: any) => Object.keys(o ?? {}).filter((k) => !CONDITIONAL.has(k)).sort()
+  const kSettled = arms(settled.json), kMoved = arms(moved.json)
+  check("IDX-022", "the settled and changed dir answers carry the SAME counter key set", JSON.stringify(kSettled) === JSON.stringify(kMoved), `settled=${JSON.stringify(kSettled)} moved=${JSON.stringify(kMoved)}`)
+  check("IDX-022", "`reason` is present exactly when the answer is a no-op (declared, not dropped)", (settled.json?.outcome === "no-op") === (settled.json?.reason !== undefined) && (moved.json?.outcome === "no-op") === (moved.json?.reason !== undefined), `settled outcome=${settled.json?.outcome} reason=${settled.json?.reason !== undefined}; moved outcome=${moved.json?.outcome} reason=${moved.json?.reason !== undefined}`)
+  check("IDX-022", "`unchanged` is the SAME type in both dir arms (a count, never a boolean)", typeof settled.json?.unchanged === "number" && typeof moved.json?.unchanged === "number", `settled=${typeof settled.json?.unchanged} moved=${typeof moved.json?.unchanged}`)
+  check("IDX-022", "`walCheckpointed` and `derived` are DECLARED in the settled arm, not omitted", settled.json?.walCheckpointed !== undefined && settled.json?.derived?.pass !== undefined, `wal=${settled.json?.walCheckpointed} derived=${JSON.stringify(settled.json?.derived?.pass)}`)
 
   // ── IDX-006 · mode:post re-derives without re-parsing, and repairs ────────
   const symBeforePost = Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c)
