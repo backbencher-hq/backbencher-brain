@@ -1998,3 +1998,43 @@ existing store benefits without a rebuild.
 JavaScript was applied to all fifty. Whenever a declaration is missing from the store and the source
 plainly declares it, the artifact filter is a first suspect — check it before suspecting the parser
 or the resolver.
+
+---
+
+## 20. FLEET STATE, AND WHY A LANE CAN VANISH FROM THE TABLE (2026-12-11, 23:55)
+
+### The table becomes WRONG while a lane re-indexes, and the instrument cannot tell you
+
+A fleet measurement taken at 23:55 reported **kotlin absent from the table entirely** — not zero, not
+a failure, simply missing — because the Kotlin lane was mid-reindex and its
+`brain_relationship` table read **0** rows while the store's `brain_file` table still held 1,052 Kotlin
+files. The instrument reported whatever the store said, which was a store being rebuilt.
+
+Same run, Go's resolved jumped 93,131 -> 227,007 and its by_design fell 152,022 -> 36,798: a reindex
+that had finished its parse and was writing resolution rows.
+
+**CONSEQUENCE FOR EVERY RATE IN THIS LEDGER: a per-language number is only meaningful if that
+language's store was NOT being written when it was measured.** The instrument needs a guard, and the
+cheap one is the question every lane already has to answer:
+
+```sql
+SELECT status FROM brain_index_status WHERE project_id <> '__schema__';
+-- and: is a .db-wal present and growing?
+```
+
+A `partial` status, a 0-row relationship table against a non-empty file table, or a live `-wal` means
+**the store is being rebuilt — do not quote its row.** This is the same class of defect as every other
+one in this ledger: a number that closes arithmetically and is still not a fact about the language,
+because it is a fact about a moment during a rebuild.
+
+### The one fleet figure that IS trustworthy right now
+
+Kotlin and Go were both mid-rebuild, so **the top-15 aggregate from that run is not quotable** — it
+was computed over a store that had lost its rows. The last fully-quiet measurement remains §17:
+
+```
+3,124,225 = 1,557,768 resolved + 389,751 external + 1,028,020 by_design + 148,686 GAP
+```
+
+with Kotlin's pass LIVE (91.1%) and Go's not yet reindexed. Every later number must be re-taken once
+the rebuilds settle, and the re-take must record which stores were quiet.
