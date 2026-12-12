@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-12T06:51:04.775Z",
+  "corpus": "<corpus-root>/bettercap",
+  "method": "compiled node bin/bb; work = wall - startup(median of 5, same batch)",
+  "startupMs": 890,
+  "startupRuns": [
+    880,
+    880,
+    890,
+    894,
+    950
+  ],
+  "loadBefore": 3.12,
+  "loadAfter": 2.96,
+  "caveat": "ONE run per tool. This answers 'is any read tool over its ceiling', not a percentile.",
+  "rows": [
+    {
+      "tool": "bb_search",
+      "wallMs": 997,
+      "workMs": 107,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_graph",
+      "wallMs": 1078,
+      "workMs": 188,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_impact",
+      "wallMs": 967,
+      "workMs": 77,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_health",
+      "wallMs": 1010,
+      "workMs": 120,
+      "budgetMs": 2000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_cross_language",
+      "wallMs": 1020,
+      "workMs": 130,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_analyze",
+      "wallMs": 1113,
+      "workMs": 223,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_doc",
+      "wallMs": 971,
+      "workMs": 81,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_visualize",
+      "wallMs": 1117,
+      "workMs": 227,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_patterns",
+      "wallMs": 1868,
+      "workMs": 978,
+      "budgetMs": 5000,
+      "withinBudget": true
+    },
+    {
+      "tool": "bb_ask",
+      "wallMs": 1714,
+      "workMs": 824,
+      "budgetMs": 5000,
+      "withinBudget": true
+    }
+  ]
+}
