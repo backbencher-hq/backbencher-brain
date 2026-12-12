@@ -168,13 +168,51 @@ Both passes fail closed: no module path in `brain_project_meta` → the imports 
 rather than calling every import external, and a row with no recorded expression is left alone
 rather than guessed at.
 
+## MEASURED ON THE LIVE STORE — the projection is now a fact
+
+The figures above were first produced on a store COPY. A real reindex has since been run and the
+live store reads the SAME numbers, to the row:
+
+    BB_DATA_DIR=$PWD/.tmp-go-whole/data ./bin/bb index <corpus>/nomad --post
+
+    live store, fleet instrument (script/m14/axis-b-type-coverage.ts):
+      go: 312,849 edges = 93,131 resolved + 53,895 external + 152,022 by_design + 13,801 GAP  PASS
+      coverage 36.0% of internal
+
+    16,686 rows carry externalProvenance = 'go-qualifier-external-declaration'
+     3,379 rows carry externalProvenance = 'go-import-external-declaration'
+    0 of those 20,065 rows carries a target   (the pass never binds)
+    independent re-derivation against brain_import: 0 refuted, on BOTH passes
+
+Projection and measurement agree exactly, which is the only thing that makes the earlier number
+worth having.
+
+**Two corrections to how that reindex is run, both of which cost time here:**
+
+1. `BB_DATA_DIR` must point at the directory that CONTAINS `projects/`, i.e. `.tmp-go-whole/data`,
+   not `.tmp-go-whole`. The wrong value makes `--post` fail with "no index for project a34162e6"
+   while the store it means sits one level away.
+2. `bin/bb` runs the COMPILED `dist/`, so a source change is invisible to a reindex until
+   `npm run build` runs. Skipping the build reproduces the old numbers with no error at all — the
+   exact silent-stale failure this campaign keeps finding.
+
+## One instrument bug, in the falsifier this time
+
+The live-store re-check first reported 3,360 of the 16,686 rows REFUTED. That was the CHECKER, not
+the pass: the verification query read only `metadata.callExpression`, but 3,360 of the labelled rows
+carry their expression in `selectorText` (978) or `qualifiedType` (2,382) — and the pass reads all
+three, in that fallback order. Re-running the check with the same fallback chain the pass uses gives
+**0 refuted**. A verifier that reads a narrower surface than the thing it verifies will always
+manufacture a failure; this one did, and it is recorded rather than quietly dropped.
+
 ## Limits
 
-1. **This measurement is on a COPY of the store.** The two passes are store-side relabels, so the
-   copy reproduces them exactly — but the live store has not been re-indexed and still shows 0 rows
-   carrying `externalProvenance = 'go-qualifier-external-declaration'`. The numbers above are what a
-   reindex WILL produce, not what the shipped store currently holds. Stated because a "before/after"
-   that silently swaps store for projection is the failure mode this campaign keeps finding.
+1. **Four derived phases failed on both post runs** (`enrichment`, `health`, `integrity`,
+   `contentFts`) with `ERR_MODULE_NOT_FOUND` on `dist/*.js` chunk hashes. Cause: another lane
+   rebuilt `dist/` while the index was running, so the chunk names in the running process's import
+   graph no longer existed on disk. The RELATIONSHIPS phase — where both passes live — completed
+   both times, and the store reads `status = complete`. None of the four is a relationship pass, so
+   none affects these numbers; they are stated because the CLI printed them.
 2. **`resolved` does not move, and that is the honest result.** Go's 93,131 resolved of 312,849 is
    unchanged. The 13,801 residual gap needs receiver typing (5,000 rows) and a package entity
    (5,119 rows), neither of which is a declaration pass.
