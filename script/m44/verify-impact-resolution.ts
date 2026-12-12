@@ -285,7 +285,21 @@ async function main(): Promise<void> {
     } catch (e) {
       staleHintErr = e instanceof Error ? e.message : String(e)
     }
-    check("R1: a hint matching no row keeps the declared error (never a guess)", staleHintErr.startsWith("bb/impact:") && staleHintErr.includes("not found"), staleHintErr.slice(0, 140))
+    // IMP-004 replaced the generic `not found` here with a message that says WHAT
+    // was ambiguous and HOW MANY copies exist: "does not identify 'constructor' —
+    // 2 stored symbol(s) carry that name and NONE of them is in the hint". This
+    // assertion still demanded the old wording, so it went red on the BETTER answer
+    // — a gate asserting a superseded contract, which is the same defect class as
+    // SYS-021 and the three visualize gates that crashed while the ledger called
+    // them green. It now requires the properties that actually matter: the prefix,
+    // that the hint is NAMED, and that the refusal is explicit rather than a guess.
+    check(
+      "R1: a hint matching no row keeps the declared error and names the hint (never a guess)",
+      staleHintErr.startsWith("bb/impact:") &&
+        staleHintErr.includes("no-such-file.ts") &&
+        (staleHintErr.includes("does not identify") || staleHintErr.includes("not found")),
+      staleHintErr.slice(0, 160),
+    )
 
     // Direct path unchanged: a traversable name still resolves directly.
     const direct = await impact.computeImpact(sfx.raw, sfx.projectId, "Greeter")
