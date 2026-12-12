@@ -24,6 +24,9 @@ import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
+import { applyGoQualifierExternalDeclaration } from "./go-qualifier-external-declaration"
+import { resolveFileClaims } from "./file-claim-resolution"
+import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file-receiver"
 import { applyCFamilyLinkageRefusal } from "./c-family-linkage-refusal"
 const require = createRequire(import.meta.url)
 
@@ -5595,6 +5598,64 @@ export function crossLanguageStorable(metadata: any, analyzerSaidCrossLanguage: 
   return false
 }
 
+/**
+ * Move a relationship's TOP-LEVEL external assertion onto the key the STORE reads.
+ *
+ * ## The defect this closes
+ *
+ * `ASTEngine.UniversalRelationship` is an open interface (`[key: string]: any`), and the
+ * external channel the store actually reads is `metadata.isExternalTarget` — the key
+ * `brain_relationship.target_basis` is a GENERATED column over. A lane can instead set the flag
+ * on the RELATIONSHIP: `rel.isExternal = true`. That write is dropped at THIS insert, which
+ * serialises `rel.metadata` and nothing else, so the row is stored with no external claim at all
+ * and reads as INTERNAL-UNRESOLVED forever.
+ *
+ * The swift analyzer does exactly this. Its `handleCall` publishes `isExternal: true` on every
+ * `calls` edge whose callee the project does not declare (`real-swift-analyzer.ts` handleCall's
+ * `relationships.push({ type: Calls, …, isExternal: true })`), and the file's own comment above
+ * `handleImport`'s metadata records that the SAME mistake was already found and fixed for
+ * `imports`/`references` by hand, one statement at a time, after it made the lane's `extOK`
+ * column read 0 while the source said the opposite.
+ *
+ * ## Why this is ROUTING and not a new judgement
+ *
+ * The analyzer already made the decision; this only stops discarding it. It is deliberately
+ * narrow so it cannot assert anything the analyzer did not say:
+ *
+ *  - Only `rel.isExternal === true`. `false` is NOT a claim: an absent key means "not
+ *    considered", and promoting a `false` would turn silence into a proof of locality — a
+ *    fabricated fact. Only the positive assertion moves.
+ *  - A `metadata.isExternalTarget` already present WINS untouched, so a lane that publishes the
+ *    store's own key is never re-stamped.
+ *  - `metadata.isExternal` (where a lane published one) is left exactly as it is;
+ *    `isExternalTarget` is written BESIDE it, and `externalProof` names both, so the row stays
+ *    auditable against the analyzer rather than being rewritten as if the analyzer had always
+ *    used the store's spelling.
+ *
+ * ## What it can and cannot do to a census
+ *
+ * A promoted row becomes DECLARED EXTERNAL (`target_basis = 'external'`) and leaves the GAP
+ * column. It never becomes RESOLVED, and it can never displace a real binding: promotion is
+ * applied at the WRITE, before resolution, and every resolution arm is guarded on
+ * `target_symbol_id IS NULL`. Measured on the swift store: 1,395 GAP rows, and **0 of them name
+ * a declaration this project holds** — so no promotion here can mask a miss in either direction.
+ */
+export function promoteRelationshipExternalClaim(rel: any): any {
+  if (rel?.isExternal !== true) return rel?.metadata
+  const md = rel.metadata
+  if (md !== null && typeof md === "object" && !Array.isArray(md) && md.isExternalTarget !== undefined) {
+    return md
+  }
+  const base = md !== null && typeof md === "object" && !Array.isArray(md) ? md : {}
+  return {
+    ...base,
+    isExternalTarget: 1,
+    externalReason: base.externalReason ?? "analyzer-asserted-relationship-isExternal",
+    externalProof:
+      "the analyzer asserted isExternal on the RELATIONSHIP object (not in metadata), where the store never read it; this write path routes the same claim onto the key brain_relationship.target_basis is generated from",
+  }
+}
+
 export async function storeResults(
   projectId: ProjectID,
   projectPath: string,
@@ -7989,12 +8050,12 @@ const insertFile = rawDb.prepare(`
               JSON.stringify(
                 targetId !== null && rel.metadata?.bindingBasis === undefined
                   ? {
-                      ...rel.metadata,
+                      ...promoteRelationshipExternalClaim(rel),
                       bindingBasis: relType === "contains" ? "contains-eager" : "eager-target-lookup",
                     }
                   : fallbackEvidence
-                    ? { ...rel.metadata, ...fallbackEvidence }
-                    : rel.metadata ?? {},
+                    ? { ...promoteRelationshipExternalClaim(rel), ...fallbackEvidence }
+                    : (promoteRelationshipExternalClaim(rel) ?? {}),
               ),
                now,
                now,
@@ -8504,6 +8565,40 @@ function applyMarkdownStructuralReferents(
   } catch (e: any) {
     // A resolver failure must not fail the run — it is an improvement pass, not a required phase.
     log_.log(`  markdown: structural-referent resolution skipped (${e?.message ?? String(e)})`)
+  }
+}
+
+/**
+ * The FILE-CLAIM resolver — the arm that binds an edge to the file its own analyzer statted.
+ *
+ * Called from BOTH the full index and the bounded incremental post-pass, for the reason
+ * `applyMarkdownStructuralReferents` above records at length: a resolver wired to only one of
+ * the two paths is a correct answer nobody reaches, and that has already cost this campaign
+ * one entire resolver.
+ *
+ * It runs AFTER `applyP02BindingGates` on both paths, deliberately. Gate 1 withdraws a binding
+ * whose target lives in a non-code language, and a document file's identity symbol IS such a
+ * target, so running before the gate would have every binding withdrawn on the next pass. The
+ * gate's premise is scoped by `_fc_file_identity`'s exact predicate — a `module` symbol, which
+ * carries a file's identity and nothing else.
+ */
+function applyFileClaimResolution(
+  rawDb: { prepare: (sql: string) => any },
+  projectId: ProjectID,
+  log_: { log: (m: string) => void },
+): void {
+  try {
+    const out = resolveFileClaims(rawDb as any, projectId)
+    if (out.boundByFileClaim > 0) {
+      log_.log(
+        `  file claims: bound ${out.boundByFileClaim} of ${out.scanned} claimed edge(s)` +
+          (out.multiCandidateClaims > 0 ? ` (${out.multiCandidateClaims} multi-candidate claim(s) left unbound)` : ""),
+      )
+    }
+  } catch (e: any) {
+    // An improvement pass must not fail the run. The failure is REPORTED rather than
+    // swallowed, because a silent skip is indistinguishable from a zero-binding run.
+    log_.log(`  file claims: resolution skipped (${e?.message ?? String(e)})`)
   }
 }
 
@@ -12185,6 +12280,20 @@ export async function runPostProcessing(
           if (goBare.withdrawn > 0) {
             _log.log(`        go bare-name-other-package: withdrew ${goBare.withdrawn} of ${goBare.scanned}`)
           }
+          // THE FOURTH ARM — a qualified reference whose QUALIFIER is an EXTERNAL import is a
+          // DECLARED DEPENDENCY, not a resolution failure. `http.Client` in a file with
+          // `import "net/http"` names a symbol the corpus does not contain and never will; leaving
+          // it as a bare unresolved row makes it indistinguishable from a resolver miss and inflates
+          // the GAP with rows that were correctly unresolved all along. This re-labels it
+          // `declared-external` with an `externalProvenance`, so the gap counts only what nobody has
+          // explained. Fails closed: no one-dot expression recorded -> left alone.
+          const goExt = applyGoQualifierExternalDeclaration(rawDb as any, projectId)
+          if (goExt.declared > 0) {
+            _log.log(
+              `        go qualifier-external: declared ${goExt.declared} external of ${goExt.scanned} scanned ` +
+                `(not-an-import ${goExt.notAnImport}, ambiguous ${goExt.ambiguousImport}, shadowed ${goExt.shadowed})`,
+            )
+          }
         }
       } catch (goQualErr: any) {
         log.warn("go qualified-external refusal failed", { error: goQualErr?.message })
@@ -12519,6 +12628,34 @@ export async function runPostProcessing(
       } catch (jurErr: any) {
         log.warn("java untyped-receiver refusal failed", { error: jurErr?.message })
       }
+      // ── JAVA C5: a `Foo.bar(...)` bound into a file that declares NO TYPE NAMED `Foo` ─────────
+      //
+      // The refusal above handles the half where the receiver base is a VALUE. This handles the
+      // other half: the receiver IS a type name and the binding contradicts it — `Foo.bar()` bound
+      // to a `bar` living in a file that declares no `Foo`. JLS 6.5.5 scopes the qualifier of a
+      // qualified invocation to a TYPE DECLARATION, so such a binding contradicts the source.
+      //
+      // It REBINDS rather than refuses, because the correct target usually exists: it resolves `Foo`
+      // through the source's own SINGLE-TYPE IMPORT, scoped to the source's build reactor, and binds
+      // only when that type declares the member EXACTLY ONCE. Several overloads -> refuse, because a
+      // class name picks no overload.
+      //
+      // WIRING IT IS THE CHANGE, NOT WRITING IT. The module was written and measured on guava but was
+      // reachable only from lane tooling — never from the resolver. A guard that binds correctly and
+      // is never reached is the same defect class as the other guards this campaign built and did not
+      // call. MEASURED against the guava store: 6,723 scanned, 720 rebound, 870 overloads refused,
+      // and 720/720 rebinds verified to land in a file that DOES declare the receiver's type.
+      try {
+        const jc5 = applyJavaStaticCrossFileReceiverRebind(rawDb as any, projectId)
+        if (jc5.scanned > 0) {
+          _log.log(
+            `        java static cross-file receiver: rebound ${jc5.bound}, refused ${jc5.refusedOverloads} ` +
+              `overloads, of ${jc5.scanned} scanned (consistent ${jc5.consistent}, inherited ${jc5.inheritedMember})`,
+          )
+        }
+      } catch (jc5Err: any) {
+        log.warn("java static cross-file receiver failed", { error: jc5Err?.message })
+      }
       // ── JAVA: a CALL bound to a FIELD when the same file declares a METHOD of that name ──────
       //
       // `private transient Map<K,V> delegate;` (AbstractBiMap.java:61) and
@@ -12712,6 +12849,11 @@ export async function runPostProcessing(
       // fills rows no name arm could reach (a document symbol is named by a PATH, which no other
       // lane declares).
       applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
+      // The file-claim arm: an edge whose analyzer statted the project file it names
+      // (`metadata.importProjectFile`) is bound to that file's identity symbol. It is a
+      // DIFFERENT reach than the name arms and than the markdown arm: a claim can point at any
+      // language's file, and the row is otherwise unreachable because a path is not a name.
+      applyFileClaimResolution(rawDb as any, projectId, _log)
       recordPhase("relationships", Date.now() - _t, "ok")
       // The plan's own numbers ride the phase line because the scaling gate
       // (`script/perf/verify-scaling-linear.ts`) parses THIS line: it has to read
@@ -13813,6 +13955,10 @@ export async function runBoundedPostProcessing(
       // nothing, and reporting its number as a fix is the exact failure mode this campaign keeps
       // finding in other people's work.
       applyMarkdownStructuralReferents(rawDb as any, projectId, _log)
+      // The same file-claim arm the full path runs, wired to BOTH paths for the reason the
+      // markdown arm above records: a resolver reachable from one index path only is a
+      // correct answer nobody reaches.
+      applyFileClaimResolution(rawDb as any, projectId, _log)
       const overrides = reconcilePhpProjectOverrides(rawDb as any, projectId)
       const types = reconcilePhpTypeTargets(rawDb as any, projectId)
       const functions = reconcilePhpFunctionTargets(rawDb as any, projectId)
