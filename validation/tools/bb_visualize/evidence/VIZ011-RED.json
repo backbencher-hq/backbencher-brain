@@ -1,0 +1,18 @@
+
+=== includeTests=false (module/modules)
+    totalNodesAvailable=48752  scopeMatches=49217  noiseRemoved=465
+    wide page returned 109 of 48752
+    tiling mismatches: 9/15
+      off=12: got=[] want=[api_rest@api_rest.go:1,RestAPI@api_rest.go:21]
+      off=14: got=[] want=[SessionModule@api_rest.go:22,server@api_rest.go:23]
+      off=16: got=[] want=[username@api_rest.go:24,password@api_rest.go:25]
+    walk followed nextOffset: 12 rows reached, 48752 declared
+
+=== excludePatterns=[_dev] (module/modules)
+    totalNodesAvailable=49217  scopeMatches=49217  noiseRemoved=0
+    VACUOUS: this filter removed nothing, so it cannot expose an order/count mismatch
+
+VIZ-011 FILTER PAGING: FAIL (3)
+  - includeTests=false (module/modules): 9/15 pages do not tile with the wide read
+  - includeTests=false (module/modules): walk stopped at offset 12 with 0 rows while 48740 of 48752 were unseen
+  - includeTests=false (module/modules): walk reached only 12 of 48752 declared symbols

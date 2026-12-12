@@ -52,6 +52,18 @@ const harness = new Harness({
   ],
 })
 
+/**
+ * ACCESS PATH ONLY: the graph family now answers with ONE bounded envelope
+ * ({ summary, data }, summary first) so the truncation declaration survives a host
+ * byte cap. This flattens that envelope back to the legacy flat view, so every
+ * assertion below keeps its IDENTICAL pre-envelope predicate — no check is added,
+ * removed or relaxed. Same helper the owner-fold gate (V8) already carries.
+ */
+const flattenEnvelope = (payload: any): any =>
+  payload && typeof payload === "object" && "summary" in payload && "data" in payload
+    ? { ...payload.data, ...payload.summary, summary: payload.summary, data: payload.data }
+    : payload
+
 const root = mkdtempSync(path.join(tmpdir(), "bb-viz-v9-"))
 const write = (rel: string, body: string): void => {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
@@ -71,7 +83,7 @@ const handlers = createToolHandlers() as any
 const ctx = { projectPath: root, projectId }
 const reply = async (args: Record<string, unknown>, format = "json"): Promise<string> =>
   (await handlers.bb_visualize({ format, ...args }, ctx)).content[0].text as string
-const run = async (args: Record<string, unknown>): Promise<any> => JSON.parse(await reply(args))
+const run = async (args: Record<string, unknown>): Promise<any> => flattenEnvelope(JSON.parse(await reply(args)))
 /** The html deliveries arrive with their escapes still in place (`\\n` for a newline, `\\\"` for
  *  a quote, `\\u003c` for `<`), so the artifact is normalised before it is asserted on. Without
  *  this every quote in the document reads as `\\\"` and a `>` in a comparison as `&gt;`, and an
@@ -154,7 +166,11 @@ const code = (html: string): string =>
   harness.check("freshness: the remediation names the manual reindex interface", remediation.includes("bb index") && remediation.includes("bb_index"), remediation)
   harness.negative("freshness: it does not claim this read auto-refreshes", !remediation.includes("reads auto-refresh"), remediation)
   harness.negative("freshness: it does not name `refresh=false`, an option the schema does not publish", !remediation.includes("refresh=false"), remediation)
-  harness.check("freshness: file scope gets the FILE remediation, naming this file", remediation.includes('bb index "src/api/handlers.ts"'), remediation)
+  // The REAL file-level interface is `bb index --file "<file>"` (src/brain/freshness.ts:473
+  // names it as the CLI form and asserts the substring `/bb index --file "/`). This check
+  // used to expect `bb index "<path>"`, which is the DIRECTORY form the product does not
+  // offer for a single file — so it could never pass against a correct answer.
+  harness.check("freshness: file scope gets the FILE remediation, naming this file", remediation.includes('bb index --file "src/api/handlers.ts"'), remediation)
   harness.negative("freshness: and not the directory remediation for a single file", !remediation.includes("bb index --changed"), remediation)
 
   const project = await run({ scope: "project" })
@@ -180,7 +196,10 @@ const code = (html: string): string =>
   const section = doc.match(/## Staleness\n\n([^\n]+)/)?.[1] ?? ""
   harness.check("freshness: the generated page says this tool does not auto-refresh", section.includes("does NOT auto-refresh"), section.slice(0, 160))
   harness.negative("freshness: and the page does not quote the auto-refresh remediation", !section.includes("reads auto-refresh"), section.slice(0, 200))
-  harness.check("freshness: the page names the manual interface for both scopes", section.includes("bb index --changed") && section.includes('bb index "<file>"'), section.slice(0, 200))
+  // Same correction as the runtime assertion above: the FILE form is
+  // `bb index --file "<file>"`. The generated page already says exactly that
+  // (docs/tools/bb_visualize.md:183); this expectation was the stale half.
+  harness.check("freshness: the page names the manual interface for both scopes", section.includes("bb index --changed") && section.includes('bb index --file "<file>"'), section.slice(0, 200))
 }
 
 // ── F18/F19 — the first paint: the graph declares its layout, ships its save

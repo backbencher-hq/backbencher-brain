@@ -31,13 +31,25 @@ writeFileSync(path.join(root, "src", "app.ts"),
   "export function b(): number { return 1 }\n")
 await indexProjectParallel(projectId, root, {})
 
+/**
+ * ACCESS PATH ONLY: the graph family now answers with ONE bounded envelope
+ * ({ summary, data }, summary first) so the truncation declaration survives a host
+ * byte cap. This flattens that envelope back to the legacy flat view, so every
+ * assertion below keeps its IDENTICAL pre-envelope predicate — no check is added,
+ * removed or relaxed. Same helper the owner-fold gate (V8) already carries.
+ */
+const flattenEnvelope = (payload: any): any =>
+  payload && typeof payload === "object" && "summary" in payload && "data" in payload
+    ? { ...payload.data, ...payload.summary, summary: payload.summary, data: payload.data }
+    : payload
+
 const bb = path.resolve("bin/bb")
 const textOut = execFileSync("node", [bb, "tool", "bb_visualize", "--dir", root, "--args", JSON.stringify({ format: "text" })], { cwd: process.cwd(), encoding: "utf8", stdio: "pipe" })
 harness.check("CLI text: has graph header", textOut.includes("graph:"), textOut.slice(0, 100))
 harness.check("CLI text: includes scope", textOut.includes("scope:"), textOut.slice(0, 100))
 
 const jsonOut = execFileSync("node", [bb, "tool", "bb_visualize", "--dir", root, "--args", JSON.stringify({ format: "json" })], { cwd: process.cwd(), encoding: "utf8", stdio: "pipe" })
-const parsed = JSON.parse(jsonOut)
+const parsed = flattenEnvelope(JSON.parse(jsonOut))
 harness.check("CLI json: has nodes array", Array.isArray(parsed.nodes) && parsed.nodes.length > 0, String(parsed.nodes.length))
 harness.check("CLI json: has links array", Array.isArray(parsed.links), String(parsed.links.length))
 harness.check("CLI json: has provenance", !!parsed.provenance, String(parsed.provenance?.source ?? "none"))

@@ -82,11 +82,23 @@ await indexProjectParallel(projectId, root, {})
 
 const handlers = createToolHandlers() as any
 const ctx = { projectPath: root, projectId }
+/**
+ * ACCESS PATH ONLY: the graph family now answers with ONE bounded envelope
+ * ({ summary, data }, summary first) so the truncation declaration survives a host
+ * byte cap. This flattens that envelope back to the legacy flat view, so every
+ * assertion below keeps its IDENTICAL pre-envelope predicate — no check is added,
+ * removed or relaxed. Same helper the owner-fold gate (V8) already carries.
+ */
+const flattenEnvelope = (payload: any): any =>
+  payload && typeof payload === "object" && "summary" in payload && "data" in payload
+    ? { ...payload.data, ...payload.summary, summary: payload.summary, data: payload.data }
+    : payload
+
 const raw = async (args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> => {
   const result = await handlers.bb_visualize({ format: "json", ...args }, ctx)
   return { text: result.content[0].text as string, isError: result.isError === true }
 }
-const run = async (args: Record<string, unknown>): Promise<any> => JSON.parse((await raw(args)).text)
+const run = async (args: Record<string, unknown>): Promise<any> => flattenEnvelope(JSON.parse((await raw(args)).text))
 const fileOf = (node: any): string => String(node.filePath ?? node.file ?? "")
 const files = (result: any): string[] => [...new Set((result.nodes as any[]).map(fileOf))]
 
