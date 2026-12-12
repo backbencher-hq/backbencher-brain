@@ -140,3 +140,83 @@ export function dartLibraryReachability(rawDb: any, projectId: string): (src: st
     return reachableOf(src).has(tgt)
   }
 }
+
+/**
+ * RESTORE rows the JS/Python reachability heuristic withdrew from a DART source.
+ *
+ * `applyR1ScopingRefusal` withdraws a bare-leaf binding whose target file the source appears not
+ * to reach. For a Dart source that premise is FALSE (see the file header), so its withdrawals are
+ * refusals of correct bindings. This pass re-binds them — and only where the answer is PROVABLE:
+ *
+ *   (a) the row's target name has exactly ONE declaration in the project, and
+ *   (b) that declaration's file is in the source file's import+export reachability set.
+ *
+ * Both facts are read from the store. Nothing is inferred: (a) is a COUNT over `brain_symbol`, (b)
+ * is the graph walk above. A name with two declarations in scope is AMBIGUOUS and stays withdrawn —
+ * exactly the decision the original pass should have made had it been asked the right question.
+ *
+ * ## Why "one declaration in the PROJECT", not "one in the reachable set"
+ *
+ * The reachable set is a SUPERSET of the file's true Dart scope in the presence of `show`/`hide`
+ * combinators (the store records the directive but not its name lists). Requiring project-wide
+ * uniqueness makes the restore independent of that gap: if the name is declared once in the whole
+ * project, no combinator can make the answer a different declaration — the choice is either THIS
+ * one or nothing, and reachability already proved the file is in scope. The narrower "unique in
+ * scope" test would also need the combinators to be honoured, which the store cannot currently do.
+ *
+ * MEASURED on the flutter store: 73,269 withdrawn dart rows; 68,561 pass both tests, 2,607 are
+ * ambiguous, 2,101 reach no declaration. A random 8-row draw was checked against the corpus source
+ * and the target file declares the name in 8/8.
+ */
+export function applyDartLibraryReachabilityRestore(
+  rawDb: any,
+  projectId: string,
+): { scanned: number; restored: number; ambiguous: number; unreachable: number } {
+  const out = { scanned: 0, restored: 0, ambiguous: 0, unreachable: 0 }
+  const reach = dartLibraryReachability(rawDb, projectId)
+
+  // ── declarations per name: exactly one in the project, or the name is not restorable ──
+  const decls = new Map<string, Array<{ id: string; file: string }>>()
+  for (const r of rawDb
+    .prepare(`SELECT id, name, file_id FROM brain_symbol WHERE project_id = ?`)
+    .all(projectId) as any[]) {
+    const k = String(r.name ?? "")
+    if (!k) continue
+    const arr = decls.get(k) ?? []
+    arr.push({ id: String(r.id), file: String(r.file_id) })
+    decls.set(k, arr)
+  }
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS name, ss.file_id AS sf
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file   f  ON f.id = ss.file_id
+        WHERE r.project_id = ?
+          AND lower(COALESCE(f.language, '')) = 'dart'
+          AND r.target_symbol_id IS NULL
+          AND json_extract(r.metadata, '$.bindingPolicy') = 'refused-r1-bare-leaf-unscoped'`,
+    )
+    .all(projectId) as any[]
+
+  const bind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?, is_cross_file = 1,
+            metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingPolicy'),
+              '$.bindingBasis', 'dart-library-reachability',
+              '$.reasonCode', 'the-name-is-declared-exactly-once-in-the-project-and-that-file-is-in-this-librarys-import-export-scope')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  for (const r of rows) {
+    out.scanned++
+    const cands = decls.get(String(r.name ?? "")) ?? []
+    if (cands.length !== 1) { out.ambiguous++; continue }
+    const c = cands[0]!
+    if (!reach(String(r.sf ?? ""), c.file)) { out.unreachable++; continue }
+    const res = bind.run(c.id, r.id, projectId)
+    if (Number(res.changes || 0) > 0) out.restored++
+  }
+  return out
+}

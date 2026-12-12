@@ -93,15 +93,37 @@ export function isByDesignPolicy(policy: string | null | undefined): boolean {
  * retyped beside them. `policyExpr` lets a caller classify a different expression (a pre-extracted
  * column) without changing the taxonomy.
  *
+ * ## IT MUST NEVER EVALUATE TO NULL, AND THE FIRST VERSION DID
+ *
+ * In SQL, `NULL LIKE 'refused-%'` is NULL, not FALSE, and `NULL = 'x'` is NULL, not FALSE. So a row
+ * with NO `bindingPolicy` made every disjunct NULL, the whole OR NULL, and the predicate NULL.
+ *
+ * That is invisible in the POSITIVE direction (`CASE WHEN NULL THEN ... ELSE 0` counts it as 0, so
+ * a census total still closes) and CATASTROPHIC in the NEGATIVE one: `NOT NULL` is NULL, so a
+ * caller asking "which rows are NOT by design" silently loses every NULL-policy row instead of
+ * selecting them. Measured on the dart lane's flutter store: the census reported GAP 29,811 and
+ * the classifier reported GAP **0** — the difference was exactly the 29,811 NULL-policy rows, the
+ * entire gap, dropped by `NOT pred`. Two instruments disagreed and one of them was lying.
+ *
+ * So every comparison is wrapped in `COALESCE(..., 0)`: the predicate is FALSE for a row it cannot
+ * classify, never UNKNOWN. A caller may therefore negate it.
+ *
  * The comparison is `LIKE '<prefix>%'` with the prefix escaped: a policy value is authored by an
  * analyzer, never by user input, but `%` and `_` are LIKE metacharacters and a policy named
  * `suppressed_all` would otherwise match `suppressed-%` on the wrong character.
  */
 export function byDesignPolicySql(policyExpr = "json_extract(r.metadata, '$.bindingPolicy')"): string {
   const escape = (s: string): string => s.replace(/[\\%_]/g, (c) => `\\${c}`)
+  // `COALESCE(..., 0)` is what makes the result FALSE rather than NULL for an unclassifiable row —
+  // see the header. It is applied to EVERY disjunct, not to the OR, because `FALSE OR NULL` is NULL
+  // too and a single unguarded term would reintroduce the bug for a NULL-valued policy.
   const parts = [
-    ...BY_DESIGN_POLICY_PREFIXES.map((p) => `${policyExpr} LIKE '${escape(p)}%' ESCAPE '\\'`),
-    ...Object.keys(BY_DESIGN_STANDALONE_POLICIES).map((p) => `${policyExpr} = '${escape(p)}'`),
+    ...BY_DESIGN_POLICY_PREFIXES.map(
+      (p) => `COALESCE(${policyExpr} LIKE '${escape(p)}%' ESCAPE '\\', 0)`,
+    ),
+    ...Object.keys(BY_DESIGN_STANDALONE_POLICIES).map(
+      (p) => `COALESCE(${policyExpr} = '${escape(p)}', 0)`,
+    ),
   ]
   return `(${parts.join(" OR ")})`
 }

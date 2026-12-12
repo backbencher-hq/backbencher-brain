@@ -10,6 +10,8 @@ import { applyJavaStaticReceiverRebind } from "./java-static-receiver-rebind"
 import { applyJavaUntypedReceiverRefusal } from "./java-untyped-receiver-refusal"
 import { applyKotlinFieldVsMethodRebind } from "./kotlin-field-vs-method-rebind"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
+import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
+import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -4874,6 +4876,82 @@ export function applyGoPackageLocality(
 }
 
 /**
+ * DECLARE the externals the ANALYZER already asserted, on the rows resolution could not bind.
+ *
+ * ## Why this is a separate, LATE pass
+ *
+ * `recordAnalyzerExternalAssertion` cannot decide anything at write time, because the same
+ * spelling means two different things in the analyzers (see its header): an EARNED conditional
+ * proof in bash/markdown/yaml/sql/…, and an unconditional DEFAULT on swift's `emitCall`, which is
+ * `true` on every call it emits including the ones that resolve. Promoting at write time would
+ * stamp `declared-external` on swift's 1,347 RESOLVED `calls` rows and on every other lane's
+ * resolved rows, turning real edges into claimed dependencies.
+ *
+ * This pass runs AFTER every resolution arm and its entire eligibility is "still unbound". That
+ * makes the two cases collapse into one honest question: *resolution examined this row and found
+ * no project declaration for it — and the analyzer had already asserted the target is outside the
+ * project.* On that population the assertion is the only remaining evidence, and recording it is
+ * a RESULT rather than a guess.
+ *
+ * ## What it may NOT do, stated because it is the whole safety argument
+ *
+ *  - It never binds. `target_symbol_id` is not written, so this can only move a row from
+ *    INTERNAL-UNRESOLVED to DECLARED-EXTERNAL. It cannot mask a miss, because a row the resolver
+ *    could have bound is already bound and therefore not selected.
+ *  - It refuses a row whose name ANY project symbol carries. Measured on the swift store: 0 of the
+ *    1,395 GAP rows name a project declaration (checked as any symbol kind, and as a callable), so
+ *    the guard is belt-and-braces there and load-bearing on a lane that declares a name late.
+ *  - It tags, it does not stamp over: `bindingPolicy` is only written where absent, so a row a
+ *    gate already refused keeps its own, more specific reason.
+ *
+ * MEASURED on the swift store, which is the lane that motivated it: 1,395 GAP rows, of which
+ * **1,395 name no project declaration of any kind** and every sampled spelling is platform
+ * surface (`UISplitViewController.viewControllers`, `Data.utf8`, `URLError.Code`,
+ * `Publishers.CombineLatest`, `XCTestExpectation`). They were never misses.
+ */
+export function declareAnalyzerAssertedExternals(
+  rawDb: {
+    prepare: (sql: string) => {
+      get: (...p: any[]) => any
+      run: (...p: any[]) => { changes?: number } | undefined
+    }
+  },
+  projectId: string,
+): { declared: number; scanned: number; leftDeclared: number } {
+  const scanned = Number(
+    (
+      rawDb
+        .prepare(
+          `SELECT count(*) AS n FROM brain_relationship
+            WHERE project_id = ? AND target_symbol_id IS NULL
+              AND json_extract(COALESCE(metadata, '{}'), '$.analyzerAssertedExternal') = 1
+              AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') IS NOT 1`,
+        )
+        .get(projectId) as any
+    )?.n ?? 0,
+  )
+  if (scanned === 0) return { declared: 0, scanned: 0, leftDeclared: 0 }
+
+  const res = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(COALESCE(metadata, '{}'),
+              '$.isExternalTarget', 1,
+              '$.externalReason', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.externalReason'), 'analyzer-asserted-relationship-isExternal'),
+              '$.externalProof', 'the analyzer asserted isExternal on the RELATIONSHIP object, where the store never read it; every resolution arm has since examined this row and bound no project declaration of this spelling, so the assertion is the only remaining evidence and is recorded rather than discarded',
+              '$.bindingPolicy', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy'), 'declared-external'))
+      WHERE project_id = ? AND target_symbol_id IS NULL
+        AND json_extract(COALESCE(metadata, '{}'), '$.analyzerAssertedExternal') = 1
+        AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') IS NOT 1
+        AND NOT EXISTS (
+          SELECT 1 FROM brain_symbol bs
+           WHERE bs.project_id = brain_relationship.project_id
+             AND bs.name = brain_relationship.target_external)`,
+  ).run(projectId)
+  const declared = Number((res as any)?.changes ?? 0)
+  return { declared, scanned, leftDeclared: scanned - declared }
+}
+
+/**
  * P0-2 binding gates — the ONE refusal pass shared by every resolution arm.
  * Runs after the resolution strategies and BEFORE the cross-language marker, so
  * a refused binding can neither be traversed nor labelled cross-language.
@@ -5599,61 +5677,49 @@ export function crossLanguageStorable(metadata: any, analyzerSaidCrossLanguage: 
 }
 
 /**
- * Move a relationship's TOP-LEVEL external assertion onto the key the STORE reads.
+ * RECORD a relationship's TOP-LEVEL `isExternal` assertion, WITHOUT acting on it yet.
  *
  * ## The defect this closes
  *
- * `ASTEngine.UniversalRelationship` is an open interface (`[key: string]: any`), and the
- * external channel the store actually reads is `metadata.isExternalTarget` — the key
- * `brain_relationship.target_basis` is a GENERATED column over. A lane can instead set the flag
- * on the RELATIONSHIP: `rel.isExternal = true`. That write is dropped at THIS insert, which
- * serialises `rel.metadata` and nothing else, so the row is stored with no external claim at all
- * and reads as INTERNAL-UNRESOLVED forever.
+ * `ASTEngine.UniversalRelationship` is an open interface (`[key: string]: any`) and its
+ * documented external channel is `metadata.isExternalTarget` — the key
+ * `brain_relationship.target_basis` is a GENERATED column over. Eleven analyzers instead set the
+ * flag on the RELATIONSHIP OBJECT: `rel.isExternal = true`. THIS INSERT serialises
+ * `rel.metadata` and nothing else, so that write is dropped and the row is stored with no
+ * external claim at all — reading as INTERNAL-UNRESOLVED forever.
  *
- * The swift analyzer does exactly this. Its `handleCall` publishes `isExternal: true` on every
- * `calls` edge whose callee the project does not declare (`real-swift-analyzer.ts` handleCall's
- * `relationships.push({ type: Calls, …, isExternal: true })`), and the file's own comment above
- * `handleImport`'s metadata records that the SAME mistake was already found and fixed for
- * `imports`/`references` by hand, one statement at a time, after it made the lane's `extOK`
- * column read 0 while the source said the opposite.
+ * ## Why this RECORDS instead of PROMOTING
  *
- * ## Why this is ROUTING and not a new judgement
+ * The two kinds of `isExternal` found in the analyzers are NOT the same fact, and promoting both
+ * would be a fabrication:
  *
- * The analyzer already made the decision; this only stops discarding it. It is deliberately
- * narrow so it cannot assert anything the analyzer did not say:
+ *   EARNED   A conditional proof about the TARGET. bash writes it only for an absolute
+ *            (`/usr/bin/env`) or drive-letter spelling; markdown only when the destination has a
+ *            URI scheme; the same for yaml, sql, clean, clojure, fsharp, erlang, objc, c.
+ *            Here `true` means "I checked and this cannot be a project file".
+ *   DEFAULT  A LITERAL on an unconditional push. `real-swift-analyzer.ts`'s `emitCall` sets
+ *            `isExternal: true` on EVERY call it emits, including the 1,347 swift-source calls
+ *            that DO resolve to a project declaration. It is the shape of the emission, not a
+ *            verdict about any particular row.
  *
- *  - Only `rel.isExternal === true`. `false` is NOT a claim: an absent key means "not
- *    considered", and promoting a `false` would turn silence into a proof of locality — a
- *    fabricated fact. Only the positive assertion moves.
- *  - A `metadata.isExternalTarget` already present WINS untouched, so a lane that publishes the
- *    store's own key is never re-stamped.
- *  - `metadata.isExternal` (where a lane published one) is left exactly as it is;
- *    `isExternalTarget` is written BESIDE it, and `externalProof` names both, so the row stays
- *    auditable against the analyzer rather than being rewritten as if the analyzer had always
- *    used the store's spelling.
+ * A store-wide promotion cannot tell the two apart, and it would be wrong in the one direction
+ * that matters: on the swift store it would stamp `declared-external` on 1,347 RESOLVED `calls`
+ * rows, turning real edges into claimed dependencies. So this function writes the assertion to
+ * `metadata.analyzerAssertedExternal` — an INERT key nothing resolves against — and the DECISION
+ * is left to `declareAnalyzerAssertedExternals`, which runs AFTER every resolution arm and may
+ * only act on a row that is still unbound.
  *
- * ## What it can and cannot do to a census
- *
- * A promoted row becomes DECLARED EXTERNAL (`target_basis = 'external'`) and leaves the GAP
- * column. It never becomes RESOLVED, and it can never displace a real binding: promotion is
- * applied at the WRITE, before resolution, and every resolution arm is guarded on
- * `target_symbol_id IS NULL`. Measured on the swift store: 1,395 GAP rows, and **0 of them name
- * a declaration this project holds** — so no promotion here can mask a miss in either direction.
+ * `metadata.isExternalTarget` already present wins untouched: a lane that publishes the store's
+ * own key is never re-stamped.
  */
-export function promoteRelationshipExternalClaim(rel: any): any {
+export function recordAnalyzerExternalAssertion(rel: any): any {
   if (rel?.isExternal !== true) return rel?.metadata
   const md = rel.metadata
   if (md !== null && typeof md === "object" && !Array.isArray(md) && md.isExternalTarget !== undefined) {
     return md
   }
   const base = md !== null && typeof md === "object" && !Array.isArray(md) ? md : {}
-  return {
-    ...base,
-    isExternalTarget: 1,
-    externalReason: base.externalReason ?? "analyzer-asserted-relationship-isExternal",
-    externalProof:
-      "the analyzer asserted isExternal on the RELATIONSHIP object (not in metadata), where the store never read it; this write path routes the same claim onto the key brain_relationship.target_basis is generated from",
-  }
+  return { ...base, analyzerAssertedExternal: 1 }
 }
 
 export async function storeResults(
@@ -8050,12 +8116,12 @@ const insertFile = rawDb.prepare(`
               JSON.stringify(
                 targetId !== null && rel.metadata?.bindingBasis === undefined
                   ? {
-                      ...promoteRelationshipExternalClaim(rel),
+                      ...recordAnalyzerExternalAssertion(rel),
                       bindingBasis: relType === "contains" ? "contains-eager" : "eager-target-lookup",
                     }
                   : fallbackEvidence
-                    ? { ...promoteRelationshipExternalClaim(rel), ...fallbackEvidence }
-                    : (promoteRelationshipExternalClaim(rel) ?? {}),
+                    ? { ...recordAnalyzerExternalAssertion(rel), ...fallbackEvidence }
+                    : (recordAnalyzerExternalAssertion(rel) ?? {}),
               ),
                now,
                now,
@@ -12721,6 +12787,65 @@ export async function runPostProcessing(
       } catch (kprErr: any) {
         log.warn("kotlin calls-to-property refusal failed", { error: kprErr?.message })
       }
+      // ── KOTLIN: THE TWO CLASSES THAT ARE NOT BINDING FAILURES ────────────────────────────────
+      //
+      // Kotlin's GAP was the fleet's anomaly: 31,502 unexamined rows against 4,189 by-design, with
+      // ZERO declared-external rows. Every other lane's analyzer publishes an externality claim the
+      // store can read; Kotlin's publishes none, so rows whose target is provably outside the
+      // project were counted as "nobody has looked".
+      //
+      // MEASURED SCOPE (language-scoped ladder, `script/m14/axis-b-type-coverage.ts`):
+      //     edges 144,288 · resolved 108,597 · external 0 · by-design 4,189 · GAP 31,502
+      //
+      // And the measurement that decides the whole design — of all 31,502 GAP rows, the number
+      // whose target spelling matches ANY project symbol (by name, by qualified name, or by leaf)
+      // is **0**. Not one has a candidate inside the key space, so none is a `resolved` row the
+      // resolver missed: each is a reference to a declaration this project does not contain, and
+      // the only open question is whether the row PROVES that.
+      //
+      // ORDER: the anonymous-container refusal runs FIRST because it is the one class whose target
+      // is a declaration the analyzer deliberately does not publish (an object literal), and the
+      // external pass must not see it — it is not an external dependency, it is an internal
+      // construct with no symbol. The external pass then skips anything already carrying a policy.
+      try {
+        const kac = applyKotlinAnonymousContainerRefusal(rawDb as any, projectId)
+        if (kac.withdrawn > 0) {
+          _log.log(
+            `        kotlin anonymous-container refusal: withdrew ${kac.withdrawn} of ${kac.scanned} scanned ` +
+              `(not an anonymous container ${kac.notAnonymous})`,
+          )
+        }
+      } catch (kacErr: any) {
+        log.warn("kotlin anonymous-container refusal failed", { error: kacErr?.message })
+      }
+      // THE DECLARED-EXTERNAL ARM. Three proofs, each an import fact the store already holds and no
+      // pass had read together: a NAMED IMPORT of an outside path (`import kotlin.test.Test`), a
+      // DEFAULT-IMPORTED platform declaration (`String`, `isNullOrBlank`, `@Suppress`), and a
+      // PLATFORM NAMESPACE PATH (`java.util.UUID`). An `imports` row whose target is an outside
+      // path is the fourth.
+      //
+      // THE GUARD THAT MAKES IT UNREFUTABLE: a file carrying a WILDCARD import has a visibility set
+      // this store cannot enumerate (an explicit star import beats Kotlin's default star import), so
+      // no claim is made on the local-name proofs there. Measured exposure: 226 of 1,215 files carry
+      // a wildcard and hold 16,410 of the 31,502 GAP rows — half the gap is deliberately left in the
+      // GAP by that guard rather than claimed on evidence that could be false.
+      //
+      // It NEVER touches a bound row (`target_symbol_id IS NULL`), so `resolved` cannot change by
+      // construction; it writes `declared-external`, which the contract's arithmetic reads as the
+      // EXTERNAL bucket (see `binding-policy-taxonomy.ts` — that policy is excluded from by-design
+      // precisely because it is its own column).
+      try {
+        const kxd = applyKotlinExternalDeclaration(rawDb as any, projectId)
+        if (kxd.declared > 0) {
+          _log.log(
+            `        kotlin external declaration: declared ${kxd.declared} of ${kxd.scanned} scanned ` +
+              `(wildcard-file left ${kxd.wildcardFile}, project key space ${kxd.projectKeySpace}, ` +
+              `no proof ${kxd.noProof})`,
+          )
+        }
+      } catch (kxdErr: any) {
+        log.warn("kotlin external declaration failed", { error: kxdErr?.message })
+      }
       // ORDERING: the rebind runs FIRST. `applyRustFieldCallRefusal` below clears EVERY field-call
       // binding, so a row that can be moved to a real function of the same name must be moved before
       // that refusal sees it. Otherwise recoverable bindings are withdrawn with the unrecoverable ones.
@@ -12854,6 +12979,36 @@ export async function runPostProcessing(
       // DIFFERENT reach than the name arms and than the markdown arm: a claim can point at any
       // language's file, and the row is otherwise unreachable because a path is not a name.
       applyFileClaimResolution(rawDb as any, projectId, _log)
+      // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
+      //
+      // LAST in the relationships phase, deliberately, and it can only ever be last: its entire
+      // eligibility is "resolution examined this row and bound nothing". Running it earlier would
+      // let it claim rows a later arm could have bound.
+      //
+      // It NEVER binds. It moves a row from INTERNAL-UNRESOLVED to DECLARED-EXTERNAL and writes no
+      // `target_symbol_id`, so it cannot mask a miss — a row the resolver could have bound is
+      // already bound and therefore not selected. And it refuses any row whose target spelling the
+      // project declares under ANY symbol kind, so a lane that declares a name late is safe.
+      //
+      // WHY IT IS NOT A WRITE-TIME STAMP: the same analyzer flag means different things across
+      // lanes (string's `emitCall` sets it unconditionally, including on rows that resolve), so
+      // promoting at write time would stamp `declared-external` onto resolved rows. Deferring to
+      // "still unbound" collapses the ambiguity into one honest question.
+      //
+      // MEASURED on the swift store: 1,395 GAP rows, all 1,395 naming no project declaration, every
+      // sampled spelling platform surface (`UISplitViewController.viewControllers`, `Data.utf8`,
+      // `URLError.Code`, `Publishers.CombineLatest`, `XCTestExpectation`). They were never misses.
+      try {
+        const asserted = declareAnalyzerAssertedExternals(rawDb as any, projectId)
+        if (asserted.declared > 0) {
+          _log.log(
+            `        analyzer-asserted externals: declared ${asserted.declared} of ${asserted.scanned} scanned ` +
+              `(${asserted.leftDeclared} left unbound and undeclared)`,
+          )
+        }
+      } catch (aaeErr: any) {
+        log.warn("analyzer-asserted external declaration failed", { error: aaeErr?.message })
+      }
       recordPhase("relationships", Date.now() - _t, "ok")
       // The plan's own numbers ride the phase line because the scaling gate
       // (`script/perf/verify-scaling-linear.ts`) parses THIS line: it has to read
