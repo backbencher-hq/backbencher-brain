@@ -1,0 +1,145 @@
+CLAIM 1 PASS — entity order at cap 600: none of [packets, network, session, tls, routing] appear; window = modules 561 · js 33 · caplets 4 · Makefile 2
+CLAIM 2 PASS — hash order at cap 600: reaches packets, network, session, tls, routing; window = modules 547 · session 19 · packets 14 · network 12 · routing 6 · js 1 · tls 1
+INFO code pool 1662 vectors; hash-code reaches ["packets","network","session","tls","routing"], entity-code reaches []
+{
+  "measuredAt": "2026-12-12T00:08:31.348Z",
+  "corpus": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "db": "<corpus-root>/mcp/backbencher-brain/.bbdata-readonly/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db",
+    "model": "nvidia/nemotron-3.5-embed-8b",
+    "dimension": 4096
+  },
+  "cap": 600,
+  "fullPoolRows": 8343,
+  "codePoolRows": 1662,
+  "capBinds": true,
+  "capFractionOfFullPool": "7.2%",
+  "windows": {
+    "entity-all": {
+      "total": 600,
+      "byPackage": [
+        {
+          "pkg": "modules",
+          "n": 561
+        },
+        {
+          "pkg": "js",
+          "n": 33
+        },
+        {
+          "pkg": "caplets",
+          "n": 4
+        },
+        {
+          "pkg": "Makefile",
+          "n": 2
+        }
+      ],
+      "namedPresent": []
+    },
+    "hash-all": {
+      "total": 600,
+      "byPackage": [
+        {
+          "pkg": "modules",
+          "n": 547
+        },
+        {
+          "pkg": "session",
+          "n": 19
+        },
+        {
+          "pkg": "packets",
+          "n": 14
+        },
+        {
+          "pkg": "network",
+          "n": 12
+        },
+        {
+          "pkg": "routing",
+          "n": 6
+        },
+        {
+          "pkg": "js",
+          "n": 1
+        },
+        {
+          "pkg": "tls",
+          "n": 1
+        }
+      ],
+      "namedPresent": [
+        "packets",
+        "network",
+        "session",
+        "tls",
+        "routing"
+      ]
+    },
+    "entity-code": {
+      "total": 600,
+      "byPackage": [
+        {
+          "pkg": "modules",
+          "n": 563
+        },
+        {
+          "pkg": "js",
+          "n": 33
+        },
+        {
+          "pkg": "caplets",
+          "n": 4
+        }
+      ],
+      "namedPresent": []
+    },
+    "hash-code": {
+      "total": 600,
+      "byPackage": [
+        {
+          "pkg": "modules",
+          "n": 339
+        },
+        {
+          "pkg": "session",
+          "n": 94
+        },
+        {
+          "pkg": "packets",
+          "n": 73
+        },
+        {
+          "pkg": "network",
+          "n": 58
+        },
+        {
+          "pkg": "routing",
+          "n": 18
+        },
+        {
+          "pkg": "js",
+          "n": 11
+        },
+        {
+          "pkg": "tls",
+          "n": 6
+        },
+        {
+          "pkg": "caplets",
+          "n": 1
+        }
+      ],
+      "namedPresent": [
+        "packets",
+        "network",
+        "session",
+        "tls",
+        "routing"
+      ]
+    }
+  },
+  "failures": []
+}
+ASK-015 WINDOW: PASS

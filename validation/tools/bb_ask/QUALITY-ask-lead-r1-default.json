@@ -1,0 +1,517 @@
+{
+  "label": "ask-lead-r1-default",
+  "embeddingTimeoutMs": "(default 2000)",
+  "measuredAt": "2026-12-12T00:17:11.817Z",
+  "target": "<corpus-root>/SampleApp",
+  "questions": 19,
+  "bbAsk": {
+    "top1": 4,
+    "top1Pct": 21.1,
+    "top3": 8,
+    "top3Pct": 42.1
+  },
+  "rg": {
+    "top1": 0,
+    "top1Pct": 0,
+    "top3": 1,
+    "top3Pct": 5.3
+  },
+  "grepWinsCount": 0,
+  "grepWins": [],
+  "routes": [
+    "vector",
+    "keyword-fallback",
+    "?"
+  ],
+  "rows": [
+    {
+      "q": "where is payment verified",
+      "expect": "lib/services/pms/stripe_service.dart",
+      "why": "Stripe verification lives in the PMS stripe service",
+      "route": "vector",
+      "askMs": 89692,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/models/wallet/wallet_transaction.dart",
+        "lib/models/wallet/transaction.dart",
+        "lib/bloc/ems/attendance_cubit.dart",
+        "lib/models/fms/fms_enums.dart",
+        "lib/models/oms/order.dart"
+      ],
+      "rgRank": 7,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/core/errors/error_codes.dart",
+        "lib/core/errors/error_code_l10n.dart",
+        "lib/ui/screens/notifications/notification_explainer_screen.dart",
+        "lib/ui/screens/connections/templates/template_list_screen.dart",
+        "lib/ui/screens/connections/templates/template_form_screen.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how is wallet balance recomputed",
+      "expect": "lib/repositories/wallet/wallet_repository_impl.dart",
+      "why": "wallet repository owns balance reads",
+      "route": "vector",
+      "askMs": 39877,
+      "askRank": 3,
+      "askTop3": true,
+      "askFilesTop5": [
+        "_local/phosphor_flutter_patched/lib/src/phosphor_icons_bold.dart",
+        "_local/phosphor_flutter_patched/lib/src/phosphor_icons_fill.dart",
+        "lib/repositories/wallet/wallet_repository_impl.dart",
+        "lib/bloc/wallet/wallet_event.dart"
+      ],
+      "rgRank": 35,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/fms/fms_service.dart",
+        "lib/services/ens/ens_navigation_router.dart",
+        "lib/services/pms/stripe_service.dart",
+        "lib/services/auth/app_lock_service.dart",
+        "lib/services/pms/payment_readiness_service.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "where are review photos uploaded",
+      "expect": "lib/services/upload/upload_service.dart",
+      "why": "uploads go through the upload service",
+      "route": "vector",
+      "askMs": 33857,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/models/connections/challenge/scavenger_game.dart",
+        "lib/models/business/review.dart",
+        "lib/ui/screens/disc/business_detail/widgets/content_sections.dart",
+        "lib/bloc/business/business_photos_cubit.dart",
+        "lib/services/security/security_service.dart"
+      ],
+      "rgRank": 41,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/theme/sampleapp_theme_extension.dart",
+        "lib/theme/theme_colors.dart",
+        "lib/core/haptics/haptics_manager.dart",
+        "lib/core/json/json_monitoring.dart",
+        "lib/core/deep_link_handler.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how does the auth interceptor work",
+      "expect": "lib/services/api/api_client.dart",
+      "why": "the Dio client carries the interceptor",
+      "route": "vector",
+      "askMs": 46203,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/services/api/api_endpoints.dart",
+        "_dev/m24_2892_stripe_lifecycle.js",
+        "/pricing/_components/pricing-plans.ts",
+        "lib/services/network/network_resilience_service.dart",
+        "lib/bloc/nms/notification_state.dart"
+      ],
+      "rgRank": 61,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/core/config/feature_flags.dart",
+        "lib/services/ens/ens_service.dart",
+        "lib/services/locale/locale_service_impl.dart",
+        "lib/core/logger.dart",
+        "lib/core/performance/performance.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how is the business discovery map ranked",
+      "expect": "lib/services/discovery/business_deduplicator.dart",
+      "why": "discovery ranking/dedupe",
+      "route": "vector",
+      "askMs": 35027,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/services/analytics/user_analytics_service.dart"
+      ],
+      "rgRank": 303,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_service.dart",
+        "lib/theme/sampleapp_theme_extension.dart",
+        "lib/features/ems/fms_ems_features.dart",
+        "lib/bloc/nms/notification_state.dart",
+        "lib/core/text/diacritics.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how is the order number generated",
+      "expect": "lib/services/oms/order_service.dart",
+      "why": "OMS owns order numbering",
+      "route": "vector",
+      "askMs": 35195,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/ui/screens/pms/refund_request_screen.dart",
+        "lib/models/business/owner_home_snapshot.dart",
+        "lib/features/orders/ui/screens/order_history_screen.dart",
+        "mcp-servers/src/data-mcp.ts",
+        "lib/ui/screens/pms/payment_confirmation_screen.dart"
+      ],
+      "rgRank": 35,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_validation_service.dart",
+        "lib/services/location/location_search_service.dart",
+        "lib/services/network/network_resilience_service.dart",
+        "lib/services/accessibility/accessibility_audit_service.dart",
+        "lib/services/local_database_service.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "where is the firebase token refreshed",
+      "expect": "lib/services/auth/auth_repository.dart",
+      "why": "auth repository refreshes the ID token",
+      "route": "vector",
+      "askMs": 27602,
+      "askRank": 1,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/services/auth/auth_repository.dart",
+        "lib/services/api/api_error.dart",
+        "lib/services/api/api_client.dart",
+        "lib/bloc/auth/authentication_bloc.dart",
+        "/website/themes/page.ts"
+      ],
+      "rgRank": 21,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/support/support_api_service.dart",
+        "lib/services/local_database_service.dart",
+        "lib/services/notification/notification_consent_store.dart",
+        "lib/services/notification/foreground_notification_id.dart",
+        "lib/services/notification/fcm_notification_service.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "how are push notifications handled in the foreground",
+      "expect": "lib/services/notification/fcm_notification_service.dart",
+      "why": "FCM foreground handling",
+      "route": "vector",
+      "askMs": 24222,
+      "askRank": 1,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/services/notification/fcm_notification_service.dart",
+        "lib/services/notification/foreground_notification_id.dart",
+        "lib/services/notification/notification_models.dart"
+      ],
+      "rgRank": 10,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/backend_sync_service.dart",
+        "lib/services/subscription/subscription_service.dart",
+        "lib/services/analytics/analytics_mixins.dart",
+        "lib/services/local_database_service.dart",
+        "lib/services/connections/challenge/challenge_service.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "where is the subscription billing history loaded",
+      "expect": "lib/features/settings/subscription/widgets/billing_history_list.dart",
+      "why": "the billing history widget",
+      "route": "vector",
+      "askMs": 19850,
+      "askRank": 2,
+      "askTop3": true,
+      "askFilesTop5": [
+        "website/src/lib/fms/plan-limit.ts",
+        "lib/features/settings/subscription/widgets/billing_history_list.dart",
+        "lib/bloc/fms/fms_cubit.dart",
+        "lib/features/settings/subscription/widgets/cancel_subscription_sheet.dart",
+        "lib/models/wallet/billing_history_item.dart"
+      ],
+      "rgRank": 93,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_service.dart",
+        "lib/services/local_database_service.dart",
+        "lib/utils/connections/session_reconnection_manager.dart",
+        "lib/utils/connections/realtime_health_monitor.dart",
+        "lib/services/notification/fcm_notification_service.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "how is the search radius configured",
+      "expect": "lib/services/config/environment_config.dart",
+      "why": "radius comes from environment config",
+      "route": "vector",
+      "askMs": 31239,
+      "askRank": 2,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/repositories/discovery/discovery_repository.dart",
+        "lib/services/config/environment_config.dart",
+        "lib/models/location/location_models.dart",
+        "lib/ui/widgets/location/location_review_step.dart"
+      ],
+      "rgRank": 63,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_validation_service.dart",
+        "lib/services/location/geofence_calculation_service.dart",
+        "lib/services/location/location_search_service.dart",
+        "lib/services/accessibility/accessibility_audit_service.dart",
+        "lib/services/mapbox/geocoding_service.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "where are location queries written",
+      "expect": "lib/services/database/queries/location_queries.dart",
+      "why": "location queries module",
+      "route": "vector",
+      "askMs": 27738,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/services/local_database_service.dart",
+        "lib/services/location/location_search_service.dart",
+        "lib/models/location/location_models.dart",
+        "lib/ui/widgets/location/location_review_step.dart"
+      ],
+      "rgRank": 83,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/theme/sampleapp_theme_extension.dart",
+        "lib/services/location/location_service.dart",
+        "lib/theme/theme_colors.dart",
+        "lib/services/location/location_validation_service.dart",
+        "lib/theme/app_theme.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how does the translation service work",
+      "expect": "lib/services/content/translation_service_impl.dart",
+      "why": "translation implementation",
+      "route": "vector",
+      "askMs": 22766,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/ui/screens/business/content_form_screen.dart",
+        "lib/services/content/i_translation_service.dart",
+        "functions/services/translation_service.js",
+        "website/src/components/business-hours.ts",
+        "integration_test/cms/cms_fixtures.dart"
+      ],
+      "rgRank": 265,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_service.dart",
+        "lib/services/location/location_validation_service.dart",
+        "lib/services/performance/performance_monitor_widget.dart",
+        "lib/services/location/geofence_calculation_service.dart",
+        "lib/services/location/location_search_service.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "where is the theme defined",
+      "expect": "lib/theme/theme_colors.dart",
+      "why": "theme colours",
+      "route": "vector",
+      "askMs": 23250,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/ui/screens/ems/employee_earnings_dashboard_screen.dart",
+        "lib/ui/widgets/connections/common/session_feedback_sheet.dart"
+      ],
+      "rgRank": 20,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/local_database_service.dart",
+        "lib/services/wms/website_image_service.dart",
+        "lib/services/wms/website_service_impl.dart",
+        "lib/services/wms/website_service.dart",
+        "lib/main_error.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "how is analytics tracked",
+      "expect": "lib/services/analytics/user_analytics_service.dart",
+      "why": "user analytics service",
+      "route": "vector",
+      "askMs": 21733,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/ui/screens/business/connections/session_analytics_dashboard_screen.dart",
+        "lib/features/brand/cubit/brand_state.freezed.dart",
+        "lib/bloc/website/website_analytics_cubit.dart",
+        "lib/features/wms/utils/dashboard_launcher.dart",
+        "lib/ui/widgets/notifications/notification_list_tile.dart"
+      ],
+      "rgRank": 10,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/local_database_service.dart",
+        "lib/services/notification/notification_models.dart",
+        "lib/services/notification/notification_manager.dart",
+        "lib/services/business/owner_home_service.dart",
+        "lib/main.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "where is the geofence calculated",
+      "expect": "lib/services/location/geofence_calculation_service.dart",
+      "why": "geofence calculation",
+      "route": "keyword-fallback",
+      "askMs": 7250,
+      "askRank": 1,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/services/location/geofence_calculation_service.dart",
+        "functions/services/notification_queue_service.js",
+        "lib/ui/screens/business/multi_business_registration_tab.dart",
+        "lib/bloc/nms/notification_cubit.dart"
+      ],
+      "rgRank": 2,
+      "rgTop3": true,
+      "rgFilesTop5": [
+        "lib/services/location/location_service.dart",
+        "lib/services/location/geofence_calculation_service.dart",
+        "lib/services/local_database_service.dart",
+        "lib/services/oms/cart_service.dart",
+        "lib/services/nms/notification_service.dart"
+      ],
+      "verdict": "both"
+    },
+    {
+      "q": "how does the icebreaker chat repository work",
+      "expect": "lib/repositories/connections/icebreaker/icebreaker_repository.dart",
+      "why": "icebreaker repository",
+      "route": "keyword-fallback",
+      "askMs": 5457,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "docs/CONNECTION_MANAGEMENT_SYSTEM.md",
+        "docs/audit/REVIEWER_A_FINDINGS.md",
+        "docs/audit/UMS_DISC_UI_ISSUES.md",
+        "lib/ui/screens/user/connections/icebreaker_chat_screen.dart"
+      ],
+      "rgRank": 180,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/auth/app_lock_service.dart",
+        "lib/services/auth/auth_repository.dart",
+        "lib/services/ems/task_routing_service.dart",
+        "lib/services/notification/notification_consent_store.dart",
+        "lib/services/ems/discovery_service.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "where is the refund repository implemented",
+      "expect": "lib/repositories/wallet/refund_repository_impl.dart",
+      "why": "refund implementation",
+      "route": "keyword-fallback",
+      "askMs": 6274,
+      "askRank": 2,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/repositories/wallet/refund_repository.dart",
+        "lib/repositories/wallet/refund_repository_impl.dart",
+        "test/unit/repositories/wallet/refund_repository_impl_test.dart"
+      ],
+      "rgRank": 215,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/legal/terms_of_service.dart",
+        "lib/bloc/nms/notification_cubit.dart",
+        "lib/services/ads/ad_discovery_service.dart",
+        "lib/services/ads/ad_management_service_impl.dart",
+        "lib/services/notification/notification_consent_store.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "how is the business registration service structured",
+      "expect": "lib/services/business/business_registration_service.dart",
+      "why": "business registration",
+      "route": "vector",
+      "askMs": 16450,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [
+        "lib/bloc/business/registration/business_registration_state.dart",
+        "lib/bloc/business/registration/business_registration_event.dart",
+        "lib/repositories/content/content_repository_result.dart",
+        "lib/bloc/business/registration/business_registration_bloc.dart"
+      ],
+      "rgRank": 74,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/location/location_service.dart",
+        "lib/services/location/location_validation_service.dart",
+        "lib/services/location/geofence_calculation_service.dart",
+        "lib/services/support/support_api_service.dart",
+        "lib/services/location/location_search_service.dart"
+      ],
+      "verdict": "neither"
+    },
+    {
+      "q": "where is the deep link handler",
+      "expect": "lib/core/deep_link_handler.dart",
+      "why": "deep link handling",
+      "route": "vector",
+      "askMs": 21862,
+      "askRank": 1,
+      "askTop3": true,
+      "askFilesTop5": [
+        "lib/core/deep_link_handler.dart",
+        "lib/main.dart",
+        "lib/bloc/ems/invitation_cubit.dart"
+      ],
+      "rgRank": 5,
+      "rgTop3": false,
+      "rgFilesTop5": [
+        "lib/services/cache_invalidation_service.dart",
+        "lib/services/local_database_service.dart",
+        "lib/services/api/api_endpoints.dart",
+        "lib/services/notification/fcm_notification_service.dart",
+        "lib/core/deep_link_handler.dart"
+      ],
+      "verdict": "bb_ask wins"
+    },
+    {
+      "q": "!!!",
+      "expect": "(none)",
+      "why": "ASK-010: a wordless query has no correct answer; recorded to expose confident matches",
+      "route": "?",
+      "askMs": 2768,
+      "askRank": null,
+      "askTop3": false,
+      "askFilesTop5": [],
+      "rgRank": null,
+      "rgTop3": false,
+      "rgFilesTop5": [],
+      "verdict": "n/a — wordless"
+    }
+  ]
+}
