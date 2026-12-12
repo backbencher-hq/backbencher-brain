@@ -25,6 +25,7 @@ import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
+import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
 import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBindings } from "./go-qualified-external-guard"
 import {
   applyGoQualifierExternalDeclaration,
@@ -12406,6 +12407,44 @@ export async function runPostProcessing(
         }
       } catch (r1Err: any) {
         log.warn("r1 scoping refusal failed", { error: r1Err?.message })
+      }
+      // ── DART: REPAIR THE ROWS THE r1 PREMISE WITHDREW ──────────────────────────────────────────
+      //
+      // MUST RUN IMMEDIATELY AFTER `applyR1ScopingRefusal` and BEFORE `applyJsSameFilePreference`.
+      // It repairs rows that pass just withdrew, so anything that consumes those rows first would
+      // see them already gone.
+      //
+      // WHY: the r1 scoping refusal withdraws a bare-leaf binding when no import of the source
+      // reaches the target FILE, and it decides that from `brain_import.import_path` by normalising
+      // the specifier to a module path. That is right for JS and Python and wrong for Dart twice
+      // over — a Dart specifier is not a path (`package:flutter/widgets.dart` ->
+      // `packages/flutter/lib/widgets.dart`), and a Dart library's scope is the TRANSITIVE EXPORT
+      // CLOSURE of what it imports. Measured at 65,903 rows withdrawn on a premise that does not
+      // hold for this language.
+      //
+      // WHAT THE FALSIFIER CHANGED, recorded because the lane rewrote its own header over it: the
+      // repointed-target attack FAILED the rule (33.2% and 42.2% of repoints accepted), and
+      // ablation showed NAME UNIQUENESS is the load-bearing requirement — uniqueness alone accepts
+      // 91.8%, reachability alone 97.1%, both 89.9%. Reachability rejects only 2.0% of what
+      // uniqueness accepts, because a Dart barrel closure is huge (403 files from one import). The
+      // module header previously claimed the opposite and now states the measured truth. Do not
+      // sell this as "reachability proves it".
+      //
+      // Independent evidence it is not accept-everything: a source-text-only oracle separates
+      // ACCEPTED 100.0% from CONTROL 9.4% (90.6 points) and agrees on 99.6% of 67,281 rows; a
+      // whole-population census finds 0 rows pointing at a file that never mentions the name.
+      //
+      // Idempotent — guarded on `target_symbol_id IS NULL`.
+      try {
+        const dartR = applyDartLibraryReachabilityRestore(rawDb as any, projectId)
+        if (dartR.restored > 0) {
+          _log.log(
+            `        dart library reachability: restored ${dartR.restored} of ${dartR.scanned} ` +
+              `(ambiguous ${dartR.ambiguous}, unresolved ${dartR.unreachable})`,
+          )
+        }
+      } catch (dartErr: any) {
+        log.warn("dart library reachability restore failed", { error: dartErr?.message })
       }
       // JAVA CROSS-REACTOR AND OVERRIDE-REBIND. Guard 3 refuses a Java row that binds across
       // two MAVEN REACTORS (guava ships `android/pom.xml` building its own guava as
