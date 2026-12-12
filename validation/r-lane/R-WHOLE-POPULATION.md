@@ -265,14 +265,34 @@ surface, not of the R resolver.
 
 ## 5. Falsification
 
-Unchanged and still **PASS** on all three arms; the instrument is unmodified, and the falsification
-was run against the pre-guard store.
+Re-run against the **fixed** verifier on the **current** population. **PASS on all three arms.**
 
 | arm | what it proves | result |
 |---|---|---|
-| **PLANT-TARGET** | 200 OK rows repointed at a different-named declaration | **195 caught, 5 refused as UNVERIFIABLE, 0 false passes** |
+| **PLANT-TARGET** | 200 OK rows repointed at a different-named declaration | **190 caught, 10 refused as UNVERIFIABLE, 0 false passes** |
 | **PLANT-TEXT** | 200 OK rows whose evidence line was blanked | **200/200 stopped reading OK, 0 false passes** |
-| **CONTROL-OPEN** | unplanted re-read reproduces the baseline | **2,605/2,605 identical** |
+| **CONTROL-OPEN** | unplanted re-read reproduces the baseline | **820/820 identical** |
+
+### The falsifier had a latent bug, and it surfaced on this round
+
+The first re-run after the backtick fix reported **FAIL — 1 false pass**. It was the **falsifier**,
+not the checker, and the backtick fix was not implicated (the pre-fix checker behaves identically):
+
+```
+survivor: R/bin.R:32  bound=x   line:  n <- length(x$breaks)
+```
+
+The plant filter rejects a candidate name that already occurs on the source line — otherwise the
+plant measures a corpus ambiguity, not a checker defect. But the filter used the boundary
+`(?<![A-Za-z0-9_$]) … (?![A-Za-z0-9_$])`, which counts `$` as part of an identifier, while the
+checker's `occurrences()` uses `[A-Za-z0-9_.]` and does **not**. For the filter `x$breaks` does not
+contain `x`; for the checker it does (a `$` member access). So an invalid plant was admitted, the
+checker correctly kept the row OK, and the harness called it a false pass.
+
+**Fixed** by copying the checker's boundary verbatim into `falsify_r_checker.py`, so the two cannot
+disagree. It is latent — round 1's plant set happened not to contain such a pair — and it only
+surfaced once the population shrank to 820 rows. This is the seventh instrument in this campaign to
+be the broken one, and the second here (after the backtick test).
 
 ---
 

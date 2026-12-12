@@ -151,7 +151,24 @@ def main():
             pi += 1
             if cand_id == tgt or m_bare(cand_name) == orig:
                 continue
-            if re.search(r"(?<![A-Za-z0-9_$])" + re.escape(m_bare(cand_name)) + r"(?![A-Za-z0-9_$])",
+            # THE BOUNDARY MUST BE THE CHECKER'S OWN, OR THE PLANT IS INVALID.
+            #
+            # This filter exists to reject plants whose name already occurs on the source line —
+            # such a plant would measure an ambiguity of the corpus, not a defect of the checker.
+            # It previously used `(?<![A-Za-z0-9_$]) ... (?![A-Za-z0-9_$])`, which treats `$` as part
+            # of an identifier. The checker's `occurrences()` uses `[A-Za-z0-9_.]` and does NOT: for
+            # it, `x$breaks` DOES contain the name `x` (as a `$` member access).
+            #
+            # The asymmetry produced a false FALSIFICATION FAILURE. Planting the name `x` on
+            # `R/bin.R:32` (`n <- length(x$breaks)`) passed the filter — the filter believed `x` was
+            # absent, because the next character is `$` — yet the checker correctly reported the name
+            # present and kept the row OK. Measured: 1 survivor of 200 on the post-guard store, and
+            # the PRE-FIX checker behaves identically, so the backtick fix is not implicated. The
+            # defect is latent and only surfaced once the population shrank to 820 rows (the
+            # round-1 store drew a plant set that happened not to contain such a pair).
+            #
+            # Fixed by copying the checker's boundary verbatim, so the two cannot disagree.
+            if re.search(r"(?<![A-Za-z0-9_.])" + re.escape(m_bare(cand_name)) + r"(?![A-Za-z0-9_.])",
                          src_line):
                 continue                     # would be a legitimate name match; not a defect
             plant_target.append((rid, cand_id, cand_name))
