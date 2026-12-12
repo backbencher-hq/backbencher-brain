@@ -601,20 +601,47 @@ export class RealSwiftAnalyzer implements ASTEngine.LanguageAnalyzer {
           // dedupe folded all five into one `contains` target whose "name" is
           // a decorator payload. The name is the identifier after `case`; the
           // modifiers are metadata (surface them there, never as a name).
-          let caseNode: Node | null = null
+          // A SINGLE `enum_entry` MAY DECLARE SEVERAL CASES, and the pre-fix loop took only
+          // the FIRST one. Swift writes `case a, b, c` — one `enum_entry` node carrying three
+          // identifiers — and the loop below `break`s on the first identifier it meets, so
+          // every name after the first was silently absent from the store.
+          //
+          // MEASURED on `.corpus3/swift-alamofire`: **12 multi-case declaration sites carrying
+          // 28 case names, of which the store held 12 — exactly one per site, in all 12 of 12.**
+          // So 16 case names were missing, and the consequence is not cosmetic: a reference to
+          // one of them cannot resolve to any declaration, because no symbol row exists.
+          // `ValidationError.missingFile` / `.fileReadFailed` (`Tests/ValidationTests.swift:730`,
+          // `case missingData, missingFile, fileReadFailed`) were unbound for exactly this
+          // reason, and they are 14 of the 20 `uses` rows whose receiver is a real project
+          // enum — the class a name-level census sees as "project-declared" while the store
+          // declares only the first case.
+          //
+          // EVERY identifier after `case` is a member. Anything with a payload
+          // (`case y(Int)`) or a raw value (`case z = 1`) contributes its own identifier as a
+          // SEPARATE named child, so the node list is the complete answer; the payload node is
+          // not an identifier and is skipped, and `modifiers`/`attribute` stay metadata.
+          const caseNodes: Node[] = []
           for (let i = 0; i < curr.namedChildCount; i++) {
             const c = curr.namedChild(i)
             if (!c || c.type === "modifiers" || c.type === "attribute") continue
-            caseNode = c
-            if (c.type === "simple_identifier" || c.type === "identifier") break
+            if (c.type === "simple_identifier" || c.type === "identifier") caseNodes.push(c)
           }
-          const caseName = caseNode ? caseNode.text : curr.text
-          if (caseName && caseName !== "case") {
-            // The IDENTIFIER node carries the range, exactly as functions use
-            // their name node: a decorated declaration's line is its own `case`
-            // line, never the decorator's (the #861 decorated-range ruling,
-            // applied to swift).
-            this.createSymbol(caseName, ASTEngine.SymbolKind.EnumMember, caseNode ?? curr, parentSymbol, symbols, { enumCase: true })
+          if (caseNodes.length > 0) {
+            for (const caseNode of caseNodes) {
+              const caseName = caseNode.text
+              // The IDENTIFIER node carries the range, exactly as functions use
+              // their name node: a decorated declaration's line is its own `case`
+              // line, never the decorator's (the #861 decorated-range ruling,
+              // applied to swift).
+              this.createSymbol(caseName, ASTEngine.SymbolKind.EnumMember, caseNode, parentSymbol, symbols, { enumCase: true })
+            }
+          } else {
+            // No identifier child at all — fall back to the node's own text rather than
+            // dropping the case, exactly as the single-name path did before.
+            const caseName = curr.text
+            if (caseName && caseName !== "case") {
+              this.createSymbol(caseName, ASTEngine.SymbolKind.EnumMember, curr, parentSymbol, symbols, { enumCase: true })
+            }
           }
         }
       } else if (curr.type === "typealias_declaration") {
