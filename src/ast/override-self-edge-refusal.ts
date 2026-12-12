@@ -91,16 +91,45 @@ export function applyOverrideSelfEdgeRefusal(
    */
   const SAME_LINE_SELF_EDGE_LANGUAGES = new Set(["kotlin"])
   const sameLineLangs = languages.filter((l) => SAME_LINE_SELF_EDGE_LANGUAGES.has(String(l).toLowerCase()))
-  const sameLineClause = sameLineLangs.length
-    ? ` OR (json_extract(r.metadata, '$.bindingPolicy') IS NULL
-           AND r.line_number IS NOT NULL AND ts.line_start = r.line_number
-           AND f.language IN (${sameLineLangs.map(() => "?").join(",")}))`
+
+  /**
+   * THE SAME IMPOSSIBILITY, THREE SPELLINGS — and the test must be in the FLAG, not only the WHERE.
+   *
+   * A first version of this change put the disjunct in the WHERE and left `selfEdge` as the pure ID
+   * comparison. That version was INERT: the extra rows were admitted by the WHERE, then the loop read
+   * `selfEdge = 0` and counted them `crossSymbol` and skipped them. Measured on the live kotlin store
+   * by calling the shipped function: `{"withdrawn":0,"scanned":15,"crossSymbol":15}` — 15 selected,
+   * 0 withdrawn, store unchanged. **The flag and the selection must test the same predicate**, or the
+   * guard silently does nothing while its WHERE looks right.
+   *
+   * The three spellings of "this row names its own declaration":
+   *
+   *   1. ID      r.source_symbol_id = r.target_symbol_id              (the original test)
+   *   2. LINE    the target sits on the row's own line. The source is the ENCLOSING declaration (a
+   *              constructor), so its id differs: `AbstractQuery.kt:80 override fun arguments()`
+   *              binds `arguments:80` while the source symbol is the ctor on line 13.
+   *   3. OWNER   the target is a member of the SAME owner as the source. `InsertStatement` binds
+   *              `arguments:109`, a PROPERTY of its own class, while the row is
+   *              `115: override fun arguments()` — an override bound to a property of its own class,
+   *              wrong twice. This subsumes the line test (a member cannot override a sibling of its
+   *              own owner) and catches the rows line drift hides.
+   *
+   * MEASURED blast radius, kotlin: id 0 · line 15 · owner 15 · union 16 · survivors 1. java: 0.
+   * scala: 0. Scoped to the languages where it was measured, so it cannot widen elsewhere.
+   */
+  const ownerClause = sameLineLangs.length
+    ? ` OR (f.language IN (${sameLineLangs.map(() => "?").join(",")})
+           AND ( (r.line_number IS NOT NULL AND ts.line_start = r.line_number)
+              OR (s.owner_symbol_id IS NOT NULL AND s.owner_symbol_id = ts.owner_symbol_id)
+              OR (s.qualified_name IS NOT NULL AND ts.qualified_name IS NOT NULL
+                  AND instr(ts.qualified_name, s.qualified_name || '.') = 1)
+              OR (lower(s.symbol_type) = 'constructor' AND lower(ts.symbol_type) = 'property') ))`
     : ""
 
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id,
-              CASE WHEN r.source_symbol_id = r.target_symbol_id THEN 1 ELSE 0 END AS selfEdge,
+              CASE WHEN r.source_symbol_id = r.target_symbol_id${ownerClause} THEN 1 ELSE 0 END AS selfEdge,
               CASE WHEN json_extract(r.metadata, '$.bindingPolicy') = ? THEN 1 ELSE 0 END AS already
          FROM brain_relationship r
          JOIN brain_symbol s ON s.id = r.source_symbol_id
@@ -109,9 +138,10 @@ export function applyOverrideSelfEdgeRefusal(
         WHERE r.project_id = ?
           AND r.relationship_type = 'overrides'
           AND f.language IN (${placeholders})
-          AND (r.source_symbol_id = r.target_symbol_id${sameLineClause})`,
+          AND (r.source_symbol_id = r.target_symbol_id${ownerClause})`,
     )
-    .all(OVERRIDE_SELF_EDGE_POLICY, projectId, ...languages, ...sameLineLangs) as {
+    // ? order, in SQL text order: CASE ownerClause, policy, projectId, languages, WHERE ownerClause.
+    .all(...sameLineLangs, OVERRIDE_SELF_EDGE_POLICY, projectId, ...languages, ...sameLineLangs) as {
     id: string
     selfEdge: number
     already: number
