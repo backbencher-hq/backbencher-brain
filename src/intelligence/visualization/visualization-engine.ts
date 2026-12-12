@@ -590,7 +590,7 @@ function countNoiseExcludedSymbols(
   scope: VisualizationScope,
   target: string,
   request: VisualizationRequest,
-): { removed: number; byRule: Record<string, number>; paths: number } {
+): { removed: number; byRule: Record<string, number>; paths: number; excludedPaths: string[] } {
   const rule = DependencyGraphVisualizer.noiseRule({ excludePatterns: request.excludePatterns, includeTests: request.includeTests })
   // The same scope predicate the symbol query uses, so the population is the same set.
   const stripped = withoutTrailingSlash(target)
@@ -621,6 +621,7 @@ function countNoiseExcludedSymbols(
     )
     .all(projectId, ...lang.params, ...kind.params, ...params) as Array<{ path: string; symbols: number }>
   const byRule: Record<string, number> = {}
+  const excludedPaths: string[] = []
   let removed = 0
   for (const row of rows) {
     const removal = rule.removalFor(String(row.path ?? ""))
@@ -630,8 +631,11 @@ function countNoiseExcludedSymbols(
     const key = removal.kind === "segment" ? removal.name : removal.kind === "suffix" ? `build-suffix ${removal.name}` : removal.name
     byRule[key] = (byRule[key] ?? 0) + Number(row.symbols)
     removed += Number(row.symbols)
+    excludedPaths.push(String(row.path ?? ""))
   }
-  return { removed, byRule, paths: rows.length }
+  // VIZ-011: the excluded PATH LIST is returned so the page window can apply the SAME
+  // decision in SQL. Both consumers hold one application of one rule, never two copies.
+  return { removed, byRule, paths: rows.length, excludedPaths }
 }
 
 export async function visualizeProject(projectId: string, request: VisualizationRequest = {}): Promise<VisualizationResult> {
@@ -685,15 +689,47 @@ export async function visualizeProject(projectId: string, request: Visualization
   // answer rather than re-deriving it from the window.
   const drawable = drawableClause()
   const hasEdges = `(${edgesColumn()})`
+  // ── VIZ-011: the count, the noise rule and the cursor share ONE population ──
+  // VIZ-006 requires `totalNodesAvailable` to be the set the pages actually walk, so it
+  // subtracts what the noise filter removes, using the projection's OWN `noiseRule()` —
+  // never a second derivation of it (§0.8b). VIZ-011 adds why that computation has to
+  // happen BEFORE the page window: it yields the excluded PATH list the window now applies
+  // in SQL, so the count and the cursor consume ONE application of one rule. Computing it
+  // after the window would leave the window needing a second derivation of the same fact,
+  // which is the defect class VIZ-006 itself was.
+  const noiseExcluded = countNoiseExcludedSymbols(raw, projectId, scope, target, request)
+  const scopeMatchTotal = countAvailableSymbols(raw, projectId, scope, target, request)
+  const totalNodesAvailable = Math.max(0, scopeMatchTotal - noiseExcluded.removed)
+  // ── VIZ-011: ONE POPULATION FOR THE COUNT AND THE CURSOR ─────────────────
+  // The COUNT subtracts what the noise rule removes; the page window used to `OFFSET`
+  // over the PRE-noise selection. Two populations, one cursor: every excluded row inside
+  // the order shifted every later page, and once the shift exceeded the window the walk
+  // stopped and printed a reason that was false ("the fetch had no rows of its own left").
+  //
+  // The fix keeps the cursor in SQL (do NOT pull it back into an in-memory slice: that is
+  // the 17,875 ms regression at :662-670) and instead applies the SAME rule to the window,
+  // as `NOT IN (<excluded paths>)` before LIMIT/OFFSET. The path list comes from
+  // `countNoiseExcludedSymbols` — the one application of `noiseRule()` — so the two
+  // consumers of this fact cannot drift (§0.8b).
+  //
+  // MEASURED cost of the shape: the list is bounded by DISTINCT PATHS (75 of 1,981 on
+  // bettercap under `includeTests:false`, 0 under the defaults), not by symbols, so the
+  // predicate is a small set membership rather than a per-row function. When the list is
+  // empty the clause is empty too and the SQL is byte-identical to before this change.
+  const noisePaths = noiseExcluded.excludedPaths
+  const noiseWhere = noisePaths.length > 0
+    ? ` AND f.relative_path NOT IN (${noisePaths.map(() => "?").join(",")})`
+    : ""
+  const noiseParams: unknown[] = noisePaths
   let symbols: any[]
   const stripped = withoutTrailingSlash(target)
   const leaf = stripped.split("/").pop() ?? stripped
   const needle = `%${escapeLike(target.toLowerCase())}%`
-  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, target, target, segmentPrefix(stripped), fetchLimit, offset) as any[]
-  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit, offset) as any[]
-  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, target, target, fetchLimit, offset) as any[]
-  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, needle, needle, fetchLimit, offset) as any[]
-  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable} ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, fetchLimit, offset) as any[]
+  if (scope === "file") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable}${noiseWhere} AND (f.relative_path=? OR f.path=? OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, ...noiseParams, target, target, segmentPrefix(stripped), fetchLimit, offset) as any[]
+  else if (scope === "module") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable}${noiseWhere} AND (f.relative_path LIKE ?${LIKE_ESCAPE} OR f.relative_path LIKE ?${LIKE_ESCAPE}) ORDER BY ${scopedOrder("f.relative_path,s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, ...noiseParams, segmentPrefix(stripped), segmentPrefix(leaf), fetchLimit, offset) as any[]
+  else if (scope === "symbol") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable}${noiseWhere} AND (s.name=? OR s.qualified_name=?) ORDER BY ${scopedOrder("s.line_start")} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, ...noiseParams, target, target, fetchLimit, offset) as any[]
+  else if (scope === "feature") symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable}${noiseWhere} AND (lower(s.name) LIKE ?${LIKE_ESCAPE} OR lower(COALESCE(s.docstring,'')) LIKE ?${LIKE_ESCAPE}) ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, ...noiseParams, needle, needle, fetchLimit, offset) as any[]
+  else symbols = raw.prepare(`SELECT s.id,s.name,s.qualified_name,s.symbol_type,s.line_start,s.line_end,s.gravity_score,f.language,f.relative_path AS file, (${edgesColumn()}) AS has_edges FROM brain_symbol s JOIN brain_file f ON f.id=s.file_id WHERE s.project_id=?${lang.where}${kind.where}${drawable}${noiseWhere} ORDER BY ${importanceOrder()} LIMIT ? OFFSET ?`).all(projectId, ...lang.params, ...kind.params, ...noiseParams, fetchLimit, offset) as any[]
   const ids = new Set(symbols.map((symbol) => symbol.id))
   // The edge set is fetched BY JOINING the selected nodes, not by reading a slice
   // of the relationship table and discarding most of it.
@@ -958,13 +994,6 @@ export async function visualizeProject(projectId: string, request: Visualization
   // per-path aggregate over the scope, MEASURED at 0.91 s on the 262,997-symbol store
   // (5,679 distinct paths) — paid only when a noise rule is actually in force, which
   // is the default case, and it is the only way the number can be true.
-  const scopeMatchTotal = countAvailableSymbols(raw, projectId, scope, target, request)
-  // VIZ-006: subtract what the noise filter removes, so the declared total is the set the
-  // pages actually walk. The rule is the projection's, applied by the projection's own
-  // function — not a second derivation (§0.8b). `noiseRemoved` is published so the
-  // subtraction is auditable rather than a number a reader has to trust.
-  const noiseExcluded = countNoiseExcludedSymbols(raw, projectId, scope, target, request)
-  const totalNodesAvailable = Math.max(0, scopeMatchTotal - noiseExcluded.removed)
   // Which symbols got a chance to be in the graph, and in what order. The project
   // and feature scopes take the index's own gravity, so the graph is the busiest
   // core rather than a sample; the narrower scopes take source order, because that

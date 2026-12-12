@@ -373,6 +373,19 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   if ("error" in opened) return textResult(`bb_patterns: ${opened.error}`, true)
   const rawDb = opened.rawDb
 
+  // PATT-001/PATT-020: THE COST EXPOSURE. This tool's scan cost is driven by the
+  // CORPUS SIZE — the aggregates run over `brain_relationship`, and the one corpus
+  // that ever breached the 5,000 ms target (~981k relationship rows) is not
+  // reachable in this environment, so the target has not been re-tested there.
+  // The guard is `timeBudgetMs`, which fires correctly and names the phases it
+  // skipped. What a caller still cannot tell from the answer alone is how much
+  // work "completed" actually did — "2 s because the corpus is small" and "2 s on
+  // a huge corpus because the budget was generous" read identically.
+  //
+  // So measure it. Elapsed wall time and the corpus size the scan had to read are
+  // both published below, and the line states plainly that cost grows with corpus.
+  const scanStartedAt = performance.now()
+
   // ---- history: a bounded read of persisted runs ---------------------------
   if (args.history === true) {
     try {
@@ -391,6 +404,55 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     } catch (error: any) {
       return textResult(`bb_patterns: ${String(error?.message ?? error)}`, true)
     }
+  }
+
+  // The corpus this scan has to read. Measured here, before the scan, because the
+  // cost claim is about the INPUT — and the input is exactly what a caller cannot
+  // see. `null` means the count itself failed; it is never rendered as 0, because
+  // "0 rows" and "could not measure" are different statements.
+  const corpus = ((): { relationships: number | null; symbols: number | null; files: number | null } => {
+    const count = (table: string): number | null => {
+      try {
+        const row = rawDb.prepare(`SELECT COUNT(*) AS c FROM ${table}`).get() as { c?: number } | undefined
+        return typeof row?.c === "number" ? row.c : null
+      } catch {
+        return null
+      }
+    }
+    return { relationships: count("brain_relationship"), symbols: count("brain_symbol"), files: count("brain_file") }
+  })()
+
+  /**
+   * PATT-001 / PATT-020 — the cost exposure, declared rather than left to be inferred.
+   *
+   * The measured scaling law (2026-12-11, interleaved A/B in one process) is that the
+   * scan is NOT row-proportional over the measurable range: 63,796 relationship rows
+   * cost 1,459 ms and 112,221 rows cost 1,399 ms — 1.76x the rows for 0.96x the work.
+   * That does NOT license a promise for much larger corpora: the cost carries a
+   * substantial fixed term plus per-phase constants, and the corpus that breached the
+   * 5,000 ms target (~981k rows) was on a store unavailable here, so the breach has
+   * never been re-tested.
+   *
+   * What the caller gets instead of a promise: the corpus size that was scanned, the
+   * wall time it took, and a statement of which regime the answer is in.
+   */
+  const costExposure = (timeBudgetMs: number, exhausted: boolean, phasesSkipped: number): string => {
+    const elapsed = Math.round(performance.now() - scanStartedAt)
+    const rel = corpus.relationships
+    const corpusText = rel === null
+      ? "corpus size COULD NOT BE MEASURED"
+      : `${rel.toLocaleString("en-US")} relationship row(s), ${(corpus.symbols ?? 0).toLocaleString("en-US")} symbol(s), ${(corpus.files ?? 0).toLocaleString("en-US")} file(s)`
+    // The budget regime is the only thing bounding cost on an arbitrarily large corpus.
+    const guard = timeBudgetMs === 0
+      ? "NO CLOCK BOUND was requested, so a very large corpus would run to completion however long that takes"
+      : exhausted
+        ? `the ${timeBudgetMs} ms ceiling FIRED and ${phasesSkipped} phase(s) did not run, so this answer is bounded by the ceiling rather than by the corpus`
+        : `the ${timeBudgetMs} ms ceiling did not fire, so the scan completed on this corpus`
+    return `\n[scan-cost: ${elapsed} ms of scan work on ${corpusText}. Guard: ${guard}. ` +
+      `The scan is a set of aggregates over the relationship table, and the recorded cost floor was ` +
+      `measured on a corpus ~8.8x larger than the largest one reachable here (981k vs 112k rows, where a 15 s floor was recorded). ` +
+      `That larger corpus was not re-tested; ` +
+      `set \`timeBudgetMs\` whenever the corpus is large or unknown and treat a fired ceiling as a sample, not a census]`
   }
 
   // A recording call asks the engines for the census (bounded by the cap) and
@@ -570,6 +632,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       const scanBudgetExists = scanBudget !== undefined
       const scanBudgetExhausted = scanBudget?.exhausted === true
       const scanBudgetMs = scanBudget?.timeBudgetMs ?? 0
+      const orphanCostLine = costExposure(scanBudgetMs, !!scanBudget?.exhausted, scanBudget?.phasesSkipped?.length ?? 0)
       const budgetLine = scanBudget === undefined
         ? `\n[scan-budget: NOT DECLARED — this engine build did not report a budget block, so whether the scan ran to completion is UNESTABLISHED]`
         : scanBudget.exhausted
@@ -602,7 +665,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${frameworkLine}${nameChannelLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${frameworkLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
         )
       }
       // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT.
@@ -631,7 +694,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       const emptyPageLine = scanBudgetExists && scanBudgetExhausted
         ? `  (no page: the candidate set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
         : "  none"
-      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${frameworkLine}${nameChannelLine}${evidenceLine}${provenance}${parseLine}${footer}`)
+      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${frameworkLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------
@@ -682,6 +745,15 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         }
       | undefined
     const allBudgetExhausted = allBudget?.exhausted === true
+    // PATT-001/PATT-020: the same cost exposure the orphaned branch prints. One
+    // helper, both branches, so the two cannot describe the same scan differently.
+    const allCostLine = costExposure(
+      allBudget?.timeBudgetMs ?? budgetResult.budget,
+      allBudgetExhausted,
+      (allBudget?.phasesSkipped?.length ?? 0) +
+        ((allBudget as any)?.byEngine?.orphans?.skipped?.length ?? 0) +
+        ((allBudget as any)?.byEngine?.rules?.skipped?.length ?? 0),
+    )
     // Which BRANCH was cut is the actionable half: `rules:godClass` skipped means the
     // anti-pattern census is short, while `orphans:usageChannels` skipped means there
     // is no orphan candidate set at all. Prefixes are in the names already.
@@ -718,7 +790,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return textResult(
         `patterns (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
         `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-        `${lines.join("\n") || "  none"}${countLine}${allBudgetLine}${rankingLine}${parseLine}${footer}`,
+        `${lines.join("\n") || "  none"}${countLine}${allBudgetLine}${allCostLine}${rankingLine}${parseLine}${footer}`,
       )
     }
     // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT (the same rule the orphaned
@@ -732,7 +804,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const allEmptyPageLine = allBudgetExhausted
       ? `  (no page: the finding set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
       : "  none"
-    return textResult(`${allHeadline}\n${lines.join("\n") || allEmptyPageLine}${countLine}${allBudgetLine}${rankingLine}${parseLine}${footer}`)
+    return textResult(`${allHeadline}\n${lines.join("\n") || allEmptyPageLine}${countLine}${allBudgetLine}${allCostLine}${rankingLine}${parseLine}${footer}`)
   } catch (error: any) {
     return textResult(`bb_patterns: ${String(error?.message ?? error)}`, true)
   }

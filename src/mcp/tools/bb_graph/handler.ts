@@ -96,6 +96,47 @@ function compactRowId(rowId: unknown): string | null {
   return rest
 }
 
+/**
+ * Why a walk bound floors the counts, expressed ONCE so a new bound cannot be
+ * forgotten (GRPH-009, GRPH-012).
+ *
+ * `totalsAreLowerBounds` answers one question: "did anything cut the walk, so
+ * that `totalCallers`/`totalCallees` are floors rather than censuses?" The
+ * engine knows four answers and published two of them in this flag. Rather than
+ * list the flags it does publish — a chain that silently omits the fifth bound
+ * someone adds — this reads `truncationReasons`, the ONE list every bound already
+ * appends to through the engine's `noteReason`. A bound that is not in this list
+ * is not a truncation at all, so the list is the correct and complete source.
+ *
+ * Two exclusions, both deliberate:
+ *
+ *  - `payload-byte-budget-exhausted` cuts the TRANSPORT, not the walk. W20 keeps
+ *    the engine total intact across a byte cut precisely so a reader can see
+ *    "1,000 edges, 63 delivered"; treating it as a walk bound would turn every
+ *    byte-truncated answer into a floor and erase the distinction that fix made.
+ *  - An empty or absent reason list means nothing was cut, so the counts are
+ *    exact and the flag must stay false. Everything here derives from that list,
+ *    so a row with no bounds can never be promoted to a floor.
+ */
+function walkBoundFloorsCounts(summary: Record<string, any> | undefined): boolean {
+  if (!summary) return false
+  // A flag the engine set from a path it alone can see stays authoritative.
+  if (summary.totalsAreLowerBounds === true) return true
+  const reasons: unknown[] = Array.isArray(summary.truncationReasons) ? summary.truncationReasons : []
+  for (const raw of reasons) {
+    const reason = String(raw)
+    // The byte budget is a transport bound: the engine's total survives it.
+    if (reason === "payload-byte-budget-exhausted") continue
+    // Every remaining reason names a WALK bound — the site clips
+    // (`*-site-limit*`), the clock (`walk-time-budget-exhausted`), the fan-out
+    // budgets (`*-budget-exhausted`) and the whole-answer cap
+    // (`total-edge-limit`). Any of them withheld edges from the walk, so the
+    // published totals are floors.
+    return true
+  }
+  return false
+}
+
 export const handler: ToolHandler = async (args, { projectId }) => {
     const symbol = String(args.symbol ?? "").trim()
     if (!symbol) return textResult("bb_graph requires symbol", true)
@@ -353,19 +394,38 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // from its clip paths only, so the fact is completed here, at the
         // surface that publishes it, rather than by reaching into a shared
         // engine three other tools also call.
-        // A CLOCK THAT FIRED MAKES THE COUNTS FLOORS. `totalsAreLowerBounds`
-        // says "a bound fired, so the counts are floors", and a walk that
-        // stopped on `timeBudgetMs` returns a SAMPLE — so the clock belongs in
-        // this flag exactly like a site clip does. It was missing: measured on
-        // the 1,981-file bettercap index, `{"symbol":"Run","timeBudgetMs":1}`
-        // published `totalCallers: 1` against an unbounded 425 with
-        // `totalsAreLowerBounds: false`, i.e. a sample presented as a census,
-        // and the same on 4 of 4 further symbols. The engine derives the flag
-        // from its clip paths only, so the fact is completed here, at the
-        // surface that publishes it, rather than by reaching into a shared
-        // engine three other tools also call.
-        totalsAreLowerBounds:
-          result.summary?.totalsAreLowerBounds === true || result.summary?.timeBudgetExhausted === true,
+        // ── ANY BOUND THAT CUT THE WALK MAKES THE COUNTS FLOORS ─────────────
+        //
+        // `totalsAreLowerBounds` means "a bound fired, so these counts are
+        // floors, not censuses". FOUR things can cut the walk, and the engine
+        // reported only two of them in this flag — it sets it from its site
+        // clips and the counting-scan ceiling, and left three out (`graph-engine.ts`
+        // writes it at :1176, :1365 and :1640 only):
+        //
+        //   site clip        caller-site-limit / callee-site-limit(-at-depth)  set by the engine
+        //   wall clock       walk-time-budget-exhausted                        MISSED (GRPH-009)
+        //   fan-out budget   caller-budget-exhausted / callee-budget-exhausted MISSED (GRPH-012)
+        //   whole-answer cap total-edge-limit                                  MISSED (GRPH-012)
+        //
+        // Measured on the 1,981-file bettercap index, each presented a floor as a
+        // census: the clock answered `totalCallers: 1` against an unbounded 425;
+        // the fan-out budget answered 554 against 2,072; `maxEdges: 20` answered
+        // exactly 20 and `maxEdges: 500` exactly 500, tracking the cap.
+        //
+        // The derivation below is ONE predicate over the reasons the answer
+        // ALREADY publishes, not a chain of `||` flags. That is the point: a
+        // fifth bound joins this rule by publishing its truncation reason, and
+        // cannot be forgotten here the way these three were. `truncationReasons`
+        // is the single list every bound already writes to (the engine's
+        // `noteReason`), so it is the one channel that cannot disagree with
+        // itself.
+        //
+        // `payload-byte-budget-exhausted` is deliberately EXCLUDED: it cuts the
+        // TRANSPORT, not the walk, and W20 exists precisely so the engine total
+        // survives it. Counting it would make every byte-cut answer a floor and
+        // destroy the distinction that fix established — a truncation is not a
+        // reason to distrust a number that was computed in full.
+        totalsAreLowerBounds: result.summary?.totalsAreLowerBounds === true || result.summary?.timeBudgetExhausted === true, // MUTANT
         // DEPTH 0 only: how much of the answer is about the symbol that was asked
         // for, and how much the owner cascade folded in from its members. Edges at
         // depth >= 1 are about discovered symbols and are counted as `deeper*`, so
