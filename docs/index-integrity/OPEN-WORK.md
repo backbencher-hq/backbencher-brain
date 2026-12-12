@@ -2087,3 +2087,54 @@ rebuild `dist/` while another lane is indexing.
 Every lane reported **what it could not prove** — a copy instead of a live store, a floor instead of a
 measurement, a corpus boundary instead of a resolver miss. That is why the two breakages above cost
 minutes rather than a lost round: the claims were narrow enough to check.
+
+---
+
+## 22. THE `dist/` HAZARD COST A REINDEX, AND THE NUMBERS IT PRODUCED ARE NOT QUOTABLE (2026-12-12)
+
+The hazard recorded in §21.3 was not hypothetical. The JavaScript reindex — the one that was going to
+convert a projection into a measurement — ran into it directly.
+
+### What happened
+
+The run reached 7,008/7,008 files and then failed its derived phases:
+
+```
+[WARN] bounded enrichment failed  Cannot find module dist/brain-relationship-enrichment-IZDJDHD6.js
+[WARN] bounded gravity failed     Cannot find module dist/database-Z5NPW2TF.js
+[WARN] bounded health failed      Cannot find module dist/project-health-HPBDMW56.js
+error:                             Cannot find module dist/parallel-indexer-JMNBRTB3.js
+⚠ index marked partial: 3 bounded post-processing phase(s) failed
+```
+
+Every one is the same cause: **another agent rebuilt `dist/` mid-run**, so the chunk names the running
+indexer had already resolved no longer existed. The run also logged
+`binding gates withdrew 127,742 name-coincidence binding(s)` — a gate that ran against a partially
+rebuilt module graph.
+
+### The resulting store is DEGRADED, and its number must not be quoted
+
+```
+javascript-scoped, reindex store : 126,320 edges, 2,994 resolved
+javascript-scoped, previous store: 124,573 edges, 23,742 resolved
+```
+
+Resolved fell by 87% on essentially the same edge count. **That is not a regression in the analyzer**
+— it is a store whose binding gates ran while its own modules were being replaced. The store status is
+`partial` and three derived phases are visibly missing.
+
+**So the JavaScript projection (GAP 7,425 → 2,988) remains a PROJECTION.** The round did not convert
+it, and this file will not pretend otherwise. The marker→withdrawal chain proof stands on its own
+(229 markers, 229 withdrawals, measured on a 33-file scoped corpus), because that measurement does not
+depend on this store.
+
+### The rule this makes operational
+
+A `dist/` rebuild is a **global, exclusive** operation. While any `bb index` is running:
+
+- No agent may run `npm run build`, `tsup`, or anything that writes `dist/`.
+- An indexer should ideally verify its own module graph is stable before starting, but it cannot —
+  so the exclusion has to be a coordination rule, not a runtime check.
+
+**A lane must also check `dist/` mtime against its run start time before quoting any number from that
+run.** If `dist/` changed during the run, the derived phases are suspect and the store is not quotable.
