@@ -1690,3 +1690,62 @@ conditions (`A-1` is the same hole from the other side — `resolved` checks ari
 Wrong-rate work on a 51.9%-resolved fleet is premature optimization. **The order is coverage first,
 then correctness, then the last decimal.** A language at 30% coverage with a 1% wrong rate has a
 31% real error surface, not 1%.
+
+---
+
+## 15. THE STORE IS NOT THE LANGUAGE — a denominator defect above every number (2026-12-11)
+
+**The coverage instrument attributes a whole REPOSITORY to one language.** Every per-language
+coverage figure in §14 and in the goal baseline counts the unresolved rows of every file in the
+store, whatever language that file is. For a single-language corpus that is right. For a corpus that
+is mostly markup it is badly wrong.
+
+### Measured: how much of each store is actually the language it is named for
+
+| language | store edges | own-language edges | own share | own GAP | store-attributed GAP | overstatement |
+|---|---:|---:|---:|---:|---:|---:|
+| swift | 110,268 | **19,339** | **17.5%** | **1,395** | 78,920 | **57x** |
+| r | 24,959 | 7,163 | 28.7% | 2,344 | 2,408 | 1.0x |
+| javascript | 403,002 | 124,573 | 30.9% | 7,425 | 118,721 | **16x** |
+| ruby | 17,877 | 10,867 | 60.8% | 2,631 | 5,732 | 2.2x |
+| typescript | 1,717,413 | 1,108,789 | 64.6% | 28,699 | 37,798 | 1.3x |
+| c | 139,968 | 106,271 | 75.9% | 6,351 | 9,408 | 1.5x |
+| go | 405,994 | 312,849 | 77.1% | 33,866 | 47,712 | 1.4x |
+| cpp | 37,630 | 32,674 | 86.8% | 2,954 | 4,016 | 1.4x |
+| rust | 30,348 | 27,005 | 89.0% | 3,150 | 3,435 | 1.1x |
+| python | 10,126 | 9,227 | 91.1% | 1,064 | 1,157 | 1.1x |
+| elixir | 5,561 | 5,129 | 92.2% | 400 | 442 | 1.1x |
+| kotlin | 152,866 | 144,288 | 94.4% | 31,502 | 32,290 | 1.0x |
+| java | 807,197 | 761,976 | 94.4% | 23,394 | 30,993 | 1.3x |
+| dart | 463,767 | 454,075 | 97.9% | 29,811 | 121,771 | **4.1x** |
+
+### What this corrects
+
+- **Swift is NOT the worst lane at 12.4%.** The Swift store holds 72,282 HTML edges against 19,339
+  Swift edges — the corpus is an Alamofire checkout whose docs and generated pages were indexed too.
+  Scoped to Swift, coverage is **35.8%** and the GAP is **1,395**, not 78,920. The 57x overstatement
+  made Swift look like the single biggest problem in the fleet when it is one of the smaller ones.
+- **JavaScript's GAP is 7,425, not 118,721** — a 16x overstatement, for the same reason (a React
+  checkout whose corpus is mostly markup and JSON).
+- **Dart's 121,771 was 4.1x overstated** — 29,811 scoped.
+
+### What still stands
+
+The ORDER of the work changes; the existence of the work does not. Scoped GAP by size:
+**go 33,866 · kotlin 31,502 · dart 29,811 · typescript 28,699 · java 23,394 · javascript 7,425 ·
+c 6,351 · rust 3,150 · cpp 2,954 · ruby 2,631 · r 2,344 · swift 1,395 · python 1,064 · elixir 400.**
+
+Java, Kotlin and Dart are ~94–98% their own language, so their numbers were already honest. The three
+that were not — Swift, JavaScript, Ruby — were the three reported as most alarming.
+
+### The rule this adds
+
+**A per-language number must be computed over edges whose SOURCE file's language is that language.**
+Attributing a store's whole population to its name is the same error class as reporting a rate over a
+slice: the denominator was never the population it claims. The instrument must scope by
+`brain_file.language` on the source side, and a store whose own-language share is below ~70% must
+declare that its name is a corpus, not a language.
+
+This is the third denominator defect found in one round — after "rate over resolved instead of
+decided" and "gap excludes policy refusals". Each one made a number look worse or better than the
+truth, and none was visible without dividing by the right population.
