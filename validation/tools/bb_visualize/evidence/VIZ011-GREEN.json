@@ -1,0 +1,18 @@
+
+=== includeTests=false (module/modules)
+    totalNodesAvailable=48752  scopeMatches=49217  noiseRemoved=465
+    wide page returned 109 of 48752
+    tiling mismatches: 0/15
+    (full walk skipped: this scope would need ~24376 pages; tiling already proves prefix stability)
+
+=== includeTests=false (module/modules/c2) FULL WALK
+    totalNodesAvailable=35  scopeMatches=51  noiseRemoved=16
+    wide page returned 35 of 35
+    tiling mismatches: 0/15
+    walk followed nextOffset: 35 rows reached (35 unique), 35 declared
+
+=== excludePatterns=[_dev] (module/modules)
+    totalNodesAvailable=49217  scopeMatches=49217  noiseRemoved=0
+    VACUOUS: this filter removed nothing, so it cannot expose an order/count mismatch
+
+VIZ-011 FILTER PAGING: PASS

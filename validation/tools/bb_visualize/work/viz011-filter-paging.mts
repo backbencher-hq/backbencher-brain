@@ -33,7 +33,10 @@ const ask = (args: Record<string, unknown>): any => {
   )
   const text = `${r.stdout ?? ""}`
   const start = text.indexOf("{")
-  if (start < 0) throw new Error(`no JSON from bb_visualize (exit ${r.status}): ${text.slice(0, 300)}`)
+  // A missing answer is a RESULT, not a crash: under load a call can exit non-zero with no
+  // payload, and a stack trace would hide which case and which offset produced it. The
+  // failure is thrown with that context so the caller records it as a named failure.
+  if (start < 0) throw new Error(`no JSON from bb_visualize (exit ${r.status}) for ${JSON.stringify(args)}: ${(r.stderr ?? "").slice(0, 200)}`)
   const parsed = JSON.parse(text.slice(start))
   // The tool answers with ONE bounded envelope ({ summary, data }); flatten for assertion,
   // exactly as the owner-fold gate does, so no predicate here is written against the shape.
@@ -48,13 +51,30 @@ let checkedAny = false
 
 // CASE A — `includeTests:false` on a module whose test files sit INSIDE the order.
 // CASE B — `excludePatterns` removing a real subtree. Both are supported filters, not fixtures.
-const CASES: Array<{ name: string; args: Record<string, unknown> }> = [
-  { name: "includeTests=false (module/modules)", args: { scope: "module", target: "modules", includeTests: false } },
-  { name: "excludePatterns=[_dev] (module/modules)", args: { scope: "module", target: "modules", excludePatterns: ["_dev"] } },
+const CASES: Array<{ name: string; args: Record<string, unknown>; fullWalk: boolean }> = [
+  // The TILING case: large enough that a 400-node wide read is a real prefix, so the
+  // page-vs-wide comparison is a strict prefix test rather than the whole set.
+  // TILING ONLY on the large scope: a complete walk here at 2 nodes/page would need
+  // ~24,000 calls, which is a cost the property does not require — tiling against a wide
+  // read already proves prefix stability at every sampled offset.
+  { name: "includeTests=false (module/modules)", args: { scope: "module", target: "modules", includeTests: false }, fullWalk: false },
+  // The FULL-WALK case: small enough (35 drawable, 16 removed) that a complete walk can
+  // actually be followed to the end, which is the stronger assertion condition 3 asks for —
+  // the walk must REACH totalNodesAvailable, not merely not-overlap.
+  { name: "includeTests=false (module/modules/c2) FULL WALK", args: { scope: "module", target: "modules/c2", includeTests: false }, fullWalk: true },
+  // The negative control: a filter that removes nothing must be reported VACUOUS, never GREEN.
+  { name: "excludePatterns=[_dev] (module/modules)", args: { scope: "module", target: "modules", excludePatterns: ["_dev"] }, fullWalk: false },
 ]
 
 for (const c of CASES) {
-  const wide = ask({ ...c.args, maxNodes: 400 })
+  let wide: any
+  try {
+    wide = ask({ ...c.args, maxNodes: 400 })
+  } catch (error) {
+    failures.push(`${c.name}: the wide reference read failed — ${String((error as Error).message).slice(0, 160)}`)
+    console.log(`    SKIPPED: wide read failed (${String((error as Error).message).slice(0, 90)})`)
+    continue
+  }
   const recon = wide.considered?.page?.totalReconciliation ?? {}
   const removed = Number(recon.noiseRemoved ?? 0)
   const total = Number(wide.totalNodesAvailable ?? 0)
@@ -85,10 +105,18 @@ for (const c of CASES) {
   if (mismatches > 0) failures.push(`${c.name}: ${mismatches}/15 pages do not tile with the wide read`)
 
   // The walk must also not terminate early: follow nextOffset until null and count what it saw.
+  // THE FULL WALK, to the end — only where the scope is small enough to finish. The
+  // assertion is that the walk REACHES `totalNodesAvailable` (condition 3), which is
+  // stronger than "pages do not overlap".
+  if (!c.fullWalk) {
+    console.log(`    (full walk skipped: this scope would need ~${Math.ceil(total / 2)} pages; tiling already proves prefix stability)`)
+    continue
+  }
   let cursor: number | null = 0
   let seen = 0
   const walked: string[] = []
-  for (let guard = 0; guard < 60 && cursor !== null; guard++) {
+  const guardMax = Math.max(20, Math.ceil(total / 2) + 10)
+  for (let guard = 0; guard < guardMax && cursor !== null; guard++) {
     const page = ask({ ...c.args, maxNodes: 2, offset: cursor })
     const got = (page.nodes ?? []).map(idOf)
     if (got.length === 0) {
@@ -99,9 +127,13 @@ for (const c of CASES) {
     seen += got.length
     cursor = page.considered?.page?.nextOffset ?? null
   }
-  console.log(`    walk followed nextOffset: ${seen} rows reached, ${total} declared`)
+  const unique = new Set(walked).size
+  console.log(`    walk followed nextOffset: ${seen} rows reached (${unique} unique), ${total} declared`)
   if (seen < total) {
     failures.push(`${c.name}: walk reached only ${seen} of ${total} declared symbols`)
+  }
+  if (unique !== seen) {
+    failures.push(`${c.name}: walk repeated ${seen - unique} row(s) — a page drew a symbol an earlier page already drew`)
   }
 }
 

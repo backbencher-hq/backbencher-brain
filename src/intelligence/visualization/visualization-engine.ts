@@ -1171,7 +1171,27 @@ export async function visualizeProject(projectId: string, request: Visualization
     nextOffset,
     rule: `the same total order the ranking uses — ${nodeSelectionNote}${offset > 0 ? `, after the first ${offset}` : ", from the first"}`,
   }
-  return { scope, target: target || null, format: request.format ?? "text", view: request.view ?? "graph", layout: request.layout === "force" ? "force" : "regions", nodes, links, excluded: graph.excluded, declaredAbsent, absenceNote, totalNodesAvailable, provenance: { source: "stored-symbol-and-relationship-rows", indexedProject: projectId, linksOmittedWithNodeCut, linksOmittedByBudget }, considered: { relationshipsBetweenSelectedNodes, relationshipSelection: `every relationship connecting two of the ${nodeIds.size} returned nodes — complete for this node set, not a slice of the relationship table${ownerCascade.rowsFolded > 0 ? `, including ${ownerCascade.rowsFolded} row(s) stored on members of selected classes and folded onto the owner (marked ownerCascade)` : ""}`, relationshipSetTruncated, nodeSelection: nodeSelectionNote, languagesConsidered: request.languages?.length ? request.languages : null, relationshipTypesConsidered: request.relationshipTypes?.length ? request.relationshipTypes : null, symbolKindsConsidered: request.symbolKinds?.length ? request.symbolKinds : null, kindCensus, languageCensus, page, overlays: { annotations: annotationOverlay }, ownerCascade: { ...ownerCascade, rule: "a relationship stored on a member of a SELECTED class-like symbol is attributed to that symbol; the edge is marked ownerCascade with the member it came through (matchedMembers), the member itself keeps its exact edge when it is also in the node set, and the symbol at the other end is added to the node set so the folded edge can be drawn at all — the stored row is never modified" } }, truncation: { truncated, originalNodes, originalLinks, maxNodes, maxLinks, reason: truncated ? "output limits" : null, totalNodesAvailable, offset, nextOffset: page.nextOffset, ...(boundsAdjusted.length ? { boundsAdjusted } : {}) } }
+  return { scope, target: target || null, format: request.format ?? "text", view: request.view ?? "graph", layout: request.layout === "force" ? "force" : "regions", nodes, links, excluded: ((): any => {
+      // VIZ-011: the page window now excludes noise rows IN SQL, so `generateGraphData` never
+      // sees them and cannot attribute them. The attribution must still be published — a
+      // filter a reader cannot reconcile with the total is the VIZ-006 defect — and it must
+      // come from the SAME single application of `noiseRule()` that the window used, never a
+      // second derivation (§0.8b). `excluded` and `totalNodesAvailable` therefore read from
+      // `noiseExcluded` (one rule, two published facts) and the projection's own copy is used
+      // only when it has one (a direct engine caller that filtered in memory).
+      if (noiseExcluded.removed > 0) {
+        const rule = DependencyGraphVisualizer.noiseRule({ excludePatterns: request.excludePatterns, includeTests: request.includeTests })
+        const byPattern: Record<string, number> = {}
+        const byRule: Record<string, number> = {}
+        for (const [key, n] of Object.entries(noiseExcluded.byRule)) {
+          // Segment rules are the caller's/default segment list; everything else is a rule.
+          if (rule.patterns.includes(key)) byPattern[key] = Number(n)
+          else byRule[key] = Number(n)
+        }
+        return { symbols: noiseExcluded.removed, byPattern, byRule, suffixes: rule.suffixes, patterns: rule.patterns, includesTestFiles: rule.includesTestFiles }
+      }
+      return graph.excluded
+    })(), declaredAbsent, absenceNote, totalNodesAvailable, provenance: { source: "stored-symbol-and-relationship-rows", indexedProject: projectId, linksOmittedWithNodeCut, linksOmittedByBudget }, considered: { relationshipsBetweenSelectedNodes, relationshipSelection: `every relationship connecting two of the ${nodeIds.size} returned nodes — complete for this node set, not a slice of the relationship table${ownerCascade.rowsFolded > 0 ? `, including ${ownerCascade.rowsFolded} row(s) stored on members of selected classes and folded onto the owner (marked ownerCascade)` : ""}`, relationshipSetTruncated, nodeSelection: nodeSelectionNote, languagesConsidered: request.languages?.length ? request.languages : null, relationshipTypesConsidered: request.relationshipTypes?.length ? request.relationshipTypes : null, symbolKindsConsidered: request.symbolKinds?.length ? request.symbolKinds : null, kindCensus, languageCensus, page, overlays: { annotations: annotationOverlay }, ownerCascade: { ...ownerCascade, rule: "a relationship stored on a member of a SELECTED class-like symbol is attributed to that symbol; the edge is marked ownerCascade with the member it came through (matchedMembers), the member itself keeps its exact edge when it is also in the node set, and the symbol at the other end is added to the node set so the folded edge can be drawn at all — the stored row is never modified" } }, truncation: { truncated, originalNodes, originalLinks, maxNodes, maxLinks, reason: truncated ? "output limits" : null, totalNodesAvailable, offset, nextOffset: page.nextOffset, ...(boundsAdjusted.length ? { boundsAdjusted } : {}) } }
 }
 
 export function formatVisualization(result: VisualizationResult): string {
