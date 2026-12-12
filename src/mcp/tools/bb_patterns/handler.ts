@@ -429,6 +429,33 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       const suppressedLine = suppressed
         ? `\n[suppressed: ${Object.entries(suppressed).filter(([, count]) => count > 0).map(([key, count]) => `${key}=${count}`).join(" ") || "nothing"}]`
         : ""
+      // PATT-023: a DECLARED framework convention may be the only caller of a file.
+      // When one suppressed a finding, say so, name the convention and its reason,
+      // and list the table that would apply — never hide a finding behind a path rule.
+      const fw = (report.summary as any)?.frameworkEntryPoints as
+        | { suppressed: number; byConvention: Record<string, number>; conventionsDeclared: Array<{ id: string; framework: string; reason: string }>; note: string }
+        | undefined
+      // PATT-024: the name channel clears on an EXECUTABLE reference, not on an
+      // occurrence. Say so, because a reader must be able to tell which channel
+      // cleared a finding and on what evidence.
+      const nc = (report.summary as any)?.nameChannelPosition as
+        | { rule: string; excluded: string[]; measuredOnBettercap: { distinctNamesBefore: number; distinctNamesAfter: number; namesNoLongerClearing: number; fraction: number }; whitelistRejected: { why: string }; note: string }
+        | undefined
+      const nameChannelLine = nc === undefined
+        ? `\n[name-channel: NOT DECLARED — this engine build did not publish the name-channel rule, so what an attributable name mention had to be is UNESTABLISHED]`
+        : `\n[name-channel: a name clears a candidate unless every row naming it is one the analyzer itself marks non-declaring (excluded: ${nc.excluded.join(", ")}). ` +
+          `Measured on bettercap: ${nc.measuredOnBettercap.namesNoLongerClearing} of ${nc.measuredOnBettercap.distinctNamesBefore} names ` +
+          `(${(nc.measuredOnBettercap.fraction * 100).toFixed(1)}%) no longer clear on such a row alone. ` +
+          `A position WHITELIST was rejected after measurement — it dropped 55.7% of names including real identifier_usage and go_exported_identifier references. ` +
+          `DECLARED RESIDUAL: a comment or i18n string the analyzer never turned into a row was never in this channel; the rest needs analyzer-side position recording.]`
+      const frameworkLine = fw === undefined
+        ? `\n[framework-entry-points: NOT DECLARED — this engine build did not publish the framework convention table, so whether a path convention hid a finding is UNESTABLISHED]`
+        : fw.suppressed > 0
+          ? `\n[framework-entry-points: ${fw.suppressed} declaration(s) were NOT reported as orphans because a DECLARED framework convention invokes them — ` +
+            `${Object.entries(fw.byConvention).map(([id, n]) => `${id}=${n}`).join(" ") || "none"}. ` +
+            `Evidence beats convention: a file with a real inbound reference is never suppressed this way. ` +
+            `Conventions in force: ${fw.conventionsDeclared.map((c) => `${c.id} (${c.framework})`).join(", ")} — each carries the reason the framework invokes that path, and the table is declared in src/intelligence/patterns/framework-entry-points.ts]`
+          : `\n[framework-entry-points: none fired on this scan — no finding was suppressed by a framework path convention. Declared and in force: ${fw.conventionsDeclared.map((c) => c.id).join(", ")}]`
       const usageEvidence = (report.summary as any)?.unverifiedUsageEdges
       const importResolution = (report.summary as any)?.importResolution
       // The evidence channels are part of the answer, not decoration: refused usage
@@ -575,7 +602,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${frameworkLine}${nameChannelLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
         )
       }
       // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT.
@@ -604,7 +631,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       const emptyPageLine = scanBudgetExists && scanBudgetExhausted
         ? `  (no page: the candidate set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
         : "  none"
-      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${evidenceLine}${provenance}${parseLine}${footer}`)
+      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${frameworkLine}${nameChannelLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------

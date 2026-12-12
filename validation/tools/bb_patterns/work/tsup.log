@@ -1,0 +1,201 @@
+CLI Building entry: {"index":"src/index.ts","cli/index":"src/cli/index.ts","mcp/server":"src/mcp/server.ts","lsp/server":"src/lsp/server.ts","pool-worker":"src/ast/pool-worker.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: <corpus-root>/mcp/backbencher-brain/tsup.config.ts
+CLI Target: node20
+CLI Cleaning output folder
+ESM Build start
+
+ WARN  [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mThis case clause will never be evaluated because it duplicates an earlier case clause[0m [duplicate-case]
+
+    src/ast/real-scss-analyzer.ts:1395:13:
+[37m      1395 │         case [32m"use_statement"[37m:
+           ╵              [32m~~~~~~~~~~~~~~~[0m
+
+  The earlier case clause is here:
+
+    src/ast/real-scss-analyzer.ts:1331:13:
+[37m      1331 │         case [32m"use_statement"[37m:
+           ╵              [32m~~~~~~~~~~~~~~~[0m
+
+
+
+
+ WARN  [33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mThis case clause will never be evaluated because it duplicates an earlier case clause[0m [duplicate-case]
+
+    src/ast/real-scss-analyzer.ts:1396:13:
+[37m      1396 │         case [32m"forward_statement"[37m:
+           ╵              [32m~~~~~~~~~~~~~~~~~~~[0m
+
+  The earlier case clause is here:
+
+    src/ast/real-scss-analyzer.ts:1332:13:
+[37m      1332 │         case [32m"forward_statement"[37m:
+           ╵              [32m~~~~~~~~~~~~~~~~~~~[0m
+
+
+
+ESM dist/doctor-R2HUWOVM.js                        18.18 KB
+ESM dist/freshness-KB4V3MXQ.js                     5.38 KB
+ESM dist/onboard-OOXCRGDA.js                       8.13 KB
+ESM dist/impact_request-GVSC6Y75.js                2.49 KB
+ESM dist/graph_request-2NPWTAYZ.js                 16.69 KB
+ESM dist/edit-engine-3D3P52TP.js                   1.56 KB
+ESM dist/embedding-setup-SVAVM24E.js               14.77 KB
+ESM dist/schema-prune-N7RXQQUM.js                  3.16 KB
+ESM dist/project-registry-FFEMK53S.js              12.04 KB
+ESM dist/tool-registry-YS62MFS3.js                 357.00 B
+ESM dist/graph-engine-5OT2KFPO.js                  517.00 B
+ESM dist/taint-X563ES67.js                         9.48 KB
+ESM dist/tool-handlers-NFB5TZ4B.js                 2.22 KB
+ESM dist/tool-validation-DNLMHPQL.js               1.12 KB
+ESM dist/chunk-ZXCZZHRZ.js                         5.97 KB
+ESM dist/fingerprint-3JUKIKT2.js                   1.13 KB
+ESM dist/database-7B6SF3BC.js                      317.00 B
+ESM dist/symbol-search-HUMJCF4O.js                 427.00 B
+ESM dist/regex-search-UZIQERNR.js                  8.91 KB
+ESM dist/rules-53JILJFU.js                         9.49 KB
+ESM dist/version-RFKTAWP7.js                       161.00 B
+ESM dist/embedding-diagnosis-6YIWMIAD.js           475.00 B
+ESM dist/setup-show-GFARCWFB.js                    351.00 B
+ESM dist/instance-3KCKKU5E.js                      382.00 B
+ESM dist/engine-3J66TWO5.js                        40.53 KB
+ESM dist/brain-relationship-enrichment-DVLE62YR.js 30.05 KB
+ESM dist/project-health-MJJRAPKM.js                5.74 KB
+ESM dist/brain-index-health-TTJJ6NMU.js            893.00 B
+ESM dist/override-companion-pass-ODPKFKLJ.js       4.11 KB
+ESM dist/content-search-2XDVY5GA.js                26.49 KB
+ESM dist/parallel-indexer-XAK5QWZW.js              3.21 KB
+ESM dist/real-markdown-analyzer-AJGFIOOS.js        54.50 KB
+ESM dist/real-xml-analyzer-HWRPXYXA.js             117.72 KB
+ESM dist/real-vb-analyzer-XFDNCCFW.js              134.72 KB
+ESM dist/real-vba-analyzer-NZUF6X46.js             19.56 KB
+ESM dist/real-matlab-analyzer-6ABTRLSI.js          21.90 KB
+ESM dist/engine-NKXBEATL.js                        429.00 B
+ESM dist/real-toml-analyzer-VQ3KX7R7.js            33.96 KB
+ESM dist/taint-analyzer-72EHJQUW.js                8.02 KB
+ESM dist/real-graphql-analyzer-I6WZHK62.js         75.04 KB
+ESM dist/real-powershell-analyzer-2GY3FZCP.js      125.63 KB
+ESM dist/real-zig-analyzer-Y4NJAPOY.js             106.43 KB
+ESM dist/real-fsharp-analyzer-LXQFX4H4.js          119.12 KB
+ESM dist/real-protobuf-analyzer-OP7GJT5S.js        35.15 KB
+ESM dist/real-nim-analyzer-6LAQKXZ6.js             151.37 KB
+ESM dist/real-csharp-analyzer-V7DI7QAM.js          151.45 KB
+ESM dist/real-makefile-analyzer-JLSOGOEP.js        34.25 KB
+ESM dist/real-solidity-analyzer-K3AWVVLB.js        102.11 KB
+ESM dist/real-r-analyzer-6IPRVXWN.js               117.08 KB
+ESM dist/real-bash-analyzer-MDMHFR4X.js            104.04 KB
+ESM dist/real-groovy-analyzer-OPQBJMZT.js          110.93 KB
+ESM dist/real-objective-c-analyzer-V5MCVUAF.js     63.70 KB
+ESM dist/real-vue-analyzer-JZZRNNKA.js             111.59 KB
+ESM dist/real-hcl-analyzer-NMMTHNEW.js             30.27 KB
+ESM dist/real-svelte-analyzer-ISPKMLLP.js          97.58 KB
+ESM dist/real-elixir-analyzer-6NT7TSKU.js          139.99 KB
+ESM dist/real-erlang-analyzer-3ZVXFD6N.js          79.00 KB
+ESM dist/real-haskell-analyzer-ZXCOLPN7.js         122.83 KB
+ESM dist/real-clean-analyzer-UO2W637D.js           151.58 KB
+ESM dist/real-swift-analyzer-OVOTTVCH.js           113.02 KB
+ESM dist/real-clojure-analyzer-FBA3VYDE.js         126.90 KB
+ESM dist/real-julia-analyzer-O6Z3EMR3.js           102.56 KB
+ESM dist/real-dart-analyzer-6SFPRF26.js            202.63 KB
+ESM dist/real-go-analyzer-EAPFPBXY.js              214.38 KB
+ESM dist/real-scala-analyzer-KMOW63UW.js           154.04 KB
+ESM dist/chunk-OWISBAOF.js                         1.79 KB
+ESM dist/real-java-analyzer-NJWMITWZ.js            232.26 KB
+ESM dist/real-kotlin-analyzer-YGWI66NC.js          173.00 KB
+ESM dist/real-ruby-analyzer-C6FJWS25.js            151.53 KB
+ESM dist/chunk-PVC2AKU5.js                         2.47 KB
+ESM dist/real-python-analyzer-RXKOUJ2Y.js          259.48 KB
+ESM dist/real-lua-analyzer-FEMVJFEI.js             97.56 KB
+ESM dist/real-scss-analyzer-GGLD2KTZ.js            63.09 KB
+ESM dist/real-php-analyzer-NZIP6TSZ.js             306.14 KB
+ESM dist/real-json-analyzer-WBG2EFUF.js            74.67 KB
+ESM dist/chunk-2WXYNLBA.js                         1002.00 B
+ESM dist/real-perl-analyzer-UWX6C4QG.js            80.03 KB
+ESM dist/real-yaml-analyzer-UVQZLIDO.js            166.29 KB
+ESM dist/project-index-FCCJXJRB.js                 1.37 KB
+ESM dist/real-c-analyzer-KCCPLSWF.js               276.46 KB
+ESM dist/chunk-4Y3WGVEA.js                         51.87 KB
+ESM dist/real-cpp-analyzer-PKWBB3WQ.js             198.40 KB
+ESM dist/chunk-EWMWK7WN.js                         2.60 KB
+ESM dist/wasm-DMBHYFGA.js                          325.00 B
+ESM dist/real-rust-analyzer-B3RLGLXD.js            185.53 KB
+ESM dist/type-inference-JK2EZ66I.js                293.00 B
+ESM dist/real-sql-analyzer-FB3HL5CC.js             149.32 KB
+ESM dist/framework-intelligence-M5QUR7A3.js        35.72 KB
+ESM dist/real-typescript-analyzer-7SE5VDUD.js      341.00 B
+ESM dist/real-javascript-analyzer-GJOC3G5E.js      341.00 B
+ESM dist/chunk-R2GW4F6R.js                         410.00 B
+ESM dist/chunk-QQWBE5NK.js                         192.19 KB
+ESM dist/real-html-analyzer-4JB5THPU.js            73.96 KB
+ESM dist/chunk-UVGUYEXE.js                         359.36 KB
+ESM dist/real-css-analyzer-F3G5TLRF.js             333.00 B
+ESM dist/config-4Q6NF6TK.js                        181.00 B
+ESM dist/chunk-MXMK7XBS.js                         125.95 KB
+ESM dist/vector-binary-KOPSP6JS.js                 329.00 B
+ESM dist/openai-embed-DRWP56XV.js                  807.00 B
+ESM dist/engine-2CFQQ56F.js                        235.00 B
+ESM dist/language-detection-3KOORLBD.js            231.00 B
+ESM dist/index-space-XIJCYHW3.js                   255.00 B
+ESM dist/index-status-CHSB4SUE.js                  681.00 B
+ESM dist/store-O2MVBBFH.js                         971.00 B
+ESM dist/cli/index.js                              1.23 KB
+ESM dist/mcp/server.js                             8.98 KB
+ESM dist/chunk-T4W7TKYS.js                         85.63 KB
+ESM dist/index.js                                  4.56 KB
+ESM dist/chunk-XU3WC46K.js                         38.30 KB
+ESM dist/chunk-VL52PL2T.js                         2.35 KB
+ESM dist/chunk-24T2UUF7.js                         13.29 KB
+ESM dist/chunk-3CTFIJJB.js                         499.00 B
+ESM dist/chunk-MW7FVCW7.js                         6.75 KB
+ESM dist/chunk-S7GTKCQU.js                         10.74 KB
+ESM dist/chunk-7GYWVYWL.js                         95.44 KB
+ESM dist/chunk-J2AMDEHO.js                         4.45 KB
+ESM dist/chunk-GB7T4OJQ.js                         4.74 KB
+ESM dist/chunk-6OEC7LXY.js                         4.96 KB
+ESM dist/chunk-VUKZEQBA.js                         157.08 KB
+ESM dist/chunk-5ZH673JW.js                         54.97 KB
+ESM dist/chunk-FJY5GUH4.js                         84.09 KB
+ESM dist/chunk-ZYAMVPEE.js                         7.71 KB
+ESM dist/chunk-PN5TQXKI.js                         22.33 KB
+ESM dist/chunk-2CXLFJEE.js                         5.65 KB
+ESM dist/chunk-GEFFO6O2.js                         3.79 KB
+ESM dist/chunk-FTODCI6Y.js                         18.90 KB
+ESM dist/chunk-27FJH5QK.js                         24.87 KB
+ESM dist/chunk-YRAN7UPQ.js                         2.32 KB
+ESM dist/chunk-6JLFIUAG.js                         7.52 KB
+ESM dist/chunk-DYM4FQEE.js                         3.00 KB
+ESM dist/chunk-5ZSWVOWN.js                         11.94 KB
+ESM dist/chunk-XKNRDT2J.js                         27.35 KB
+ESM dist/lsp/server.js                             116.46 KB
+ESM dist/chunk-3RM3PMQD.js                         4.16 KB
+ESM dist/chunk-EDVSDQQM.js                         219.84 KB
+ESM dist/chunk-D7Z3NKCX.js                         12.54 KB
+ESM dist/chunk-YZMJSEWS.js                         994.00 B
+ESM dist/chunk-UUNHHX4M.js                         186.00 B
+ESM dist/chunk-XWQQLJJH.js                         101.15 KB
+ESM dist/chunk-ZH74CQQD.js                         33.64 KB
+ESM dist/chunk-N5EQXCZ2.js                         8.92 KB
+ESM dist/chunk-YJU3AKI2.js                         6.00 KB
+ESM dist/chunk-M6YX6LLZ.js                         86.17 KB
+ESM dist/chunk-JLXAXK2V.js                         3.84 KB
+ESM dist/chunk-STU47VLC.js                         19.55 KB
+ESM dist/chunk-TBJEPXW2.js                         1.26 KB
+ESM dist/chunk-6RA2AE53.js                         748.00 B
+ESM dist/pool-worker.js                            59.78 KB
+ESM dist/chunk-LXJVICWN.js                         3.07 KB
+ESM dist/chunk-KAET47ZL.js                         4.26 KB
+ESM dist/brain.sql-GLPRQKK2.js                     683.00 B
+ESM dist/chunk-KCDECRJY.js                         19.58 KB
+ESM dist/scoped-path-AD3EARIG.js                   241.00 B
+ESM dist/chunk-VNI2VWHY.js                         48.54 KB
+ESM dist/chunk-D2Q4Y47A.js                         2.12 KB
+ESM dist/analysis-exclusions-UFYJBR2P.js           919.00 B
+ESM dist/chunk-FHET3DPJ.js                         26.67 KB
+ESM dist/chunk-L5TDYKYK.js                         1.77 KB
+ESM dist/chunk-QANT6KXX.js                         5.78 KB
+ESM dist/chunk-TWZVNTMN.js                         19.83 KB
+ESM dist/chunk-R5U7XKVJ.js                         569.00 B
+ESM dist/chunk-WIALMJJC.js                         779.94 KB
+ESM dist/chunk-EOYJSAGJ.js                         685.62 KB
+ESM ⚡️ Build success in 958ms

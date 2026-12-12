@@ -1,0 +1,93 @@
+[brain] preparing the parallel worker pool (162 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:14:13] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:14:14] [parallel-indexer] project index built {"lang":"python","exts":".py","files":1,"types":2}
+[INFO] [20:14:14] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":160,"types":0}
+[INFO] [20:14:22] [parallel-indexer] worker pool complete {"files":162,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [20:14:22] [parallel-indexer] override companion (python): 2 owners, 0 file(s) re-analyzed, 0 reapplied, 0 confirmed, 0 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 0 unconfirmed id(s)
+  [1/10] resolving cross-file relationships…
+[INFO] [20:14:23] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+        EN-4 bindingBasis backfill: 6 contains + 1 structural
+  ✓ resolved in 857ms [plan=linear largest-intermediate=2402]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:14:23] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"b5e3bf2f","danglingSources":1760,"totalRelationships":2410}
+  enriching done 100%
+  ✅ Enriched 650 relationships (0 patterns) in 200ms
+        ⚠ context 100% of 650 reachable rows (1,760 sources dangle), 1,760 dangling sources, 1 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 57ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:14:23] [project-health] project health computed {"projectId":"b5e3bf2fcb56643fec574cdc2d240b14a773327a","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":3,"bottlenecks":0}
+  ✓ taint(2ms) + health(53ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 81ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 160 symbol(s), 0 package name(s) of 160 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1,611 row(s) of 1,611 symbol(s) in 58ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 25ms
+  ok: P4a the fixture is large enough to contain the defect (the population is production-shaped) census 965; a fixture this small cannot distinguish a bounded scan from an unbounded one
+  ok: P4b answering limit:500 costs no more than ~2x limit:2 (the page is sliced, not re-measured) limit:2 85 ms vs limit:500 110 ms -> ratio 1.30
+  ok: P4c the census does not move with the page size (a page-dependent census) [negative] limit:2 census 965 vs limit:500 census 965
+  ok: P4d a 1 ms ceiling returns without completing the scan budgeted 5 ms against unbudgeted 85 ms
+  ok: P4e the budgeted answer DECLARES that no candidate set was produced (not a silent zero) [negative] [scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso
+  ok: P4f timeBudgetMs:0 reports a COMPLETE scan, not a permanent partial [negative] [scan-budget: complete — the scan finished inside its 0 ms ceiling (no clock bound was requested), so the census is the whole candidate set]
+  ok: P4g timeBudgetMs -1 is refused by name (negative, not silently accepted) [negative] bb_patterns: timeBudgetMs must be a whole number >= 0 (got -1) — 0 means no clock bound
+  ok: P4g timeBudgetMs 1.5 is refused by name (fractional, not silently accepted) [negative] bb_patterns: timeBudgetMs must be a whole number >= 0 (got 1.5) — 0 means no clock bound
+  ok: P4g timeBudgetMs 10000000 is refused by name (oversized, not silently accepted) [negative] bb_patterns: timeBudgetMs 10000000 exceeds the maximum 600000 (10 minutes). A longer wall-clock ceiling is not a page bound and this tool wi
+  ok: P4k a 1 ms ceiling costs a small fraction of the unbudgeted scan (no ungated block) [negative] 1 ms ceiling 4 ms vs unbudgeted 85 ms (5%)
+  ok: P4l the budgeted answer names importResolution among the channels it did not run [scan-budget: PARTIAL — the 1 ms ceiling fired, so the census is a SAMPLE of the candidate set, not its size. Ran: none. Did NOT run: symbolUniverse, usageChannels, nameChannel, fileCoverage, callReso
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [20:14:25] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [20:14:25] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":3,"types":0}
+[INFO] [20:14:27] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+[INFO] [20:14:28] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":1,"pass":"deferred"}
+        EN-4 bindingBasis backfill: 2 contains + 0 structural
+  ✓ resolved in 56ms [plan=linear largest-intermediate=8]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [20:14:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"d82fad32","danglingSources":6,"totalRelationships":8}
+  enriching done 100%
+  ✅ Enriched 2 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 2 reachable rows (6 sources dangle), 6 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 6ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [20:14:28] [project-health] project health computed {"projectId":"d82fad329a568f406a11ab27b05e71d83d8c8396","complexityScore":95,"maintainabilityScore":77,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(7ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 14ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 1 row(s) — 0 specifier(s) name no indexed file, 1 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 8 row(s) of 8 symbol(s) in 9ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 4ms
+  ok: P4m0 the PATT-015 project produced a candidate page (a shared id would silently test another project) 2 candidate line(s)
+  ok: P4m a file consumed only through an import is not orphaned, where the relationship row carries no source (brain_import fallback) [negative] imported/a/leaf.ts cleared by the import channel
+  ok: P4n an UNIMPORTED file sharing the imported file's stem is still reported (the fallback resolves paths, not names) imported/b/leaf.ts still reported
+  ok: P4o the answer reports per-language CALL RESOLUTION, not only the census [call-resolution: typescript 100.0% (640/640) — every language shown resolves most of its references. Resolved/named usage edges BY THE SOURCE LANGUAGE - this BOUNDS one error source (edges the analyz
+  ok: P4p the call-resolution line states a rate or declares that none was measured (never silent) [call-resolution: typescript 100.0% (640/640) — every language shown resolves most of its references. Resolved/named usage edges BY THE SOURCE LANGUAGE - this B
+  ok: P4h the unbudgeted census is reproducible across calls first 965, later 965
+  ok: P4i0 the class page is non-empty (a filter that matches nothing cannot assert anything) 1 class line(s)
+  ok: P4i a class consumed only through its MEMBERS is not reported orphaned (the owner cascade) [negative] ColourSet cleared (a member was used)
+  ok: P4j a class whose only member usage is ITSELF is still reported (no self-suppression) SelfThing still reported (self-consumption is not usage)
+P4: VERIFIED (20/20 passed, 9 negatives)

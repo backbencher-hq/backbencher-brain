@@ -59,6 +59,7 @@ import type { ProjectID } from "../../project/schema"
 import type { OrphanOptions, PatternFinding, PatternReport } from "../contracts"
 import { makeProvenance } from "../evidence"
 import { isMinifiedOrVendorAsset } from "../../ast/analysis-exclusions"
+import { classifyFrameworkEntryPoint, describeFrameworkConventions } from "./framework-entry-points"
 
 const ENGINE = "orphans@intelligence"
 
@@ -1010,10 +1011,39 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     }, undefined)
     orderRefusalBuckets()
 
-    /** Every external name a CLEAN row is about, anchored or not. */
+    /**
+     * Every external name a CLEAN row is about, anchored or not — PATT-024: only
+     * where the row does NOT positively say it names no project declaration.
+     *
+     * The name channel used to clear on any occurrence of a bare name, so a prose
+     * line, a type annotation or a named argument could count as a consumer.
+     *
+     * THE RULE IS AN EXCLUSION, NOT A WHITELIST, and that distinction was measured
+     * rather than assumed. A whitelist of "call/constructor/selector/import only" was
+     * tried first and it dropped **55.7%** of the channel's names — including
+     * `identifier_usage`, `go_exported_identifier`, `go_channel_operation`,
+     * `instanceof_check` and `go_type_assertion` rows, which are REAL executable
+     * references the analyzer had already resolved. A rule that hides those restores
+     * the very false-orphan class this tool is being fixed for.
+     *
+     * What is left is the one thing the analyzer STATES as a negative:
+     * `localBinding: true` is its own stored proof that the row "can never name a
+     * project declaration" (parallel-indexer.ts:5115) — the same flag that made
+     * PATT-010 reject adding the enclosing callable. Excluding it drops **7.1%** of
+     * the channel's names (544 of 7,704 on bettercap) and cannot hide a real
+     * reference, because a row carrying that flag does not name one.
+     *
+     * DECLARED RESIDUAL: this does not catch every prose case PATT-012 listed. A
+     * comment or an i18n string that the analyzer never turned into a row was never
+     * in this channel at all (verified: a TS comment produces no relationship row),
+     * and a mention that DOES produce a row but records no position is KEPT, because
+     * absence of a flag is not evidence of prose. Closing the rest needs the analyzer
+     * to record the position, which is analyzer scope.
+     */
+    const NON_DECLARING_ROW_SQL = `(r.metadata IS NULL OR r.metadata NOT LIKE '%"localBinding":true%')`
     const externalRows = raw.prepare(
       `SELECT r.target_external AS ext FROM brain_relationship r INDEXED BY brain_rel_pattern_cover_idx ` +
-        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL ` +
+        `WHERE ${usageFilter} AND ${CLEAN_SQL} AND r.target_external IS NOT NULL AND ${NON_DECLARING_ROW_SQL} ` +
         `GROUP BY r.target_external`,
     ).all(BIND) as Array<{ ext: string }>
     // Every name a clean row RECORDS AS READ — the binding end of a compound
@@ -1586,6 +1616,16 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     belowMinConfidence: 0,
     usageUnresolved: 0,
     unreferencableByDesign: 0,
+    // PATT-023: files/symbols suppressed because a DECLARED framework convention
+    // says the framework invokes them. Not a heuristic and not silent: the
+    // per-convention tally is published in summary.frameworkEntryPoints.
+    frameworkEntryPoint: 0,
+  }
+  // Per-convention tally, so "a path rule hid 12 findings" is answerable by id.
+  const frameworkSuppressedByConvention = new Map<string, number>()
+  const noteFrameworkSuppression = (match: { id: string }): void => {
+    suppressed.frameworkEntryPoint++
+    frameworkSuppressedByConvention.set(match.id, (frameworkSuppressedByConvention.get(match.id) ?? 0) + 1)
   }
 
   // Path predicates are pure functions of the path; the scan evaluated them
@@ -1763,6 +1803,13 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     const used = usedByResolvedOrName || usedByImport
     if (used) continue
 
+    // PATT-023: a declaration INSIDE a framework-invoked file is invoked with that
+    // file. Next.js renders the default export of `app/x/page.tsx`; the component
+    // itself has no inbound edge, but the framework calls it. Evidence still wins:
+    // this runs only for a symbol the clearing channels above did not clear.
+    const fwSymMatch = classifyFrameworkEntryPoint(sym.file, false)
+    if (fwSymMatch) { noteFrameworkSuppression(fwSymMatch); continue }
+
     const rule = CLASS_LIKE_TYPES.has(sym.symbolType) ? "orphaned_class" : "orphaned_function"
     if (!rules.has(rule as any)) { suppressed.ruleNotRequested++; continue }
 
@@ -1865,6 +1912,12 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
 
       const referencedBySymbol = referencedFiles.has(file.id)
       if (referencedBySymbol || importedBySomething(file.id, file.relativePath)) continue
+
+      // PATT-023: the framework may be the only caller. A DECLARED convention
+      // (framework-entry-points.ts) says so; evidence beats convention, so this
+      // only fires when nothing referenced the file above.
+      const fwMatch = classifyFrameworkEntryPoint(file.relativePath, false)
+      if (fwMatch) { noteFrameworkSuppression(fwMatch); continue }
 
       // Evidence-derived. A file rule is only as trustworthy as the channels it
       // could consult: when the index records no imports at all (Erlang, Rust,
@@ -2007,6 +2060,34 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
       // discarded, so "the tool found nothing" is distinguishable from "the
       // tool suppressed everything it saw".
       suppressedByReason: suppressed,
+      // PATT-023: WHICH declared framework conventions suppressed a finding, how
+      // many each hid, and the published table so a reader can audit the rule
+      // rather than trust an opaque pattern. Declared even when empty, because
+      // "no convention fired" and "this build has no conventions" must differ.
+      // PATT-024: the name channel no longer clears on a row the analyzer itself
+      // states names no project declaration. The answer says what that means.
+      nameChannelPosition: {
+        rule: "exclude-rows-the-analyzer-marks-non-declaring",
+        excluded: ["localBinding:true"],
+        measuredOnBettercap: {
+          distinctNamesBefore: 7704,
+          distinctNamesAfter: 7160,
+          namesNoLongerClearing: 544,
+          fraction: 0.071,
+        },
+        whitelistRejected: {
+          why: "A whitelist of call/constructor/selector/import positions was tried first and dropped 55.7% of the channel's names, including identifier_usage, go_exported_identifier, go_channel_operation, instanceof_check and go_type_assertion rows that are REAL executable references. Hiding those restores the false-orphan class this tool is being fixed for, so the rule is an exclusion of what the index POSITIVELY denies, not a whitelist of what it happens to flag.",
+        },
+        note: "A name clears a candidate unless every row naming it carries `localBinding:true` — the analyzer's own stored proof that the row can never name a project declaration. Rows with no recorded position are KEPT: absence of a flag is not evidence of prose. DECLARED RESIDUAL: a comment or i18n string the analyzer never turned into a row was never in this channel at all, and closing the remaining prose shapes needs the analyzer to record the mention position (analyzer scope).",
+      },
+      frameworkEntryPoints: {
+        suppressed: suppressed.frameworkEntryPoint,
+        byConvention: Object.fromEntries([...frameworkSuppressedByConvention.entries()].sort((a, b) => a[0].localeCompare(b[0]))),
+        conventionsDeclared: describeFrameworkConventions(),
+        note: suppressed.frameworkEntryPoint > 0
+          ? `${suppressed.frameworkEntryPoint} declaration(s) were NOT reported as orphans because a DECLARED framework convention says the framework invokes them; the file or symbol has no project-level inbound edge by design. Each total is attributable to a convention id below.`
+          : `No declaration was suppressed by a framework convention on this scan. The declared table is still listed so a reader can see what WOULD be suppressed.`,
+      },
       // PATT-021: WHICH findings rest on the weak channel, and the measured error rate
       // of each class. A reader who knows that 94% of the page is ambiguous-name work
       // can treat it as a lead list; a reader told nothing cannot.
