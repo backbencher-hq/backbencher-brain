@@ -857,7 +857,14 @@ Handler `src/mcp/tools/bb_analyze/handler.ts` · descriptor `descriptor.ts` · d
 
 ### 2.9 · `bb_doc` — code `DOC` — **REOPENED 2026-12-11 (permanent owner `doc-lead`) — SWEEP FOUND 2**
 
-14 rows. The 2026-12-09 closure stood at 12/12 terminal (**10 VERIFIED, 1 WONTFIX, 1 WITHDRAWN**; DOC-010 FIXED+verified by the Lead). **Gate 5 was then re-opened and re-run as an INDEPENDENT sweep on 2026-12-11**, because *a closed section is a claim about the rows we FOUND, not proof that the tool is good*: it found **two real defects (DOC-013, DOC-014)**, both now VERIFIED RED-then-GREEN. The sweep also re-measured the properties the closure rests on and they hold — see the closure block below.
+14 rows. The 2026-12-09 closure stood at 12/12 terminal (**10 VERIFIED, 1 WONTFIX, 1 WITHDRAWN**; DOC-010 FIXED+verified by the Lead).
+
+**COMMIT ATTRIBUTION — recorded, not hidden.** This lane's work (DOC-013, DOC-014, the `docs/` and
+curation updates, and the sweep evidence) landed in `7fb44a50e`, a commit authored and messaged for
+another lane's javascript work. The content is intact in HEAD and byte-identical to what was
+measured; only the attribution is wrong, which is the §1.2 hazard the commit rule exists for.
+Cause: another lane staged its files and committed by pathspec inside the same window this lane
+staged its own, so its pathspec carried both. Nothing was lost and nothing was overwritten. **Gate 5 was then re-opened and re-run as an INDEPENDENT sweep on 2026-12-11**, because *a closed section is a claim about the rows we FOUND, not proof that the tool is good*: it found **two real defects (DOC-013, DOC-014)**, both now VERIFIED RED-then-GREEN. The sweep also re-measured the properties the closure rests on and they hold — see the closure block below.
 
 **DOC-010 — `limit` is monotone, and the root cause was deeper than a trim.** The budget path
 adapted to how far over budget each document started, so capacity was a function of the evidence set,
