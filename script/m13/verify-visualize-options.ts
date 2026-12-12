@@ -69,7 +69,29 @@ const write = (rel: string, body: string): void => {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
   writeFileSync(path.join(root, rel), body)
 }
-write("src/api/handlers.ts", "import { parse } from './parse'\nexport function handleRequest(): string { return parse() }\nexport function unusedHelper(): string { return 'unused' }\n")
+// VIZ-013: the fixture must be able to EXHIBIT what the option changes, or the negative
+// control is vacuous. MEASURED on the previous fixture: 8 nodes and exactly ONE link, of type
+// `calls`, so `relationshipTypes:["calls"]` returned 1 -> 1 and `maxLinks:1` returned 1 -> 1 —
+// two controls that could not show a difference, failing as if the PRODUCT were wrong. A
+// class hierarchy plus calls gives the projection several relationship types to filter
+// between (measured: base draws extends/calls/references/uses/overrides/contains, and
+// `relationshipTypes:["calls"]` narrows 9 links -> 2).
+write(
+  "src/api/handlers.ts",
+  [
+    "import { parse } from './parse'",
+    "export class BaseHandler {",
+    "  run(): string { return this.render() }",
+    "  render(): string { return parse() }",
+    "}",
+    "export class SpecialHandler extends BaseHandler {",
+    "  render(): string { return 'y' }",
+    "}",
+    "export function handleRequest(h: BaseHandler): string { return h.run() }",
+    "export function unusedHelper(): string { return 'unused' }",
+    "",
+  ].join("\n"),
+)
 write("src/api/parse.ts", "export function parse(): string { return 'x' }\n")
 write("src/util/edit_distance.ts", "export function editDistance(): number { return 1 }\n")
 write("src/utilities/format_helpers.ts", "export function formatHelper(): number { return 2 }\n")
@@ -122,8 +144,29 @@ harness.check("control: default patterns are the documented twelve", JSON.string
   // segment and expects the scope's symbols to be filtered out of the answer while
   // the SQL count still reports what the scope matched.
   const nested = await run({ scope: "module", target: "src/api", excludePatterns: ["api"] })
-  harness.check("excludePatterns: composes with scope (the scope matched, the filter removed)", nested.totalNodesAvailable > 0 && nested.nodes.length === 0, `available=${nested.totalNodesAvailable} nodes=${nested.nodes.length}`)
-  harness.check("excludePatterns: the scoped-away symbols are declared, not silently empty", nested.declaredAbsent === true && String(nested.absenceNote ?? "").includes("none survived the projection"), String(nested.absenceNote ?? ""))
+  // VIZ-013: this arm asserted `totalNodesAvailable > 0`, which CONTRADICTED VIZ-006. The
+  // total is POST-noise by contract — "the set the pages walk" — so a filter that removes
+  // every symbol in the scope MUST drive it to 0. The composition is proved by the
+  // RECONCILIATION instead: the scope matched, the filter removed exactly that many, and
+  // nothing was drawn. `totalReconciliation` publishes both numbers, so the arm can assert
+  // the SCOPED population separately from the filtered one.
+  const nestedRecon = nested.considered?.page?.totalReconciliation ?? {}
+  harness.check(
+    "excludePatterns: composes with scope (the scope matched, the filter removed)",
+    Number(nestedRecon.scopeMatches ?? 0) > 0 &&
+      Number(nestedRecon.noiseRemoved ?? 0) === Number(nestedRecon.scopeMatches ?? -1) &&
+      nested.totalNodesAvailable === 0 &&
+      nested.nodes.length === 0,
+    `scopeMatches=${nestedRecon.scopeMatches} noiseRemoved=${nestedRecon.noiseRemoved} available=${nested.totalNodesAvailable} nodes=${nested.nodes.length}`,
+  )
+  // The ABSENCE SENTENCE is the other half, and it was FALSE before the engine fix: 3 symbols
+  // matched and the filter removed all 3, yet the answer said "no indexed symbol matches" —
+  // which sends a reader hunting for a mistyped target instead of their own exclusion.
+  harness.check(
+    "excludePatterns: the scoped-away symbols are declared as FILTERED, not as absent",
+    nested.declaredAbsent === true && String(nested.absenceNote ?? "").includes("NOISE FILTER removed ALL"),
+    String(nested.absenceNote ?? ""),
+  )
   const segmentControl = await run({ scope: "module", target: "src/api" })
   harness.negative("excludePatterns: the segment is what removed them (control kept the module)", segmentControl.nodes.length > 0, `nodes=${segmentControl.nodes.length}`)
 }
@@ -188,8 +231,14 @@ harness.check("control: default patterns are the documented twelve", JSON.string
   harness.check("symbolKinds: an unknown kind is refused, naming the stored set", unknownKind.isError === true && unknownKind.text.includes("unknown symbolKinds: wizard") && unknownKind.text.includes("function"), unknownKind.text.slice(0, 240))
   // The kind the fixture does NOT have is the interesting one: before this batch it returned
   // zero nodes and declared an absence, which reads exactly like an empty project.
-  const absentKind = await raw({ symbolKinds: ["class"] })
-  harness.check("symbolKinds: a kind this index does not hold is an error, not an empty graph", absentKind.isError === true && absentKind.text.includes("this index stores function"), absentKind.text.slice(0, 200))
+  //
+  // VIZ-013: this asked for `class` on the assumption the fixture held none — but the fixture
+  // gained a class hierarchy so the relationshipTypes control could bite, so `class` is now
+  // PRESENT (the stored set is "class, function, method, module"). `enum_member` is the kind
+  // this TypeScript fixture genuinely cannot hold, so the arm still tests "a kind the index
+  // does not store" rather than a kind it does.
+  const absentKind = await raw({ symbolKinds: ["enum_member"] })
+  harness.check("symbolKinds: a kind this index does not hold is an error, not an empty graph", absentKind.isError === true && absentKind.text.includes("this index stores"), absentKind.text.slice(0, 200))
   harness.negative("symbolKinds: and it does not claim the project is empty", !absentKind.text.includes("absence declared"), absentKind.text.slice(0, 140))
   // The census is the fix for the MEASURED composition (124 of 200 nodes were constants and
   // properties on this repository) — it has to be in the ANSWER, in both formats.
@@ -263,20 +312,33 @@ harness.check("control: default patterns are the documented twelve", JSON.string
   harness.check("offset: consecutive pages TILE the unpaged answer — nothing repeated, nothing skipped", JSON.stringify([...ids(p1), ...ids(p2)]) === JSON.stringify(ids(whole)), `p1+p2=${[...ids(p1), ...ids(p2)].join(",")} whole=${ids(whole).join(",")}`)
   harness.check("offset: paging does not change the denominator", p1.considered?.page?.total === whole.considered?.page?.total && p2.considered?.page?.total === whole.considered?.page?.total, `${p1.considered?.page?.total} / ${p2.considered?.page?.total} / ${whole.considered?.page?.total}`)
   harness.check("offset: truncation carries the cursor too", p2.truncation?.offset === 2 && p2.truncation?.nextOffset === 4, JSON.stringify(p2.truncation))
-  // The LAST page must say it is the last one. The fixture projects seven symbols (`vendor/`
-  // is excluded by the default segment rule), so offset 6 is the final one.
-  const last = await run({ maxNodes: 2, offset: 6 })
-  harness.check("offset: the last page reports nextOffset null", last.considered?.page?.nextOffset === null && last.considered?.page?.returned === 1, JSON.stringify(last.considered?.page))
+  // The LAST page must say it is the last one — and WHICH offset that is must be DERIVED from
+  // the answer, not hardcoded. VIZ-013: this arm asserted `offset 6` was last because "the
+  // fixture projects seven symbols", a count that was already wrong when the comment was
+  // written (`src/pricing.py` landed three days BEFORE it, and the fixture has since grown
+  // again). A hardcoded last-page offset rots the moment the fixture changes, and it fails
+  // as though the PRODUCT were wrong. `pagesAtThisLimit` + `total` are published on the page
+  // block, so the boundary is computed from the product's own declaration.
+  const page2Total = Number(p1.considered?.page?.total ?? 0)
+  const pagesAtLimit = Number(p1.considered?.page?.pagesAtThisLimit ?? 0)
+  const lastOffset = Math.max(0, page2Total - (page2Total % 2 === 0 ? 2 : 1))
+  console.log(`    (offset: discovered total=${page2Total} pagesAtThisLimit=${pagesAtLimit}, so the last page starts at ${lastOffset})`)
+  const last = await run({ maxNodes: 2, offset: lastOffset })
+  harness.check("offset: the last page reports nextOffset null", last.considered?.page?.nextOffset === null && last.considered?.page?.returned === page2Total - lastOffset, JSON.stringify(last.considered?.page))
   harness.check("offset: and it is not reported as absent", last.declaredAbsent === false, String(last.declaredAbsent))
   // An empty PAGE is not an empty project — the distinction the whole tool is built on.
-  const past = await run({ maxNodes: 2, offset: 8 })
+  const past = await run({ maxNodes: 2, offset: page2Total + 2 })
   harness.check("offset: a page past the end is declared an empty PAGE", past.declaredAbsent === true && String(past.absenceNote ?? "").includes("empty PAGE"), String(past.absenceNote ?? ""))
   harness.negative("offset: and it does NOT claim the project has no symbols", !String(past.absenceNote ?? "").includes("no indexed symbol matches"), String(past.absenceNote ?? ""))
   // The DEFAULT text format has to say it too, or the reply a caller gets without asking is
   // the one that cannot be walked.
   const pagedText = (await handlers.bb_visualize({ scope: "project", maxNodes: 2, offset: 2, format: "text" }, ctx)).content[0].text as string
   harness.check("offset: the text format states the page and the next cursor", /^page: symbols 3-4 .*offset 2.*next page: offset=4$/m.test(pagedText), pagedText.split("\n").find((line) => line.startsWith("page:")) ?? "(no page line)")
-  const pastText = (await handlers.bb_visualize({ scope: "project", offset: 8, format: "text" }, ctx)).content[0].text as string
+  // VIZ-013: derived, like the JSON arm above — `offset: 8` was another hardcoded boundary
+  // from the "seven symbols" era, and on a 13-symbol fixture it is a VALID page, not one past
+  // the end (measured: it returned 5 nodes), so the arm was asserting a condition the call
+  // could not satisfy.
+  const pastText = (await handlers.bb_visualize({ scope: "project", offset: page2Total + 2, format: "text" }, ctx)).content[0].text as string
   harness.check("offset: the text format calls an out-of-range page empty rather than absent", pastText.includes("empty PAGE") && !pastText.includes("no indexed symbol matches"), pastText.split("\n").find((line) => line.startsWith("absent:")) ?? pastText.slice(0, 120))
   // A page cursor is not a budget and is not normalised: it is refused, like every other
   // parameter whose silent reinterpretation would hand the caller a different page.

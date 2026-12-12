@@ -1036,7 +1036,17 @@ export async function visualizeProject(projectId: string, request: Visualization
   // describes a defect in the projection rather than a caller who walked off the end.
   const absenceNote = declaredAbsent
     ? (totalNodesAvailable === 0
-      ? `no indexed symbol matches scope=${scope}${target ? ` target="${target}"` : ""}${request.languages?.length ? ` languages=[${request.languages.join(",")}]` : ""}${request.relationshipTypes?.length ? ` relationshipTypes=[${request.relationshipTypes.join(",")}]` : ""}${request.symbolKinds?.length ? ` symbolKinds=[${request.symbolKinds.join(",")}]` : ""} — absence declared, never guessed`
+      // THREE DIFFERENT FACTS, and they must not print the same sentence:
+      //   · scopeMatchTotal === 0            -> the scope itself matches nothing (true absence)
+      //   · scopeMatchTotal > 0, removed > 0 -> the scope MATCHED and the NOISE FILTER removed
+      //     all of it. Saying "no indexed symbol matches" here is FALSE — measured with
+      //     `scope:module target="src/api" excludePatterns:["api"]`, which reported
+      //     `scopeMatches 3, noiseRemoved 3` and then claimed nothing matched. A reader acting
+      //     on that sentence goes looking for the wrong thing (a mistyped target) instead of
+      //     the right one (their own exclusion), which is the same misattribution ASK-003 was.
+      ? (scopeMatchTotal > 0 && noiseExcluded.removed > 0
+        ? `${scopeMatchTotal} symbol(s) match scope=${scope}${target ? ` target="${target}"` : ""}, and the NOISE FILTER removed ALL of them (${Object.entries(noiseExcluded.byRule).map(([k, v]) => `${k}: ${v}`).join(", ")}) — the scope has symbols, your exclusion is what emptied it; drop that exclusion or narrow it`
+        : `no indexed symbol matches scope=${scope}${target ? ` target="${target}"` : ""}${request.languages?.length ? ` languages=[${request.languages.join(",")}]` : ""}${request.relationshipTypes?.length ? ` relationshipTypes=[${request.relationshipTypes.join(",")}]` : ""}${request.symbolKinds?.length ? ` symbolKinds=[${request.symbolKinds.join(",")}]` : ""} — absence declared, never guessed`)
       : offset > 0
         ? `offset ${offset} holds no drawable symbol, and the fetch had no rows of its own left to offer — this is an empty PAGE, not an empty project: ${totalNodesAvailable} symbol(s) match, so restart at an offset below ${totalNodesAvailable}`
         : `${totalNodesAvailable} symbol(s) match this query but none survived the projection — absence declared, never guessed`)
