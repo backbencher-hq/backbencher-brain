@@ -1,23 +1,16 @@
 {
   "schemaVersion": 1,
-  "status": "violations",
-  "currentCommit": "70813f28019935da5eb50934f41861438f46b907",
-  "scannedFiles": 171,
-  "regexUses": 905,
+  "status": "verified",
+  "currentCommit": "69098e9ffdcce938a6a28e746a47ae07b8dfb497",
+  "scannedFiles": 172,
+  "regexUses": 904,
   "allowlisted": 26,
   "baselinedDebt": 878,
-  "newUses": [
-    {
-      "file": "src/mcp/server.ts",
-      "kind": "literal",
-      "source": "/Cannot find module|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND/",
-      "line": 210
-    }
-  ],
+  "newUses": [],
   "staleAllow": [],
   "allowWithoutTest": [],
   "staleBaseline": [
     "src/intelligence/search/semantic-search.ts::literal::/^AND /"
   ],
-  "generatedAt": "2026-12-10T05:48:28.162Z"
+  "generatedAt": "2026-12-12T00:44:53.182Z"
 }
