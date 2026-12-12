@@ -419,17 +419,43 @@ function makeCitationId(parts: Array<string | number | undefined>): string {
 class FreshnessResolver {
   private readonly statuses: Map<string, DocCitation["freshness"]>
 
-  constructor(raw: any, projectId: string, fileIds: string[]) {
+  constructor(
+    private readonly raw: any,
+    private readonly projectId: string,
+    fileIds: string[],
+    /**
+     * A path for every file id this generation can cite. The batch constructor
+     * needs ids up front, but citations are created all over the generator —
+     * analysis findings, outliers, imports and test sources name files that are
+     * NOT in the documented scope — so the seed cannot enumerate them all. The
+     * path map lets `of()` resolve a late id on demand instead of inheriting
+     * `unknown` for a file the index knows perfectly well.
+     */
+    private readonly pathById: Map<string, string> = new Map(),
+  ) {
     this.statuses = new Map()
     const unique = [...new Set(fileIds.filter(Boolean))]
     if (!unique.length) return
-    const resolved = resolveRowsFreshnessDetailed(raw, projectId, unique.map((fileId) => ({ fileId })))
+    this.resolve(unique)
+  }
+
+  private resolve(fileIds: string[]): void {
+    const resolved = resolveRowsFreshnessDetailed(this.raw, this.projectId, fileIds.map((fileId) => ({ fileId })))
     for (const [fileId, status] of resolved.statuses) this.statuses.set(fileId, status as DocCitation["freshness"])
   }
 
-  /** Unknown when the id was not among the files this generation resolved. */
+  /**
+   * `unknown` only when the file genuinely cannot be placed: no id, or an id the
+   * store does not hold. A file the index holds is resolved even if it was not in
+   * the constructor seed, because `unknown` on it is not an honest absence — it is
+   * a citation carrying no verdict, which silently exempts it from
+   * `quality.references.stale`.
+   */
   of(fileId: string | undefined): DocCitation["freshness"] {
     if (!fileId) return "unknown"
+    const known = this.statuses.get(fileId)
+    if (known !== undefined) return known
+    this.resolve([fileId])
     return this.statuses.get(fileId) ?? "unknown"
   }
 }

@@ -31,15 +31,29 @@ const PROJECT_ID = "4c7590f1cba319aac298a50453c0ec440f2dc857"
 const DB = path.join(REPO, ".bbdata-readonly/projects", PROJECT_ID, "brain.db")
 const OUT_DIR = path.join(REPO, "validation/tools/bb_doc/work/sweep2")
 
+// A WIDE target set, not one sample per mode: a census that checks eight
+// documents can pass by luck, so every mode is exercised on SEVERAL targets of
+// different shapes (a one-line function, a long declaration, a file with and
+// without symbols, a nested module, an absent-feature target that must declare
+// its absence rather than manufacture facts).
 const MODES: Array<{ mode: string; target?: string }> = [
   { mode: "symbol", target: "ArpUpdate" },
   { mode: "symbol", target: "NewArpSpoofer" },
+  { mode: "symbol", target: "Run" },
+  { mode: "symbol", target: "Configure" },
   { mode: "file", target: "network/arp.go" },
+  { mode: "file", target: "modules/ble/ble_recon.go" },
+  { mode: "file", target: "main.go" },
   { mode: "module", target: "network" },
+  { mode: "module", target: "modules" },
   { mode: "feature", target: "session" },
+  { mode: "feature", target: "spoof" },
   { mode: "api", target: "http" },
+  { mode: "api", target: "modules" },
   { mode: "project" },
+  { mode: "project", target: "bettercap" },
   { mode: "coverage", target: "network" },
+  { mode: "coverage" },
 ]
 
 interface Census {
