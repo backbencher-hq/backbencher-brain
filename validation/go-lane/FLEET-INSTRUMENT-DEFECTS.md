@@ -148,3 +148,48 @@ Both defects are of one kind: **an instrument that cannot fail**. The nullable p
 confident zero; the unscoped query returns a confident number about the wrong population. Neither
 raises an error, and both look like a measurement. Every lane in this campaign runs a census, so
 both are worth the same warning.
+
+---
+
+## 3. THE SCOPING SURVEY EVERY LANE SHOULD RUN (added 2026-12-12)
+
+Finding one mis-scoped kind by hand is luck. This query finds ALL of them at once, and it was run
+on the live Go store. Read it as: **a kind whose rows are mostly another language's population is
+not a defect in that language.**
+
+```sql
+SELECT kind, edges, go_rows, ROUND(100.0*foreign_rows/edges,1) AS pct_foreign
+  FROM (SELECT r.relationship_type AS kind,
+               COUNT(*) AS edges,
+               SUM(CASE WHEN f.language = :lang THEN 1 ELSE 0 END) AS go_rows,
+               COUNT(*) - SUM(CASE WHEN f.language = :lang THEN 1 ELSE 0 END) AS foreign_rows
+          FROM brain_relationship r
+          JOIN brain_symbol s ON s.id = r.source_symbol_id
+          JOIN brain_file   f ON f.id = s.file_id
+         GROUP BY 1)
+ WHERE pct_foreign > 0 ORDER BY pct_foreign DESC;
+```
+
+### Result on the live Go store (405,994 rows)
+
+| kind | edges | go rows | % foreign | verdict |
+|---|---:|---:|---:|---|
+| **decorates** | 2,556 | **0** | **100.0** | NOT GO AT ALL — all javascript |
+| **part_of** | 106 | **0** | **100.0** | NOT GO AT ALL — scss 96, bash 9, make 1 |
+| **overrides** | 1,661 | **4** | **99.8** | Go's own cell is 4/4 at 100%; 1,653 javascript |
+| **extends** | 525 | 41 | **92.2** | mostly javascript (482) |
+| contains | 45,043 | 22,893 | 49.2 | mixed deliberately (containment is per document) |
+| uses | 95,294 | 76,933 | 19.3 | |
+| exports | 11,906 | 10,613 | 10.9 | |
+| mixes_in | 849 | 773 | 9.0 | |
+| calls | 120,142 | 110,886 | 7.7 | |
+| references | 47,339 | 45,172 | 4.6 | |
+| imports | 15,712 | 15,437 | 1.8 | |
+| instantiates | 30,020 | 29,818 | 0.7 | |
+
+Four kinds were mis-attributed to Go by a language-agnostic denominator: `decorates` (100%),
+`part_of` (100%), `overrides` (99.8%), `extends` (92.2%). Two of them — `decorates` and `part_of` —
+have **zero** Go rows, so no amount of work in `real-go-analyzer.ts` could ever have moved them.
+
+The rule to standardise: **before a lane accepts a per-kind defect, run this survey and confirm the
+kind is that language's population at all.** A kind at 0% is a census error, not an analyzer defect.
