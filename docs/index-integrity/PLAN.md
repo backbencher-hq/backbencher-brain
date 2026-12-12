@@ -101,3 +101,72 @@ survived two machine-level incidents (a full disk, and a 14-hour gap). Pushing i
   and the ten criteria are what matter.
 - **Not fabricate a Go package symbol** to close 5,119 rows. A pick among 117 equal candidates
   presented as a resolution is exactly the class of defect this campaign exists to remove.
+
+---
+
+# ARE WE DOING BETTER THAN THE PREVIOUS AGENT? — answered with numbers
+
+Two questions were asked: are we covering the WHOLE rather than a part, and do we cover the entire
+denominator. Both are answerable from the registry, not from opinion.
+
+## The denominator, side by side
+
+The previous campaign's defect was not laziness. It was that it published a wrong-rate over a
+*sample* of a language and never said so: **"javascript 4.61% wrong" was 108 wrong of 2,341 resolved
+rows, out of 54,587 edges, with 1,527 of those 2,341 UNVERIFIABLE.** Judged fraction: **1.49%**.
+
+| | previous campaign | this campaign |
+|---|---:|---:|
+| rows actually JUDGED (ok+wrong) | **2,341** (one language) | **1,252,325** (14 languages) |
+| multiple | 1x | **535x** |
+| UNVERIFIABLE counted as healthy | **yes**, 1,527 of 2,341 | **no**, excluded from the denominator |
+| rate published without its population | **yes** | **refused by contract** |
+| languages with a whole-population verdict | 1 | **14** |
+| edges in scope | 54,587 | 3,218,896 |
+
+## The per-language judged populations (registry, not memory)
+
+```
+typescript  665,633 decided      1 wrong    0.000%
+java        204,958              1          0.001%
+kotlin       99,968              0          0.000%
+c            93,871             62          0.066%
+go           93,131            756          1.005%
+csharp       30,135              1          0.003%
+solidity     26,962             34          0.128%
+rust         16,932              3          0.020%
+ruby          9,281            424          8.770%   <- worst honest rate in the fleet
+scala         6,928              1          0.015%
+swift         3,804             75          2.010%
+r               722              7          0.970%
+```
+
+**Fleet: 1,252,325 decided, 1,365 wrong, 0.109%.** Every one of those is a whole-population figure
+with its denominator stated, and every one passes the contract `edges = resolved + external +
+by_design + GAP`.
+
+## But the honest answer has two halves, and the second one matters
+
+**Better on the denominator: decisively.** 535x more rows judged, UNVERIFIABLE no longer counted as
+healthy, and the arithmetic now refuses to close if a bucket is missing.
+
+**NOT yet better on completeness of the work.** Three gaps I measured today rather than assumed:
+
+1. **Every store predates the guard build.** 778 rows are still counted `resolved` that the shipped
+   guards refuse (505 reflexive + 273 cross-file). TypeScript's row had **zero** guards applied when
+   this was measured — 65 reflexive + 62 `implements` self-edges sat in it as resolved.
+2. **TypeScript indexed 7,866 of 8,575 corpus files (91.7%).** The 709 missing are parse timeouts,
+   not a fragment — but they are a real 8.3% hole in the denominator and must be stated on the row.
+3. **Duplicate stores exist** (484 `brain.db` on disk). Kotlin has a 485,361-edge copy at
+   `.tmp-kverify/` against the 152,869-edge store in use — verified to be the SAME corpus
+   (144,288 vs 144,291 Kotlin edges), so the row is not understated, but the duplication is a trap
+   for anyone picking a store by size.
+
+## The distinction that decides whether we repeat the old failure
+
+The old campaign had a correct measurement of a slice and presented it as a language. Our risk is the
+same shape from the other direction: a correct *contract* over a population that is missing rows the
+code already knows are wrong.
+
+**So: no language gets certified until a store carries the guards.** That is Phase 1, and it is why
+the plan re-posts before it certifies.
