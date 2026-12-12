@@ -7,7 +7,7 @@ EDIT TOGETHER WHEN THIS CHANGES — src/mcp/tools/bb_doc/descriptor.ts, src/mcp/
 -->
 # `bb_doc`
 
-Generate read-only, evidence-backed documentation with resolvable citations and a freshness block over the cited files. Every mode emits its declared section set, an empty result is never reported as passing, and the output budget is enforced on the payload the caller receives: `quality.budget.estimatedTokens` is measured on the decorated answer, and `estimatedTokens * 4` is never smaller than what was sent. When the required sections cannot fit, the result says so rather than dropping one. `quality.references` counts the citations the answer EMITS (plus the `collected*` totals of everything gathered), so the stale/missing numbers match the Sources list. Supports symbol, file, module, feature, API, project, and documentation-coverage modes in Markdown or JSON. When the cited files are stale, the handler auto-refreshes exactly those files within the shared budget and regenerates the document; refresh=false opts out and answers from existing data with the freshness block. A module target that matches no indexed file is refused by name rather than answered with project-wide facts, and `limit`/`maxTokens` outside their ranges are refused rather than clamped.
+Generate read-only, evidence-backed documentation with resolvable citations and a freshness block over the cited files. Every mode emits its declared section set, an empty result is never reported as passing, and the output budget is enforced on the payload the caller receives: `quality.budget.estimatedTokens` is measured on the decorated answer, and `estimatedTokens * 4` is never smaller than what was sent. When the required sections cannot fit, the result says so rather than dropping one. `quality.references` counts the citations the answer EMITS (plus the `collected*` totals of everything gathered), so the stale/missing numbers match the Sources list. Supports symbol, file, module, feature, API, project, and documentation-coverage modes in Markdown or JSON. When the cited files are stale, the handler auto-refreshes exactly those files within the shared budget and regenerates the document; refresh=false opts out and answers from existing data with the freshness block. A `file` or `module` target that matches nothing the index holds is refused by name rather than answered with project-wide facts, and `limit`/`maxTokens` outside their ranges are refused rather than clamped.
 
 ## Contract
 
@@ -127,6 +127,7 @@ Generate read-only, evidence-backed documentation with resolvable citations and 
 - `limit` outside 1-100, or `maxTokens` outside 1-16000 — refused with the accepted range rather than clamped
 - `includeTests` on a mode that renders no test evidence (everything except `symbol` and `feature`)
 - A `module` target that matches no indexed file — refused by name, with the two directory forms it tried
+- A `file` target that matches no indexed file — refused by name, with the path forms it tried (repository-relative, absolute, bare name with and without extension)
 - An invalid `format`, `audience` or `detail` value (rejected by the registry validator with the accepted enum)
 - Unavailable indexed evidence
 

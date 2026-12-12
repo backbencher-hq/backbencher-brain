@@ -5153,6 +5153,29 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       isFieldAccess: true,
                       ...(cur?.type === "identifier" && head ? { receiverRoot: head } : {}),
                       ...(recvOwner ? { owner: recvOwner.type, ownerEvidence: recvOwner.evidence } : {}),
+                      // A REASON THAT SAYS "NOT TYPABLE" MUST ALSO CARRY THE WITHDRAWAL MARKER.
+                      //
+                      // THE `calls` arm below had this fix and this one did not. `resolveMemberTargetsByOwner`
+                      // (`member-owner-resolution.ts`) selects rows for withdrawal BY THE MARKER ALONE —
+                      // `javascriptUnresolvedReceiver = 1` — so a `uses` row that wrote only the reason
+                      // was left for the generic NAME MODEL to bind, exactly the outcome the reason
+                      // denies. This is the same defect the call arm's own comment records ("a row that
+                      // admits it is untyped must not be resolved by bare name"), one label over.
+                      //
+                      // MEASURED on the react store (`facebook/react` @ 6ff2574, 403,002 edges):
+                      // **4,368 JavaScript `uses` rows** carried `bindReason: receiver-type-unknown`
+                      // with the marker absent, and every one of them landed in INTERNAL_UNRESOLVED —
+                      // 75% of the 5,842-row JavaScript-attributable `uses` gap, and 26% of the
+                      // language's whole 16,740-row unexplained `uses` population. The marker is the
+                      // ONLY difference: the same rows already say why they cannot be bound.
+                      //
+                      // A host-global receiver does NOT get the marker. `document`/`window`/`console`
+                      // are claimed externally by `memberChainClaim` (`js-builtin-prototypes.ts`), and
+                      // withdrawing them here would delete a correct external claim to fix a gap that
+                      // is already decided — measured 204 rows, kept.
+                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)))
+                        ? {}
+                        : { javascriptUnresolvedReceiver: true }),
                       // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
                       // diagnosable as a `calls` one. MEASURED after the call site got its reasons:
                       // 328 unresolved `uses` rows in a 400-file draw still carried `-` in BOTH reason

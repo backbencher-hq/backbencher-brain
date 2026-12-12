@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_doc",
+  "status": "verified",
+  "sweepDate": "2026-12-11",
+  "corpus": {
+    "name": "bettercap",
+    "path": "<corpus-root>/bettercap",
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "files": 1981,
+    "note": "SampleApp is NOT reachable this session; no SampleApp figure is quoted as re-run."
+  },
+  "citationCensus": {
+    "instrument": "validation/tools/bb_doc/work/sweep2/citation-census.ts",
+    "method": "drives the REAL CLI (node bin/bb tool bb_doc), recomputes freshness independently from brain.db + stat + sha256; does not import the engine",
+    "documents": 8,
+    "citations": { "resolved": 138, "drifted": 2, "dangling": 0 },
+    "driftedBreakdown": {
+      "onFreshFile": 0,
+      "onStaleFile": 2,
+      "note": "both drifted citations are finding:god-class:modules/ble/ble_recon.go:21 on a file whose index row no longer matches disk; the answer marks that citation `stale` and the freshness block reports stale=1, so the drift is DECLARED, not silent"
+    },
+    "verdict": "PASS"
+  },
+  "freshnessVerification": {
+    "corpus": "workspace fixture validation/tools/bb_doc/work/fixtures/externalsrc (never the corpus itself)",
+    "cases": [
+      { "case": "unchanged", "expected": "fresh", "observed": "fresh=1 stale=0 missing=0 passed=true", "ok": true },
+      { "case": "mtime moved, content identical", "expected": "fresh (hash fallback)", "observed": "fresh=1 passed=true", "ok": true },
+      { "case": "content changed", "expected": "stale", "observed": "stale=1 passed=false, all 3 citations stale, staleClaims=3", "ok": true },
+      { "case": "file deleted", "expected": "missing", "observed": "missing=1 passed=false, all 3 citations missing", "ok": true }
+    ],
+    "verdict": "HONEST in all four states"
+  },
+  "openFindingForLead": {
+    "id": "candidate-SYS",
+    "where": "src/brain/freshness.ts:522 buildStalenessEnvelope",
+    "severity": "low",
+    "sharedFile": true,
+    "defect": "For scope.kind==='file' the remediation sentence is built as `${staleish} stale in this file` where staleish = stale + missing. A MISSING file (stale=0, missing=1) therefore renders '1 stale in this file'.",
+    "measured": "fixture lib.helper.cjs deleted -> freshness {fresh:0,stale:0,missing:1} with remediation '1 stale in this file — reads auto-refresh this file within budget...'",
+    "notFixedBy": "valued out of this lane's write scope (src/brain/freshness.ts is shared/Lead-owned); the counts themselves are correct, only the sentence's noun is wrong"
+  }
+}

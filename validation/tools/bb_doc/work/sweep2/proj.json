@@ -1,0 +1,617 @@
+{
+  "schemaVersion": "1",
+  "mode": "project",
+  "title": "project documentation",
+  "summary": "100 file(s) and 40 symbol(s) in scope, 94 cited claim(s) across 5 section(s) from 1115 source(s).",
+  "sections": [
+    {
+      "id": "architecture",
+      "heading": "Architecture",
+      "prose": "4 claims, 4 read directly from the index, resting on 3 sources (1 health).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "The index holds 1981 files, 55829 symbols, 112221 relationships and 1987 imports.",
+          "confidence": 1,
+          "citationIds": [
+            "health:index-totals"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "8 files carry recorded parser errors, so their symbols and bounds may be wrong.",
+          "confidence": 1,
+          "citationIds": [
+            "health:index-totals"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "xml: 1527 files, 29460 symbols.",
+          "confidence": 1,
+          "citationIds": [
+            "health:language:xml"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "yaml: 9 files, 12060 symbols.",
+          "confidence": 1,
+          "citationIds": [
+            "health:language:yaml"
+          ]
+        }
+      ],
+      "citations": [
+        "health:index-totals",
+        "health:language:xml",
+        "health:language:yaml"
+      ]
+    },
+    {
+      "id": "inventory",
+      "heading": "Inventory",
+      "prose": "4 claims, 4 read directly from the index, resting on 4 sources (1 symbol).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "property Command is exported from modules/api_rest/api_rest.go at line 162.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:modules/api_rest/api_rest.go:Command:162-162"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "property Value is exported from session/module_param.go at line 189.",
+          "confidence": 0.7,
+          "citationIds": [
+            "symbol:session/module_param.go:Value:189-189"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "constant Endpoint is exported from modules/graph/node.go at line 20.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:modules/graph/node.go:Endpoint:20-20"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "property Name is exported from caplets/caplet.go at line 27.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:caplets/caplet.go:Name:27-27"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:modules/api_rest/api_rest.go:Command:162-162",
+        "symbol:session/module_param.go:Value:189-189",
+        "symbol:modules/graph/node.go:Endpoint:20-20",
+        "symbol:caplets/caplet.go:Name:27-27"
+      ]
+    },
+    {
+      "id": "risks",
+      "heading": "Risks",
+      "prose": "4 claims, 4 read directly from the index, resting on 4 sources (1 finding).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "Finding Type 'Options' has 16 direct members (threshold 10). is open at warning severity in core/options.go:7.",
+          "confidence": 1,
+          "citationIds": [
+            "finding:god-class:core/options.go:7"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Finding Type 'RestAPI' has 27 direct members (threshold 10). is open at warning severity in modules/api_rest/api_rest.go:21.",
+          "confidence": 1,
+          "citationIds": [
+            "finding:god-class:modules/api_rest/api_rest.go:21"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Finding Type 'ArpSpoofer' has 25 direct members (threshold 10). is open at warning severity in modules/arp_spoof/arp_spoof.go:17.",
+          "confidence": 1,
+          "citationIds": [
+            "finding:god-class:modules/arp_spoof/arp_spoof.go:17"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Finding Type 'BLERecon' has 23 direct members (threshold 10). is open at warning severity in modules/ble/ble_recon.go:21.",
+          "confidence": 0.5,
+          "citationIds": [
+            "finding:god-class:modules/ble/ble_recon.go:21"
+          ]
+        }
+      ],
+      "citations": [
+        "finding:god-class:core/options.go:7",
+        "finding:god-class:modules/api_rest/api_rest.go:21",
+        "finding:god-class:modules/arp_spoof/arp_spoof.go:17",
+        "finding:god-class:modules/ble/ble_recon.go:21"
+      ]
+    },
+    {
+      "id": "documentation-map",
+      "heading": "Documentation map",
+      "prose": "4 claims, 4 read directly from the index, resting on 4 sources (1 symbol).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "module Makefile in Makefile at lines 1-53 is undocumented.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:Makefile:Makefile:1-53"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "constant TARGET in Makefile at lines 1-2 is undocumented.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:Makefile:TARGET:1-2"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "constant PACKAGES in Makefile at lines 2-3 is undocumented.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:Makefile:PACKAGES:2-3"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "constant PREFIX in Makefile at lines 3-4 is undocumented.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:Makefile:PREFIX:3-4"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:Makefile:Makefile:1-53",
+        "symbol:Makefile:TARGET:1-2",
+        "symbol:Makefile:PACKAGES:2-3",
+        "symbol:Makefile:PREFIX:3-4"
+      ]
+    },
+    {
+      "id": "dependencies",
+      "heading": "Dependencies",
+      "prose": "3 claims, 3 read directly from the index, resting on 3 sources (1 relationship).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "Makefile contains TARGET.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:Makefile:contains:1:Makefile:TARGET"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Makefile contains PACKAGES.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:Makefile:contains:2:Makefile:PACKAGES"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Makefile contains PREFIX.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:Makefile:contains:3:Makefile:PREFIX"
+          ]
+        }
+      ],
+      "citations": [
+        "relationship:Makefile:contains:1:Makefile:TARGET",
+        "relationship:Makefile:contains:2:Makefile:PACKAGES",
+        "relationship:Makefile:contains:3:Makefile:PREFIX"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "id": "relationship:Makefile:contains:1:Makefile:TARGET",
+      "kind": "relationship",
+      "path": "Makefile",
+      "lineStart": 1,
+      "relationshipType": "contains",
+      "evidence": "contains edge between Makefile and TARGET",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "relationship:Makefile:contains:2:Makefile:PACKAGES",
+      "kind": "relationship",
+      "path": "Makefile",
+      "lineStart": 2,
+      "relationshipType": "contains",
+      "evidence": "contains edge between Makefile and PACKAGES",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "relationship:Makefile:contains:3:Makefile:PREFIX",
+      "kind": "relationship",
+      "path": "Makefile",
+      "lineStart": 3,
+      "relationshipType": "contains",
+      "evidence": "contains edge between Makefile and PREFIX",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "health:index-totals",
+      "kind": "health",
+      "evidence": "Indexed totals: 1981 files, 55829 symbols, 112221 relationships",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "health:language:xml",
+      "kind": "health",
+      "evidence": "1527 xml files holding 29460 symbols",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "health:language:yaml",
+      "kind": "health",
+      "evidence": "9 yaml files holding 12060 symbols",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "finding:god-class:core/options.go:7",
+      "kind": "finding",
+      "path": "core/options.go",
+      "lineStart": 7,
+      "evidence": "warning finding: Type 'Options' has 16 direct members (threshold 10).",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "finding:god-class:modules/api_rest/api_rest.go:21",
+      "kind": "finding",
+      "path": "modules/api_rest/api_rest.go",
+      "lineStart": 21,
+      "evidence": "warning finding: Type 'RestAPI' has 27 direct members (threshold 10).",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "finding:god-class:modules/arp_spoof/arp_spoof.go:17",
+      "kind": "finding",
+      "path": "modules/arp_spoof/arp_spoof.go",
+      "lineStart": 17,
+      "evidence": "warning finding: Type 'ArpSpoofer' has 25 direct members (threshold 10).",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "finding:god-class:modules/ble/ble_recon.go:21",
+      "kind": "finding",
+      "path": "modules/ble/ble_recon.go",
+      "lineStart": 21,
+      "evidence": "warning finding: Type 'BLERecon' has 23 direct members (threshold 10).",
+      "freshness": "stale",
+      "confidence": 0.5
+    },
+    {
+      "id": "symbol:modules/api_rest/api_rest.go:Command:162-162",
+      "kind": "symbol",
+      "path": "modules/api_rest/api_rest.go",
+      "symbol": "Command",
+      "lineStart": 162,
+      "lineEnd": 162,
+      "evidence": "Exported property Command",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:session/module_param.go:Value:189-189",
+      "kind": "symbol",
+      "path": "session/module_param.go",
+      "symbol": "Value",
+      "lineStart": 189,
+      "lineEnd": 189,
+      "evidence": "Exported property Value",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "symbol:modules/graph/node.go:Endpoint:20-20",
+      "kind": "symbol",
+      "path": "modules/graph/node.go",
+      "symbol": "Endpoint",
+      "lineStart": 20,
+      "lineEnd": 20,
+      "evidence": "Exported constant Endpoint",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:caplets/caplet.go:Name:27-27",
+      "kind": "symbol",
+      "path": "caplets/caplet.go",
+      "symbol": "Name",
+      "lineStart": 27,
+      "lineEnd": 27,
+      "evidence": "Exported property Name",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:Makefile:Makefile:1-53",
+      "kind": "symbol",
+      "path": "Makefile",
+      "symbol": "Makefile",
+      "lineStart": 1,
+      "lineEnd": 53,
+      "evidence": "Indexed module Makefile",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:Makefile:TARGET:1-2",
+      "kind": "symbol",
+      "path": "Makefile",
+      "symbol": "TARGET",
+      "lineStart": 1,
+      "lineEnd": 2,
+      "evidence": "Indexed constant TARGET",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:Makefile:PACKAGES:2-3",
+      "kind": "symbol",
+      "path": "Makefile",
+      "symbol": "PACKAGES",
+      "lineStart": 2,
+      "lineEnd": 3,
+      "evidence": "Indexed constant PACKAGES",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:Makefile:PREFIX:3-4",
+      "kind": "symbol",
+      "path": "Makefile",
+      "symbol": "PREFIX",
+      "lineStart": 3,
+      "lineEnd": 4,
+      "evidence": "Indexed constant PREFIX",
+      "freshness": "fresh",
+      "confidence": 1
+    }
+  ],
+  "unknowns": [
+    {
+      "statement": "The scope contains more indexed files than the evidence limit allows; 1881 file(s) were not examined.",
+      "reason": "output-budget",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "The evidence limit selected 40 of 27789 indexed symbol(s) in this scope (at most twice the limit); the document describes the selection, not the whole set. Raise limit or narrow the target to widen it.",
+      "reason": "output-budget",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Syntax validity for modules/ui/ui/assets/fontawesome/scss/_icons.scss is unknown because the index recorded parser errors, so its symbols and byte bounds may be wrong.",
+      "reason": "not-observed",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Syntax validity for modules/ui/ui/assets/fontawesome/scss/_shims.scss is unknown because the index recorded parser errors, so its symbols and byte bounds may be wrong.",
+      "reason": "not-observed",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/http_proxy/http_proxy_base.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/dns_proxy/dns_proxy_base.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/ble/ble_recon.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/ble/ble_recon_test.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/https_server/https_server.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/dns_proxy/dns_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "Current source for modules/https_proxy/https_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 100 of 120 inventory items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 30 of 50 risks items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "risks"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 20 of 40 documentation map items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "documentation-map"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 873 of 893 dependencies items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "dependencies"
+    },
+    {
+      "statement": "10 more architecture item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "architecture"
+    },
+    {
+      "statement": "16 more inventory item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "inventory"
+    },
+    {
+      "statement": "16 more risks item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "risks"
+    },
+    {
+      "statement": "16 more documentation map item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "documentation-map"
+    },
+    {
+      "statement": "17 more dependencies item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "dependencies"
+    }
+  ],
+  "quality": {
+    "passed": true,
+    "scope": {
+      "declared": "not-applicable",
+      "passed": true,
+      "subjects": 0,
+      "copies": 0,
+      "copiesCapped": false,
+      "resolvedBy": "not-applicable"
+    },
+    "factuality": {
+      "passed": true,
+      "uncitedClaims": 0,
+      "unsupportedClaims": 0
+    },
+    "references": {
+      "passed": true,
+      "broken": 0,
+      "stale": 1,
+      "missing": 0,
+      "collectedStale": 78,
+      "collectedMissing": 0
+    },
+    "completeness": {
+      "passed": true,
+      "covered": 4,
+      "expected": 4,
+      "unknown": 20
+    },
+    "freshness": {
+      "passed": false,
+      "snapshot": "b756e9ab3101b3de5552deebd61ccb10",
+      "staleClaims": 78
+    },
+    "budget": {
+      "passed": true,
+      "estimatedTokens": 5015,
+      "maxTokens": 8000
+    },
+    "bounds": {
+      "perSection": 20,
+      "sections": [
+        {
+          "id": "architecture",
+          "available": 14,
+          "capped": 14,
+          "droppedForBudget": 10,
+          "emitted": 4
+        },
+        {
+          "id": "inventory",
+          "available": 120,
+          "capped": 20,
+          "droppedForBudget": 16,
+          "emitted": 4
+        },
+        {
+          "id": "risks",
+          "available": 50,
+          "capped": 20,
+          "droppedForBudget": 16,
+          "emitted": 4
+        },
+        {
+          "id": "documentation-map",
+          "available": 40,
+          "capped": 20,
+          "droppedForBudget": 16,
+          "emitted": 4
+        },
+        {
+          "id": "dependencies",
+          "available": 893,
+          "capped": 20,
+          "droppedForBudget": 17,
+          "emitted": 3
+        }
+      ]
+    },
+    "warnings": [
+      "1 of the listed source(s) are stale: the file changed after indexing",
+      "5 section(s) were trimmed to stay inside the output budget",
+      "1097 collected citation(s) were not emitted because no fact referred to them"
+    ]
+  },
+  "reference": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "projectPath": "<corpus-root>/bettercap",
+    "snapshotId": "b756e9ab3101b3de5552deebd61ccb10",
+    "generatedAt": "2026-12-12T01:43:07.008Z",
+    "indexVersion": "v1.0.0",
+    "schemaVersion": 1,
+    "sourceLanguage": "xml",
+    "canonicalPath": "project",
+    "slugs": [
+      "project"
+    ],
+    "tags": [
+      "project",
+      "developer",
+      "standard"
+    ],
+    "relatedReferences": [],
+    "diagrams": []
+  },
+  "freshness": {
+    "fresh": 7,
+    "stale": 1,
+    "missing": 0,
+    "staleRatio": 0.125,
+    "mode": "complete",
+    "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+    "passed": false
+  },
+  "autoRefresh": "auto-refresh disabled (BB_NO_AUTO_REFRESH or refresh=false)"
+}

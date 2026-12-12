@@ -228,15 +228,29 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
     throw error
   }
   let text = render(generated, { passed: true, estimatedTokens: PLACEHOLDER_TOKENS, maxTokens: requestedMaxTokens })
-  let measuredLast = Math.ceil(text.length / 4)
-  // Keep the reported figure an over-count: a rewrite can move the payload by a
-  // character, and `estimatedTokens * 4` must never be smaller than the payload.
-  let finalTokens = Math.max(measuredLast, Math.ceil(text.length / 4))
+  // The contract is about BYTES, so the measurement must be bytes.
+  //
+  // This measured `text.length` — UTF-16 code units — and the two agree on pure
+  // ASCII, which is why the invariant held on every case that happened to carry
+  // none of this tool's em-dashes (U+2014: one `length` unit, 3 UTF-8 bytes).
+  // MEASURED before the fix on bettercap `feature`/`session` markdown: 55
+  // em-dashes made the payload 11296 bytes while `length` implied 11186, and the
+  // published 2797 tokens claimed 11188 bytes — a caller who budgeted from the
+  // number the description guarantees was 108 bytes SHORT. 24 of 42
+  // mode x format x budget cases failed that way.
+  const bytesOf = (payload: string): number => Buffer.byteLength(payload, "utf8")
+  let finalTokens = Math.ceil(bytesOf(text) / 4)
   let passed = finalTokens <= requestedMaxTokens
   text = render(generated, { passed, estimatedTokens: finalTokens, maxTokens: requestedMaxTokens })
-  const rewritten = Math.ceil(text.length / 4)
-  if (rewritten > finalTokens) {
-    finalTokens = rewritten
+  // The render can change the payload's own size (it writes the token figure into
+  // the document), so measure what was ACTUALLY produced, not what was predicted.
+  // Two rounds settle it: the digits of the figure can grow the payload by a byte,
+  // and a third round is only needed if that byte crossed a 4-byte boundary, which
+  // the second round's own measurement already covers.
+  for (let round = 0; round < 3; round++) {
+    const needed = Math.ceil(bytesOf(text) / 4)
+    if (needed <= finalTokens) break
+    finalTokens = needed
     passed = finalTokens <= requestedMaxTokens
     text = render(generated, { passed, estimatedTokens: finalTokens, maxTokens: requestedMaxTokens })
   }

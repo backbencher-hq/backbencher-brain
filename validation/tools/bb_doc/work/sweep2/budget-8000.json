@@ -1,0 +1,577 @@
+{
+  "schemaVersion": "1",
+  "mode": "feature",
+  "title": "feature: session",
+  "summary": "18 file(s) and 20 symbol(s) in scope, 79 cited claim(s) across 4 section(s) from 494 source(s).",
+  "sections": [
+    {
+      "id": "entry-points",
+      "heading": "Entry points",
+      "prose": "5 claims, 5 read directly from the index, resting on 3 sources (1 symbol).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "property Session: session.Session is defined in modules/arp_spoof/arp_spoof_test.go at lines 110-110.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "Session is declared public.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "function NewSessionModule(name: string, s: *Session): SessionModule is defined in session/module.go at lines 51-66.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:session/module.go:NewSessionModule:51-66"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "NewSessionModule is declared public.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:session/module.go:NewSessionModule:51-66"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "struct SessionModule is defined in session/module.go at lines 33-45.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:session/module.go:SessionModule:33-45"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110",
+        "symbol:session/module.go:NewSessionModule:51-66",
+        "symbol:session/module.go:SessionModule:33-45"
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Flow",
+      "prose": "5 claims, 5 read directly from the index, resting on 5 sources (1 relationship).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "NewPacketProxy references Session.",
+          "confidence": 0.7,
+          "citationIds": [
+            "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "testSession references Session.",
+          "confidence": 0.7,
+          "citationIds": [
+            "relationship:modules/update/update_test.go:references:11:testSession:Session"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "injectPacket uses Session.",
+          "confidence": 0.7,
+          "citationIds": [
+            "relationship:modules/wifi/wifi_inject.go:uses:12:injectPacket:Session"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "AnyProxy mixes_in SessionModule.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:modules/any_proxy/any_proxy.go:mixes_in:14:AnyProxy:SessionModule"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "AnyProxy contains SessionModule.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:modules/any_proxy/any_proxy.go:contains:14:AnyProxy:SessionModule"
+          ]
+        }
+      ],
+      "citations": [
+        "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session",
+        "relationship:modules/update/update_test.go:references:11:testSession:Session",
+        "relationship:modules/wifi/wifi_inject.go:uses:12:injectPacket:Session",
+        "relationship:modules/any_proxy/any_proxy.go:mixes_in:14:AnyProxy:SessionModule",
+        "relationship:modules/any_proxy/any_proxy.go:contains:14:AnyProxy:SessionModule"
+      ]
+    },
+    {
+      "id": "components",
+      "heading": "Components",
+      "prose": "5 claims, 5 read directly from the index, resting on 5 sources (1 file).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "modules/any_proxy/any_proxy.go is an indexed go file with 189 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/any_proxy/any_proxy.go"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/api_rest/api_rest.go is an indexed go file with 312 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/api_rest/api_rest.go"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/api_rest/api_rest_controller.go is an indexed go file with 467 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/api_rest/api_rest_controller.go"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/api_rest/api_rest_test.go is an indexed go file with 811 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/api_rest/api_rest_test.go"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof.go is an indexed go file with 404 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/arp_spoof/arp_spoof.go"
+          ]
+        }
+      ],
+      "citations": [
+        "file:modules/any_proxy/any_proxy.go",
+        "file:modules/api_rest/api_rest.go",
+        "file:modules/api_rest/api_rest_controller.go",
+        "file:modules/api_rest/api_rest_test.go",
+        "file:modules/arp_spoof/arp_spoof.go"
+      ]
+    },
+    {
+      "id": "test-coverage",
+      "heading": "Test coverage",
+      "prose": "4 claims, 2 read directly from the index; 2 inferred because the index did not resolve the target, resting on 4 sources (1 test).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "Session has indexed test evidence in tls/tls_test.go, modules/any_proxy/any_proxy_test.go, modules/c2/c2_test.go, modules/can/can_test.go, modules/arp_spoof/arp_spoof_test.go, modules/ble/ble_recon_test.go, modules/api_rest/api_rest_test.go, modules/http_proxy/http_proxy_test.go, modules/ticker/ticker_test.go, modules/net_recon/net_recon_test.go.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:tls/tls_test.go"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "NewSessionModule has indexed test evidence in tls/tls_test.go, modules/arp_spoof/arp_spoof_test.go, modules/net_probe/net_probe_test.go, modules/net_recon/net_recon_test.go, modules/utils/view_selector_test.go, modules/zerogod/zerogod_test.go, modules/api_rest/stdout_restore_test.go, session/module_param_missing_test.go.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:tls/tls_test.go#2"
+          ]
+        },
+        {
+          "classification": "inferred",
+          "statement": "SessionModule is named in the test source modules/api_rest/stdout_restore_test.go, but no indexed relationship connects them.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:modules/api_rest/stdout_restore_test.go"
+          ]
+        },
+        {
+          "classification": "inferred",
+          "statement": "Session is named in the test source modules/any_proxy/any_proxy_test.go, but no indexed relationship connects them.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:modules/any_proxy/any_proxy_test.go"
+          ]
+        }
+      ],
+      "citations": [
+        "test:tls/tls_test.go",
+        "test:tls/tls_test.go#2",
+        "test:modules/api_rest/stdout_restore_test.go",
+        "test:modules/any_proxy/any_proxy_test.go"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "id": "file:modules/any_proxy/any_proxy.go",
+      "kind": "file",
+      "path": "modules/any_proxy/any_proxy.go",
+      "evidence": "Indexed file modules/any_proxy/any_proxy.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "file:modules/api_rest/api_rest.go",
+      "kind": "file",
+      "path": "modules/api_rest/api_rest.go",
+      "evidence": "Indexed file modules/api_rest/api_rest.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "file:modules/api_rest/api_rest_controller.go",
+      "kind": "file",
+      "path": "modules/api_rest/api_rest_controller.go",
+      "evidence": "Indexed file modules/api_rest/api_rest_controller.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "file:modules/api_rest/api_rest_test.go",
+      "kind": "file",
+      "path": "modules/api_rest/api_rest_test.go",
+      "evidence": "Indexed file modules/api_rest/api_rest_test.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "file:modules/arp_spoof/arp_spoof.go",
+      "kind": "file",
+      "path": "modules/arp_spoof/arp_spoof.go",
+      "evidence": "Indexed file modules/arp_spoof/arp_spoof.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110",
+      "kind": "symbol",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "symbol": "Session",
+      "symbolId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:Session:110",
+      "lineStart": 110,
+      "lineEnd": 110,
+      "evidence": "Indexed property Session",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "test:tls/tls_test.go",
+      "kind": "test",
+      "path": "tls/tls_test.go",
+      "evidence": "Test file references Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "symbol:session/module.go:NewSessionModule:51-66",
+      "kind": "symbol",
+      "path": "session/module.go",
+      "symbol": "NewSessionModule",
+      "symbolId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module.go:NewSessionModule:51",
+      "lineStart": 51,
+      "lineEnd": 66,
+      "evidence": "Indexed function NewSessionModule",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "test:tls/tls_test.go#2",
+      "kind": "test",
+      "path": "tls/tls_test.go",
+      "evidence": "Test file references NewSessionModule",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "symbol:session/module.go:SessionModule:33-45",
+      "kind": "symbol",
+      "path": "session/module.go",
+      "symbol": "SessionModule",
+      "symbolId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module.go:SessionModule:33",
+      "lineStart": 33,
+      "lineEnd": 45,
+      "evidence": "Indexed struct SessionModule",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "test:modules/api_rest/stdout_restore_test.go",
+      "kind": "test",
+      "path": "modules/api_rest/stdout_restore_test.go",
+      "evidence": "Test source references SessionModule",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "test:modules/any_proxy/any_proxy_test.go",
+      "kind": "test",
+      "path": "modules/any_proxy/any_proxy_test.go",
+      "evidence": "Test source references Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session",
+      "kind": "relationship",
+      "path": "modules/packet_proxy/packet_proxy_freebsd.go",
+      "lineStart": 11,
+      "relationshipType": "references",
+      "evidence": "references edge between NewPacketProxy and Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:modules/update/update_test.go:references:11:testSession:Session",
+      "kind": "relationship",
+      "path": "modules/update/update_test.go",
+      "lineStart": 11,
+      "relationshipType": "references",
+      "evidence": "references edge between testSession and Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:modules/wifi/wifi_inject.go:uses:12:injectPacket:Session",
+      "kind": "relationship",
+      "path": "modules/wifi/wifi_inject.go",
+      "lineStart": 12,
+      "relationshipType": "uses",
+      "evidence": "uses edge between injectPacket and Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:modules/any_proxy/any_proxy.go:mixes_in:14:AnyProxy:SessionModule",
+      "kind": "relationship",
+      "path": "modules/any_proxy/any_proxy.go",
+      "lineStart": 14,
+      "relationshipType": "mixes_in",
+      "evidence": "mixes_in edge between AnyProxy and SessionModule",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "relationship:modules/any_proxy/any_proxy.go:contains:14:AnyProxy:SessionModule",
+      "kind": "relationship",
+      "path": "modules/any_proxy/any_proxy.go",
+      "lineStart": 14,
+      "relationshipType": "contains",
+      "evidence": "contains edge between AnyProxy and SessionModule",
+      "freshness": "fresh",
+      "confidence": 1
+    }
+  ],
+  "unknowns": [
+    {
+      "statement": "Semantic candidate expansion was not requested (detail is not \"deep\"), so feature candidates are lexically discovered only. Pass detail: \"deep\" to add semantic candidates — it is an order of magnitude slower.",
+      "reason": "not-observed",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "Current source for modules/ble/ble_recon.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/dns_proxy/dns_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/https_proxy/https_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/https_server/https_server.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/zerogod/zerogod.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for Session and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for NewSessionModule and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for SessionModule and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for createMockSession and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for sessionRoute and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No indexed test relationship for sessionRoute, and no indexed test file names it.",
+      "reason": "not-observed",
+      "affectedSection": "test-coverage"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 20 of 40 entry points items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 252 of 272 flow items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "flow"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 38 of 58 components items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "15 more entry points item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "15 more flow item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "flow"
+    },
+    {
+      "statement": "15 more components item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "15 more test coverage item(s) were dropped to stay inside the 8000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "test-coverage"
+    }
+  ],
+  "quality": {
+    "passed": true,
+    "scope": {
+      "declared": "not-applicable",
+      "passed": true,
+      "subjects": 0,
+      "copies": 0,
+      "copiesCapped": false,
+      "resolvedBy": "not-applicable"
+    },
+    "factuality": {
+      "passed": true,
+      "uncitedClaims": 0,
+      "unsupportedClaims": 0
+    },
+    "references": {
+      "passed": true,
+      "broken": 0,
+      "stale": 0,
+      "missing": 0,
+      "collectedStale": 50,
+      "collectedMissing": 0
+    },
+    "completeness": {
+      "passed": true,
+      "covered": 4,
+      "expected": 4,
+      "unknown": 19
+    },
+    "freshness": {
+      "passed": false,
+      "snapshot": "b756e9ab3101b3de5552deebd61ccb10",
+      "staleClaims": 50
+    },
+    "budget": {
+      "passed": true,
+      "estimatedTokens": 5032,
+      "maxTokens": 8000
+    },
+    "bounds": {
+      "perSection": 20,
+      "sections": [
+        {
+          "id": "entry-points",
+          "available": 40,
+          "capped": 20,
+          "droppedForBudget": 15,
+          "emitted": 5
+        },
+        {
+          "id": "flow",
+          "available": 272,
+          "capped": 20,
+          "droppedForBudget": 15,
+          "emitted": 5
+        },
+        {
+          "id": "components",
+          "available": 58,
+          "capped": 20,
+          "droppedForBudget": 15,
+          "emitted": 5
+        },
+        {
+          "id": "test-coverage",
+          "available": 19,
+          "capped": 19,
+          "droppedForBudget": 15,
+          "emitted": 4
+        }
+      ]
+    },
+    "warnings": [
+      "4 section(s) were trimmed to stay inside the output budget",
+      "477 collected citation(s) were not emitted because no fact referred to them"
+    ]
+  },
+  "reference": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "projectPath": "<corpus-root>/bettercap",
+    "snapshotId": "b756e9ab3101b3de5552deebd61ccb10",
+    "generatedAt": "2026-12-12T01:49:10.450Z",
+    "indexVersion": "v1.0.0",
+    "schemaVersion": 1,
+    "sourceLanguage": "go",
+    "canonicalPath": "session",
+    "slugs": [
+      "feature",
+      "session"
+    ],
+    "tags": [
+      "feature",
+      "developer",
+      "standard"
+    ],
+    "relatedReferences": [],
+    "diagrams": []
+  },
+  "freshness": {
+    "fresh": 13,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": "",
+    "passed": true
+  }
+}

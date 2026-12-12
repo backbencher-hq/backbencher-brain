@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "1",
+  "mode": "symbol",
+  "title": "symbol: ArpUpdate",
+  "summary": "1 file(s) and 1 symbol(s) in scope, 9 cited claim(s) across 5 section(s) from 28 source(s).",
+  "sections": [
+    {
+      "id": "api",
+      "heading": "API",
+      "prose": "2 claims, 2 read directly from the index, resting on 1 source (1 symbol).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "function ArpUpdate(iface: string): (ArpTable, error) is defined in network/arp.go at lines 20-60.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:network/arp.go:ArpUpdate:20-60"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate is declared public.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:network/arp.go:ArpUpdate:20-60"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:network/arp.go:ArpUpdate:20-60"
+      ]
+    },
+    {
+      "id": "behavior",
+      "heading": "Behavior",
+      "prose": "2 claims, 2 read directly from the index, resting on 1 source (1 symbol). Read from the index and, where the index has none, from the comment block above the definition on disk.",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate is defined in network/arp.go at line 20, takes iface: string and returns (ArpTable, error).",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:network/arp.go:ArpUpdate:20-60"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate has a measured complexity of 6.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:network/arp.go:ArpUpdate:20-60"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:network/arp.go:ArpUpdate:20-60"
+      ]
+    },
+    {
+      "id": "dependencies",
+      "heading": "Dependencies",
+      "prose": "3 claims, 3 read directly from the index, resting on 3 sources (1 relationship). Edges are read from the graph; an edge whose target the index did not resolve is marked inferred.",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate references ArpTable.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:network/arp.go:references:20:ArpUpdate:ArpTable"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "network exports ArpUpdate.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:network/arp.go:exports:20:network:ArpUpdate"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate calls Lock.",
+          "confidence": 1,
+          "citationIds": [
+            "relationship:network/arp.go:calls:21:ArpUpdate:Lock"
+          ]
+        }
+      ],
+      "citations": [
+        "relationship:network/arp.go:references:20:ArpUpdate:ArpTable",
+        "relationship:network/arp.go:exports:20:network:ArpUpdate",
+        "relationship:network/arp.go:calls:21:ArpUpdate:Lock"
+      ]
+    },
+    {
+      "id": "tests",
+      "heading": "Tests",
+      "prose": "1 claim, 1 inferred because the index did not resolve the target, resting on 1 source (1 test).",
+      "facts": [
+        {
+          "classification": "inferred",
+          "statement": "ArpUpdate is named in the test source modules/net_recon/net_recon_test.go, but no indexed relationship connects them.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:modules/net_recon/net_recon_test.go"
+          ]
+        }
+      ],
+      "citations": [
+        "test:modules/net_recon/net_recon_test.go"
+      ]
+    },
+    {
+      "id": "limitations",
+      "heading": "Limitations",
+      "prose": "1 claim, 1 read directly from the index, resting on 1 source (1 symbol). What this document cannot say is stated here rather than filled in.",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "ArpUpdate has no indexed docstring, and this language uses a comment marker this tool's source reader does read, so the absence of documentation is a finding about the code.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:network/arp.go:ArpUpdate:20-60"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:network/arp.go:ArpUpdate:20-60"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "id": "symbol:network/arp.go:ArpUpdate:20-60",
+      "kind": "symbol",
+      "path": "network/arp.go",
+      "symbol": "ArpUpdate",
+      "symbolId": "4c7590f1cba319aac298a50453c0ec440f2dc857:network/arp.go:ArpUpdate:20",
+      "lineStart": 20,
+      "lineEnd": 60,
+      "evidence": "Indexed function ArpUpdate",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "test:modules/net_recon/net_recon_test.go",
+      "kind": "test",
+      "path": "modules/net_recon/net_recon_test.go",
+      "evidence": "Test source references ArpUpdate",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:network/arp.go:references:20:ArpUpdate:ArpTable",
+      "kind": "relationship",
+      "path": "network/arp.go",
+      "lineStart": 20,
+      "relationshipType": "references",
+      "evidence": "references edge between ArpUpdate and ArpTable",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "relationship:network/arp.go:exports:20:network:ArpUpdate",
+      "kind": "relationship",
+      "path": "network/arp.go",
+      "lineStart": 20,
+      "relationshipType": "exports",
+      "evidence": "exports edge between network and ArpUpdate",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "relationship:network/arp.go:calls:21:ArpUpdate:Lock",
+      "kind": "relationship",
+      "path": "network/arp.go",
+      "lineStart": 21,
+      "relationshipType": "calls",
+      "evidence": "calls edge between ArpUpdate and Lock",
+      "freshness": "fresh",
+      "confidence": 1
+    }
+  ],
+  "unknowns": [
+    {
+      "statement": "No docstring was indexed for ArpUpdate and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "behavior"
+    },
+    {
+      "statement": "The per-section evidence cap is 3 at detail \"standard\", so 22 of 25 dependencies items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "dependencies"
+    }
+  ],
+  "quality": {
+    "passed": true,
+    "scope": {
+      "declared": "single",
+      "passed": true,
+      "subjects": 1,
+      "copies": 1,
+      "copiesCapped": false,
+      "resolvedBy": "single-name"
+    },
+    "factuality": {
+      "passed": true,
+      "uncitedClaims": 0,
+      "unsupportedClaims": 0
+    },
+    "references": {
+      "passed": true,
+      "broken": 0,
+      "stale": 0,
+      "missing": 0,
+      "collectedStale": 0,
+      "collectedMissing": 0
+    },
+    "completeness": {
+      "passed": true,
+      "covered": 5,
+      "expected": 5,
+      "unknown": 2
+    },
+    "freshness": {
+      "passed": true,
+      "snapshot": "b756e9ab3101b3de5552deebd61ccb10",
+      "staleClaims": 0
+    },
+    "budget": {
+      "passed": true,
+      "estimatedTokens": 2275,
+      "maxTokens": 8000
+    },
+    "bounds": {
+      "perSection": 3,
+      "sections": [
+        {
+          "id": "api",
+          "available": 2,
+          "capped": 2,
+          "droppedForBudget": 0,
+          "emitted": 2
+        },
+        {
+          "id": "behavior",
+          "available": 2,
+          "capped": 2,
+          "droppedForBudget": 0,
+          "emitted": 2
+        },
+        {
+          "id": "dependencies",
+          "available": 25,
+          "capped": 3,
+          "droppedForBudget": 0,
+          "emitted": 3
+        },
+        {
+          "id": "tests",
+          "available": 1,
+          "capped": 1,
+          "droppedForBudget": 0,
+          "emitted": 1
+        },
+        {
+          "id": "limitations",
+          "available": 1,
+          "capped": 1,
+          "droppedForBudget": 0,
+          "emitted": 1
+        }
+      ]
+    },
+    "warnings": [
+      "23 collected citation(s) were not emitted because no fact referred to them"
+    ]
+  },
+  "reference": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "projectPath": "<corpus-root>/bettercap",
+    "snapshotId": "b756e9ab3101b3de5552deebd61ccb10",
+    "generatedAt": "2026-12-12T01:41:12.021Z",
+    "indexVersion": "v1.0.0",
+    "schemaVersion": 1,
+    "sourceLanguage": "go",
+    "canonicalPath": "ArpUpdate",
+    "slugs": [
+      "symbol",
+      "ArpUpdate"
+    ],
+    "tags": [
+      "symbol",
+      "developer",
+      "standard"
+    ],
+    "relatedReferences": [],
+    "diagrams": []
+  },
+  "freshness": {
+    "fresh": 2,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": "",
+    "passed": true
+  }
+}

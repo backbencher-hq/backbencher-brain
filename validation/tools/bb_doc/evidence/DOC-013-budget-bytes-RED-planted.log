@@ -1,0 +1,47 @@
+BUDGET-BYTE CONTRACT — resolved on the payload the caller receives
+corpus <corpus-root>/bettercap
+  ok: symbol/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  FAIL: symbol/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 694 => 2776 bytes, payload 2784 bytes (short by 8)
+  FAIL: symbol/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 1298 => 5192 bytes, payload 5236 bytes (short by 44)
+  ok: symbol/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: symbol/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: symbol/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: file/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  FAIL: file/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 763 => 3052 bytes, payload 3070 bytes (short by 18)
+  FAIL: file/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 2548 => 10192 bytes, payload 10307 bytes (short by 115)
+  ok: file/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: file/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  FAIL: file/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 7941 => 31764 bytes, payload 31766 bytes (short by 2)
+  ok: module/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  FAIL: module/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 905 => 3620 bytes, payload 3636 bytes (short by 16)
+  FAIL: module/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 2175 => 8700 bytes, payload 8806 bytes (short by 106)
+  ok: module/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: module/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  FAIL: module/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 7313 => 29252 bytes, payload 29254 bytes (short by 2)
+  FAIL: feature/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent — declared 1036 => 4144 bytes, payload 4145 bytes (short by 1)
+  FAIL: feature/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 1452 => 5808 bytes, payload 5831 bytes (short by 23)
+  FAIL: feature/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 2797 => 11188 bytes, payload 11296 bytes (short by 108)
+  ok: feature/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: feature/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  FAIL: feature/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 8075 => 32300 bytes, payload 32304 bytes (short by 4)
+  ok: api/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  FAIL: api/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 1482 => 5928 bytes, payload 5942 bytes (short by 14)
+  FAIL: api/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 2200 => 8800 bytes, payload 8861 bytes (short by 61)
+  ok: api/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: api/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  FAIL: api/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 5590 => 22360 bytes, payload 22361 bytes (short by 1)
+  FAIL: project/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent — declared 1207 => 4828 bytes, payload 4829 bytes (short by 1)
+  FAIL: project/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 1467 => 5868 bytes, payload 5881 bytes (short by 13)
+  FAIL: project/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 2779 => 11116 bytes, payload 11207 bytes (short by 91)
+  ok: project/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: project/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  FAIL: project/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 8016 => 32064 bytes, payload 32065 bytes (short by 1)
+  FAIL: coverage/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent — declared 645 => 2580 bytes, payload 2583 bytes (short by 3)
+  FAIL: coverage/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 869 => 3476 bytes, payload 3500 bytes (short by 24)
+  FAIL: coverage/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 1796 => 7184 bytes, payload 7277 bytes (short by 93)
+  ok: coverage/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  FAIL: coverage/json/maxTokens=4000: estimatedTokens*4 >= bytes sent — declared 2683 => 10732 bytes, payload 10734 bytes (short by 2)
+  FAIL: coverage/json/maxTokens=16000: estimatedTokens*4 >= bytes sent — declared 6596 => 26384 bytes, payload 26388 bytes (short by 4)
+
+BUDGET BYTES: 18/42 checks passed
+BUDGET BYTES: FAIL (24)

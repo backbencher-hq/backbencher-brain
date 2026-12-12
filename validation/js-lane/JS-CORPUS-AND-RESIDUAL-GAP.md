@@ -1,0 +1,231 @@
+# JAVASCRIPT — CORPUS COMPLETENESS AND THE RESIDUAL `uses`/`renders` GAP
+
+Author: JavaScript owner, resolution campaign round 2026-12-11.
+Store: `.tmp-js-lane/bb-react-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db`
+Corpus: `facebook/react` @ `6ff257439b3919fc8dcc643b635e09d62fa74d0e` (stored in the project row).
+
+Two questions were put to this lane: (A) is the corpus behind the published JS figure complete, and
+(B) what are the remaining genuinely-unexplained `uses`/`renders` rows and can the analyzer stop
+producing them.
+
+---
+
+## A. CORPUS COMPLETENESS — VERIFIED COMPLETE (99.6%), NOT A FRAGMENT
+
+### A.1 The premise I was given is false, and this is the first finding
+
+The brief stated: *"lodash on disk has 55 .js files; the real repo has ~1,000."*
+
+**lodash's complete git tree at HEAD has exactly 55 `.js` files.** Measured with git, not with a
+filesystem walk, so build output and `node_modules` are excluded by construction:
+
+```
+$ cd <corpus-root>/bb_tests/repositories/lodash
+$ git ls-tree -r HEAD --name-only | grep -c '\.js$'
+55
+$ git ls-tree -r HEAD --name-only | wc -l
+160
+$ git rev-parse HEAD
+a666ba591064c8011988275790ad7d625279f09c
+```
+
+The `.corpus/lodash` copy is byte-for-byte the same file set (`diff` of the two sorted file lists is
+empty). **There is no fragment. 55 IS lodash.** The "~1,000" figure most likely comes from the
+`lodash-es` per-method bundle, which does carry 644 `.js` files (measured at
+`<corpus-root>/paperclip/node_modules/.pnpm/lodash-es@4.17.23`) — that is a different distribution
+of the same library, not "the real repo".
+
+This matters because a blocker was proposed on a premise that does not hold. Fetching a larger lodash
+would have produced a different corpus, not a more complete one.
+
+### A.2 The store under measurement is React, and it is 99.6% complete
+
+The store is not lodash at all. Its project row names `https://github.com/facebook/react.git` at
+`6ff2574`, and the on-disk corpus `.corpus/react` is that exact commit.
+
+| measure | count |
+|---|---:|
+| JavaScript-family files in the React git tree (`*.js *.mjs *.cjs *.jsx`) | **3,913** |
+| JavaScript files in the store (`language='javascript'`) | **3,899** |
+| **indexed / present** | **99.64%** |
+| files in the git tree absent from the store | **14** |
+
+The 14 missing files are accounted for individually:
+
+- **10 are prebuilt/minified artifacts** — 8 × `fixtures/legacy-jsx-runtimes/react-*/cjs/*.min.js`
+  (908 bytes each) and 2 × `packages/scheduler/npm/umd/*.min.js`. They contain no authored source.
+- **4 are real authored source files, and they timed out** — the store's own status row records
+  `phase: parse, message: Timeout` for each, twice (initial run and retry), ending in
+  `Max retries exceeded`:
+
+  | file | lines | bytes |
+  |---|---:|---:|
+  | `packages/react-client/src/ReactFlightClient.js` | 5,830 | 192,042 |
+  | `packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js` | 7,251 | 244,327 |
+  | `packages/react-server/src/ReactFizzServer.js` | 6,844 | 234,497 |
+  | `packages/react-server/src/ReactFlightServer.js` | 7,057 | 242,344 |
+
+  These four are the only real coverage loss and it is **~2.5% of corpus bytes**, not a fragment.
+  They are a parse-timeout defect (large files), not a discovery defect: `processedFiles` equals
+  `totalFiles` (7,008) and the project row is `partial` only because of them plus `Worker crashed`
+  and `Max retries` entries.
+
+**VERDICT: the corpus is COMPLETE for any practical purpose (3,899/3,913 JS files, 99.64%).** The
+published JS figure is not a figure from a fragment. It was overstated 16x — but for the reason in
+`docs/index-integrity/OPEN-WORK.md` §15 (the instrument attributed the whole 403,002-edge store to
+JavaScript), not because the corpus was truncated. The four timeout files are a separate, real,
+small defect worth a follow-up; they are NOT a blocker to the numbers below.
+
+---
+
+## B. THE RESIDUAL GAP — WHAT IT IS AND WHAT I FIXED
+
+### B.1 Baseline, scoped to language (reconciles with ledger §15)
+
+Contract: `edges = resolved + external + by_design + GAP`. Computed over rows whose SOURCE file's
+`language = 'javascript'` — the fix from §15, now in `script/m14/axis-b-type-coverage.ts`.
+
+| kind | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| uses | 67,757 | 4,201 (6.2%) | 5,667 | 52,047 | **5,842** |
+| calls | 39,455 | 7,945 (20.1%) | 6,739 | 23,806 | 965 |
+| renders | 6,828 | 2,308 (33.8%) | 349 | 4,120 | **51** |
+| contains | 5,185 | 5,184 | 0 | 0 | 1 |
+| imports | 1,906 | 1,095 | 120 | 167 | 524 |
+| overrides | 1,720 | 1,720 | 0 | 0 | 0 |
+| extends | 1,484 | 1,190 | 18 | 267 | 9 |
+| instantiates | 196 | 95 | 41 | 39 | 21 |
+| references | 42 | 4 | 20 | 6 | 12 |
+| **TOTAL** | **124,573** | **23,742 (21.3%)** | **12,954** | **80,452** | **7,425** |
+
+114,388 of 124,573 rows (91.8%) are decided (`resolved + external + by_design`). My independent scoped
+computation reproduces the ledger's row exactly.
+
+### B.2 The `uses` GAP decomposes cleanly into three classes
+
+| class | rows | what it is |
+|---|---:|---|
+| **untyped-receiver, marker missing** | **4,437** | `bindReason: receiver-type-unknown` with no withdrawal marker — **a real analyzer defect, fixed below** |
+| host-global receiver | 82 | `console.timeStamp`, `window.search` — receiver is external but the MEMBER is not claimed |
+| no declaration anywhere | 1,352 | name is declared nowhere in the project (namespace imports, flow-typed names, typos) |
+
+The same split across `uses` + `renders` (5,893 residual rows):
+`receiver-type-unknown` 4,437 · no-reason 1,345 · host-global-receiver 82 · owner-member 29.
+
+### B.3 The defect I fixed: the `uses` arm wrote the reason but not the withdrawal marker
+
+`src/ast/member-owner-resolution.ts` withdraws a row's name binding when it carries
+`metadata.javascriptUnresolvedReceiver === true`. The **`calls`** emitter in
+`real-javascript-analyzer.ts` pairs its `receiver-type-unknown` reason with that marker (the file's own
+comment records this as a prior fix: *"a row that admits it is untyped must not be resolved by bare
+name"*). The **`uses` / read** emitter — the member-expression chain walk — wrote the same reason and
+**stopped**, so the withdrawal pass never saw it. The row declared "I could not type this receiver"
+and then sat in INTERNAL_UNRESOLVED forever.
+
+Measured on the store: **4,437 JavaScript rows** carried `bindReason: receiver-type-unknown` with the
+marker absent. Every one is in the GAP. The marker is the ONLY difference — the same rows already
+state why they cannot be bound.
+
+### B.4 The change
+
+Two files, the two JS analyzers (they are kept in lockstep; a fix in one only is a store that depends
+on which entry point ran):
+
+- `src/ast/real-javascript-analyzer.ts` (~line 5156)
+- `src/ast/premerge-js-analyzer.ts` (~line 4868)
+
+The member-expression `uses` emission now publishes `javascriptUnresolvedReceiver: true` on exactly
+the rows it already labels `receiver-type-unknown`, using the same predicate the reason uses:
+
+```ts
+...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)))
+  ? {}
+  : { javascriptUnresolvedReceiver: true }),
+```
+
+**A host-global receiver is deliberately EXCLUDED.** `document`/`window`/`console` are claimed
+externally by `memberChainClaim` (`src/ast/js-builtin-prototypes.ts`); marking them would route an
+already-decided external row into the withdrawal pass. Measured: 82 such rows in the gap (204 in the
+wider read population) — kept, not withdrawn.
+
+### B.5 WIRED AND MEASURED — controlled A/B, not asserted
+
+I ran the real analyzer over 60 files chosen by querying the store for files that contain these rows,
+once with the change and once with it stashed. Same 60 files, same 2,356 `uses` emissions:
+
+| | `receiver-type-unknown` rows | carrying the marker | coverage |
+|---|---:|---:|---:|
+| before (stashed) | 439 | **0** | 0.0% |
+| after | 439 | **439** | **100%** |
+
+Host-global receivers in the same sample: 49, with marker — before 0, after **0** (correctly excluded).
+
+Typecheck: `npx tsc --noEmit` reports no error in either changed file. (One unrelated pre-existing
+error in `src/intelligence/visualization/visualization-engine.ts` belongs to another lane's
+in-flight work and is not mine.)
+
+### B.6 Projected effect on this store
+
+`member-owner-resolution.ts` writes `withdrawn-unproven-receiver`, which the taxonomy
+(`src/ast/binding-policy-taxonomy.ts`) classifies as by-design. Moving 4,437 rows out of the GAP:
+
+| kind | GAP now | projected GAP | by_design now | projected |
+|---|---:|---:|---:|---:|
+| uses | 5,842 | **1,405** | 52,047 | 56,484 |
+| renders | 51 | 51 | 4,120 | 4,120 |
+| **javascript total** | **7,425** | **2,988** | **80,452** | **84,889** |
+
+Internal coverage 21.3% → **26.5%**; the GAP drops **60%** (7,425 → 2,988).
+
+**This is a projection, not a measurement.** It requires re-indexing the corpus so the analyzers run
+over it; the existing store predates the fix. I have not re-indexed — that is a ~30-minute pool run
+and the re-index is the next action, not something this document claims as done.
+
+### B.7 What remains, and why it is not a defect
+
+- **1,352 rows with no declaration anywhere in the project.** Verified: `0` of them name a symbol
+  declared in the same file AND `0` name one declared anywhere in the 66,773-symbol project. They are
+  namespace-import members (`domEvents.pointerdown` where `import * as domEvents`), Flow-typed names,
+  and genuine free variables. `import * as ns` is a **deliberate, documented refusal**
+  (`real-javascript-analyzer.ts` JD-J12: a namespace binds no symbol, so there is nothing to resolve
+  TO). A name list for these would be a false claim, not a fix.
+- **82 host-global-member rows.** `console.timeStamp`, `window.search`. The receiver IS external and
+  correctly claimed; the MEMBER is not on any closed list. `memberChainClaim` already gives the right
+  rule (claim a member when the receiver ROOT is a host global) — these are rows where the emission
+  path did not reach it, not a vocabulary gap. Small; recorded, not fixed this round.
+- **106 rows naming an ECMA-262 / WHATWG global absent from `HOST_GLOBALS`** (`Uint8Array` 18, `URL`
+  12, `TextDecoder` 7, `Headers` 7, `eval` 5, …). A closed-list extension with citations is possible
+  and cheap, but it buys ~1.8% of the gap and needs each entry justified by an official spec page;
+  recorded as scoped follow-up rather than rushed.
+
+---
+
+## C. THE OTHER DEFECT I FOUND AND DID NOT FIX (reported, not silently dropped)
+
+**922 of 3,888 React `.js` files (23.7%) fail the JavaScript grammar**, and 276 of those fail the
+TypeScript and TSX grammars too, so they fall back to tree-sitter error recovery. The existing
+`maybeFlowFallback` in `src/ast/engine.ts` rescues 455 (TS) + 191 (TSX) = 646 of them. Root causes I
+isolated for the residue, with reproducing inputs:
+
+1. **Numeric character references of 6+ digits break the JSX parser.** `&#128269;` (U+1F50D) parses
+   clean as `&#12345;` and fails at 6 digits; `&#x1F50D;` parses clean. Reproduced directly against
+   `wasm/tree-sitter-javascript.wasm` (grammar 0.23.1). This is a **grammar defect, not an analyzer
+   defect** — it is why `SearchBar.js` and `NotificationBell.js` index as files with ZERO symbols,
+   which in turn is why `SearchBar`/`NotificationBell` appear as unresolved `renders` targets.
+2. **A bare `&` inside a JSX attribute string** (`href="…&hl=en"`, `href="…&display=swap"`) fails
+   every grammar. A length-preserving repair rescues only 5 of 276, so this is not a one-line fix.
+
+I did **not** change the grammar or add a source rewrite pass. Rewriting source before parsing is a
+large correctness risk (it must be length-preserving to keep offsets valid) for 276 files that
+already degrade gracefully to error recovery. Recorded here as a scoped follow-up with its measured
+cause, rather than papered over.
+
+---
+
+## D. DIFF SUMMARY
+
+| file | change |
+|---|---|
+| `src/ast/real-javascript-analyzer.ts` | `uses` member-expression arm publishes `javascriptUnresolvedReceiver` on untyped-receiver rows (host-global receivers excluded) |
+| `src/ast/premerge-js-analyzer.ts` | the same change, kept in lockstep |
+| `script/m14/axis-b-type-coverage.ts` | **committed by lead as a40b2292d** — scoped per language via `brain_file.language`, and reads `binding-policy-taxonomy.ts` instead of a hand-written prefix list. My finding; the committed fix is the lead's. |

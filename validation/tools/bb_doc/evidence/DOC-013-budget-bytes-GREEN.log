@@ -1,0 +1,47 @@
+BUDGET-BYTE CONTRACT — resolved on the payload the caller receives
+corpus <corpus-root>/bettercap
+  ok: symbol/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: symbol/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: symbol/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: symbol/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: symbol/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: symbol/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: file/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: file/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: file/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: file/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: file/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: file/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: module/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: module/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: module/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: module/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: module/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: module/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: feature/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: feature/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: feature/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: feature/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: feature/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: feature/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: api/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: api/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: api/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: api/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: api/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: api/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: project/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: project/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: project/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: project/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: project/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: project/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: coverage/markdown/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: coverage/markdown/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: coverage/markdown/maxTokens=16000: estimatedTokens*4 >= bytes sent
+  ok: coverage/json/maxTokens=800: estimatedTokens*4 >= bytes sent
+  ok: coverage/json/maxTokens=4000: estimatedTokens*4 >= bytes sent
+  ok: coverage/json/maxTokens=16000: estimatedTokens*4 >= bytes sent
+
+BUDGET BYTES: 42/42 checks passed
+BUDGET BYTES: PASS — every declared figure covers the bytes actually sent

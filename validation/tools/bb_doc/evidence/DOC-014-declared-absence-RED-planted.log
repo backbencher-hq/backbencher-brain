@@ -1,0 +1,10 @@
+DECLARED ABSENCE — a target the index does not hold
+  FAIL: file target "no/such/file_zzz.go" is REFUSED as a missing file — answered instead: facts=-1 passed=?
+  FAIL: file target "totally_bogus_zz.go" is REFUSED as a missing file — answered instead: facts=-1 passed=?
+  FAIL: file target "zzz_absent_dir/file.go" is REFUSED as a missing file — answered instead: facts=-1 passed=?
+  ok: module target "no/such/dir_zzz" is REFUSED as a missing module
+  ok: module target "zzz_absent_module" is REFUSED as a missing module
+  ok: file mode still ANSWERS a file the index holds
+
+DECLARED ABSENCE: 3/6 checks passed
+DECLARED ABSENCE: FAIL (3)

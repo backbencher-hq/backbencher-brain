@@ -89,37 +89,37 @@
     {
       "mode": "symbol",
       "answered": true,
-      "bytes": 5816
+      "bytes": 4625
     },
     {
       "mode": "file",
       "answered": true,
-      "bytes": 13275
+      "bytes": 5900
     },
     {
       "mode": "module",
       "answered": true,
-      "bytes": 10887
+      "bytes": 4861
     },
     {
       "mode": "feature",
       "answered": true,
-      "bytes": 6680
+      "bytes": 4585
     },
     {
       "mode": "api",
       "answered": true,
-      "bytes": 14368
+      "bytes": 11644
     },
     {
       "mode": "project",
       "answered": true,
-      "bytes": 13525
+      "bytes": 7819
     },
     {
       "mode": "coverage",
       "answered": true,
-      "bytes": 9831
+      "bytes": 6523
     },
     {
       "refusal": "unknown mode",

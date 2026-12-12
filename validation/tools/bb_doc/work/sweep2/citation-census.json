@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "documents": 8,
+  "census": {
+    "resolved": 138,
+    "drifted": 2,
+    "dangling": 0,
+    "driftedFresh": 0,
+    "driftedStaleHonest": 2,
+    "details": [
+      "file:network/arp.go DRIFTED-ON-STALE-FILE finding:god-class:modules/ble/ble_recon.go:21: cited modules/ble/ble_recon.go:21 is BLANK, but the file changed after indexing and the answer marks it stale",
+      "project DRIFTED-ON-STALE-FILE finding:god-class:modules/ble/ble_recon.go:21: cited modules/ble/ble_recon.go:21 is BLANK, but the file changed after indexing and the answer marks it stale"
+    ]
+  },
+  "perMode": [
+    {
+      "label": "symbol:ArpUpdate",
+      "resolved": 15,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 15,
+      "freshnessAgree": 15,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 2,
+        "stale": 0,
+        "missing": 0,
+        "staleRatio": 0,
+        "mode": "complete",
+        "remediation": "",
+        "passed": true
+      }
+    },
+    {
+      "label": "symbol:NewArpSpoofer",
+      "resolved": 15,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 15,
+      "freshnessAgree": 15,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 3,
+        "stale": 0,
+        "missing": 0,
+        "staleRatio": 0,
+        "mode": "complete",
+        "remediation": "",
+        "passed": true
+      }
+    },
+    {
+      "label": "file:network/arp.go",
+      "resolved": 18,
+      "drifted": 1,
+      "dangling": 0,
+      "total": 19,
+      "freshnessAgree": 18,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 6,
+        "stale": 1,
+        "missing": 0,
+        "staleRatio": 0.14285714285714285,
+        "mode": "complete",
+        "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+        "passed": false
+      }
+    },
+    {
+      "label": "module:network",
+      "resolved": 19,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 19,
+      "freshnessAgree": 19,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 9,
+        "stale": 1,
+        "missing": 0,
+        "staleRatio": 0.1,
+        "mode": "complete",
+        "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+        "passed": false
+      }
+    },
+    {
+      "label": "feature:session",
+      "resolved": 17,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 17,
+      "freshnessAgree": 17,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 13,
+        "stale": 0,
+        "missing": 0,
+        "staleRatio": 0,
+        "mode": "complete",
+        "remediation": "",
+        "passed": true
+      }
+    },
+    {
+      "label": "api:http",
+      "resolved": 19,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 19,
+      "freshnessAgree": 19,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 1,
+        "stale": 1,
+        "missing": 0,
+        "staleRatio": 0.5,
+        "mode": "complete",
+        "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+        "passed": false
+      }
+    },
+    {
+      "label": "project",
+      "resolved": 17,
+      "drifted": 1,
+      "dangling": 0,
+      "total": 18,
+      "freshnessAgree": 14,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 7,
+        "stale": 1,
+        "missing": 0,
+        "staleRatio": 0.125,
+        "mode": "complete",
+        "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+        "passed": false
+      }
+    },
+    {
+      "label": "coverage:network",
+      "resolved": 18,
+      "drifted": 0,
+      "dangling": 0,
+      "total": 18,
+      "freshnessAgree": 18,
+      "freshnessDisagree": 0,
+      "freshnessDrift": [],
+      "block": {
+        "fresh": 1,
+        "stale": 1,
+        "missing": 0,
+        "staleRatio": 0.5,
+        "mode": "complete",
+        "remediation": "1 stale/missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)",
+        "passed": false
+      }
+    }
+  ],
+  "generatedAt": "2026-12-12T02:33:33.473Z"
+}

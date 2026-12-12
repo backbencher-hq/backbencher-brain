@@ -169,6 +169,11 @@ Evidence rules:
 - **`module` refuses rather than falls back.** A module target matching no indexed file is an
   error naming the directory-prefix forms tried. Answering with project-wide inventory would be a
   document about a different subject.
+- **`file` refuses on the same rule.** A file target the index does not hold is an error naming the
+  path forms tried (repository-relative, absolute, bare name with and without its extension).
+  Before this was enforced, `file` answered `no/such/file_zzz.go` with the project's risk inventory,
+  every fact labelled "(outside the documented scope)", and reported `passed: true` — a document
+  titled after one file describing others.
 - **`api` never invents a route.** A symbol reaches Endpoints on an authoritative route signal (a
   contract path, or a route/endpoint/controller type), or as a callable in a file the index marks
   as an HTTP framework. Framework attribution is a property of the FILE, so it places a symbol on
@@ -256,10 +261,17 @@ dropped citations, no-evidence); the gap inventory lives in `unknowns` and is no
 ## Output budget
 
 - The budget is enforced on the payload the caller receives, not on the engine's internal object.
-  The handler measures `Math.ceil(payload.length / 4)`, re-runs the engine with the measured
-  decoration overhead subtracted until the payload fits, and reports the measurement in
-  `quality.budget.estimatedTokens` with `maxTokens` echoing the request.
+  The handler measures `Math.ceil(Buffer.byteLength(payload, "utf8") / 4)`, re-runs the engine with
+  the measured decoration overhead subtracted until the payload fits, and reports the measurement
+  in `quality.budget.estimatedTokens` with `maxTokens` echoing the request.
   `estimatedTokens * 4` is never smaller than the payload sent.
+- **The measurement is BYTES, and it is measured after the render that writes the figure into the
+  document.** The payload this tool emits carries em-dashes (U+2014), which are one UTF-16 code
+  unit but three UTF-8 bytes; a measurement over `payload.length` therefore under-counted the
+  payload — measured on a `feature`/`session` Markdown document with 55 em-dashes, the declared
+  figure claimed 11188 bytes for a 11296-byte payload, 108 bytes short, and 24 of 42
+  mode × format × budget cases were short. Bytes are what the transport carries, so bytes are what
+  the number describes.
 - When the required sections cannot fit even at the smallest honest rendering, the result is
   returned with `budget.passed: false` and a shortfall unknown naming that rendering. It is never
   met by dropping a required section.
@@ -317,7 +329,8 @@ opt-in and the descriptor and pages say so.
 - Diagrams are not emitted. `includeDiagrams=true` records an honest `not-observed` unknown.
 - Examples are not emitted: `includeExamples=true` records an honest `not-observed` unknown. The
   engine does not mine code fences or synthesise calls.
-- `project` mode's target is metadata only; `module` mode refuses an unmatched directory.
+- `project` mode's target is metadata only; `module` refuses an unmatched directory, and `file`
+  refuses an unmatched path.
 - No source writes, network calls, or generated test files. The only write is the bounded,
   declared reindex of cited files.
 - Errors are structured (a named message with `isError: true`) and identify the mode, the option

@@ -26,6 +26,7 @@ export const curation: CuratedToolDocumentation = {
     "`limit` outside 1-100, or `maxTokens` outside 1-16000 — refused with the accepted range rather than clamped",
     "`includeTests` on a mode that renders no test evidence (everything except `symbol` and `feature`)",
     "A `module` target that matches no indexed file — refused by name, with the two directory forms it tried",
+    "A `file` target that matches no indexed file — refused by name, with the path forms it tried (repository-relative, absolute, bare name with and without extension)",
     "An invalid `format`, `audience` or `detail` value (rejected by the registry validator with the accepted enum)",
     "Unavailable indexed evidence",
   ],

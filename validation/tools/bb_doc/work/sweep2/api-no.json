@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "1",
+  "mode": "api",
+  "title": "api: zzz_nonexistent_qq",
+  "summary": "25 file(s) and 0 symbol(s) in scope, 5 cited claim(s) across 5 section(s) from 129 source(s). No indexed evidence was found for: Endpoints, Inputs and outputs, Errors, Examples.",
+  "sections": [
+    {
+      "id": "endpoints",
+      "heading": "Endpoints",
+      "prose": "Syntax validity for modules/ui/ui/assets/fontawesome/scss/_icons.scss is unknown because the index recorded parser errors, so its symbols and byte bounds may be wrong. No HTTP surface is indexed for this project: 0 API contract path(s), 0 route/endpoint/controller symbol(s), and 24 file(s) attributed to an HTTP framework holding 150 callable exported symbol(s). This tool will not infer an endpoint from a function's name.",
+      "facts": [],
+      "citations": []
+    },
+    {
+      "id": "inputs-outputs",
+      "heading": "Inputs and outputs",
+      "prose": "No endpoint is indexed, so there is no signature whose parameters or return type could be reported.",
+      "facts": [],
+      "citations": []
+    },
+    {
+      "id": "errors",
+      "heading": "Errors",
+      "prose": "The index has no table, column or symbol type that records a thrown, raised or returned error, so no error surface can be reported for any endpoint. This is a limit of what is indexed, not a finding that the code cannot fail. No error surface is asserted: an endpoint's failures are not inferable from its signature, and the index does not record them.",
+      "facts": [],
+      "citations": []
+    },
+    {
+      "id": "examples",
+      "heading": "Examples",
+      "prose": "No endpoint carries a docstring containing a call to itself and no indexed test names one, so no usage example can be quoted from cited source.",
+      "facts": [],
+      "citations": []
+    },
+    {
+      "id": "dependencies",
+      "heading": "Dependencies",
+      "prose": "5 claims, 5 read directly from the index, resting on 5 sources (1 import). Edges are read from the graph; an edge whose target the index did not resolve is marked inferred.",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof_test.go imports bytes as an external dependency.",
+          "confidence": 1,
+          "citationIds": [
+            "import:modules/arp_spoof/arp_spoof_test.go:bytes:4"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof_test.go imports fmt as an external dependency.",
+          "confidence": 1,
+          "citationIds": [
+            "import:modules/arp_spoof/arp_spoof_test.go:fmt:5"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof_test.go imports net, which is a file this project indexes.",
+          "confidence": 1,
+          "citationIds": [
+            "import:modules/arp_spoof/arp_spoof_test.go:net:6"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof_test.go imports sync, which is a file this project indexes.",
+          "confidence": 1,
+          "citationIds": [
+            "import:modules/arp_spoof/arp_spoof_test.go:sync:7"
+          ]
+        },
+        {
+          "classification": "extracted",
+          "statement": "modules/arp_spoof/arp_spoof_test.go imports testing as an external dependency.",
+          "confidence": 1,
+          "citationIds": [
+            "import:modules/arp_spoof/arp_spoof_test.go:testing:8"
+          ]
+        }
+      ],
+      "citations": [
+        "import:modules/arp_spoof/arp_spoof_test.go:bytes:4",
+        "import:modules/arp_spoof/arp_spoof_test.go:fmt:5",
+        "import:modules/arp_spoof/arp_spoof_test.go:net:6",
+        "import:modules/arp_spoof/arp_spoof_test.go:sync:7",
+        "import:modules/arp_spoof/arp_spoof_test.go:testing:8"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "id": "import:modules/arp_spoof/arp_spoof_test.go:bytes:4",
+      "kind": "import",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "lineStart": 4,
+      "evidence": "Import bytes",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "import:modules/arp_spoof/arp_spoof_test.go:fmt:5",
+      "kind": "import",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "lineStart": 5,
+      "evidence": "Import fmt",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "import:modules/arp_spoof/arp_spoof_test.go:net:6",
+      "kind": "import",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "lineStart": 6,
+      "evidence": "Import net",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "import:modules/arp_spoof/arp_spoof_test.go:sync:7",
+      "kind": "import",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "lineStart": 7,
+      "evidence": "Import sync",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "import:modules/arp_spoof/arp_spoof_test.go:testing:8",
+      "kind": "import",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "lineStart": 8,
+      "evidence": "Import testing",
+      "freshness": "fresh",
+      "confidence": 1
+    }
+  ],
+  "unknowns": [
+    {
+      "statement": "The scope contains more indexed files than the evidence limit allows; 1956 file(s) were not examined.",
+      "reason": "output-budget",
+      "affectedSection": "endpoints"
+    },
+    {
+      "statement": "Syntax validity for modules/ui/ui/assets/fontawesome/scss/_icons.scss is unknown because the index recorded parser errors, so its symbols and byte bounds may be wrong.",
+      "reason": "not-observed",
+      "affectedSection": "endpoints"
+    },
+    {
+      "statement": "Syntax validity for modules/ui/ui/assets/fontawesome/scss/_shims.scss is unknown because the index recorded parser errors, so its symbols and byte bounds may be wrong.",
+      "reason": "not-observed",
+      "affectedSection": "endpoints"
+    },
+    {
+      "statement": "Current source for modules/http_proxy/http_proxy_base.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "endpoints"
+    },
+    {
+      "statement": "The per-section evidence cap is 5 at detail \"standard\", so 99 of 104 dependencies items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "dependencies"
+    },
+    {
+      "statement": "No endpoint is indexed. This tool looked for an API contract path, a route, endpoint or controller symbol, and a callable symbol in a file the index attributes to an HTTP framework; the index holds 0 contract path(s), 0 route-ish symbol type(s), and 24 HTTP-attributed file(s) with 150 callable exported symbol(s). It will not infer an endpoint from a function's name.",
+      "reason": "not-indexed",
+      "affectedSection": "endpoints"
+    },
+    {
+      "statement": "No endpoint is indexed, so there is no signature whose parameters or return type could be reported.",
+      "reason": "not-indexed",
+      "affectedSection": "inputs-outputs"
+    },
+    {
+      "statement": "The index has no table, column or symbol type that records a thrown, raised or returned error, so no error surface can be reported for any endpoint. This is a limit of what is indexed, not a finding that the code cannot fail.",
+      "reason": "not-indexed",
+      "affectedSection": "errors"
+    },
+    {
+      "statement": "No endpoint carries a docstring containing a call to itself and no indexed test names one, so no usage example can be quoted from cited source.",
+      "reason": "not-indexed",
+      "affectedSection": "examples"
+    }
+  ],
+  "quality": {
+    "passed": true,
+    "scope": {
+      "declared": "not-applicable",
+      "passed": true,
+      "subjects": 0,
+      "copies": 0,
+      "copiesCapped": false,
+      "resolvedBy": "not-applicable"
+    },
+    "factuality": {
+      "passed": true,
+      "uncitedClaims": 0,
+      "unsupportedClaims": 0
+    },
+    "references": {
+      "passed": true,
+      "broken": 0,
+      "stale": 0,
+      "missing": 0,
+      "collectedStale": 25,
+      "collectedMissing": 0
+    },
+    "completeness": {
+      "passed": true,
+      "covered": 4,
+      "expected": 4,
+      "unknown": 9
+    },
+    "freshness": {
+      "passed": false,
+      "snapshot": "b756e9ab3101b3de5552deebd61ccb10",
+      "staleClaims": 25
+    },
+    "budget": {
+      "passed": true,
+      "estimatedTokens": 2577,
+      "maxTokens": 8000
+    },
+    "bounds": {
+      "perSection": 5,
+      "sections": [
+        {
+          "id": "endpoints",
+          "available": 0,
+          "capped": 0,
+          "droppedForBudget": 0,
+          "emitted": 0
+        },
+        {
+          "id": "inputs-outputs",
+          "available": 0,
+          "capped": 0,
+          "droppedForBudget": 0,
+          "emitted": 0
+        },
+        {
+          "id": "errors",
+          "available": 0,
+          "capped": 0,
+          "droppedForBudget": 0,
+          "emitted": 0
+        },
+        {
+          "id": "examples",
+          "available": 0,
+          "capped": 0,
+          "droppedForBudget": 0,
+          "emitted": 0
+        },
+        {
+          "id": "dependencies",
+          "available": 104,
+          "capped": 5,
+          "droppedForBudget": 0,
+          "emitted": 5
+        }
+      ]
+    },
+    "warnings": [
+      "124 collected citation(s) were not emitted because no fact referred to them"
+    ]
+  },
+  "reference": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "projectPath": "<corpus-root>/bettercap",
+    "snapshotId": "b756e9ab3101b3de5552deebd61ccb10",
+    "generatedAt": "2026-12-12T01:47:59.034Z",
+    "indexVersion": "v1.0.0",
+    "schemaVersion": 1,
+    "sourceLanguage": "yaml",
+    "canonicalPath": "zzz_nonexistent_qq",
+    "slugs": [
+      "api",
+      "zzz_nonexistent_qq"
+    ],
+    "tags": [
+      "api",
+      "developer",
+      "standard"
+    ],
+    "relatedReferences": [],
+    "diagrams": []
+  },
+  "freshness": {
+    "fresh": 1,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": "",
+    "passed": true
+  }
+}

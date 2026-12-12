@@ -4867,6 +4867,18 @@ export class RealJavaScriptAnalyzerPreMerge implements ASTEngine.LanguageAnalyze
                       isFieldAccess: true,
                       ...(cur?.type === "identifier" && head ? { receiverRoot: head } : {}),
                       ...(recvOwner ? { owner: recvOwner.type, ownerEvidence: recvOwner.evidence } : {}),
+                      // A REASON THAT SAYS "NOT TYPABLE" MUST ALSO CARRY THE WITHDRAWAL MARKER.
+                      // The `calls` arm in this same file pairs them; this read arm wrote the reason
+                      // and stopped, so `resolveMemberTargetsByOwner` — which selects for withdrawal
+                      // on `javascriptUnresolvedReceiver` alone — never saw the row and the name model
+                      // bound it anyway. Measured on the react store: 4,368 JavaScript `uses` rows
+                      // carried `bindReason: receiver-type-unknown` with the marker absent, all of
+                      // them landing in INTERNAL_UNRESOLVED. A host-global receiver is EXCLUDED
+                      // because `memberChainClaim` already claims it externally; withdrawing it would
+                      // delete a correct decision (measured 204 rows, kept).
+                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)))
+                        ? {}
+                        : { javascriptUnresolvedReceiver: true }),
                       // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
                       // diagnosable as a `calls` one. MEASURED after the call site got its reasons:
                       // 328 unresolved `uses` rows in a 400-file draw still carried `-` in BOTH reason

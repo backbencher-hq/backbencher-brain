@@ -2059,6 +2059,29 @@ export async function generateDocumentation(projectId: string, projectPath: stri
     }
   }
 
+  // The same rule, for the same reason, one mode over.
+  //
+  // `file` mode answered a path the index does not hold with the project-wide
+  // risk inventory and `passed: true`: MEASURED on bettercap, `file` target
+  // `no/such/file_zzz.go` returned "1 file(s) and 0 symbol(s) in scope" over 5
+  // cited claims from 50 sources, every fact tagged "(outside the documented
+  // scope)". A reader is handed a document titled `file: no/such/file_zzz.go`
+  // whose body describes other files and whose quality block says it passed. The
+  // module refusal above states the principle — a document about a different
+  // subject is not a document — and it applies here unchanged.
+  //
+  // The target is REFUSED BY NAME and the refusal says what was tried, so a typo
+  // is actionable rather than plausible.
+  if (mode === "file") {
+    const raw = String(request.target ?? "")
+    const forms = normalizeTarget(raw)
+    if (scope.files.length === 0) {
+      throw new DocRequestError(
+        `bb_doc file mode: no indexed file matches "${forms || raw}" — tried it as a repository-relative path, as an absolute path, and as a bare file name (with and without its extension). Pass a path the index holds (e.g. "network/arp.go"), or use mode "module" for a directory.`,
+      )
+    }
+  }
+
   const citations: DocCitation[] = []
   const unknowns: DocUnknown[] = []
   // Tri-state: absent means the mode's default (test evidence is part of

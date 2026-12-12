@@ -1,0 +1,329 @@
+{
+  "schemaVersion": "1",
+  "mode": "feature",
+  "title": "feature: session",
+  "summary": "18 file(s) and 20 symbol(s) in scope, 79 cited claim(s) across 4 section(s) from 494 source(s).",
+  "sections": [
+    {
+      "id": "entry-points",
+      "heading": "Entry points",
+      "prose": "1 claim, 1 read directly from the index, resting on 1 source (1 symbol).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "property Session: session.Session is defined in modules/arp_spoof/arp_spoof_test.go at lines 110-110.",
+          "confidence": 1,
+          "citationIds": [
+            "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110"
+          ]
+        }
+      ],
+      "citations": [
+        "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110"
+      ]
+    },
+    {
+      "id": "flow",
+      "heading": "Flow",
+      "prose": "1 claim, 1 read directly from the index, resting on 1 source (1 relationship).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "NewPacketProxy references Session.",
+          "confidence": 0.7,
+          "citationIds": [
+            "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session"
+          ]
+        }
+      ],
+      "citations": [
+        "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session"
+      ]
+    },
+    {
+      "id": "components",
+      "heading": "Components",
+      "prose": "1 claim, 1 read directly from the index, resting on 1 source (1 file).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "modules/any_proxy/any_proxy.go is an indexed go file with 189 lines.",
+          "confidence": 1,
+          "citationIds": [
+            "file:modules/any_proxy/any_proxy.go"
+          ]
+        }
+      ],
+      "citations": [
+        "file:modules/any_proxy/any_proxy.go"
+      ]
+    },
+    {
+      "id": "test-coverage",
+      "heading": "Test coverage",
+      "prose": "1 claim, 1 read directly from the index, resting on 1 source (1 test).",
+      "facts": [
+        {
+          "classification": "extracted",
+          "statement": "Session has indexed test evidence in tls/tls_test.go, modules/any_proxy/any_proxy_test.go, modules/c2/c2_test.go, modules/can/can_test.go, modules/arp_spoof/arp_spoof_test.go, modules/ble/ble_recon_test.go, modules/api_rest/api_rest_test.go, modules/http_proxy/http_proxy_test.go, modules/ticker/ticker_test.go, modules/net_recon/net_recon_test.go.",
+          "confidence": 0.7,
+          "citationIds": [
+            "test:tls/tls_test.go"
+          ]
+        }
+      ],
+      "citations": [
+        "test:tls/tls_test.go"
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "id": "file:modules/any_proxy/any_proxy.go",
+      "kind": "file",
+      "path": "modules/any_proxy/any_proxy.go",
+      "evidence": "Indexed file modules/any_proxy/any_proxy.go",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "symbol:modules/arp_spoof/arp_spoof_test.go:Session:110-110",
+      "kind": "symbol",
+      "path": "modules/arp_spoof/arp_spoof_test.go",
+      "symbol": "Session",
+      "symbolId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof_test.go:Session:110",
+      "lineStart": 110,
+      "lineEnd": 110,
+      "evidence": "Indexed property Session",
+      "freshness": "fresh",
+      "confidence": 1
+    },
+    {
+      "id": "test:tls/tls_test.go",
+      "kind": "test",
+      "path": "tls/tls_test.go",
+      "evidence": "Test file references Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    },
+    {
+      "id": "relationship:modules/packet_proxy/packet_proxy_freebsd.go:references:11:NewPacketProxy:Session",
+      "kind": "relationship",
+      "path": "modules/packet_proxy/packet_proxy_freebsd.go",
+      "lineStart": 11,
+      "relationshipType": "references",
+      "evidence": "references edge between NewPacketProxy and Session",
+      "freshness": "unknown",
+      "confidence": 0.7
+    }
+  ],
+  "unknowns": [
+    {
+      "statement": "Semantic candidate expansion was not requested (detail is not \"deep\"), so feature candidates are lexically discovered only. Pass detail: \"deep\" to add semantic candidates — it is an order of magnitude slower.",
+      "reason": "not-observed",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "Current source for modules/ble/ble_recon.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/dns_proxy/dns_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/https_proxy/https_proxy.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/https_server/https_server.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "Current source for modules/zerogod/zerogod.go cannot be confirmed: the file changed after indexing.",
+      "reason": "stale-evidence",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for Session and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for NewSessionModule and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for SessionModule and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for createMockSession and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No docstring was indexed for sessionRoute and none is present in the comment style this tool reads.",
+      "reason": "not-observed",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "No indexed test relationship for sessionRoute, and no indexed test file names it.",
+      "reason": "not-observed",
+      "affectedSection": "test-coverage"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 20 of 40 entry points items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 252 of 272 flow items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "flow"
+    },
+    {
+      "statement": "The per-section evidence cap is 20 at detail \"standard\", so 38 of 58 components items were not selected. The output budget may have shortened this further; it reports its own count.",
+      "reason": "output-budget",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "19 more entry points item(s) were dropped to stay inside the 2000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "entry-points"
+    },
+    {
+      "statement": "19 more flow item(s) were dropped to stay inside the 2000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "flow"
+    },
+    {
+      "statement": "19 more components item(s) were dropped to stay inside the 2000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "components"
+    },
+    {
+      "statement": "18 more test coverage item(s) were dropped to stay inside the 2000-token budget.",
+      "reason": "output-budget",
+      "affectedSection": "test-coverage"
+    },
+    {
+      "statement": "The required sections cannot fit inside 2000 tokens: the smallest honest rendering is 2039 tokens. Raise maxTokens (hard maximum 16000) or narrow the target.",
+      "reason": "output-budget",
+      "affectedSection": "entry-points"
+    }
+  ],
+  "quality": {
+    "passed": false,
+    "scope": {
+      "declared": "not-applicable",
+      "passed": true,
+      "subjects": 0,
+      "copies": 0,
+      "copiesCapped": false,
+      "resolvedBy": "not-applicable"
+    },
+    "factuality": {
+      "passed": true,
+      "uncitedClaims": 0,
+      "unsupportedClaims": 0
+    },
+    "references": {
+      "passed": true,
+      "broken": 0,
+      "stale": 0,
+      "missing": 0,
+      "collectedStale": 50,
+      "collectedMissing": 0
+    },
+    "completeness": {
+      "passed": true,
+      "covered": 4,
+      "expected": 4,
+      "unknown": 20
+    },
+    "freshness": {
+      "passed": false,
+      "snapshot": "b756e9ab3101b3de5552deebd61ccb10",
+      "staleClaims": 50
+    },
+    "budget": {
+      "passed": false,
+      "estimatedTokens": 2743,
+      "maxTokens": 2000
+    },
+    "bounds": {
+      "perSection": 20,
+      "sections": [
+        {
+          "id": "entry-points",
+          "available": 40,
+          "capped": 20,
+          "droppedForBudget": 19,
+          "emitted": 1
+        },
+        {
+          "id": "flow",
+          "available": 272,
+          "capped": 20,
+          "droppedForBudget": 19,
+          "emitted": 1
+        },
+        {
+          "id": "components",
+          "available": 58,
+          "capped": 20,
+          "droppedForBudget": 19,
+          "emitted": 1
+        },
+        {
+          "id": "test-coverage",
+          "available": 19,
+          "capped": 19,
+          "droppedForBudget": 18,
+          "emitted": 1
+        }
+      ]
+    },
+    "warnings": [
+      "4 section(s) were trimmed to stay inside the output budget",
+      "490 collected citation(s) were not emitted because no fact referred to them"
+    ]
+  },
+  "reference": {
+    "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+    "projectPath": "<corpus-root>/bettercap",
+    "snapshotId": "b756e9ab3101b3de5552deebd61ccb10",
+    "generatedAt": "2026-12-12T01:49:08.155Z",
+    "indexVersion": "v1.0.0",
+    "schemaVersion": 1,
+    "sourceLanguage": "go",
+    "canonicalPath": "session",
+    "slugs": [
+      "feature",
+      "session"
+    ],
+    "tags": [
+      "feature",
+      "developer",
+      "standard"
+    ],
+    "relatedReferences": [],
+    "diagrams": []
+  },
+  "freshness": {
+    "fresh": 4,
+    "stale": 0,
+    "missing": 0,
+    "staleRatio": 0,
+    "mode": "complete",
+    "remediation": "",
+    "passed": true
+  }
+}
