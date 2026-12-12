@@ -134,14 +134,37 @@ async function main(): Promise<void> {
     check("A3: bb_visualize names the RULE and reports its STATE separately (IMP-006)", viz?.summary?.byteBudgetRule === "payload-byte-budget" && typeof viz?.summary?.byteBudgetExhausted === "boolean" && viz?.summary?.byteBudgetExhausted === ((viz?.summary?.droppedRows ?? 0) > 0), JSON.stringify({ rule: viz?.summary?.byteBudgetRule, exhausted: viz?.summary?.byteBudgetExhausted }))
     check("A3-control: bb_visualize json keeps its nodes/links", Array.isArray(viz?.data?.nodes) && (viz?.data?.nodes?.length ?? 0) > 0 && Array.isArray(viz?.data?.links), JSON.stringify({ nodes: viz?.data?.nodes?.length }))
 
-    const analyzeText = (await raw("bb_analyze", { mode: "impact", target: "hub" })).text
-    const analyze = parse(analyzeText)
-    check("A4: bb_analyze mode=impact first top-level key is summary", summaryFirst(analyzeText), head(analyzeText, 80))
-    for (const bound of ["truncated", "truncationReason", "nodeBudget", "depthCap", "totalSymbols", "totalSymbolsIfKnown", "payloadBytes"]) {
-        check(`A4: bb_analyze-impact bound "${bound}" is inside head -c ${HEAD_BYTES}`, head(analyzeText).includes(`"${bound}"`))
-    }
-    check("A4: bb_analyze-impact names the RULE and reports its STATE separately (IMP-006)", analyze?.summary?.byteBudgetRule === "payload-byte-budget" && typeof analyze?.summary?.byteBudgetExhausted === "boolean" && analyze?.summary?.byteBudgetExhausted === ((analyze?.summary?.droppedRows ?? 0) > 0), JSON.stringify({ rule: analyze?.summary?.byteBudgetRule, exhausted: analyze?.summary?.byteBudgetExhausted }))
-    check("A4-control: bb_analyze impact keeps its counts", typeof analyze?.summary?.totalSymbols === "number" && analyze?.summary?.totalSymbols === analyze?.data?.totalSymbols, JSON.stringify({ summary: analyze?.summary?.totalSymbols, data: analyze?.data?.totalSymbols }))
+    // ═══ A4 —— RETIRED BY ANLZ-016, AND ITS REPLACEMENT IS THE SIBLING DOOR ═══
+    //
+    // This arm used to drive `bb_analyze {mode:"impact"}` and assert that its
+    // summary-first envelope carried the declared bounds (truncated, nodeBudget,
+    // depthCap, totalSymbols, payloadBytes, byteBudgetRule). ANLZ-016 RETIRED that
+    // mode: it duplicated `bb_impact`, which answers the same question with more of
+    // the answer. So the envelope this arm tested is now emitted by `bb_impact`
+    // alone — and `src/mcp/tools/bb_analyze/handler.ts` no longer calls
+    // `boundedResult` at all (its one call site was the retired mode; the import
+    // was left behind and has been removed).
+    //
+    // The coverage is NOT dropped, it moves: A1 already asserts the bb_impact arm
+    // of this same envelope, so a genuine break in the IMP-006 rule still fails
+    // here. What must ALSO hold, and is asserted below, is that the retired shape
+    // is refused rather than silently answered — otherwise this gate would pass by
+    // testing a door that no longer exists, which is the §0.3 defect of a gate that
+    // cannot fail.
+    const retiredAnalyze = await raw("bb_analyze", { mode: "impact", target: "hub" })
+    const retiredText = retiredAnalyze.text
+    check(
+      "A4: the retired bb_analyze impact mode is REFUSED and names bb_impact (ANLZ-016)",
+      /RETIRED/.test(retiredText) && /bb_impact/.test(retiredText),
+      head(retiredText, 160),
+    )
+    // A1 above already parses the bb_impact answer; reuse it rather than re-calling,
+    // so this control cannot drift from the arm it is controlling.
+    check(
+      "A4-control: the surviving bb_impact door still carries the IMP-006 envelope",
+      impact?.summary?.byteBudgetRule === "payload-byte-budget" && typeof impact?.summary?.payloadBytes === "number",
+      JSON.stringify({ rule: impact?.summary?.byteBudgetRule, payloadBytes: impact?.summary?.payloadBytes }),
+    )
 
     // ═══ B. BYTE BUDGET — mechanism, unit-tested with an oversized payload ═══
     check("B1: shared exports one bounded envelope helper", typeof shared.boundedResult === "function" && typeof shared.PAYLOAD_BUDGET_BYTES === "number", JSON.stringify({ helper: typeof shared.boundedResult, budget: shared.PAYLOAD_BUDGET_BYTES }))
@@ -166,7 +189,34 @@ async function main(): Promise<void> {
       const tight = parse(tightText)
       check("B2: a forced tiny byte budget truncates a real graph answer", tight?.summary?.truncated === true && /payload-byte-budget-exhausted/.test(String(tight?.summary?.truncationReason)), JSON.stringify({ truncated: tight?.summary?.truncated, reason: tight?.summary?.truncationReason }))
       check("B2: the byte cut is declared in the first 4 KB", head(tightText).includes("payload-byte-budget-exhausted") && head(tightText).includes("\"payloadBytes\""))
-      check("B2: the declared returned counts equal the rows returned after the cut", tight?.summary?.totalCallers === (tight?.data?.callers?.length ?? -1) && tight?.summary?.totalCallees === (tight?.data?.callees?.length ?? -1) && tight?.summary?.returnedEdges === (tight?.data?.callers?.length ?? 0) + (tight?.data?.callees?.length ?? 0), JSON.stringify({ totalCallers: tight?.summary?.totalCallers, rows: tight?.data?.callers?.length, totalCallees: tight?.summary?.totalCallees, returnedEdges: tight?.summary?.returnedEdges }))
+      // B2 — WHICH COUNT IS WHICH. This assertion used to require
+      // `totalCallers === data.callers.length`, i.e. that the TOTAL and the RETURNED
+      // page be the same number. W20 (a30de7027) deliberately split them: the engine
+      // publishes the total it counted, and the returned page keeps its own name
+      // (`returnedCallers`/`returnedCallees`/`returnedEdges`), because they answer
+      // different questions. Under a forced 4 KB budget the difference is the whole
+      // point: the total is 166 while the page is 0, and that IS the honest report of
+      // a truncation. The gate was written AFTER W20 landed but encoded the pre-W20
+      // identity, so it could never pass once the budget actually cut rows.
+      //
+      // What must hold instead: the RETURNED fields must equal the rows delivered,
+      // and the TOTAL must be a declared upper bound that the page never exceeds.
+      check(
+        "B2: the declared RETURNED counts equal the rows delivered after the cut",
+        tight?.summary?.returnedCallers === (tight?.data?.callers?.length ?? -1) &&
+          tight?.summary?.returnedCallees === (tight?.data?.callees?.length ?? -1) &&
+          tight?.summary?.returnedEdges === (tight?.data?.callers?.length ?? 0) + (tight?.data?.callees?.length ?? 0),
+        JSON.stringify({ returnedCallers: tight?.summary?.returnedCallers, rows: tight?.data?.callers?.length, returnedCallees: tight?.summary?.returnedCallees, returnedEdges: tight?.summary?.returnedEdges }),
+      )
+      check(
+        "B2: the TOTAL is a declared bound the page does not exceed (total >= returned)",
+        typeof tight?.summary?.totalCallers === "number" &&
+          typeof tight?.summary?.totalCallees === "number" &&
+          tight.summary.totalCallers >= (tight?.summary?.returnedCallers ?? 0) &&
+          tight.summary.totalCallees >= (tight?.summary?.returnedCallees ?? 0) &&
+          tight.summary.truncated === true,
+        JSON.stringify({ totalCallers: tight?.summary?.totalCallers, returnedCallers: tight?.summary?.returnedCallers, totalCallees: tight?.summary?.totalCallees, returnedCallees: tight?.summary?.returnedCallees, truncated: tight?.summary?.truncated }),
+      )
       check("B2: dropped rows are counted and positive", typeof tight?.summary?.droppedRows === "number" && tight.summary.droppedRows > 0, String(tight?.summary?.droppedRows))
       check("B2: every returned edge still resolves in the pruned node table", [...(tight?.data?.callers ?? []), ...(tight?.data?.callees ?? [])].every((e: any) => !!tight?.data?.nodes?.[e.from] && !!tight?.data?.nodes?.[e.to]))
     } finally {
