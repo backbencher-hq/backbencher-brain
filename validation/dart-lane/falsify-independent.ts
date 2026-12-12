@@ -68,6 +68,13 @@ const resolveSpec = (fromAbs: string, spec: string): string | null => {
     return `${tree}${rest.slice(0, slash)}/lib/${rest.slice(slash + 1)}`
   }
   if (spec.startsWith("dart:") || spec.startsWith("http")) return null
+  // A BARE RELATIVE URI IS LEGAL DART and this oracle skipped all of them at first.
+  // `export 'src/foundation/annotations.dart'` has no `./` prefix: the Dart spec resolves any
+  // specifier that is not a URI scheme against the importing file's own directory. Requiring a
+  // leading `.` cost 3,413 directive lines in `flutter/lib` alone, so every barrel looked empty,
+  // its closure collapsed to the handful of direct imports, and the oracle scored 0.2%/0.0% —
+  // indistinguishable from "the rule does not discriminate". The oracle was broken, not the rule.
+  if (/^[a-zA-Z0-9_./-]+\.dart$/.test(spec)) return resolve(dirname(fromAbs), spec)
   if (spec.startsWith(".") || spec.startsWith("/")) return resolve(dirname(fromAbs), spec)
   return null
 }

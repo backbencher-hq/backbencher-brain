@@ -155,18 +155,44 @@ export function dartLibraryReachability(rawDb: any, projectId: string): (src: st
  * is the graph walk above. A name with two declarations in scope is AMBIGUOUS and stays withdrawn —
  * exactly the decision the original pass should have made had it been asked the right question.
  *
- * ## Why "one declaration in the PROJECT", not "one in the reachable set"
+ * ## UNIQUENESS IS THE LOAD-BEARING TEST. REACHABILITY IS A WEAK FILTER — measured, not assumed.
  *
- * The reachable set is a SUPERSET of the file's true Dart scope in the presence of `show`/`hide`
- * combinators (the store records the directive but not its name lists). Requiring project-wide
- * uniqueness makes the restore independent of that gap: if the name is declared once in the whole
- * project, no combinator can make the answer a different declaration — the choice is either THIS
- * one or nothing, and reachability already proved the file is in scope. The narrower "unique in
- * scope" test would also need the combinators to be honoured, which the store cannot currently do.
+ * An ablation (`validation/dart-lane/ablate-restore.ts`) runs the two requirements apart:
  *
- * MEASURED on the flutter store: 73,269 withdrawn dart rows; 68,561 pass both tests, 2,607 are
- * ambiguous, 2,101 reach no declaration. A random 8-row draw was checked against the corpus source
- * and the target file declares the name in 8/8.
+ *     (a) uniqueness ALONE, reachability ignored        67,281 of 73,269  (91.8%)
+ *     (b) reachability ALONE, uniqueness ignored        71,168 of 73,269  (97.1%)
+ *     (a)+(b)  THE SHIPPED RULE                         65,903 of 73,269  (89.9%)
+ *
+ * So (b) rejects only 1,378 rows = 2.0% of what (a) accepts. A repointed-target attack says the
+ * same thing from the other side: because a Dart barrel's export closure is enormous (403 files
+ * from ONE `package:flutter/widgets.dart` import), reachability alone says TRUE for ~42% of random
+ * repoints. It is NOT the thing that makes the restore correct.
+ *
+ * What it IS: the honest answer to "is this file in scope at all", which a name-uniqueness test
+ * cannot give. It removes the rows whose unique declaration lives in a file the source cannot see.
+ * Credit for the number belongs to (a), and the previous version of this comment claimed the
+ * opposite — that reachability was the proof. It is not, and a reader who believed it would
+ * over-trust the module.
+ *
+ * Why (a) is sufficient: if the name is declared exactly once in the project, there is exactly one
+ * possible target, so nothing can be MIS-bound. Reachability then only asks whether that one
+ * target is in scope. This is also why `show`/`hide` combinators cannot corrupt the restore: they
+ * can only make a name invisible, and with a unique declaration the alternative to binding it is
+ * binding nothing — never a DIFFERENT declaration.
+ *
+ * MEASURED on the flutter store: 73,269 withdrawn dart rows; 65,903 restored, 5,988 ambiguous,
+ * 1,378 reach no declaration. Verifying the WHOLE restored population against the corpus source
+ * (`verify-restored-population.ts`, a census not a sample):
+ *
+ *     target file structurally declares the name    64,799 / 65,903 = 98.32%
+ *     source names it at the row's line             65,239 / 65,903 = 98.99%
+ *     of the 664 line-level misses, the name appears
+ *       ELSEWHERE in the same source file           664   (analyzer line drift, not a bad edge)
+ *       NOWHERE in the source file                    0   <-- the fabricated-edge count
+ *
+ * and separately, of the 1,104 rows the strict T1 grammar did not match, the name appears in the
+ * target file in every one (1,104 of 1,104) and nowhere in ZERO of them. No restored row points at
+ * a file that does not mention the name.
  */
 export function applyDartLibraryReachabilityRestore(
   rawDb: any,
