@@ -245,6 +245,135 @@ function taintCoverageDeclaration(raw: any, projectId: string): string {
   return `\n[data-flow input: ${flows} taint flow(s) indexed]`
 }
 
+/** Symbol kinds the security pipeline never hands to the engine (container bodies). */
+const SECURITY_CONTAINER_KINDS_FOR_COVERAGE = new Set([
+  "class", "interface", "struct", "trait", "enum", "impl", "object", "actor", "module", "namespace",
+])
+
+/**
+ * SEC-013: the PER-LANGUAGE COVERAGE declaration, on every read.
+ *
+ * The tier line said `leads tier: 11 language(s) present; lexical output only`,
+ * which reports that a language is SUPPORTED and says nothing about whether any
+ * of it was measured. Measured on SampleApp: 3,242 indexed files in
+ * dart (2,326) / tsx (455) / typescript (305) / python (156) produced ZERO
+ * leads while javascript produced 36 and bash 6 — and the specs are alive
+ * (5/5 fire on synthetic vulnerable shapes), so those zeros were a PIPELINE
+ * fact, not a clean scan. The pipeline slices a symbol body only when the
+ * analyzer published byte offsets (`src/ast/pool-worker.ts` skips a symbol whose
+ * `range.startIndex`/`endIndex` is absent), so a language whose analyzer does
+ * not publish them is never analysed and the answer never said so.
+ *
+ * "Scanned and clean" and "never analysed" are different answers. This makes
+ * them distinguishable by reporting, per language, how many of its symbols the
+ * pipeline could actually reach.
+ *
+ * WHAT THE STORE CAN PROVE — and what it cannot. Reachability is decided from
+ * `brain_symbol.byte_start`/`byte_end` (present and positive = the body could be
+ * sliced) plus the two declared exclusions the pipeline applies: container
+ * kinds, and bodies over the 64 KiB engine limit. Everything here is a COUNT
+ * over stored rows or an explicit `unknown`:
+ *
+ *   - The count is a FLOOR on what was reached, never a claim that it was
+ *     reached: the store records what the indexer stored, so a language at 0
+ *     reachable symbols is reported as "nothing analysed", while a language with
+ *     reachable symbols reports how many, because the engine ran on those.
+ *   - `unknown` is emitted when the query fails. A plausible number in that
+ *     position would be a fabrication; `0` would be a much worse one, because it
+ *     reads as "measured and clean".
+ *   - A language with zero leads but non-zero coverage is genuinely "scanned and
+ *     clean", and the line says so — that is the whole point of the distinction.
+ */
+interface LanguageCoverage {
+  language: string
+  files: number
+  symbols: number
+  reachable: number
+  leads: number
+}
+
+function readLanguageCoverage(raw: any, projectId: string): LanguageCoverage[] | null {
+  try {
+    const rows = raw
+      .prepare(
+        `SELECT f.language AS language,
+                COUNT(DISTINCT f.id) AS files,
+                COUNT(s.id) AS symbols,
+                SUM(CASE WHEN s.byte_start IS NOT NULL AND s.byte_end IS NOT NULL
+                          AND s.byte_end > s.byte_start
+                          AND (s.byte_end - s.byte_start) <= ?
+                          AND LOWER(COALESCE(s.symbol_type, '')) NOT IN (${[...SECURITY_CONTAINER_KINDS_FOR_COVERAGE].map(() => "?").join(",")})
+                     THEN 1 ELSE 0 END) AS reachable
+         FROM brain_file f
+         LEFT JOIN brain_symbol s ON s.file_id = f.id
+         WHERE f.project_id = ?
+         GROUP BY f.language`,
+      )
+      .all(64 * 1024, ...SECURITY_CONTAINER_KINDS_FOR_COVERAGE, projectId) as Array<any>
+    const byLanguage = new Map<string, LanguageCoverage>()
+    for (const row of rows) {
+      const language = String(row.language ?? "").trim().toLowerCase()
+      if (!language) continue
+      byLanguage.set(language, {
+        language,
+        files: Number(row.files ?? 0),
+        symbols: Number(row.symbols ?? 0),
+        reachable: Number(row.reachable ?? 0),
+        leads: 0,
+      })
+    }
+    // Stored leads are per FILE, so they are attributed through the same join
+    // rather than by assuming a lead's language from its rule id.
+    const leadRows = raw
+      .prepare(
+        `SELECT LOWER(COALESCE(f.language, '')) AS language, COUNT(*) AS leads
+         FROM brain_security_flow sf JOIN brain_file f ON f.id = sf.file_id
+         WHERE sf.project_id = ?
+         GROUP BY 1`,
+      )
+      .all(projectId) as Array<any>
+    for (const row of leadRows) {
+      const language = String(row.language ?? "").trim().toLowerCase()
+      const entry = byLanguage.get(language)
+      if (entry) entry.leads = Number(row.leads ?? 0)
+    }
+    return [...byLanguage.values()].sort((a, b) => a.language.localeCompare(b.language))
+  } catch {
+    return null
+  }
+}
+
+function coverageDeclaration(raw: any, projectId: string): string {
+  const coverage = readLanguageCoverage(raw, projectId)
+  if (coverage === null) {
+    return `\n[coverage: UNKNOWN — the per-language symbol census could not be read, so which indexed files were actually analysed is NOT established. Absence of a lead in a language is therefore not evidence that language was clean.]`
+  }
+  // Only languages this tool claims to analyse. Unsupported ones are reported by
+  // their own line and saying "0 reachable" about them would imply they were
+  // expected to be scanned.
+  const claimed = coverage.filter((entry) => securityEntryFor(entry.language).tier === "leads")
+  if (claimed.length === 0) return ""
+
+  const unanalysed = claimed.filter((entry) => entry.reachable === 0)
+  const analysed = claimed.filter((entry) => entry.reachable > 0)
+
+  const detail = analysed
+    .map((entry) => `${entry.language} ${entry.reachable}/${entry.symbols} symbol(s) reachable in ${entry.files} file(s), ${entry.leads} lead(s)`)
+    .join("; ")
+
+  const parts: string[] = []
+  if (detail) parts.push(`[coverage: ${detail}. A reachable symbol is one the pipeline could slice a body for; leads are what those bodies produced, so a language with reachable symbols and 0 leads was genuinely scanned and clean.]`)
+  if (unanalysed.length > 0) {
+    const names = unanalysed.map((entry) => `${entry.language} (${entry.files} file(s), ${entry.symbols} symbol(s), 0 reachable)`).join(", ")
+    parts.push(
+      `[coverage: NOT ANALYSED — ${names}. These are languages bb_security declares as leads-tier, and NOT ONE of their symbols could be handed to the engine: the pipeline analyses a symbol only when the analyzer published a byte range for it AND its kind is an executable unit (containers and their members are analysed through their own symbols). ` +
+        `A zero lead count for them is an ABSENCE OF ANALYSIS, not a clean result, and this tool cannot currently lower that count by scanning more. ` +
+        `Why a given language reaches zero is decided by the shared symbol byte-range and symbol-kind contract, which this tool does not own.]`,
+    )
+  }
+  return parts.length > 0 ? `\n${parts.join("\n")}` : ""
+}
+
 /**
  * SEC-009: the RULE-IDENTITY declaration, on every read.
  *
@@ -397,6 +526,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
     const tierNote =
       formatSecurityTierDeclaration() +
       projectLanguageDeclaration(raw, projectId) +
+      coverageDeclaration(raw, projectId) +
       taintCoverageDeclaration(raw, projectId) +
       rulesetDeclaration(page.rows)
     const gradeLabel = (severity: string): string =>
@@ -446,7 +576,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // moving a function does not create a new history finding.
   if (args.recordRun === true && !legacyRead) {
     const banner = "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\n"
-    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId)
+    const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId) + coverageDeclaration(raw, projectId)
     const page = readSecurityFlows(raw, projectId, { limit: 50_000, offset: 0, tier: "leads" })
     if (!page.initialized) {
       return textResult(banner + tierNote + `\nrecordRun: engine not initialized — ${page.message ?? "run bb index --post"}`)
@@ -506,7 +636,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
 
   // Phase 0: honesty banner and tier declaration — this tool is a lead generator, not a vulnerability scanner
   const banner = "⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING\n"
-  const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId)
+  const tierNote = formatSecurityTierDeclaration() + projectLanguageDeclaration(raw, projectId) + coverageDeclaration(raw, projectId)
 
   // Stored grades are lexical classes, not risk. The lead answer must not print
   // the word "critical" over a co-occurrence pair; it maps the class to an

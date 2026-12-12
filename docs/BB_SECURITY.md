@@ -211,6 +211,57 @@ still counting as `leads` in the declaration; the declaration is about the tier,
 not a promise that the language produced leads. The 17 `unsupported` languages
 are never analysed.
 
+### Coverage: which `leads` languages were actually analysed
+
+A `leads` tier says the tool SUPPORTS a language. It does not say any of that
+language was measured, and the two were once indistinguishable in the answer —
+a zero lead count read the same whether the code was scanned and clean or never
+handed to the engine at all. Measured on a real corpus: 3,242 indexed files in
+dart / tsx / typescript / python produced zero leads while javascript produced 36,
+and the specs were alive (5 of 5 fired on synthetic vulnerable shapes), so those
+zeros were a pipeline fact rather than a clean scan.
+
+Every read therefore carries a `[coverage: ...]` line reporting, per language,
+how many of its symbols the pipeline could reach and how many leads those
+symbols produced:
+
+```
+[coverage: bash 146/150 symbol(s) reachable in 4 file(s), 0 lead(s);
+ javascript 424/424 symbol(s) reachable in 17 file(s), 9 lead(s). A reachable
+ symbol is one the pipeline could slice a body for; leads are what those bodies
+ produced, so a language with reachable symbols and 0 leads was genuinely
+ scanned and clean.]
+```
+
+A **reachable** symbol is one the pipeline can hand to the engine: its analyzer
+published a byte range (`byte_start`/`byte_end`) and its kind is an executable
+unit rather than a container. Both are counted from the store, so the figure is
+a measurement over stored rows, not an estimate.
+
+When a `leads` language has **zero** reachable symbols the answer says so in its
+own sentence, because that zero is the misleading one:
+
+```
+[coverage: NOT ANALYSED — dart (1 file(s), 1 symbol(s), 0 reachable). These are
+languages bb_security declares as leads-tier, and NOT ONE of their symbols could
+be handed to the engine: the pipeline analyses a symbol only when the analyzer
+published a byte range for it AND its kind is an executable unit ...
+A zero lead count for them is an ABSENCE OF ANALYSIS, not a clean result ...
+Why a given language reaches zero is decided by the shared symbol byte-range and
+symbol-kind contract, which this tool does not own.]
+```
+
+Three states are therefore distinguishable on the read: a language that produced
+leads, a language that was scanned and clean, and a language that was never
+analysed. The third is declared as a **known gap in the pipeline, not in this
+tool** — bb_security cannot raise that count by scanning more, and the sentence
+names the contract that would have to change.
+
+When the census itself cannot be read, the answer emits `coverage: UNKNOWN`
+rather than a number: absence of a lead in a language is then not evidence that
+the language was clean, and a fabricated `0` would read as exactly the
+"scanned and nothing found" claim this line exists to prevent.
+
 ### The 17 `unsupported` languages (not scanned — never reported as clean)
 
 | Language | Registry reason |

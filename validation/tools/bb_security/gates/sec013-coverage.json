@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_security",
+  "row": "SEC-013",
+  "status": "verified",
+  "verifierCommand": "npx tsx script/m13/verify-security-coverage.ts",
+  "passed": 15,
+  "failed": 0,
+  "negativeCases": 6,
+  "generatedAt": "2026-12-12T05:00:33.569Z",
+  "notes": "asserts the coverage declaration distinguishes ANALYSED+LEADS, ANALYSED+CLEAN and NOT ANALYSED per language",
+  "rows": [
+    {
+      "id": "S13.1",
+      "status": "ok",
+      "detail": "analysed fixture answers (exit 0)"
+    },
+    {
+      "id": "S13.2",
+      "status": "ok",
+      "detail": "the answer carries a [coverage: ...] declaration (1 line(s))"
+    },
+    {
+      "id": "S13.3",
+      "status": "ok",
+      "detail": "the declaration reports reachable-vs-total per language ([coverage: bash 1/2 symbol(s) reachable in 1 file(s), 0 lead(s); javascript 2/2 symbol(s) reachable in 1 file(s), 0 lead)"
+    },
+    {
+      "id": "S13.4",
+      "status": "ok",
+      "detail": "the declaration reports the leads each language produced beside its coverage"
+    },
+    {
+      "id": "S13.5",
+      "status": "ok",
+      "detail": "no NOT-ANALYSED sentence when every leads-tier language is reachable"
+    },
+    {
+      "id": "S13.6",
+      "status": "ok",
+      "detail": "an analysed language with no leads is called scanned-and-clean, not silent"
+    },
+    {
+      "id": "S13.7",
+      "status": "ok",
+      "detail": "not-analysed fixture answers (exit 0)"
+    },
+    {
+      "id": "S13.8",
+      "status": "ok",
+      "detail": "the answer NAMES the language nothing reached ([coverage: NOT ANALYSED — dart (1 file(s), 1 symbol(s), 0 reachable). These are languages bb_securit)"
+    },
+    {
+      "id": "S13.9",
+      "status": "ok",
+      "detail": "the NOT-ANALYSED sentence names dart, the language with zero reachable symbols"
+    },
+    {
+      "id": "S13.10",
+      "status": "ok",
+      "detail": "the NOT-ANALYSED sentence says a zero there is an absence of analysis, not a clean result"
+    },
+    {
+      "id": "S13.11",
+      "status": "ok",
+      "detail": "the NOT-ANALYSED sentence names the byte-range/kind contract as the cause and its owner"
+    },
+    {
+      "id": "S13.12",
+      "status": "ok",
+      "detail": "a reachable language in the same project is NOT named as not-analysed"
+    },
+    {
+      "id": "S13.13",
+      "status": "ok",
+      "detail": "the NOT-ANALYSED sentence reports the file/symbol counts behind the zero"
+    },
+    {
+      "id": "S13.14",
+      "status": "ok",
+      "detail": "a project with no leads-tier files still answers (exit 0)"
+    },
+    {
+      "id": "S13.15",
+      "status": "ok",
+      "detail": "a project with no leads-tier language has no NOT-ANALYSED claim"
+    }
+  ]
+}
