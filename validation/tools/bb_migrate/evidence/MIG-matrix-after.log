@@ -1,0 +1,17 @@
+symbolNames + rust/json                              exit=0 plans=1
+symbolName (legacy alias)                            exit=0 plans=1
+paths + python                                       exit=0 plans=40
+symbolIds + rust                                     exit=0 plans=1
+format=text                                          exit=0 has_methodology=1
+format default (absent) -> text                      exit=0 has_methodology=1
+paths UNION symbolNames                              exit=0 requested=41 returned=41 dedup=0
+absolute path inside project                         exit=0 plans=40
+blank entry in symbolNames                           exit=1 refused=1
+whitespace targetLanguage                            exit=1 refused=1
+no selector at all                                   exit=1 refused=1
+unmatched path                                       exit=1 refused=1
+fabricated symbolId                                  exit=1 refused=1
+ambiguous name -> candidates                         exit=0 cands=34
+name matching nothing (in-band)                      exit=0 reason=missing-symbol
+MIXED one real + one absent (declared)               exit=0 says=1
+unknown target refused by name                       exit=0 plans=0 reason=unsupported-target
