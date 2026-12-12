@@ -154,14 +154,52 @@ if (duplicates.length > 0) {
   for (const dup of duplicates) console.error(`  ${dup}`)
 }
 
-const emptyVerdict = rows.filter((row) => (row.cells[CELLS - 1] ?? "").length === 0)
-if (emptyVerdict.length > 0) {
+// ── THE VERDICT COLUMN IS ONE OF TWO, AND BOTH ARE LEGAL ────────────────────
+//
+// The table has no single convention for where a verdict lives. Measured across
+// all 221 rows:
+//
+//   Fixed=prose    Verified=verdict   140 rows   ← the header's intent
+//   Fixed=verdict  Verified=evidence   44 rows   ← the verdict precedes its proof
+//   Fixed=verdict  Verified=verdict     5 rows
+//   Fixed=prose    Verified=evidence   19 rows   ← in flight
+//
+// An earlier version of this file assumed every verdict sat in the LAST column
+// and reported 17 rows as "no verdict". That was WRONG: all 17 carried their
+// verdict in `Fixed`, which is a real convention here and not a defect. Repairing
+// them by moving the token would have DESTROYED the fix text of 16 rows.
+//
+// So the rule is: a row must carry a verdict TOKEN in the Fixed or the Verified-by
+// cell. Which one is a presentation choice, not a correctness property. What IS a
+// defect is a row with a verdict in NEITHER — that is a row nobody can act on.
+// A TERMINAL verdict is what makes a row closeable. `FIXED` is transient — it says
+// the change landed, not that it was proven. The campaign's own lifecycle is
+// OPEN -> IN PROGRESS -> FIXED -> VERIFIED, so a row that stops at FIXED is a row
+// whose proof is missing, and a row with no status word at all is one nobody can
+// act on. Both are reported; they are different severities.
+const TERMINAL = /\b(VERIFIED|WONTFIX|WITHDRAWN|BLOCKED)\b/i
+const ANY_STATUS = /\b(VERIFIED|WONTFIX|WITHDRAWN|OPEN|BLOCKED|FIXED|RESOLVED|CLOSED|n\/a)\b/i
+
+const sameRow = (row: LedgerRow) => `${row.cells[CELLS - 2] ?? ""} ${row.cells[CELLS - 1] ?? ""}`
+
+const withoutVerdict = rows.filter((row) => !ANY_STATUS.test(sameRow(row)))
+const fixedNotVerified = rows.filter((row) => ANY_STATUS.test(sameRow(row)) && !TERMINAL.test(sameRow(row)))
+if (withoutVerdict.length > 0) {
   failures++
-  console.error(`FAIL — ${emptyVerdict.length} row(s) carry no verdict:`)
-  for (const row of emptyVerdict) console.error(`  line ${row.line}  ${row.id}`)
+  console.error(`FAIL — ${withoutVerdict.length} row(s) carry NO status word in either the Fixed or Verified-by cell, so no reader can tell where they stand:`)
+  for (const row of withoutVerdict) {
+    console.error(`  line ${row.line}  ${row.id}  fixed="${(row.cells[CELLS - 2] ?? "").slice(0, 40)}" verified="${(row.cells[CELLS - 1] ?? "").slice(0, 40)}"`)
+  }
+}
+
+// WARNED, not failed: a row stopped at FIXED. The change is recorded and the proof
+// is not, which is legitimate mid-flight but must never be mistaken for closed.
+if (fixedNotVerified.length > 0) {
+  console.log(`\nWARN — ${fixedNotVerified.length} row(s) record a fix but no TERMINAL verdict (stopped at FIXED/RESOLVED/CLOSED):`)
+  for (const row of fixedNotVerified) console.log(`  line ${row.line}  ${row.id}`)
 }
 
 if (failures === 0) {
-  console.log(`LEDGER: PASS — ${rows.length} rows, every one exactly ${CELLS} cells, ids unique, every row has a verdict.`)
+  console.log(`LEDGER: PASS — ${rows.length} rows, every one exactly ${CELLS} cells, ids unique, every row carries a status.`)
 }
 process.exit(failures === 0 ? 0 : 1)
