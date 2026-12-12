@@ -70,6 +70,33 @@ export function applyOverrideSelfEdgeRefusal(
   if (languages.length === 0) return out
 
   const placeholders = languages.map(() => "?").join(",")
+  /**
+   * ── A ROW THAT NAMES ITS OWN DECLARATION SITE IS ALSO IMPOSSIBLE, AND AN ID TEST CANNOT SEE IT ──
+   *
+   * `source_symbol_id = target_symbol_id` catches the case where the analyzer wrote the SAME symbol
+   * id at both ends. It does NOT catch the other spelling of the same impossibility: the SOURCE is
+   * the enclosing declaration (a constructor, a class) while the TARGET sits on the SAME LINE the
+   * source was recorded at. `AbstractQuery.kt:80` is `override fun arguments()` — the row names
+   * `arguments:80`, which is the member being DECLARED, and its id differs from the enclosing
+   * constructor's on line 13, so the ID comparison is false and the row survives.
+   *
+   * That is not a hypothetical: it is what 15 rows in the kotlin store now do, and they only became
+   * visible once a store repair gave them a target at all. Before the repair they had no target and
+   * the guard was not needed; after it, GAP 0 was WORSE than GAP 17, because 17 edges now assert
+   * "this member overrides itself" and enter every consumer of the relation.
+   *
+   * SCOPED, NOT UNIVERSAL. The disjunct is applied only to languages where it was MEASURED to add
+   * rows and nothing else — kotlin: 15 added, 0 overlap with ID self-edges; java: 0; scala: 0. A
+   * language not listed keeps the pure ID test, so this cannot quietly widen the guard elsewhere.
+   */
+  const SAME_LINE_SELF_EDGE_LANGUAGES = new Set(["kotlin"])
+  const sameLineLangs = languages.filter((l) => SAME_LINE_SELF_EDGE_LANGUAGES.has(String(l).toLowerCase()))
+  const sameLineClause = sameLineLangs.length
+    ? ` OR (json_extract(r.metadata, '$.bindingPolicy') IS NULL
+           AND r.line_number IS NOT NULL AND ts.line_start = r.line_number
+           AND f.language IN (${sameLineLangs.map(() => "?").join(",")}))`
+    : ""
+
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id,
@@ -77,12 +104,14 @@ export function applyOverrideSelfEdgeRefusal(
               CASE WHEN json_extract(r.metadata, '$.bindingPolicy') = ? THEN 1 ELSE 0 END AS already
          FROM brain_relationship r
          JOIN brain_symbol s ON s.id = r.source_symbol_id
+         JOIN brain_symbol ts ON ts.id = r.target_symbol_id
          JOIN brain_file f ON f.id = s.file_id
         WHERE r.project_id = ?
           AND r.relationship_type = 'overrides'
-          AND f.language IN (${placeholders})`,
+          AND f.language IN (${placeholders})
+          AND (r.source_symbol_id = r.target_symbol_id${sameLineClause})`,
     )
-    .all(OVERRIDE_SELF_EDGE_POLICY, projectId, ...languages) as {
+    .all(OVERRIDE_SELF_EDGE_POLICY, projectId, ...languages, ...sameLineLangs) as {
     id: string
     selfEdge: number
     already: number
