@@ -516,11 +516,26 @@ export function buildStalenessEnvelope(
 ): StalenessEnvelope {
   const staleish = summary.stale + summary.missing
   const registered = scope.autoRefresh === false ? FRESHNESS_REMEDIATION_MANUAL_ONLY : FRESHNESS_REMEDIATION
+  // ── THE NOUN MUST MATCH THE COUNT (DOC-015's shared-file finding) ────────────
+  // This used to say `${staleish} stale in this file` for ALL of stale + missing,
+  // so a file that had been DELETED was reported as "1 stale in this file" — a
+  // noun that names the wrong condition and, worse, the wrong fix: a stale file is
+  // repaired by reindexing, a missing one is gone. The counts were always right;
+  // only the word was wrong, which is why no numeric assertion caught it.
+  //
+  // The conditions are now named separately, and when both are present both words
+  // appear rather than one standing for the pair.
+  const countPhrase = (() => {
+    const parts: string[] = []
+    if (summary.stale > 0) parts.push(`${summary.stale} stale`)
+    if (summary.missing > 0) parts.push(`${summary.missing} missing`)
+    return parts.join(", ")
+  })()
   const remediation = staleish === 0
     ? ""
     : scope.kind === "file"
-      ? `${staleish} stale in this file — ${registered.file.replace("<file>", scope.path ?? "this file")}`
-      : `${staleish} stale/missing — ${registered.dir}`
+      ? `${countPhrase} in this file — ${registered.file.replace("<file>", scope.path ?? "this file")}`
+      : `${countPhrase} — ${registered.dir}`
   return {
     fresh: summary.fresh,
     stale: summary.stale,
