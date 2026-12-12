@@ -70,6 +70,32 @@ const SYMBOL_PAYLOAD_MAX_CHARS = 512_000
  * is exact for every input the pattern handled — "" , "/", "//a/b" and "a/b"
  * all produce the same result, and there is no backtracking to bound.
  */
+/**
+ * What to do next when a SYMBOL search finds nothing.
+ *
+ * SRCH-010 — the owner's second law is that a tool must be HELPFUL, not forced,
+ * and its most concrete case is exactly this one: a symbol-index miss is where a
+ * TEXT search is the right next move. The name may live in a string, a comment, a
+ * config value or a file the indexer skipped, and "no results" alone tells the
+ * caller nothing about that.
+ *
+ * DELIBERATELY APPENDED ONLY TO THE ZERO-RESULT BRANCH. A tool that suggests grep
+ * on a SUCCESSFUL answer is the "forced" failure the same rule names, so this can
+ * only ever be reached when the match set is genuinely empty.
+ *
+ * It states the CAUSE as a possibility, never as a diagnosis: the index cannot tell
+ * a name that does not exist from one that exists only in unparsed text, and saying
+ * "it is probably in a comment" would be a guess dressed as a finding.
+ */
+function emptyIndexMissPointer(query: string): string {
+  return (
+    `` +
+    `\n  The symbol index matches NAMES from parsed source. If this is a string, a comment, a config value, ` +
+    `or a file the indexer skipped, a text search will find it: rg -n ${JSON.stringify(query)} .` +
+    `\n  If the file is expected to be indexed but is not, run: bb index --changed (or the bb_index tool with the project path).`
+  )
+}
+
 function stripLeadingSlashes(path: string): string {
   let trimmed = path
   while (trimmed.startsWith("/")) trimmed = trimmed.slice(1)
@@ -600,7 +626,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
             // empty PAGE over a non-empty match set is now stated as such.
             (total > 0
               ? `no rows on this page for "${query}" — ${totalIsFloor ? "at least " : ""}${total} match${total === 1 ? "" : "es"} exist; pass a smaller offset or a non-zero limit to see them`
-              : `no results for "${query}"`) + (footer.length ? `\n${footer.join("\n")}` : ""),
+              : `no results for "${query}"${emptyIndexMissPointer(query)}`) + (footer.length ? `\n${footer.join("\n")}` : ""),
         results,
         lines,
         rows: results.map((r: any) => ({ fileId: r.fileId })),
