@@ -6,3 +6,15 @@ bbdata/
 # a symlink escape fixture is created at test time, never committed
 fixtures/*/escape
 fixtures/*/escape-*
+
+# the gate-5 sweep's working stores: a writable fixture copy of a corpus store
+# (bbdata/, 524 MB) and the index it builds from the in-repo fixture
+# (bbdata-sweep/). Both are rebuildable by sweep/verify-annotate-sweep.ts and
+# sweep/red-green.sh; the fixture copy is gitignored so a half-gigabyte of
+# repository content is never committed.
+sweep/bbdata/
+sweep/bbdata-sweep/
+sweep/project-src/
+sweep/scratch/
+sweep/.backup/
+bbdata-gate/

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate+bb_annotations",
+  "suite": "independent-sweep",
+  "status": "verified",
+  "currentCommit": "2299ef50d4a3fec166f75a23ee57d17905530009",
+  "verifierCommand": "BB_NO_AUTO_REFRESH=1 npx tsx validation/tools/bb_annotate/sweep/verify-annotate-sweep.ts",
+  "checks": 90,
+  "passed": 90,
+  "failed": 0,
+  "negativeCases": 10,
+  "mutantsCaught": 10,
+  "mutantsTotal": 10,
+  "storeRowCountAtEnd": 11,
+  "perSuite": {
+    "NC": {
+      "checks": 23,
+      "passed": 23
+    },
+    "BND": {
+      "checks": 24,
+      "passed": 24
+    },
+    "UPS": {
+      "checks": 10,
+      "passed": 10
+    },
+    "RH": {
+      "checks": 14,
+      "passed": 14
+    },
+    "ABS": {
+      "checks": 6,
+      "passed": 6
+    },
+    "PRO": {
+      "checks": 8,
+      "passed": 8
+    },
+    "PR": {
+      "checks": 5,
+      "passed": 5
+    }
+  },
+  "failures": [],
+  "mutants": [
+    {
+      "name": "M1 a read that ignores the path leaks one copy's note into the other's answer",
+      "caught": true,
+      "detail": {
+        "count": 2
+      }
+    },
+    {
+      "name": "M2 an un-trimmed path creates a second, unreachable location",
+      "caught": true,
+      "detail": {
+        "stored": [
+          "  src/app.ts  "
+        ]
+      }
+    },
+    {
+      "name": "M3 a page-derived truncated flag falsely reports truncation on a complete page",
+      "caught": true,
+      "detail": {
+        "truncated": true,
+        "limit": 10,
+        "truthTotal": 10
+      }
+    },
+    {
+      "name": "M4 a page-length total hides the true total from the caller",
+      "caught": true,
+      "detail": {
+        "declared": 1,
+        "truth": 10
+      }
+    },
+    {
+      "name": "M5 dropping the qualified/simple union loses a note reachable by one of its two forms",
+      "caught": true,
+      "detail": {
+        "found": 0
+      }
+    },
+    {
+      "name": "M6 a handler that copies the caller's author class writes a non-agent row",
+      "caught": true,
+      "detail": {
+        "row": "human"
+      }
+    },
+    {
+      "name": "M7 a widened body bound accepts an over-bound body instead of refusing it",
+      "caught": true,
+      "detail": {
+        "isError": false,
+        "mentionsLimit": false
+      }
+    },
+    {
+      "name": "M8 an upsert that refuses to update leaves a stale body and reports nothing",
+      "caught": true,
+      "detail": {
+        "replaced": true,
+        "storedBody": "line one\nline two\n\tindented three\nFOURTH LINE FROM THE SECOND WRITE"
+      }
+    },
+    {
+      "name": "M9 an un-trimmed read path makes the note unreachable through the spelling it was written with",
+      "caught": true,
+      "detail": {
+        "count": 0,
+        "pathResolved": false
+      }
+    },
+    {
+      "name": "M10 discarding matched makes UNCHECKED indistinguishable from empty",
+      "caught": true,
+      "detail": {
+        "pathResolved": null
+      }
+    }
+  ],
+  "generatedAt": "2026-12-12T07:35:08.234Z"
+}

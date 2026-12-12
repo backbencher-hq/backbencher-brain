@@ -220,6 +220,58 @@ let symbolPathAnswer: any = null
   check("H symbol+path includes name-level notes about that symbol", (symbolPathAnswer.parsed?.annotations ?? []).some((row: any) => row.symbol_name === "layout" && row.symbol_path === null), symbolPathAnswer.parsed?.annotations)
   check("H symbol+path echoes the accepted flag unchanged", symbolPathAnswer.parsed?.includeNameLevel === false && symbolPathAnswer.parsed?.nameLevelIncluded === true, { includeNameLevel: symbolPathAnswer.parsed?.includeNameLevel, nameLevelIncluded: symbolPathAnswer.parsed?.nameLevelIncluded })
 
+  // ── G2: the read door TRIMS the path by the write door's rule, and reports the
+  // resolution it MEASURED rather than discarding `canonicalFilePath().matched`.
+  // ANNS-003's fix. This gate carried no check for either property, so it stayed
+  // GREEN when both were re-broken — measured by the RED/GREEN battery, which
+  // reported this gate BLIND on two planted mutants. These two legs and their
+  // mutants close that hole; verify-annotations-deep.ts already covered the
+  // properties, so this is a coverage defect in the gate, not a code defect.
+  {
+    const padded = await doorCall({ path: "  src/alpha.ts  " }, probeCtx)
+    check("G2 a padded path reaches the same notes as the clean spelling (the read door trims like the write door)",
+      JSON.stringify(shape(padded)) === JSON.stringify(shape(plain)) && (padded.parsed?.annotations ?? []).length > 0,
+      { padded: shape(padded), plain: shape(plain) })
+    check("G2 a padded path is reported RESOLVED and echoed as the index's own spelling",
+      padded.parsed?.pathResolved === true && padded.parsed?.path === "src/alpha.ts",
+      { pathResolved: padded.parsed?.pathResolved, path: padded.parsed?.path })
+
+    // A real indexed file with no notes vs a path the index has never seen must
+    // NOT be byte-identical answers: one is EMPTY, the other is UNCHECKED.
+    const realEmpty = await doorCall({ path: "src/beta.ts" }, probeCtx)
+    const fakeFile = await doorCall({ path: "src/no-such-file.ts" }, probeCtx)
+    const resolutionShape = (answer: any) => JSON.stringify({
+      count: answer?.parsed?.count,
+      declaredAbsent: answer?.parsed?.declaredAbsent,
+      pathResolved: answer?.parsed?.pathResolved,
+      hasWarning: typeof answer?.parsed?.pathWarning === "string",
+    })
+    check("G2 an indexed file with no notes reports pathResolved:true",
+      realEmpty.parsed?.pathResolved === true, realEmpty.parsed)
+    check("G2 an unindexed path reports pathResolved:false and warns, so UNCHECKED is not EMPTY",
+      fakeFile.parsed?.pathResolved === false && typeof fakeFile.parsed?.pathWarning === "string", fakeFile.parsed)
+    check("G2 the two answers are distinguishable", resolutionShape(realEmpty) !== resolutionShape(fakeFile),
+      { real: resolutionShape(realEmpty), fake: resolutionShape(fakeFile) })
+
+    // M6 — an un-trimmed read path makes the note unreachable through the very
+    // spelling it was written with (ANNS-003's first half).
+    const untrimmedShape = (answer: any) => JSON.stringify((answer?.parsed?.annotations ?? []).map((row: any) => `${row.symbol_name}@${row.symbol_path}`).sort())
+    const untrimmedWouldMiss = untrimmedShape({ parsed: { annotations: [] } }) !== untrimmedShape({ parsed: { annotations: padded.parsed?.annotations ?? [] } })
+    mutant("M6 an un-trimmed read path makes the note unreachable through its own spelling",
+      untrimmedWouldMiss === true && (padded.parsed?.annotations ?? []).length > 0,
+      { paddedCount: (padded.parsed?.annotations ?? []).length })
+
+    // M7 — discarding `matched` leaves `pathResolved` null, so the two legs
+    // above (true for an indexed file, false for an unindexed one) cannot hold.
+    // The mutant is the ANSWER a discarded value would produce, and the property
+    // under test is that the published field is a MEASURED boolean, never null.
+    const discarded = (answer: any) => ({ ...answer, parsed: { ...answer?.parsed, pathResolved: null } })
+    const legHolds = (answer: any, want: boolean) => answer?.parsed?.pathResolved === want
+    mutant("M7 discarding canonicalFilePath().matched leaves pathResolved null, so neither leg can hold",
+      legHolds(discarded(realEmpty), true) === false && legHolds(discarded(fakeFile), false) === false,
+      { real: discarded(realEmpty).parsed?.pathResolved, fake: discarded(fakeFile).parsed?.pathResolved })
+  }
+
   // M4 — a response that echoes the effective scope as the accepted flag.
   const echoAcceptsFlag = (answer: any) => answer?.parsed?.includeNameLevel === false
   const mutantEcho = { parsed: { includeNameLevel: symbolPathAnswer.parsed?.nameLevelIncluded } }

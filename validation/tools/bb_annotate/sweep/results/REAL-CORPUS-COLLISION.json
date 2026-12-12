@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate+bb_annotations",
+  "corpus": "bettercap",
+  "corpusPath": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "corpusFacts": { "files": 1981, "symbols": 55829 },
+  "storeMode": "WRITABLE fixture copy of the bettercap store at validation/tools/bb_annotate/sweep/bbdata (the read-only corpus store is never written)",
+  "property": "NAME COLLISION — a note scoped to one file's copy of a name must attach to THAT copy and must not surface for another copy",
+  "collisionName": "LastSeen",
+  "copiesOfName": 9,
+  "writtenOn": "network/can_device.go",
+  "measurements": [
+    { "direction": "write", "args": { "symbol": "LastSeen", "path": "network/can_device.go" }, "stored": true, "editor": true, "fileMatched": true, "storedPath": "network/can_device.go" },
+    { "direction": "read SAME copy", "args": { "symbol": "LastSeen", "path": "network/can_device.go" }, "count": 1, "totalCountIfKnown": 1, "paths": ["network/can_device.go"], "verdict": "PASS — the note is returned for the copy it was written about" },
+    { "direction": "read OTHER copy (hid_device.go)", "args": { "symbol": "LastSeen", "path": "network/hid_device.go" }, "count": 0, "declaredAbsent": true, "paths": [], "absenceNote": "no annotations stored for 'LastSeen' in 'network/hid_device.go' — absence declared, never guessed", "verdict": "PASS — the note does NOT leak across copies" },
+    { "direction": "read THIRD copy (ble_device.go)", "args": { "symbol": "LastSeen", "path": "network/ble_device.go" }, "count": 0, "paths": [], "verdict": "PASS — no leak to a third copy" },
+    { "direction": "read by NAME only", "args": { "symbol": "LastSeen" }, "count": 1, "paths": ["network/can_device.go"], "orphanedCount": 0, "verdict": "PASS — the name-level read names the copy on the row" }
+  ],
+  "generatedAt": "2026-12-12T02:30:00-05:00"
+}

@@ -1,0 +1,93 @@
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-sweep.ts (path scope dropped)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -where = `project_id = ? AND ${namePredicate} AND ${symbolPathClause}`
+  +where = `project_id = ? AND ${namePredicate}`
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-sweep.ts (path scope dropped)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-sweep.ts (body bound widened)
+mutant in: src/mcp/tools/bb_annotate/handler.ts
+  -if (bodyChars > MAX_BODY_CHARS) {
+  +if (bodyChars > MAX_BODY_CHARS * 2) {
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-sweep.ts (body bound widened)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-deep.ts (body bound widened)
+mutant in: src/mcp/tools/bb_annotate/handler.ts
+  -if (bodyChars > MAX_BODY_CHARS) {
+  +if (bodyChars > MAX_BODY_CHARS * 2) {
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-deep.ts (body bound widened)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-mcp-door.ts (provenance hardcode removed)
+mutant in: src/mcp/tools/bb_annotate/handler.ts
+  -VALUES (?, ?, ?, ?, 'agent', ?, ?, ?, ?)
+  +VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-mcp-door.ts (provenance hardcode removed)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotations-deep.ts (page-derived truncated)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -const truncated = totalCountIfKnown > rows.length
+  +const truncated = rows.length >= limit
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotations-deep.ts (page-derived truncated)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotations-deep.ts (path not trimmed on read)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -? null : String(args.path).trim()
+  +? null : String(args.path)
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotations-deep.ts (path not trimmed on read)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotations-deep.ts (matched discarded)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -const pathResolved = canonical === null ? null : canonical.matched
+  +const pathResolved = canonical === null ? null : null
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotations-deep.ts (matched discarded)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-read-door.ts (path not trimmed on read)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -? null : String(args.path).trim()
+  +? null : String(args.path)
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-read-door.ts (path not trimmed on read)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-read-door.ts (matched discarded)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -const pathResolved = canonical === null ? null : canonical.matched
+  +const pathResolved = canonical === null ? null : null
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-read-door.ts (matched discarded)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-sweep.ts (path not trimmed on read)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -? null : String(args.path).trim()
+  +? null : String(args.path)
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-sweep.ts (path not trimmed on read)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
+BATTERY: 10 gate(s) exercised, 0 blind, 0 that never reached green

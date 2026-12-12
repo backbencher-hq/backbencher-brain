@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate",
+  "corpus": "bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "property": "every declared bound is REFUSED past the limit, never silently truncated, and an accepted value is stored at FULL length",
+  "bounds": [
+    { "field": "body", "declared": 2000, "atLimit": { "exitCode": 0, "stored": true, "storedLengthInSqlite": 2000, "verdict": "ACCEPTED and stored FULL — accepted is not a quiet truncation" }, "overLimit": { "sent": 2001, "exitCode": 1, "message": "bb_annotate: body exceeds the declared limit of 2000 chars (got 2001) — declared refusal, not silent truncation" } },
+    { "field": "symbol", "declared": 500, "atLimit": { "exitCode": 0, "stored": true }, "overLimit": { "sent": 501, "exitCode": 1, "message": "bb_annotate: symbol exceeds the declared limit of 500 chars (got 501) — declared refusal, not silent truncation" } },
+    { "field": "path", "declared": 1024, "atLimit": { "sent": 1024, "exitCode": 0, "stored": true, "storedLengthInSqlite": 1024, "verdict": "ACCEPTED and stored FULL" }, "overLimit": { "sent": 1025, "exitCode": 1, "message": "bb_annotate: path exceeds the declared limit of 1024 chars (got 1025) — declared refusal, not silent truncation", "storeUntouched": "row count for the symbol unchanged at 2 (the 1024 row + the scoped note); no 1025 row exists" } },
+    { "field": "toolIdentity", "declared": 200, "atLimit": { "exitCode": 0, "stored": true }, "overLimit": { "sent": 201, "exitCode": 1, "message": "bb_annotate: toolIdentity exceeds the declared limit of 200 chars (got 201) — declared refusal" } }
+  ],
+  "roundTripOnRealCorpus": {
+    "body": "línea uno — 日本語 — 😀\nline two\n\tindented",
+    "readBack": "línea uno — 日本語 — 😀\nline two\n\tindented",
+    "byteIdentical": true,
+    "codePoints": 38,
+    "utf16Units": 39,
+    "note": "the astral glyph counts as ONE code point and TWO UTF-16 units, which is why a naive .length bound would mis-count"
+  },
+  "refusalsAlsoProven": [
+    { "case": "empty/whitespace body", "exitCode": 1, "message": "bb_annotate requires a non-empty body — an empty note is a refusal, not a silent no-op" },
+    { "case": "missing symbol", "exitCode": 1, "message": "error: bb_annotate: missing required option: symbol" },
+    { "case": "forged authorClass", "exitCode": 1, "message": "unknown or irrelevant options: authorClass" },
+    { "case": "forged author_class", "exitCode": 1, "message": "unknown or irrelevant options: author_class" },
+    { "case": "control character in symbol", "exitCode": 1, "message": "bb_annotate: symbol must not contain control characters or line breaks — it is a name, not a document (declared refusal)" }
+  ],
+  "generatedAt": "2026-12-12T02:31:00-05:00"
+}
