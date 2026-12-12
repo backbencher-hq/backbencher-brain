@@ -63,7 +63,14 @@ function isRepositoryOwnedPath(
   const call = trimmed.match(/^(?:path\.)?(?:join|resolve)\s*\(([\s\S]*)\)$/)
   if (call) {
     const inner = call[1] ?? ""
-    const parts = splitTopLevel(inner)
+    // A trailing comma before the closing paren is a separator, not an argument:
+    // `path.join(ROOT, 'a', 'b', )` is the two-segment call, and every formatter
+    // emits that shape on a multi-line call. Dropping the empty tail is what
+    // makes the trailing-comma form agree with the single-line form — without it
+    // the empty part fails the owned test and a repository-anchored read is
+    // reported as untrusted input again. Empty STRING arguments are unaffected:
+    // those are literals and are handled by the literal test above.
+    const parts = splitTopLevel(inner).filter((part) => part.trim().length > 0)
     if (parts.length === 0) return false
     const anchorText = (parts[0] ?? "").trim()
     const anchors = ["__dirname", "__filename", "process.cwd()", "ROOT", "ROOT_DIR", "PROJECT_ROOT"]

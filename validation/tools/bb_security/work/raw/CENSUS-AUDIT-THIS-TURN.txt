@@ -1,0 +1,17 @@
+⚠️  LEXICAL TOKEN CO-OCCURRENCE — NOT DATA FLOW; NOT A VULNERABILITY FINDING
+tiers (analyzer registry census, project-independent): 0 scan / 39 lead-tier analyzers / 14 unsupported (of 53 analyzer specs) — unsupported languages are NOT scanned by bb_security; analyzer specs require manual validation, and this project's stored leads are counted below, not here
+not scanned by bb_security (no executable source model): markdown — prose; no executable source/sink surface
+leads tier: 2 language(s) present; lexical output only
+[data-flow input: EMPTY — brain_taint_flow holds 0 rows, so the data-flow half of this tool has no input and produced nothing. The leads below are the ENTIRE output here; none came from data flow. Re-run the derived phases (bb_index mode=post) to derive them.]
+[rule identity: all 9 lead(s) on this page were produced by the rule set now running (m72-rules/v1:3377e095); oldest row 2 day(s) old (2026-12-09)]
+security leads: 9 stored lead(s)
+  [high] lead: sql injection @ _dev/m95_3005_postgres_proof.js:1256 <- source:1226; rule=javascript.sink.sql-client; symbol=run [reach: javascript.source.file-read -> predicateSource = fs.readFileSync(MIGRATION_3005, 'utf8')]
+  [high] lead: sql injection @ _dev/m95_3005_postgres_proof.js:1280 <- source:1226; rule=javascript.sink.sql-client; symbol=run [reach: javascript.source.file-read -> predicateSource = fs.readFileSync(MIGRATION_3005, 'utf8')]
+  [high] lead: sql injection @ _dev/m95_3007_postgres_proof.js:461 <- source:456; rule=javascript.sink.sql-client; symbol=main [reach: javascript.source.file-read -> verifySql = fs.readFileSync(VERIFY_SQL, 'utf8')]
+  [high] lead: sql injection @ _dev/m95_3011_postgres_proof.js:236 <- source:235; rule=javascript.sink.sql-client; symbol=proofKeyBehaviour [reach: javascript.source.file-read -> migrationSql = fs.readFileSync(MIGRATION_FILE, "utf8")]
+  [high] lead: sql injection @ _dev/m95_3025_postgres_proof.js:262 <- source:259; rule=javascript.sink.sql-client; symbol=withAdmin [reach: javascript.source.file-read -> schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')]
+  [high] lead: sql injection @ _dev/m95_3025_postgres_proof.js:267 <- source:259; rule=javascript.sink.sql-client; symbol=withAdmin [reach: javascript.source.file-read -> schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')]
+  [high] lead: sql injection @ _dev/m95_3025_postgres_proof.js:268 <- source:259; rule=javascript.sink.sql-client; symbol=withAdmin [reach: javascript.source.file-read -> schemaText = fs.readFileSync(SCHEMA_SQL, 'utf8')]
+  [medium] lead: path traversal @ _dev/m95_apply_plan.js:167 <- source:165; rule=javascript.sink.file-path; symbol=main [reach: javascript.source.process-argv -> jsonArg = process.argv.indexOf("--json")]
+  [medium] lead: path traversal @ database/verify_no_auth_uid_policies.js:131 <- source:130; rule=javascript.sink.file-path; symbol=readFacts [reach: javascript.source.process-argv -> fileArg = process.argv[2]]
+[leads: showing 9 of 9; offset 0; page size 200; tier=leads]

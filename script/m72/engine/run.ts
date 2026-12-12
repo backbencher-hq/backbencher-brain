@@ -772,6 +772,49 @@ check("empty: an empty or non-string source returns []", () => {
   assertEqual(nonString.length, 0, "non-string source")
 })
 
+check("repo-owned: a multi-line path.join with a TRAILING COMMA stays owned", () => {
+  // The trailing comma before a closing paren is a separator, not an argument.
+  // Every formatter emits that shape on a multi-line call, so a repository
+  // anchored path written that way must reach the same verdict as the
+  // single-line form. Measured: without the empty-tail filter this shape
+  // reported a committed migration as untrusted input while the one-line form
+  // of the same path did not, so one constant decided two different verdicts.
+  const realSpec = analysisSpecFor("javascript")
+  assert(realSpec !== null, "the javascript spec is registered")
+  const declaration = (comma: boolean): string => `const REPO_ROOT = path.join(__dirname, '..');
+const MIGRATION = path.join(
+  REPO_ROOT,
+  'supabase',
+  'migrations',
+  '003.sql'${comma ? "," : ""}
+);
+async function runner(pool) {
+  const payload = fs.readFileSync(MIGRATION, 'utf8');
+  await pool.query(payload);
+}`
+  const fileScope = (comma: boolean): string => declaration(comma)
+  const withoutComma = analyzeSymbol(
+    { language: "javascript", source: declaration(false), file: "trailing.js", symbolId: "", symbolLine: 1 },
+    { spec: realSpec!, fileScope: fileScope(false) },
+  ).filter((lead) => lead.vulnerability === "sql_injection")
+  const withComma = analyzeSymbol(
+    { language: "javascript", source: declaration(true), file: "trailing.js", symbolId: "", symbolLine: 1 },
+    { spec: realSpec!, fileScope: fileScope(true) },
+  ).filter((lead) => lead.vulnerability === "sql_injection")
+  assertEqual(withoutComma.length, 0, "the single-line-ish form is owned")
+  assertEqual(withComma.length, 0, "the trailing-comma form is owned too")
+  // Control: an unanchored join must STILL lead, so the fix cannot pass by
+  // refusing every path.join.
+  const unanchored = analyzeSymbol(
+    { language: "javascript", source: `async function runner(pool, req) {
+  const ctx = path.join(req.query.dir, 'reports');
+  await pool.query(ctx);
+}`, file: "trailing.js", symbolId: "", symbolLine: 1 },
+    { spec: realSpec! },
+  ).filter((lead) => lead.vulnerability === "sql_injection")
+  assertEqual(unanchored.length, 1, "an unanchored join still leads")
+})
+
 // ── summary ─────────────────────────────────────────────────────────────────
 
 const passed = checks - failures.length
