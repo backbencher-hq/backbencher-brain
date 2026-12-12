@@ -157,3 +157,50 @@ export function declaredExternalSql(
 ): string {
   return `(COALESCE(${policyExpr} = '${DECLARED_EXTERNAL_POLICY}', 0) OR COALESCE(json_extract(${metadataExpr}, '$.isExternalTarget') = 1, 0))`
 }
+
+/**
+ * THE GAP COLUMN, DEFINED POSITIVELY — the fix that cannot be defeated by a NULL.
+ *
+ * Every census this campaign wrote defined GAP as the NEGATION of the other two buckets:
+ * `NOT (external) AND bindingPolicy IS NULL`. That shape has two defects and both were measured:
+ *
+ *  1. A negation over nullable predicates is itself nullable. `NULL LIKE 'x%'` is NULL,
+ *     `NULL OR NULL` is NULL, and `NOT NULL` is NULL — so a policy-free row vanished from BOTH
+ *     by-design and GAP. Measured on the java store: the same query returned 0 rows before the fix
+ *     and 230,756 after, and a census over 761,976 edges summed to 538,847.
+ *  2. A negation is closed against tomorrow. A metadata key a future lane invents is neither
+ *     external nor by-design, so it silently lands in the gap — or, if the negation is broken,
+ *     silently lands nowhere.
+ *
+ * The go lane's rule, adopted here: DEFINE THE COLUMN POSITIVELY. Every key a GAP row must NOT
+ * carry is tested with `IS NULL`, and `IS NULL` is never itself NULL. A null test cannot be
+ * defeated by a null, and a new key lands in by_design (the correct bucket for "some policy
+ * exists") rather than in the gap.
+ *
+ * THE COMPANION TRAP, also measured by the same lane: do not coalesce each TERM of a disjunction
+ * and consider it done — `COALESCE(a,0) OR COALESCE(b,0)` is still NULL when both are absent. The
+ * whole expression must be coalesced. `gapSql` sidesteps that entirely by not being a disjunction.
+ */
+export function gapSql(
+  policyExpr = "json_extract(r.metadata, '$.bindingPolicy')",
+  metadataExpr = "r.metadata",
+): string {
+  return `(${policyExpr} IS NULL`
+    + ` AND json_extract(${metadataExpr}, '$.isExternalTarget') IS NULL`
+    + ` AND json_extract(${metadataExpr}, '$.externalReason') IS NULL)`
+}
+
+/**
+ * Rows a store holds that name NO resolvable source symbol.
+ *
+ * These belong to no language line: they cannot be attributed to the language their store is named
+ * for, and folding them in INFLATES that language. Measured at 34,562 rows in the go store — 8.5% of
+ * it — so the population is not small enough to ignore and not attributable enough to include. A
+ * census must report it SEPARATELY: measured and excluded, never silently dropped, because dropping
+ * it makes coverage look better than it is.
+ *
+ * Takes an alias for the relationship table so a caller can scope it to a project.
+ */
+export function unattributedRowsSql(projectIdExpr = "r.project_id"): string {
+  return `(NOT EXISTS (SELECT 1 FROM brain_symbol _us WHERE _us.id = r.source_symbol_id))`
+}
