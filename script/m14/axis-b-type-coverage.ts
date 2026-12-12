@@ -109,9 +109,12 @@ const STORES: Record<string, string | null> = {
   javascript: ".tmp-js-lane/bb-react-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db",
   dart: ".tmp-dart/flutter/projects/701fe119f75be5a354d92d833b7c18df3eebbe5a/brain.db",
   rust: ".tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db",
-  // No store exists for csharp. Declared null rather than omitted, so the report says WHY it has no
-  // row instead of leaving a reader to infer that the language is fine.
-  csharp: null,
+  // A store NOW EXISTS for csharp (rebuilt by its owner from `.corpus2/newtonsoft` at commit
+  // 52fa3aef, 951 .cs files, all 11 derived phases complete). It was `null` when this map was
+  // written and the blank row was the honest reading then; keeping `null` now would report a
+  // language as unmeasured when it has been measured, which is the same defect as the missing
+  // javascript/dart/rust entries this file's header records.
+  csharp: ".tmp-csharp-lane/bb-head/projects/7353af29b968e61ac89a659cc9bfdac11a6b75c5/brain.db",
 }
 
 let reg: any = {}
