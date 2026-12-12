@@ -1804,3 +1804,71 @@ a projection.
 A lane owner checked the corpus against its own git tree instead of accepting the figure it was
 handed, and the figure was wrong. **Every corpus claim must be verified against the corpus, and every
 store must be asked what it actually indexed** (`codebase_git`) before its name is trusted.
+
+---
+
+## 17. FLEET BASELINE AFTER THE FIRST REAL COVERAGE PASSES — 2026-12-11
+
+Measured with `npx tsx script/m14/axis-b-type-coverage.ts`, language-scoped, contract verified.
+This supersedes §14/§15/§16 numbers wherever they disagree.
+
+### The contract, stated once and checked
+
+```
+edges = resolved + external + by_design + GAP
+3,124,225 = 1,557,768 + 389,751 + 1,028,020 + 148,686     PASS
+```
+
+Internal coverage 57.0%. **GAP fell from 174,986 to 148,686 with only ONE lane's pass live.**
+
+| language | edges | resolved | external | by_design | GAP | internal cov |
+|---|---:|---:|---:|---:|---:|---:|
+| typescript | 1,108,789 | 665,633 | 47,493 | 366,964 | 28,699 | 62.7% |
+| java | 761,976 | 282,031 | 241,124 | 215,427 | 23,394 | 54.1% |
+| dart | 454,075 | 225,405 | 12,275 | 186,584 | 29,811 | 51.0% |
+| go | 312,849 | 93,131 | 33,830 | 152,022 | 33,866 | 33.4% |
+| kotlin | 144,288 | 108,597 | 25,085 | 5,404 | 5,202 | **91.1%** |
+| javascript | 124,573 | 23,742 | 12,954 | 80,452 | 7,425 | 21.3% |
+| c | 106,271 | 91,235 | 4,771 | 3,914 | 6,351 | 89.9% |
+| cpp | 32,674 | 26,850 | 541 | 2,329 | 2,954 | 83.6% |
+| rust | 27,005 | 20,116 | 3,722 | 17 | 3,150 | 86.4% |
+| swift | 19,339 | 6,916 | 1,621 | 9,407 | 1,395 | 39.0% |
+| ruby | 10,867 | 6,498 | 256 | 1,482 | 2,631 | 61.2% |
+| python | 9,227 | 3,090 | 2,947 | 2,126 | 1,064 | 49.2% |
+| r | 7,163 | 820 | 2,124 | 1,875 | 2,344 | 16.3% |
+| elixir | 5,129 | 3,704 | 1,008 | 17 | 400 | 89.9% |
+| csharp | — | — | — | — | UNKNOWN | no store |
+
+### Two lane results, one live and one projected — the distinction matters
+
+**KOTLIN — LIVE AND MEASURED.** GAP 31,502 -> 5,202 (75.3% -> 91.1%), verified in the store by the
+Lead. The decisive measurement: **of all 31,502 GAP rows, ZERO named a project symbol by name,
+qualified name, or leaf.** Not one was a missed resolution — Kotlin publishes no externality claim
+at all, so provably-external rows were sitting in the column that means "nobody has looked". A blank
+row was not a gap; it was an undeclared certainty.
+
+**GO — MEASURED ON A COPY, NOT YET LIVE.** GAP 33,866 -> 13,801 (-59.3%), resolved unchanged at
+93,131, all four falsifications PASS. Re-verified by the Lead by re-running the lane's instrument.
+The LIVE store still shows 0 rows carrying `externalProvenance`, so **this figure is what a reindex
+WILL produce, not what the store currently holds.** It must not be quoted as a measured fleet
+number until `bb index --post` runs.
+
+### The common shape of both wins
+
+Neither lane made the resolver find anything. Both made the store **stop calling a known-external
+row unknown.** Kotlin declared 25,085; Go declared 20,065. That is 45,147 rows that were never
+misses and were being counted as "nobody has looked".
+
+**The lesson for the remaining GAP: the first question about any GAP row is not "why did the
+resolver miss it" but "did the analyzer ever claim it was external, and did the store read the
+claim?"** Two lanes asked that first and both collapsed their gap by more than half without
+resolving a single edge.
+
+### A fleet-wide bug to sweep for
+
+**`NOT (nullable predicate)`.** `json_extract` on a missing path returns NULL; `NULL OR NULL` is
+NULL; `NOT NULL` is NULL — so a row with no `bindingPolicy` falls out of BOTH the by-design bucket
+and the GAP bucket, and a census reports `GAP 0` against a true 33,866. Found by the go lane, which
+hit it twice: its first fix coalesced each TERM but left the disjunction nullable and reproduced the
+same zero. **Coalesce the WHOLE disjunction, not each term.** Any lane whose census uses
+`NOT (...)` over a json_extract predicate has this.
