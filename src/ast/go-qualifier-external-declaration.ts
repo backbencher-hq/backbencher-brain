@@ -289,3 +289,125 @@ export function applyGoQualifierExternalDeclaration(
   }
   return out
 }
+
+/**
+ * GO `imports` — THE PROOF IS ALREADY IN `brain_import`, AND NOTHING PUBLISHED IT.
+ *
+ * ## The shape
+ *
+ * An `imports` row's target is a module PATH (`github.com/shoenig/test/must`, `net/http`), not a
+ * symbol. `goImportExternality` classifies every one of them against the project's own `go.mod` and
+ * writes the verdict to `brain_import.is_external`. The relationship row never receives it, so an
+ * import the project's own module file places OUTSIDE the module sat with no `bindingPolicy` and no
+ * `externalReason` — the census read it as "nobody has looked".
+ *
+ * MEASURED on the nomad whole-store, Go-source `imports` GAP = 8,498, and it splits in two:
+ *
+ *   outside the project's module   3,379   every one carries `brain_import.is_external = 1`  -> THIS PASS
+ *   inside the project's module    5,119   the target is a PACKAGE DIRECTORY, not a file      -> see below
+ *
+ * ## What this pass does, and the ONE fact it reads
+ *
+ * It declares the outside-module rows external, on the same evidence the module rule already
+ * recorded: for THIS file and THIS exact path, `brain_import.is_external = 1`. It does not re-derive
+ * externality, and it does not consult path shape — a domain-shaped path is not external proof (a
+ * project's own module path is domain-shaped too), which is precisely the bug `go-module.ts` was
+ * written to end.
+ *
+ * ## Why the IN-MODULE 5,119 are NOT resolved here, deliberately
+ *
+ * A Go import names a PACKAGE — every `.go` file in one DIRECTORY. The store has no package entity:
+ * `brain_symbol` carries one `module` symbol PER FILE (2,185 of them for 271 directories), so there
+ * is no single row that IS the imported package. Binding the edge to one of a directory's file
+ * symbols would be an arbitrary pick among peers — `nomad/structs` alone declares 117 of them — and
+ * an arbitrary pick presented as a resolution is exactly the fabricated identity this campaign
+ * treats as worse than an unresolved row. Those rows therefore stay in the GAP and are reported as
+ * a STRUCTURAL class (a missing package entity), not as a resolver failure.
+ */
+export interface GoImportExternalOutcome {
+  /** Unresolved Go `imports` rows examined. */
+  scanned: number
+  /** Rows re-labelled declared-external on their own file's `brain_import.is_external` proof. */
+  declared: number
+  /** Rows naming a path INSIDE the project's module: a package, with no entity to bind to. */
+  inModulePackage: number
+  /** Rows whose file has no `brain_import` row for that path, so no proof was available. */
+  noProof: number
+}
+
+/**
+ * Declare unresolved Go `imports` rows whose path the project's own module rule placed OUTSIDE the
+ * module.
+ *
+ * @param rawDb a better-sqlite3 handle
+ * @param projectId the project whose rows are examined
+ * @param modulePath the project's go.mod module path (from `brain_project_meta`); when empty the
+ *        pass cannot tell in-module from outside and therefore declares NOTHING rather than
+ *        claiming every import external.
+ */
+export function applyGoImportExternalDeclaration(
+  rawDb: any,
+  projectId: string,
+  modulePath: string,
+): GoImportExternalOutcome {
+  const out: GoImportExternalOutcome = {
+    scanned: 0,
+    declared: 0,
+    inModulePackage: 0,
+    noProof: 0,
+  }
+  // FAIL CLOSED. Without the module path every path looks external, and declaring them all would
+  // fabricate externality for the project's own packages — the ISSUE-03 defect in reverse.
+  if (typeof modulePath !== "string" || modulePath.length === 0) return out
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, sf.id AS sfid, r.target_external AS path
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file  sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND COALESCE(sf.language, '') = 'go'
+          AND r.relationship_type = 'imports'
+          AND r.target_symbol_id IS NULL
+          AND COALESCE(json_extract(r.metadata, '$.bindingPolicy') LIKE 'declared-external%', 0) = 0
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
+          AND json_extract(r.metadata, '$.externalReason') IS NULL`,
+    )
+    .all(projectId) as any[]
+
+  const proof = rawDb.prepare(
+    `SELECT 1 AS ok FROM brain_import i
+      WHERE i.file_id = ? AND i.import_path = ? AND i.is_external = 1 LIMIT 1`,
+  )
+
+  const declare = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(COALESCE(metadata, '{}'),
+              '$.isExternalTarget', 1,
+              '$.externalReason', 'go-import-outside-the-project-module',
+              '$.externalSpecifier', ?,
+              '$.externalProof', ?,
+              '$.bindingPolicy', '${GO_QUALIFIER_EXTERNAL_POLICY}',
+              '$.externalProvenance', 'go-import-external-declaration')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  for (const r of rows) {
+    out.scanned++
+    const path = String(r.path ?? "")
+    if (path.length === 0) { out.noProof++; continue }
+    const inModule = path === modulePath || path.startsWith(modulePath + "/")
+    if (inModule) { out.inModulePackage++; continue }
+    if (!proof.get(String(r.sfid), path)) { out.noProof++; continue }
+    const ok = declare.run(
+      path,
+      `the project's own go.mod module path is '${modulePath}' and this import names '${path}', which is outside it; brain_import records is_external = 1 for this exact file and path (goImportExternality, computed from go.mod rather than from path shape)`,
+      r.id,
+      projectId,
+    )
+    if (Number(ok?.changes ?? 0) > 0) out.declared++
+  }
+  return out
+}
+
