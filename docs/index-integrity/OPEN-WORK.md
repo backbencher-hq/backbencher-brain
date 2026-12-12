@@ -2297,3 +2297,59 @@ externality; 7 are `arguments`).
    That is a corpus work item, not a resolver fix.
 5. **`bin/bb` runs stale `dist/` silently.** A source fix does not reach a reindex until
    `npm run build`, and nothing warns you. That has already produced one near-miss (§23).
+
+---
+
+## 25. ONE DEFECT SHAPE, THREE TIMES IN TWO ROUNDS: A SELECTION THAT EXCLUDES ITS OWN WORK (2026-12-12)
+
+Three separate guards were found this round that were wired, looked correct, and did nothing —
+because a **second predicate** silently excluded the rows the guard was written to protect. Recorded
+together because it is one shape, and the shape is the thing to test for.
+
+### Instance 1 — the flag tested a different predicate than the WHERE
+
+`applyOverrideSelfEdgeRefusal`. A same-line disjunct was added to the `WHERE`, and `selfEdge` was
+left as `CASE WHEN source_symbol_id = target_symbol_id`. The WHERE admitted 15 rows; the loop read
+`selfEdge = 0` from the flag and skipped every one as `crossSymbol`. Measured by the lane calling the
+shipped function: `{"withdrawn":0,"scanned":15,"crossSymbol":15}`, store unchanged.
+
+**Test:** does the flag that decides the action express the SAME predicate as the selection?
+
+### Instance 2 — a negation over a nullable predicate
+
+`declaredExternalSql()`. Every census wrote GAP as `NOT (external) ...`. Both disjuncts are nullable,
+`NULL OR NULL` is NULL, and `NOT NULL` is NULL — so a policy-free row fell out of **both** by-design
+and GAP. Proven on the java store: the same query returned **0 rows before the fix, 230,756 after**,
+and a census over 761,976 edges summed to 538,847.
+
+**Test:** is the bucket defined POSITIVELY, and is the whole expression coalesced rather than each
+term? `gapSql()` now exists so no lane has to rediscover it.
+
+### Instance 3 — a kind list that omits the kinds it is meant to protect
+
+`multi-lang-type-refusals.ts:122` selects:
+```
+'calls','uses','references','instantiates','imports','exports','extends','implements','overrides'
+```
+`contains` and `decorates` are **absent**. Kotlin's 13 production→test rows were exactly
+`contains` (8) + `decorates` (5) — the two kinds the guard cannot select at any ordering. Verified by
+reading the line and by the store afterwards: prod→test `contains` 8 → 0 once the cross-file guard
+landed, prod→test `decorates` 5 → 5 unchanged.
+
+**Test:** for every guard, list the kinds it selects and diff that list against the kinds that
+actually occur in the language it names.
+
+### What all three have in common
+
+In each case the guard's *primary* expression was right and a *secondary* one — a flag, a null-ness,
+a kind allow-list — silently dropped the population. None was visible by reading the guard's purpose;
+all three were visible by running the shipped function against a store and comparing expected to
+actual.
+
+**The general test, and the reason lanes must verify against the shipped code rather than the diff:**
+*run the guard, then check the rows it should have acted on are actually gone.* A guard that prints
+"withdrew 0" is not evidence it had nothing to do — it is evidence it did nothing.
+
+This is the same lesson as one guard that was written and never called (swift), and one module
+committed without its import (C#, which broke HEAD). Five instances in three rounds, all of the form
+**correct code, unreached effect.**
