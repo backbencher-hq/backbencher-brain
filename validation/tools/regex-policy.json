@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "verified",
-  "currentCommit": "69098e9ffdcce938a6a28e746a47ae07b8dfb497",
+  "currentCommit": "ea3675d2fb9d861fbdefce3a059e6723755a22de",
   "scannedFiles": 172,
   "regexUses": 904,
   "allowlisted": 26,
@@ -12,5 +12,5 @@
   "staleBaseline": [
     "src/intelligence/search/semantic-search.ts::literal::/^AND /"
   ],
-  "generatedAt": "2026-12-12T00:44:53.182Z"
+  "generatedAt": "2026-12-12T00:48:52.018Z"
 }
