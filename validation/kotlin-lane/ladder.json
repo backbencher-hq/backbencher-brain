@@ -2,24 +2,35 @@
  "per_kind": {
   "calls": {
    "edges": 58195,
-   "gap": 2664,
+   "gap": 2648,
    "external": 7074,
-   "by_design": 1121,
-   "resolved": 47336
+   "by_design": 9628,
+   "resolved": 38845
   },
   "references": {
    "edges": 27665,
-   "gap": 427,
+   "gap": 444,
    "external": 9626,
    "resolved": 17471,
-   "by_design": 141
+   "by_design": 124
   },
   "uses": {
    "edges": 10133,
-   "resolved": 7997,
-   "gap": 1712,
+   "resolved": 8011,
+   "gap": 1698,
    "external": 336,
    "by_design": 88
+  },
+  "contains": {
+   "edges": 22619,
+   "resolved": 21368,
+   "by_design": 1251
+  },
+  "extends": {
+   "edges": 1835,
+   "resolved": 1800,
+   "external": 29,
+   "gap": 6
   },
   "instantiates": {
    "edges": 4839,
@@ -28,29 +39,17 @@
    "gap": 145,
    "by_design": 1
   },
-  "extends": {
-   "edges": 1835,
-   "resolved": 1800,
-   "external": 29,
-   "gap": 6
-  },
-  "contains": {
-   "edges": 22616,
-   "resolved": 21345,
-   "gap": 20,
-   "by_design": 1251
-  },
   "overrides": {
    "edges": 2702,
    "by_design": 2685,
-   "gap": 17
+   "resolved": 17
   },
   "imports": {
    "edges": 9916,
-   "external": 2835,
    "resolved": 6818,
-   "gap": 192,
-   "by_design": 71
+   "external": 2835,
+   "gap": 208,
+   "by_design": 55
   },
   "exports": {
    "edges": 1870,
@@ -71,10 +70,10 @@
   }
  },
  "total": {
-  "edges": 144288,
-  "gap": 5202,
+  "edges": 144291,
+  "gap": 5168,
   "external": 25085,
-  "by_design": 5404,
-  "resolved": 108597
+  "by_design": 13878,
+  "resolved": 100160
  }
 }
