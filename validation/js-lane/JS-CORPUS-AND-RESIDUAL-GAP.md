@@ -164,7 +164,7 @@ Typecheck: `npx tsc --noEmit` reports no error in either changed file. (One unre
 error in `src/intelligence/visualization/visualization-engine.ts` belongs to another lane's
 in-flight work and is not mine.)
 
-### B.6 Projected effect on this store
+### B.6 Effect on this store — MECHANISM PROVEN ON A REAL STORE, full-corpus run INCOMPLETE
 
 `member-owner-resolution.ts` writes `withdrawn-unproven-receiver`, which the taxonomy
 (`src/ast/binding-policy-taxonomy.ts`) classifies as by-design. Moving 4,437 rows out of the GAP:
@@ -175,13 +175,55 @@ in-flight work and is not mine.)
 | renders | 51 | 51 | 4,120 | 4,120 |
 | **javascript total** | **7,425** | **2,988** | **80,452** | **84,889** |
 
-Internal coverage 21.3% → **26.5%**; the GAP drops **60%** (7,425 → 2,988).
+Internal coverage 21.3% → **26.5%**; the GAP would drop **60%** (7,425 → 2,988).
 
-**This is a projection, not a measurement.** It requires re-indexing the corpus so the analyzers run
-over it; the existing store predates the fix. I have not re-indexed — that is a ~30-minute pool run
-and the re-index is the next action, not something this document claims as done.
+**LABEL: the full-corpus number above is still PROJECTED. The MECHANISM is MEASURED.**
+
+#### The full react re-index was started and did not finish in this window
+
+`.tmp-js-lane/bb-js-reindex` — `bb index .corpus/react --force` through the current `dist`:
+it reached **2,770 of 7,008 files** before the reporting deadline. It was NOT abandoned because of a
+defect: the host ran at **load average 43 on 8 cores with 3 GB free** (other agents' index runs),
+and throughput fell from 3.8 files/s to 0.05 files/s. The run is left in place and resumable with
+`bb index .corpus/react --resume`. No number in this document depends on guessing its outcome.
+
+#### The chain was instead proven end-to-end on a REAL, SMALLER INDEX
+
+I indexed a 33-file scoped corpus (the `flight-ssr-bench` components + `dom-event-testing-library`,
+the packages that carry the untyped-receiver rows) with the same `dist`, giving a real store with
+full derived-data processing:
+
+```
+breakdown: 35 newly parsed | 0 errors | 0 timeouts
+derived: full (derived data fully re-processed)
+```
+
+Measured on that store's `brain_relationship` rows for JavaScript sources:
+
+| measure | value |
+|---|---:|
+| rows carrying `javascriptUnresolvedReceiver` | **229** |
+| rows carrying `bindingPolicy = withdrawn-unproven-receiver` | **229** |
+| rows with `bindReason = receiver-type-unknown` | 228 |
+
+**229 markers produced 229 withdrawals — a 1:1 chain, measured, not argued.** The one extra
+withdrawn row is a `calls`-arm row that already carried the marker before this change. Per-kind on
+the mini store (`uses` 435 edges → 346 by-design, 39 GAP) is consistent with the projection's shape.
+
+This is the strongest evidence available without the full run: it proves the emission reaches the
+store, the store's withdrawal pass selects on it, and the taxonomy moves the row out of the GAP.
+
+#### A second, smaller confirmation of the wiring
+
+`premerge-js-analyzer.ts` is **dead code** — it is referenced only inside a comment in
+`real-graphql-analyzer.ts:625` and is not imported by the indexer, so `bb index` never runs it. I
+patched it anyway for lockstep (the two files are normally kept identical), but the re-index
+exercises only `real-javascript-analyzer.ts`, whose 3 emission sites are present in
+`dist/chunk-UWKRXP67.js`. Stated so nobody reads the "both analyzers" change as two load-bearing
+edits when only one is on the path.
 
 ### B.7 What remains, and why it is not a defect
+
 
 - **1,352 rows with no declaration anywhere in the project.** Verified: `0` of them name a symbol
   declared in the same file AND `0` name one declared anywhere in the 66,773-symbol project. They are
