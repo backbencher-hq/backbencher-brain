@@ -91,3 +91,15 @@ if [ $code -ne 0 ]; then
 fi
 echo "exit 0 — verify the store, do not trust this code alone:"
 echo "  sqlite3 \"file:<store>?mode=ro\" \"SELECT json_extract(metadata,'\$.bindingPolicy') p, COUNT(*) FROM brain_relationship GROUP BY 1 ORDER BY 2 DESC LIMIT 8;\""
+
+# ── EMBEDDINGS: A 6-MINUTE RE-POST BECOMES A 76-MINUTE ONE WITHOUT THIS ────────────────────────
+#
+# The kotlin lane held the fleet mutex for 68+ minutes on a re-post that should have taken six,
+# because the command it was given omitted this flag. After resolution failed, the process went into
+# `backfilling 130,093 symbols` against a provider that returns no vectors — ~1,000 vectors/min,
+# 79% done at 68 minutes, holding the fleet lock the whole time so nothing else could run.
+#
+# Embeddings feed semantic search and NOTHING in the ten acceptance criteria. Disabling them for a
+# re-post costs no measurement and removes the entire tail.
+: "${BB_EMBEDDING_DISABLED:=1}"
+export BB_EMBEDDING_DISABLED
