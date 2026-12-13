@@ -136,6 +136,35 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.29 SOLIDITY `S2-45` FIXED — the first segment of `a.b` is still the binding (2026-12-13)
+
+The Yul emitter's binding claim was guarded by `segTexts.length === 1`, so ANY multi-segment path was
+refused. The comment that produced the guard — *"a multi-segment path's leaf is a MEMBER (not a binding)"*
+— is right about the LEAF and was applied to the ROOT. In `arr.slot`, `arr` is the binding and `slot` is
+the member.
+
+```solidity
+function unsafeAccess(bytes32[] storage arr, uint256 pos) internal pure returns (bytes32) {
+    bytes32 slot;
+    assembly ("memory-safe") { slot := arr.slot; }   // `arr` was published bare, no localBinding
+    return slot;
+}
+```
+
+The claim is now gated on `i === 0` only — the ROOT — plus `bindingOwnerOf` finding a real enclosing
+declaration, so a Yul local that resolves to a PUBLISHED symbol behaves exactly as before.
+
+```
+fixture falsifier (verify-yul-root-binding.ts): PASS 3/3
+  exit 1 with the old guard restored · exit 0 with the fix
+corpus (367 .sol files): yul variable reads — claimed 1,541 · bare 709
+```
+
+**Two probe errors of my own on the way, both recorded:** the first falsifier filtered
+`target === "arr"`, but a CLAIMED row's target is `<owner>\u0000<binding>` — so it found 0 claimed and 0
+bare and reported check 2 as a **vacuous pass**. The lesson is the round-21 one again: a test that cannot
+distinguish "nothing happened" from "the right thing happened" is not a test.
+
 ### 1.28 SOLIDITY'S 1,163 "UNEXPLAINED" IS ACTUALLY 97 — and the audit said 1,163 (2026-12-13)
 
 The DONE audit (`1.27`) marks solidity's criterion 3 as failing with **1,163 unexplained**. Opening that
@@ -1096,7 +1125,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
-| `S2-45` | solidity | **~20 rows are local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). `bindingOwnerOf` searches `frames[i].bindings` inward-out, but the YUL frame's `bindings` is empty, so a Solidity parameter is not lent to `slot := arr.slot`. | A | NOT STARTED — small, needs its own falsifier |
+| `S2-45` | solidity | **~20 rows were local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). The binding claim required a ONE-segment path, so the ROOT of `arr.slot` was never claimed — right rule about the leaf, applied to the root. | A | **FIXED (code)** — falsifier 3/3, exit 1 restored; corpus: 1,541 claimed / 709 bare yul reads. §1.29. Store A/B blocked on the lock |
 | `S2-46` | solidity | **42 rows are `address` built-ins** (`balance`, `code`) the analyzer never flags external. Genuine externals, no key written. | A | NOT STARTED — belongs with the built-in classification, not S2-30 |
 | `S2-43` | **resolver** | **The import row loader admitted only `imports`, not `exports`** — the same `S2-5` shape a second time. Four protobuf `import public` re-exports carried both a correct target and `importProjectFile` and were unreachable by construction. | A | **FIXED (projection)** — resolver `resolved: 4`; protobuf GAP 5 → 1, coverage 100.0% on a consistent copy. Store apply blocked on the lock |
 | `S2-44` | meta | **A plain `cp` of an open 730 MB SQLite store yields `SQLITE_CORRUPT`.** Use the backup API (`db.backup(path)`) for any store copy; a byte copy taken mid-WAL is not a store. | A | **FIXED** — every copy this workstream makes now goes through `db.backup` |

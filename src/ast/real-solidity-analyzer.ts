@@ -2437,7 +2437,23 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
             // A multi-segment path's leaf is a MEMBER (not a binding), and a Yul `let` local is a
             // PUBLISHED symbol (yul_variable_declaration declares it) so it resolves and must not be
             // claimed — the contract's exemption, enforced structurally.
-            const yulBindOwner = segTexts.length === 1 && i === 0 ? bindingOwnerOf(seg.text) : null
+            // --- THE FIRST SEGMENT OF `a.b` IS STILL THE BINDING (SOL-45, 2026-12-13) ------------
+            //
+            // The guard required `segTexts.length === 1`, so a parameter read as `arr.slot` was never
+            // claimed: `arr` is segment 0 of a TWO-segment path. The reasoning that produced the guard
+            // — "a multi-segment path's leaf is a MEMBER (not a binding)" — is right about the LEAF and
+            // was applied to the ROOT. In `arr.slot`, `arr` is the binding and `slot` is the member.
+            //
+            // MEASURED on the OpenZeppelin store: ~20 rows (`arr` 5, `self` 4, `retval` 3, `response` 2,
+            // plus `array`/`ckpts`/`clockmode`) are Solidity parameters or named returns read inside
+            // `assembly`, all published with `isYulVariableRead: true` and NO `localBinding`, so no
+            // policy was written and the census filed them `unexplained`.
+            //
+            // The claim is still gated on `i === 0` (the ROOT only) and on `bindingOwnerOf` finding a
+            // real enclosing declaration, so a genuine `slot := obj.field` where `obj` is a Yul local
+            // resolves to that local's PUBLISHED symbol instead — unchanged.
+            const isRootSegment = i === 0
+            const yulBindOwner = isRootSegment ? bindingOwnerOf(seg.text) : null
             const yulLine = seg.startPosition.row + 1
             const yulBareRefused = isReservedTarget(ASTEngine.RelationshipType.Uses, seg.text,
               { isYulPathSegment: true, isYulVariableRead: true })
