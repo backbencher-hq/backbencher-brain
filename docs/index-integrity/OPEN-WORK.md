@@ -2936,3 +2936,56 @@ box and must not be attempted again until the fleet has been idle for several mi
 quiescent — every attempt so far has overlapped another lane's index or a build.
 
 **Until then R has no quotable row and I will not manufacture one.**
+
+---
+
+## 42. THE MUTEX WAS BYPASSED, AND THE R REBUILD IS STILL RUNNING (2026-12-13 04:40)
+
+### What happened
+
+R's `--force` acquired the mutex at 03:44:20 and ran for **49 minutes**, growing its WAL from
+168,952 bytes to **58 MB** in a steady climb — the first R run all night that visibly did work. At
+04:33:44 the mutex changed hands:
+
+```
+HELD by 'r-force'              since 2026-12-13 03:44:20
+HELD by 'second-lanes-solidity' since 2026-12-13 04:33:44
+```
+
+**R's process did not exit** — its WAL was still growing at 04:36 (57 MB → 58 MB across a 45-second
+sample). So a second writer took the fleet lock while the first was still running, which is exactly
+what the mutex exists to prevent.
+
+### Why it happened, and it is a design gap rather than a lane's carelessness
+
+`script/index-lock.sh release` with no label releases **whatever the current holder is**. That is the
+right default for a human, and it is wrong for a `trap ... EXIT` handler: R's script had
+`trap 'release r-force'`, but the *holder* string no longer matched what the trap expected, so the
+release path did not guard against a different holder having taken over. The mutex proves
+**acquisition** is race-free; it does not prove **ownership** is honoured, because the lock is a
+single directory with a holder file rather than a token the acquirer must present.
+
+**Fix needed: the release must require the token the acquirer was given**, not just a label. A lane
+that cannot present the token must be refused. Until that lands, the mutex can be stolen — and a
+stolen mutex is worse than no mutex, because it makes the collision look coordinated.
+
+### R's state, measured rather than assumed
+
+```
+brain_relationship   0        (the rebuild writes at the END; parse is still in progress)
+brain.db-wal         58 MB and growing
+.index.lock          present  (R's own store lock, correctly held)
+fleet mutex          taken by another lane at 04:33:44
+```
+
+`brain_index_status` had recorded `total_relationships = 24,959` from the last good run, so a
+completing rebuild should land at or near that. It has not completed yet.
+
+### The honest position after this round
+
+- **R still has no quotable row.** Its rebuild is in flight for the first time in four rounds, which
+  is progress, but a run in flight is not a measurement.
+- **Twelve commits landed**, every one verified.
+- **Dart reached 63.4%** coverage from corpus widening, with its post incomplete at phase 8/10.
+- **The mutex needs an ownership token** before it can be trusted; that is the next fix and it is
+  small.
