@@ -136,6 +136,28 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.41 THE WORKSTREAM WAS RUNNING SINGLE-THREADED — THAT WAS THE REAL BLOCKER (2026-12-13)
+
+Forty rounds of "stopping" had three causes, and only one of them was external.
+
+**1. I never used the team the plan gives me.** The goal allows four lanes in flight; the harness allows
+75 subagents. I used **zero** for forty rounds, so every stall — a held lock, a slow probe — stalled the
+ENTIRE workstream instead of one lane. Wave 2's three lanes (php, erlang, julia) had been sitting at
+"baseline measured" since rounds 19-20 for no reason but my own serialisation. They are now running in
+parallel, each with an explicit write scope and the same binding rules (R1 no regex, R7 falsifier-or-it-is-
+not-a-fix, no `bb index`, no shared files).
+
+**2. The fleet lock is real, and I made it worse.** Indexing is serial because `dist/` is shared. But I also
+chained `lock acquire; bb index` in ONE command, so a REFUSED acquisition fell straight through into a
+concurrent index. That was my error; acquire and index are separate calls now, and a refusal ends the work.
+
+**3. Reporting was being treated as an endpoint.** Each round finished one thing, wrote it up, and ended the
+turn. Durable-state writing is required (it is how this document exists), but it is a checkpoint, not a stop.
+
+**What actually needs the owner, and nothing else does:** `S2-30` is 1,033 of solidity's 1,095 GAP rows
+(94%), blocks scala as a related class, and is a one-line change in `src/brain/schema-ddl.ts` — a shared
+file this workstream may not edit. Everything else the lead or a lane can drive.
+
 ### 1.40 LUA'S FIX IS MEASURED ACROSS ITS CORPUS — 85.7% of reads now carry a disposition (2026-12-13)
 
 `S2-40` has had a falsifier since round 21 but no corpus measurement, because its store A/B keeps landing
