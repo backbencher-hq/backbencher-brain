@@ -4624,6 +4624,27 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (declaredMemberNames.has(tgt)) continue
         md.owner = "interop-receiver-not-written"
         md.ownerAbsent = true
+        // --- THE MARKER IS A DECISION, AND A DECISION NEEDS A NAME (CLJ-D87-B, 2026-12-13) -------
+        //
+        // `ownerAbsent` is this file's own proof that no declaration in the population can be the
+        // target, which is exactly what `bindingPolicy` exists to record: an unresolved row WITH a
+        // policy is a RESULT, without one it is a bug (the taxonomy's rule, and R3 of the plan).
+        //
+        // MEASURED on the clojure store: 1,238 rows carried the marker and NO policy, so they sat in
+        // the GAP column while carrying the evidence that closed them - 66.4% of the whole GAP. The
+        // sibling vocabulary already existed: 607 rows carried
+        // `withdrawn-owner-without-provable-member` from the shared owner pass.
+        //
+        // WHY THE SHARED PASS CANNOT DO THIS. `claimOwnerCarryingTargets` withdraws rows where
+        // `target_symbol_id IS NOT NULL` and re-resolves them through the owner channel. An
+        // interop-receiver row is ALREADY NULL - the name model never bound it, and the guard above
+        // exists to stop it binding - so the shared pass never selects it and never labels it. The
+        // fact is decided HERE, in the emitter, so the policy is recorded HERE, reusing the existing
+        // spelling rather than coining a second one for one cause.
+        //
+        // This does not raise coverage and is not meant to: a refusal moves the row from GAP into
+        // by_design and leaves the coverage denominator untouched.
+        md.bindingPolicy = "withdrawn-owner-without-provable-member"
       }
     }
 

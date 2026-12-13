@@ -136,6 +136,58 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.7 P2 CLOJURE `S2-11` — the marked refusal gets a name; GAP 1,864 → 640 (2026-12-13)
+
+**The defect, stated exactly.** CLJ-D87 in the analyzer marks a member read on an unwritten receiver
+(`(.toUpperCase s)` — the class is inferred, never written) with `owner=interop-receiver-not-written`
+and `ownerAbsent=true`. That marker *is* the proof that no declaration in the population can be the
+target — which is precisely what `bindingPolicy` exists to record. It was never stamped. Measured:
+**1,238 marked rows carried no policy**, 66.4% of the entire clojure GAP.
+
+**Why the shared pass could not do it** (this is the part that made it a real investigation rather than
+a missing call): `claimOwnerCarryingTargets` withdraws rows where `target_symbol_id IS NOT NULL` and
+re-resolves them through the owner channel. An interop-receiver row is **already NULL** — the name model
+never bound it, and the CLJ-D87 guard exists to stop it binding — so the shared pass never selects it.
+The fact is decided in the emitter, so the policy is recorded in the emitter. That is `R5` satisfied by
+construction: there is exactly one site that decides this, and it now writes the policy.
+
+The spelling reuses the existing `withdrawn-owner-without-provable-member` (607 sibling rows already
+carry it) rather than coining a second name for one cause.
+
+```
+clojure GAP   1,864 -> 640      (by_design 2,573 -> 3,797)
+  of which interop-receiver-undeclared 1,238 -> 0
+coverage      84.0% -> 84.0%    UNCHANGED, and that is correct
+```
+
+**Coverage does not move, by design.** A refusal converts GAP → by_design; it resolves nothing and does
+not touch the `edges − external` denominator. This is `R4` in its honest direction.
+
+**Two proofs, at two levels:**
+
+| level | artifact | result |
+|---|---|---|
+| analyzer (real corpus, 60 files, 11,113 relationships) | `p2-marker-oracle.ts` | **1,432 of 1,432** marked rows labeled (100%); reverted → **0 of 1,432**, oracle exits 1 |
+| store (projection on a COPY) | `p2-project.ts` | 1,224 clojure rows moved, GAP 1,727 → 503; **CLOSES**, every labeled row moved GAP → by_design |
+
+**A measurement error caught in my own projection, recorded because it is the same class of bug as the
+rest of this campaign.** The first run counted **store-wide** labels (1,238) against **clojure-scoped**
+movement (1,224) and reported `FAILS`. The 14-row difference is 14 rows in OTHER languages — the fix was
+correct and the assertion was wrong. The predicate is now lane-scoped, and the number it reports is the
+number it measures. A gate that fails on a correct fix is as expensive as one that passes on a broken one.
+
+**State: the code is landed, the store is NOT re-indexed.** The fleet mutex is held by the other
+workstream (`holder: dart-post3`, since 03:09) with no live process; it is theirs to clear, not mine
+(`R12`). So both numbers above are a projection from a copy, and the live store still reads GAP 1,864
+until the lead re-indexes under the mutex from a pinned build (`R6`, `R8`, `R9`).
+
+**Reproduce:**
+
+```bash
+npx tsx validation/second-lanes/clojure/p2-marker-oracle.ts <corpus-root>/bb_tests/repositories/clojure 60
+npx tsx validation/second-lanes/clojure/p2-project.ts "$(find .tmp-un3/clojure -name brain.db)" .tmp-s2-work/clj-copy.db
+```
+
 ### 1.6 P2 SOLIDITY `imports` — LANDED, 0 → 900 bound (2026-12-13)
 
 **The highest-yield fix in the workstream, and it was three defects stacked, not one.** Each was found
@@ -256,9 +308,12 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-8` | meta | **Objective-C has 0 fixtures and 0 differential** in the fleet. Its first deliverable is a corpus + oracle, never a coverage number. | A | NOT STARTED |
 | `S2-9` | meta | Differential baseline carries **0** entries for all ten lanes. Nine lanes need an oracle built (clojure has `clj-kondo` available). | B | NOT STARTED |
 | `S2-10` | scala | Corpus is 18,446 `.scala` and the store state is unverified. P0 must state `indexed / admitted` before anything else is claimed. | A | NOT STARTED |
-| `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. Close the vocabulary gap: the marked rows get the policy. Does NOT raise coverage — a refusal never does. | A | NOT STARTED — the P1-recommended #2 by population×yield |
+| `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. | A | **FIXED (code + projection, not yet in a store)** — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
 | `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
+| `S2-15` | meta | **Both wave-1 fixes are code-and-projection only.** solidity `imports` 900 and clojure `S2-11` are proven on store COPIES because the fleet mutex is held by the other workstream (`dart-post3` since 03:09, no live process). The live numbers do not move until a re-index runs under the mutex from a pinned build. | A | **BLOCKED** — waiting on the mutex; not mine to clear (`R12`). Retire this row the moment one re-index runs. |
+| `S2-16` | meta | **Committed by path, never by `git add -A`.** The other workstream carries 300+ uncommitted files; a blanket stage would sweep their work into ours. Every commit here names its paths explicitly and the staged set is checked before `git commit`. | A | **FIXED** — `0eb39c624` staged 26 named paths, all ours |
+| `S2-17` | clojure | After S2-11 the remaining clojure GAP is **640**: `resolver-miss-bare-call` 291 · `unexplained` 211 · `needs-external-flag` 124, plus 137 file-level. `needs-external-flag` is mechanical (`metadata.isLibraryDep` already written, flag missing). | A | NOT STARTED — next by population×yield behind S2-15 |
 | `S2-12` | meta | **The instrument restated a taxonomy that already existed.** `src/ast/binding-policy-taxonomy.ts` documents the same NULL trap the instrument hit independently. The instrument now imports it. Any future census must import it too, never re-spell the predicate. | A | **FIXED** — imports `isByDesignPolicy`/`byDesignPolicySql`/`declaredExternalSql`/`gapSql`/`unattributedRowsSql` |
 
 **Not ours, reported not fixed.** Findings inside the top-15 languages are handed to the owner in the
@@ -288,6 +343,34 @@ those are the top-15 lanes' live paths.
 ## 4. PROGRESS LOG
 
 Newest first. One entry per landed change, each with the command that re-derives its number.
+
+### 2026-12-13 (4) — clojure S2-11 landed: a marked refusal gets a name, GAP 1,864 → 640
+
+The second P2 fix, and the first that is a **vocabulary** fix rather than a resolver. `CLJ-D87` already
+decided that 1,238 rows cannot bind — a member read on a receiver type the file never writes — and
+recorded the proof on the row (`ownerAbsent`). It never wrote the `bindingPolicy` the taxonomy requires,
+so 66.4% of clojure's GAP sat in the defect column while carrying its own evidence.
+
+The interesting part was *why* the shared owner pass could not have done it: it withdraws rows with a
+non-NULL target and re-resolves them, so an already-NULL interop row is never selected. The decision
+lives in the emitter, so the label does too — one site, both the decision and its name (`R5`).
+
+| level | proof | result |
+|---|---|---|
+| analyzer, real corpus (60 files, 11,113 relationships) | `p2-marker-oracle.ts` | **1,432/1,432** labeled; reverted → **0/1,432**, oracle exits 1 |
+| store projection on a COPY | `p2-project.ts` | GAP **1,727 → 503**, by_design 11,105 → 12,329, CLOSES |
+
+Coverage **84.0% → 84.0%, deliberately unchanged**: a refusal moves GAP to by_design and resolves
+nothing (`R4`).
+
+**Both wave-1 P2 fixes are now code-complete and neither is in a live store** (`S2-15`): the fleet mutex
+is held by the other workstream (`dart-post3` since 03:09) with no live process, and clearing another
+agent's lock is `R12`. The projection is labelled a projection everywhere it appears.
+
+Also this round: a **measurement error in my own projection**, caught by its own assertion — store-wide
+labels (1,238) compared against lane-scoped movement (1,224) reported FAILS on a correct fix. The 14-row
+difference was other languages. The predicate is now lane-scoped. A gate that fails on a correct fix
+costs as much as one that passes on a broken one, and this campaign has paid for both.
 
 ### 2026-12-13 (3) — P1 fault census for wave 1's two live lanes; the instrument now reads the canonical taxonomy
 
