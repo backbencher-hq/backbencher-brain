@@ -1,0 +1,171 @@
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:42:47] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:42:48] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [03:42:49] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 76ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:42:50] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"22f8f72a","danglingSources":1,"totalRelationships":1}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 6ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:42:50] [project-health] project health computed {"projectId":"22f8f72ac9f71b006dedc5ccaa63f3921e67610f","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(19ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 27ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 34ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 1ms
+  ok: CLI: output not empty 1293
+  ok: CLI: contains effort/dependency info migration target: python
+dependency order: greet (no-edges)
+order coverage: every one of the 1 requested component(s) ap
+  ok: CLI json: has plans array 1
+  ok: CLI: output doesn't contain compiled code [negative] no generated code
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:42:58] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:42:58] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":1,"types":0}
+[INFO] [03:42:58] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 36ms [plan=linear largest-intermediate=1]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:42:59] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"2c068157","danglingSources":1,"totalRelationships":1}
+  enriching done 100%
+  ✅ Enriched 0 relationships (0 patterns) in 8ms
+        ⚠ 1 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:42:59] [project-health] project health computed {"projectId":"2c0681571482e2cdcdebaf0da6960b36c7f84334","complexityScore":95,"maintainabilityScore":76,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(5ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 9ms
+  · index health: 89% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 1 row(s) of 1 symbol(s) in 8ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 2ms
+  ok: MCP: returns JSON plans {
+  "targetLanguage": "go",
+  "dependencyOrderPlan": [
+    {
+      "symbolId": "2c0681571482e2cdcdebaf0da6960b36c7f84334:src/app.ts:run:1",
+      "name": "run",
+      "file": "src/app.ts",
+      "line
+[brain] preparing the parallel worker pool (43 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:43:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [03:43:02] [parallel-indexer] project index built {"lang":"ruby","exts":".rb","files":43,"types":45}
+[INFO] [03:43:08] [parallel-indexer] worker pool complete {"files":43,"workers":5,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [03:43:08] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [03:43:08] [ast-engine] language grammar allocated {"language":"ruby"}
+[INFO] [03:43:08] [ast-engine] language parser loaded {"language":"ruby","wasmPath":"/tmp/bb-wasm_tree-sitter-ruby_tree-sitter-ruby.wasm_28_ezqnkminm"}
+[INFO] [03:43:09] [parallel-indexer] override companion (ruby): 42 owners, 9 file(s) re-analyzed, 9 reapplied, 0 confirmed, 38 still a guess, 0 failed, 0 id(s) computed, 0 without one, 0 collapsed onto an id another row already claimed, 0 new in the re-parse, 38 unconfirmed id(s)
+[INFO] [03:43:09] [parallel-indexer] override companion (ruby) CLAUSE 4 per id: 38 of 38 unconfirmed id(s) still below the floor, 0 MOVED to or above it, 0 absent from the store
+  [1/10] resolving cross-file relationships…
+[INFO] [03:43:09] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":104,"pass":"deferred"}
+        r1 scoping: withdrew 38, rebound 0, of 38 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 547 contains + 38 structural
+        java override self-edge: withdrew 32 of 48 (cross-symbol 16)
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+        js same-file preference: rebound 3 of 322
+  file claims: resolution skipped (malformed JSON)
+  ✓ resolved in 637ms [plan=linear largest-intermediate=943]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:43:09] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"de84a586","danglingSources":135,"totalRelationships":2167}
+  enriching done 100%
+  ✅ Enriched 2,032 relationships (66 patterns) in 275ms
+        patterns: override 48 · factory_consumer 15 · observer 3
+        ⚠ context 100% of 2,032 reachable rows (135 sources dangle), 135 dangling sources, 547 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 16ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:43:10] [project-health] project health computed {"projectId":"de84a586248f65b25dfef746831d8f88cef7f192","complexityScore":95,"maintainabilityScore":75,"techDebtScore":100,"codeQualityScore":90,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(4ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 25ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 31 package name(s) of 36 row(s) — 5 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 592 row(s) of 592 symbol(s) in 17ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 28ms
+  ok: corpus rake (Ruby): plans returned 1
+[brain] preparing the parallel worker pool (203 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [03:43:11] [parallel-indexer] worker pool fork test passed — using parallel workers
+[WARN] [03:43:17] [parallel-indexer] parent event loop was blocked {"ms":1062,"stalledTotalMs":1062}
+[WARN] [03:43:23] [parallel-indexer] parent event loop was blocked {"ms":1164,"stalledTotalMs":2226}
+[INFO] [03:43:23] [parallel-indexer] worker pool complete {"files":203,"workers":7,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":2226}
+  [1/10] resolving cross-file relationships…
+[INFO] [03:43:48] [parallel-indexer] binding gates withdrew name-coincidence bindings {"unbound":173,"pass":"deferred"}
+        cross-file contains: withdrew 1 of 1 bound containment edges
+        r1 scoping: withdrew 6211, rebound 0, of 6211 unscoped bare-leaf bindings
+        EN-4 bindingBasis backfill: 4440 contains + 739 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 28575ms [plan=linear largest-intermediate=9690]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [03:43:53] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"27111446","danglingSources":193,"totalRelationships":28438}
+  enriching done 100%
+  ✅ Enriched 28,245 relationships (277 patterns) in 2771ms
+        patterns: factory_consumer 132 · delegate 75 · observer 45 · callback 21 · adapter 4
+        ⚠ context 100% of 28,245 reachable rows (193 sources dangle), 193 dangling sources, 15,204 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 163ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [03:43:56] [project-health] project health computed {"projectId":"27111446f4c87c995644ea266ee33d943a1662a3","complexityScore":0,"maintainabilityScore":0,"techDebtScore":0,"codeQualityScore":0,"languages":3,"bottlenecks":20}
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 210ms
+  · index health: 72% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 248 package name(s) of 248 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 4,833 row(s) of 4,833 symbol(s) in 131ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 262ms
+  ok: corpus rebar3 (Erlang): plans returned 0
+M2: VERIFIED (7/7 passed, 1 negative)

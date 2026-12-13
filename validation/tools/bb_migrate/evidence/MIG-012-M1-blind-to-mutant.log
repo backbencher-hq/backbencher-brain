@@ -1,0 +1,53 @@
+DIST FRESHNESS: PASS — dist is at least as new as every source input (src/ast/real-solidity-analyzer.ts is the newest).
+run-gate: script/m13/verify-migrate-accuracy.ts
+run-gate: runner=bun run (declared in package.json)
+  ok: contract: registry has bb_migrate found
+  ok: contract: description does not claim generation or compilation Read-only single or batch migration planning with dependency order, explicit eff
+  ok: contract: modes = [plan] ["plan"]
+  ok: contract: format is a separate text/json property {"type":"string","enum":["text","json"],"description":"output format (default text)"}
+  ok: contract: targetLanguage is required ["targetLanguage"]
+  ok: contract: every selector is documented symbolName,symbolNames,paths,symbolIds,targetLanguage,format
+  ok: contract: legacy alias is marked legacy legacy single-symbol alias for symbolNames; when both are su
+  ok: read-only: every index open passes { readonly: true }
+  ok: read-only: the predicate detects a read-write open [negative] a read-write open is flagged, a read-only open is not
+  ok: refusals: blank name/id/path entries are refused by name nonBlankEntries covers all three selectors
+  ok: refusals: the target language is trimmed before validation trim + named error
+  ok: refusals: the legacy alias unions with symbolNames no silent drop
+  ok: refusals: the union predicate rejects a dropped alias [negative] an alias-dropping form does not contain the union
+  ok: resolution: an exact same-file spelling resolves to that component "b"
+  ok: resolution: a cross-file collision is refused with candidate ids ["c","d"]
+  ok: resolution: an unknown name is refused as missing-symbol "missing-symbol"
+  ok: resolution: the ambiguity predicate rejects a silent first match [negative] a silent first match does not satisfy the refusal-and-name predicate
+  ok: methodology: base is 4h per planned component 8
+  ok: methodology: one shared edge is charged once 2 edges / 4h
+  ok: methodology: structural edges are shown but not charged [{"kind":"calls","edges":1,"hours":2,"shareOfRelationshipHours":0.5},{"kind":"references","edges":1,"hours":2,"shareOfRelationshipHours":0.5}]
+  ok: methodology: an unmapped library per file is charged once 1 / 6h
+  ok: methodology: by-kind hours sum to relationshipHours 4
+  ok: methodology: the rates are published as data {"baseHoursPerComponent":4,"relationshipHoursPerEdge":2,"hoursPerUnmappedLibrary":6}
+  ok: methodology: the arithmetic predicate rejects a wrong total [negative] a total that is not the sum of its parts does not satisfy the identity
+  ok: order: a dependency-first order places every dependency before its dependent bottom -> left -> right -> top (complete)
+  ok: order: the order predicate detects a reversed edge [negative] the reversed order is flagged and the dependency-first order is not
+  ok: waves: depth groups become parallel-workable layers [["bottom"],["left","right"],["top"]]
+  ok: order: a cycle is named and never reported complete [["a","b"]]
+  ok: order: an out-of-scope dependency is `partial`, not `no-edges` partial
+  ok: order: no relationships at all is `no-edges` no-edges
+  ok: order: a cyclic graph is never labelled complete [negative] cyclic != complete
+  ok: textops: language labels fold separators objectivec,objectivec,csharp,cpp
+  ok: textops: unknown and non-migratable labels are refused ,,
+  ok: textops: quoted specifiers lose their quotes single, double and no quotes
+  ok: textops: each wrapping quote strips independently, as the character rule states leading, trailing, mismatched pair
+  ok: textops: Go module paths reduce by host, and major versions are skipped testify,yaml,gonum,net/http
+  ok: textops: Java fully-qualified names reduce to their first segment java
+  ok: textops: node: builtins and type stubs are excluded, dots and scopes kept builtin, types, dotted, scoped
+  ok: textops: node_modules paths canonicalize like imports scoped, dotted, absent
+  ok: textops: Unicode and astral input is carried, not mangled multi-byte and astral
+  ok: textops: a very long specifier is handled without backtracking 50k-character package name
+  ok: textops: test paths are recognized by segment and stem test/a.ts=true/true tests/a.ts=true/true spec/a.ts=true/true __tests__/a.ts=true/true testing/a.ts=true/true src/a_test.go=true/true src/a.spec.ts=true/true src/a.test.js=true/true src/Test.kt=true/true src/Spec.scala=true/true src/latest/a.ts=false/false src/contest/a.ts=false/false src/attestations/a.ts=false/false src/a.ts=false/false =false/false
+  ok: textops: data-shaped names are Critical, a substring is not users_table=Critical mytable=Low repo(function)=Low
+  ok: textops: import classification is per language go, rust, js, python, dart
+  ok: regex: the tool's four sources contain no regex literal or constructor
+  ok: regex: the AST predicate detects a planted literal [negative] one literal and one constructor detected
+  ok: honesty: the engine holds no target-code generator clean
+  ok: honesty: the engine has no compileTarget claim [negative] clean
+  ok: honesty: the engine has no produce-target-source claim [negative] clean
+M1: VERIFIED (49/49 passed, 9 negatives)

@@ -46,9 +46,16 @@
 import { execFileSync } from "node:child_process"
 import { mkdtempSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 const CORPUS = process.argv[2] ?? "<corpus-root>/bettercap"
-const WORKSPACE = path.resolve(import.meta.dirname, "../../../..")
+// PORTABLE root resolution. `import.meta.dirname` is a Bun-only API: under
+// `npx tsx` it is undefined, so a gate using it dies at module load — and SYS-025
+// records 145 gates that had exactly this problem, where the failure reads like a
+// product defect rather than a runner mismatch. `import.meta.url` is standard in
+// both runtimes, so this gate runs under the declared `bun run` AND under npx tsx.
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const WORKSPACE = path.resolve(HERE, "../../../..")
 const EVIDENCE = path.join(WORKSPACE, "validation/tools/bb_migrate/evidence")
 const TMP = mkdtempSync(path.join(EVIDENCE, ".mig-import-accounting-"))
 
@@ -68,29 +75,46 @@ function negative(id: string, ok: boolean, detail: string) {
   else failures.push({ id: `${id} [negative]`, message: detail })
 }
 
+// PORTABLE CLI INVOCATION — see the same helper in verify-mig-order-declaration.ts.
+// Under `bun run` (how the verify chain launches this gate) `bin/bb` is executed by
+// bun's runtime and cannot load the compiled ESM dist CLI, reporting "No index found";
+// drive the SOURCE entry instead, as the repository's own e2e gate does.
+const IS_BUN = typeof (globalThis as any).Bun !== "undefined"
+const CLI_ENTRY = path.join(WORKSPACE, "src/cli/index.ts")
+function cliInvocation(extra: string[]): { command: string; args: string[] } {
+  return IS_BUN
+    ? { command: process.execPath, args: [CLI_ENTRY, ...extra] }
+    : { command: "npx", args: ["tsx", CLI_ENTRY, ...extra] }
+}
+function migrateArgs(args: Record<string, unknown>): string[] {
+  return ["tool", "bb_migrate", "--dir", CORPUS, "--args", JSON.stringify(args)]
+}
+
 function runMigrate(args: Record<string, unknown>): any {
+  const invocation = cliInvocation(migrateArgs(args))
   const out = execFileSync(
-    process.execPath,
-    [path.join(WORKSPACE, "bin/bb"), "tool", "bb_migrate", "--dir", CORPUS, "--args", JSON.stringify(args)],
+    invocation.command,
+    invocation.args,
     {
       cwd: WORKSPACE,
       encoding: "utf8",
       maxBuffer: 256 * 1024 * 1024,
-      env: { ...process.env, BB_NO_AUTO_REFRESH: "1", BB_DATA_DIR: path.join(WORKSPACE, ".bbdata-readonly") },
+      env: { ...process.env, BB_NO_AUTO_REFRESH: "1", BB_DATA_DIR: process.env.BB_DATA_DIR || path.join(WORKSPACE, ".bbdata-readonly") },
     },
   )
   return { json: JSON.parse(out), text: out }
 }
 
 function runMigrateText(args: Record<string, unknown>): string {
+  const invocation = cliInvocation(migrateArgs(args))
   return execFileSync(
-    process.execPath,
-    [path.join(WORKSPACE, "bin/bb"), "tool", "bb_migrate", "--dir", CORPUS, "--args", JSON.stringify(args)],
+    invocation.command,
+    invocation.args,
     {
       cwd: WORKSPACE,
       encoding: "utf8",
       maxBuffer: 256 * 1024 * 1024,
-      env: { ...process.env, BB_NO_AUTO_REFRESH: "1", BB_DATA_DIR: path.join(WORKSPACE, ".bbdata-readonly") },
+      env: { ...process.env, BB_NO_AUTO_REFRESH: "1", BB_DATA_DIR: process.env.BB_DATA_DIR || path.join(WORKSPACE, ".bbdata-readonly") },
     },
   )
 }

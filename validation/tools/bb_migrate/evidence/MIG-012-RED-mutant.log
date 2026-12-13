@@ -1,0 +1,2 @@
+  FAIL a partly-placed cyclic cohort was discovered: none of [["session"],["modules"],["modules/net_sniff"],["packets"],["network"]] is partly placed — the cyclic declaration is UNPROVEN here
+MIG ORDER DECLARATION: FAIL — 1 of 1 failed
