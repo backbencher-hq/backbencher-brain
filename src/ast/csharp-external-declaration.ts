@@ -175,6 +175,17 @@ export function applyCSharpExternalDeclaration(
       ? `AND sf.id IN (${onlySourceFileIds.map(() => "?").join(",")})`
       : ""
 
+  // A row's SOURCE is a symbol for declaration-level edges and a FILE for file-level edges. The
+  // file-level form has `source_symbol_id IS NULL` and carries its file in the ROW ID:
+  //   <projectId>:rel:file:<relativePath>:<target>:<kind>:<line>
+  // An INNER JOIN through `source_symbol_id` therefore cannot see those rows at all, and the first
+  // version of this module missed 2,048 C# `using` rows for exactly that reason. Both forms are
+  // unioned below, and the file-level branch recovers the path from the id (offset 10 after
+  // ':rel:file:', not 11 — counted from the literal, not estimated).
+  const FILE_LEVEL_PATH_SQL =
+    `substr(r.id, instr(r.id, ':rel:file:') + 10,` +
+    ` instr(substr(r.id, instr(r.id, ':rel:file:') + 10), ':') - 1)`
+
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id, r.target_external AS ns
@@ -188,9 +199,28 @@ export function applyCSharpExternalDeclaration(
           AND (json_extract(r.metadata, '$.bindingPolicy') IS NULL
                OR json_extract(r.metadata, '$.bindingPolicy') = '')
           AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
+          ${fileFilter}
+       UNION ALL
+       SELECT r.id, r.target_external
+         FROM brain_relationship r
+         JOIN brain_file sf ON sf.relative_path = ${FILE_LEVEL_PATH_SQL}
+        WHERE r.project_id = ?
+          AND r.id LIKE '%:rel:file:%'
+          AND r.source_symbol_id IS NULL
+          AND COALESCE(sf.language, '') = 'csharp'
+          AND r.target_symbol_id IS NULL
+          AND json_extract(r.metadata, '$.isUsingDirective') = 1
+          AND (json_extract(r.metadata, '$.bindingPolicy') IS NULL
+               OR json_extract(r.metadata, '$.bindingPolicy') = '')
+          AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
           ${fileFilter}`,
     )
-    .all(projectId, ...(fileFilter ? onlySourceFileIds! : [])) as any[]
+    .all(
+      projectId,
+      ...(fileFilter ? onlySourceFileIds! : []),
+      projectId,
+      ...(fileFilter ? onlySourceFileIds! : []),
+    ) as any[]
 
   const declare = rawDb.prepare(
     `UPDATE brain_relationship

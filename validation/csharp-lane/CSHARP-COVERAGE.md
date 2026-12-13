@@ -231,3 +231,113 @@ untracked `r-binding-metadata-passes.ts`).
 One corpus (Newtonsoft.Json, 951 files). No overload resolution, no generics inference, no receiver
 static typing. `extends` (210) / `implements` (71) remain UNVERIFIABLE by the existing checker and are
 reported undecidable, never clean.
+
+---
+
+# ROUND 2 — THE PROBE BECAME A STORE MEASUREMENT
+
+Store re-posted **twice** with the fix in `dist/` (`--post`, `NODE_OPTIONS=--max-old-space-size=12288`,
+`nice -n 15`). Nothing below is a projection.
+
+## The instrument changed and my census was blind to it
+
+Every language line now includes **FILE-LEVEL rows** — source is a file, not a declaration, so
+`source_symbol_id IS NULL` and the file is carried in the row id
+`<projectId>:rel:file:<path>:<target>:<kind>:<line>`. My previous census used an INNER JOIN through
+`source_symbol_id`, which cannot see them at all: 101,831 symbol-source + **6,427 file-level =
+108,258**, the fleet's number.
+
+C# file-level rows: **imports 5,038 · exports 1,077 · uses 304 · references 8**.
+
+## Defect found and fixed this round: my own pass was blind to file-level rows
+
+2,048 file-level `using` rows carried `isUsingDirective = 1` and my arm-1 query — an INNER JOIN on
+`source_symbol_id` — could not reach them. Fixed by UNIONing a file-level branch that recovers the
+path from the row id (offset **10** after `':rel:file:'`, measured, not estimated).
+
+| file-level arm | rows |
+|---|---:|
+| scanned | 2,227 |
+| **declared** | **1,869** |
+| refused — prefix is a parent of a project namespace | 358 |
+| file-level GAP before → after | **2,077 → 208** |
+
+## MEASURED — the contract, all four components, residual 0
+
+| | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| lead's reported row | 108,258 | 34,439 (32.4%) | 1,929 | 58,936 | 12,954 |
+| **MEASURED now** | 108,258 | **41,141 (38.00%)** | **3,990** | **52,234** | **10,893** |
+| Δ | 0 | **+6,702** | **+2,061** | −6,702 | **−2,061** |
+
+`resolved + external` = **41.69%** (was 33.6%). Internal coverage **32.4% → 38.00%**.
+
+## MEASURED per-kind
+
+| kind | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| calls | 35,792 | 6,377 | 0 | 27,144 | 2,271 |
+| references | 19,185 | 6,666 | 1,898 | 7,236 | 3,385 |
+| uses | 16,208 | 4,725 | 0 | 10,089 | 1,394 |
+| contains | 13,791 | 13,791 | 0 | 0 | 0 |
+| instantiates | 10,017 | 2,898 | 65 | 4,897 | 2,157 |
+| decorates | 5,163 | 2,044 | 119 | 1,620 | 1,380 |
+| imports | 5,038 | 2,959 | **1,900** | 0 | **179** |
+| overrides | 1,099 | 332 | 0 | 767 | 0 |
+| exports | 1,077 | 1,068 | 0 | 9 | 0 |
+| extends | 727 | 210 | 7 | 465 | 45 |
+| implements | 161 | 71 | 1 | 7 | 82 |
+
+`imports` is the round's clearest win: GAP **2,042 → 179** (−91%).
+
+## Falsification — FOUR arms, against the RE-POSTED store, not a probe
+
+| arm | population | target name on the row's own line | missing |
+|---|---:|---:|---:|
+| 1 — r1 restore (type position) | 3,888 | **3,888 = 100.00%** | 0 |
+| 2 — fully-qualified inline | 192 | **192 = 100.00%** | 0 |
+| 3 — `using` directive (symbol source) | 1,892 | **1,892 = 100.00%** | 0 |
+| 4 — `using` directive (FILE level) | 1,869 | **1,869 = 100.00%** | 0 |
+
+**Negative control:** 300 file-level rows re-checked with a planted wrong name — **300/300 rejected,
+0.00% false pass.** The detector can fail.
+
+## Correctness — 0 new WRONG
+
+`verify_csharp_whole_population.py` on the re-posted store: examined **36,837**, decided **36,256**,
+**WRONG 1 (0.003%)**, UNVERIFIABLE 581 (1.58%). The 6,702 newly resolved rows added **zero** wrong
+rows. The single WRONG is the known citation off-by-one in `FuzzRegressionTests.cs` (call on 124,
+row cites 123).
+
+## Store status — declared honestly
+
+All 11 derived phases printed `✓`, run exit **0**, `PRAGMA quick_check` = **ok**. But
+`brain_index_status.status` still reads `partial` and `indexing_errors` still carries the four phase
+failures from the **first** (dist-race) run, because `--post` does not rewrite those columns — the
+documented stale-string trap. The store CONTENT is the evidence: enrichment 104,767 rows, gravity
+42,375, health 1, fts 42,375.
+
+**Additional real limitation found:** the 6,427 file-level rows carry **no `context`** — the
+enrichment pass reported `danglingSources: 6427` and cannot enrich a row whose source symbol does not
+exist. That is a shared-instrument limitation affecting every language, not a C# one.
+
+## Residual GAP 10,893 — classified
+
+| class | rows | why it stays |
+|---|---:|---|
+| symbol-source bare member/type refs with no using proof | ~10,429 | needs the assembly reference list the store does not model |
+| symbol-source `using` whose prefix is a parent of a project namespace | 179 | project genuinely occupies part of the space |
+| file-level `using` whose prefix is a parent of a project namespace | 179 | same, file-level form |
+| file-level other (`uses`/`references`) | 29 | no namespace proof available |
+
+The 26,756 member-position rows the r1 pass keeps withdrawn remain a genuine residual: deciding
+`x.Trim()` needs receiver typing, which this store does not carry.
+
+## What changed in `src/` this round
+
+| file | change |
+|---|---|
+| `csharp-external-declaration.ts` | arm 1 UNIONs a FILE-LEVEL branch (recovers path from row id); arm 2 unchanged |
+| `dist/` | rebuilt (`npm run build` / `npx tsup`) so the shipped binary actually carries the fix |
+
+`tsc --noEmit`: **0 errors** in C# files.
