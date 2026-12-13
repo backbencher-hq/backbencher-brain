@@ -949,6 +949,28 @@ function exactNameResult(
       ? "\nNote: the file behind this symbol changed on disk since the last index run.\n"
       : ""
   const limits = ["Identity of the symbol is exact; its behaviour is not described and no similarity ranking decided this result."]
+  // ── ASK-019: THE SIBLING DOOR, on the exact-name arm ONLY ──────────────────
+  // The uniqueness law (owner's rule: "if some mods are copy of others we need to cut, but
+  // unique no") forbids two doors for ONE question. It does not forbid a fast path that says
+  // where the proper door is. On an exact name this arm does `bb_search`'s job — it answers
+  // from the symbol index by NAME, with `scanned=0` and no vector compared — so a caller who
+  // wanted lookup should know the dedicated lookup door exists (measured: `bb_search` returns
+  // the same symbol from the same file).
+  //
+  // WHY IT IS SCOPED TO THIS ARM, and this is the whole constraint. On a genuine semantic
+  // question `bb_search` LOSES — it matches names, not behaviour — so pointing at it there
+  // would be the "forced" failure the same law names, the mirror of SRCH-010's error. The
+  // clause is therefore built inside `exactNameResult`, which is reachable from the
+  // `method=exact-name` route alone, and no other route can emit it by construction.
+  //
+  // It states what `bb_search` is FOR, never that this answer is wrong: the exact match is a
+  // perfectly good answer (refusing it would be the forced failure in the other direction),
+  // and the sentence names the difference in capability rather than disparaging the result.
+  //
+  // Stated as a CAPABILITY, not a diagnosis — same discipline as SRCH-010's miss pointer,
+  // which says a text search "will find it" as a possibility rather than guessing the cause.
+  const lookupDoor =
+    "If you meant to look a NAME up rather than ask about behaviour, `bb_search` is the dedicated door for that: it queries the symbol index directly (exact, prefix and substring name matching) and returns the symbol's own source. This answer came from that same index by exact name, so the two agree here — the difference is that `bb_search` is built for lookup and this tool is built for questions."
   const unknowns: string[] = []
   if (exact.missing) unknowns.push("The file behind this symbol is no longer on disk.")
   else if (exact.stale) unknowns.push("The file behind this symbol changed on disk since the last index run.")
@@ -960,7 +982,7 @@ function exactNameResult(
     // sentence ("matched by NAME, not by similarity — this is an exact lookup") and
     // the `confidence: 0.9 (exact name lookup, not a similarity claim)` line below
     // it. Two sentences in one answer should not describe two different routes.
-    answer: `Exact name match in the AST index (\`${exact.name}\`, a ${exact.symbolType}):\n\n${body}${freshnessNote}${neighbourLines}`,
+    answer: `Exact name match in the AST index (\`${exact.name}\`, a ${exact.symbolType}):\n\n${body}${freshnessNote}${neighbourLines}\n${lookupDoor}\n`,
     // A certainty about the INDEX identity, not about behaviour.
     confidence: exact.missing ? 0.7 : exact.stale ? 0.8 : 0.9,
     confidenceKind: "exact-symbol",
