@@ -136,6 +136,42 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.8 P2 CLOJURE — two more malformed-target root causes, found only by widening the run (2026-12-13)
+
+Neither was in the P1 census, and neither was visible from the store. Both were found by pointing a
+**new invariant** ("every published target is a NAME") at the analyzer and running it over a real corpus.
+
+**Cause A — reader syntax published as a namespace.** `(:require #?@(:clj [[cljs.util :as util]
+[clojure.java.io :as io]] …))` splices a **vector of vectors**. The read-cond branch hands each child to
+`handleLibNode`, and when the payload nests one level deeper the child is the OUTER vector, so `symName`
+returned its text and the namespace became `[cljs.util :as util].clojure.java.io` — a sibling's
+namespace concatenated onto bracket text. Measured: 4 rows over the corpus (2 `imports`, 2 `references`),
+all from `cljs/stacktrace.cljc:10`.
+
+**Cause B — a form published as a constructed type.** `(new (.-foo x))` is real code
+(`cljs/core_test.cljs:1294`). `new`'s first argument is then an EXPRESSION, and `symName` returned its
+whole text, so the row published `instantiates -> "(.-foo x)"`. The test is structural (a class identity
+arrives as a **symbol** node), not textual, so a list/vector in that position emits no edge rather than a
+fabricated one.
+
+**One gate covers both, and it is the generic form of the invariant:**
+
+```
+npx tsx validation/second-lanes/clojure/p2-verify-malformed.ts .corpus3/clojure-clojurescript 400
+  files 400 · targets carrying reader syntax: 0        exit 0
+  cause A guard removed:  exit 1 (6 rows)
+  cause B guard removed:  exit 1
+```
+
+**Why this matters more than its row count.** A target that is not a name is unresolvable by
+construction, and it is *also* the kind of row that later gets swept into a neighbouring defect's
+population — one of these four was among the 124 `needs-external-flag` rows, i.e. it was sitting inside
+another defect's numbers as if it were a third-party library. A defect that hides inside a different
+defect's population is invisible to a cause census that groups rows by cause.
+
+**Both fixes are analyzer-level, so they land on the next re-index; neither is in a live store yet** —
+the same mutex block as `S2-15`.
+
 ### 1.7 P2 CLOJURE `S2-11` — the marked refusal gets a name; GAP 1,864 → 640 (2026-12-13)
 
 **The defect, stated exactly.** CLJ-D87 in the analyzer marks a member read on an unwritten receiver
@@ -311,6 +347,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. | A | **FIXED (code + projection, not yet in a store)** — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
 | `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
+| `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
+| `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
 | `S2-15` | meta | **Both wave-1 fixes are code-and-projection only.** solidity `imports` 900 and clojure `S2-11` are proven on store COPIES because the fleet mutex is held by the other workstream (`dart-post3` since 03:09, no live process). The live numbers do not move until a re-index runs under the mutex from a pinned build. | A | **BLOCKED** — waiting on the mutex; not mine to clear (`R12`). Retire this row the moment one re-index runs. |
 | `S2-16` | meta | **Committed by path, never by `git add -A`.** The other workstream carries 300+ uncommitted files; a blanket stage would sweep their work into ours. Every commit here names its paths explicitly and the staged set is checked before `git commit`. | A | **FIXED** — `0eb39c624` staged 26 named paths, all ours |
 | `S2-17` | clojure | After S2-11 the remaining clojure GAP is **640**: `resolver-miss-bare-call` 291 · `unexplained` 211 · `needs-external-flag` 124, plus 137 file-level. `needs-external-flag` is mechanical (`metadata.isLibraryDep` already written, flag missing). | A | NOT STARTED — next by population×yield behind S2-15 |

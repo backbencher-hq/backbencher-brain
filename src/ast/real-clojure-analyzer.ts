@@ -1290,6 +1290,25 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           ? stripDocstringText(libNameNode.text)
           : symName(libNameNode)
         if (!libName) return
+        // --- A LIBSPEC IS A VECTOR; A LIBRARY NAME IS A NAME (CLJ-D87-C, 2026-12-13) ------------
+        //
+        // `(:require #?@(:clj [[cljs.util :as util] [clojure.java.io :as io]] ...))` splices a
+        // VECTOR OF VECTORS. The read-cond branch hands each child to `handleLibNode`, and a child
+        // that is itself a `vec_lit` is a libspec - but when the payload is nested one level deeper
+        // (`[[a] [b]]`), the child is the OUTER vector whose first element is another vector, so
+        // `symName` returned that vector's TEXT and the namespace became
+        // `[cljs.util :as util].clojure.java.io` - reader syntax published as a name, with the
+        // sibling's namespace concatenated onto it.
+        //
+        // MEASURED on the clojure store: 2 rows (1 `imports`, 1 `references`), both from
+        // `cljs/stacktrace.cljc:10`. Small, but a published target that is not a name is a target no
+        // consumer can resolve, AND it is the kind of row that gets a `needs-external-flag` later
+        // (it was one of the 124) - so the defect hides inside a different defect's population.
+        //
+        // The guard is on the SHAPE of the name, not on the reader conditional: a namespace may not
+        // contain `[`, `]`, whitespace, or a `:` (the reader conditional's own marker). A string
+        // libspec (the CLJS `["dayjs" :as d]` form) is read above and never reaches this test.
+        if (/[\[\]\s]/.test(libName) || libName.includes(":")) return
         let alias = ""
         let referNames: string[] = []
         const subNames: string[] = []
@@ -3163,7 +3182,22 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
           // the generic-call branch.
           const clsNode = node.namedChild(1)
           const clsName = symName(clsNode)
-          if (clsName) {
+          // --- THE ARGUMENT OF `new` MUST BE A CLASS, NOT A FORM (CLJ-D87-D, 2026-12-13) --------
+          //
+          // `(new (.-foo x))` is real code (cljs `core_test.cljs:1294`) and `new`'s first argument
+          // is then an EXPRESSION, not a class name. `symName` returns the node's whole text, so the
+          // row published `instantiates -> "(.-foo x)"` - a form, presented as the type being
+          // constructed. No consumer can resolve it, and it is indistinguishable from a real class
+          // until someone reads the string.
+          //
+          // The test is STRUCTURAL, not textual: a class identity arrives as a symbol node. A list,
+          // a vector or anything else in that position is an expression whose type this file cannot
+          // name, and the honest answer is to emit no edge rather than a fabricated one.
+          //
+          // MEASURED: 1 row over 400 clojure corpus files (the whole cljs test tree). Small, and
+          // exactly the class of row that inflates a "resolved" count with something unresolvable.
+          const isClassSymbol = !clsNode || clsNode.type === "sym_lit" || clsNode.type === "quoting_lit"
+          if (clsName && isClassSymbol) {
             const src = activeFunction ? activeFunction.name : currentNamespace
             pushRel(src, classIdentityOf(clsName), ASTEngine.RelationshipType.Instantiates, 0.8, { clojureSpecific: true, isJavaInterop: true, ...(activeFunction ? {} : { isTopLevel: true }) }, clsNode ? clsNode.startPosition.row + 1 : undefined, Math.max(0, node.namedChildCount - 2))
             patterns["Java Interoperability"] = true
