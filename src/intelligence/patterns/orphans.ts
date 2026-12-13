@@ -381,9 +381,27 @@ export function isVendoredAssetBundle(file: string | null | undefined): boolean 
   // Bundled-library filename shapes, OR a library directory containing a .min.js
   // sibling is checked by the caller's path set; here only the name shapes.
   const base = p.split("/").pop() ?? p
-  if (/(^|[.-])(ol|all|brands|regular|solid|fontawesome)\.js$/.test(base)) return true
-  // Anything under assets/<lib>/js/ is a distributable bundle tree.
-  if (/\/assets\/[^/]+\/(js|dist|build)\//.test(p)) return true
+  // Bundled-library BASENAMES, matched as plain suffixes rather than a regex.
+  // A new regex is a defect under this campaign's policy (§6: AST/string over
+  // text), and this test needs no pattern engine: each name counts only when it is
+  // the whole basename or is preceded by `.` or `-`, which is exactly the `(^|[.-])`
+  // the previous regex expressed.
+  const BUNDLE_NAMES = ["ol.js", "all.js", "brands.js", "regular.js", "solid.js", "fontawesome.js"]
+  for (const name of BUNDLE_NAMES) {
+    if (base === name || base.endsWith(`.${name}`) || base.endsWith(`-${name}`)) return true
+  }
+  // Anything under assets/<lib>/(js|dist|build)/ is a distributable bundle tree.
+  // String segments, not a pattern: split once and inspect the two follow-on parts.
+  const parts = p.split("/")
+  for (let i = 0; i < parts.length - 2; i++) {
+    if (parts[i] !== "assets") continue
+    const kind = parts[i + 2]
+    if (i + 2 < parts.length - 1 && (kind === "js" || kind === "dist" || kind === "build")) {
+      // The directory must be TERMINATED by a following segment (a trailing slash
+      // in the path), which is what the previous regex's final `/` required.
+      return true
+    }
+  }
   return false
 }
 
