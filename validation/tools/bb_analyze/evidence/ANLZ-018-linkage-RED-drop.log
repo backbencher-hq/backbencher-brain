@@ -1,0 +1,24 @@
+corpus: <corpus-root>/bettercap
+=== A. every PUBLISHED test link is corroborated by the cited test's own source ===
+  ok: test_mapping answers without isError
+  checked 84 published link(s): 34 confirmed inside the cited test function's span, 1 corroborated by an import only, 49 on DECLARED-STALE rows (index predates the file), 0 uncorroborated
+  ok: every non-stale published link is corroborated by its test's source
+  FAIL: the tool PUBLISHES test links in volume (a validator that rejects everything proves nothing) — only 34 confirmed link(s) — the collapsed value under the ANLZ-018 "drop" mutant was ~34; a healthy corpus yields hundreds
+  ok: stale rows are FEWER than the corroborated whole (a sweep that skips everything proves nothing)
+
+=== B. the arithmetic of the validation closes, and rejects are DECLARED ===
+  unvalidatedLinks=845, unvalidatedByReason sum=845, reasons={"cross-package-unreachable":845}
+  ok: unvalidatedLinks is a number (absent would be a silent zero)
+  ok: the reason breakdown sums to the total it claims
+  ok: the validator REJECTS rows at all (a validator that accepts everything is not validating)
+  ok: rejected links are DECLARED in provenance.unknowns, not silently dropped
+  ok: the declaration names the reason it rejected them
+
+=== C. a page is never reported as the whole set ===
+  ok: test_mapping declares truncated
+  ok: test_mapping reports what it returned against a population
+  ok: a truncated page states a truncation reason
+
+TEST LINKAGE: 11 passed, 1 failed
+FINDINGS:
+  - the tool PUBLISHES test links in volume (a validator that rejects everything proves nothing) — only 34 confirmed link(s) — the collapsed value under the ANLZ-018 "drop" mutant was ~34; a healthy corpus yields hundreds

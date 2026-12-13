@@ -1,0 +1,21 @@
+corpus: <corpus-root>/bettercap
+=== A. every PUBLISHED test link is corroborated by the cited test's own source ===
+  ok: test_mapping answers without isError
+  checked 779 published link(s): 436 confirmed inside the cited test function's span, 1 corroborated by an import only, 342 on DECLARED-STALE rows (index predates the file), 0 uncorroborated
+  ok: every non-stale published link is corroborated by its test's source
+  ok: stale rows are FEWER than the corroborated whole (a sweep that skips everything proves nothing)
+
+=== B. the arithmetic of the validation closes, and rejects are DECLARED ===
+  unvalidatedLinks=0, unvalidatedByReason sum=0, reasons={}
+  ok: unvalidatedLinks is a number (absent would be a silent zero)
+  ok: the reason breakdown sums to the total it claims
+  FAIL: the validator REJECTS rows at all (a validator that accepts everything is not validating) — unvalidatedLinks=0 — if this is 0 either the corpus lost its unprovable rows or the validator was weakened (ANLZ-018 mutant "accept")
+
+=== C. a page is never reported as the whole set ===
+  ok: test_mapping declares truncated
+  ok: test_mapping reports what it returned against a population
+  ok: a truncated page states a truncation reason
+
+TEST LINKAGE: 8 passed, 1 failed
+FINDINGS:
+  - the validator REJECTS rows at all (a validator that accepts everything is not validating) — unvalidatedLinks=0 — if this is 0 either the corpus lost its unprovable rows or the validator was weakened (ANLZ-018 mutant "accept")

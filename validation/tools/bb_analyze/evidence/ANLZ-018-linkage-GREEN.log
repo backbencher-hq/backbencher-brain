@@ -1,0 +1,22 @@
+corpus: <corpus-root>/bettercap
+=== A. every PUBLISHED test link is corroborated by the cited test's own source ===
+  ok: test_mapping answers without isError
+  checked 715 published link(s): 414 confirmed inside the cited test function's span, 0 corroborated by an import only, 301 on DECLARED-STALE rows (index predates the file), 0 uncorroborated
+  ok: every non-stale published link is corroborated by its test's source
+  ok: the tool PUBLISHES test links in volume (a validator that rejects everything proves nothing)
+  ok: stale rows are FEWER than the corroborated whole (a sweep that skips everything proves nothing)
+
+=== B. the arithmetic of the validation closes, and rejects are DECLARED ===
+  unvalidatedLinks=149, unvalidatedByReason sum=149, reasons={"cross-package-unreachable":149}
+  ok: unvalidatedLinks is a number (absent would be a silent zero)
+  ok: the reason breakdown sums to the total it claims
+  ok: the validator REJECTS rows at all (a validator that accepts everything is not validating)
+  ok: rejected links are DECLARED in provenance.unknowns, not silently dropped
+  ok: the declaration names the reason it rejected them
+
+=== C. a page is never reported as the whole set ===
+  ok: test_mapping declares truncated
+  ok: test_mapping reports what it returned against a population
+  ok: a truncated page states a truncation reason
+
+TEST LINKAGE: 12 passed, 0 failed
