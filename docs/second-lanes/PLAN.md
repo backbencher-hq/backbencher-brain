@@ -148,6 +148,7 @@ exactly.
 | **R10** | **Disjoint write scopes.** A lane owns its analyzer file, its `<lang>-*.ts` helpers, `validation/second-lanes/<lane>/`, and `docs/analyzers/<lang>.md`. Nothing else. | Four agents share one filesystem; overlap loses edits silently. |
 | **R11** | **Corpus completeness is disclosed, not assumed.** `files indexed / admitted` is printed before any rate. | TypeScript's rate is unquotable at 91.7% coverage, and that is the honest treatment. |
 | **R12** | **No deletion of another agent's work.** Existing uncommitted edits on `main` are the top-15 lane's; leave them. | 470+ commits of work live here. |
+| **R13** | **Commit by PATH, and check `git diff --cached --name-only` before every commit.** Never `git add -A`, `git add .`, or `git commit -a`. | Two agents share one index and it costs both ways: our commits `0eb39c624`/`665ef78ed` staged named paths, but their `705d5d6dd` swept **7 of our files** into their commit, and one of our own `git add` calls picked up **2 of theirs** (`validation/r-lane/…`) before it was caught. No code was lost; both commits carry work under the wrong message, and the next reader bisects the wrong change. |
 
 ### 3.1 Code-heavy, but the docs are part of the deliverable
 
