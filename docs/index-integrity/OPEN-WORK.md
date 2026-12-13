@@ -2824,3 +2824,57 @@ line, verifies it still owns the lock, and releases.
 
 **Required before any number is reported:** `brain_relationship > 0`, `quick_check` ok, contract
 closes. An empty table is reported as an empty table.
+
+---
+
+## 40. R IS BLOCKED BY SOMETHING NOBODY HAS DIAGNOSED, AND THE WAL SIZE IS THE CLUE (2026-12-13 04:00)
+
+Five attempts, five failures, and they now share an exact numeric signature that no other store
+shows:
+
+| attempt | time | outcome |
+|---|---|---|
+| `--force` | 01:29 | ran 34 min, WAL frozen at **97,882,992**, held lock (my orphan) |
+| `--force` | 02:03 | `database is locked` |
+| `--force` | 02:04 | *"no files to index"* then `database is locked` |
+| `--force` | 03:01 | exited ~8 min, wrote nothing, log never advanced past the header |
+| `--force` | 03:44 | WAL frozen at **168,952**, mtime unchanged, log never advanced past the header |
+
+The last two attempts produce **no output at all** beyond `indexing <corpus> (project …)`. They do not
+error, they do not print a phase, and they do not grow the WAL. That is not saturation — a saturated
+run is slow, not silent — and it is not the lock, because the fleet was free for the 03:44 attempt.
+
+### What is verified about the store
+
+```
+brain_file         809
+brain_symbol    126,236
+brain_relationship     0
+PRAGMA quick_check     ok
+BEGIN IMMEDIATE   WRITABLE
+.index.lock        absent
+```
+
+So the store is not corrupt and not locked. The parse data is intact. Only `brain_relationship` is
+empty, and every attempt to refill it dies before producing a phase line.
+
+### What has NOT been checked, and must be next
+
+1. **The corpus path.** `--force` on `.corpus3/r-ggplot2` says "indexing" and then does nothing. The
+   attempt at 02:04 printed *"no files to index (all skipped or none found)"* — that message is the
+   only diagnostic any run has produced, and it was not on the successful-looking ones. Check that
+   the R files are still discoverable by the indexer's own rules (gitignore, size, extension).
+2. **`brain_index_status` for that project.** A row left in a `kind: wipe+index` state from the
+   killed 01:29 run may be causing the wipe to be re-attempted and immediately abandoned.
+3. **The `.corpus3/r-ggplot2` git state.** If the checkout was touched or its `.git` is unreadable,
+   `dartProjectRootOf`-style root resolution may silently find no project root.
+
+**R must not be attempted again until one of those three is answered.** Five identical failures is
+enough evidence that the next attempt will fail the same way, and each costs 8–34 minutes on a loaded
+box plus a lock other lanes need.
+
+### The honest position
+
+R is the only top-15 language with no quotable row, and it has held that position for four rounds. Its
+store is sound, its corpus exists, and its guards and metadata passes are written and mutation-proven
+(19/19). The blocker is entirely in the indexing path and nobody — including me — has diagnosed it.
