@@ -1,0 +1,9 @@
+== clojure P1 fault census
+  GAP population 624 (symbol-scoped 501 + file-level 123)
+  causes sum to 624 -> CLOSES
+    resolver-miss-bare-call          291  46.6%
+      basis: metadata.isGeneralCall=true: a plain function-position call the name model did not bind
+    unexplained                      211  33.8%
+      basis: no discriminator in metadata; needs a code read
+    needs-external-flag              122  19.6%
+      basis: metadata.isLibraryDep=true: the analyzer already classified this as a library dependency but wrote no isExternalTarget

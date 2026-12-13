@@ -165,8 +165,29 @@ other people. Until it is re-indexed the honest label is **PROJECTION-BACKED-BY-
    caused this ran in the same round that committed the number, which is how a store and its claim came
    apart.
 
-Re-indexing clojure is queued behind the lock; when it runs, the number is re-derived from scratch rather
-than quoted from the transcript.
+**RESOLVED the same day — and the re-derivation was not identical.** The lock freed, I re-indexed
+`.corpus3/clojure-clojurescript` (382 files, 20 symbol-loss, 0 errors) into `.tmp-s2-clj-restore`, and the
+numbers came back:
+
+| | committed (store now gone) | re-derived (store on disk) |
+|---|---:|---:|
+| edges | 42,727 | **42,727** ✅ |
+| GAP | 624 | **624** ✅ |
+| external | 14,960 | **14,960** ✅ |
+| resolved | 23,323 | 23,308 (−15) |
+| by_design | 3,820 | 3,835 (+15) |
+| coverage | 84.0% | 83.9% |
+
+**GAP, edges and external reproduce exactly; 15 rows moved from `resolved` to `by_design`.** The cause is
+mine and datable: `13036a50e` (07:26, the protobuf `exports` loader widening) landed AFTER clojure's original
+index, so this rebuild ran with an `imports`/`exports` arm the earlier one did not have. Clojure now has
+1,410 `exports` rows carrying a policy, and a handful of them resolve to a declaration instead of staying
+bare — which is the correct direction, and `R4`-safe because `by_design` rows are still refusals, not
+bindings.
+
+**So the honest verdict on S2-48 is: the finding was right, the artifact was lost, and the re-derivation
+found the number had moved slightly for a reason I can name.** The lesson survives — I could only say that
+because the re-run was possible again.
 
 ### 1.34 GRAPHQL REACHES UNEXPLAINED = 0 — every row is a deliberately-invalid fixture (2026-12-13)
 
@@ -1309,7 +1330,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
-| `S2-48` | **meta (mine)** | **I deleted `.tmp-s2-clj2`, the store backing clojure's committed GAP 624.** The evidence file survives; the store does not, so `R2`'s re-derive command no longer exists. Both surviving clojure stores are pre-fix (1,864 and 147). | A | **RECORDED AS MY DEFECT** — clojure's criterion 1 is now PROJECTION-BACKED-BY-A-DELETED-STORE until re-indexed; every other lane's backing store is listed in §1.35 and protected |
+| `S2-48` | **meta (mine)** | **I deleted `.tmp-s2-clj2`, the store backing clojure's committed GAP 624.** | A | **RE-DERIVED, NOT IDENTICAL** — rebuilt into `.tmp-s2-clj-restore`: edges/GAP/external reproduce EXACTLY (42,727 / 624 / 14,960); `resolved` moved −15 and `by_design` +15 because my own `exports` loader change landed after the original index. Cause named, direction correct. §1.35 |
 | `S2-47` | solidity | **The `catch_clause` arm was dead**: it looked for a bare `identifier`, but the grammar puts the name in a `parameter` node. So the `isCaughtError` `references` edge NEVER emitted, and the catch parameter was never a binding — which left 5 assembly reads of `reason` unexplained. | A | **FIXED (code)** — falsifier 3/3, exit 1 with the old lookup. §1.32 |
 | `S2-45` | solidity | **~20 rows were local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). The binding claim required a ONE-segment path, so the ROOT of `arr.slot` was never claimed — right rule about the leaf, applied to the root. | A | **FIXED (code)** — falsifier 3/3, exit 1 restored; corpus: 1,541 claimed / 709 bare yul reads. §1.29. Store A/B blocked on the lock |
 | `S2-46` | solidity | **42 rows were `address` built-ins** (`balance`, `code`) published as bare PROJECT members, because a cast wraps the global and the guard did not recognise the cast node. | A | **FIXED (code)** — falsifier 4/4 with a control; exit 1 without the guard. The 26 remaining are `viaObject` reads on address-typed variables and are correct. §1.30 |
