@@ -79,8 +79,17 @@ const b = db.prepare(bucketSql).get() as {
 
 // The independent definition. `gapSql()` is POSITIVE (every key absent), so a null cannot defeat it
 // the way `NOT (nullable)` could.
+//
+// IT MUST BE SCOPED TO UNRESOLVED ROWS. `gapSql()` answers "does this row carry any of the keys that
+// would bucket it elsewhere" — it says NOTHING about whether the row BOUND. Left unscoped it also
+// counts every resolved row that happens to carry no policy, which is most of them. My first version
+// of this check made exactly that mistake and reported `classifier 7286 vs gapSql 7294`; the 8-row
+// difference was precisely the 8 resolved rows. That was a defect in the CHECKER, not in `gapSql()`,
+// and it is recorded here so a future reader does not go looking for a taxonomy bug that is not there.
 const gapSqlCount = (
-  db.prepare(`SELECT COUNT(*) AS c ${R_SCOPE} AND ${GAP}`).get() as { c: number }
+  db.prepare(`SELECT COUNT(*) AS c ${R_SCOPE} AND r.target_symbol_id IS NULL AND ${GAP}`).get() as {
+    c: number
+  }
 ).c
 
 const fileLevel = (
