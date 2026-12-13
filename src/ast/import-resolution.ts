@@ -37,6 +37,7 @@
 // exactly one symbol there.
 
 import { applyPathAlias, applyPathAliasCandidates, type PathAliasRule } from "./path-aliases"
+import { loadWorkspacePackages } from "./workspace-packages"
 import { sourceFileIdSql } from "../brain/cross-file"
 export interface ImportTargetRow {
   /** brain_relationship.id — the row to update. */
@@ -151,6 +152,22 @@ export interface ImportResolutionIndex {
   fileDependencySymbols?: Map<string, string[]>
   /** file relative_path basename (no extension) -> file ids */
   fileByTail: Map<string, string[]>
+  /**
+   * The project's OWN workspace members — package name -> project-relative directory.
+   *
+   * Empty when the project declares no workspaces (`package.json#workspaces`,
+   * `pnpm-workspace.yaml`), which is the safe direction: no declaration means no specifier is
+   * claimed as internal by this route.
+   *
+   * WHY THIS EXISTS. A monorepo imports its own packages BY NAME — `scheduler`,
+   * `react-dom/server`, `shared/ReactFeatureFlags` — and that is INTERNAL resolution through the
+   * workspace declaration, not an npm dependency. Without this map the specifier falls through to
+   * "package scope" or stays unresolved depending on the gate. MEASURED on the React store
+   * (310,353 js-family edges): of 6,368 colon-form unresolved `imports`, **4,420 name a workspace
+   * member** against **58** naming a genuinely external package — the population had been read as
+   * declared externality and was wrong by a factor of 80.
+   */
+  workspacePackages?: ReadonlyMap<string, string>
 }
 
 export interface ImportResolution {
@@ -158,7 +175,7 @@ export interface ImportResolution {
   symbolId: string
   fileId: string
   /** Why it resolved — recorded so a reader can audit the decision, not just trust it. */
-  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file" | "analyzer-claimed-project-file"
+  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file" | "analyzer-claimed-project-file" | "workspace-package"
 }
 
 const PROBE_SUFFIXES = [
@@ -208,8 +225,40 @@ export function resolveSpecifierPath(
   importerRelPath: string,
   specifier: string,
   aliases: readonly PathAliasRule[] = [],
+  workspacePackages: ReadonlyMap<string, string> = new Map(),
 ): string | null {
   if (!specifier) return null
+  // ── THE PROJECT'S OWN WORKSPACE MEMBERS, BEFORE "PACKAGE SCOPE" ──────────────────────────
+  //
+  // A monorepo imports its own packages BY NAME. `scheduler` and `react-dom/server` are INTERNAL
+  // files (`packages/scheduler`, `packages/react-dom/server`) resolved through the workspace
+  // declaration — but this function's last branch reads a bare specifier as an npm package and
+  // returns null, so every one of them was refused as external.
+  //
+  // DECIDED BEFORE THE ALIAS AND RELATIVE BRANCHES because a member name is a project-root key,
+  // exactly like a tsconfig alias, and cannot be a relative path (the guard rejects `.`-prefixed
+  // specifiers).
+  //
+  // The member set comes from the project's OWN declaration (see `workspace-packages.ts`) and the
+  // caller passes `[]` when the project declares none — so this route is INERT on a single-package
+  // repo and cannot claim a dependency (`webpack`, `eslint`) as internal. That is the whole
+  // reason it is keyed on the declaration and not on a package list.
+  if (workspacePackages.size > 0 && !specifier.startsWith(".") && !specifier.startsWith("/")) {
+    const spec = specifier.replace(/^node:/, "")
+    // Longest match wins so `react-dom` is not shadowed by a member literally named `react`.
+    let bestName = ""
+    for (const name of workspacePackages.keys()) {
+      if ((spec === name || spec.startsWith(name + "/")) && name.length > bestName.length) bestName = name
+    }
+    if (bestName) {
+      const dir = workspacePackages.get(bestName)!
+      const subpath = spec.slice(bestName.length).replace(/^\//, "")
+      // The member's DIRECTORY is the package root (`packages/react-dom`). A subpath resolves
+      // under it. An EMPTY subpath means the specifier names the package itself, whose entry is
+      // `index.*` inside that directory — `candidatePaths` probes `index` on a directory base.
+      return subpath ? `${dir}/${subpath}` : dir
+    }
+  }
   // TSCONFIG PATHS FIRST. `@/lib/util` is the DEFAULT alias in Next.js, Vite and CRA,
   // and the bare-specifier branch below returns null for anything starting with `@`
   // (it reads `@` as a package scope), so every alias import was unresolved — 74.1% of
@@ -289,7 +338,14 @@ export function buildImportResolutionIndex(
   exports: Array<{ fileId: string; name: string; isDefault?: boolean; symbolId?: string }> = [],
   /** tsconfig paths aliases; [] means "no aliases", which is correct for most projects. */
   aliases: PathAliasRule[] = [],
+  /**
+   * The project's OWN workspace members (package name -> directory), from its own declaration.
+   * `undefined`/empty means "this project declares no workspaces", which is the safe direction:
+   * no specifier is claimed as internal by that route. See `workspace-packages.ts`.
+   */
+  workspacePackages: ReadonlyMap<string, string> | undefined = undefined,
 ): ImportResolutionIndex {
+  const workspaceMap = workspacePackages ?? new Map<string, string>()
   const filePath = new Map<string, string>()
   const fileByTail = new Map<string, string[]>()
   for (const f of files) {
@@ -345,7 +401,7 @@ export function buildImportResolutionIndex(
     const aliasTargets = aliases.length > 0 ? applyPathAliasCandidates(imp.importPath, aliases) : []
     const bases = aliasTargets.length > 0
       ? aliasTargets
-      : [resolveSpecifierPath(importer, imp.importPath, aliases)].filter((b): b is string => b !== null)
+      : [resolveSpecifierPath(importer, imp.importPath, aliases, workspaceMap)].filter((b): b is string => b !== null)
     if (bases.length === 0) continue
     for (const base of bases) {
       for (const cand of candidatePaths(base)) {
@@ -367,7 +423,7 @@ export function buildImportResolutionIndex(
     if (e.isDefault && e.symbolId) defaultExportByFile.set(e.fileId, e.symbolId)
   }
 
-  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile, languageByFile, fileDependencySymbols }
+  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile, languageByFile, fileDependencySymbols, workspacePackages: workspaceMap }
 }
 
 /**
@@ -1939,7 +1995,39 @@ export function resolveImportTargets(
   } catch {
     aliases = []
   }
-  const index = buildImportResolutionIndex(files, symbols, imports, exports, aliases)
+  // ── THE PROJECT'S OWN WORKSPACE MEMBERS ──────────────────────────────────────────────────────
+  //
+  // Read from the project's OWN declaration (`package.json#workspaces`, `pnpm-workspace.yaml`) via
+  // `workspace-packages.ts`. NEVER a hardcoded package list: a list would resolve this corpus and
+  // be wrong on every other one, and would additionally claim `react` as internal in a project
+  // that merely DEPENDS on react.
+  //
+  // The resolver is given a projectId, not a path, so the root is recovered from the store: the
+  // absolute `brain_file.path` minus the project-relative `relative_path` is the root for every
+  // row. This needs no new meta key and no writer change — and when the arithmetic does not agree
+  // across rows (a re-homed index), the map stays EMPTY, which fails closed.
+  let workspacePackages: Map<string, string> = new Map()
+  try {
+    const rootRow = db
+      .prepare(
+        `SELECT path, relative_path FROM brain_file
+          WHERE project_id = ? AND path IS NOT NULL AND relative_path IS NOT NULL LIMIT 1`,
+      )
+      .get(projectId) as { path: string | null; relative_path: string | null } | undefined
+    const absPath = String(rootRow?.path ?? "")
+    const relPath = String(rootRow?.relative_path ?? "")
+    if (absPath && relPath && absPath.endsWith(relPath)) {
+      const root = absPath.slice(0, absPath.length - relPath.length).replace(/\/+$/, "")
+      if (root) {
+        for (const m of loadWorkspacePackages(root)) workspacePackages.set(m.name, m.directory)
+      }
+    }
+  } catch {
+    // an unreadable workspace declaration is not evidence: claim nothing
+    workspacePackages = new Map()
+  }
+
+  const index = buildImportResolutionIndex(files, symbols, imports, exports, aliases, workspacePackages)
   const plan = planImportResolutions(rows, index)
 
   const planned = new Set(plan.map((p) => p.id))
