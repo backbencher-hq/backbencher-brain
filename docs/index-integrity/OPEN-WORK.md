@@ -2468,3 +2468,61 @@ argument yet for printing it on every run.
 It does not change the published fleet table. A denominator change must ship **with** the corrected
 table, and the merge needs the symbol-scoped and file-level populations summed in one statement with
 the file-level rows attributed by path-derived language. That is the next measurement, not this one.
+
+---
+
+## 33. TYPESCRIPT'S GUARDS LANDED DESPITE THE ABORT — GAP 28,699 → 5,300 (2026-12-13)
+
+The fourth re-post attempt ended in a core dump. **The work succeeded anyway**, and separating those
+two facts is the whole of this entry.
+
+### What the log said vs what the store says
+
+```
+[INFO] binding gates withdrew name-coincidence bindings {"unbound":242658}
+       reflexive edges: withdrew 65 of 65 (contains 1, extends 2, implements 62)
+       r1 scoping: withdrew 8676, rebound 0, of 9336 unscoped bare-leaf bindings
+       java override self-edge: withdrew 1315 of 9510 (cross-symbol 8195)
+       multi-lang type refusals: withdrew 3406 (production-to-test 3406)
+<--- Last few GCs --->
+FATAL ERROR: Ineffective mark-compacts near heap limit
+EXIT=134   (core dumped)
+```
+
+Every guard fired. The heap died **after** them, in a derived phase, at 4,091 MB against a measured
+default ceiling of 4,288 MB.
+
+Verified in the store, not inferred from the log:
+- `refused-reflexive-edge` 65 · `refused-override-self-edge` 1,315 — the policies are written
+- remaining reflexive self-edges on refused kinds: **0**
+- cross-file `contains` bound: **0**
+- dangling targets: **0** · `PRAGMA quick_check`: **ok**
+
+### The measurement
+
+```
+typescript  edges 1,108,789 · resolved 658,167 (62.4%) · external 53,988
+            by_design 391,334 · GAP 5,300          <- was GAP 28,699
+```
+
+**GAP fell 28,699 → 5,300, an 82% reduction.** Fleet GAP: 115,398 → **91,999**. Contract PASSES:
+`1,569,793 + 431,771 + 1,125,333 + 91,999 = 3,218,896`.
+
+Resolved also fell (665,633 → 658,167), which is the correct direction: refusing an impossible edge
+removes it from the resolved column instead of inflating coverage.
+
+### The lesson, fourth instance
+
+**Exit status, log tail and store content are three independent pieces of evidence, and a run is only
+understood when all three agree.** Here they disagreed in the most misleading way possible:
+
+| signal | said |
+|---|---|
+| exit code | 134 (abort) — implies failure |
+| log | ends in a core dump — implies failure |
+| store | guards applied, integrity ok, GAP down 82% — success |
+
+A reader trusting either of the first two would have re-run the whole 51-minute job for nothing, and
+a reader trusting only the store would have missed that the derived phases (enrichment, gravity,
+health, FTS) are still stale. **Both facts are needed.** Recorded with the heap fix (`a9eb4d009`)
+so the next run finishes cleanly instead of needing this deduction at all.
