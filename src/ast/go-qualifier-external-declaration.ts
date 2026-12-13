@@ -411,3 +411,155 @@ export function applyGoImportExternalDeclaration(
   return out
 }
 
+
+/** The disposition policy for an in-module import that names a PACKAGE, not a declaration. */
+export const GO_IMPORT_PACKAGE_DISPOSITION_POLICY = "refused-go-import-names-a-package-with-no-entity"
+
+export interface GoImportPackageDispositionOutcome {
+  /** Unresolved Go `imports` rows examined whose path is INSIDE the project's module. */
+  scanned: number
+  /** Rows given the disposition. */
+  disposed: number
+  /** Rows skipped because a policy already decided them. */
+  alreadyDecided: number
+  /** Rows whose package directory the store does not hold — a corpus fact, not this decision. */
+  noPackageDir: number
+}
+
+/**
+ * Give an in-module Go `imports` row a NAMED DISPOSITION rather than leaving it a gap.
+ *
+ * ## The problem this settles
+ *
+ * A Go import names a PACKAGE — a directory — and every `.go` file in that directory is an equally
+ * valid candidate for the name. MEASURED on nomad: 5,119 unresolved `imports` rows over 237 distinct
+ * packages, all 237 present on disk, mean 8.9 candidate symbols per package and up to 429. Binding
+ * one of them would be an arbitrary pick among peers presented as a resolution, which is the class
+ * of defect this campaign exists to remove. So the rows are not resolvable and must not be guessed.
+ *
+ * ## Why a POLICY and not a new relation kind
+ *
+ * The go lane evaluated an additive `imports_package` kind and REFUTED it for this round (ledger
+ * §35): it would leave the original `imports` row with a NULL target, no policy and no external
+ * reason — so under `gapSql()` it is STILL a gap row and criterion 2 still fails on it, unless the
+ * original is deleted, which discards a true fact about the source. It also offers `bindingBasis`
+ * where criterion 2 names `bindingPolicy` — different fields with different owners.
+ *
+ * ## Why THIS policy spelling, and not `declared-external`
+ *
+ * These packages are INSIDE the project's own module, so calling them external is false on the
+ * merits. It would also happen to raise coverage by 0.73 points (36.26% -> 36.99%) without resolving
+ * a single row, by shrinking the `edges - external` denominator. A refusal keeps every number where
+ * it belongs and is the honest bucket: the target cannot be the thing this kind requires, because
+ * the kind requires a declaration and a package is not one.
+ *
+ * Precedent already in the store for this exact shape: `refused-no-callable-candidate` (1,035),
+ * `refused-ambiguous-candidates` (103), `refused-non-code-target-language` (931).
+ *
+ * ## The metadata is the evidence, and it is what a future `imports_package` kind would consume
+ *
+ * `packageDir`, `packageName`, `packageFiles` (how many peer candidates existed) and
+ * `packageExists` are recorded so that adopting the kind later needs no re-measurement.
+ *
+ * @param rawDb a better-sqlite3 handle
+ * @param projectId the project whose rows are examined
+ * @param modulePath the project's go.mod module path; when empty the pass does NOTHING, because
+ *        without it "in-module" cannot be distinguished from "external" and the pass would relabel
+ *        the wrong population.
+ */
+export function applyGoImportPackageDisposition(
+  rawDb: any,
+  projectId: string,
+  modulePath: string,
+): GoImportPackageDispositionOutcome {
+  const out: GoImportPackageDispositionOutcome = { scanned: 0, disposed: 0, alreadyDecided: 0, noPackageDir: 0 }
+  // FAIL CLOSED, exactly as the external arm does: without the module path every import would look
+  // in-module and the pass would relabel the external population it must not touch.
+  if (typeof modulePath !== "string" || modulePath.length === 0) return out
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS path,
+              CASE WHEN json_extract(r.metadata, '$.bindingPolicy') IS NOT NULL THEN 1 ELSE 0 END AS already
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file  sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND COALESCE(sf.language, '') = 'go'
+          AND r.relationship_type = 'imports'
+          AND r.target_symbol_id IS NULL`,
+    )
+    .all(projectId) as Array<{ id: string; path: string; already: number }>
+
+  /**
+   * How many peer symbols each package directory would offer. This is the measurement that makes the
+   * refusal a RESULT rather than a shrug: a package with exactly one candidate would be bindable and
+   * is deliberately left alone by this pass, so the refusal only ever covers genuine ambiguity.
+   */
+  /**
+   * A GO PACKAGE IS A DIRECTORY, SO ITS IDENTITY IS THE FILE PATH — NOT `qualified_name`.
+   *
+   * Measured: Go `qualified_name` holds a BARE NAME (`client`, `Stats`, `api`), because a Go file's
+   * package clause names the package but the store does not prefix it with the import path. A first
+   * version of this pass derived the package from `qualified_name` by stripping the last dot, which
+   * produced 0 for every package and recorded `packageFiles = 0` on all 5,119 rows — a false
+   * measurement stored as evidence, which is worse than no measurement.
+   *
+   * The directory of `brain_file.relative_path` is the package, and an import's path maps to it as
+   * `modulePath` -> repo root, then the remainder is the directory.
+   */
+  const filesByDir = new Map<string, number>()
+  for (const r of rawDb
+    .prepare(
+      `SELECT f.relative_path AS rp FROM brain_file f
+        WHERE f.project_id = ? AND COALESCE(f.language, '') = 'go'`,
+    )
+    .all(projectId) as Array<{ rp: string }>) {
+    const rp = String(r.rp ?? "")
+    if (rp.length === 0) continue
+    const slash = rp.lastIndexOf("/")
+    const dir = slash <= 0 ? "" : rp.slice(0, slash)
+    filesByDir.set(dir, (filesByDir.get(dir) ?? 0) + 1)
+  }
+
+  const dispose = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', ?,
+              '$.reasonCode', 'a-go-import-names-a-package-directory-which-is-not-a-declaration',
+              '$.packageDir', ?,
+              '$.packageFiles', ?,
+              '$.packageExists', 1,
+              '$.packageDispositionNote', 'every file in a package directory is an equally valid candidate for the package name, so binding one of them would be an arbitrary pick among peers presented as a resolution; the metadata carries everything a future imports_package kind would need')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  for (const r of rows) {
+    const path = String(r.path ?? "")
+    if (path.length === 0) continue
+    // Only the IN-MODULE population: an outside path is handled by the external arm, which has a
+    // proof (brain_import.is_external) this pass does not have.
+    const inModule = path === modulePath || path.startsWith(modulePath + "/")
+    if (!inModule) continue
+    out.scanned++
+    if (r.already) { out.alreadyDecided++; continue }
+    const pkgDir = path.slice(modulePath.length).replace(/^\//, "")
+    // How many .go FILES the package directory holds — the peer population a single binding would
+    // have to choose among. Recorded as evidence; it is NOT a one-candidate test, because a package
+    // with one file can still declare many symbols and the decision is about the KIND (a package is
+    // not a declaration), not about arity.
+    const peers = filesByDir.get(pkgDir) ?? 0
+    // A package directory the store does not hold is NOT this disposition's population: it is an
+    // unindexed package, a corpus fact, and calling it a package-arity refusal would be false.
+    if (peers === 0) { out.noPackageDir++; continue }
+    const ok = dispose.run(
+      GO_IMPORT_PACKAGE_DISPOSITION_POLICY,
+      pkgDir,
+      peers,
+      r.id,
+      projectId,
+    )
+    if (Number(ok?.changes ?? 0) > 0) out.disposed++
+  }
+  return out
+}

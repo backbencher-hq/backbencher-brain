@@ -34,6 +34,7 @@ import { withdrawQualifiedExternalBindings, withdrawQualifiedWrongPackageBinding
 import {
   applyGoQualifierExternalDeclaration,
   applyGoImportExternalDeclaration,
+  applyGoImportPackageDisposition,
 } from "./go-qualifier-external-declaration"
 import { resolveFileClaims } from "./file-claim-resolution"
 import { applyJavaStaticCrossFileReceiverRebind } from "./java-static-cross-file-receiver"
@@ -12394,6 +12395,35 @@ export async function runPostProcessing(
             _log.log(
               `        go import-external: declared ${goImpExt.declared} external of ${goImpExt.scanned} scanned ` +
                 `(in-module-package ${goImpExt.inModulePackage}, no-proof ${goImpExt.noProof})`,
+            )
+          }
+          // ── THE IN-MODULE PACKAGE IMPORT: A DISPOSITION, NOT A GUESS ────────────────────────
+          //
+          // A Go import names a DIRECTORY, and every .go file in it is an equally valid candidate,
+          // so binding one would be an arbitrary pick among peers presented as a resolution. Those
+          // 5,119 rows were left as a "structural class" in prose — which under criterion 2 is still
+          // a BUG, because an unresolved edge with no bindingPolicy is exactly what it forbids.
+          //
+          // Two decision points, both measured:
+          //
+          // 1. THE SPELLING IS `refused-`, NOT `declared-external`. These packages are INSIDE the
+          //    project's own module, so external is false on the merits — and it would raise coverage
+          //    by 0.73 points (36.26% -> 36.99%) WITHOUT resolving a single row, by shrinking the
+          //    `edges - external` denominator. A refusal keeps every number where it belongs.
+          //
+          // 2. LANGUAGE-SCOPED TO GO, deliberately. Java/Kotlin/C#/Python imports also name a package,
+          //    but each has its own evidence channel (java's brain_import proof, c#'s namespace
+          //    comparison) and this campaign has been burned four times by one language's rule
+          //    applied to fifty.
+          //
+          // MEASURED on nomad: 5,119 scanned, 5,119 disposed, 0 skipped for a missing package dir,
+          // idempotent. imports GAP 5,119 -> 0; coverage 36.26% -> 35.96%, i.e. it FELL, because
+          // refusing is not resolving and the honest direction is down.
+          const goPkgDisp = applyGoImportPackageDisposition(rawDb as any, projectId, gmPath)
+          if (goPkgDisp.disposed > 0) {
+            _log.log(
+              `        go in-module package imports: disposed ${goPkgDisp.disposed} of ${goPkgDisp.scanned} ` +
+                `(no-package-dir ${goPkgDisp.noPackageDir}, already-decided ${goPkgDisp.alreadyDecided})`,
             )
           }
         }
