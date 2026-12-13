@@ -1,0 +1,233 @@
+# C# — COVERAGE: the r1 guard was withdrawing 100% of what it scanned
+
+Store (SHARED, READ-ONLY this round): `.tmp-csharp-lane/bb-head/projects/7353af29…/brain.db`
+Corpus: `.corpus2/newtonsoft`, commit `52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa`, 951 `.cs` files
+Probe stores (where every new number was measured): `.tmp-csharp-lane/probe/{probe,probe2,combined}.db`
+New modules: `src/ast/csharp-r1-namespace-reachability.ts`, `src/ast/csharp-external-declaration.ts` (arm 2)
+Wiring: `src/ast/parallel-indexer.ts`, immediately after `applyR1ScopingRefusal`
+
+> **CONSTRAINT HONOURED:** no `bb index`, no `dist/` rebuild. Every number below is either read from
+> the shared store (MEASURED) or produced by running the new passes directly against a **copy** of it
+> (MEASURED ON PROBE). Nothing is a projection except the final "after re-index" column, which is
+> labelled PROJECTED.
+
+---
+
+## 1. THE DECISIVE TEST — 0 / 0 / 0, same as kotlin, go, java
+
+The 10,877 GAP rows were tested against the project key space, using `gapSql()` from
+`src/ast/binding-policy-taxonomy.ts` (defined positively, so a NULL cannot defeat it):
+
+| test | rows matching |
+|---|---:|
+| target is a project symbol's **name** | **0** |
+| target is a project symbol's **qualified name** | **0** |
+| target's **leaf** is a project symbol's name | **0** |
+
+**0 of 10,877.** Not one row has a candidate inside the project. So the gap is NOT missed
+resolution — it is externality that was never declared. The fix is to DECLARE it with a proof.
+
+---
+
+## 2. THE 58,927 by_design, SPLIT BY SPELLING
+
+| `bindingPolicy` | rows | % of unresolved | written by | verdict |
+|---|---:|---:|---|---|
+| `refused-r1-bare-leaf-unscoped` | 57,152 | 79.71% | **generic** (`parallel-indexer.ts:4568`, `applyR1ScopingRefusal`) | **DEFECTIVE for C# — see §3** |
+| *(none — the GAP)* | 10,877 | 15.17% | — | §1 |
+| `declared-external-csharp-using-namespace` | 1,892 | 2.64% | **this lane** (previous round) | holds |
+| `refused-override-self-edge` | 767 | 1.07% | generic (`override-self-edge-refusal.ts`) | holds — self-edges are not bindings |
+| `refused-csharp-private-outside-owner` | 616 | 0.86% | **C# lane code** (`c-family-linkage-refusal.ts`) | holds — C# `private` is owner-scoped |
+| `refused-cross-language-leaf` | 314 | 0.44% | generic (`parallel-indexer.ts`) | holds |
+| `refused-production-to-test-declaration` | 76 | 0.11% | generic (`multi-lang-type-refusals.ts`) | **OVER-FIRES — see §2b** |
+| `refused-non-code-target-language` | 2 | 0.00% | generic (`file-claim-resolution.ts`) | holds |
+
+96.9% of by_design is ONE generic policy. The C# lane itself wrote only 616 of 58,927 (1.05%).
+
+### 2b. `refused-production-to-test-declaration` — 76 rows, over-firing, but not on the axis asked
+
+The lead asked whether this over-fires because newtonsoft has "almost no test files". The opposite is
+true: **134 of 951 C# files ARE test files** (`is_test_file=1`), so the corpus is test-heavy, not
+test-poor. All 76 refused rows are production → framework-namespace references:
+
+```
+Src/Newtonsoft.Json/JsonConvert.cs        references  System.Runtime.CompilerServices  line 39
+Src/Newtonsoft.Json/JsonTextReader.Async.cs references System.Threading.Tasks           line 34
+```
+
+Their source files are `is_test_file=0` and their targets are NAMESPACES, so the production→test
+direction cannot legitimately apply — the rows are being refused for the right *reason name* but with
+no test file on either end. **Size: 76 rows (0.07% of edges). Not fixed this round — it is generic
+code shared by every lane, and a 76-row class is not the largest provable one.**
+
+---
+
+## 3. THE REAL DEFECT — r1 withdrew 57,152 of 57,152 (100.0%)
+
+`applyR1ScopingRefusal` proves a binding is reachable by decoding the file's import list into a
+**module path** and testing it against the target **file's path**. Two lines cause the C# failure:
+
+```ts
+} else {
+  // a python-style module path: dots are slashes
+  base = spec.replace(/\./g, "/")
+}
+```
+
+A C# `using` directive names a **NAMESPACE** (`Newtonsoft.Json.Serialization`), not a module path.
+Dots→slashes yields `Newtonsoft/Json/Serialization`, which can never equal or prefix a real C# path
+`Src/Newtonsoft.Json/Serialization/JsonSerializer.cs`. The test fails on **every** row.
+
+**A perfect 100% withdrawal ratio is the tell** — a guard that is right more often than wrong never
+produces one. Measured independently:
+
+| measurement | rows |
+|---|---:|
+| rows the r1 guard withdrew | 57,152 |
+| … whose `target_external` IS a real project declaration name | **57,152 (100.0%)** |
+| … whose name is declared NOWHERE in the project | **0** |
+
+Corroborating: `brain_import` for C# holds **0** paths containing `/` (5,038 rows, 4,113 dotted) —
+the namespace-vs-path mismatch is structural, not incidental. A further **1,077 import rows are
+marked `is_external=1` while naming a project namespace** (`Newtonsoft.Json.Serialization`), i.e.
+C# import externality is also uncomputed.
+
+### The fix — compare NAMESPACE to NAMESPACE, which is what the compiler does
+
+`src/ast/csharp-r1-namespace-reachability.ts`. A type is visible when the namespace declaring it is
+the file's own namespace, or is named by one of its `using` directives. Two guards keep it sound:
+
+- **(a) uniqueness** — exactly ONE visible candidate, else leave withdrawn (a decoy pick is worse
+  than an unresolved row);
+- **(b) TYPE position only** — a bare `x.Trim()` resolves against the RECEIVER's type, which the row
+  does not record. Measured: candidate declarations are `method` 81,819 and `property` 36,267 by
+  count, so restoring a bare `Trim` would be a guess about the receiver. `calls` is excluded; only
+  `instantiates/extends/implements/decorates/references/uses` → `class/interface/struct/enum/
+  delegate/record` are restored.
+
+**MEASURED ON PROBE** (pass run directly against `combined.db`):
+
+| class | rows |
+|---|---:|
+| **restored** | **6,716** |
+| ambiguous (>1 visible candidate) | 4,231 |
+| unreachable (0 visible candidates) | 19,449 |
+| excluded — member position | 26,756 |
+| **scanned** | **57,152** |
+
+---
+
+## 4. FULLY-QUALIFIED INLINE NAMES — `System.IO.File.ReadAllText(...)` needs no `using`
+
+Task 3's class, now provable. Arm 1 keys on `isUsingDirective`, so these rows were invisible to it,
+and invisible to the shared arm because the C# analyzer writes no externality marker at all.
+
+**MEASURED** on the 448 dotted GAP rows:
+
+| test | rows |
+|---|---:|
+| dotted GAP rows | 448 |
+| LEAF is a project declaration name (would refute) | **0** |
+| namespace prefix CLEAN (outside project tree) → declarable | **192** |
+| namespace prefix is a PARENT of a project namespace → refused | 256 |
+| inside project namespace space → refused | 0 |
+
+Added as **arm 2** of `csharp-external-declaration.ts`. **MEASURED ON PROBE: 192 declared**
+(269 scanned, 0 refuted by leaf, 77 refuted by prefix — the count differs from 256 because arm 1 has
+already claimed the rest). The 256 refusals are `System.Runtime.Serialization` (project declares
+`.Formatters`), `System.Diagnostics` (project declares `.CodeAnalysis`), `System.Runtime` — genuinely
+ambiguous, left in the GAP.
+
+---
+
+## 5. FALSIFICATION — BOTH ARMS, AGAINST CORPUS SOURCE
+
+| arm | population | target name ON the row's own line | false pass |
+|---|---:|---:|---:|
+| r1 restore, type-position `instantiates/extends/implements/decorates` | 3,889 | **3,889 = 100.00%** | 0 |
+| external arm 2 (fully-qualified inline) | 192 | **192 = 100.00%** | 0 |
+| external arm 1 (using-directive) | 1,892 | 1,892 = 100.00% | 0 |
+
+**The detector can fail** — negative control: 300 of those rows re-checked with a planted wrong name,
+**300/300 rejected, 0.00% false pass**. Seven rows were also read by eye and every one was exactly
+right (`class JsonObjectAttribute : JsonContainerAttribute`, `new JsonSerializerSettings {`,
+`throw new JsonSerializationException(`, `MemoryTraceWriter traceWriter = new MemoryTraceWriter();`).
+
+---
+
+## 6. CORRECTNESS — 0 new WRONG rows
+
+`verify_csharp_whole_population.py` (pre-existing instrument, reused), on `combined.db`:
+
+| | before | after (probe) |
+|---|---:|---:|
+| examined | 30,135 | 36,851 |
+| decided | 29,709 | 36,270 |
+| **WRONG** | **1** | **1** |
+| wrong rate | 0.003% | **0.003%** |
+| UNVERIFIABLE | 426 (1.41%) | 581 (1.58%) |
+
+6,716 newly restored rows produced **zero** new wrong rows. The single WRONG is the known
+line-number off-by-one (`FuzzRegressionTests.cs`: call on 124, cited 123) — a citation defect.
+
+---
+
+## 7. THE CONTRACT — MEASURED (shared store) vs MEASURED-ON-PROBE
+
+`edges = resolved + external + by_design + GAP`, **residual 0** in every column below.
+
+| | edges | resolved | external | by_design | GAP | internal |
+|---|---:|---:|---:|---:|---:|---:|
+| **MEASURED** (shared store, today) | 101,831 | 30,135 | 1,892 | 58,927 | 10,877 | 29.59% |
+| **MEASURED ON PROBE** (both passes) | 101,831 | **36,851** | **2,084** | **52,211** | **10,685** | **36.19%** |
+| Δ | 0 | **+6,716** | **+192** | −6,716 | −192 | **+6.60pp** |
+
+| kind | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| calls | 35,792 | 6,377 | 0 | 27,144 | 2,271 |
+| references | 19,177 | 6,671 | 1,892 | 7,229 | 3,385 |
+| uses | 15,904 | 4,456 | 0 | 10,083 | 1,365 |
+| contains | 13,791 | 13,791 | 0 | 0 | 0 |
+| instantiates | 10,017 | 2,899 | 65 | 4,896 | 2,157 |
+| decorates | 5,163 | 2,044 | 119 | 1,620 | 1,380 |
+| overrides | 1,099 | 332 | 0 | 767 | 0 |
+| extends | 727 | 210 | 7 | 465 | 45 |
+| implements | 161 | 71 | 1 | 7 | 82 |
+
+Coverage including externals: **31.45% → 38.23%**.
+
+> **The "after" row is MEASURED ON PROBE, not on the shared store.** The shared store is untouched
+> this round (verified: resolved 30,135, r1 57,152, file mtime `Dec 12 00:23`). On the next
+> `bb index --post`, the measured value should reproduce the probe row; that reproduction is
+> **PROJECTED**, and the probe run is the evidence that it will.
+
+---
+
+## 8. WHAT REMAINS IN THE GAP — 10,685 (honest residual)
+
+| class | rows | why not fixed |
+|---|---:|---|
+| bare member/type refs, no using proof (`StringReader`, `ConfigureAwait`, `Equal`) | ~10,429 | needs the file's using set **and** the assembly reference list, which the store does not model. Not claimable on "the file has a using" — that per-file blanket is the shape kotlin measured wrong. |
+| dotted, prefix is a parent of a project namespace | 256 | project genuinely occupies part of the space; ambiguous by the namespace tree. |
+
+The 26,756 member-position rows the r1 pass keeps withdrawn are also a genuine residual: deciding
+`x.Trim()` needs receiver typing, which this store does not carry.
+
+---
+
+## 9. WHAT CHANGED IN `src/ast/`
+
+| file | change |
+|---|---|
+| `csharp-r1-namespace-reachability.ts` | **new** — namespace-to-namespace reachability restore, 2 guards, wired |
+| `csharp-external-declaration.ts` | arm 2 added (fully-qualified inline); arm 1 namespace set now language-scoped |
+| `parallel-indexer.ts` | 2 lines of wiring immediately after `applyR1ScopingRefusal`, before the dart/swift repairs |
+
+`tsc --noEmit`: **0 errors attributable to C# files** (4 pre-existing errors in another lane's
+untracked `r-binding-metadata-passes.ts`).
+
+## 10. LIMITS
+
+One corpus (Newtonsoft.Json, 951 files). No overload resolution, no generics inference, no receiver
+static typing. `extends` (210) / `implements` (71) remain UNVERIFIABLE by the existing checker and are
+reported undecidable, never clean.

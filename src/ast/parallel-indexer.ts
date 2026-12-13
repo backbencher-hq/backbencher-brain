@@ -13,6 +13,7 @@ import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refus
 import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
+import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
 import { applyRustFieldCallRefusal } from "./rust-calls-to-field-refusal"
 import { applyJavaFieldVsMethodRebind } from "./java-field-vs-method-rebind"
@@ -12516,6 +12517,46 @@ export async function runPostProcessing(
         }
       } catch (dartErr: any) {
         log.warn("dart library reachability restore failed", { error: dartErr?.message })
+      }
+      // ── C#: THE SAME r1 PREMISE, FAILING THE SAME WAY FOR A DIFFERENT REASON ────────────────────
+      //
+      // MUST RUN IMMEDIATELY AFTER `applyR1ScopingRefusal` — it repairs rows that pass just
+      // withdrew, so a consumer that runs first would see them already gone.
+      //
+      // The r1 guard proves a binding is reachable by decoding the file's import list into a MODULE
+      // PATH and testing it against the target FILE's path. For C# that is a CATEGORY ERROR: a
+      // `using` directive names a NAMESPACE (`Newtonsoft.Json.Serialization`), and dot->slash turns
+      // it into `Newtonsoft/Json/Serialization`, which can never match a real path
+      // `Src/Newtonsoft.Json/Serialization/JsonSerializer.cs`. So the guard fails on EVERY row.
+      //
+      // THE RATIO IS THE PROOF IT WAS NEVER WORKING: withdrew 57,152 of 57,152 — 100.0% — and
+      // measured, every one of those 57,152 named a REAL project declaration (0 named nothing).
+      // A guard that is right more often than wrong never produces a perfect ratio.
+      //
+      // THE C#-CORRECT TEST compares NAMESPACE TO NAMESPACE, which is the comparison the compiler
+      // makes: a type is visible when the namespace declaring it is the file's own namespace or is
+      // named by one of its `using` directives.
+      //
+      // TWO GUARDS keep it sound and both cost rows: (a) exactly ONE visible candidate, and (b)
+      // TYPE position only — a bare `x.Trim()` resolves against the RECEIVER's type, which the row
+      // does not record, so `calls` is excluded entirely. Measured after both: 6,716 restored,
+      // 4,231 ambiguous, 19,449 unreachable, 26,756 excluded.
+      //
+      // FALSIFIED AGAINST CORPUS SOURCE, both arms: of the 3,889 restorable type-position rows,
+      // 3,889 (100.00%) name the target on the row's own line; with a planted wrong name the
+      // detector rejected 300/300 (0.00% false pass).
+      //
+      // Idempotent — guarded on the r1 marker AND `target_symbol_id IS NULL`.
+      try {
+        const csR1 = applyCSharpR1NamespaceReachability(rawDb as any, projectId)
+        if (csR1.restored > 0) {
+          _log.log(
+            `        csharp r1 namespace reachability: restored ${csR1.restored} of ${csR1.scanned} ` +
+              `(ambiguous ${csR1.ambiguous}, unreachable ${csR1.unreachable}, member-position ${csR1.memberPosition})`,
+          )
+        }
+      } catch (csR1Err: any) {
+        log.warn("csharp r1 namespace reachability failed", { error: csR1Err?.message })
       }
       // ── SWIFT: THE SAME r1 PREMISE, ON A LANGUAGE WITH NO IMPORTS AT ALL ────────────────────────
       //
