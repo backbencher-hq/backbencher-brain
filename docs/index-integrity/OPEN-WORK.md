@@ -3196,3 +3196,75 @@ A guarantee that depends on every participant remembering something is not a gua
 
 Each was added after the previous one failed in practice. That is a slow way to build a lock, and the
 only reason it converged is that every failure was measured rather than explained away.
+
+---
+
+## 46. KOTLIN'S 11,000 MISSING ROWS: THE R1 FIX WORKED, AND EXPOSED A SECOND GUARD (2026-12-13)
+
+### The r1 fix is CONFIRMED working
+
+```
+before   r1 scoping: withdrew 17,680, rebound 0
+after    r1 scoping: withdrew      57, rebound 0, of 57 unscoped bare-leaf bindings
+```
+
+That is the defect from §45 closed: a relative-specifier reachability test cannot be satisfied by a
+package-namespace language, and kotlin was being withdrawn wholesale by a rule written for JS. Also
+confirmed in the same run: **the decorates guard fired**, `refused 57 of 164 (kept 107)` — the
+criterion-5 test that has blocked kotlin since round 2.
+
+### But coverage did not rise, and the reason is the next guard in the chain
+
+```
+kotlin symbol-scoped  144,288 = 87,316 + 25,070 + 26,857 + 5,045   cov 73.2%
+```
+
+Resolved FELL from 90,288 to 87,316. The 17,366 rows r1 no longer withdraws did not resolve — they
+were taken by a different pass:
+
+```
+refused-non-code-target-language   17,558
+```
+
+### That guard is refusing on the wrong thing, and the measurement is unambiguous
+
+It withdraws a row when the row's BOUND target is declared in a non-code language (html, markdown,
+json, yaml, …). The premise is sound: a name that appears only in a doc page is not the thing a call
+means. But for the kotlin population the classification is:
+
+```
+names declared in BOTH kotlin and a doc language:          213
+names declared ONLY in a doc language (correct refusal):    17
+names declared ONLY in kotlin (would be wrong to refuse):    0
+```
+
+**213 of 230 refused names have a real Kotlin declaration.** `where`, `insert`, `append`, `integer`,
+`count`, `varchar` — these are SQL-builder methods in `exposed-core`, and the binder picked the HTML
+API-doc page that shares the spelling. The guard then refused the edge instead of moving it.
+
+This is **exactly the production→test shape from §44**: a refusal that is correct about the BINDING
+and incomplete about the OUTCOME. Same fix applies —
+
+```
+refused rows with a name:                                   17,558
+  exactly ONE kotlin declaration -> REBINDABLE:                592
+  multiple kotlin declarations   -> ambiguous, left refused: 16,734
+```
+
+**592 rows are rebindable today** with the same uniqueness-of-the-code-language-declaration
+discriminator the production→test pass already uses. The other 16,734 are ambiguous by name and
+correctly stay refused; they need a real discriminator (receiver type), not a rebind.
+
+### What I am NOT claiming
+
+Kotlin coverage is **73.2%, below the 82.9% pre-campaign baseline**, and I am not calling the r1 fix
+a win on the headline number — it removed a wrong withdrawal and immediately revealed a second wrong
+withdrawal underneath. That is progress in the mechanism and nothing in the number. The number moves
+when either the 592 rebind, or the 16,734 get a discriminator that can settle them.
+
+### The pattern, now four deep in one chain
+
+`r1 scoping` (JS premise) → `refused-non-code-target-language` (refuses without rebind) → the 16,734
+ambiguous. Each guard was individually reasonable and each was written for a population narrower than
+the one it ran on. **A chain of correct guards can still produce a wrong total**, and the only way
+this was found is by refusing to accept "coverage fell, move on".
