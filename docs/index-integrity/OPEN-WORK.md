@@ -2400,3 +2400,71 @@ This is the third distinct reason a row can be absent, and they must not be conf
 
 Only the third is the work the campaign is about. The first is a measurement error, the second is a
 re-post.
+
+---
+
+## 32. THE INNER JOIN THAT DROPPED HALF OF TYPESCRIPT (2026-12-12)
+
+The largest denominator defect of the campaign, and it was in the fleet instrument.
+
+### The defect
+
+`axis-b-type-coverage.ts` scoped each language with an INNER JOIN through `source_symbol_id`:
+
+```sql
+JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+JOIN brain_file   f  ON f.id = ss.file_id
+```
+
+Every row whose SOURCE is a **file rather than a declaration** was silently dropped. Those rows are
+real and they name their language in their own id:
+
+```
+<projectId>:rel:file:<relativePath>:<target>:<kind>:<line>
+```
+
+### Measured understatement, per language
+
+| language | symbol-scoped | file-level | understated by |
+|---|---:|---:|---:|
+| **typescript** | 1,108,794 | **608,619** | **54.9%** |
+| **ruby** | 10,867 | **5,529** | **50.9%** |
+| java | 761,976 | 42,848 | 5.6% |
+| c | 106,271 | 4,075 | 3.8% |
+| kotlin | 144,291 | 3,660 | 2.5% |
+| swift | 19,339 | 445 | 2.3% |
+| go | 312,849 | 1,451 | 0.5% |
+| dart | 454,075 | 0 | 0% |
+
+**Two languages were understated by more than half.** The understatement is not uniform, which is
+exactly why it survived thirteen rounds: for most languages it is a rounding error, and the one
+place it is enormous is the largest store in the fleet.
+
+### Who found it
+
+The swift lane, in its own census — after quoting **"imports 0.0%" for six rounds from a 3-row
+denominator** (the true population is 200, 196 of them already declared external). It reached the
+right conclusion by luck, and said so. The same INNER JOIN was in my instrument, and my own file
+carries a comment recording this exact trap being fixed once before for a different reason.
+
+**The rule this makes permanent:** before quoting a percentage of a population, count the
+population. `script/m14/file-level-rows.ts` now measures it per language.
+
+### Three parsing errors inside the new script, each caught by its own contract
+
+1. A single anchored regex matched only **235,071 of 608,619** TypeScript rows — real ids carry extra
+   fields (`:site:<n>`) and a target can contain a colon (`amdX ./base/common/platform.js:*`).
+   Fixed by splitting on the known prefix and the known `<kind>:<line>` tail.
+2. A strict `md.isExternalTarget === 1` left **1,672 rows unclassified** — the same flag is written
+   `1` by one pass and `true` by another. Now tolerant of any truthy spelling.
+3. GAP is defined POSITIVELY (every key absent), so a null cannot defeat it (ledger §23).
+
+Each error showed up only as `CONTRACT FAILS — buckets do not sum to the population`. **The contract
+caught three bugs in one script in one sitting**, which is what it is for, and it is the strongest
+argument yet for printing it on every run.
+
+### What this does NOT do
+
+It does not change the published fleet table. A denominator change must ship **with** the corrected
+table, and the merge needs the symbol-scoped and file-level populations summed in one statement with
+the file-level rows attributed by path-derived language. That is the next measurement, not this one.
