@@ -136,6 +136,47 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.36 WAVE 1, BANKED — solidity GAP 1,296 → 1,128 across three real changes (2026-12-13)
+
+The lock freed, so wave 1’s outstanding work went to the store rather than staying a projection.
+
+**The re-index exposed a trap the plan already names.** `bb index` reported **"814 unchanged"** and moved
+nothing — because it hashes SOURCE files, and my three analyzer fixes had not changed a single `.sol`
+file. A store built that way reads as done while carrying the old behaviour; only `--force` re-parses.
+`R6` exists for exactly this and I hit it anyway. After `--force`: **814 newly parsed, imports 1,368 →
+2,393.**
+
+| | before | after |
+|---|---:|---:|
+| solidity GAP | 1,296 | **1,128** |
+| `S2-46` address built-ins | 42 | **24** |
+| `S2-45` Yul root bindings | 21 | **6** |
+| test code | 61 | 59 |
+| external | 84 | **217** |
+| coverage | 67.7% | 67.9% |
+
+**`S2-13` applied, with the R4 argument written into the code.** New pass
+`src/ast/solidity-external-declaration.ts` promotes the 133 `sourcePathClaim` rows to the EXTERNAL column.
+The merits: every claim names `../patched/...`; `find` shows no `patched` directory; **0 of 133 resolve**;
+and a `../` specifier cannot name an admitted file by construction. Crucially the pass carries a
+**REFUTATION ARM** — it re-checks each claim against the file table every run and declines any row whose
+claim now has a file, so a future corpus that admits `patched/` re-opens them automatically. It never
+raises `resolved` by one row.
+
+**The instrument was wrong, and the change found it.** Applying `S2-13` made the cross-check print
+**DISAGREES / INVALID** — because `denominator.ts:isExternal()` read only `isExternalTarget`, while
+`binding-policy-taxonomy.ts` defines external as `(bindingPolicy = 'declared-external' OR
+isExternalTarget = 1)`. Every lane promoting a claim — **go, java, kotlin**, now solidity — was being
+reported as `residual-policy`. Fixed to spell the disjunction the way the taxonomy does. That is the fifth
+lane-independent instrument bug this workstream has found, and it was found by the arm built to find it.
+
+**Regression-proved:** after the instrument fix, graphql 18,080 / protobuf 9,162 / clojure 42,727 are all
+byte-identical to before, contracts close, cross-checks agree.
+
+**Idempotence proved on the real store:** a second `S2-13` run reports `promoted: 0`.
+
+Remaining solidity GAP **1,128 = 1,033 (`S2-30`, owner decision) + 59 test code + 30 fixed-not-reindexed + 6 unexamined.**
+
 ### 1.35 AN R2 VIOLATION OF MINE — I deleted the store that backed a committed number (2026-12-13)
 
 Reaching for clojure's unexplained bucket, the store I meant to open was gone. I had built it at

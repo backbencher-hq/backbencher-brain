@@ -110,8 +110,20 @@ function isExternal(md: string | null): boolean {
   } catch {
     return false
   }
+  // --- THE TAXONOMY DEFINES EXTERNAL AS A DISJUNCTION, AND THIS READ ONE TERM ----------------
+  //
+  // `binding-policy-taxonomy.ts:declaredExternalSql` is
+  //     (bindingPolicy = 'declared-external' OR isExternalTarget = 1)
+  // and this function implemented only the second half. Every lane that promotes a checkable claim to
+  // the external column — go, java, kotlin, and now solidity's S2-13 — was therefore reported as
+  // `residual-policy` instead of `external`, which made the cross-check arm DISAGREE with the taxonomy
+  // and the run INVALID.
+  //
+  // Caught by the instrument's own cross-check on the first store that used the policy, which is what
+  // that arm is for. The two terms are now spelled the same way the taxonomy spells them.
   const v = parsed?.isExternalTarget
-  return v === true || v === 1 || v === "true" || v === "1"
+  const flagged = v === true || v === 1 || v === "true" || v === "1"
+  return flagged || parsed?.bindingPolicy === "declared-external"
 }
 
 function policyOf(md: string | null): string | null {

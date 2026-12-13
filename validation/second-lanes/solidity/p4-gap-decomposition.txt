@@ -1,0 +1,8 @@
+solidity GAP 1128
+  S2-30  externalTarget key unseen by the taxonomy      1033
+  S2-13  sourcePathClaim outside the corpus                0
+  test code                                               59
+  S2-46  address built-in members (fixed in code)         24
+  S2-45  Yul root bindings (fixed in code)                 6
+  still unexamined                                         6
+  SUM                                                   1128 -> CLOSES

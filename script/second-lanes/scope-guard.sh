@@ -47,6 +47,19 @@ else
     "src/ast/real-objective-c-analyzer.ts"
     "src/ast/real-scala-analyzer.ts"
     "src/ast/import-resolution.ts"
+    # R10 grants each lane "its `<lang>-*.ts` helpers". The list above enumerated the ANALYZER files only,
+    # so a legitimate new helper (solidity-external-declaration.ts, S2-13) was refused by the guard that
+    # exists to catch FOREIGN paths. A guard narrower than the rule it enforces turns correct work away.
+    "src/ast/clojure-*.ts"
+    "src/ast/solidity-*.ts"
+    "src/ast/php-*.ts"
+    "src/ast/erlang-*.ts"
+    "src/ast/lua-*.ts"
+    "src/ast/julia-*.ts"
+    "src/ast/graphql-*.ts"
+    "src/ast/protobuf-*.ts"
+    "src/ast/objective-c-*.ts"
+    "src/ast/scala-*.ts"
     "docs/analyzers/clojure.md"
     "docs/analyzers/solidity.md"
     "docs/analyzers/php.md"
@@ -71,8 +84,14 @@ while IFS= read -r f; do
   [ -z "$f" ] && continue
   ok=0
   for p in "${SCOPE[@]}"; do
+    # A scope entry may be a LITERAL path, a DIRECTORY prefix, or a GLOB (`src/ast/solidity-*.ts`).
+    # The first version quoted the pattern, so a glob matched only its own text — which made the
+    # `<lang>-*.ts` grant from R10 unusable and refused a legitimate helper. `case` globs an UNQUOTED
+    # pattern, so the two prefix forms are spelled with variables and the glob is passed through.
     case "$f" in
-      "$p" | "$p"/*) ok=1; break ;;
+      "$p") ok=1; break ;;
+      "$p"/*) ok=1; break ;;
+      $p) ok=1; break ;;
     esac
   done
   [ "$ok" -eq 0 ] && outside+=("$f")
