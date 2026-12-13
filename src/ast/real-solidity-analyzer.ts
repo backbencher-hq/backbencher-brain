@@ -2580,10 +2580,26 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
 
         // `catch MyError(string memory reason)` names a declared error.
         case "catch_clause": {
-          const id = findFirstChild(node, "identifier")
+          // --- THE NAME IS IN A `parameter` NODE, NOT A BARE `identifier` (SOL-47, 2026-12-13) -----
+          //
+          // The grammar spells the clause as
+          //   catch_clause: `catch` `(` parameter `)` block_statement
+          // so `findFirstChild(node, "identifier")` finds NOTHING and this branch published no
+          // `references` edge at all. Verified on the tree, not assumed:
+          //   children: catch(anon) | ((anon) | parameter:"bytes memory reason" | )(anon) | block_statement
+          //
+          // Two consequences, both measured on the OpenZeppelin store:
+          //   * the caught-error `references` edge never existed (the arm looked correct and was dead);
+          //   * `reason` was never registered as a binding, so the assembly read
+          //     `revert(add(reason, 0x20), mload(reason))` could not be claimed by `bindingOwnerOf`
+          //     and stayed bare — the same failure S2-45 fixed for function parameters, in the one
+          //     callable this file never listed.
+          // 5 `uses -> "reason"` rows were filed `unexplained` because of it.
+          const id = findFirstChild(node, "identifier") ?? findDescendant(node, "parameter")?.childForFieldName("name")
           if (id) {
             addRel(top().scope, id.text, ASTEngine.RelationshipType.References, 0.85,
               id.startPosition.row + 1, { isCaughtError: true })
+            top().bindings.add(id.text)
           }
           break
         }

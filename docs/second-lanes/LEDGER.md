@@ -136,6 +136,72 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.32 SOLIDITY `S2-47` — the caught-error arm was DEAD, and it had two consequences (2026-12-13)
+
+Chasing the last 6 unexamined rows (`reason` ×5, `abi` ×1) found a defect that had never once worked.
+The `catch_clause` branch did:
+
+```ts
+const id = findFirstChild(node, "identifier")
+if (id) { addRel(…References…, { isCaughtError: true }); … }
+```
+
+but the grammar spells the clause as `catch` `(` **`parameter`** `)` `block_statement`, and the name lives
+inside that `parameter` node. Verified on the tree, not assumed:
+
+```
+catch_clause children: catch(anon) | ((anon) | parameter:"bytes memory reason" | )(anon) | block_statement
+```
+
+So `id` was always null and **the branch emitted nothing**. Two consequences, both measured:
+
+1. **The `isCaughtError` `references` edge never existed.** The doc and the metadata name both describe it;
+   the code that writes it was unreachable. A reader auditing the ontology would have found a cell that
+   only ever had a writer in a branch that could not fire.
+2. **`reason` was never registered as a binding**, so the assembly read
+   `revert(add(reason, 0x20), mload(reason))` could not be claimed by `bindingOwnerOf` and stayed bare —
+   the same failure `S2-45` fixed for function parameters, in the one callable this file never listed.
+   5 `uses -> "reason"` rows were filed `unexplained` because of it.
+
+```
+verify-catch-binding.ts: PASS 3/3   (edge exists · read claimed · no bare read)
+  exit 1 with the old lookup · exit 0 restored
+```
+
+**This is the third "the arm looked correct and was dead" finding in this lane** (the Yul path reader that
+found 0 of 2,640 nodes, the loader type filter, and this). Each was invisible to a source read and visible
+only by running the analyzer over real code.
+
+### 1.31 SOLIDITY'S GAP NOW DECOMPOSES COMPLETELY — every class named, none unaccounted (2026-12-13)
+
+Five rounds ago this lane's criterion 3 read "1,163 unexplained". It now factors with no residue:
+
+```
+GAP total                                    1,296
+  carry externalTarget        (S2-30)        1,033    one owner decision
+  sourcePathClaim             (S2-13)          133    names `../patched/...`, which does not exist
+  remainder                                    130
+    test-code                                   61
+    address built-ins `code`/`balance`          42    FIXED in code by S2-46 (not yet re-indexed)
+    Yul root bindings `arr`/`self`/`retval`…     16    FIXED in code by S2-45 (not yet re-indexed)
+    `abi` namespace                              1    the documented languageNamespace class
+    `reason` / `array` / other                  10    the only rows still needing a look
+```
+
+**`S2-13` is confirmed on the merits, not asserted.** All 133 `sourcePathClaim` rows name
+`../patched/utils/...`, `../patched/mocks/...` etc., and `find` over the corpus shows **no `patched`
+directory exists** — 0 of 133 resolve to an indexed file. That is a dependency outside the admitted corpus,
+which is the definition of external, and `R4` allows the move only with exactly this evidence.
+
+**61 of the 130 remainder are test code**, which the taxonomy is entitled to handle separately; and **58
+of the rest are already fixed in code** by this round and the last (42 + 16), waiting on a re-index rather
+than on any further analysis.
+
+**So solidity's honest position is: 1,033 rows blocked on one owner decision, 133 argued external, 61 test
+code, 58 fixed-not-yet-indexed, 10 genuinely unexamined.** That is a materially different lane from the one
+the audit described, and it took four rounds of opening buckets to get here — each time finding that a
+bucket labelled `unexplained` was mostly a decision nobody had made.
+
 ### 1.30 SOLIDITY `S2-46` FIXED — a cast is still a global (2026-12-13)
 
 `GLOBAL_OBJECTS` covers `msg`/`block`/`tx`/`super`/`this`, so `msg.sender` publishes no member read. But
@@ -1159,6 +1225,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-47` | solidity | **The `catch_clause` arm was dead**: it looked for a bare `identifier`, but the grammar puts the name in a `parameter` node. So the `isCaughtError` `references` edge NEVER emitted, and the catch parameter was never a binding — which left 5 assembly reads of `reason` unexplained. | A | **FIXED (code)** — falsifier 3/3, exit 1 with the old lookup. §1.32 |
 | `S2-45` | solidity | **~20 rows were local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). The binding claim required a ONE-segment path, so the ROOT of `arr.slot` was never claimed — right rule about the leaf, applied to the root. | A | **FIXED (code)** — falsifier 3/3, exit 1 restored; corpus: 1,541 claimed / 709 bare yul reads. §1.29. Store A/B blocked on the lock |
 | `S2-46` | solidity | **42 rows were `address` built-ins** (`balance`, `code`) published as bare PROJECT members, because a cast wraps the global and the guard did not recognise the cast node. | A | **FIXED (code)** — falsifier 4/4 with a control; exit 1 without the guard. The 26 remaining are `viaObject` reads on address-typed variables and are correct. §1.30 |
 | `S2-43` | **resolver** | **The import row loader admitted only `imports`, not `exports`** — the same `S2-5` shape a second time. Four protobuf `import public` re-exports carried both a correct target and `importProjectFile` and were unreachable by construction. | A | **FIXED (projection)** — resolver `resolved: 4`; protobuf GAP 5 → 1, coverage 100.0% on a consistent copy. Store apply blocked on the lock |
