@@ -136,6 +136,40 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.30 SOLIDITY `S2-46` FIXED — a cast is still a global (2026-12-13)
+
+`GLOBAL_OBJECTS` covers `msg`/`block`/`tx`/`super`/`this`, so `msg.sender` publishes no member read. But
+`address(this).balance` wraps the global in a CAST, and the member then hangs off a node the guard did not
+recognise — so `balance`, `code` and `codehash` were published as bare **project** members. 42 such rows in
+the store; none can name a declaration.
+
+**The guard took three attempts, and the tree corrected me twice:**
+
+| attempt | what it tested | result |
+|---|---|---|
+| 1 | `object.type === "call_expression"` | never fired — a value cast is not a call |
+| 2 | `type_cast_expression` with a `primitive_type` child | fixed `.code`, still missed `.balance` |
+| 3 | + `payable_conversion_expression` | both handled |
+
+The tree, read rather than assumed:
+```
+address(this) -> expression > type_cast_expression       > primitive_type:"address"
+payable(x)    -> expression > payable_conversion_expression          (no primitive_type child at all)
+```
+**The falsifier found attempt 2's gap, not my reading of the code** — check 1 failed while check 3 passed,
+which is exactly the discrimination a control check exists for.
+
+```
+verify-address-cast-members.ts: PASS 4/4
+  exit 1 with the guard removed · exit 0 restored
+corpus (367 .sol): uses edges 13,993 · remaining address-member-shaped targets 26
+```
+
+**The 26 that remain are CORRECT and were not touched.** Every one carries `viaObject` — `signer.code`,
+`instance.code`, `predicted.code` — a member read on an `address`-TYPED VARIABLE, which is a real edge with
+a real receiver. The fix is scoped to a cast of a global, and the control check (`make().v` still
+publishes) is what proves it did not swallow project member reads.
+
 ### 1.29 SOLIDITY `S2-45` FIXED — the first segment of `a.b` is still the binding (2026-12-13)
 
 The Yul emitter's binding claim was guarded by `segTexts.length === 1`, so ANY multi-segment path was
@@ -1126,7 +1160,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
 | `S2-45` | solidity | **~20 rows were local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). The binding claim required a ONE-segment path, so the ROOT of `arr.slot` was never claimed — right rule about the leaf, applied to the root. | A | **FIXED (code)** — falsifier 3/3, exit 1 restored; corpus: 1,541 claimed / 709 bare yul reads. §1.29. Store A/B blocked on the lock |
-| `S2-46` | solidity | **42 rows are `address` built-ins** (`balance`, `code`) the analyzer never flags external. Genuine externals, no key written. | A | NOT STARTED — belongs with the built-in classification, not S2-30 |
+| `S2-46` | solidity | **42 rows were `address` built-ins** (`balance`, `code`) published as bare PROJECT members, because a cast wraps the global and the guard did not recognise the cast node. | A | **FIXED (code)** — falsifier 4/4 with a control; exit 1 without the guard. The 26 remaining are `viaObject` reads on address-typed variables and are correct. §1.30 |
 | `S2-43` | **resolver** | **The import row loader admitted only `imports`, not `exports`** — the same `S2-5` shape a second time. Four protobuf `import public` re-exports carried both a correct target and `importProjectFile` and were unreachable by construction. | A | **FIXED (projection)** — resolver `resolved: 4`; protobuf GAP 5 → 1, coverage 100.0% on a consistent copy. Store apply blocked on the lock |
 | `S2-44` | meta | **A plain `cp` of an open 730 MB SQLite store yields `SQLITE_CORRUPT`.** Use the backup API (`db.backup(path)`) for any store copy; a byte copy taken mid-WAL is not a store. | A | **FIXED** — every copy this workstream makes now goes through `db.backup` |
 | `S2-41` | **instrument** | **`leaf()` split on `/` and returned an erlang MFA's ARITY** — `io:format/2` → `"2"`. 7,913 of 8,191 absent rows (96.6% of erlang's bucket) were that artifact, suppressing the lane's fixable bound by ~9 points. | A | **FIXED** — arity stripped before the name is taken; clojure 68.1% and protobuf 92.0% re-measured UNCHANGED, so no other lane moved |

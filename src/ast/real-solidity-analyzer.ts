@@ -326,6 +326,14 @@ const unquote = (text: string): string => {
  */
 const GLOBAL_OBJECTS = new Set(["msg", "block", "tx", "super", "this"])
 
+/**
+ * The BUILTIN conversion functions that yield an `address` value. A member read off one of these is a
+ * member of the LANGUAGE's `address` type (`.balance`, `.code`, `.codehash`, `.transfer`, …), never a
+ * project declaration — see `isEngineMemberObject`. Deliberately only these two: widening this set to
+ * every call would silently swallow real member reads off project function results.
+ */
+const ADDRESS_CASTS = new Set(["address", "payable"])
+
 // SOL-8 — `EVM_BUILTIN_NAMES` (the opcodes the grammar spells `yul_evm_builtin`)
 // now lives in `./solidity-reserved-tokens` beside the other tables the guards read,
 // because the truth oracle must skip exactly the same names and one shared table is
@@ -1535,6 +1543,42 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c && c.type === "meta_type_expression") return true
         if (c && c.type === "identifier" && GLOBAL_OBJECTS.has(c.text)) return true
       }
+      // --- `address(this).balance` — A CAST IS STILL A GLOBAL (SOL-46, 2026-12-13) ---------------
+      //
+      // `GLOBAL_OBJECTS` covers `msg`/`block`/`tx`/`super`/`this`, so `msg.sender` publishes nothing.
+      // But `address(this)` and `payable(x)` wrap a global in a CAST, and the member then hung off the
+      // CALL node rather than an identifier — so the guard returned false and `balance` / `code` /
+      // `codehash` were published as bare PROJECT members.
+      //
+      // MEASURED on the OpenZeppelin store: 42 `uses` rows name `balance` (17) or `code` (25), every one
+      // of them `address(...).member` or `addr.member` on a built-in member of the `address` type, and
+      // NONE can name a project declaration. They were left as GAP because the analyzer never wrote
+      // `externalTarget` for them.
+      //
+      // The rule added here is narrow on purpose: the object must be a CALL whose callee is the
+      // `address` or `payable` BUILTIN CONVERSION — not an arbitrary call — so a project function
+      // returning a struct keeps its member reads.
+      // The node is a `type_cast_expression` whose first child is a `primitive_type`:
+      //   `address(this)` -> primitive_type:"address" | call_argument:"this"
+      //   `payable(x)`    -> primitive_type:"payable" | call_argument:"x"
+      // (a value cast is NOT a call_expression — the first version of this guard tested for that and
+      // therefore never fired, which is why the fixture still showed `uses -> balance`.)
+      if (object.type === "type_cast_expression") {
+        const t = object.namedChild(0)
+        if (t && t.type === "primitive_type" && ADDRESS_CASTS.has(t.text)) return true
+      }
+      // `payable(x)` is NOT a `type_cast_expression` — the grammar gives it its own node,
+      // `payable_conversion_expression`, with no `primitive_type` child at all. Verified on the tree:
+      //   address(this) -> expression > type_cast_expression   > primitive_type:"address"
+      //   payable(x)    -> expression > payable_conversion_expression
+      // so a guard that only knows the cast node suppresses `.code` and MISSES `.balance`. Both shapes
+      // are handled here, and the second was found by the falsifier rather than by reading.
+      const inner = object.type === "expression" && object.namedChildCount === 1 ? object.namedChild(0) : object
+      if (inner && inner.type === "type_cast_expression") {
+        const t = inner.namedChild(0)
+        if (t && t.type === "primitive_type" && ADDRESS_CASTS.has(t.text)) return true
+      }
+      if (inner && inner.type === "payable_conversion_expression") return true
       return false
     }
 
