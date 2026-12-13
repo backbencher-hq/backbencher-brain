@@ -3053,3 +3053,70 @@ rebuild restored the position rather than improving it, and no claim of progress
 metadata passes are written and mutation-proven (19/19) but **not yet applied**; they address
 criterion 3 (328 ambiguous rows) and criterion 2 (2,171 rows needing reason codes). Those are the next
 step, not a claim already earned.
+
+---
+
+## 44. R: 1.241% → 0.558%, AND THE GUARD FIX THAT GOT IT THERE (2026-12-13 06:35)
+
+### The measurement
+
+| | WRONG | decided | rate |
+|---|---:|---:|---:|
+| before the guard fix | 18 | 1,451 | 1.241% |
+| **after** | **8** | **1,433** | **0.558%** |
+
+The entire production→test class — 10 of the 18 — is gone. Verified by the lane in the store, not
+taken from my report: `applyMultiLangTypeRefusals` withdrew **23 rows**, taking the guard's policy
+count **391 → 414**.
+
+```
+file-level production->test survivors :     0
+file-level test->test still bound     : 1,151     <- the arm that matters
+```
+
+That second line is the load-bearing one: it proves the fix did not over-refuse the direction that
+must stay bound. I measured the same 23/1,323 split on my own copy before committing.
+
+### Why the rate ROSE before it fell
+
+The guard was **structurally blind** to file-level rows: an inner join through `brain_symbol` plus a
+hard `source_symbol_id IS NOT NULL`. Third instance of one defect shape — after the coverage
+instrument's inner join (§32) and this module's own kind list omitting `contains`/`decorates` (§30).
+A selection that silently excludes the rows it exists to protect.
+
+**The lane refused to quote the flattering number.** Its words: *"Excluding those gives 8/1,441 =
+0.555%, but I am NOT quoting that — the gap must be fixed or declared."* A lane that had quoted 0.555%
+would have hidden a real defect behind a better figure.
+
+### Strict ten-criterion verdict for R
+
+- **Criterion 2 — CLOSED.** 2,171 GAP rows without a `reasonCode` → **0**, with `bindingPolicy` total
+  unchanged at 4,930 before and after, proving no row changed column.
+- **Criterion 3 — PARTIAL.** 111 of 328 ambiguous rows resolved by namespace-reach; 217 remain.
+- **Criterion 6 — PASS.** `extends` 9 → 18; ggproto landed.
+- **Criterion 7 — now PASSES** at 0.558% with no known guard gap. The remaining 8 are ordinary
+  resolution errors (7 qualified-call name-absences, 1 `[[.ggproto` bound to `$.ggproto`).
+
+**Still NOT DONE:** criterion 3's 217 ambiguous rows, plus 2,612 file-level `contains` rows that no
+owner-link test can decide, making 65% of the population unverifiable by construction. Both are
+stated, neither is smoothed.
+
+### And `apply-guards.ts` did not run — four defects, one of them a lesson I had just been taught
+
+The lane reported the documented recovery path was unusable, and it was right:
+
+1. **Phantom import** — `applyR1ScopingRefusal` lives in `parallel-indexer.ts`, not in a module named
+   `r1-scoping-refusal.ts`. The script died before doing anything.
+2. **Wrong arity everywhere** — I had written calls with a `{ dryRun }` object no guard accepts.
+3. **The dry run opened the real store `readonly` and then called unconditional writers**, so the
+   first guard threw `SQLITE_READONLY` — *exactly the bug the r-owner had just fixed in its own
+   module, reproduced by me in a script written after being told about it.*
+4. **The `.index.lock` path was computed as a filename rewrite**, producing a path that never exists,
+   so the safety check passed on every input. A guard that cannot fire and one that always fires are
+   the same defect.
+
+Fixed by making a dry run **a real run on a copy** (`sqlite3 .backup`, WAL-safe), so counts are real
+and the source is untouched by construction. Proven on the swift store: 9,193 scanned / 4,651 acted
+on module scope, 5 reflexive, 30 multi-lang, source confirmed unmodified afterwards.
+
+A documented recovery path that cannot run is worse than none — a lane trusts it and gets nothing.
