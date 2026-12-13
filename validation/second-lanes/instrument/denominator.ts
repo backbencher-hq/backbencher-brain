@@ -379,7 +379,24 @@ for (const lang of languages) {
       `  edges ${b.edges} = resolved ${b.resolved} + external ${b.external} + by_design ${b.byDesign}` +
         ` + residual-policy ${b.residualPolicy} + gap ${b.gap}`
     )
-    console.log(`  coverage ${pct(b.resolved, b.edges - b.external)}  (denominator ${b.edges - b.external})`)
+    // --- BOTH RATIOS, BECAUSE THE SUBTRACTED ONE FLATTERS (2026-12-13) ----------------------------
+    //
+    // `resolved / (edges - external)` removes every external row from the denominator. That is a
+    // DEFENSIBLE measure on the merits — an external dependency is not the project's to resolve — but it
+    // is not the coverage of the lane, and quoting it alone is how "84.4%" and "54%" came to describe the
+    // same clojure store. Clojure has 15,329 external rows of 42,727 edges: **36% of the population leaves
+    // the denominator before the division.**
+    //
+    // The RAW ratio is now printed on its own line, first, so a reader cannot see one without the other.
+    // Any ledger or page that quotes coverage must say WHICH denominator it is quoting; R4 ("refusals must
+    // not inflate coverage") is about the merits of the move, and this is about not letting the move
+    // disappear from the arithmetic.
+    const rawDen = b.edges
+    const netDen = b.edges - b.external
+    console.log(
+      `  coverage ${pct(b.resolved, rawDen)}  (RAW denominator ${rawDen} = every emitted edge)` +
+        `  ·  ${pct(b.resolved, netDen)} net of external (denominator ${netDen}, ${b.external} external set aside)`,
+    )
     console.log(`  contract: ${row.contract}   cross-check: ${row.crossCheck}`)
     console.log(`  verdict: ${row.verdict}${row.quoteBlockingReason ? `  (${row.quoteBlockingReason})` : ""}`)
     if (SHOW_KINDS) {
