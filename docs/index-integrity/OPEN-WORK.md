@@ -3120,3 +3120,71 @@ and the source is untouched by construction. Proven on the swift store: 9,193 sc
 on module scope, 5 reflexive, 30 multi-lang, source confirmed unmodified afterwards.
 
 A documented recovery path that cannot run is worse than none — a lane trusts it and gets nothing.
+
+---
+
+## 45. THE MUTEX NEVER COVERED BUILDS — THREE DERIVE ATTEMPTS DIED TO THE SAME CAUSE (2026-12-13)
+
+The dart lane held the fleet mutex **correctly** for 39 minutes and was still destroyed. That is the
+finding: the mutex serialises INDEXERS, and nothing serialised BUILDS.
+
+```
+dart held 'dart-post-final' 06:19:26, ran 39 minutes
+another lane rebuilt dist/  06:54:00 — 35 minutes in        (commit 979e59f1c, entirely legitimately)
+```
+
+The post process had imported its derive phases **by hash**, so the rebuild deleted chunks it could no
+longer load:
+
+```
+ERR_MODULE_NOT_FOUND  dist/brain-relationship-enrichment-FKVNPTXF.js
+Cannot find module    dist/project-health-YSJRFPJZ.js   imported from dist/chunk-U7PHJXHI.js
+Cannot find module    dist/content-search-6J2IUZDZ.js   imported from dist/chunk-U7PHJXHI.js
+```
+
+**Three attempts (02:58, ~05:5x, 06:54), three different chunk hashes, one cause.**
+
+### What this corrects about everything written before it
+
+Ledger §22, §36 and §38 all treated the `dist/` hazard as something a LANE should avoid — do not
+rebuild while another index runs. That was wrong in kind, not just in emphasis: **it is not a lane's
+behaviour to control.** A lane cannot know another lane's run is in flight, and a rebuild is a
+legitimate, necessary action. A hazard that depends on global cooperation needs a mechanism, not an
+instruction.
+
+### The mechanism (`fc9a33945`)
+
+npm `prebuild` / `postbuild` → `script/build-lock.sh`:
+
+- `build-start` **waits** for an in-flight index to release the fleet lock, up to 30 minutes, then
+  **refuses** with the holder named rather than building into it
+- `build-end` releases
+- two locks, deliberately: the build uses `.fleet-build.lock`, because if a build held the *index*
+  lock an index started from inside a build script would deadlock. Priority is index > build.
+
+Proven in isolation: with an index lock held, `build-start` waited (exit 124 under a 12-second
+timeout) instead of proceeding; with it released, the guard acquired and released cleanly.
+
+### Dart's disposition: accepted as `partial`, resolution numbers intact
+
+The lane's own evidence is decisive and I did not need to trade a fourth attempt for it:
+
+- `relationships` **COMPLETED** (1,955,943 ms), and resolution is the only phase that moves
+  resolved / by_design / external
+- the census is **byte-identical** before and after the failed attempt:
+  `466,012 + 21,778 + 239,599 + 27,915 = 755,304` PASS, 63.5% internal
+- what is absent is health, taint, integrity, FTS — **none of which feeds the census**
+
+So dart is quotable at 63.5% with the explicit statement that health/gravity/FTS answers from that
+store are **unavailable rather than wrong**.
+
+### Three examples of one rule, now all mechanical
+
+A guarantee that depends on every participant remembering something is not a guarantee:
+
+1. **the index mutex needed a token** — a textual label could be stolen (`986f508cc`)
+2. **the wrapper exists** — a caller could ignore a failed `acquire` (`61ce35bb6`), which I did myself
+3. **the build guard exists** — a build could ignore both (`fc9a33945`)
+
+Each was added after the previous one failed in practice. That is a slow way to build a lock, and the
+only reason it converged is that every failure was measured rather than explained away.
