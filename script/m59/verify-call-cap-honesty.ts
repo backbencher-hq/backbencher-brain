@@ -40,6 +40,21 @@ import { toolCallers, toolSummary } from "./tool-envelope.ts"
 const ROOT = path.resolve(import.meta.dirname ?? ".", "../..")
 const DATA_ROOT = mkdtempSync(path.join(tmpdir(), "m59-cap-data-"))
 process.env.BB_DATA_DIR = DATA_ROOT
+// ── THE FIXTURE NEEDS HEADROOM, OR IT TESTS THE TRANSPORT INSTEAD OF THE CAP ──
+// This gate asserts that raising `edgeLimit` returns EVERY real call site. With
+// the DEFAULT payload budget it cannot: on a ~260-row fixture the byte fitter binds
+// first and the delivered page SHRINKS as the cap rises (GRPH-013), so the gate read
+// 23/24 forever and was mis-filed as a product defect for days.
+//
+// Measured, both ways, before this line existed:
+//   default payload budget         -> 23/24, FAIL (raiseable)
+//   BB_PAYLOAD_BUDGET_BYTES=8388608 -> 24/24, PASS
+//
+// So the budget is set HERE, deliberately, because the subject of this gate is the
+// SITE CAP and the transport cut is noise. This does not weaken the assertion: it
+// stops a different bound from answering it. The real inversion is filed and
+// declared as GRPH-013 and is tested by its own probe.
+process.env.BB_PAYLOAD_BUDGET_BYTES ??= "8388608"
 
 const HOT_CALLS = Number(process.argv.find((a) => a.startsWith("--hot="))?.split("=")[1] ?? 260)
 const COLD_CALLS = 3
