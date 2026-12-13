@@ -115,6 +115,17 @@ export interface DirectoryConvention {
   readonly framework: string
   /** Segment whose presence means every file under it is framework-loaded. */
   readonly segment: string
+  /**
+   * File extensions this framework loads from that directory. REQUIRED, and the
+   * reason is a measured defect: without it, `app/**` matched a Rails controller
+   * (`app/controllers/users_controller.rb`) and a Flask route (`app/routes.py`),
+   * `routes/**` matched a Laravel route (`routes/web.php`), and `pages/**` matched
+   * an Astro page — so four undeclared frameworks were silently suppressed as if
+   * they were Next.js or SvelteKit. A false suppression HIDES real dead code, which
+   * is the unsafe direction for this tool, so the segment alone is not enough
+   * evidence: the file must also be in a language the framework can serve.
+   */
+  readonly extensions: readonly string[]
   readonly reason: string
 }
 
@@ -123,6 +134,7 @@ const DIRECTORY_CONVENTIONS: readonly DirectoryConvention[] = [
     id: "nextjs.pages-dir",
     framework: "Next.js (Pages Router)",
     segment: "pages",
+    extensions: ["js", "jsx", "ts", "tsx", "mjs", "cjs"],
     reason:
       "The Pages Router maps every file under `pages/` to a route by path; " +
       "members are loaded by the framework, never imported by project code.",
@@ -131,6 +143,7 @@ const DIRECTORY_CONVENTIONS: readonly DirectoryConvention[] = [
     id: "nextjs.app-dir",
     framework: "Next.js (App Router)",
     segment: "app",
+    extensions: ["js", "jsx", "ts", "tsx", "mjs", "cjs"],
     reason:
       "Files under the App Router's `app/` tree are resolved by path by the router; " +
       "only the special basenames are separately named, but the tree is framework-owned.",
@@ -139,6 +152,7 @@ const DIRECTORY_CONVENTIONS: readonly DirectoryConvention[] = [
     id: "sveltekit.routes-dir",
     framework: "SvelteKit",
     segment: "routes",
+    extensions: ["svelte", "js", "jsx", "ts", "tsx"],
     reason:
       "SvelteKit maps `routes/**` to URL space and loads every file there by path.",
   },
@@ -168,6 +182,14 @@ function segmentsOf(relativePath: string): string[] {
   return relativePath.split("/").filter((s) => s.length > 0).map((s) => s.toLowerCase())
 }
 
+/** Lower-cased extension of a path, without the dot. Index arithmetic only. */
+function extensionOf(relativePath: string): string {
+  const slash = relativePath.lastIndexOf("/")
+  const base = slash >= 0 ? relativePath.slice(slash + 1) : relativePath
+  const dot = base.lastIndexOf(".")
+  return dot > 0 && dot < base.length - 1 ? base.slice(dot + 1).toLowerCase() : ""
+}
+
 /** Basename with the last extension removed, lower-cased. Index arithmetic only. */
 function lowerStemOf(relativePath: string): string {
   const slash = relativePath.lastIndexOf("/")
@@ -194,8 +216,12 @@ export function classifyFrameworkEntryPoint(
   if (referenced) return null
   const segs = segmentsOf(relativePath)
   if (segs.length === 0) return null
-  // Directory conventions first: the whole tree is framework-owned.
+  // Directory conventions first: the whole tree is framework-owned — but only for
+  // files in a language that framework serves. The segment alone is not evidence:
+  // `app/**` is also Rails' and Flask's directory, and `routes/**` is Laravel's.
+  const ext = extensionOf(relativePath)
   for (const conv of FRAMEWORK_DIRECTORY_CONVENTIONS) {
+    if (!conv.extensions.includes(ext)) continue
     if (segs.slice(0, -1).includes(conv.segment)) {
       return { id: conv.id, framework: conv.framework, reason: conv.reason }
     }

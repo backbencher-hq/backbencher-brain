@@ -1,0 +1,9 @@
+  FAIL: S4 a non-JS framework file under app/ or routes/ was FALSELY suppressed (hides real dead code) Rails controller (app/controllers/users_controller.rb) -> nextjs.app-dir; Flask route (app/routes.py) -> nextjs.app-dir; Laravel route (routes/web.php) -> sveltekit.routes-dir
+  ok: S5 the declared frameworks still classify after the extension narrowing 4 controls
+  ok: S7 vendored asset bundles are excluded and hand-written product files are not
+  ok: S1 the published cost tracks the ENGINE span, not the handler total published=1381ms engine=1233ms ratio=1.12x
+  ok: S3 the elapsed figure is MEASURED, not a constant 1381 / 1421 / 1638 ms
+  ok: S2 the reported corpus size is the MEASURED relationship count 112233 rows (store 112233)
+  ok: S6 the answer DECLARES which frameworks the table does not cover [framework-coverage: the index records 9 framework type(s); 0 covered, 9 NOT covered — XML (1527 file(s)), Standard CSS …
+
+P12: KNOWN-GAP (6/7 passed, 0 negatives)

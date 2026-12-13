@@ -58,12 +58,25 @@ const handlerSrc = readFileSync(path.join(ROOT, "src/mcp/tools/bb_patterns/handl
 // ---- C1/C2: the declaration exists in source and says the required things ----
 {
   const hasHelper = /const costExposure\s*=/.test(handlerSrc)
-  const hasElapsed = /elapsed\s*=\s*Math\.round\(performance\.now\(\) - scanStartedAt\)/.test(handlerSrc)
+  // C1 must assert the PROPERTY (the published figure is a measured span around the
+  // engine call), not one spelling of it. The first version pinned
+  // `performance.now() - scanStartedAt`; when the span was corrected to wrap the
+  // engine call — the fix for a real mislabeled-cost defect — this check went RED on
+  // correct code. A gate that fails when the implementation is IMPROVED is testing the
+  // implementation, not the behaviour. The property is what matters:
+  //   (a) elapsed comes from a measured span, and
+  //   (b) that span is taken around the engine call and nowhere else.
+  const hasElapsedMeasurement = /Math\.round\(\s*scanSpanMs\s*\)/.test(handlerSrc) ||
+    /Math\.round\(performance\.now\(\) - scanStartedAt\)/.test(handlerSrc)
+  const spanWrapped = /const measureScan = async/.test(handlerSrc) &&
+    /measureScan\(\(\) => detectOrphans/.test(handlerSrc) &&
+    /measureScan\(\(\) => PatternBrainTools\.detectPatterns/.test(handlerSrc)
+  const hasElapsed = hasElapsedMeasurement && spanWrapped
   const hasCounts = /relationship row\(s\)/.test(handlerSrc) && /COUNT\(\*\)/.test(handlerSrc)
   if (hasHelper && hasElapsed && hasCounts) {
     ok("C1 the cost declaration measures elapsed scan work AND the corpus size it read")
   } else {
-    bad("C1 the cost declaration is missing or does not measure both", `helper=${hasHelper} elapsed=${hasElapsed} counts=${hasCounts}`)
+    bad("C1 the cost declaration is missing or does not measure both", `helper=${hasHelper} elapsedMeasurement=${hasElapsedMeasurement} spanWrapped=${spanWrapped} counts=${hasCounts}`)
   }
   const saysGrows = /COST GROWS WITH CORPUS SIZE/.test(handlerSrc)
   const saysUnreachable = /NOT available in this environment/.test(handlerSrc)

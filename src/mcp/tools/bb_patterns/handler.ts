@@ -382,9 +382,24 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // work "completed" actually did — "2 s because the corpus is small" and "2 s on
   // a huge corpus because the budget was generous" read identically.
   //
-  // So measure it. Elapsed wall time and the corpus size the scan had to read are
-  // both published below, and the line states plainly that cost grows with corpus.
-  const scanStartedAt = performance.now()
+  // So measure it — and measure the RIGHT span. The first version started one clock
+  // before the corpus probes and read it at RENDER time, so the published "scan work"
+  // was really scan + post-scan handler work (`partialParseFacts`, `derivedStaleness`,
+  // page ranking, rendering) + the corpus probes. Measured on bettercap: the engine
+  // alone was 3,809 ms while the line reported 6,405 ms — 68% of the figure was work
+  // the word "scan" did not describe. A cost declaration that measures the wrong span
+  // is worse than none, because it looks like evidence.
+  //
+  // The span below is now taken immediately around the engine call, per branch.
+  let scanSpanMs = 0
+  const measureScan = async <T>(work: () => Promise<T>): Promise<T> => {
+    const startedAt = performance.now()
+    try {
+      return await work()
+    } finally {
+      scanSpanMs = performance.now() - startedAt
+    }
+  }
 
   // ---- history: a bounded read of persisted runs ---------------------------
   if (args.history === true) {
@@ -437,7 +452,8 @@ export const handler: ToolHandler = async (args, { projectId }) => {
    * wall time it took, and a statement of which regime the answer is in.
    */
   const costExposure = (timeBudgetMs: number, exhausted: boolean, phasesSkipped: number): string => {
-    const elapsed = Math.round(performance.now() - scanStartedAt)
+    // The MEASURED engine span, not the time since some earlier point in the handler.
+    const elapsed = Math.round(scanSpanMs)
     const rel = corpus.relationships
     const corpusText = rel === null
       ? "corpus size COULD NOT BE MEASURED"
@@ -462,11 +478,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   try {
     // ---- orphaned scope ----------------------------------------------------
     if (scope === "orphaned") {
-      const report = await detectOrphans(projectId as any, {
+      const report = await measureScan(() => detectOrphans(projectId as any, {
         minConfidence: thresholdResult.threshold,
         maxResults: enginePage,
         timeBudgetMs: budgetResult.budget,
-      })
+      }))
       // L8: rank a candidate from a KNOWN-PARTIAL file below every candidate whose file
       // parsed completely, BEFORE the page is cut. Cutting first and annotating after
       // would leave the top of the page exactly as misleading as the reviewer measured:
@@ -518,6 +534,22 @@ export const handler: ToolHandler = async (args, { projectId }) => {
             `Evidence beats convention: a file with a real inbound reference is never suppressed this way. ` +
             `Conventions in force: ${fw.conventionsDeclared.map((c) => `${c.id} (${c.framework})`).join(", ")} — each carries the reason the framework invokes that path, and the table is declared in src/intelligence/patterns/framework-entry-points.ts]`
           : `\n[framework-entry-points: none fired on this scan — no finding was suppressed by a framework path convention. Declared and in force: ${fw.conventionsDeclared.map((c) => c.id).join(", ")}]`
+      // PATT-025: a hardcoded table's failure mode is the framework it does not list.
+      // Say which frameworks this corpus actually has and which the table covers, so
+      // the gap is visible instead of reading as "nothing needed suppressing".
+      const cov = (fw as any)?.coverage as
+        | { present: Array<{ framework: string; files: number }>; covered: string[]; uncovered: Array<{ framework: string; files: number }> }
+        | undefined
+      const frameworkCoverageLine = cov === undefined
+        ? `\n[framework-coverage: NOT DECLARED — this engine build did not publish the framework census, so whether an undeclared framework's entry points are in this census is UNESTABLISHED]`
+        : cov.present.length === 0
+          ? `\n[framework-coverage: the index records NO framework type for this project, so no framework convention could apply and none is claimed]`
+          : cov.uncovered.length === 0
+            ? `\n[framework-coverage: every framework the index records (${cov.present.map((p) => `${p.framework}=${p.files}`).join(", ")}) is covered by a declared convention]`
+            : `\n[framework-coverage: the index records ${cov.present.length} framework type(s); ${cov.covered.length} covered, ` +
+              `${cov.uncovered.length} NOT covered — ${cov.uncovered.map((u) => `${u.framework} (${u.files} file(s))`).join(", ")}. ` +
+              `Entry points in an UNCOVERED framework are NOT filtered from this census: a framework-invoked file there can still be reported as an orphan. ` +
+              `Covered by the declared table: ${cov.covered.join(", ") || "none"}.]`
       const usageEvidence = (report.summary as any)?.unverifiedUsageEdges
       const importResolution = (report.summary as any)?.importResolution
       // The evidence channels are part of the answer, not decoration: refused usage
@@ -665,7 +697,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         return textResult(
           `orphaned code (${census} found, ${recorded.report.run.findingCount} recorded) recorded run ${recorded.report.run.id}: ` +
           `new=${recorded.report.newFindings} repeated=${recorded.report.repeatedFindings} resolved=${recorded.report.resolvedFindings}${capNote}\n` +
-          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${frameworkLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
+          `${lines.join("\n") || "  none"}${countLine}${budgetLine}${suppressedLine}${frameworkLine}${frameworkCoverageLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${demotionLine}${parseLine}${footer}`,
         )
       }
       // A PARTIAL SCAN MUST NOT READ AS A CLEAN PROJECT.
@@ -694,11 +726,11 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       const emptyPageLine = scanBudgetExists && scanBudgetExhausted
         ? `  (no page: the candidate set was not attempted — see [scan-budget] below. Re-run with a larger \`timeBudgetMs\`, or 0 for no clock bound)`
         : "  none"
-      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${frameworkLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${parseLine}${footer}`)
+      return textResult(`${headline}\n${lines.join("\n") || emptyPageLine}${countLine}${budgetLine}${demotionLine}${suppressedLine}${frameworkLine}${frameworkCoverageLine}${nameChannelLine}${orphanCostLine}${evidenceLine}${provenance}${parseLine}${footer}`)
     }
 
     // ---- all scope ---------------------------------------------------------
-    const result: any = await PatternBrainTools.detectPatterns(projectId as any, {
+    const result: any = await measureScan(() => PatternBrainTools.detectPatterns(projectId as any, {
       includeOrphaned: args.includeOrphaned !== false,
       includeFramework: args.includeFramework !== false,
       includeAntiPatterns: args.includeAntiPatterns !== false,
@@ -716,7 +748,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       // A forwarded budget nobody can print is still silent, so the renderer below
       // is part of this fix rather than a follow-up.
       timeBudgetMs: budgetResult.budget,
-    })
+    }))
     const allPatterns: any[] = result?.patterns ?? []
     const items = allPatterns.slice(0, limit)
     const derived = derivedStaleness(rawDb, projectId as any, items.map((item: any) => item.location?.file))

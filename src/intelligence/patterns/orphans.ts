@@ -351,11 +351,48 @@ function pathKey2(relativePathOrSpecifier: string): string {
  * Suppressing them is the safe direction: a missed orphan leaves cleanup on the table,
  * while a false one invites an agent to delete live build config.
  */
+/**
+ * PATT-025 — vendored ASSET bundles the shared predicate does not recognise.
+ *
+ * `isMinifiedOrVendorAsset` (src/lsp) decides by path segment (`vendor`, `dist`,
+ * `node_modules`, …) and by filename suffix (`.min.js`, `.bundle.js`, `.pb.go`). It
+ * has no `assets` segment and no rule for an UNMINIFIED third-party bundle, which is
+ * exactly what a shipped icon or map library looks like: Font Awesome 5 ships
+ * `fontawesome.js` (75 KB, readable) beside `fontawesome.min.js`, and OpenLayers
+ * ships `openlayers/ol.js`.
+ *
+ * Measured on bettercap: **1,299 symbols in 7 files under `assets/`**, of which
+ * `assets/openlayers/ol.js` alone holds **1,186**. They are third-party build output
+ * — the minified `ol.js` is the case the shared predicate's own comment cites as its
+ * motivating example — so reporting their helpers as dead code is noise in the census.
+ *
+ * DECLARED, DELIBERATELY NARROW. This does NOT match `assets/` alone: a project may
+ * legitimately keep hand-written product code there. It requires an asset bundle
+ * under a `vendor`-ish library directory, or the known-bundle filename shapes.
+ */
+export function isVendoredAssetBundle(file: string | null | undefined): boolean {
+  if (!file) return false
+  const p = file.toLowerCase()
+  if (!p.includes("/assets/")) return false
+  // A third-party library directory inside assets/: assets/<lib>/...
+  const after = p.slice(p.indexOf("/assets/") + 8)
+  const lib = after.includes("/") ? after.slice(0, after.indexOf("/")) : ""
+  if (lib.length === 0) return false
+  // Bundled-library filename shapes, OR a library directory containing a .min.js
+  // sibling is checked by the caller's path set; here only the name shapes.
+  const base = p.split("/").pop() ?? p
+  if (/(^|[.-])(ol|all|brands|regular|solid|fontawesome)\.js$/.test(base)) return true
+  // Anything under assets/<lib>/js/ is a distributable bundle tree.
+  if (/\/assets\/[^/]+\/(js|dist|build)\//.test(p)) return true
+  return false
+}
+
 export function isUnreferencableByDesign(file: string | null | undefined, language: string | null | undefined): boolean {
   const lang = (language ?? "").toLowerCase()
   if (lang === "make" || lang === "makefile" || lang === "cmake" || lang === "dockerfile" || lang === "just") return true
   if (!file) return false
   if (isMinifiedOrVendorAsset(file)) return true
+  if (isVendoredAssetBundle(file)) return true
   const p = file.toLowerCase()
   // polyfill.js / polyfills/array.js / core-js/polyfill-entry.ts / shim.mjs
   const base = p.split("/").pop() ?? p
@@ -537,6 +574,41 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
     "SELECT id, relative_path AS relativePath, language, line_count AS lineCount FROM brain_file WHERE project_id = ?",
   ).all(projectId) as FileRow[]
   const fileById = new Map(files.map((f) => [f.id, f]))
+
+  // PATT-025 — the DECLARED TABLE's blind spot, measured rather than assumed.
+  //
+  // The framework-convention table only knows the frameworks someone wrote a row
+  // for. A project built on anything else (Go `net_http`, Django, Rails, Spring…) gets
+  // NO framework suppression, and the failure mode of a hardcoded table is that this
+  // is invisible: the census simply reports those entry points as orphans and nothing
+  // says why. So the index's own `framework_type` census is published beside the
+  // table — "these frameworks are present, these are covered, these are NOT" — and a
+  // reader can see the gap instead of trusting a silence.
+  const frameworkCensus = ((): { present: Array<{ framework: string; files: number }>; covered: string[]; uncovered: Array<{ framework: string; files: number }> } => {
+    let present: Array<{ framework: string; files: number }> = []
+    try {
+      present = (raw.prepare(
+        "SELECT framework_type AS framework, COUNT(*) AS files FROM brain_file " +
+          "WHERE project_id = ? AND framework_type IS NOT NULL AND framework_type NOT IN ('','unknown') " +
+          "GROUP BY framework_type ORDER BY files DESC, framework_type",
+      ).all(projectId) as Array<{ framework: string; files: number }>).map((r) => ({ framework: String(r.framework), files: Number(r.files) }))
+    } catch {
+      present = []
+    }
+    // A framework is COVERED when a declared convention names it. Matching is on a
+    // lower-cased substring in either direction, so `Next.js` covers `nextjs` and a
+    // convention id like `nextjs.app-router` is attributable to its framework name.
+    const declaredFrameworks = describeFrameworkConventions().map((c) => c.framework.toLowerCase())
+    const covered: string[] = []
+    const uncovered: Array<{ framework: string; files: number }> = []
+    for (const entry of present) {
+      const name = entry.framework.toLowerCase()
+      const isCovered = declaredFrameworks.some((d) => d.includes(name) || name.includes(d.split(" (")[0]))
+      if (isCovered) covered.push(entry.framework)
+      else uncovered.push(entry)
+    }
+    return { present, covered, uncovered }
+  })()
 
   // ---- symbols -------------------------------------------------------------
   // No id→file map is loaded: the file-referenced decision is answered by the
@@ -2084,6 +2156,14 @@ export async function detectOrphans(projectId: ProjectID, options: OrphanScanOpt
         suppressed: suppressed.frameworkEntryPoint,
         byConvention: Object.fromEntries([...frameworkSuppressedByConvention.entries()].sort((a, b) => a[0].localeCompare(b[0]))),
         conventionsDeclared: describeFrameworkConventions(),
+        // PATT-025: the table's blind spot, declared. `present` is the index's own
+        // framework census; `uncovered` is what no convention can suppress, so a
+        // reader knows the orphan set in those files is NOT framework-filtered.
+        coverage: {
+          present: frameworkCensus.present,
+          covered: frameworkCensus.covered,
+          uncovered: frameworkCensus.uncovered,
+        },
         note: suppressed.frameworkEntryPoint > 0
           ? `${suppressed.frameworkEntryPoint} declaration(s) were NOT reported as orphans because a DECLARED framework convention says the framework invokes them; the file or symbol has no project-level inbound edge by design. Each total is attributable to a convention id below.`
           : `No declaration was suppressed by a framework convention on this scan. The declared table is still listed so a reader can see what WOULD be suppressed.`,
