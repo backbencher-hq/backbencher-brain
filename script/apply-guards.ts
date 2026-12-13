@@ -37,6 +37,7 @@ import { applyOverrideSelfEdgeRefusal } from "../src/ast/override-self-edge-refu
 import { applyMultiLangTypeRefusals } from "../src/ast/multi-lang-type-refusals"
 import { applyKotlinDecoratesAnnotationGuard } from "../src/ast/kotlin-decorates-annotation-guard"
 import { applyKotlinExternalDeclaration } from "../src/ast/kotlin-external-declaration"
+import { applyElixirQualifiedCallRebind } from "../src/ast/elixir-qualified-call-rebind"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
@@ -86,10 +87,27 @@ if (!pid) { console.error("store has no project"); process.exit(2) }
 
 const langs: string[] = [...new Set((db.prepare("SELECT DISTINCT lower(language) l FROM brain_file WHERE language IS NOT NULL").all() as any[]).map((r: any) => String(r.l)))]
 
+/**
+ * Every guard reports its effect under a DIFFERENT field name — `withdrawn`, `restored`, `bound`,
+ * `declared`, `rebound`, `disposed` — and this extractor originally knew only four of them.
+ *
+ * MEASURED consequence: the elixir qualified-call pass rebound 276 rows and this function printed
+ * `acted 0`, because its field is `rebound`. The work was correct and the REPORT said nothing
+ * happened, which is the most dangerous possible failure mode for a recovery script: a lane reads
+ * "acted 0" and concludes the pass is inert.
+ *
+ * `rebound` and `disposed` are now included, and a guard whose result carries none of these keys
+ * says so instead of silently reporting zero.
+ */
 function report(name: string, out: any) {
-  const n = out?.withdrawn ?? out?.restored ?? out?.bound ?? out?.declared ?? 0
+  const known = ["withdrawn", "restored", "bound", "declared", "rebound", "disposed"] as const
+  const key = known.find((k) => typeof out?.[k] === "number")
+  const n = key ? Number(out[key]) : 0
   const scanned = out?.scanned ?? 0
-  console.log(`  ${name.padEnd(30)} scanned ${String(scanned).padStart(8)}  acted ${String(n).padStart(8)}`)
+  console.log(
+    `  ${name.padEnd(30)} scanned ${String(scanned).padStart(8)}  acted ${String(n).padStart(8)}` +
+      (key ? "" : `  (NO COUNT FIELD — result keys: ${Object.keys(out ?? {}).join(",") || "none"})`),
+  )
   return Number(n)
 }
 
@@ -115,6 +133,7 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
 total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
 
 if (apply) {
