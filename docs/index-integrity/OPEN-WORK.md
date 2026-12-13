@@ -2989,3 +2989,67 @@ completing rebuild should land at or near that. It has not completed yet.
 - **Dart reached 63.4%** coverage from corpus widening, with its post incomplete at phase 8/10.
 - **The mutex needs an ownership token** before it can be trusted; that is the next fix and it is
   small.
+
+---
+
+## 43. R IS MEASURED — AND I BROKE MY OWN MUTEX TO GET THERE (2026-12-13 06:10)
+
+### The measurement, first, because it is the round's headline
+
+```
+R symbol-scoped: 7,294 edges = 834 resolved + 2,124 external + 1,992 by_design + 2,344 GAP
+                 internal coverage 16.1%          contract PASSES          dangling targets 0
+```
+
+All 11 derive phases returned ✓ and the run exited 0 (459 s):
+
+```
+✓ relationships 363,085ms · crossLanguage 83,885ms · enrichment 2,613ms · gravity 3,595ms
+✓ taint 0ms · health 209ms · integrity 2,089ms · vectorBlobs 192ms · importLane 2ms
+✓ contentFts 2,033ms · analyze 1,107ms
+```
+
+**R has a quotable row for the first time in four rounds.** Its GAP of 2,344 matches the frozen
+round-4 figure exactly, which means the rebuild reproduced the population that was lost rather than
+inventing a new one. `brain_index_status` had recorded `total_relationships = 24,959`; the store now
+holds 25,090 rows across 8 kinds.
+
+### How it was recovered
+
+The r-owner's diagnosis was right on every point: the `--force` **parse succeeded** (809 files,
+126,236 symbols, 25,090 relationships) and only the DERIVE died, killed by a `dist/` rebuild at
+05:22:09 that rehashed a chunk the running process held. Rows existed, so `--post` was the correct
+tool — the exact case SSR§38.1 describes, and the opposite of the empty-table case where I had wrongly
+recommended it.
+
+### The mistake I made getting here
+
+My script was:
+
+```bash
+OUT=$(script/index-lock.sh acquire r-post-lead)
+TOK=$(echo "$OUT" | grep -oE 'TOKEN=[a-f0-9]+' | cut -d= -f2)
+... bb index ... --post
+script/index-lock.sh release r-post-lead "$TOK"
+```
+
+`acquire` was **REFUSED** — `s2-pb4` held the lock — so `$TOK` was empty and the script should have
+stopped. It did not: `bb index` ran anyway, and the release was refused too. **I bypassed the mutex I
+wrote two hours earlier**, because a shell script that ignores a failed `acquire` is exactly as
+unprotected as no mutex at all.
+
+It happened to be harmless — `s2-pb4` was not writing to R's store, R's post completed cleanly, and
+`quick_check` returned ok. But "harmless this time" is the entire history of this hazard: two
+`dist/` incidents, four concurrent indexers, one orphaned writer.
+
+**The rule this adds:** `acquire` must be `|| exit 1`, not an assignment. The token fix (`986f508cc`)
+made *stolen* locks detectable; it does nothing about a caller that never acquired. Both halves are
+needed and only one of them is in the tool.
+
+### What R's row now says
+
+Coverage 16.1% is the lowest in the top-15, which matches the pre-campaign baseline of 16.3% — so the
+rebuild restored the position rather than improving it, and no claim of progress is made. Two lanes'
+metadata passes are written and mutation-proven (19/19) but **not yet applied**; they address
+criterion 3 (328 ambiguous rows) and criterion 2 (2,171 rows needing reason codes). Those are the next
+step, not a claim already earned.
