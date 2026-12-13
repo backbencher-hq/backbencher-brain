@@ -2,89 +2,89 @@
  "per_kind": {
   "calls": {
    "edges": 58195,
-   "resolved": 38845,
+   "gap": 2648,
    "external": 7074,
    "by_design": 9628,
-   "gap": 2648
+   "resolved": 38845
   },
   "references": {
-   "edges": 27665,
-   "resolved": 17471,
+   "edges": 28295,
+   "gap": 709,
    "external": 9626,
-   "by_design": 141,
-   "gap": 427
+   "resolved": 17783,
+   "by_design": 177
   },
   "extends": {
    "edges": 1835,
    "resolved": 1800,
    "external": 29,
-   "by_design": 0,
-   "gap": 6
+   "gap": 6,
+   "by_design": 0
   },
   "instantiates": {
-   "edges": 4839,
-   "resolved": 3575,
+   "edges": 4848,
+   "resolved": 3584,
    "external": 1118,
-   "by_design": 1,
-   "gap": 145
+   "gap": 145,
+   "by_design": 1
   },
   "uses": {
    "edges": 10133,
    "resolved": 8011,
+   "gap": 1698,
    "external": 336,
-   "by_design": 88,
-   "gap": 1698
+   "by_design": 88
   },
   "contains": {
    "edges": 22619,
-   "resolved": 19998,
+   "resolved": 19593,
+   "by_design": 3026,
    "external": 0,
-   "by_design": 2621,
    "gap": 0
   },
   "overrides": {
    "edges": 2702,
+   "by_design": 2702,
    "resolved": 0,
    "external": 0,
-   "by_design": 2702,
    "gap": 0
   },
   "imports": {
-   "edges": 9916,
-   "resolved": 6818,
+   "edges": 10546,
+   "resolved": 7130,
    "external": 2835,
-   "by_design": 71,
-   "gap": 192
+   "by_design": 107,
+   "gap": 474
   },
   "exports": {
-   "edges": 1870,
-   "resolved": 1870,
+   "edges": 4261,
+   "resolved": 4186,
+   "by_design": 75,
    "external": 0,
-   "by_design": 0,
    "gap": 0
   },
   "decorates": {
    "edges": 4237,
    "resolved": 107,
    "external": 4010,
-   "by_design": 103,
-   "gap": 17
+   "gap": 17,
+   "by_design": 103
   },
   "implements": {
    "edges": 280,
    "resolved": 221,
    "external": 57,
-   "by_design": 0,
-   "gap": 2
+   "gap": 2,
+   "by_design": 0
   }
  },
  "total": {
-  "edges": 144291,
-  "resolved": 98716,
+  "edges": 147951,
+  "resolved": 101260,
   "external": 25085,
-  "by_design": 15355,
-  "gap": 5135
+  "by_design": 15907,
+  "gap": 5699
  },
  "projected": true,
- "assumes": "annotation kind mapping + decorates guard (57 refused)"
+ "assumes": "reflexive guard 405 contains + decorates guard 57 (kind mapping applied)"
 }
