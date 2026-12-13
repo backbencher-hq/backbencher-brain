@@ -44,26 +44,49 @@ The two stores have different populations, so absolute GAP totals would credit t
 rows that did not exist before. This compares the SAME rows: dart edges whose SOURCE file is in
 `packages/flutter/**` (the original corpus), present in both stores.
 
-| kind | edges | before GAP | after GAP | delta | before cov% | after cov% |
-|---|---:|---:|---:|---:|---:|---:|
-| uses | 203,098 | 4,785 | 1,379 | **-3,406** | 47.0 | 48.5 |
-| calls | 67,501 | 18,236 | 6,055 | **-12,181** | 51.4 | 66.1 |
-| contains | 60,103 | 12 | 0 | -12 | 100.0 | 100.0 |
-| references | 54,088 | 451 | 451 | 0 | 23.4 | 95.7 |
-| instantiates | 35,753 | 3,291 | 689 | **-2,602** | 10.5 | 81.3 |
-| overrides | 12,683 | 0 | 0 | 0 | 89.4 | 84.8 |
-| imports | 10,970 | 2,665 | 1,115 | **-1,550** | 75.7 | 89.8 |
-| extends | 5,728 | 165 | 134 | -31 | 13.2 | 80.6 |
-| renders | 1,963 | 2 | 0 | -2 | 1.8 | 92.3 |
-| mixes_in | 888 | 37 | 28 | -9 | 20.0 | 96.2 |
-| exports | 881 | 72 | 12 | -60 | 91.6 | 97.4 |
-| implements | 387 | 95 | 54 | -41 | 31.9 | 69.7 |
-| part_of | 32 | 0 | 0 | 0 | 100.0 | 100.0 |
-| **TOTAL** | **454,075** | **29,811** | **9,917** | **-19,894** | **51.0** | **66.1** |
+**READ THE `edges` COLUMNS WITH THE COVERAGE COLUMN, NOT AFTER IT.** Coverage is
+`resolved / (edges - external)`, so a kind whose EMITTED row count changed between the two index
+runs has a moving denominator and its two rates are not comparable. **Four kinds moved** — `uses`
+(-850), `calls` (+597), `references` (-32,232), `overrides` (+969) — verified by
+`validation/dart-lane/denominators.py`, which also GENERATES the table below so no denominator in it
+is hand-typed. The GAP column is the four-bucket definition
+(`edges - resolved - external - by_design`), not `edges - resolved - external`: the latter folds
+`by_design` into GAP and overstates it roughly 10x on this store.
+
+| kind | before edges | after edges | before GAP | after GAP | GAP delta | before cov% (res/den) | after cov% (res/den) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| uses | 203,098 | 202,248 | 4,785 | 1,379 | -3,406 | 47.0 (95,423/203,089) | 48.5 (98,024/202,239) |
+| calls | 67,501 | 68,098 | 18,236 | 6,055 | -12,181 | 51.4 (34,672/67,501) | 66.1 (45,023/68,098) |
+| contains | 60,103 | 60,103 | 12 | 0 | -12 | 100.0 (60,091/60,103) | 100.0 (60,101/60,103) |
+| **references** **†** | 54,088 | 21,856 | 451 | 451 | +0 | 23.4 (9,985/42,658) | 95.7 (9,973/10,426) |
+| instantiates | 35,753 | 35,753 | 3,291 | 689 | -2,602 | 10.5 (3,658/34,932) | 81.3 (28,417/34,940) |
+| **overrides** **†** | 12,683 | 13,652 | 0 | 0 | +0 | 89.4 (11,341/12,683) | 84.8 (11,577/13,652) |
+| imports | 10,970 | 10,970 | 2,665 | 1,115 | -1,550 | 75.7 (8,304/10,970) | 89.8 (9,854/10,970) |
+| extends | 5,728 | 5,728 | 165 | 134 | -31 | 13.2 (757/5,721) | 80.6 (4,613/5,722) |
+| renders | 1,963 | 1,963 | 2 | 0 | -2 | 1.8 (36/1,963) | 92.3 (1,812/1,963) |
+| mixes_in | 888 | 888 | 37 | 28 | -9 | 20.0 (178/888) | 96.2 (854/888) |
+| exports | 881 | 881 | 72 | 12 | -60 | 91.6 (807/881) | 97.4 (858/881) |
+| implements | 387 | 387 | 95 | 54 | -41 | 31.9 (121/379) | 69.7 (264/379) |
+| part_of | 32 | 32 | 0 | 0 | +0 | 100.0 (32/32) | 100.0 (32/32) |
+| **TOTAL** | **454,075** | **422,559** | **29,811** | **9,917** | **-19,894** | **51.0 (225,405/441,800)** | **66.1 (271,402/410,293)** |
 
 Contract closes in both stores:
 `225,405 + 12,275 + 186,584 + 29,811 = 454,075` PASS
 `271,402 + 12,266 + 128,974 + 9,917 = 422,559` PASS
+
+**`†` THE TWO ROWS THAT MUST NOT BE READ AS IMPROVEMENTS.**
+
+- `references` coverage "rose" **23.4% → 95.7%** while its GAP stayed at **451**. The 451 did not
+  move because the ROWS are the same; the rate moved because the analyzer emitted **32,232 fewer
+  `references` edges** under the newer `dist` (54,088 → 21,856, no duplicates, symbols and files
+  unchanged). The denominator fell from **42,658 to 10,426**. Resolved actually fell slightly
+  (9,985 → 9,973). **The honest statement is: 451 unresolved `references` rows remain, exactly as
+  before; the coverage percentage is not comparable across stores and must not be quoted as a
+  gain.** See §3.
+- `overrides` coverage *fell* **89.4% → 84.8%** under the same effect in the opposite direction
+  (12,683 → 13,652 emitted, +969): GAP is unchanged at 0 in both stores, yet the rate falls because
+  1,342 by_design rows became 2,075. It is the proof that the denominator moves both ways and that
+  neither direction is a resolution result.
 
 **GAP fell 29,811 → 9,917 on the same rows, a 66.7% reduction of the predicted 14,528-row ceiling.**
 The plan predicted closure of 14,528 (48.7%); measured is 19,894 (66.7%) on this population.
