@@ -77,3 +77,69 @@ carries its guards, every "DONE" claim rests on rows the code already refuses.
    against the contract afterwards
 3. **Run the ten criteria per language** and record `criterionStatus` in the registry
 4. **Push** — 470+ commits ahead of `origin/main`; this work has survived two machine incidents
+
+---
+
+## ROUND 2 STATUS — 2026-12-13 01:35
+
+### Fleet, measured on a quiescent store
+
+```
+TOP-15  4,071,918 edges = 2,562,748 resolved + 506,685 external + 873,242 by_design + 129,243 GAP
+        internal coverage 71.9%                                    contract PASSES
+```
+
+| language | edges | resolved | cov | GAP |
+|---|---:|---:|---:|---:|
+| typescript | 1,717,408 | 1,591,582 | **97.3%** | 6,947 |
+| dart | 454,075 | 225,405 | 51.0% | **29,811** |
+| java | 804,824 | 302,457 | 56.7% | 9,196 |
+| go | 314,300 | 94,427 | 36.3% | **13,897** |
+| javascript | 302,761 | 48,812 | 18.9% | **27,871** |
+| kotlin | 147,951 | 101,722 | 82.8% | 5,699 |
+| c | 110,346 | 93,866 | 88.9% | 7,662 |
+| csharp | 108,258 | 34,439 | 32.4% | 12,954 |
+| cpp | 33,652 | 27,139 | 82.0% | 3,547 |
+| rust | 27,799 | 20,731 | 86.3% | 3,255 |
+| swift | 19,784 | 6,916 | 38.9% | 1,399 |
+| ruby | 16,396 | 8,457 | 52.8% | 5,539 |
+| python | 9,227 | 3,090 | 49.2% | 1,064 |
+| elixir | 5,137 | 3,705 | 89.8% | 402 |
+| **r** | — | — | — | **REBUILDING** |
+
+### Done this round
+
+- Cleared **four stale locks** (JS from 12-12 00:40, R from 12-12 00:32, un4/r from 12-08, un8/kotlin
+  from 12-09), each verified to have no owning process. A stale lock blocks every re-post and has
+  silently blocked runs before.
+- **Wired the Kotlin `decorates`-annotation guard** (`053765eab`) — it was written, typechecked,
+  falsified and had no call site. The interlock means a store without the annotation kind mapping is
+  skipped and LOGGED rather than losing 107 correct edges.
+- **Started R's `--force` rebuild** — it is the only top-15 language with no row, and its own owner
+  identified why: a round-5 `--force` performed the wipe and died before the store phase committed.
+- **Six lanes running** against the current table: dart (29,811 GAP, corpus plan ready), javascript
+  (27,871 GAP but store damaged — rebuild first), java (9,196, file-level rows are the new item),
+  csharp (12,954, fix written and probe-measured), kotlin (5,699, one criterion left), go (13,897,
+  package-entity decision), r (rebuilding).
+
+### The three GAPs that matter most, and why they are different
+
+**dart 29,811** — a CORPUS BOUNDARY. 21,610 rows (72.5%) name targets in `packages/flutter_test`,
+115 files sitting next to the indexed root. Honest expected closure 14,528 (48.7%); ~10,400 residue
+is instance members no corpus widening resolves. Fix = index three specific directories.
+
+**javascript 27,871** — AN ARTIFACT. The store was damaged by a mid-run `dist/` rebuild and reads
+2,994 resolved against a previous 23,742. This number describes a broken store, not the language.
+Fix = rebuild, not analysis.
+
+**go 13,897** — AN ARCHITECTURAL DECISION. 5,119 in-module `imports` rows name a package, not a
+declaration. A package entity cannot go in `brain_symbol` (the orphan-FK sweep would delete it
+silently on next open); an additive `imports_package` kind is language-neutral and must not be
+decided by one lane. Fix = decide the disposition, then measure.
+
+### The rule this round reinforced
+
+**A store is quotable only if no `.index.lock` exists, `PRAGMA quick_check` is ok, and the contract
+closes.** All three, every time. Two rounds ago a lock-free-looking store produced two different
+resolved counts in consecutive runs because a re-post was mid-write; that is why this is a rule and
+not a habit.
