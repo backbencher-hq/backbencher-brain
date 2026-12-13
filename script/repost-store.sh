@@ -51,6 +51,10 @@ done
 newest_src=$(find "$HERE/src" -name '*.ts' -newer "$HERE/dist" 2>/dev/null | head -1)
 [ -z "$newest_src" ] || fail "src/ is newer than dist/ ($newest_src) — run npm run build, or this re-post reproduces the OLD numbers"
 
+# The fleet mutex. A convention alone has failed four times; this cannot.
+"$HERE/script/index-lock.sh" acquire "$LANG_NAME-repost" || exit 1
+trap '"$HERE/script/index-lock.sh" release "$LANG_NAME-repost" >/dev/null 2>&1' EXIT
+
 echo "re-posting $LANG_NAME from $CORPUS"
 echo "  BB_DATA_DIR=$DATA_DIR"
 echo "  log=$LOG"
