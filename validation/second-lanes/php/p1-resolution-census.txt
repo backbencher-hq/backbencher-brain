@@ -1,0 +1,48 @@
+== php resolution census (store-free, LOWER BOUND on fixability)
+  files 300 parsed 300 · declared names 3266 · distinct name spellings 1768
+  emitted edges 35370
+  causes sum to 35370 -> CLOSES
+    BINDABLE-SAME-FILE            8535  24.1%
+        constants.php:26 exports -> "AUTOLOAD_FILE"
+        constants.php:27 exports -> "TEMP_DIR"
+        constants.php:28 exports -> "CHANGELOG_FILE"
+        constants.php:29 exports -> "LICENSE_FILE"
+    BINDABLE-CROSS-FILE-UNIQUE    2035  5.8%
+        services_controllers.php:19 imports -> "PhpMyAdmin\\Controllers\\Console"
+        services_loader.php:13 calls -> "loadServices"
+        services_loader.php:17 calls -> "loadServices"
+        index.php:29 part_of -> "AUTOLOAD_FILE"
+    BINDABLE-AMBIGUOUS            1195  3.4%
+        .phpstorm.meta.php:4 calls -> "get"
+        services.php:10 imports -> "PhpMyAdmin\\Config"
+        services_controllers.php:8 imports -> "PhpMyAdmin\\Config"
+        services_controllers.php:20 imports -> "PhpMyAdmin\\Controllers\\Database"
+    ABSENT-OR-EXTERNAL           23598  66.7%
+        .phpstorm.meta.php:4 calls -> "override"
+        .phpstorm.meta.php:4 calls -> "map"
+        constants.php:7 uses -> "global\u0000vendorConfig"
+        constants.php:49 uses -> "global\u0000vendorConfig"
+    NOT-A-NAME                       7  0.0%
+        constants.php:5 part_of -> "ROOT_PATHapp/vendor_config.php"
+        services_loader.php:12 part_of -> "ROOT_PATHapp/services.php"
+        services_loader.php:16 part_of -> "ROOT_PATHapp/services_controllers.php"
+        openid.php:17 part_of -> "OpenID/RelyingParty.php"
+
+  per kind:
+    uses            17710  same-file   4264  cross-uniq   942  ambiguous   707  absent/ext  11797
+    calls            9201  same-file   1259  cross-uniq   531  ambiguous   358  absent/ext   7053
+    imports          3567  same-file      8  cross-uniq    16  ambiguous   102  absent/ext   3441
+    contains         2961  same-file   2961  cross-uniq     0  ambiguous     0  absent/ext      0  [trivial by construction]
+    references       1297  same-file     15  cross-uniq   257  ambiguous    12  absent/ext   1013
+    implements        191  same-file      0  cross-uniq   190  ambiguous     0  absent/ext      1
+    decorates         187  same-file      0  cross-uniq     0  ambiguous     0  absent/ext    187
+    instantiates      184  same-file     13  cross-uniq    64  ambiguous    16  absent/ext     91
+    extends            48  same-file      0  cross-uniq    33  ambiguous     0  absent/ext     15
+    exports            15  same-file     15  cross-uniq     0  ambiguous     0  absent/ext      0
+    part_of             9  same-file      0  cross-uniq     2  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 29.9% of 35370
+  SUBSTANTIVE    fixable lower bound: 23.5% of 32409 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 300 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

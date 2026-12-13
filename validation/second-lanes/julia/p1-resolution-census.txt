@@ -1,0 +1,48 @@
+== julia resolution census (store-free, LOWER BOUND on fixability)
+  files 300 parsed 300 · declared names 12601 · distinct name spellings 9211
+  emitted edges 75076
+  causes sum to 75076 -> CLOSES
+    BINDABLE-SAME-FILE           25436  33.9%
+        CompilerDevTools.jl:8 contains -> "CompilerDevTools.SplitCacheOwner"
+        CompilerDevTools.jl:10 contains -> "CompilerDevTools.SplitCacheInterp"
+        CompilerDevTools.jl:11 contains -> "SplitCacheInterp.world"
+        CompilerDevTools.jl:12 contains -> "SplitCacheInterp.owner"
+    BINDABLE-CROSS-FILE-UNIQUE   18514  24.7%
+        CompilerDevTools.jl:5 references -> "Core.IR"
+        CompilerDevTools.jl:5 imports -> "Core.IR"
+        CompilerDevTools.jl:10 extends -> "Compiler.AbstractInterpreter"
+        CompilerDevTools.jl:10 uses -> "AbstractInterpreter"
+    BINDABLE-AMBIGUOUS           19320  25.7%
+        CompilerDevTools.jl:3 references -> "Compiler"
+        CompilerDevTools.jl:3 imports -> "Compiler"
+        CompilerDevTools.jl:6 references -> "Base"
+        CompilerDevTools.jl:6 imports -> "Base"
+    ABSENT-OR-EXTERNAL           11783  15.7%
+        CompilerDevTools.jl:18 calls -> "Base.get_world_counter"
+        CompilerDevTools.jl:18 uses -> "get_world_counter"
+        CompilerDevTools.jl:23 calls -> "new"
+        CompilerDevTools.jl:35 references -> "MethodInstance"
+    NOT-A-NAME                      23  0.0%
+        Compiler.jl:246 contains -> "Compiler.var\"#_internal_julia_parse\""
+        syntax_macros.jl:227 references -> "Base.GC.var\"@preserve\""
+        syntax_macros.jl:237 references -> "Base.Experimental.var\"@opaque\""
+        utils.jl:332 references -> "Base.Compiler.var\"@zone\""
+
+  per kind:
+    calls           38350  same-file  11347  cross-uniq  9327  ambiguous 11640  absent/ext   6021
+    references      17381  same-file   4243  cross-uniq  6212  ambiguous  3673  absent/ext   3250
+    uses            11864  same-file   4437  cross-uniq  2255  ambiguous  3092  absent/ext   2080
+    contains         3501  same-file   3474  cross-uniq     8  ambiguous    14  absent/ext      0  [trivial by construction]
+    instantiates     1179  same-file   1179  cross-uniq     0  ambiguous     0  absent/ext      0
+    exports           886  same-file    434  cross-uniq   188  ambiguous    58  absent/ext    206
+    decorates         865  same-file     84  cross-uniq   102  ambiguous   676  absent/ext      3
+    extends           567  same-file    204  cross-uniq   241  ambiguous    62  absent/ext     60
+    imports           354  same-file     33  cross-uniq    53  ambiguous   105  absent/ext    163
+    part_of           128  same-file      0  cross-uniq   128  ambiguous     0  absent/ext      0
+    overrides           1  same-file      1  cross-uniq     0  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 58.5% of 75076
+  SUBSTANTIVE    fixable lower bound: 56.5% of 71575 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 300 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

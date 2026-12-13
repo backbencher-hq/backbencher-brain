@@ -1,0 +1,46 @@
+== erlang resolution census (store-free, LOWER BOUND on fixability)
+  files 300 parsed 300 · declared names 13327 · distinct name spellings 9732
+  emitted edges 72233
+  causes sum to 72233 -> CLOSES
+    BINDABLE-SAME-FILE           47715  66.1%
+        dist.hrl:68 references -> "DFLAG_EXTENDED_REFERENCES"
+        dist.hrl:69 references -> "DFLAG_FUN_TAGS"
+        dist.hrl:70 references -> "DFLAG_EXTENDED_PIDS_PORTS"
+        dist.hrl:71 references -> "DFLAG_NEW_FUN_TAGS"
+    BINDABLE-CROSS-FILE-UNIQUE    1737  2.4%
+        file.hrl:28 references -> "non_neg_integer"
+        file.hrl:32 references -> "non_neg_integer"
+        file.hrl:36 references -> "non_neg_integer"
+        file.hrl:38 references -> "non_neg_integer"
+    BINDABLE-AMBIGUOUS            1247  1.7%
+        file.hrl:66 references -> "term"
+        bs_match_int_SUITE.erl:32 imports -> "lists"
+        bs_match_int_SUITE.erl:32 references -> "lists"
+        dirty_bif_SUITE.erl:453 references -> "config"
+    ABSENT-OR-EXTERNAL           20660  28.6%
+        dist_util.hrl:43 references -> "MODULE"
+        dist_util.hrl:43 references -> "LINE"
+        dist_util.hrl:44 references -> "MODULE"
+        dist_util.hrl:44 references -> "LINE"
+    NOT-A-NAME                     874  1.2%
+        a_SUITE.erl:32 part_of -> "common_test/include/ct.hrl"
+        after_SUITE.erl:27 part_of -> "common_test/include/ct.hrl"
+        alloc_SUITE.erl:43 part_of -> "common_test/include/ct.hrl"
+        async_ports_SUITE.erl:7 part_of -> "common_test/include/ct.hrl"
+
+  per kind:
+    calls           42121  same-file  24544  cross-uniq     0  ambiguous     0  absent/ext  17498
+    contains        13051  same-file  12950  cross-uniq     0  ambiguous     0  absent/ext      0  [trivial by construction]
+    references       9279  same-file   4811  cross-uniq   880  ambiguous   448  absent/ext   3047
+    exports          4354  same-file   4310  cross-uniq     2  ambiguous     1  absent/ext      6
+    uses             2543  same-file    929  cross-uniq   749  ambiguous   693  absent/ext     27
+    instantiates      652  same-file    171  cross-uniq    98  ambiguous    99  absent/ext     41
+    part_of           215  same-file      0  cross-uniq     0  ambiguous     0  absent/ext     37
+    imports            16  same-file      0  cross-uniq     8  ambiguous     6  absent/ext      2
+    implements          2  same-file      0  cross-uniq     0  ambiguous     0  absent/ext      2
+
+  ALL KINDS      fixable lower bound: 68.5% of 72233
+  SUBSTANTIVE    fixable lower bound: 61.7% of 59182 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 300 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

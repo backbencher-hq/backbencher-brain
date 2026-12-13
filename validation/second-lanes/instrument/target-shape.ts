@@ -46,6 +46,21 @@ const QUOTED_ATOM_LANGS = new Set(["erlang"])
 type Rule = { lang: string; test: (t: string, kind: string) => string | null }
 
 /** Characters that are never part of an identifier in ANY language in this workstream. */
+// CONTROL CHARACTERS ARE NOT PART OF ANY IDENTIFIER. `\s` does NOT match a NUL byte, and a NUL is the
+// worst case of all: php publishes `global\u0000vendorConfig` (a COMPOUND internal key joined with NUL)
+// as a target. Measured on phpmyadmin `app/constants.php:7`: 2 rows. This gate reported MALFORMED 0 for
+// 300 files before the range below existed — a hole in the gate, not health in the lane.
+// NO CONTROL CHARACTERS IN THIS TEST. A NUL-bearing target is NOT a malformed name here — it is
+// `BINDING_SEP` (`src/ast/types.ts:335`, `"\u0000"`), the FLEET's local-binding claim key:
+// `<read source>␀<binding>`. `pool-worker.ts:1415` says so explicitly — "a claim key is structured
+// data, not an API member guess" — and stores it as-is for the arbiter to verify or refute.
+//
+// The first version of this gate added `\u0000` to the class and reported php as 10,964 MALFORMED.
+// Every one of the 10,964 was `Owner␀member` (top: `␀__construct` 523, `␀updateColumns` 178) — i.e. the
+// gate was flagging the documented mechanism, not a defect. A gate that fires on design is worse than
+// no gate: it trains the reader to ignore it. So this test answers only what it can prove — a name
+// cannot contain whitespace, brackets or punctuation — and the claim-key shape is checked by the
+// arbiter that owns it.
 const NEVER_IN_NAME = /[\s[\]{}()]/
 
 const RULES: Rule[] = [
