@@ -2708,3 +2708,69 @@ plus the orphaned-writer post-mortem. Fleet GAP at last quiet measurement: **120
 
 **Not done: R still has no quotable row, and dart's post is unfinished.** Both are machine-time
 problems, not code problems.
+
+---
+
+## 38. TWO RECOVERY FACTS THAT CHANGE HOW A STORE IS FIXED (2026-12-13)
+
+Both from the JavaScript lane, both verified, and together they invalidate the instinct to
+re-index whenever anything looks wrong.
+
+### 38.1 Parse and derive are SEPARABLE — `--post` fixes a broken derive in half the time
+
+The JS store was damaged **twice** by a `dist/` rebuild mid-index; the error names a hashed chunk
+that no longer exists (`dist/brain-index-health-TF3NL32J.js`). The instinct is a full `--force`
+re-parse. That is wrong and expensive:
+
+> "RECOVERY THAT WORKS: `bb index --post`. Parse and derive are separable; a 42-minute re-parse is
+> not needed to fix a 37-minute derive. All 11 phases then completed (relationships 2150s,
+> crossLanguage, enrichment, gravity, taint, health, integrity, vectorBlobs, importLane, contentFts,
+> analyze)."
+
+This matters fleet-wide: most stores in this campaign hold a complete PARSE and lack only
+relationships or derived data. C# had a complete parse with failed derive phases. R holds 126,236
+symbols and 0 relationships. Dart holds 816,967 relationship rows with resolution incomplete.
+
+**`--post` is the first tool for a store whose parse completed. `--force` is only for a parse that is
+wrong.** Three long `--force` runs this round produced nothing; the two `--post` runs that were
+allowed to finish produced complete stores.
+
+### 38.2 `brain_index_status.status` LIES AFTER A SUCCESSFUL `--post`
+
+```
+--post completes, all 11 phases ✓, exit 0, quick_check ok
+status  ->  still 'partial'
+```
+
+`--post` does not rewrite the status row. That flag is exactly what `bb_health` prints as
+*"Index Completeness"*, so a healthy store reports itself as incomplete — and conversely, a lane that
+trusts `partial` to mean "these numbers are fragments" will discard good data.
+
+**Judge a store by four things, never by the status string:** no `.index.lock`; `PRAGMA quick_check`
+= ok; the contract closes; and this run's own phase output (✓ per phase) rather than a flag carried
+over from a previous run.
+
+This is the third time the status string has misled: the R store held correct rows while `status`
+read `partial` with no `postProcessingMs`; C# reported `partial` from a dist-race run that `--post`
+never corrected; and now every successful `--post` reports `partial`.
+
+### Measured result of the JS recovery
+
+```
+symbol-scoped  126,320 edges = 22,241 resolved + 13,254 external + 87,446 by_design + 3,379 GAP
+file-level     184,033 edges = 32,740 + 33,751 + 97,223 + 20,319
+combined       310,353 edges = 54,981 + 47,005 + 184,669 + 23,698     contract closes
+```
+
+The round-1 projection — `uses` GAP 5,842 → 1,405 — measured **1,528**, accurate to 123 rows
+(8.8%). The full-store chain: **35,253 markers → 35,234 withdrawals (99.95%)**.
+
+### And one criterion closed by measurement rather than by trying harder
+
+`@flow` is now **RULED** under criterion 6, naming the unavailable rung: npm
+`tree-sitter-flow@0.1.0-rc.5` is the Flow ORCHESTRATION language (buttercrab/flow) and therefore the
+wrong language entirely; the correct grammar (VladimirMakaev/tree-sitter-flow, pushed 2026-11-27)
+ships only `parser.c`/`scanner.c`, no `.wasm`, and is on npm under none of three names tried. **R1
+unavailable by measurement** — and the JS grammar bump is itself net −2 (2,966 → 2,964 clean parses).
+Closing it needs an emscripten build of that `parser.c`, which is a build-pipeline change outside the
+lane.
