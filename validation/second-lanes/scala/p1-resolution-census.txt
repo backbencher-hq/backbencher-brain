@@ -1,0 +1,43 @@
+== scala resolution census (store-free, LOWER BOUND on fixability)
+  files 40 parsed 40 · declared names 925 · distinct name spellings 748
+  emitted edges 5811
+  causes sum to 5811 -> CLOSES
+    BINDABLE-SAME-FILE            1893  32.6%
+        AnnotationsMappingBenchmark.scala:69 calls -> "typeFunction"
+        AnnotationsMappingBenchmark.scala:71 calls -> "apply"
+        AnnotationsMappingBenchmark.scala:27 contains -> "tp"
+        AnnotationsMappingBenchmark.scala:28 contains -> "specialIntTp"
+    BINDABLE-CROSS-FILE-UNIQUE     533  9.2%
+        AnnotationsMappingBenchmark.scala:59 calls -> "process"
+        AnnotationsMappingBenchmark.scala:7 imports -> "tpd.Apply"
+        TypeOpsBenchmark.scala:31 calls -> "process"
+        ContendedInitialization.scala:40 instantiates -> "LazyHolder"
+    BINDABLE-AMBIGUOUS             125  2.2%
+        TypeOpsBenchmark.scala:26 uses -> "run"
+        UninitializedAccess.scala:22 uses -> "holder"
+        UninitializedAccessMultiple.scala:23 uses -> "holder"
+        Apply.scala:24 calls -> "apply"
+    ABSENT-OR-EXTERNAL            3260  56.1%
+        AnnotationsMappingBenchmark.scala:24 instantiates -> "Array"
+        AnnotationsMappingBenchmark.scala:33 instantiates -> "Array"
+        AnnotationsMappingBenchmark.scala:36 instantiates -> "Array"
+        AnnotationsMappingBenchmark.scala:42 instantiates -> "Phase"
+
+  per kind:
+    calls            1829  same-file    652  cross-uniq   282  ambiguous    58  absent/ext    837
+    references       1501  same-file     75  cross-uniq    96  ambiguous     2  absent/ext   1328
+    contains          865  same-file    865  cross-uniq     0  ambiguous     0  absent/ext      0  [trivial by construction]
+    uses              611  same-file     75  cross-uniq    95  ambiguous     8  absent/ext    433
+    instantiates      320  same-file     90  cross-uniq    10  ambiguous     0  absent/ext    220
+    imports           302  same-file      3  cross-uniq    40  ambiguous     4  absent/ext    255
+    decorates         235  same-file      0  cross-uniq     0  ambiguous    53  absent/ext    182
+    exports           111  same-file    111  cross-uniq     0  ambiguous     0  absent/ext      0
+    extends            21  same-file     10  cross-uniq     6  ambiguous     0  absent/ext      5
+    overrides           9  same-file      9  cross-uniq     0  ambiguous     0  absent/ext      0
+    mixes_in            7  same-file      3  cross-uniq     4  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 41.7% of 5811
+  SUBSTANTIVE    fixable lower bound: 31.6% of 4946 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 40 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

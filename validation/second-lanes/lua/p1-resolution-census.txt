@@ -1,0 +1,41 @@
+== lua resolution census (store-free, LOWER BOUND on fixability)
+  files 113 parsed 113 · declared names 3080 · distinct name spellings 1320
+  emitted edges 8265
+  causes sum to 8265 -> CLOSES
+    BINDABLE-SAME-FILE            4909  59.4%
+        builtin.lua:14 uses -> "shebang_prefixes"
+        builtin.lua:15 uses -> "shebang_fts"
+        builtin.lua:74 exports -> "shebang"
+        builtin.lua:74 uses -> "shebang"
+    BINDABLE-CROSS-FILE-UNIQUE     685  8.3%
+        builtin.lua:14 calls -> "ipairs"
+        builtin.lua:15 calls -> "pairs"
+        array.lua:34 calls -> "pairs"
+        assert.lua:1 imports -> "say"
+    BINDABLE-AMBIGUOUS            1051  12.7%
+        builtin.lua:16 uses -> "prefix"
+        builtin.lua:16 uses -> "k"
+        builtin.lua:16 uses -> "v"
+        array.lua:20 references -> "n"
+    ABSENT-OR-EXTERNAL            1620  19.6%
+        base.lua:2 exports -> "extension"
+        base.lua:675 exports -> "file_name"
+        builtin.lua:21 exports -> "extension"
+        builtin.lua:65 exports -> "file_name"
+
+  per kind:
+    uses             2535  same-file   1683  cross-uniq    81  ambiguous   461  absent/ext    310
+    calls            2289  same-file    640  cross-uniq   492  ambiguous   358  absent/ext    799
+    contains         2204  same-file   2204  cross-uniq     0  ambiguous     0  absent/ext      0  [trivial by construction]
+    references        944  same-file    208  cross-uniq    94  ambiguous   188  absent/ext    454
+    imports           168  same-file     84  cross-uniq    17  ambiguous    33  absent/ext     34
+    exports            94  same-file     61  cross-uniq     1  ambiguous     9  absent/ext     23
+    instantiates       19  same-file     19  cross-uniq     0  ambiguous     0  absent/ext      0
+    extends            11  same-file      9  cross-uniq     0  ambiguous     2  absent/ext      0
+    overrides           1  same-file      1  cross-uniq     0  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 67.7% of 8265
+  SUBSTANTIVE    fixable lower bound: 55.9% of 6061 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 113 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

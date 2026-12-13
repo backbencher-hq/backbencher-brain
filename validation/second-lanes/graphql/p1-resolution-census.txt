@@ -1,0 +1,38 @@
+== graphql resolution census (store-free, LOWER BOUND on fixability)
+  files 40 parsed 40 · declared names 7122 · distinct name spellings 2707
+  emitted edges 17073
+  causes sum to 17073 -> CLOSES
+    BINDABLE-SAME-FILE           13583  79.6%
+        genqlient.graphql:10 uses -> "$Login"
+        schema.graphql:33 contains -> "AcceptEnterpriseAdministratorInvitationInput.clientMutationId"
+        schema.graphql:38 contains -> "AcceptEnterpriseAdministratorInvitationInput.invitationId"
+        schema.graphql:38 uses -> "@possibleTypes"
+    BINDABLE-CROSS-FILE-UNIQUE    3457  20.2%
+        genqlient.graphql:2 uses -> "viewer"
+        genqlient.graphql:4 uses -> "createdAt"
+        genqlient.graphql:9 references -> "String"
+        genqlient.graphql:10 uses -> "user"
+    BINDABLE-AMBIGUOUS              27  0.2%
+        genqlient.graphql:3 uses -> "name"
+        genqlient.graphql:11 uses -> "name"
+        ConflictingDirectiveArguments.graphql:2 uses -> "f"
+        ConflictingDirectives.graphql:3 uses -> "f"
+    ABSENT-OR-EXTERNAL               6  0.0%
+        DefaultInputsNoOmitPointer.graphql:4 references -> "InputWithDefaults"
+        DefaultInputsNoOmitPointer.graphql:6 uses -> "default"
+        DefaultInputsNoOmitPointerForDirective.graphql:5 references -> "InputWithDefaults"
+        DefaultInputsNoOmitPointerForDirective.graphql:7 uses -> "default"
+
+  per kind:
+    references       6903  same-file   3478  cross-uniq  3421  ambiguous     0  absent/ext      4
+    contains         6017  same-file   6017  cross-uniq     0  ambiguous     0  absent/ext      0  [trivial by construction]
+    overrides        1878  same-file   1878  cross-uniq     0  ambiguous     0  absent/ext      0
+    exports          1076  same-file   1076  cross-uniq     0  ambiguous     0  absent/ext      0
+    uses              706  same-file    641  cross-uniq    36  ambiguous    27  absent/ext      2
+    implements        493  same-file    493  cross-uniq     0  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 99.8% of 17073
+  SUBSTANTIVE    fixable lower bound: 99.7% of 11056 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 40 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.

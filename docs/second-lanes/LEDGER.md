@@ -136,6 +136,48 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.11 STORE-FREE RESOLUTION CENSUS — the first per-lane fixability measurement for lanes with no store (2026-12-13)
+
+P1's question is "why did this edge not resolve?". A store answers with `bindingPolicy`; **the corpus can
+answer the part that decides fixability** without one. Parse the corpus, collect every declared name per
+file, then classify every emitted target:
+
+| cause | meaning | fixable by |
+|---|---|---|
+| `BINDABLE-SAME-FILE` | the target name is declared in the SAME file as the edge | resolver work |
+| `BINDABLE-CROSS-FILE-UNIQUE` | declared in exactly ONE other file in the corpus | module/import resolution |
+| `BINDABLE-AMBIGUOUS` | declared in several files | a tie-break basis, or a refusal |
+| `ABSENT-OR-EXTERNAL` | declared nowhere **in the sampled window** | corpus widening, or external |
+| `NOT-A-NAME` | a path/literal/form, not a name | analyzer or a path-target kind |
+
+**Measured (40-file windows, fixed seed by directory order):**
+
+| lane | edges | substantive fixable | notable |
+|---|---:|---:|---|
+| graphql | 17,073 | **99.7%** of 11,056 | `references` splits 3,478 same-file / **3,421 cross-file** — a real resolution job |
+| protobuf | 5,742 | **89.3%** of 990 | all 41 `imports` are `NOT-A-NAME` — correct, the lane emits the written path by design |
+| lua | 2,342 | **57.0%** of 1,720 | `calls` 347 absent of 626 — the `vim.*` API surface |
+| scala | 5,811 | **56.1%** absent overall | 3,260 absent of 5,811 — see the window finding below |
+
+**THE FINDING THAT MATTERS — the aggregate overstates, and the window lies.** The first run printed
+"97.4% fixable" for protobuf, which would be read as "the resolver is nearly done". It is dominated by
+`contains`, which joins a container to a member declared INSIDE it: "same file" is not a finding there, it
+is the definition. The census now prints **per kind** and a **SUBSTANTIVE** subtotal with
+`contains` excluded — protobuf drops 98.0% → **89.3%** on that correction alone.
+
+And the `ABSENT-OR-EXTERNAL` bucket is **bounded by the sampling window**, not by the project. Verified:
+scala3's `Phase` classified absent at 40 files, while `grep -rln "trait Phase"` finds
+`compiler/src/dotty/tools/dotc/core/Phases.scala` — a real declaration the window excluded. So the bucket
+now states its bound, and a larger window re-classifies rows out of it. Sanity check on lua: 40 files
+gives 57.0%, 120 gives 55.9%, and **300 gives the same 6,061 relationships** — the corpus is exhausted at
+120, so lua's absent bucket is genuinely external (`vim.*`), not sampling.
+
+**A number that shrinks when you read more files was never a defect count.** That sentence is now in the
+tool's own output.
+
+**What this is NOT:** a coverage number. No store means no `external` column, no `by_design` bucket and no
+GAP. It is a **lower bound on fixability**, and it is labelled that way in every line it prints.
+
 ### 1.10 P0 FOR THE TWO WAVE-1 LANES WITH NO STORE — protobuf and graphql (2026-12-13)
 
 Wave 1 is four lanes and only two have stores. The other two have had **no baseline at all**. They still
@@ -428,6 +470,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-25` | meta | **P3 ORACLES ARE BLOCKED BY THE MACHINE, NOT BY DESIGN.** Checked every toolchain the plan assumes: `solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc`, `scalac` are **all absent**; only `clang`, `node`, `python3` exist. So `objective-c` is the ONLY lane whose plan-specified oracle can run today. The other nine need either an install or a different oracle (a parser in another language, a schema check, a corpus invariant). | A | **BLOCKED** — reported, not worked around. Do not claim a wrong-rate for a lane with no oracle. |
+| `S2-26` | meta | **A store-free resolution census exists** (`resolution-census.ts`): classifies every emitted target into BINDABLE-SAME-FILE / CROSS-FILE-UNIQUE / AMBIGUOUS / ABSENT-OR-EXTERNAL / NOT-A-NAME, closes arithmetic, prints per-kind and a SUBSTANTIVE subtotal excluding `contains`. | A | **FIXED** — four lanes measured (§1.11); it is a LOWER BOUND on fixability, never a coverage number |
 | `S2-23` | protobuf | **`overrides` has never been observed firing** — its trigger is two declarations in one message claiming the same field number, and the lane's page records exactly 1 site in the whole population (a file `protoc` rejects). Two corpora measured, neither contains it. | A | NOT STARTED — needs a targeted fixture at the site the page names, not a wider corpus sweep |
 | `S2-24` | meta | **A store-free SYMBOL-shape gate now exists** (`symbol-shape.ts`): the solidity `()` defect was a SYMBOL defect that surfaced as an EDGE defect, so the edge gate would have fixed the symptom. 10/10 lanes clean; exit 1 with the defect reinstated. | A | **FIXED** — `validation/second-lanes/instrument/symbol-shape.ts --all` |
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |

@@ -1,0 +1,41 @@
+== protobuf resolution census (store-free, LOWER BOUND on fixability)
+  files 60 parsed 60 · declared names 4812 · distinct name spellings 2194
+  emitted edges 5742
+  causes sum to 5742 -> CLOSES
+    BINDABLE-SAME-FILE            5591  97.4%
+        any.proto:72 contains -> "google.protobuf.Any"
+        any.proto:105 contains -> "google.protobuf.Any.value"
+        any.proto:102 contains -> "google.protobuf.Any.type_url"
+        any_test.proto:16 contains -> "proto2_unittest.TestAny"
+    BINDABLE-CROSS-FILE-UNIQUE      38  0.7%
+        any_test.proto:19 references -> "google.protobuf.Any"
+        any_test.proto:18 references -> "google.protobuf.Any"
+        api.proto:135 references -> "google.protobuf.Syntax"
+        api.proto:129 references -> "google.protobuf.Option"
+    BINDABLE-AMBIGUOUS              18  0.3%
+        map_unittest.proto:100 references -> "proto2_unittest.ForeignMessage"
+        map_unittest.proto:80 references -> "proto2_unittest.TestRequired"
+        map_unittest.proto:63 references -> "proto2_unittest.TestAllTypes"
+        map_unittest.proto:55 references -> "proto2_unittest.TestAllTypes"
+    ABSENT-OR-EXTERNAL              54  0.9%
+        ruby_generated_code.proto:12 imports -> "ruby_generated_code_proto2_import.proto"
+        ruby_generated_code_proto2.proto:12 imports -> "ruby_generated_code_proto2_import.proto"
+        edition_unittest.proto:343 references -> "proto2_unittest_import.ImportEnum"
+        edition_unittest.proto:311 references -> "proto2_unittest_import.ImportEnum"
+    NOT-A-NAME                      41  0.7%
+        any_test.proto:12 imports -> "google/protobuf/any.proto"
+        api.proto:36 imports -> "google/protobuf/type.proto"
+        api.proto:35 imports -> "google/protobuf/source_context.proto"
+        cpp_file_options_test.proto:5 imports -> "google/protobuf/cpp_options.proto"
+
+  per kind:
+    contains         4752  same-file   4745  cross-uniq     0  ambiguous     0  absent/ext      7  [trivial by construction]
+    references        947  same-file    846  cross-uniq    38  ambiguous    18  absent/ext     45
+    imports            41  same-file      0  cross-uniq     0  ambiguous     0  absent/ext      2
+    exports             2  same-file      0  cross-uniq     0  ambiguous     0  absent/ext      0
+
+  ALL KINDS      fixable lower bound: 98.0% of 5742
+  SUBSTANTIVE    fixable lower bound: 89.3% of 990 (contains excluded)
+  NOT a coverage number: no store means no external/by_design column and no GAP.
+
+  WINDOW: 60 files sampled of the corpus. ABSENT-OR-EXTERNAL is bounded by this window — a name declared outside it reads absent. Verified: scala3 'Phase' is declared in Phases.scala, which a 40-file window excludes. Re-run with a larger limit before quoting this bucket.
