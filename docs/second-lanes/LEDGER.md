@@ -136,6 +136,35 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.45 SOLIDITY'S UNEXAMINED COLUMN IS ZERO — GAP 1,296 → 1,086 (2026-12-13)
+
+The lock freed, so the queued force-index ran and every fix from the last four rounds is now a store fact:
+
+```
+solidity GAP 1,086
+  S2-30  externalTarget (OWNER DECISION)  1,033
+  test code                                  51
+  S2-46  address built-in members             2   (fixed in code)
+  S2-45  Yul root bindings                    0   (fixed in code — was 21)
+  S2-13  sourcePathClaim (argued external)    0   (was 133; promoted, 0 refuted)
+  still unexamined                            0   ← ZERO
+  SUM                                     1,086 -> CLOSES
+```
+
+```
+edges 34,947 = resolved 23,616 + external 217 + by_design 10,028 + gap 1,086
+coverage 68.0% (denominator 34,730)   contract: closes   cross-check: agrees
+```
+
+**Every remaining row in this lane is now accounted for:** 1,033 wait on one owner decision, 51 are test
+code, and 2 are a known fixed-in-code class. **Nothing in the lane is unexamined**, and the decomposition
+still CLOSES on the total.
+
+Sequence executed as separate calls, per the rule adopted in §1.38 (`acquire`, then `index`, then `release`
+by token) — and `--force` was required again, because the indexer hashes SOURCE files and none of the four
+fixes changed a `.sol` file. The force wipes the `S2-13` promotions, so they were re-applied immediately
+after: **133 promoted, 0 refuted**, idempotent on a second run.
+
 ### 1.44 THE PAGES NOW CARRY THE TWO NEW NUMBERS (2026-12-13)
 
 A quotable figure that exists only in the ledger is not done — the plan makes `docs/analyzers/<lang>.md`
