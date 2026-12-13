@@ -152,3 +152,109 @@ export function applyProductionToTestRebind(
 
   return out
 }
+
+
+/** The policy written when a row's bound target lives in a non-code language. */
+const NON_CODE_POLICY = "refused-non-code-target-language"
+
+export interface NonCodeTargetRebindResult {
+  scanned: number
+  rebound: number
+  keptAmbiguous: number
+  keptNoCandidate: number
+}
+
+/** Distinct basis, so a reader can tell which refusal produced this binding. */
+export const NON_CODE_TARGET_REBIND_BASIS = "r2-doc-name-resolved-to-unique-code-declaration"
+
+/**
+ * REBIND a `refused-non-code-target-language` row onto the CODE declaration of the same name.
+ *
+ * ## The defect this completes
+ *
+ * That guard withdraws a row when the row's BOUND target is declared in a non-code language (html,
+ * markdown, json, yaml, …). The premise is sound — a spelling that appears only in a doc page is not
+ * what a call means — but the guard refuses and STOPS, and the binder's mistake was picking the doc
+ * symbol, not the existence of the edge.
+ *
+ * MEASURED on the kotlin store, after the r1 fix surfaced this population:
+ *
+ *     names declared in BOTH kotlin and a doc language:          213
+ *     names declared ONLY in a doc language (correct refusal):    17
+ *     names declared ONLY in kotlin (wrong to refuse):             0
+ *
+ * `where`, `insert`, `append`, `integer`, `count`, `varchar` are SQL-builder methods in
+ * `exposed-core`; the binder picked the HTML API-doc page that shares the spelling.
+ *
+ * This is the SAME shape as the production→test pass above, and the same discriminator settles it:
+ * uniqueness of the declaration among CODE symbols. Ambiguous names stay refused and are counted.
+ *
+ * @param rawDb a better-sqlite3 handle
+ * @param projectId the project whose rows are examined
+ * @param languages language scope; empty means every language in the store
+ */
+export function applyNonCodeTargetRebind(
+  rawDb: any,
+  projectId: string,
+  languages: readonly string[] = [],
+): NonCodeTargetRebindResult {
+  const out: NonCodeTargetRebindResult = { scanned: 0, rebound: 0, keptAmbiguous: 0, keptNoCandidate: 0 }
+
+  const langFilter = languages.length > 0
+    ? `AND lower(COALESCE(sf.language, '')) IN (${languages.map(() => "?").join(",")})`
+    : ""
+
+  const rows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS name
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file   sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND json_extract(r.metadata, '$.bindingPolicy') = ?
+          AND r.target_symbol_id IS NULL
+          AND r.target_external IS NOT NULL
+          AND LENGTH(r.target_external) > 0
+          ${langFilter}`,
+    )
+    .all(projectId, NON_CODE_POLICY, ...(languages.length > 0 ? [...languages] : [])) as Array<{
+    id: string; name: string
+  }>
+
+  /**
+   * Candidates restricted to CODE languages. A doc-language declaration can never be the answer
+   * here — choosing one is precisely the binding this refusal exists to reject.
+   */
+  const CODE = `('typescript','tsx','javascript','jsx','java','kotlin','swift','go','rust','ruby','python','c','h','cpp','hpp','cc','csharp','elixir','dart','r','scala','php','lua','zig','nim','julia','clojure','groovy','perl','objective-c','matlab','fortran','haskell','ocaml','erlang')`
+  const countStmt = rawDb.prepare(
+    `SELECT COUNT(*) AS n FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+      WHERE s.project_id = ? AND s.name = ? AND lower(COALESCE(f.language,'')) IN ${CODE}`,
+  )
+  const oneStmt = rawDb.prepare(
+    `SELECT s.id AS id FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+      WHERE s.project_id = ? AND s.name = ? AND lower(COALESCE(f.language,'')) IN ${CODE} LIMIT 1`,
+  )
+  const rebind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingPolicy', NULL,
+              '$.bindingBasis', ?,
+              '$.reboundFrom', ?,
+              '$.reboundReason', 'the refused target was a non-code (documentation) declaration and exactly one code declaration of the same name exists')
+      WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
+  )
+
+  for (const r of rows) {
+    out.scanned++
+    const name = String(r.name)
+    const n = Number((countStmt.get(projectId, name) as any)?.n ?? 0)
+    if (n === 0) { out.keptNoCandidate++; continue }
+    if (n > 1) { out.keptAmbiguous++; continue }
+    const cand = oneStmt.get(projectId, name) as any
+    if (!cand?.id) { out.keptNoCandidate++; continue }
+    const ok = rebind.run(cand.id, NON_CODE_TARGET_REBIND_BASIS, NON_CODE_POLICY, r.id, projectId)
+    if (Number(ok?.changes ?? 0) > 0) out.rebound++
+  }
+  return out
+}

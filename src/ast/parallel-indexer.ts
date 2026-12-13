@@ -26,7 +26,7 @@ import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refu
 import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
-import { applyProductionToTestRebind } from "./production-to-test-rebind"
+import { applyProductionToTestRebind, applyNonCodeTargetRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
@@ -13410,6 +13410,33 @@ export async function runPostProcessing(
         }
       } catch (ptrErr: any) {
         log.warn("production-to-test rebind failed", { error: ptrErr?.message })
+      }
+      // ── THE SAME COMPLETION, FOR THE NON-CODE-TARGET REFUSAL ────────────────────────────────
+      //
+      // `refused-non-code-target-language` withdraws a row whose BOUND target is declared in a doc
+      // language. The premise is sound — a spelling appearing only in an API-doc page is not what a
+      // call means — but the binder's mistake was picking the DOC symbol, and refusing the edge
+      // discards a true fact along with the false one.
+      //
+      // MEASURED on kotlin, after the r1 fix surfaced this population:
+      //     names declared in BOTH a code language and a doc language:   213
+      //     names declared ONLY in a doc language (correct refusal):       17
+      //     names declared ONLY in code (wrong to refuse):                  0
+      // `where`, `insert`, `append`, `integer` are SQL-builder methods in `exposed-core`; the
+      // binder picked the HTML API-doc page that shares the spelling.
+      //
+      // Same discriminator as the pass above — uniqueness of the declaration among CODE symbols —
+      // and it moves 592 rows while leaving 16,734 ambiguous ones correctly refused.
+      try {
+        const ncr = applyNonCodeTargetRebind(rawDb as any, projectId)
+        if (ncr.rebound > 0) {
+          _log.log(
+            `        non-code-target rebind: recovered ${ncr.rebound} of ${ncr.scanned} refused ` +
+              `(kept ambiguous ${ncr.keptAmbiguous}, no code candidate ${ncr.keptNoCandidate})`,
+          )
+        }
+      } catch (ncrErr: any) {
+        log.warn("non-code-target rebind failed", { error: ncrErr?.message })
       }
       // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
       // legal only if the source file can REACH the target's module - by importing it, by
