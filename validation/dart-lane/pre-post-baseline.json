@@ -1,0 +1,16 @@
+{
+  "store": "dd460819",
+  "captured_before_final_post": true,
+  "status": "partial",
+  "files_indexed": 5465,
+  "files_total": 5467,
+  "symbols": 175192,
+  "relationships": 816967,
+  "artefacts": {
+    "brain_semantic_embedding": 10016,
+    "brain_project_health": 0,
+    "brain_taint_flow": 0,
+    "brain_analysis_run": 0
+  },
+  "fts_tables": []
+}

@@ -144,20 +144,39 @@ The 639 added files brought 301,229 new edges and 27,915 of their own GAP. That 
 DIFFERENT population (it is the flutter_test/dart:ui surface resolving against its own unindexed
 dependencies) and must not be added to the old 29,811.
 
-## 5. CONFOUND 2 — the store is `partial`, and what that does and does not invalidate
+## 5. CONFOUND 2 — the store is `partial`, and three attempts failed the same way
 
-Run 1 and run 2 both had their `dist/` **rebuilt by another lane while post-processing was
-running**, which deleted the chunk the running process had already imported:
+Three `--post` attempts. All three lost their `dist/` MID-RUN to another lane's rebuild, which
+deletes the hashed chunk the process had already imported:
 
-    Cannot find module '.../dist/content-search-IQJRR4OF.js'
+| attempt | started | dist rebuilt at | phases failed |
+|---|---|---|---|
+| 1 | 01:48 | 02:58 | relationships, crossLanguage, gravity, health, contentFts |
+| 2 | 04:13 | ~05:5x | enrichment, health, integrity, contentFts |
+| 3 (under the fleet mutex, `dart-post-final`) | 06:19 | **06:54** | enrichment, health, integrity, contentFts |
 
-Phases that failed: `enrichment`, `health`, `integrity`, `contentFts` (run 2). This is exactly the
-hazard the operating rules warned about; it was caused by a concurrent lane, not by this lane.
+Attempt 3 is the important one: **it held `script/index-lock.sh` for the whole run and `dist/` was
+still rebuilt at 06:54:00**, 35 minutes into a 39-minute run. The mutex serialises the indexers but
+does not stop a lane from running `npm run build`. Every failure message is the same shape:
 
-What DID complete in run 2: **`relationships` (6,602,802 ms) and `crossLanguage`**. Resolution is
-the only phase that changes `resolved`/`by_design`/`external`, so **every number in §2 and §4 is
-produced by the resolution phase and is valid**. What is missing is enrichment metadata, health,
-gravity, and the FTS index — none of which feeds this census.
+    ERR_MODULE_NOT_FOUND  dist/brain-relationship-enrichment-FKVNPTXF.js
+    Cannot find module   dist/project-health-YSJRFPJZ.js   imported from dist/chunk-U7PHJXHI.js
+    Cannot find module   dist/content-search-6J2IUZDZ.js   imported from dist/chunk-U7PHJXHI.js
+
+The phases import their implementation lazily by a hash baked into the RUNNING process's chunk, so
+a rebuild invalidates the already-running proces's imports. This is a property of the build, not of
+dart, and it has now hit three lanes.
+
+### What the failures do and do not invalidate
+
+`relationships` completed in attempt 3 (**1,955,943 ms**) and in attempt 2 (6,602,802 ms), and
+resolution is the ONLY phase that changes `resolved`/`by_design`/`external`. The whole-store census
+is IDENTICAL before and after attempt 3:
+
+    466,012 + 21,778 + 239,599 + 27,915 = 755,304   PASS   63.5% internal
+
+so every number in §2 and §4 stands. What is missing is `brain_project_health`, `brain_taint_flow`,
+`brain_analysis_run` (all 0 rows) and the FTS tables (absent) — none of which feeds this census.
 
 Quotability checks, all three:
 1. no `.index.lock` — CONFIRMED none
@@ -166,6 +185,18 @@ Quotability checks, all three:
 
 Status is nevertheless reported as `partial` because the indexer says so, and that label is
 accurate about the missing non-resolution phases.
+
+**The four post-run checks, measured as a strict diff against
+`validation/dart-lane/pre-post-baseline.json`:**
+
+| check | before | after | verdict |
+|---|---:|---:|---|
+| relationships > 0 | 816,967 | 816,967 | PASS |
+| enrichment artefact (`brain_semantic_embedding`) | 10,016 | 10,016 | PASS (pre-existing) |
+| health artefact (`brain_project_health`) | 0 | 0 | **FAIL** |
+| integrity artefact (`brain_analysis_run`) | 0 | 0 | **FAIL** |
+| FTS tables | none | none | **FAIL** |
+| `PRAGMA quick_check` | ok | ok | PASS |
 
 ## 6. WHAT THIS DOES AND DOES NOT CLAIM
 
