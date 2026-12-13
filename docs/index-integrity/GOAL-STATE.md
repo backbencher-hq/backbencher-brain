@@ -653,3 +653,75 @@ model, 179+179 parent-namespace refusals, and 29 file-level. The 26,756 member-p
 withdrawn — `x.Trim()` needs receiver typing this store does not carry, which is the same wall go,
 java and kotlin all hit at ~8,000 rows each. That is **one architectural question across four
 languages**, not four defects, and it belongs in a schema decision rather than four lane fixes.
+
+---
+
+## ROUND 3 (GOAL ROUND): ELIXIR 400 → 93, AND A FALSIFIER THAT CAUGHT 43 OF MY OWN BINDINGS
+
+### Fleet
+
+```
+4,090,893 edges = 2,445,874 resolved + 535,653 external + 1,004,870 by_design + 104,496 GAP
+RAW 59.8%  NET-of-external 68.8%  contract PASSES
+```
+
+GAP across the campaign: **174,986 → 104,496.**
+
+### Elixir: the second-closest language after java
+
+| | before this round | now |
+|---|---:|---:|
+| GAP | 400 | **93** |
+| coverage | 89.9% | **96.3%** |
+| resolved | 3,705 | 3,960 |
+
+Two passes, both with measured discriminators:
+
+1. **Module-qualified calls** (`Plug.Conn.Query.decode/1`) — bare-name uniqueness resolves **0 of
+   400** because `call`/`parse`/`decode` are declared dozens of times. But the row carries its
+   module, and an Elixir module has one definition site: 140 modules, all 140 unique-file, **276
+   rebound, 0 landed outside their module's file.**
+2. **`:erlang_module.fun/arity`** — the colon IS Elixir's syntax for an Erlang module atom. 13 rows,
+   **10 declared external** where the module is absent from the corpus, **3 kept local** because the
+   store does declare those modules. The guard is not the prefix alone; both conditions are measured
+   per row.
+
+### THE PART THAT MATTERS MOST: my own falsifier caught 43 wrong bindings I had just created
+
+The module pass shipped with `if (hits.length === 1) chosen = hits[0].id` — a single candidate
+accepted **without checking the arity the row states**. Elixir defines one function PER ARITY, so a
+lone `call/1` declaration does not satisfy `call/2`:
+
+```
+FALSIFY: 299 rows with arity, 43 arity mismatches
+```
+
+`Plug.LoggerTest.MyPlug.call/2` bound to a `call/1` declaration. **Forty-three wrong bindings sat in
+the live store and made the number look better than the truth.** A second defect compounded it:
+`arityOf(null)` returned 0, so 42 symbols with no recorded parameter list (6.4%) matched every
+zero-arity row.
+
+Both fixed — the arity test is now uniform across one candidate and many, and NULL means UNKNOWN
+rather than zero. I withdrew the 43 bad bindings under `refused-elixir-arity-mismatch` and re-ran:
+
+```
+LIVE FALSIFY: 255 rebound rows, 255 with arity, 0 mismatches
+```
+
+**The corrected number is smaller than the buggy one, and that is the point.** A wrong binding always
+looks like progress. What caught it was comparing the TARGET'S ARITY against the ROW'S OWN ARITY
+instead of asking whether a binding existed.
+
+### Also fixed: `apply-guards.ts` silently reported zero
+
+Its `report()` knew four count fields (`withdrawn`/`restored`/`bound`/`declared`). The elixir pass
+names its result `rebound`, so the script printed **`acted 0` while 276 rows changed**. A recovery
+script that says nothing happened is worse than one that crashes — a lane reads "acted 0" and
+concludes the pass is inert. It now knows all six and NAMES the result keys when it recognises none.
+
+### Standing
+
+- **1 of 15 CERTIFIED** (java, 10/10).
+- **Elixir next closest** at 96.3% coverage / GAP 93 — its remaining 75 rows need receiver typing.
+- Three large languages under 9,000 GAP: java 2,564, csharp 2,763, go 8,778.
+- Largest remaining: dart 29,811, javascript 23,059.
