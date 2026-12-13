@@ -136,6 +136,51 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.13 A FLEET-WIDE KEY DIVERGENCE, found from solidity's GAP — ESCALATED, NOT FIXED (2026-12-13)
+
+Working solidity's 1,414 unexplained rows, the first thing to open was the largest part of it: **1,243
+`calls`** carrying `calleeKind: "external"` and `calleeOwner: "<test contract>"`. The analyzer's own
+comment says it labels these (`SOL-26`, "the forge-std helpers (`assertEq`, `vm.prank`, `deal`) that live
+OUTSIDE the admitted corpus — a corpus/dependency boundary and not a resolver defect"), and the store
+agrees they are external:
+
+```
+calls, unbound, calleeKind=external:  1,243
+  carry externalTarget=1  ...  and isExternalTarget IS NULL:   1,290
+```
+
+**Two spellings of one claim, and the taxonomy reads only one.** Measured across the whole store:
+
+| key | rows | bound |
+|---|---:|---:|
+| `isExternalTarget` (what `binding-policy-taxonomy.ts` reads) | 13,288 | 0 |
+| `externalTarget` (what the analyzer wrote) | **1,644** | 309 |
+
+**1,644 rows carry `externalTarget` and NOT ONE carries `isExternalTarget`** — so the canonical taxonomy,
+the `target_basis` generated column, and every census built on them are blind to them. They sit in GAP
+while the analyzer has already recorded the answer.
+
+**It is NOT a solidity bug, and that is why this is escalated rather than edited.** The writers split
+across the fleet:
+
+```
+externalTarget   : haskell, powershell, solidity        (3 lanes)
+isExternalTarget : bash, clean, css, go, graphql, typescript, xml, yaml, zig   (9 lanes)
+```
+
+The taxonomists' own header calls `isExternalTarget` "the STORE's" spelling and derives `target_basis`
+from it in `src/brain/schema-ddl.ts`. So either three lanes write a key nothing reads, or a generated
+column and every census miss 1,644 rows — and **the fix belongs at the schema/taxonomy layer, which is a
+shared file, not mine to edit** (`src/brain/schema-ddl.ts` is on the plan's propose-first list).
+
+**What I am not doing:** rewriting solidity's key to match the nine. That would make MY lane look right
+while leaving haskell and powershell wrong, and it would silently change what the schema's generated
+column means. The correct fix is one decision in one place.
+
+**Reported to the owner** as a cross-workstream finding; `S2-30` tracks it. Until it is decided, solidity's
+`calleeKind=external` population is **not** a resolver defect and must not be counted as fixable — it is
+1,290 rows waiting on a key decision.
+
 ### 1.12 THE SATURATION GATE — a census rate is not quotable until the window stops moving (2026-12-13)
 
 The resolution census samples a corpus. Quoting its rate without asking whether the sample had SEEN ENOUGH
@@ -519,6 +564,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-30` | **FLEET (escalated)** | **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
+| `S2-31` | solidity | The remaining unexplained classes after S2-30: `imports` 1,065 (fixed in code by S2-5, awaiting re-index), `uses` 79, `references` 45, `extends` 45. | A | BLOCKED on S2-15 (lock) and S2-30 (escalation) |
 | `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
 | `S2-28` | julia | **UNSATURATED**: 48.8% @150 vs 56.5% @300 (7.7pt). Corpus is 1,556 files; the window has not converged. | A | BLOCKED on a wider run — no number may be quoted until it does |
 | `S2-29` | scala | **UNSATURATED**: 45.1% @150 vs 61.6% @300 (**16.5pt**). Corpus is 18,446 files — the largest in the workstream, and the strongest evidence that sample size changes the answer. | A | BLOCKED on a wider run, or on a store (which the lock prevents) |
