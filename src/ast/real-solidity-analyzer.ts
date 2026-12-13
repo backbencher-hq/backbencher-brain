@@ -334,6 +334,28 @@ const GLOBAL_OBJECTS = new Set(["msg", "block", "tx", "super", "this"])
  */
 const ADDRESS_CASTS = new Set(["address", "payable"])
 
+/**
+ * The DECLARED TYPES whose members are the language's `address` surface. Closed on purpose: a variable
+ * of one of these types can only offer `.balance`, `.code`, `.codehash`, `.transfer`, `.send`, `.call`,
+ * `.delegatecall`, `.staticcall` — all language members, none resolvable to a project declaration.
+ * `address payable` is spelled with a space in source and normalised to `payable` by `typeTextOf`.
+ */
+const ADDRESS_TYPES = new Set(["address", "payable", "address payable"])
+
+/**
+ * The node types whose `parameter` children are already collected by `openFrame` via
+ * `collectParameters`. ANY OTHER parent means the parameter is a try-clause named return, which is a
+ * function-scope binding the frame must learn about for an assembly or selector read to be claimed.
+ */
+const CALLABLE_PARAMETER_OWNERS = new Set([
+  "function_definition",
+  "constructor_definition",
+  "fallback_receive_definition",
+  "modifier_definition",
+  "event_definition",
+  "error_definition",
+])
+
 // SOL-8 — `EVM_BUILTIN_NAMES` (the opcodes the grammar spells `yul_evm_builtin`)
 // now lives in `./solidity-reserved-tokens` beside the other tables the guards read,
 // because the truth oracle must skip exactly the same names and one shared table is
@@ -1579,6 +1601,27 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (t && t.type === "primitive_type" && ADDRESS_CASTS.has(t.text)) return true
       }
       if (inner && inner.type === "payable_conversion_expression") return true
+      // --- A MEMBER OF AN `address`-TYPED VARIABLE IS ALSO A LANGUAGE MEMBER (S2-46b, 2026-12-13) --
+      //
+      // `instance.code`, `target.code.length`, `to.balance` — the receiver is a DECLARED VARIABLE, not a
+      // cast, so the guard above cannot see it. `.code` / `.balance` / `.codehash` on an `address` are
+      // members of the LANGUAGE type and can never name a project declaration.
+      //
+      // MEASURED on the OpenZeppelin store: 24 `uses -> "code"` rows survived the cast fix for exactly
+      // this reason (`Clones.sol:262 instance.code.length`, `Address.sol:84 target.code.length`).
+      //
+      // The test uses `declaredVariableTypes` — the analyzer's own table, filled from the same
+      // `collectParameters` the published signature comes from — so it is a fact about the declaration
+      // and not a guess about the spelling. A name declared with MORE THAN ONE type is skipped rather
+      // than chosen (the table's stated contract), which keeps the ambiguous case in the GAP where it
+      // belongs.
+      if (inner && inner.type === "identifier") {
+        const types = declaredVariableTypes.get(inner.text)
+        if (types && types.size === 1) {
+          const only = [...types][0]!.trim()
+          if (ADDRESS_TYPES.has(only)) return true
+        }
+      }
       return false
     }
 
@@ -2579,6 +2622,26 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
 
         // `catch MyError(string memory reason)` names a declared error.
+        // --- A `try … returns (bytes4 retval)` NAMED RETURN IS A LOCAL BINDING (SOL-48, 2026-12-13) --
+        //
+        // The grammar hangs the try clause's returns parameters off a `parameter` node under a
+        // `statement`, NOT under a callable definition, so `collectParameters` (which only reads
+        // `function_definition` & friends) never sees them and `retval` was never registered.
+        // MEASURED on the OpenZeppelin store: 4 `uses -> retval` and 2 `uses -> response` rows, every one
+        // a named return of a try clause, all filed unexplained.
+        //
+        // The test is structural: a `parameter` whose PARENT is not one of the callable definitions is a
+        // try-clause binding. A callable's own parameters are already collected by `openFrame`, and
+        // re-adding them here is a no-op on a Set.
+        case "parameter": {
+          const parent = node.parent
+          if (parent && !CALLABLE_PARAMETER_OWNERS.has(parent.type)) {
+            const nm = node.childForFieldName("name")
+            if (nm) top().bindings.add(nm.text)
+          }
+          break
+        }
+
         case "catch_clause": {
           // --- THE NAME IS IN A `parameter` NODE, NOT A BARE `identifier` (SOL-47, 2026-12-13) -----
           //
@@ -2597,8 +2660,13 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
           // 5 `uses -> "reason"` rows were filed `unexplained` because of it.
           const id = findFirstChild(node, "identifier") ?? findDescendant(node, "parameter")?.childForFieldName("name")
           if (id) {
+            // The DECLARATION site. A `catch` parameter is a LOCAL BINDING and is never published as a
+            // symbol, so this edge can never resolve to a project declaration — which is exactly what
+            // `terminal-local-binding` states, the same policy the fleet writes for a proved local read.
+            // Without it the row sat in GAP (5 rows, `reason`), and the census could only call it
+            // unexplained.
             addRel(top().scope, id.text, ASTEngine.RelationshipType.References, 0.85,
-              id.startPosition.row + 1, { isCaughtError: true })
+              id.startPosition.row + 1, { isCaughtError: true, bindingPolicy: "terminal-local-binding" })
             top().bindings.add(id.text)
           }
           break

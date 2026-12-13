@@ -136,6 +136,45 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.38 SOLIDITY GAP 1,296 → 1,095, AND A LOCK VIOLATION OF MINE ON THE WAY (2026-12-13)
+
+Three more root causes landed, each found by opening the previous round's remainder rather than by guessing:
+
+**`S2-46b` — a member of an `address`-TYPED VARIABLE.** The cast fix handled `address(this).code`, but
+`instance.code` / `target.code` have a DECLARED VARIABLE receiver and the guard never looked. The analyzer
+already keeps `declaredVariableTypes` (filled from the same `collectParameters` the published signature
+uses), so the test is a fact about the declaration, not a spelling guess; a name declared with two types is
+skipped rather than chosen. **24 rows → 2.**
+
+**`S2-48` — a `try … returns (bytes4 retval)` NAMED RETURN is a local binding.** The grammar hangs those
+parameters off a `parameter` node under a `statement`, so `collectParameters` (which reads callable
+definitions) never saw them. **6 rows.**
+
+**`S2-47b` — the catch DECLARATION needed a policy.** Registering the binding fixed the assembly READ, but
+the declaration's own `references` edge still had none; it now carries `terminal-local-binding`, because a
+catch parameter can never be a published symbol. **5 rows.**
+
+```
+solidity GAP  1,296 → 1,095
+  S2-30  externalTarget (owner decision)  1,033
+  test code                                  53
+  S2-45 yul bindings                          6   (fixed in code)
+  S2-46 address members                       2   (fixed in code)
+  still unexamined                            1
+```
+
+**I VIOLATED THE MUTEX, and the way I did it matters.** A compound command
+(`lock acquire; bb index --force > log; echo`) let `bb index` run even though `acquire` had REFUSED —
+`kotlin-reindex` held the lock. The `;` separators do not stop on failure, so a refused acquisition did not
+prevent the index. The store survived (`quick_check: ok`, counts consistent, and the run completed the work
+it was meant to), but **that is luck, not design** — exactly what `script/index-lock.sh`'s header warns a
+stolen mutex looks like.
+
+Rule adopted and recorded here: **never chain `acquire` with the index in one command.** `acquire` and
+`index` are separate calls, and a refusal must end the work, not fall through to the next statement. The
+final solidity pass after this one is being held back until `kotlin-reindex` releases — verified LIVE by its
+store mtime advancing 2.5 minutes before the check, not by the absence of a process in `ps`.
+
 ### 1.37 WAVE 1 IS CLOSED — four lanes, four stores, measured (2026-12-13)
 
 Wave 1 is clojure, solidity, protobuf, graphql, and all four are now measured against a live store:
