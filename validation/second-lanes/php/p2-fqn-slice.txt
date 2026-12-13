@@ -1,0 +1,12 @@
+[INFO] [15:56:23] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [15:56:23] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [15:56:23] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_27_rgduaw5m"}
+php leaf-fallback measurement over <corpus-root>/bb_tests/repositories/phpmyadmin
+  files admitted 300 (SLICE — pass --full for the corpus)
+  imports rows            3567
+  bound BEFORE pass       0
+  bound AFTER  pass       335
+  gain                    335
+  pass detail             {"scanned":3567,"changed":335,"leafBound":335,"leafRefused":3060}
+  second run changed      0
+  IDEMPOTENT

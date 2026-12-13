@@ -1,0 +1,14 @@
+[INFO] [15:56:41] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [15:56:41] [ast-engine] language grammar allocated {"language":"php"}
+[INFO] [15:56:41] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_74_rotoaq64"}
+[INFO] [15:57:09] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_74_s1oo47v5"}
+[INFO] [15:57:33] [ast-engine] language parser loaded {"language":"php","wasmPath":"/tmp/bb-wasm_tree-sitter-php_tree-sitter-php.wasm_74_scqa8i4n"}
+php leaf-fallback measurement over <corpus-root>/bb_tests/repositories/phpmyadmin
+  files admitted 1232
+  imports rows            13025
+  bound BEFORE pass       0
+  bound AFTER  pass       7178
+  gain                    7178
+  pass detail             {"scanned":13025,"changed":7178,"leafBound":7178,"leafRefused":5424}
+  second run changed      0
+  IDEMPOTENT

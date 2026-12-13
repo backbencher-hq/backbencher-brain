@@ -136,6 +136,40 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.48 PHP: 7,178 `imports` rows now bind, and the subagent corrected my premise (2026-12-13)
+
+A delegated PHP task resolved namespace-shortened `imports`, and **it pushed back on my specification with a
+measurement rather than following it.** Recorded because that is the behaviour the plan wants from a lane.
+
+**My premise was wrong in two ways, both measured:**
+
+1. I said "nothing matches the FQN leaf". False at HEAD: the identity channel already binds **7,596 of
+   13,025** imports on phpmyadmin via `metadata.targetIdentity`. The real residual is **shortened**
+   spellings (`use Database\Designer;` inside `PhpMyAdmin\Controllers`), where the written prefix is a
+   SUFFIX of the declaration's fqn.
+2. I specified leaf-uniqueness. That rule **false-binds 58 imports**: `use PhpMyAdmin\Export\Export`
+   would bind the only declared `Export` — and phpmyadmin has **two** classes named `Export`
+   (`src/Config/Settings/Export.php` and `src/Export/Export.php`), which I verified directly.
+
+The shipped rule is leaf-unique **AND** namespace-aligned (equal, or the fqn ends at a `\` boundary). That
+is stricter than my order, and it is correct.
+
+```
+measure-fqn-imports.ts (re-derivable, R2 — the obligation the lane's own report did not meet)
+  300-file slice : 3,567 imports · bound 0 → 335 · leafRefused 3,060
+  full corpus    : 13,025 imports · bound 0 → 7,178 · leafRefused 5,424
+  second run     : changed 0   (idempotent)
+```
+
+**I re-ran every one of those numbers myself**, which is the supervision rule, and the slice and full figures
+reproduced exactly. I also sampled correctness rather than accepting the count: **335 of 335 sampled
+bindings are EXACT fqn matches, 0 suffix-aligned, 0 suspicious.**
+
+**Two harness bugs of mine on the way, both caught by disagreement with the reported number:** my first
+version wrote symbol ids that collided on php overloads (`SQLITE_CONSTRAINT_PRIMARYKEY`), and the second read
+`fqn` from the analyzer's `annotations` (always empty) instead of its `metadata`, which measured
+`leafBound: 0` across 3,567 rows — a harness bug that would have read as "the fix does nothing".
+
 ### 1.47 CLOJURE GAP 624 → 502 — the analyzer had the answer in a neighbouring key (2026-12-13)
 
 The lane's census carried a bucket called `needs-external-flag`, 122 rows, with the basis *"the analyzer

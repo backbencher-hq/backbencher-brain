@@ -971,6 +971,32 @@ class symbols are spelled by leaf. The analyzer emits **no `module` or `file`
 symbol for PHP at all** — the kind census has no `module` row — so there is
 nothing for either endpoint to bind to *within its own file*.
 
+**The leaf fallback, and why a leaf alone is not the rule (2026-12-13).**
+`reconcilePhpTypeTargets` (`src/ast/php-type-resolution.ts`) now also binds an
+`imports` row whose written spelling is a *shortened* namespace form — `use
+Database\Designer;` inside `PhpMyAdmin\Controllers` resolves to
+`PhpMyAdmin\Database\Designer`, and the written prefix is a **suffix** of the
+declaration's `metadata.fqn`, so the identity channel alone cannot match it. The
+rule is leaf-UNIQUE **and** namespace-ALIGNED: the leaf must name exactly one
+declared class/interface/trait/enum *and* the written names must line up at a `\`
+boundary. Leaf-uniqueness by itself was measured, not assumed, and is wrong:
+on phpmyadmin it **false-binds 58 imports** — `use PhpMyAdmin\Export\Export`
+would bind the only declared `Export`, which is
+`PhpMyAdmin\Config\Settings\Export`, a different class. Ambiguity and
+misalignment are refused and counted in `leafRefused`. The pass skips any row
+already carrying a `target_symbol_id`, so it is idempotent (second run: 0
+changes) and never displaces a stronger strategy's binding. Scoped to `imports`
+only — a leaf fallback over every type reference would re-open the ambiguity the
+`cross-file-contains-refusal` gate closed.
+
+Measured over phpmyadmin, `ASTEngine.parseFile` + the pass, in-memory store:
+300-file slice — 3,567 `imports`, 346 with a unique declared leaf, **0 → 335
+bound**; full corpus (1,232 files) — 13,025 `imports`, 5,986 with a unique leaf,
+**0 → 7,178 bound**. The `0` "before" is the in-memory harness, which runs this
+pass only; in a real index the identity channel has already bound rows before it.
+Falsifier: `validation/second-lanes/php/verify-fqn-imports.ts` (exit 1 with the
+fallback removed, exit 0 with it restored).
+
 **6. CONFIDENT.** Confidence is bimodal and **the heuristic (< 0.7) count is 0 for
 all ten types**, so `pool-worker`'s 0.7 filter drops **0** PHP edges and no PHP edge
 is a guess:
