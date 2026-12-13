@@ -136,6 +136,42 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.28 SOLIDITY'S 1,163 "UNEXPLAINED" IS ACTUALLY 97 — and the audit said 1,163 (2026-12-13)
+
+The DONE audit (`1.27`) marks solidity's criterion 3 as failing with **1,163 unexplained**. Opening that
+bucket by the discriminators ALREADY ON THE ROWS gives a very different picture:
+
+```
+GAP total                          1,296
+  carry externalTarget (S2-30)     1,033     the taxonomy cannot read the key
+  carry isTestCode                 1,163     the row sits in a test file
+  both                               997
+  NEITHER (truly unexplained)         97
+```
+
+**1,033 of the 1,163 are not unexplained at all — they are `S2-30`.** The analyzer wrote
+`externalTarget: true` with `externalVia: "call"`, and `binding-policy-taxonomy.ts` reads only
+`isExternalTarget`, so the claim is invisible. That is the escalation, measured a third time, and it is
+now confirmed as **the single largest component of the largest lane's GAP**.
+
+The remaining **97** split by kind: 69 `uses` + 28 `imports`. Of the 97:
+- `code` (25) and `balance` (17) are **`address` built-ins** — `address(this).balance`, `addr.code` —
+  genuine externals the analyzer never flagged;
+- `arr` (5), `self` (4), `retval` (3), `response` (2), `array`, `ckpts`, `clockmode` are **local variables
+  read inside `assembly` blocks**, and this one is a real, small analyzer defect:
+  `bindingOwnerOf` walks `frames[i].bindings` inward-out, and inside an `assembly` block the top frame is
+  the YUL frame, whose `bindings` set is empty — so `function unsafeAccess(bytes32[] storage arr, …)`
+  does not lend its parameter to `slot := arr.slot`, and the read falls to the bare branch with
+  `isYulVariableRead: true` and no `localBinding`.
+
+**This does not change the audit's verdict** (criterion 3 still fails for solidity), but it changes WHAT
+the verdict is about: 1,033 rows wait on one owner decision (`S2-30`), ~42 on built-in classification, and
+~20 on a small emitter fix. That is a materially different ask from "1,163 unexplained".
+
+**Recorded as a correction to my own audit:** the audit's number was the CENSUS's number, and the census
+names a bucket `unexplained` without asking whether the rows already carry a discriminator. A bucket label
+is not an investigation.
+
 ### 1.27 DONE AUDIT — 0 of 10 lanes meet all seven criteria, and the gap is two decisions (2026-12-13)
 
 The plan defines DONE as seven criteria SIMULTANEOUSLY per lane. Sixteen rounds of lane work have produced
@@ -1060,6 +1096,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-45` | solidity | **~20 rows are local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). `bindingOwnerOf` searches `frames[i].bindings` inward-out, but the YUL frame's `bindings` is empty, so a Solidity parameter is not lent to `slot := arr.slot`. | A | NOT STARTED — small, needs its own falsifier |
+| `S2-46` | solidity | **42 rows are `address` built-ins** (`balance`, `code`) the analyzer never flags external. Genuine externals, no key written. | A | NOT STARTED — belongs with the built-in classification, not S2-30 |
 | `S2-43` | **resolver** | **The import row loader admitted only `imports`, not `exports`** — the same `S2-5` shape a second time. Four protobuf `import public` re-exports carried both a correct target and `importProjectFile` and were unreachable by construction. | A | **FIXED (projection)** — resolver `resolved: 4`; protobuf GAP 5 → 1, coverage 100.0% on a consistent copy. Store apply blocked on the lock |
 | `S2-44` | meta | **A plain `cp` of an open 730 MB SQLite store yields `SQLITE_CORRUPT`.** Use the backup API (`db.backup(path)`) for any store copy; a byte copy taken mid-WAL is not a store. | A | **FIXED** — every copy this workstream makes now goes through `db.backup` |
 | `S2-41` | **instrument** | **`leaf()` split on `/` and returned an erlang MFA's ARITY** — `io:format/2` → `"2"`. 7,913 of 8,191 absent rows (96.6% of erlang's bucket) were that artifact, suppressing the lane's fixable bound by ~9 points. | A | **FIXED** — arity stripped before the name is taken; clojure 68.1% and protobuf 92.0% re-measured UNCHANGED, so no other lane moved |

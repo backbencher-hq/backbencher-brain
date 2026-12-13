@@ -1,0 +1,28 @@
+GAP total                         1296
+  carry externalTarget (S2-30)    1033
+  carry isTestCode                1163
+  both                            997
+  NEITHER (the truly unexplained) 97
+
+the NEITHER rows, by kind:
+    69 uses
+    28 imports
+
+the NEITHER `uses` rows — what kind of reference are they?
+    42 member=1 base=null var=null
+    20 member=null base=null var=null
+     7 member=null base=null var=1
+
+the NEITHER rows, sample targets:
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "balance"
+  uses         "code"
