@@ -425,7 +425,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // survives it. Counting it would make every byte-cut answer a floor and
         // destroy the distinction that fix established — a truncation is not a
         // reason to distrust a number that was computed in full.
-        totalsAreLowerBounds: result.summary?.totalsAreLowerBounds === true || result.summary?.timeBudgetExhausted === true, // MUTANT
+        totalsAreLowerBounds: walkBoundFloorsCounts(result.summary),
         // DEPTH 0 only: how much of the answer is about the symbol that was asked
         // for, and how much the owner cascade folded in from its members. Edges at
         // depth >= 1 are about discovered symbols and are counted as `deeper*`, so
