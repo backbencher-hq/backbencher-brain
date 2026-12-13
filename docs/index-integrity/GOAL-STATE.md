@@ -143,3 +143,63 @@ decided by one lane. Fix = decide the disposition, then measure.
 closes.** All three, every time. Two rounds ago a lock-free-looking store produced two different
 resolved counts in consecutive runs because a re-post was mid-write; that is why this is a rule and
 not a habit.
+
+---
+
+## ROUND 2 PROGRESS — 2026-12-13 02:10
+
+### Landed this round, all committed and verified
+
+| commit | what | evidence |
+|---|---|---|
+| `053765eab` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) | refuses 57, keeps 107; interlock logs a skip rather than losing correct edges |
+| `88708b37c` | **Fleet index mutex** — atomic `mkdir` lock | a convention failed four times; this cannot race |
+| `258ecd374` | re-post driver adopts the mutex | closes the check-then-start race |
+| `0ac02a696` | **Go in-module package disposition** — 5,119 rows become decided, not prose | GAP 5,119 → 0; peer counts 3/98/2/1/11… measured from `relative_path` |
+| `b5f802e77` | (java lane) file-level emission path carries its own gap | java GAP **9,196 → 2,564** |
+| `323c1e220` | (csharp lane) the external arm could not see file-level rows either | C# **32.4% → 38.00%** measured, 0 new wrong |
+
+### The go disposition, and why the spelling mattered
+
+5,119 Go `imports` rows name a package (a directory) with up to 429 equally-valid file candidates.
+Binding one would be an arbitrary pick among peers presented as a resolution. They were left as a
+"structural class" **in a comment**, which under criterion 2 is still a bug: an unresolved edge with
+no `bindingPolicy` is exactly what that criterion forbids.
+
+Now `refused-go-import-names-a-package-with-no-entity`, carrying `packageDir`, `packageFiles` and
+`packageExists` as evidence — everything a future `imports_package` kind would need, so adopting it
+later needs no re-measurement.
+
+**`refused-`, NOT `declared-external`, and the difference is 0.73 points of coverage.** These
+packages are inside nomad's own module, so external is false on the merits — and it would have
+raised coverage 36.26% → 36.99% **without resolving a single row**, by shrinking the
+`edges − external` denominator. The refusal takes coverage DOWN to 35.96%, which is the honest
+direction.
+
+### A false measurement caught in my own first version
+
+The first pass derived the package from `qualified_name` by stripping the last dot. Go
+`qualified_name` holds a **bare name** (`client`, `Stats`, `api`) — no import path — so every
+package resolved to 0 and `packageFiles = 0` was recorded on all 5,119 rows. **A false number stored
+as evidence is worse than no measurement.** A Go package's identity is its directory, so the count
+now comes from `brain_file.relative_path`; peer counts read 3/98/2/1/11 and 0 rows skip for a
+missing directory.
+
+### R is still blocked, and the reason is contention not corruption
+
+R remains the only top-15 language with no row. Its store: 809 files, 126,236 symbols, **0
+relationships**, `quick_check: ok`, WAL checkpointed. Attempts:
+- first `--force` at 01:29 ran 34 minutes then **hung** — WAL frozen at 97,882,992 bytes across two
+  45-second samples while holding `.index.lock`
+- killed, lock cleared, WAL checkpointed (`1|152|152`)
+- retry at 02:03 → `database is locked`; retry at 02:04 → *"no files to index"* then
+  `database is locked`
+
+**The cause is that dart and JS are both mid-index.** R's rebuild needs the fleet quiet, which is
+exactly why the mutex exists — it was added after those two started. R is queued behind them.
+
+### What this round proves about the process
+
+Six lanes ran, four of them indexed concurrently, and **nothing was corrupted** (`quick_check` ok on
+every store). But that was luck plus memory headroom, not design — and the one lane that *did* hang
+held a lock for 34 minutes doing nothing. The mutex is the right fix and it arrived one round late.
