@@ -58,10 +58,17 @@ refused as an unknown option. The store's mode label is `annotate`.
   a line number taken from the note would be a number nobody measured.
 - **`symbolIndexed` is also published PER ROW**, so a listing can distinguish a
   note whose symbol the index still publishes from an ORPHAN whose symbol was
-  deleted or renamed since the note was written. `orphanedCount` states how many
-  of the returned rows are orphans. The note is preserved either way — an
+  deleted, renamed or MOVED since the note was written. `orphanedCount` states how
+  many of the returned rows are orphans. The note is preserved either way — an
   annotation is an opinion, not an index fact — but the listing no longer
   presents an orphan as a live note.
+
+  The per-row flag checks the note's **address**, not just its name: those are two
+  independent facts and a name match alone does not mean the copy the note was
+  written about still exists. A file-scoped note is live only when its symbol is
+  indexed **in that file**, so a symbol that moved to another file leaves the note
+  orphaned instead of reporting it live. A name-level note (no `path`) claims only
+  the name, so it is live when the name is indexed anywhere.
 
 ## Absence vs empty
 

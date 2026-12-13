@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate+bb_annotations",
+  "property": "a note must not outlive or outrank the evidence it was written about, and the answer must DECLARE which of the three outcomes happened",
+  "fixture": "validation/tools/bb_annotate/sweep/fixtures/lifecycle",
+  "projectId": "271991e069e3e91671d3dd0abbafef76b39acb2f",
+  "measurements": [
+    {
+      "change": "RENAMED (WillBeRenamed -> RenamedSymbol)",
+      "performedBy": "node bin/bb tool bb_edit --args '{\"mode\":\"refactor\",\"symbolName\":\"WillBeRenamed\",\"newName\":\"RenamedSymbol\",\"filePath\":\"src/life.ts\"}'",
+      "editExitCode": 0,
+      "outcome": "note STAYS DANGLING on the old name",
+      "declared": true,
+      "evidence": {
+        "listing": "WillBeRenamed | indexed: false",
+        "orphanedCount": 1,
+        "oldNameRead": "count:1, symbolIndexed:false",
+        "newNameRead": "count:0, declaredAbsent:true — the new name does NOT inherit the old note"
+      },
+      "verdict": "PASS — one of the three defensible outcomes, and the read declares it"
+    },
+    {
+      "change": "MOVED to another file (StaysPut / MovesAway: src/life.ts -> src/moved/away.ts)",
+      "outcome": "note STAYS on the old path while the symbol is indexed only at the new one",
+      "declaredBeforeFix": false,
+      "defect": "ANNS-014 — symbolIndexed reported TRUE while the index held ZERO copies at the note's path, no editor surface rendered it, and orphanedCount stayed 0",
+      "declaredAfterFix": true,
+      "evidence": {
+        "groundTruth": "name indexed anywhere: 1; at the note's path: 0",
+        "realHoverAtNewFileRenderedTheNote": false,
+        "listingBeforeFix": "StaysPut@src/life.ts indexed: true (WRONG)",
+        "listingAfterFix": "StaysPut@src/life.ts indexed: false, orphanedCount: 2 (CORRECT)"
+      },
+      "verdict": "FIXED — this was the real defect of the second pass"
+    },
+    {
+      "change": "SIGNATURE CHANGED in place (SignatureChanges(): number -> (flag: boolean): boolean)",
+      "outcome": "note stays LIVE",
+      "declared": true,
+      "whyThisIsHonestRatherThanWrong": "the note's ADDRESS is unchanged; the store records no per-symbol evidence fingerprint, so 'this note was written about a different signature' is not knowable",
+      "measuredProofThatItIsNotKnowable": "the brain_symbol.time_updated column moved for a symbol that was NEVER edited (StaysPut), so a staleness flag keyed on it would fire on unchanged notes — it is re-parse noise, not change evidence",
+      "verdict": "PASS as measured — the limit is pinned in the gate so a future change cannot start claiming staleness it cannot measure"
+    }
+  ],
+  "generatedAt": "2026-12-13T03:45:00-05:00",
+  "loadAverageAtMeasurement": "6.16 6.12 6.78"
+}

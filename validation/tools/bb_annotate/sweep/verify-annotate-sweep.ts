@@ -530,6 +530,185 @@ check("PRO", "the reply's own annotation echo carries the same 8 fields the stor
   }), { reply: provWrite.parsed?.annotation, store: provRow })
 
 // ═══════════════════════════════════════════════════════════════════════════
+// LIFE — DOES A NOTE SURVIVE A CHANGE IT SHOULD NOT, AND IS THAT DECLARED?
+//
+// The store's contract calls an annotation "an opinion layered on evidence,
+// never an index fact". The opINION outliving its EVIDENCE is therefore the
+// highest-risk failure this pair can have, and it has no visible symptom: the
+// note simply stays put, looking authoritative. Three changes were measured
+// against a symbol's identity:
+//
+//   1. RENAMED (the name is gone from the index) — the note must not claim to
+//      be live. It does not: `symbolIndexed` is false and `orphanedCount` counts it.
+//   2. MOVED to another file (name still indexed, but not at the note's path) —
+//      ANNS-014. Before the fix the note reported `symbolIndexed: true` here
+//      while the index held ZERO copies at its path and NO editor surface
+//      rendered it, and `orphanedCount` stayed 0. That is the exact
+//      "outlives its evidence and reads as authoritative" shape.
+//   3. SIGNATURE CHANGED in place (same name, same path, different contract) —
+//      the note is still about the same address, so `symbolIndexed: true` is
+//      TRUE. The note is not marked stale, and that is correct-and-declared:
+//      the store records no per-symbol evidence fingerprint, and the symbol
+//      row's own `time_updated` is noise (it advanced for a symbol that did not
+//      change at all), so "this note was written about a different signature"
+//      is NOT knowable from the store. Asserting staleness from that timestamp
+//      would invent a signal. This suite pins the limit so a future change
+//      cannot quietly start claiming a staleness it cannot measure.
+// ═══════════════════════════════════════════════════════════════════════════
+section("LIFE — a note does not outlive its evidence, and the limit of what is knowable")
+
+const LIFE_FIXTURE = join(LANE, "sweep", "fixtures", "lifecycle")
+const lifeSrc = join(LIFE_FIXTURE, "src")
+mkdirSync(join(lifeSrc, "moved"), { recursive: true })
+writeFileSync(join(lifeSrc, "life.ts"), [
+  "export function WillBeRenamed(): string { return \"original\" }",
+  "export function MovesAway(): boolean { return true }",
+  "export function SignatureChanges(): number { return 1 }",
+  "export function StaysPut(): boolean { return true }",
+  "",
+].join("\n"))
+rmSync(join(lifeSrc, "moved", "away.ts"), { force: true })
+const lifeId = getProjectId(LIFE_FIXTURE)
+await (indexProjectParallel as any)(lifeId, LIFE_FIXTURE, {})
+const lifeCtx = { projectId: lifeId, projectPath: LIFE_FIXTURE }
+const lifeRaw = await BrainDatabase.getRawInstance(lifeId as any)
+const lifeWrite = async (args: Record<string, unknown>) => {
+  const validated = validateToolArguments(writeDescriptor as any, args) as Record<string, unknown>
+  const r: any = await handlers["bb_annotate"](validated, lifeCtx)
+  const text = String(r?.content?.[0]?.text ?? "")
+  let parsed: any = null
+  try { parsed = JSON.parse(text) } catch {}
+  return { isError: r?.isError === true, parsed, text }
+}
+const lifeRead = async (args: Record<string, unknown>) => {
+  const validated = validateToolArguments(readDescriptor as any, args) as Record<string, unknown>
+  const r: any = await handlers["bb_annotations"](validated, lifeCtx)
+  const text = String(r?.content?.[0]?.text ?? "")
+  let parsed: any = null
+  try { parsed = JSON.parse(text) } catch {}
+  return { isError: r?.isError === true, parsed, text }
+}
+/** Ground truth straight from the index: is the NAME present, and at which paths? */
+const lifeIndexPaths = (name: string): string[] => {
+  const db = new DatabaseSync(join(DATA_DIR, "projects", lifeId, "brain.db"), { readOnly: true })
+  try {
+    return (db.prepare(
+      `SELECT f.relative_path AS p FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND s.name = ?`,
+    ).all(lifeId, name) as Array<{ p: string }>).map((row) => row.p)
+  } finally { db.close() }
+}
+/**
+ * GROUND TRUTH for "is this note's address still in the index?", computed from
+ * the store alone — a JOIN, not a re-run of the handler's projection. Returning
+ * a stored column here would have re-used the thing under test.
+ */
+const lifeAddressIndexed = (name: string): boolean => {
+  const db = new DatabaseSync(join(DATA_DIR, "projects", lifeId, "brain.db"), { readOnly: true })
+  try {
+    const note = db.prepare(
+      "SELECT symbol_path FROM brain_annotation WHERE project_id = ? AND symbol_name = ?",
+    ).get(lifeId, name) as { symbol_path: string | null } | undefined
+    if (note === undefined) return false
+    if (note.symbol_path === null) {
+      return (db.prepare("SELECT COUNT(*) AS c FROM brain_symbol WHERE project_id = ? AND name = ?")
+        .get(lifeId, name) as { c: number }).c > 0
+    }
+    return (db.prepare(
+      `SELECT COUNT(*) AS c FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND s.name = ? AND f.relative_path = ?`,
+    ).get(lifeId, name, note.symbol_path) as { c: number }).c > 0
+  } finally { db.close() }
+}
+
+for (const name of ["WillBeRenamed", "MovesAway", "SignatureChanges", "StaysPut"]) {
+  const w = await lifeWrite({ symbol: name, path: "src/life.ts", body: `LIFE-NOTE-${name}`, toolIdentity: "lifecycle" })
+  check("LIFE", `a note on '${name}' stores on src/life.ts`, w.parsed?.stored === true, w.text.slice(0, 160))
+}
+const lifeBase = await lifeRead({})
+check("LIFE", "the baseline is 4 live notes with no orphans",
+  rowsOf(lifeBase).length === 4 && lifeBase.parsed?.orphanedCount === 0,
+  { count: rowsOf(lifeBase).length, orphaned: lifeBase.parsed?.orphanedCount })
+
+// ── 1. RENAMED: the name leaves the index entirely ─────────────────────────
+const renamedSource = readFileSync(join(lifeSrc, "life.ts"), "utf8")
+writeFileSync(join(lifeSrc, "life.ts"), renamedSource.replace("WillBeRenamed", "RenamedSymbol"))
+await (indexProjectParallel as any)(lifeId, LIFE_FIXTURE, {})
+check("LIFE", "ground truth: the old name is GONE and the new name is indexed",
+  lifeIndexPaths("WillBeRenamed").length === 0 && lifeIndexPaths("RenamedSymbol").length === 1,
+  { old: lifeIndexPaths("WillBeRenamed"), new: lifeIndexPaths("RenamedSymbol") })
+const afterRename = await lifeRead({ symbol: "WillBeRenamed" })
+check("LIFE", "RENAMED: the note does NOT claim to be live — symbolIndexed is false",
+  rowsOf(afterRename)[0]?.symbolIndexed === false, afterRename.parsed?.annotations)
+check("LIFE", "RENAMED: the project-wide listing counts it as an orphan",
+  (await lifeRead({})).parsed?.orphanedCount === 1, (await lifeRead({})).parsed?.orphanedCount)
+// The note follows the NAME or it does not; either is defensible. What is not
+// defensible is the new name silently inheriting the old note.
+const afterRenameNew = await lifeRead({ symbol: "RenamedSymbol" })
+check("LIFE", "RENAMED: the NEW name does NOT silently inherit the old note",
+  rowsOf(afterRenameNew).length === 0 && afterRenameNew.parsed?.declaredAbsent === true,
+  rowsOf(afterRenameNew))
+
+// ── 2. MOVED to another file — the ANNS-014 shape ──────────────────────────
+const movedSource = readFileSync(join(lifeSrc, "life.ts"), "utf8")
+writeFileSync(join(lifeSrc, "life.ts"), movedSource.replace("export function MovesAway(): boolean { return true }\n", ""))
+writeFileSync(join(lifeSrc, "moved", "away.ts"), "export function MovesAway(): boolean { return true }\n")
+await (indexProjectParallel as any)(lifeId, LIFE_FIXTURE, {})
+check("LIFE", "ground truth: the name still exists, but ONLY at src/moved/away.ts",
+  lifeIndexPaths("MovesAway").length === 1 && lifeIndexPaths("MovesAway")[0] === "src/moved/away.ts",
+  lifeIndexPaths("MovesAway"))
+const afterMove = await lifeRead({ symbol: "MovesAway" })
+check("LIFE", "MOVED: the note is NOT reported live — the note's own path is what is checked, not the name",
+  rowsOf(afterMove)[0]?.symbolIndexed === false, afterMove.parsed?.annotations)
+check("LIFE", "MOVED: independent ground truth agrees — the note's address is not in the index",
+  lifeAddressIndexed("MovesAway") === false, { addressIndexed: lifeAddressIndexed("MovesAway") })
+check("LIFE", "MOVED: the listing counts the moved note as an orphan rather than presenting it as live",
+  (await lifeRead({})).parsed?.orphanedCount === 2, (await lifeRead({})).parsed?.orphanedCount)
+// The editor agrees with the tool: no surface renders a note whose path the
+// symbol has left. This is the independent witness that the flag is not merely
+// self-consistent.
+{
+  const file = lifeRaw.prepare("SELECT id, path FROM brain_file WHERE project_id = ? AND relative_path = ?").get(lifeId, "src/moved/away.ts") as any
+  const sym = lifeRaw.prepare("SELECT id, line_start FROM brain_symbol WHERE project_id = ? AND name = ? AND file_id = ?").get(lifeId, "MovesAway", file.id) as any
+  const h: any = await hover(lifeRaw, { filePath: file.path, position: { line: sym.line_start - 1, character: 2 } } as any)
+  const section = String(h?.data?.annotationSection ?? "")
+  check("LIFE", "MOVED: the real hover at the symbol's new file does NOT render the stale note",
+    !section.includes("LIFE-NOTE-MovesAway"), section.slice(0, 160))
+}
+
+// ── 3. SIGNATURE CHANGED in place — what is knowable, and what is not ──────
+writeFileSync(join(lifeSrc, "life.ts"), readFileSync(join(lifeSrc, "life.ts"), "utf8")
+  .replace("export function SignatureChanges(): number { return 1 }", "export function SignatureChanges(flag: boolean): boolean { return !flag }"))
+await (indexProjectParallel as any)(lifeId, LIFE_FIXTURE, {})
+check("LIFE", "ground truth: the symbol is still at the SAME path, with a DIFFERENT signature",
+  lifeIndexPaths("SignatureChanges").join() === "src/life.ts", lifeIndexPaths("SignatureChanges"))
+const afterSignature = await lifeRead({ symbol: "SignatureChanges" })
+check("LIFE", "SIGNATURE: the note stays LIVE, because its address is unchanged — the honest answer, not a guess",
+  rowsOf(afterSignature)[0]?.symbolIndexed === true, afterSignature.parsed?.annotations)
+// The limit, pinned: the store records no per-symbol evidence fingerprint, and
+// the symbol row's `time_updated` moves even for symbols that did not change.
+// So a staleness claim would be an invention. Asserted so the absence is
+// DELIBERATE and a future change cannot start claiming it silently.
+{
+  const db = new DatabaseSync(join(DATA_DIR, "projects", lifeId, "brain.db"), { readOnly: true })
+  try {
+    const sym = db.prepare("SELECT time_updated FROM brain_symbol WHERE project_id = ? AND name = ?").get(lifeId, "SignatureChanges") as any
+    const note = db.prepare("SELECT time_updated FROM brain_annotation WHERE project_id = ? AND symbol_name = ?").get(lifeId, "SignatureChanges") as any
+    const untouched = db.prepare("SELECT time_updated FROM brain_symbol WHERE project_id = ? AND name = ?").get(lifeId, "StaysPut") as any
+    const untouchedNote = db.prepare("SELECT time_updated FROM brain_annotation WHERE project_id = ? AND symbol_name = ?").get(lifeId, "StaysPut") as any
+    // The symbol timestamp is not evidence of a CHANGE: StaysPut was never edited,
+    // yet its symbol row moved no later than the one that was. So the timestamp
+    // cannot distinguish "changed" from "re-parsed", and a staleness flag keyed on
+    // it would fire on unchanged notes.
+    const timestampCannotDistinguish = untouched != null && untouchedNote != null &&
+      sym != null && note != null && (untouched.time_updated >= note.time_updated)
+    check("LIFE", "SIGNATURE: the symbol timestamp cannot distinguish changed from merely re-parsed, so no staleness field is claimed",
+      timestampCannotDistinguish === true && rowsOf(afterSignature)[0]?.staleness === undefined,
+      { changedSym: sym?.time_updated, untouchedSym: untouched?.time_updated, note_: note?.time_updated, row: rowsOf(afterSignature)[0] })
+  } finally { db.close() }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // PR — the read door trims the path by the WRITE door's rule, and reports the
 //      resolution it measured instead of discarding `matched`.
 //
@@ -776,6 +955,27 @@ async function callWriteHandler(handler: any, args: Record<string, unknown>) {
     const fake = await callReadHandler(handler, { path: "src/does-not-exist.ts" })
     mutated("M10 discarding matched makes UNCHECKED indistinguishable from empty",
       fake.parsed?.pathResolved === null || fake.parsed?.pathResolved === undefined, { pathResolved: fake.parsed?.pathResolved })
+  }
+}
+
+// M11 — the read door's orphan projection matches on the NAME ALONE again (the
+// pre-ANNS-014 rule). Aimed at a property the FIRST pass never covered: the
+// first pass proved orphan marking for a symbol that VANISHED, and the deep
+// gate's store contains 224 vanished-symbol orphans and ZERO moved ones — so
+// that suite is vacuous for this shape and stayed green through the defect.
+{
+  const { handler, missingAnchor } = await plantHandler(HANDLER_SRC_PATH, READ_HANDLER_SOURCE, [
+    ["if (notePath == null) return indexedNames.has(name)", "if (true) return indexedNames.has(name)"],
+  ], dirname(HANDLER_SRC_PATH))
+  if (missingAnchor) check("LIFE", "M11 anchor is present in the read handler", false, missingAnchor)
+  else {
+    const validated = validateToolArguments(readDescriptor as any, { symbol: "MovesAway" }) as Record<string, unknown>
+    const r: any = await handler(validated, lifeCtx)
+    let parsed: any = null
+    try { parsed = JSON.parse(String(r?.content?.[0]?.text ?? "")) } catch {}
+    mutated("M11 a name-only orphan projection reports the MOVED note as live again (ANNS-014)",
+      (parsed?.annotations ?? [])[0]?.symbolIndexed === true,
+      { symbolIndexed: (parsed?.annotations ?? [])[0]?.symbolIndexed })
   }
 }
 

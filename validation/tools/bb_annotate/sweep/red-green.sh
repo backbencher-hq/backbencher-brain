@@ -166,6 +166,18 @@ run_case "verify-read-door.ts (matched discarded)" \
   'const pathResolved = canonical === null ? null : canonical.matched' \
   'const pathResolved = canonical === null ? null : null'
 
+# ── 8b2. ANNS-014 — the orphan projection matches on the NAME ALONE again ───
+# The property the FIRST pass never covered: a symbol that MOVED leaves a note
+# whose name still exists but whose path no longer holds it. The pre-fix rule
+# reported that note live. The deep gate's store cannot reach this shape (224
+# vanished-symbol orphans, 0 moved ones), which is why it stayed green through
+# the defect — the vacuity trap, aimed at deliberately.
+run_case "verify-annotate-sweep.ts (orphan projection is name-only — ANNS-014)" \
+  "BB_DATA_DIR=$ROOT/validation/tools/bb_annotate/sweep/bbdata-sweep npx tsx validation/tools/bb_annotate/sweep/verify-annotate-sweep.ts" \
+  "$READ_HANDLER" \
+  'if (notePath == null) return indexedNames.has(name)' \
+  'if (true) return indexedNames.has(name)'
+
 # ── 8c. the NEW sweep gate's own PR/mutant coverage of the same two properties ─
 run_case "verify-annotate-sweep.ts (path not trimmed on read)" \
   "npx tsx validation/tools/bb_annotate/sweep/verify-annotate-sweep.ts" \

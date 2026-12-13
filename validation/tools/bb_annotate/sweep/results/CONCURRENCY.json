@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate",
+  "property": "concurrent writers keep the one-note-per-(author,location) invariant, report what they replaced, and a held write lock is BOUNDED and declared rather than hanging",
+  "fixture": "validation/tools/bb_annotate/sweep/fixtures/lifecycle",
+  "loadAverageAtMeasurement": ["12.20 12.23 9.95", "10.17 11.18 9.92", "9.89 11.63 9.87"],
+
+  "sameLocationRace": {
+    "writers": 8,
+    "command": "8 concurrent `node bin/bb tool bb_annotate` on symbol=Race path=src/life.ts",
+    "rowsInStoreAfter": 1,
+    "invariantHeld": "exactly ONE row — the unique index over (project, symbol, author_class, COALESCE(symbol_path,'')) held under contention",
+    "exitCodes": [0, 0, 0, 0, 0, 0, 0, 0],
+    "allReportedStored": true,
+    "replacedReportedBy": "7 of 8 writers (the first had no prior note to replace)",
+    "verdict": "PASS — no duplicate row, no lost invariant, and a replacement is never silent"
+  },
+  "differentPathsRace": {
+    "note": "a note on the same symbol at a DIFFERENT path is a different location by construction and must not overwrite",
+    "rowsForSharedAcrossTwoPaths": 2,
+    "verdict": "PASS — distinct locations stay distinct"
+  },
+
+  "heldWriteLock": {
+    "howHeld": "a second process ran `BEGIN IMMEDIATE` and held it",
+    "declaredBusyTimeout": "busy_timeout = 5000 (src/storage/db.node.ts:30)",
+    "measuredPerStatement": { "a plain SELECT under the lock": "13 ms (unaffected — WAL)", "an INSERT under the lock": "threw `database is locked` after 5017 ms" },
+    "measuredWholeToolCall": [
+      { "trial": 1, "exitCode": 1, "elapsedMs": 22195, "message": "error: database is locked" },
+      { "trial": 2, "exitCode": 1, "elapsedMs": 21765, "message": "error: database is locked" },
+      { "trial": 3, "exitCode": 1, "elapsedMs": 22397, "message": "error: database is locked" }
+    ],
+    "answeredTheQuestionTheBriefAsked": "BOUNDED, NOT A HANG — an orphaned writer holding this store does NOT wedge the annotation tool: the call fails in ~22 s with a message, it does not block forever",
+    "why22SecondsRatherThan5": "the open path performs additive migrations (each its own write) BEFORE the annotation insert, so a held write lock is waited out once per write attempt; ~4 write attempts x ~5 s busy_timeout",
+    "isItDeclared": false,
+    "recordedAsObservation": "the failure is a bare `error: database is locked` with no annotation-tool vocabulary and no statement that the lock is held elsewhere; neither docs/BB_ANNOTATE.md nor the descriptor mentions lock behaviour. FILED as ANNT-010 rather than left implicit",
+    "readSideUnaffected": "bb_annotations answered in 1723 ms under the same held write lock — WAL lets readers continue"
+  },
+  "generatedAt": "2026-12-13T03:44:00-05:00"
+}

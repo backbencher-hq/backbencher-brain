@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate",
+  "property": "the declared body bound is counted in CODE POINTS, and the REJECTION side is exact at a mixed astral+ASCII boundary — an off-by-one at a surrogate pair is the failure mode one measurement can miss",
+  "method": "bodies built by cycling three characters (astral '😀' = 2 UTF-16 units, ASCII 'a', BMP non-ASCII 'é') so surrogate pairs interleave with single-unit characters; driven through the REAL handler with MCP argument validation",
+  "measured": [
+    { "codePoints": 1998, "utf16Units": 2664, "isError": false, "stored": true, "storedCodePoints": 1998 },
+    { "codePoints": 1999, "utf16Units": 2666, "isError": false, "stored": true, "storedCodePoints": 1999 },
+    { "codePoints": 2000, "utf16Units": 2667, "isError": false, "stored": true, "storedCodePoints": 2000 },
+    { "codePoints": 2001, "utf16Units": 2668, "isError": true, "stored": false, "message": "bb_annotate: body exceeds the declared limit of 2000 chars (got 2001) — declared refusal, not silent truncation" },
+    { "codePoints": 2002, "utf16Units": 2670, "isError": true, "stored": false, "message": "bb_annotate: body exceeds the declared limit of 2000 chars (got 2002) — declared refusal, not silent truncation" }
+  ],
+  "conclusion": "the boundary is EXACT at 2000 code points with mixed astral+ASCII content: 2000 accepted and stored at 2000 code points (2667 UTF-16 units — more than 2000, which a naive .length bound would have refused), 2001 refused. No surrogate-pair off-by-one.",
+  "cliNote": "driving the same 2000-code-point body through `node bin/bb tool ... --args '<json>'` fails BEFORE the tool runs (node:internal/modules/esm/resolve) because the JSON exceeds the argv length limit — a harness limit, not a tool defect, and the reason this leg was measured through the handler",
+  "generatedAt": "2026-12-13T03:42:00-05:00"
+}

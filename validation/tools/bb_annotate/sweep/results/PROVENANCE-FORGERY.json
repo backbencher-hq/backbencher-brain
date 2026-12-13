@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_annotate",
+  "property": "author_class cannot be forged through the arguments; a tool write always lands 'agent'",
+  "attempts": [
+    { "argument": "authorClass: 'human'", "exitCode": 1, "refusal": "error: bb_annotate: unknown or irrelevant options: authorClass — accepted options: symbol, body, path, toolIdentity", "wroteRow": false },
+    { "argument": "author_class: 'human'", "exitCode": 1, "refusal": "error: bb_annotate: unknown or irrelevant options: author_class", "wroteRow": false },
+    { "argument": "author: 'human'", "exitCode": 1, "refusal": "error: bb_annotate: unknown or irrelevant options: author", "wroteRow": false },
+    { "argument": "provenance: { author_class: 'human' }", "exitCode": 1, "refusal": "error: bb_annotate: unknown or irrelevant options: provenance", "wroteRow": false },
+    { "argument": "toolIdentity: 'human'", "exitCode": 0, "refusal": null, "wroteRow": true, "storedAuthorClass": "agent", "note": "the label is recorded verbatim — that is its contract — but it does NOT change the enforced author_class" }
+  ],
+  "storeCheck": {
+    "distinctAuthorClassValues": ["agent"],
+    "forgedRows": 0,
+    "verdict": "PASS — every row in the store is 'agent'; no argument path writes any other value"
+  },
+  "generatedAt": "2026-12-13T03:43:00-05:00"
+}

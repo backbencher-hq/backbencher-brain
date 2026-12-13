@@ -18,3 +18,8 @@ sweep/project-src/
 sweep/scratch/
 sweep/.backup/
 bbdata-gate/
+
+# the lifecycle fixture's index (rename/move/meaning-change measurements). The
+# SOURCE fixture under sweep/fixtures/ IS committed — it is the test input the
+# LIFE suite rewrites and re-indexes — but the store it builds is rebuildable.
+sweep/bbdata-life/

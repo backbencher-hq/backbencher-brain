@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_visualize (reading the annotation overlay written by bb_annotate)",
+  "property": "the overlay attaches a note by NAME **and** PATH, never by name alone, and COUNTS a note that names a symbol of the scope at another path rather than dropping it silently",
+  "fixture": "validation/tools/bb_annotate/fixtures/multi (Shared is declared in src/app.ts AND src/other.ts)",
+  "command": "BB_NO_AUTO_REFRESH=1 BB_DATA_DIR=<writable> node bin/bb tool bb_visualize --dir <fixture> --args '{\"scope\":\"project\",\"format\":\"json\"}'",
+  "overlay": {
+    "notes": 4,
+    "nodes": 4,
+    "notesOnOtherPaths": 1,
+    "capped": false,
+    "rule": "notes are matched to a returned symbol by NAME and PATH, never by name alone: a note whose path matches no returned symbol is counted on notesOnOtherPaths instead of being attached to a same-named symbol elsewhere"
+  },
+  "direction1_attachesTheRightCopy": [
+    { "note": "COLLISION-NOTE-FOR-COPY-A", "storedPath": "src/app.ts", "attachedToNodeFile": "src/app.ts", "correct": true },
+    { "note": "COLLISION-NOTE-FOR-COPY-B", "storedPath": "src/other.ts", "attachedToNodeFile": "src/other.ts", "correct": true }
+  ],
+  "direction2_countsTheUnattached": {
+    "note": "note about the wrong file's copy (symbol OnlyHere, written against src/other.ts)",
+    "groundTruth": "OnlyHere is declared ONLY in src/app.ts; the note names src/other.ts",
+    "observed": "notesOnOtherPaths: 1 — counted, NOT attached to the same-named symbol elsewhere, and NOT silently dropped"
+  },
+  "verdict": "PASS in both directions: every attached note lands on the node whose file matches its stored path, and the one note that matches no returned symbol at its path appears in a published COUNTER rather than vanishing",
+  "generatedAt": "2026-12-13T03:40:00-05:00"
+}

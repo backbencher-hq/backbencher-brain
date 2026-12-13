@@ -81,6 +81,15 @@ mutant in: src/mcp/tools/bb_annotations/handler.ts
 RESULT|verify-read-door.ts (matched discarded)|red=1|green=0
 
 ════════════════════════════════════════════════════════════════════
+GATE: verify-annotate-sweep.ts (orphan projection is name-only — ANNS-014)
+mutant in: src/mcp/tools/bb_annotations/handler.ts
+  -if (notePath == null) return indexedNames.has(name)
+  +if (true) return indexedNames.has(name)
+  RED   exit=1
+  GREEN exit=0  (file restored)
+RESULT|verify-annotate-sweep.ts (orphan projection is name-only — ANNS-014)|red=1|green=0
+
+════════════════════════════════════════════════════════════════════
 GATE: verify-annotate-sweep.ts (path not trimmed on read)
 mutant in: src/mcp/tools/bb_annotations/handler.ts
   -? null : String(args.path).trim()
@@ -90,4 +99,4 @@ mutant in: src/mcp/tools/bb_annotations/handler.ts
 RESULT|verify-annotate-sweep.ts (path not trimmed on read)|red=1|green=0
 
 ════════════════════════════════════════════════════════════════════
-BATTERY: 10 gate(s) exercised, 0 blind, 0 that never reached green
+BATTERY: 11 gate(s) exercised, 0 blind, 0 that never reached green

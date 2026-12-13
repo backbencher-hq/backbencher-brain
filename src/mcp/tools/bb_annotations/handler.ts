@@ -239,25 +239,72 @@ export const handler: ToolHandler = async (args, { projectId }) => {
   // distinguish a short page from a complete one.
   const totalCountIfKnown = (raw.prepare(`SELECT COUNT(*) AS c FROM brain_annotation WHERE ${where}`).get(...params) as any).c
   const truncated = totalCountIfKnown > rows.length
-  // ANNT-003: an ORPHANED note (its symbol has since been deleted or renamed)
-  // survives in the store by design — an annotation is an opinion, not an index
-  // fact — but the project-wide listing used to publish `symbolIndexed` at the
-  // ANSWER level only (always `null` there), so an orphan was indistinguishable
-  // from a live note in the one listing a human would scan. The per-symbol read
-  // already declared it. Projected per ROW here, from ONE query over the names
-  // this page actually carries — O(page), not O(notes), and read-only.
+  // ANNT-003 / ANNS-014: an ORPHANED note (its symbol has since been deleted or
+  // renamed) survives in the store by design — an annotation is an opinion, not
+  // an index fact — but the project-wide listing used to publish `symbolIndexed`
+  // at the ANSWER level only (always `null` there), so an orphan was
+  // indistinguishable from a live note in the one listing a human would scan.
+  // The per-symbol read already declared it. Projected per ROW here, from ONE
+  // query over the addresses this page actually carries — O(page), not O(notes),
+  // and read-only.
+  //
+  // ANNS-014: the projection used to match on the NAME ALONE. A note is keyed by
+  // (name, path), and those are two independent facts, so a name match says only
+  // that SOME copy of the name still exists — not that the copy this note was
+  // written against does. Measured: a symbol moved from `src/life.ts` to
+  // `src/moved/away.ts` left the note reporting `symbolIndexed: true` while the
+  // index held ZERO copies at the note's path and no editor surface rendered it,
+  // and `orphanedCount` stayed 0 — so the listing presented a dead note as live
+  // and said there were no orphans. The projection now carries the note's own
+  // path alongside its name, and a note is "indexed" only when that JOIN
+  // succeeds: by name AND (path, or no path for a name-level note).
+  //
+  // This is the same rule `bb_visualize`'s overlay already applied ("matched by
+  // name AND path, never by name alone"), which is why that surface counted the
+  // same note on `notesOnOtherPaths` instead of attaching it.
   const pageNames = [...new Set(rows.map((row) => String(row.symbol_name)).filter((name) => name.length > 0))]
+  const indexedAddresses = new Set<string>()
   const indexedNames = new Set<string>()
   if (pageNames.length > 0) {
     const placeholders = pageNames.map(() => "?").join(",")
-    const indexedRows = raw.prepare(
-      `SELECT name AS n FROM brain_symbol WHERE project_id = ? AND name IN (${placeholders})
+    // Every (name-or-qualified-name, path) pair the index holds for this page's
+    // names, in ONE query. `symbol_path` is nullable, so a NULL path is encoded
+    // as the empty string on BOTH sides of the comparison — the same COALESCE
+    // rule the store's own unique index uses, so a name-level note compares
+    // against a name-level address rather than against every file.
+    const addressRows = raw.prepare(
+      `SELECT s.name AS n, COALESCE(f.relative_path, '') AS p FROM brain_symbol s LEFT JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND s.name IN (${placeholders})
        UNION
-       SELECT qualified_name AS n FROM brain_symbol WHERE project_id = ? AND qualified_name IN (${placeholders})`,
-    ).all(projectId, ...pageNames, projectId, ...pageNames) as Array<{ n: string | null }>
-    for (const row of indexedRows) if (typeof row.n === "string" && row.n.length > 0) indexedNames.add(row.n)
+       SELECT s.qualified_name AS n, COALESCE(f.relative_path, '') AS p FROM brain_symbol s LEFT JOIN brain_file f ON f.id = s.file_id
+        WHERE s.project_id = ? AND s.qualified_name IN (${placeholders})`,
+    ).all(projectId, ...pageNames, projectId, ...pageNames) as Array<{ n: string | null; p: string | null }>
+    for (const row of addressRows) {
+      if (typeof row.n !== "string" || row.n.length === 0) continue
+      indexedAddresses.add(`${row.n}\u0000${row.p ?? ""}`)
+      // The same query yields the name set, so "is this name indexed at all" costs
+      // no second round trip.
+      indexedNames.add(row.n)
+    }
   }
-  const annotations = rows.map((row) => ({ ...row, symbolIndexed: indexedNames.has(String(row.symbol_name)) }))
+  // A note is live when the ADDRESS it was written against is in the index. The
+  // two shapes are different claims and must not be conflated:
+  //   * a FILE-SCOPED note (path set) claims "this file's copy of the name" — so
+  //     it is live only when the name is indexed IN THAT FILE. A symbol that
+  //     moved elsewhere leaves this note stranded, which is the ANNS-014 defect.
+  //   * a NAME-LEVEL note (path NULL) claims only "the name", with no file claim
+  //     at all — so it is live when the name is indexed ANYWHERE. Requiring a
+  //     NULL-path address would mark every name-level note orphaned the moment
+  //     the index stores a real path for the name, which is always.
+  const isLive = (noteName: unknown, notePath: unknown): boolean => {
+    const name = String(noteName)
+    if (notePath == null) return indexedNames.has(name)
+    return indexedAddresses.has(`${name}\u0000${String(notePath)}`)
+  }
+  const annotations = rows.map((row) => ({
+    ...row,
+    symbolIndexed: isLive(row.symbol_name, row.symbol_path),
+  }))
   const orphanedCount = annotations.filter((row) => row.symbolIndexed === false).length
   return textResult(JSON.stringify({
     symbol,

@@ -56,7 +56,7 @@ Read annotations for a symbol, one file's copy of a symbol (optional `path`), or
 - `symbolIndexed` says whether the requested spelling named an indexed symbol; a spelling the index does not publish falls back to the literal stored name, so a note written under an arbitrary name is still findable
 - `storeAbsent` is true when the project has no annotation store yet: the answer is a declared absence and the read created nothing
 - `pathResolved` says whether the requested `path` resolved to an indexed file (null when no path was given, and null when there is no store to ask). When it is false the answer carries a `pathWarning` and its absence note reports the path as UNCHECKED rather than shown to be empty, because the store is keyed by the index's own relative path
-- `symbolIndexed` is published PER ROW as well as for the request, so a listing distinguishes a live note from an ORPHAN whose symbol was deleted or renamed; `orphanedCount` states how many returned rows are orphans
+- `symbolIndexed` is published PER ROW as well as for the request, so a listing distinguishes a live note from an ORPHAN whose symbol was deleted or renamed; `orphanedCount` states how many returned rows are orphans. The per-row flag checks the note's ADDRESS, not just its name: a file-scoped note is live only when its symbol is indexed IN THAT FILE, so a symbol that MOVED elsewhere leaves the note orphaned rather than reported live; a name-level note (no path) is live when the name is indexed anywhere, which is exactly what such a note claims
 - Declared-absent result when none exist — absence is never an error
 
 ## Examples
