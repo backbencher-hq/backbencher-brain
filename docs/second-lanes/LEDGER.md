@@ -24,7 +24,7 @@ per-language number.
 | lua | 2 | none | not started | **UNMEASURED** | no store |
 | julia | 2 | none | not started | **UNMEASURED** | no store |
 | objective-c | 3 | none | not started | **UNMEASURED** | no store, and 0 fixtures in the fleet |
-| scala | 3 | `.tmp-small-langs/bb-data-scala` (unknown state) | not started | **UNMEASURED** | store state unverified; `scala3` corpus is 18,446 files |
+| scala | 3 | `.tmp-small-langs/bb-data-scala` (281/281, complete, quick_check ok) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 4,962 GAP, **96% stdlib** (§1.15); blocked on the same external-flag decision as S2-30 |
 
 `UNMEASURED` is used deliberately and is not `0`. A language with no store has no number, and writing
 `0` there is the fabrication this ledger exists to prevent.
@@ -135,6 +135,52 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.15 SCALA'S STORE WAS NOT UNVERIFIED — IT EXISTS, AND ITS GAP IS 96% STDLIB (2026-12-13)
+
+The ledger carried scala as "store state unverified" since founding (`S2-10`). A store **does** exist at
+`.tmp-small-langs/bb-data-scala` — 281/281 files, `status: complete`, `quick_check: ok`, and the
+instrument's contract closes on both arms:
+
+```
+edges 19,588 = resolved 13,956 + external 647 + by_design 23 + gap 4,962
+coverage 73.7%   (denominator 18,941)
+COVERAGE      281 of 18,446 files = 1.5% of the scala3 corpus
+```
+
+**The 73.7% is a figure about a 1.5% slice and is NOT quotable as scala's coverage.** This is `R11` in the
+exact form the plan wrote it for: the store says `complete` and `indexed_files: 281`, which is TRUE of the
+store and says nothing about the corpus. Publishing it beside the other lanes' rates — each measured over
+a saturated window — would be the same error as php's 13.4%, one level up.
+
+What IS quotable from this store is the **composition** of its GAP (below), because that is a fact about
+the rows present rather than a rate over a population.
+
+P1 census closes at 4,962 (`symbol-scoped 4,175 + file-level 787`) and reports 4,666 unexplained — **94%,
+which is not a cause, it is a placeholder.** Opening it produced the finding:
+
+| measurement | result |
+|---|---|
+| targets declared **anywhere in the store** | **0 of 4,175** |
+| unbound `calls` declared in the **same file** | **0 of 1,682** |
+| distinct unbound call targets naming a project declaration | **1** |
+| top unbound call targets | `equal` 498 · `map` 125 · `flatMap` 50 · `assert` 47 · `setHeader` 38 · `when` 18 · `thenReturn` 15 |
+
+Those are JUnit/Mockito/scala-library calls. **The scala GAP is 96% standard library**, i.e. the same
+defect class as `S2-30` — external references that were never flagged — and not a resolver failure. Of the
+1,792 test-code rows among them, 1,792 are the `assert`/`when`/`equalTo` population.
+
+**Two of my own readings were wrong and are recorded so they are not repeated:**
+
+1. `declaredOn` looked like a file path that could resolve 1,546 rows. It is a **grammar node type**
+   (`function_definition`, `parameter`, `field_expression`). Measured, then discarded.
+2. I first read `isTestCode` as the discriminator that closes the bucket. It does not: it labels the row's
+   context, not its target's externality.
+
+**What this changes.** scala moves from `UNMEASURED` to **POPULATION-NOT-QUOTABLE with a measured cause**,
+and its remaining work is the **same fix as `S2-30`** — flag the externals — which is why that escalation is
+the highest-value outstanding decision in this workstream: it now blocks solidity (1,290), scala (4,666)
+and the haskell/powershell lanes together.
 
 ### 1.14 THE FIRST P3 ORACLE IN THIS WORKSTREAM — objective-c, adjudicated by clang (2026-12-13)
 
@@ -637,7 +683,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-7` | solidity | The two receiver policies (`withdrawn-unproven-receiver`, `terminal-local-binding`) must each be **classified** as *convertible* (typed receiver exists in the AST) or *defensible refusal*, with a written basis per class. | A→B | NOT STARTED |
 | `S2-8` | meta | **Objective-C has 0 fixtures and 0 differential** in the fleet. Its first deliverable is a corpus + oracle, never a coverage number. | A | NOT STARTED |
 | `S2-9` | meta | Differential baseline carries **0** entries for all ten lanes. Nine lanes need an oracle built (clojure has `clj-kondo` available). | B | NOT STARTED |
-| `S2-10` | scala | Corpus is 18,446 `.scala` and the store state is unverified. P0 must state `indexed / admitted` before anything else is claimed. | A | NOT STARTED |
+| `S2-10` | scala | Corpus is 18,446 `.scala`; `COVERAGE` must be stated before any rate. | A | **FIXED** — the store exists and the coverage is now stated: **281 of 18,446 files = 1.5%**, so its 73.7% is a slice figure and is NOT quotable as scala coverage. What is quotable is the GAP composition (§1.15) |
 | `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. | A | **FIXED (code + projection, not yet in a store)** — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
 | `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |

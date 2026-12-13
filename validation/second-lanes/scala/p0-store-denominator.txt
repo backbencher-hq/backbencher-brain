@@ -1,0 +1,22 @@
+== scala
+  edges 19588 = resolved 13956 + external 647 + by_design 23 + residual-policy 0 + gap 4962
+  coverage 73.7%  (denominator 18941)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (4962 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges    5871  resolved    4058  by_design      5  residual    0  GAP   1808
+    references     edges    5070  resolved    3115  by_design     11  residual    0  GAP   1445
+    contains       edges    3946  resolved    3846  by_design      0  residual    0  GAP    100
+    instantiates   edges    1555  resolved     637  by_design      2  residual    0  GAP    912
+    uses           edges     944  resolved     648  by_design      3  residual    0  GAP    293
+    imports        edges     799  resolved     374  by_design      1  residual    0  GAP    296
+    exports        edges     566  resolved     565  by_design      1  residual    0  GAP      0
+    extends        edges     383  resolved     311  by_design      0  residual    0  GAP     56
+    overrides      edges     248  resolved     248  by_design      0  residual    0  GAP      0
+    mixes_in       edges     134  resolved     104  by_design      0  residual    0  GAP     30
+    decorates      edges      46  resolved      25  by_design      0  residual    0  GAP     21
+    implements     edges      26  resolved      25  by_design      0  residual    0  GAP      1
+
+store: {"status":"complete","totalFiles":281,"indexedFiles":281,"totalRelationships":19834,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 2304
+unattributed (no source symbol, no language claims them): 2304
+CONTRACT CLOSES — buckets sum, both arms agree

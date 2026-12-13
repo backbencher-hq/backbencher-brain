@@ -1,0 +1,7 @@
+== scala P1 fault census
+  GAP population 4962 (symbol-scoped 4175 + file-level 787)
+  causes sum to 4962 -> CLOSES
+    unexplained                     4666  94.0%
+      basis: no discriminator in metadata; needs a code read
+    import-no-target                 296  6.0%
+      basis: an `imports` row whose specifier was resolved to a project file by the analyzer (metadata.importProjectFile) but never bound to that file's module symbol
