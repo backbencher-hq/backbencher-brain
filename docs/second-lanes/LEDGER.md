@@ -136,6 +136,38 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.35 AN R2 VIOLATION OF MINE — I deleted the store that backed a committed number (2026-12-13)
+
+Reaching for clojure's unexplained bucket, the store I meant to open was gone. I had built it at
+`.tmp-s2-clj2` to get a like-for-like A/B, committed the measurement as **`p4-store-after.txt` (GAP 1,864 →
+624)**, and then **deleted the directory in a scratch cleanup**.
+
+The committed evidence survives; the store behind it does not. Re-derivable would mean re-indexing
+`.corpus3/clojure-clojurescript` and getting 624 again. **`R2` says a count has a command that re-derives
+it, and for this number that command no longer exists.** The two clojure stores still on disk are BOTH
+pre-fix and report **gap 1,864** and **gap 147** — neither is the one the ledger quotes.
+
+**What this is not:** the fix itself is not in doubt. `S2-11`'s policy stamp is in the source, the
+like-for-like A/B was run with the same 382 files before and after, and edges agreed within 2. What is
+mislaid is the ARTIFACT, not the finding.
+
+**What it costs:** clojure's criterion 1 ("contract closes on a re-run the lead executed") now rests on a
+transcript of a run whose store is gone, which is exactly the kind of claim this workstream refuses from
+other people. Until it is re-indexed the honest label is **PROJECTION-BACKED-BY-A-DELETED-STORE**.
+
+**Two process rules adopted from this, in the same place the mistake is recorded:**
+
+1. **A store that backs a committed number is EVIDENCE, not scratch.** `.tmp-s2-*` directories were being
+   cleaned as if they were build output. Stores whose numbers appear in the ledger are named here and not
+   deleted:
+   `.tmp-un3/solidity/projects/8d6824…` · `.tmp-s2-graphql/…` · `.tmp-s2-protobuf/…` · `.tmp-small-langs/bb-data-scala/…`
+2. **Before cleaning any directory, check whether a committed evidence file cites it.** The cleanup that
+   caused this ran in the same round that committed the number, which is how a store and its claim came
+   apart.
+
+Re-indexing clojure is queued behind the lock; when it runs, the number is re-derived from scratch rather
+than quoted from the transcript.
+
 ### 1.34 GRAPHQL REACHES UNEXPLAINED = 0 — every row is a deliberately-invalid fixture (2026-12-13)
 
 graphql was reported at **8 unexplained**. Opening them by file provenance settles the lane:
@@ -1277,6 +1309,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-48` | **meta (mine)** | **I deleted `.tmp-s2-clj2`, the store backing clojure's committed GAP 624.** The evidence file survives; the store does not, so `R2`'s re-derive command no longer exists. Both surviving clojure stores are pre-fix (1,864 and 147). | A | **RECORDED AS MY DEFECT** — clojure's criterion 1 is now PROJECTION-BACKED-BY-A-DELETED-STORE until re-indexed; every other lane's backing store is listed in §1.35 and protected |
 | `S2-47` | solidity | **The `catch_clause` arm was dead**: it looked for a bare `identifier`, but the grammar puts the name in a `parameter` node. So the `isCaughtError` `references` edge NEVER emitted, and the catch parameter was never a binding — which left 5 assembly reads of `reason` unexplained. | A | **FIXED (code)** — falsifier 3/3, exit 1 with the old lookup. §1.32 |
 | `S2-45` | solidity | **~20 rows were local variables read inside `assembly`** (`arr`, `self`, `retval`, `response`). The binding claim required a ONE-segment path, so the ROOT of `arr.slot` was never claimed — right rule about the leaf, applied to the root. | A | **FIXED (code)** — falsifier 3/3, exit 1 restored; corpus: 1,541 claimed / 709 bare yul reads. §1.29. Store A/B blocked on the lock |
 | `S2-46` | solidity | **42 rows were `address` built-ins** (`balance`, `code`) published as bare PROJECT members, because a cast wraps the global and the guard did not recognise the cast node. | A | **FIXED (code)** — falsifier 4/4 with a control; exit 1 without the guard. The 26 remaining are `viaObject` reads on address-typed variables and are correct. §1.30 |
