@@ -496,6 +496,10 @@ const PHP_FRAMEWORK_ORDER: readonly string[] = [
   "PHPUnit",
 ]
 
+/** The only `name` nodes whose VALUE is a path by definition. Used by `phpStaticPathValue` to decide
+ *  whether a bare name may contribute to a concatenated path; every other constant is unknowable. */
+const PHP_MAGIC_PATH_CONSTANTS: ReadonlySet<string> = new Set(["__DIR__", "__FILE__"])
+
 const PHP_PATH_SHAPES: ReadonlySet<string> = new Set([
   "string",
   "encapsed_string",
@@ -527,8 +531,26 @@ function phpStaticPathValue(n: Node): string | undefined {
       const between = n.text.slice(operands[0].endIndex - n.startIndex, operands[1].startIndex - n.startIndex).trim()
       // Only `.` composes a path. Any other operator is not a concatenation.
       if (between !== ".") return undefined
-      const left = phpStaticPathValue(operands[0])
-      const right = phpStaticPathValue(operands[1])
+      // --- A CONSTANT'S NAME IS NOT ITS VALUE, AND A COMPOSITION OF UNKNOWNS IS NOT A PATH --------
+      //
+      // `require_once ROOT_PATH . 'app/vendor_config.php'` (`phpmyadmin/app/constants.php:5`) was
+      // published as `part_of -> "ROOT_PATHapp/vendor_config.php"`. That string names nothing in any
+      // filesystem: it is a constant's SPELLING glued to a string literal. `phpStaticPathValue` returns
+      // `n.text` for a `name`, which is right for the standalone case (the lane has always published
+      // `__DIR__`/`__FILE__` as written) but WRONG as one term of a concatenation, where it must supply
+      // a VALUE and the value of `ROOT_PATH` is not knowable from this file.
+      //
+      // The rule added here is narrow on purpose: in a `.` composition, a bare `name` operand must be a
+      // MAGIC constant (`__DIR__`/`__FILE__`, whose value is a path by definition). Any other constant
+      // makes the whole composition unknowable, so no edge is emitted rather than a fabricated one.
+      // MEASURED on phpmyadmin: `ROOT_PATHapp/...`-shaped targets, 3 sampled in a 300-file window.
+      const isMagicPathConstant = (n: Node): boolean => n.type === "name" && PHP_MAGIC_PATH_CONSTANTS.has(n.text)
+      const operandValue = (n: Node): string | undefined => {
+        if (n.type === "name" && !PHP_MAGIC_PATH_CONSTANTS.has(n.text)) return undefined
+        return phpStaticPathValue(n)
+      }
+      const left = operandValue(operands[0])
+      const right = operandValue(operands[1])
       if (left === undefined || right === undefined) return undefined
       // The path is the CONCATENATION OF THE OPERANDS' VALUES, not the source
       // text of the concatenation. The R10 census (script/m60/target-spelling-

@@ -136,6 +136,43 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.43 PHP: A CONSTANT'S NAME IS NOT ITS VALUE — a fabricated path, found by opening the bucket (2026-12-13)
+
+Splitting php's `bare-name-absent` population surfaced a target that cannot exist:
+
+```
+part_of -> "ROOT_PATHapp/vendor_config.php"     phpmyadmin/app/constants.php:5
+```
+
+from `$vendorConfig = require_once ROOT_PATH . 'app/vendor_config.php';`.
+
+**The cause is a rendering rule applied to a term it does not hold for.** `phpStaticPathValue` returns
+`n.text` for a `name` node — correct for the STANDALONE case, because the lane has always published
+`__DIR__`/`__FILE__` as written — and the concatenation arm then composed two operands as if both were
+VALUES. `ROOT_PATH`'s value is not knowable from the file, so the "path" was a constant's SPELLING glued to
+a string literal.
+
+**The fix is narrow on purpose:** inside a `.` composition, a bare `name` operand must be a MAGIC path
+constant (`__DIR__`/`__FILE__`, whose value is a path by definition). Any other constant makes the whole
+composition unknowable, so **no edge is emitted rather than a fabricated one**. The standalone cases are
+untouched.
+
+```
+verify-include-concat.ts: PASS 4/4   (2 are CONTROLS: __DIR__ composition and a plain literal must survive)
+  exit 1 with the fix reverted · exit 0 restored
+corpus (300 files): part_of 3 · constant-glued targets 0
+```
+
+**This is the second fabricated-target class in this lane** (the first was `global\u0000vendorConfig`, which
+turned out to be the documented `BINDING_SEP` claim key and was NOT a defect). The difference between them
+is the point of P1: one is a mechanism the fleet defines, the other is a name that cannot exist anywhere.
+
+**A php measurement correction, recorded rather than buried:** my own cause-split probe reports the
+bare-name population as **16,990** where the earlier structural probe reported **8,698**, because the two
+apply different exclusion rules (this one additionally removes names the file binds locally — `use (...)`
+captures, `foreach` keys, `catch` vars). Both are in the evidence directory; **neither is the lane's
+published number**, and the discrepancy is stated here rather than left for a reader to find.
+
 ### 1.42 TWO LANES CLEARED THEIR SATURATION GATE — erlang 70.8%, julia 56.3% (2026-12-13)
 
 Wave 2's blocking question was never "what is the rate"; it was "is the rate about the language or about the
