@@ -110,9 +110,26 @@ export function applyElixirQualifiedCallRebind(
     .all(projectId) as Array<{ id: string; name: string }>
 
   const leafStmt = rawDb.prepare(
-    `SELECT s.id AS id FROM brain_symbol s
-      WHERE s.file_id = ? AND s.name = ? LIMIT 2`,
+    `SELECT s.id AS id, s.parameters AS parameters FROM brain_symbol s
+      WHERE s.file_id = ? AND s.name = ?`,
   )
+
+  /**
+   * Arity from the store's own parameter list. `null` means unparseable, and an unparseable arity
+   * must NOT be treated as 0 — that would make every zero-arity function match every failed parse.
+   */
+  const arityOf = (parameters: string | null): number | null => {
+    // NULL MEANS NOT RECORDED, NOT ZERO. 42 of 656 elixir function symbols carry no parameter list
+    // (6.4%); treating those as arity 0 made every zero-arity candidate match a row whose arity was
+    // simply unknown, and the falsifier caught 8 rebound rows on exactly that.
+    if (parameters == null) return null
+    try {
+      const parsed = JSON.parse(parameters)
+      return Array.isArray(parsed) ? parsed.length : null
+    } catch {
+      return null
+    }
+  }
   const bind = rawDb.prepare(
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
@@ -132,12 +149,53 @@ export function applyElixirQualifiedCallRebind(
     if (dot <= 0) { out.notQualified++; continue }
     const mod = base.slice(0, dot)
     const leaf = base.slice(dot + 1)
+    const arText = raw.includes("/") ? raw.slice(raw.lastIndexOf("/") + 1) : ""
+    const wanted = /^\d+$/.test(arText) ? Number(arText) : null
     if (!mod || !leaf) { out.notQualified++; continue }
     const fid = modFile.get(mod)
     if (!fid) { out.keptNoModule++; continue }
-    const hits = leafStmt.all(fid, leaf) as Array<{ id: string }>
-    if (hits.length !== 1) { out.keptAmbiguousLeaf++; continue }
-    const ok = bind.run(hits[0].id, fid, hits[0].id, ELIXIR_QUALIFIED_CALL_BASIS, r.id, projectId)
+    const hits = leafStmt.all(fid, leaf) as Array<{ id: string; parameters: string | null }>
+
+    let chosen: string | null = null
+
+    /**
+     * ── A UNIQUE NAME IS NOT A UNIQUE FUNCTION, AND THE FIRST VERSION ASSUMED IT WAS ────────────
+     *
+     * `hits.length === 1` accepted the sole declaration without checking the arity the row states.
+     * Elixir defines one function PER ARITY, so a lone `call` declaration with 1 parameter does not
+     * satisfy a row spelling `call/2` — it is a DIFFERENT function. The falsifier found 43 such rows,
+     * e.g. `Plug.LoggerTest.MyPlug.call/2` bound to a `call/1` declaration.
+     *
+     * The rule is now uniform: when the row states an arity, the chosen declaration must have that
+     * arity, whether there was one candidate or several. A row whose stated arity matches NOTHING is
+     * refused and counted, not bound to the nearest thing.
+     */
+    if (wanted === null) {
+      if (hits.length === 1) chosen = hits[0].id
+    } else if (hits.length >= 1) {
+      /**
+       * ── ELIXIR IDENTIFIES A FUNCTION BY (name, ARITY), NOT BY NAME ────────────────────────────
+       *
+       * `send_resp/1` and `send_resp/3` are DIFFERENT functions in `lib/plug/conn.ex`, and so are
+       * `read_part_body/2` and `read_part_body/8`. Bare-name uniqueness therefore cannot settle
+       * them and reports them ambiguous — but the row carries the arity (`Module.fun/3`) and the
+       * store carries the declaration's parameter list, so the arity is decidable without touching
+       * source.
+       *
+       * MEASURED on the plug store: of the 124 rows still in the GAP after the module pass, this
+       * refinement settles every row whose module resolves and whose arity matches exactly one
+       * declaration — `Plug.Conn.send_resp/3` (2 candidates, 1 arity match),
+       * `Plug.Conn.read_part_body/2` (2 candidates, 1 match),
+       * `Plug.Conn.WrapperError.reraise/4` (3 candidates, 1 match).
+       *
+       * A row whose arity matches TWO declarations is still refused: Elixir permits clause-per-arity
+       * definitions and guessing between them would be the arbitrary pick this campaign removes.
+       */
+      const exact = hits.filter((h) => arityOf(h.parameters) === wanted)
+      if (exact.length === 1) chosen = exact[0].id
+    }
+    if (!chosen) { out.keptAmbiguousLeaf++; continue }
+    const ok = bind.run(chosen, fid, chosen, ELIXIR_QUALIFIED_CALL_BASIS, r.id, projectId)
     if (Number(ok?.changes ?? 0) > 0) out.rebound++
   }
   return out
