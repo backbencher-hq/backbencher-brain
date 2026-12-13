@@ -1,0 +1,11 @@
+unexplained rows: 8
+  FIXTURE  generate/testdata/errors/InvalidSchemaWithBuiltins.schema.graphql:3  ->  "Bogus"
+  FIXTURE  generate/testdata/errors/InvalidSchemaWithoutBuiltins.schema.graphql:3  ->  "Bogus"
+  FIXTURE  generate/testdata/parsing-errors/fragments.graphql:2  ->  "$varMissingDollar"
+  FIXTURE  generate/testdata/parsing/fragments.graphql:9  ->  "MyType.myFragmentField"
+  FIXTURE  generate/testdata/parsing/fragments.graphql:14  ->  "MyType.myFragmentField"
+  FIXTURE  generate/testdata/parsing/fragments.graphql:18  ->  "MyType.myOtherFragmentField"
+  FIXTURE  generate/testdata/parsing/fragments.graphql:3  ->  "myOtherField"
+  FIXTURE  generate/testdata/parsing/fragments2.graphql:3  ->  "myOtherField"
+
+in testdata: 8 of 8

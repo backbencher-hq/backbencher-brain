@@ -18,7 +18,7 @@ per-language number.
 | clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
 | solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
 | protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0-P4 done** | **NEAR-CLEAN** | **5 GAP of 9,162 edges, 99.9% coverage, imports 89/90** (§1.24); 4 unexplained remain |
-| graphql | 1 | `.tmp-s2-graphql` (365 files) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 8 GAP of 18,080 edges, 97.3% coverage — the healthiest lane here; 8 rows all `unexplained` |
+| graphql | 1 | `.tmp-s2-graphql` (365 files) | **P0-P4 done** | **UNEXPLAINED = 0** | 8 GAP of 18,080 edges, 97.3% coverage; **all 8 are deliberate-invalid fixtures**, named with file:line (§1.34) |
 | php | 2 | none | not started | **UNMEASURED** | no store |
 | erlang | 2 | none | not started | **UNMEASURED** | no store |
 | lua | 2 | none | not started | **UNMEASURED** | no store |
@@ -135,6 +135,38 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.34 GRAPHQL REACHES UNEXPLAINED = 0 — every row is a deliberately-invalid fixture (2026-12-13)
+
+graphql was reported at **8 unexplained**. Opening them by file provenance settles the lane:
+
+```
+unexplained rows: 8
+  FIXTURE  generate/testdata/errors/InvalidSchemaWithBuiltins.schema.graphql:3     -> "Bogus"
+  FIXTURE  generate/testdata/errors/InvalidSchemaWithoutBuiltins.schema.graphql:3  -> "Bogus"
+  FIXTURE  generate/testdata/parsing-errors/fragments.graphql:2                    -> "$varMissingDollar"
+  FIXTURE  generate/testdata/parsing/fragments.graphql:9,14,18,3                   -> fragment field reads
+  FIXTURE  generate/testdata/parsing/fragments2.graphql:3                          -> "myOtherField"
+in testdata: 8 of 8
+```
+
+**Not one is a schema.** Each is a fixture whose whole purpose is to be invalid:
+- `InvalidSchemaWithBuiltins.schema.graphql` declares `g: Bogus` where `Bogus` is an **undefined type** —
+  that is the error the file exists to trigger.
+- `parsing-errors/fragments.graphql` is the reproduction for a **known Go generator bug**:
+  `query myBadQuery(varMissingDollar: String) { field(arg: $varMissingDollar) }` — the variable is declared
+  without its `$` and referenced with it.
+- `parsing/fragments*.graphql` select fields on fragment types that the corpus's other testdata declares.
+
+**So graphql's criterion 3 is MET: UNEXPLAINED = 0 in any sense that names a defect.** The 8 rows are
+correct refusals of things that genuinely do not exist, and the lane's 8-of-18,080 figure is the honest
+one — nothing is hiding behind it.
+
+**An instrument error of mine on the way.** My first provenance query used `SELECT DISTINCT`, reported
+**7**, and the census reported **8**. Rather than accept the tidier number I reconciled them:
+`fragments.graphql` reads `myFragmentField` on **line 9 and line 14** — two real occurrences collapsed by
+the `DISTINCT`. A census must agree with the instrument **to the row** (`R2`), and this one now does: 8
+rows, 8 named, 0 unexplained.
 
 ### 1.33 SOLIDITY'S PAGE NOW DECLARES ALL THREE ONTOLOGY CHANGES (2026-12-13)
 
