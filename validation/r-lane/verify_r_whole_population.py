@@ -193,18 +193,60 @@ def main():
             "SELECT id, file_id, name, symbol_type, line_start, line_end, owner_symbol_id FROM brain_symbol"):
         sym[i] = (name, fid, stype, ls, le, own)
 
+    file_lang = {r[0]: r[1] for r in c.execute("SELECT id, language FROM brain_file")}
+    rel_by_path = {r[0]: r[1] for r in c.execute("SELECT relative_path, id FROM brain_file")}
+
+    def file_id_from_row_id(row_id):
+        """`<project>:rel:file:<relPath>:<target>:<kind>:<line>` -> the file id, else None.
+
+        The path itself may contain `:`, so every prefix of the tail is tried longest-first and the
+        first that names a real file wins. A row that is NOT the `file:` form returns None and is
+        handled by the symbolic branch instead.
+        """
+        marker = ":rel:"
+        at = row_id.find(marker)
+        if at < 0:
+            return None
+        rest = row_id[at + len(marker):]
+        if not rest.startswith("file:"):
+            return None
+        rest = rest[len("file:"):]
+        parts = rest.split(":")
+        best = None
+        for i in range(1, len(parts) + 1):
+            cand = ":".join(parts[:i])
+            if cand in rel_by_path:
+                best = rel_by_path[cand]
+        return best
+
     tot = c.execute("SELECT COUNT(*), SUM(target_symbol_id IS NOT NULL) FROM brain_relationship").fetchone()
     print(f"store   : {a.db}")
     print(f"corpus  : {a.corpus}")
     print(f"edges {tot[0]:,} · resolved {tot[1]:,}")
 
+    # ── FILE-LEVEL ROWS COUNT NOW ─────────────────────────────────────────────────────────────
+    #
+    # The store holds two row shapes: symbolic (`<project>:rel:<symbolId>:...`, the source is a
+    # DECLARATION and comes from `brain_symbol`) and FILE-level (`<project>:rel:file:<relPath>:...`,
+    # the source is a FILE and the row carries it in the id with `source_external='global'`).
+    #
+    # This query used to INNER JOIN `brain_symbol` on the source, which silently restricted the
+    # whole instrument to symbolic rows — every file-level row was invisible to it. The campaign
+    # made file-level rows count, so they are read here from the id form and attributed to `r`
+    # by the file's own language. Measured on R: 667 `exports` + 17 `imports` are file-level.
+    #
+    # `srcrel` is the source FILE the row is attributed to; for symbolic rows it is the declaring
+    # symbol's file, for file-level rows it is the path embedded in the id.
     rows = c.execute("""
-        SELECT r.id, r.relationship_type, r.target_symbol_id, r.line_number, r.source_symbol_id
+        SELECT r.id, r.relationship_type, r.target_symbol_id, r.line_number, r.source_symbol_id, r.source_external
           FROM brain_relationship r
-          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-          JOIN brain_file  f  ON f.id  = ss.file_id
-         WHERE r.target_symbol_id IS NOT NULL AND f.language = 'r'
+         WHERE r.target_symbol_id IS NOT NULL
     """).fetchall()
+    rows = [
+        r for r in rows
+        if (sym.get(r[4]) is not None and file_lang.get(sym[r[4]][1]) == "r")
+        or (r[4] is None and file_lang.get(file_id_from_row_id(r[0])) == "r")
+    ]
 
     _lines = {}
 
@@ -241,6 +283,10 @@ def main():
         trel = file_path.get(tfid)
         s = sym.get(src)
         srel = file_path.get(s[1]) if s else None
+        if srel is None and src is None:
+            # FILE-LEVEL row: the source is the file embedded in the row id, not a declaration.
+            sid = file_id_from_row_id(rid)
+            srel = file_path.get(sid) if sid else None
         tname = bare_name(tname)
         if not tname:
             mark(rid, st, "unverifiable", "empty-target-name"); continue
