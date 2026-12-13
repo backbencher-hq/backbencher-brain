@@ -530,7 +530,7 @@ export function applyGoImportPackageDisposition(
               '$.packageDir', ?,
               '$.packageFiles', ?,
               '$.packageExists', 1,
-              '$.packageDispositionNote', 'every file in a package directory is an equally valid candidate for the package name, so binding one of them would be an arbitrary pick among peers presented as a resolution; the metadata carries everything a future imports_package kind would need')
+              '$.packageDispositionNote', ?)
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL`,
   )
 
@@ -552,10 +552,33 @@ export function applyGoImportPackageDisposition(
     // A package directory the store does not hold is NOT this disposition's population: it is an
     // unindexed package, a corpus fact, and calling it a package-arity refusal would be false.
     if (peers === 0) { out.noPackageDir++; continue }
+    /**
+     * ── THE NOTE MUST BE TRUE FOR THE ROW IT IS WRITTEN ON ────────────────────────────────────────
+     *
+     * The first version wrote ONE sentence unconditionally: *"every file in a package directory is an
+     * equally valid candidate for the package name, so binding one of them would be an arbitrary pick
+     * among peers."* On a MULTI-FILE package that is exactly right. On a SINGLE-FILE package it is
+     * FALSE — there are no peers to choose among.
+     *
+     * MEASURED by the go lane and verified on disk: **433 of the 5,119 rows sit on 49 distinct
+     * one-file packages** (`.corpus/nomad/api/contexts/` holds only `contexts.go`;
+     * `helper/testlog/` holds only `testlog.go`). For those the conclusion is still correct — the
+     * target is the PACKAGE, not the declaration — but the STATED REASON was wrong, and it was stored
+     * as evidence on 433 rows.
+     *
+     * That is the defect class this campaign keeps finding, from a third direction: a plausible
+     * statement stored as evidence. It does not move GAP, but a future reader would be told that a
+     * one-file package was rejected for ambiguity when it was rejected for being a package at all.
+     */
+    const note = peers <= 1
+      ? "a go import names a PACKAGE, and this package directory holds a single file whose symbols are all candidates; a package is not a declaration, so binding one of its files would assert a dependency the source does not make"
+      : "every file in a package directory is an equally valid candidate for the package name, so binding one of them would be an arbitrary pick among peers presented as a resolution; the metadata carries everything a future imports_package kind would need"
+
     const ok = dispose.run(
       GO_IMPORT_PACKAGE_DISPOSITION_POLICY,
       pkgDir,
       peers,
+      note,
       r.id,
       projectId,
     )
