@@ -145,8 +145,12 @@ export const JAVA_NEVER_A_DECLARATION: ReadonlySet<string> = new Set(["super", "
 export interface JavaExternalOutcome {
   /** Unbound Java-source rows examined. */
   scanned: number
+  /** Of `scanned`, rows whose SOURCE is a file rather than a declaration (the file-level path). */
+  scannedFileLevel: number
   /** Rows promoted to the EXTERNAL column. */
   external: number
+  /** Of `external`, rows from the file-level emission path. */
+  externalFileLevel: number
   /** Rows promoted to `by_design` by a named refusal. */
   byDesign: number
   /** Rows left because a project symbol carries the target (the key-space guard). */
@@ -222,7 +226,9 @@ export function applyJavaExternalDeclaration(
 ): JavaExternalOutcome {
   const out: JavaExternalOutcome = {
     scanned: 0,
+    scannedFileLevel: 0,
     external: 0,
+    externalFileLevel: 0,
     byDesign: 0,
     projectKeySpace: 0,
     projectPackageSpace: 0,
@@ -264,6 +270,21 @@ export function applyJavaExternalDeclaration(
   // `target_symbol_id IS NULL` makes the pass idempotent AND makes it incapable of changing the
   // contract's `resolved` column. The empty-policy and no-external-marker filters keep it from
   // overwriting a decision another arm already made.
+  //
+  // TWO EMISSION PATHS, ONE PREDICATE. Java publishes relationships from two places: SILHOUETTE
+  // rows whose source is a declaration (`source_symbol_id` is a real symbol) and FILE-LEVEL rows
+  // whose source is the file itself. The census now counts both, and the file-level path carries
+  // almost no policy at all — measured on this store: 42,848 file-level Java rows, 20,426 resolved,
+  // 14,931 external, 0 by_design, 7,491 GAP. The symbol-scoped query alone therefore sees only
+  // part of the lane's externality, which is exactly how a 1,705 GAP was reported for a population
+  // that also held 7,491 undeclared file-level rows.
+  //
+  // A file-level row's source is not a symbol, so the language cannot be established by the
+  // `brain_symbol -> brain_file` join that serves the symbol-scoped half. It is established instead
+  // from the row id, which encodes the source path as
+  // `<projectId>:rel:file:<relPath>:<target>:<kind>:<line>:channel:file-level`. The `%.java:` test
+  // is anchored on the file EXTENSION inside that path, so it cannot match a `.java` fragment of a
+  // target name, and `r.project_id = ?` keeps the whole population inside this project.
   const fileFilter =
     onlySourceFileIds && onlySourceFileIds.length > 0
       ? `AND sf.id IN (${onlySourceFileIds.map(() => "?").join(",")})`
@@ -272,7 +293,8 @@ export function applyJavaExternalDeclaration(
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS rt,
               r.target_external AS te,
-              json_extract(r.metadata, '$.relationshipType') AS mrt
+              json_extract(r.metadata, '$.relationshipType') AS mrt,
+              0 AS file_level
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_file  sf ON sf.id = ss.file_id
@@ -282,9 +304,26 @@ export function applyJavaExternalDeclaration(
           AND COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') = ''
           AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
           AND json_extract(r.metadata, '$.externalReason') IS NULL
-          ${fileFilter}`,
+          ${fileFilter}
+        UNION ALL
+        -- The file-level half. An incremental run has no per-file id to filter on for these rows
+        -- (the source is the file, not a symbol), so they are scanned on every run; they are
+        -- idempotent by the same empty-policy condition as above.
+        SELECT r.id, r.relationship_type, r.target_external,
+               json_extract(r.metadata, '$.relationshipType'),
+               1
+          FROM brain_relationship r
+         WHERE r.project_id = ?
+           AND (r.source_symbol_id IS NULL
+                OR NOT EXISTS (SELECT 1 FROM brain_symbol _s WHERE _s.id = r.source_symbol_id))
+           AND instr(r.id, ':rel:file:') > 0
+           AND r.id LIKE '%.java:%'
+           AND r.target_symbol_id IS NULL
+           AND COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') = ''
+           AND COALESCE(json_extract(r.metadata, '$.isExternalTarget'), 0) <> 1
+           AND json_extract(r.metadata, '$.externalReason') IS NULL`,
     )
-    .all(projectId, ...(fileFilter ? onlySourceFileIds! : [])) as any[]
+    .all(projectId, ...(fileFilter ? onlySourceFileIds! : []), projectId) as any[]
 
   const declareExternal = rawDb.prepare(
     `UPDATE brain_relationship
@@ -314,11 +353,25 @@ export function applyJavaExternalDeclaration(
     "import_declaration",
     "import_declaration_mention",
     "module_requires_mention",
+    // ── THE FILE-LEVEL IMPORT SPELLINGS ─────────────────────────────────────────────────
+    // The file-level emission path names its rows by the Java import FORM rather than the generic
+    // declaration kind, so a pass that matched only `import_declaration` would resolve 0 of the
+    // 39,552 file-level `imports` rows. Measured spellings and counts on this store:
+    //   single_type_import  28,358 · static_member_import  11,102 · import_declaration 80
+    //   module_requires         12
+    // `java_exportable_unit` is deliberately ABSENT: an `exports` row's target is a declaration
+    // this project holds, so import evidence says nothing about it (it is 3,141/3,141 resolved and
+    // carries 0 GAP rows — including it would be a no-op that invites a wrong claim later).
+    "single_type_import",
+    "static_member_import",
+    "module_requires",
   ])
   const TYPE_REF_KINDS = new Set(["cast_target", "class_literal", "instanceof_check"])
 
   for (const r of rows) {
     out.scanned++
+    const isFileLevel = Number(r.file_level ?? 0) === 1
+    if (isFileLevel) out.scannedFileLevel++
     const target = typeof r.te === "string" ? r.te.trim() : ""
     if (target.length === 0) {
       out.noProof++
@@ -392,6 +445,7 @@ export function applyJavaExternalDeclaration(
       )
       if (Number(res?.changes ?? 0) > 0) {
         out.external++
+        if (isFileLevel) out.externalFileLevel++
         bump(JAVA_EXTERNAL_REASONS.primitiveType)
       }
       continue
@@ -422,6 +476,7 @@ export function applyJavaExternalDeclaration(
         )
         if (Number(res?.changes ?? 0) > 0) {
           out.external++
+          if (isFileLevel) out.externalFileLevel++
           bump(JAVA_EXTERNAL_REASONS.importPath)
         }
         continue

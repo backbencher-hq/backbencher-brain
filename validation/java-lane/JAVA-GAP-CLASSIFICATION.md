@@ -132,3 +132,104 @@ Every claimed row keeps `target_symbol_id IS NULL` and carries
 - **No `.tmp-java-lane/bb-ship` corpus was re-indexed end-to-end for this doc**: the pass was applied
   by running the wired function directly against the shipped store, which is the same code path the
   indexer invokes. The store was verified idle (no lock, no index process) before and after.
+
+
+---
+
+# ROUND 2 — THE FILE-LEVEL POPULATION (the other 7,491)
+
+**Added after the census changed** to attribute FILE-LEVEL rows (rows whose source is a file, not a
+declaration) to their language line via the path in the row id. Java gained 42,848 such rows, so
+the lane now measures **804,824 edges** rather than 761,976. My round-1 result (23,394 → 1,705) was
+true for the SYMBOL-SCOPED population; it did not see the file-level half.
+
+## The file-level split, measured
+
+| kind | edges | resolved | external | by_design | GAP |
+|---|---|---|---|---|---|
+| imports | 39,552 | 17,285 | 14,851 | 0 | **7,416** |
+| exports | 3,141 | 3,141 | 0 | 0 | 0 |
+| references | 155 | 0 | 80 | 0 | **75** |
+| **TOTAL** | **42,848** | **20,426** | **14,931** | **0** | **7,491** |
+
+Matches the Lead's figures exactly. **0 by_design** — the file-level path carries almost no policy.
+
+## The decisive test again: 0 of 7,491 name a project symbol
+
+| test | matched |
+|---|---|
+| target is a project symbol's qualified name | **0 of 89 distinct targets** |
+| target is a project symbol's LEAF (case-exact) | **0 of 89** |
+
+Same measured zero as the symbol-scoped half. Not one file-level GAP row was a missed resolution.
+
+## Classification
+
+| class | rows | disposition |
+|---|---|---|
+| import path OUTSIDE the project's package space | 6,567 | **EXTERNAL** |
+| `references` = `import_declaration_mention` off an outside path | 66 | **EXTERNAL** |
+| import path INSIDE the package space (`truth`/`jimfs` prefix collision) | 849 | left in GAP |
+| `annotation` rows with NO import evidence in the file | 9 | left in GAP |
+
+The 6,567 + 66 = **6,633** claimed; 6,632 landed (one row's target was an empty string).
+
+### Why the fix is a WIDENING, not a new rule
+The file-level emission path names its rows by the Java import FORM, not the generic declaration
+kind — measured: `single_type_import` 28,358 · `static_member_import` 11,102 · `import_declaration`
+80 · `module_requires` 12. A pass matching only `import_declaration` resolves **0** of the 39,552
+file-level `imports` rows. The extension adds those spellings and a second SELECT arm
+(`UNION ALL`) that finds file-level rows by the path in the row id, since their source is not a
+symbol and the symbol→file join cannot classify their language.
+
+`java_exportable_unit` is deliberately **absent**: an `exports` row's target is a declaration this
+project holds (3,141/3,141 resolved, 0 GAP), so import evidence says nothing about it.
+
+## Before / after — full lane, symbol-scoped AND file-level
+
+| scope | kind | edges | resolved | external | by_design | GAP |
+|---|---|---|---|---|---|---|
+| file | imports | 39,552 | 17,285 | 14,851 → **21,417** | 0 | 7,416 → **850** |
+| file | exports | 3,141 | 3,141 | 0 | 0 | 0 |
+| file | references | 155 | 0 | 80 → **146** | 0 | 75 → **9** |
+| symbol | references | 276,285 | 83,877 | 155,630 | 35,929 | 849 |
+| symbol | calls | 270,663 | 67,764 | 65,130 | 137,769 | 0 |
+| symbol | contains | 99,383 | 94,119 | 0 | 5,261 | 3 |
+| symbol | imports | 39,380 | 8,490 | 21,252 | 8,789 | 849 |
+| symbol | uses | 28,551 | 15,993 | 3,276 | 9,278 | 4 |
+| symbol | instantiates | 21,262 | 8,438 | 9,236 | 3,588 | 0 |
+| symbol | overrides | 20,180 | 871 | 0 | 19,309 | 0 |
+| symbol | extends | 4,280 | 1,903 | 1,242 | 1,135 | 0 |
+| symbol | implements | 1,939 | 523 | 1,050 | 366 | 0 |
+| symbol | exports | 53 | 53 | 0 | 0 | 0 |
+| **TOTAL** | | **804,824** | **302,457 (unchanged)** | **271,747 → 278,379** | **221,424** | **9,196 → 2,564** |
+
+**Arithmetic closes exactly:** 804,824 = 302,457 + 278,379 + 221,424 + 2,564.
+`resolved` unchanged at 302,457 — the pass is scoped `target_symbol_id IS NULL` throughout.
+
+Run outcome: scanned 9,196 (file-level 7,491) · external 6,632 (all file-level) · by_design 0 ·
+project key space 0 · project package space **2,547** · no proof 17.
+
+> `projectPackageSpace` rose from 1,698 to 2,547 because the file-level `imports` rows add another
+> 849 prefix-collision rows — the same `com.google.common.truth`/`.jimfs` population, now counted at
+> both emission paths. The refusal is identical and the reasoning is unchanged.
+
+## Falsification — the file-level path specifically
+
+| control | planted state | outcome |
+|---|---|---|
+| Guard fires on a file-level claim | planted `com.example.mine.TestCase` (leaf of the 726-row `junit.framework.TestCase`) on a **clean copy** | file-level external 21,417 → 20,691 (**726 held back**, exactly the target's row count), `projectKeySpace` 0 → **726**, GAP 850 → 1,576 |
+| Idempotence | second run on the real store | scanned 2,564 · external **0** · by_design **0** |
+| Persistence | provenance query | **6,632** file-level + 21,689 symbol-scoped rows carry the provenance stamp |
+
+## Remaining GAP: 2,564 = 1,705 symbol-scoped + 859 file-level
+
+- **1,698** symbol-scoped: `com.google.common.truth`/`.jimfs` prefix collision — unchanged, reasoning stands.
+- **7** symbol-scoped: `arguments` on a class-body container name.
+- **850** file-level `imports`: the `truth`/`.jimfs` prefix collision again.
+- **9** file-level `references`: `annotation` rows in `package-info.java` files. They carry **no**
+  import evidence in the store (`brain_import` is empty for those files, and no `imports` row
+  exists for them), so the outside-path proof cannot be stated. A dotted path alone is not enough:
+  `com.google.errorprone.annotations.CheckReturnValue` could be an `Outer.Inner` of a project class,
+  and the package-space guard correctly declines. Left honestly.
+- **1** file-level: a bare JPMS module name (`junit`) from a `module_requires` directive.
