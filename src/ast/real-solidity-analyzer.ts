@@ -327,6 +327,20 @@ const unquote = (text: string): string => {
 const GLOBAL_OBJECTS = new Set(["msg", "block", "tx", "super", "this"])
 
 /**
+ * THE LANGUAGE'S NAMESPACES — objects whose members are BUILT-IN SURFACE, never project members.
+ *
+ * Distinct from `GLOBAL_OBJECTS` because the two answer different questions. A global (`msg`, `block`)
+ * carries FIELDS the language defines. A namespace (`abi`, `type`) carries FUNCTIONS the language
+ * defines, and the namespace NAME itself is not a value at all — `abi.decode(...)` reads no variable.
+ *
+ * MEASURED on the OpenZeppelin store: `uses -> "abi"` (1 row, `SignatureChecker.sol:155`) survived every
+ * other guard because `abi` was absent from `GLOBAL_OBJECTS`, so `abi.decode(...)`'s RECEIVER was
+ * published as a project name. `type(...)` was already handled on its own path; it is listed here so the
+ * two namespace spellings cannot diverge.
+ */
+const NAMESPACE_OBJECTS = new Set(["abi", "type"])
+
+/**
  * The BUILTIN conversion functions that yield an `address` value. A member read off one of these is a
  * member of the LANGUAGE's `address` type (`.balance`, `.code`, `.codehash`, `.transfer`, …), never a
  * project declaration — see `isEngineMemberObject`. Deliberately only these two: widening this set to
@@ -1558,12 +1572,12 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
      */
     const isEngineMemberObject = (object: Node | null): boolean => {
       if (!object) return false
-      if (object.type === "identifier" && GLOBAL_OBJECTS.has(object.text)) return true
+      if (object.type === "identifier" && (GLOBAL_OBJECTS.has(object.text) || NAMESPACE_OBJECTS.has(object.text))) return true
       if (object.type === "meta_type_expression") return true
       if (object.type === "expression" && object.namedChildCount > 0) {
         const c = object.namedChild(0)
         if (c && c.type === "meta_type_expression") return true
-        if (c && c.type === "identifier" && GLOBAL_OBJECTS.has(c.text)) return true
+        if (c && c.type === "identifier" && (GLOBAL_OBJECTS.has(c.text) || NAMESPACE_OBJECTS.has(c.text))) return true
       }
       // --- `address(this).balance` — A CAST IS STILL A GLOBAL (SOL-46, 2026-12-13) ---------------
       //
@@ -2956,6 +2970,12 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `uses -> this` for every occurrence. A global is not a read of
           // anything the file declares.
           if (GLOBAL_OBJECTS.has(node.text)) break
+          // SOL-49 — a NAMESPACE NAME is not a value. `abi.decode(...)` puts a bare `abi` under an
+          // `expression`, so this positional rule published `uses -> "abi"` (measured: 1 row,
+          // `SignatureChecker.sol:155`). The member-object guard above already refuses `abi`/`type` as
+          // RECEIVERS; this is the other end of the same construct, where the namespace name itself is
+          // the identifier. Both are the language's surface, not the project's.
+          if (NAMESPACE_OBJECTS.has(node.text)) break
           // SOL-W8 — a read of a function-scope BINDING (a parameter or a named return) is
           // published with the fleet binding spelling + `localBinding: true`, so the gate can
           // verify the claim in its own column instead of the name-keyed resolver answering with a

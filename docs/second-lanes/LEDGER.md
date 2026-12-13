@@ -136,6 +136,40 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.39 SOLIDITY'S LAST UNEXAMINED ROW NAMED — `abi` is a NAMESPACE, not a value (2026-12-13)
+
+The single row left in solidity's "still unexamined" column was `uses -> "abi"` at
+`SignatureChecker.sol:155`:
+
+```solidity
+abi.decode(result, (bytes32)) == bytes32(IERC7913SignatureVerifier.verify.selector)
+```
+
+`abi` is the LANGUAGE's namespace. `abi.decode(...)` reads no variable — the namespace name is not a value,
+and its members are built-in surface. It survived every existing guard because `GLOBAL_OBJECTS` holds
+`msg`/`block`/`tx`/`super`/`this` and `abi` was never added; the member-object guard did not fire because
+in this construct `abi` is not a receiver, it is the bare identifier.
+
+**Two guards were added and ONE of them does the work** — which I only established by testing, not by
+reading:
+
+| guard | removing it |
+|---|---|
+| `NAMESPACE_OBJECTS` in `isEngineMemberObject` | falsifier stays GREEN |
+| `NAMESPACE_OBJECTS` in the bare-`identifier` read path | falsifier turns RED (1 row returns) |
+
+**My first falsifier passed VACUOUSLY.** It used a synthetic fixture where `abi.decode` inside a `return`
+does not reach the bare-identifier path, so it stayed green with the guard removed — and I only caught that
+by removing each guard in turn and watching for red. A falsifier that cannot go red is not a falsifier, and
+this is the second time this workstream has shipped one before proving it could fail (the lua oracle was
+the first, four versions deep).
+
+The falsifier now anchors on the **measured defect site** (`SignatureChecker.sol`) as well as a fixture, and
+flips red correctly: `exit 1` with the guard removed, `exit 0` restored.
+
+**Corpus regression check: 367 files, 27,025 relationships, `uses -> abi` 0, `uses -> type` 0** — no other
+edge disturbed.
+
 ### 1.38 SOLIDITY GAP 1,296 → 1,095, AND A LOCK VIOLATION OF MINE ON THE WAY (2026-12-13)
 
 Three more root causes landed, each found by opening the previous round's remainder rather than by guessing:
