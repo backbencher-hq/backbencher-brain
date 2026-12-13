@@ -3268,3 +3268,55 @@ when either the 592 rebind, or the 16,734 get a discriminator that can settle th
 ambiguous. Each guard was individually reasonable and each was written for a population narrower than
 the one it ran on. **A chain of correct guards can still produce a wrong total**, and the only way
 this was found is by refusing to accept "coverage fell, move on".
+
+---
+
+## 47. A STALE READ LOOKED LIKE AN INSTRUMENT DEFECT — AND THE LANE WAS RIGHT (2026-12-13)
+
+The javascript lane posted a census (resolved 55,002) and my instrument reported 62,394 for the same
+store. Two numbers, one store, both closing their contracts. I spent four queries hunting an
+instrument defect — the `sf.language = ?` predicate, language casing, the `jsx` split, the
+file-level attribution parser — and found none, because there was none.
+
+**The instrument had been read while the post was mid-write.** Re-running it after the run finished:
+
+```
+javascript  edges 310,349  resolved 55,002 (20.8%)  external 46,212  by-design 186,076  GAP 23,059
+```
+
+which matches the lane's census to the row, and matches my own independent recomputation
+(55,002, computed from raw rows with the instrument's own parser reimplemented).
+
+This is ledger §20 again, from a new angle: **a store mid-write cannot be measured.** What made it
+expensive this time is that the stale read had a plausible shape — a 7,392-row gap in RESOLVED only,
+with edges and GAP unchanged — which reads exactly like a bucketing bug rather than a timing race.
+A discrepancy that looks like a defect costs more to clear than an obvious one.
+
+### What I did NOT do
+
+I did not "fix" the instrument. All four candidates I tested were wrong, and editing a query to chase
+a number it never produced would have introduced the defect I was looking for. The discipline that
+saved this was reproducing 55,002 independently FIRST, which made the instrument's 62,394 the suspect
+rather than the target.
+
+### The lane's re-export finding is the real content
+
+Its honest number is **473, not 4,420** — and it said so unprompted:
+- `specifier-not-internal` fell 3,162 → 1,259 (the workspace specifier NOW resolves — the resolver works)
+- but a workspace import still needs its symbol in the target module's **export surface**, and React
+  rebuilds that surface through re-export chains (`index.experimental.js` doing
+  `export {lazy} from './ReactClient'`) which the current export recovery does not follow
+- 4,297 remaining refusals are namespace imports declined BY DESIGN and are not reachable at all
+
+**It also reported a −135 without netting it out:** 135 bindings were LOST because they had been
+attached by bare-name coincidence to `__tests__/fixtures/*.test.js` files the specifier does not name.
+The resolver is more correct and the net (+657/−135) hides a real behaviour change. That is the
+reporting standard this campaign needs and rarely gets.
+
+### And it confessed a rule breach
+
+It made a 27-line edit to `parallel-indexer.ts` — my file — then reverted it **with
+`git checkout --`, which is banned.** Verified intact: `git status` clean, all five of my markers
+present (`applyProductionToTestRebind`, `applyNonCodeTargetRebind`, `isPackageNamespaceLanguage`).
+Nothing was lost. The method was wrong, it flagged it rather than leaving it for a reflog, and
+`git restore` was the correct tool. Recorded, not punished.
