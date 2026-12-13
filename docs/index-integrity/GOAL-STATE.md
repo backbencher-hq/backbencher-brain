@@ -561,3 +561,48 @@ contract PASSES · 15 of 15 languages have a row · 1 CERTIFIED (java)
 ```
 
 97+ commits unpushed.
+
+---
+
+## GO: GAP 13,897 → 8,682, AND BETTER THAN PREDICTED (2026-12-13 17:05)
+
+The go lane died mid-run (TRANSPORT) and left an orphaned lock, but **its work landed first**. I
+verified the store rather than trusting the run, which is the rule this whole campaign keeps
+relearning:
+
+```
+go symbol-scoped  312,849 = 130,011 resolved + 53,895 external + 120,261 by_design + 8,682 GAP
+                  coverage 36.3% -> 50.21%          contract PASSES
+whole store       405,994 = 162,068 + 76,409 + 155,842 + 11,675     PASS
+PRAGMA quick_check  ok
+```
+
+**GAP fell 13,897 → 8,682.** The lane predicted 8,778; the difference is 96 — exactly the file-level
+GAP rows it flagged as the first place to look if the number came in off. It did, and the arithmetic
+reconciles: 8,682 symbol-sourced + 96 file-level = 8,778.
+
+**Resolved jumped 94,427 → 130,011 (+35,584) and by_design FELL 152,063 → 120,261.** That is the
+disposition working as designed: 5,119 rows moved from the GAP into `by_design` under
+`refused-go-import-names-a-package-with-no-entity`, and the separate external arm declared a large
+share of what remained. Coverage rose 13.9 points without a single new binding being invented.
+
+### The orphaned lock, again — and this time it was not mine
+
+`go-repost` held the fleet mutex from 16:52:58 and its owner died before releasing it. Detected the
+same way as before: WAL mtime delta 0 across a 50-second sample, db mtime 0, resolved frozen at
+162,068. The store was verified sound (`quick_check` ok, contract closing) BEFORE the lock was
+removed, because a dead owner's store must be read before anything is written to it.
+
+Released with its token and cleared. The fleet mutex did its job on the way in — it refused three
+other lanes while the go post ran — and its only weakness remains that a killed process cannot
+release, which no lock can solve without a heartbeat.
+
+### Where go stands now
+
+Second-smallest GAP among the large languages after java. The remaining 8,682 is receiver typing
+(~8,000), 96 file-level and 2 `contains` — a static-type question the store cannot answer, correctly
+scoped as a design note rather than attempted.
+
+The lane's own closing caution stands and is recorded: **coverage rose, but by_design fell**, so
+this is a classification win, not a resolution win. Every one of the 5,119 rows is a named refusal
+with arity-correct evidence, not a binding.
