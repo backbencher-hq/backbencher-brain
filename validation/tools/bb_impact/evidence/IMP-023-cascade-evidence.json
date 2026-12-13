@@ -1,0 +1,134 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "cascade": [
+    {
+      "symbol": "NewBoolParameter",
+      "cascade": {
+        "exact": 75,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {
+        "exact": 75
+      },
+      "memberRows": 0,
+      "unlabelledMemberRows": 0
+    },
+    {
+      "symbol": "NewWiFi",
+      "cascade": {
+        "exact": 33,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {
+        "exact": 33
+      },
+      "memberRows": 0,
+      "unlabelledMemberRows": 0
+    },
+    {
+      "symbol": "Run",
+      "cascade": {
+        "exact": 0,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {},
+      "memberRows": 0,
+      "unlabelledMemberRows": 0
+    },
+    {
+      "symbol": "Start",
+      "cascade": {
+        "exact": 12,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {
+        "exact": 12
+      },
+      "memberRows": 0,
+      "unlabelledMemberRows": 0
+    }
+  ],
+  "evidence": {
+    "checked": 55,
+    "positionVerified": 53,
+    "kindMismatch": [],
+    "samples": [
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewRestAPI",
+        "file": "modules/api_rest/api_rest.go",
+        "line": 114,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "mod.AddParam(session.NewBoolParameter(\"api.rest.websocket\","
+      },
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewArpSpoofer",
+        "file": "modules/arp_spoof/arp_spoof.go",
+        "line": 58,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "mod.AddParam(session.NewBoolParameter(\"arp.spoof.internal\","
+      },
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewC2",
+        "file": "modules/c2/c2.go",
+        "line": 76,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "mod.AddParam(session.NewBoolParameter(\"c2.server.tls\","
+      },
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewCanModule",
+        "file": "modules/can/can.go",
+        "line": 52,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "mod.AddParam(session.NewBoolParameter(\"can.dump.inject\","
+      },
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewDnsProxy",
+        "file": "modules/dns_proxy/dns_proxy.go",
+        "line": 135,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "\"udp\","
+      },
+      {
+        "symbol": "NewBoolParameter",
+        "dependent": "NewDNSSpoofer",
+        "file": "modules/dns_spoof/dns_spoof.go",
+        "line": 65,
+        "relationshipType": "calls",
+        "tier": "usage_contextual",
+        "bridge": null,
+        "confidence": 0.8,
+        "isCrossLanguage": false,
+        "sourceLine": "mod.AddParam(session.NewBoolParameter(\"dns.spoof.all\","
+      }
+    ]
+  }
+}

@@ -92,6 +92,26 @@ const MUTANTS: Mutant[] = [
     expectGateFailIncludes: "plain-language scope statement",
   },
   {
+    // IMP-022. The live defect was a guard testing a reason the engine stopped
+    // emitting, so `provenComplete` could be true on a depth-cut set. Restoring
+    // the dead guard is exactly that defect: the check exists, it is spelled
+    // correctly, and it can never fire.
+    id: "M-S8-depth-guard-dead",
+    defect: "the depth-cap guard tests a truncation reason the engine no longer emits, so a depth-cut answer declares itself complete",
+    file: IMPACT,
+    find: 'reasons.includes("caller-depth-cap-reached") || (result.summary as { depthCapped?: unknown } | undefined)?.depthCapped === true',
+    replace: 'reasons.includes("caller-depth-cap-reached")',
+    expectGateFailIncludes: "never claims its set is proven complete",
+  },
+  {
+    id: "M-S9-depthcapped-not-forwarded",
+    defect: "the engine's depthCapped flag never reaches the payload, so a reader cannot tell depth cut the answer",
+    file: IMPACT,
+    find: "      depthCapped: (summary as { depthCapped?: unknown } | undefined)?.depthCapped === true,",
+    replace: "      depthCapped: false,",
+    expectGateFailIncludes: "publishes the engine's depthCapped flag",
+  },
+  {
     // IMP-021. The pre-fix read forwarded the engine flag straight through, and
     // the engine set it for only three of the bounds — so a walk cut by the
     // FAN-OUT budget published `truncated: true` beside `false`. Freezing the

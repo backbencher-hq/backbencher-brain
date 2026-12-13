@@ -1,0 +1,134 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "rows": [
+    {
+      "symbol": "get",
+      "cascade": {
+        "exact": 25,
+        "member": 30,
+        "rangeFolded": 1
+      },
+      "byVia": {
+        "exact": 25,
+        "member": 30,
+        "range-folded": 1
+      },
+      "memberRows": 31,
+      "unlabelled": 0,
+      "sum": 56,
+      "shown": 56,
+      "samples": [
+        {
+          "name": "showInjectModal",
+          "via": "member",
+          "viaMember": {
+            "name": "readFile",
+            "file": "modules/ui/ui/main.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/main.js",
+            "line": 1131
+          }
+        },
+        {
+          "name": "Ti",
+          "via": "range-folded",
+          "viaMember": {
+            "name": "cj",
+            "file": "modules/ui/ui/assets/openlayers/ol.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/assets/openlayers/ol.js",
+            "line": 192
+          }
+        },
+        {
+          "name": "canActivate",
+          "via": "member",
+          "viaMember": {
+            "name": "Ready",
+            "file": "modules/ui/ui/main.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/main.js",
+            "line": 2732
+          }
+        },
+        {
+          "name": "clear",
+          "via": "member",
+          "viaMember": {
+            "name": "clearEvents",
+            "file": "modules/ui/ui/main.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/main.js",
+            "line": 990
+          }
+        },
+        {
+          "name": "clearEvents",
+          "via": "member",
+          "viaMember": {
+            "name": "eventsNew",
+            "file": "modules/ui/ui/main.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/main.js",
+            "line": 3049
+          }
+        },
+        {
+          "name": "cmd",
+          "via": "member",
+          "viaMember": {
+            "name": "cmd",
+            "file": "modules/ui/ui/main.js"
+          },
+          "callSite": {
+            "kind": "call-site",
+            "file": "modules/ui/ui/main.js",
+            "line": 3178
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "String",
+      "cascade": {
+        "exact": 24,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {
+        "exact": 24
+      },
+      "memberRows": 0,
+      "unlabelled": 0,
+      "sum": 24,
+      "shown": 24,
+      "samples": []
+    },
+    {
+      "symbol": "New",
+      "cascade": {
+        "exact": 78,
+        "member": 0,
+        "rangeFolded": 0
+      },
+      "byVia": {
+        "exact": 78
+      },
+      "memberRows": 0,
+      "unlabelled": 0,
+      "sum": 78,
+      "shown": 78,
+      "samples": []
+    }
+  ]
+}

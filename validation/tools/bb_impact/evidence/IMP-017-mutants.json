@@ -1,7 +1,7 @@
 {
   "baseline": "GREEN",
-  "mutants": 7,
-  "caught": 7,
+  "mutants": 9,
+  "caught": 9,
   "restoredGreen": true,
   "results": [
     {
@@ -47,6 +47,24 @@
       "expectedFailure": "plain-language scope statement",
       "exitCode": 1,
       "matchedFailureLine": "FAIL: G4 ambiguity: a plain-language scope statement rides the summary — null",
+      "red": true
+    },
+    {
+      "id": "M-S8-depth-guard-dead",
+      "defect": "the depth-cap guard tests a truncation reason the engine no longer emits, so a depth-cut answer declares itself complete",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "never claims its set is proven complete",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G8 depth: a depth-capped answer never claims its set is proven complete — depthCapped:true beside countVerification.complete:true on get, String",
+      "red": true
+    },
+    {
+      "id": "M-S9-depthcapped-not-forwarded",
+      "defect": "the engine's depthCapped flag never reaches the payload, so a reader cannot tell depth cut the answer",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "publishes the engine's depthCapped flag",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G8 depth: every answer publishes the engine's depthCapped flag (the live signal, not a dead reason) — no boolean depthCapped on get(reached depth 4/5 with depthCapped=false)",
       "red": true
     },
     {

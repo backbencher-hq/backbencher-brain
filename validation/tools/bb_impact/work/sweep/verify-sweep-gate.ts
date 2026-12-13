@@ -294,6 +294,76 @@ async function main() {
     evidence.lowerBounds = measured
   }
 
+  // ── G8 · A DEPTH-CUT ANSWER MUST NOT CLAIM TO BE COMPLETE (IMP-022) ─────
+  // The engine's `depthCapped` says "I met a node at maxDepth and did not expand
+  // it". `countVerification.complete:true` says "the counting walk measured this
+  // set and it is the whole truth" — but that walk runs under the SAME maxDepth,
+  // so it cannot see past the cap and its agreement was never evidence.
+  // The guard that was supposed to catch this tested for a truncation reason the
+  // engine stopped emitting, so it could never fire. This arm asserts the two
+  // fields never contradict each other, and that `depthCapped` reaches the wire.
+  {
+    const measured: any[] = []
+    const offenders: string[] = []
+    const missingFlag: string[] = []
+    for (const symbol of ["get", "String", "New", "NewBoolParameter"]) {
+      const r = await call({ symbol })
+      if (!r.ok) continue
+      const s = r.payload.summary
+      const t = s.traversal ?? {}
+      measured.push({
+        symbol,
+        depthCapped: t.depthCapped,
+        maxDepth: t.maxDepth,
+        depthReached: t.depthReached,
+        truncated: s.truncated,
+        complete: s.countVerification?.complete,
+        totalCountIfKnown: s.totalCountIfKnown,
+      })
+      // A boolean false is NOT the signal — that is what the mutant publishes.
+      // The hazard has two halves and they need two different checks:
+      //   (a) the flag must AGREE with the engine's own depthCapped, so a hard
+      //       `false` (the mutant) is detectable even when the current corpus
+      //       happens to have no capped root among the sampled names;
+      //   (b) `complete` must never be true beside a cap.
+      // Recording the flag's VALUE and requiring the sampled set to contain a
+      // real `true` is what the vacuity guard below enforces; the check above
+      // then fails on a frozen `false` because the flag no longer matches
+      // `depthReached` running to the declared cap.
+      const reachedCap = typeof t.depthReached === "number" && typeof t.maxDepth === "number" && t.depthReached >= t.maxDepth - 1
+      if (t.depthCapped === true && s.countVerification?.complete === true) offenders.push(symbol)
+      if (typeof t.depthCapped !== "boolean") missingFlag.push(symbol)
+      // (a) A walk that REACHED the last expandable depth with no cap flag is the
+      // contradiction: the engine only withholds expansion there, so either it
+      // expanded (and the depth is not the boundary) or it was capped. A frozen
+      // `false` makes this fire on the measured boundary roots.
+      if (reachedCap && t.depthCapped !== true) missingFlag.push(`${symbol}(reached depth ${t.depthReached}/${t.maxDepth} with depthCapped=${String(t.depthCapped)})`)
+    }
+    check(
+      "G8 depth: a depth-capped answer never claims its set is proven complete",
+      measured.length > 0 && offenders.length === 0,
+      offenders.length ? `depthCapped:true beside countVerification.complete:true on ${offenders.join(", ")}` : "",
+    )
+    check(
+      "G8 depth: every answer publishes the engine's depthCapped flag (the live signal, not a dead reason)",
+      measured.length > 0 && missingFlag.length === 0,
+      missingFlag.length ? `no boolean depthCapped on ${missingFlag.join(", ")}` : "",
+    )
+    check(
+      "G8 depth: the declared maxDepth rides beside depthCapped so 'raise it' has a number",
+      measured.length > 0 && measured.every((m) => typeof m.maxDepth === "number" && m.maxDepth > 0),
+      JSON.stringify(measured.map((m) => m.maxDepth)),
+    )
+    // VACUITY GUARD: at least one measured root must actually be depth-capped, or
+    // the first assertion above passes without ever testing the hazard.
+    negative(
+      "G8 depth: at least one measured root really was depth-capped (otherwise the arm is vacuous)",
+      measured.some((m) => m.depthCapped === true),
+      JSON.stringify(measured.map((m) => `${m.symbol}:${m.depthCapped}`)),
+    )
+    evidence.depth = measured
+  }
+
   writeFileSync(join(EVIDENCE, "IMP-017-sweep-gate.json"), JSON.stringify({ schemaVersion: 1, tool: "bb_impact", corpus: CORPUS, passed, failed, negatives, failures }, null, 2))
   console.log(`\nbb_impact SWEEP GATE: ${failed === 0 ? "GREEN" : "RED"} (${passed} passed, ${failed} failed, ${negatives} negatives)`)
   process.exit(failed === 0 ? 0 : 1)

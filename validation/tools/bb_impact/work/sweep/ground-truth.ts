@@ -16,7 +16,9 @@
 // Usage: node --experimental-strip-types ... via tsx. Read-only on the index.
 import Database from "better-sqlite3"
 
-const DB = process.argv[2] ?? ".bbdata-readonly/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db"
+// Explicit override only: reading argv here made an importing module's symbol
+// argument become the database path, which failed as SQLITE_CANTOPEN.
+const DB = process.env.BB_SWEEP_DB ?? ".bbdata-readonly/projects/4c7590f1cba319aac298a50453c0ec440f2dc857/brain.db"
 const PROJECT = "4c7590f1cba319aac298a50453c0ec440f2dc857"
 const REL_TYPES = ["calls", "instantiates", "extends", "implements"]
 const MAX_DEPTH = 5
@@ -184,9 +186,9 @@ export { db, idsForName, PROJECT, isHardNoisePath, isNoiseSymbolName }
 
 // ── CLI ───────────────────────────────────────────────────────────────────────
 if ((process.argv[1] ?? "").split("/").pop() === "ground-truth.ts") {
-  const name = process.argv[3]
+  const name = process.argv[2]
   if (!name) {
-    console.error("usage: ground-truth.ts <db> <symbolName>")
+    console.error("usage: BB_SWEEP_DB=<db> ground-truth.ts <symbolName>")
     process.exit(2)
   }
   const copies = idsForName(name)

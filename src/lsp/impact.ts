@@ -219,6 +219,12 @@ export interface ImpactResult {
     /** The engine walk's declared wall-clock deadline and whether it fired. */
     walkTimeBudgetMs: number | null
     walkTimeExhausted: boolean
+    /** IMP-022: TRUE when the walk met a node it would have expanded and could
+     *  not, because that node sits at `maxDepth`. The dependent set is then
+     *  complete UP TO the declared depth and the store continues past it. */
+    depthCapped: boolean
+    /** The declared depth the walk expanded within (IMPACT_BUDGET.maxDepth). */
+    maxDepth: number
     /** TRUE when a bound cut the ENGINE's walk, so the engine's own row counts
      *  (`engineCallerRows`) are a SAMPLE, not a census.
      *
@@ -1499,7 +1505,35 @@ export async function computeImpact(
   // under the same `maxDepth`, so it cannot see past the cap either. Every other
   // engine bound (a per-query row cap, a caller budget, a total edge cap) drops
   // ROWS, not dependents, so the measurement can still prove nothing was missed.
-  const depthCapFired = reasons.includes("caller-depth-cap-reached")
+  //
+  // IMP-022: this used to read `reasons.includes("caller-depth-cap-reached")` — a
+  // reason the engine STOPPED EMITTING when GRPH-001 moved the depth cap onto its
+  // own `depthCapped` field. The string occurs nowhere in the engine, so the
+  // guard was permanently false and a depth-cut answer was declared COMPLETE.
+  // Measured on bettercap `get`: `totalCountIfKnown: 56`, `truncated: false`,
+  // `countVerification.complete: true`, while `sessionError` (main.js:3065) is a
+  // real dependent that the answer omits. The live signal is `depthCapped`.
+  //
+  // The live signal is the engine's own `depthCapped`, forwarded on `traversal`.
+  // When it fired, completeness is UNPROVEN rather than proven: the set is every
+  // dependent up to the cap, and the answer says so.
+  const depthCapFired =
+    reasons.includes("caller-depth-cap-reached") || (result.summary as { depthCapped?: unknown } | undefined)?.depthCapped === true
+  // IMP-022. `depthCapFired` does NOT set `truncated`, and that is deliberate.
+  // The engine's own doctrine (GRPH-001) is that a depth cap withholds nothing
+  // INSIDE the requested scope: it is a property of the QUESTION, and the answer
+  // stays `truncated:false` with `depthCapped` published beside it. Measured
+  // reason for keeping it out of `truncated` here too: bettercap `String` has
+  // `depthCapped:true` at maxDepth 5 and the SAME 24 dependents at maxDepth
+  // 4/5/6/8/12, so calling that answer truncated would cry wolf on every hub.
+  //
+  // What it DOES change is the completeness claim. `complete:true` means "the
+  // counting walk measured this set and it is the whole truth" — and the counting
+  // walk runs under the SAME `maxDepth`, so it cannot see past the cap either.
+  // Agreement between the two walks was therefore never evidence of completeness,
+  // and that is exactly the dead guard this replaces: `reasons` never contains
+  // "caller-depth-cap-reached" because the engine stopped emitting it, so
+  // `provenComplete` could only ever have been true on a depth-cut set.
   const provenComplete =
     verify && !unmeasurable && counts.timedOut !== true && counts.total === impact.length && !depthCapFired
   if (verify && counts.failed) {
@@ -1739,6 +1773,16 @@ export async function computeImpact(
     },
     traversal: {
       depthReached: impact.reduce((n, entry) => (entry.depth > n ? entry.depth : n), 0),
+      /** IMP-022: the engine's own depth-cap flag, forwarded verbatim. TRUE means
+       *  the walk met a node it would have expanded and could not, because that
+       *  node sits at `maxDepth` — so the dependent set is complete UP TO the
+       *  depth and the store continues past it. The `bb_graph` door publishes
+       *  the same fact under the same name (GRPH-001), so the two doors answer
+       *  "did depth cut this?" identically instead of one of them saying nothing. */
+      depthCapped: (summary as { depthCapped?: unknown } | undefined)?.depthCapped === true,
+      /** The declared depth the walk was allowed to expand within. Published
+       *  beside `depthCapped` so "raise it for more" has a number to raise. */
+      maxDepth: IMPACT_BUDGET.maxDepth,
       engineTruncated: summary?.truncated === true,
       engineTruncationReason: summary?.truncationReason ?? null,
       edgeLimit: summary?.edgeLimit ?? null,

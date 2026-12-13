@@ -1,0 +1,41 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "rows": [
+    {
+      "symbol": "get",
+      "publishedTotal": 56,
+      "publishedShown": 56,
+      "truncated": false,
+      "depthReached": 4,
+      "maxDepth": 5,
+      "atBoundary": true,
+      "countVerification": {
+        "ran": true,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": true,
+        "complete": false
+      },
+      "unboundedTotal": 57,
+      "hiddenByDepth": 1
+    },
+    {
+      "symbol": "String",
+      "publishedTotal": 24,
+      "publishedShown": 24,
+      "truncated": false,
+      "depthReached": 3,
+      "maxDepth": 5,
+      "atBoundary": false,
+      "countVerification": {
+        "ran": true,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": true,
+        "complete": false
+      },
+      "unboundedTotal": 24,
+      "hiddenByDepth": 0
+    }
+  ]
+}
