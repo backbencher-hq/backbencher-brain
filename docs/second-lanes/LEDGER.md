@@ -136,6 +136,55 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.12 THE SATURATION GATE — a census rate is not quotable until the window stops moving (2026-12-13)
+
+The resolution census samples a corpus. Quoting its rate without asking whether the sample had SEEN ENOUGH
+produced this, on the same lane, in one sitting:
+
+```
+php @ 60 files   substantive 3,839   fixable 13.4%
+php @150 files   substantive 16,335  fixable 24.1%
+php @300 files   substantive 32,409  fixable 23.5%
+```
+
+**13.4% was not "PHP resolves badly". It was "60 files had not yet seen the declarations those names point
+at".** The metric nearly DOUBLED with more input, and I had it written down as a lane finding.
+
+So the rule is mechanical, not remembered: `saturation.ts` runs the census at 60 / 150 / 300 files and
+**only a rate whose last two readings agree within 2 points may be quoted**; anything else is reported
+UNSATURATED with both readings and neither is quotable.
+
+**Every lane, measured (this is the first quotable fixability table for the workstream):**
+
+| lane | substantive edges | fixable lower bound | verdict |
+|---|---:|---:|---|
+| graphql | 11,848 | **97.6%** | SATURATED (corpus exhausted at 150) |
+| protobuf | 1,532 | **92.0%** | SATURATED (corpus exhausted at 150) |
+| clojure | 15,493 | **68.1%** | SATURATED (corpus exhausted at 150) |
+| lua | 6,061 | **55.9%** | SATURATED (corpus exhausted at 120) |
+| solidity | 13,455 | **54.0%** | SATURATED |
+| julia | — | — | **UNSATURATED** (48.8% @150 vs 56.5% @300, 7.7pt) |
+| erlang | — | **41.6%** | SATURATED |
+| objective-c | — | **27.7%** | SATURATED (corpus exhausted) |
+| php | 32,409 | **23.5%** | SATURATED (13.4% @60 was the artifact above) |
+| scala | — | — | **UNSATURATED** (45.1% @150 vs 61.6% @300, 16.5pt) |
+
+**Two lanes are honestly UNSATURATED and get no number.** julia and scala are large corpora (1,556 and
+18,446 files) whose window had not converged; scala moved **16.5 points** between the last two readings,
+which is the strongest evidence in the table that a bigger sample changes the answer. Reporting them as
+44–58% or any figure in that range would be reporting the window.
+
+**What this changes about the plan.** `R11` says corpus completeness must be disclosed before any rate.
+This is the sampling analogue and it is now mechanical: for a store-free census, `saturation.ts` decides
+quotability exactly as `denominator.ts` decides it for a store. A lane's number is not published until both
+gates agree — and for two lanes, one of them does not.
+
+**Ordering implication, and it is not what I expected.** `protobuf` and `graphql` sit at 92–98% fixable,
+which means their remaining work is small and their P3 depends on an oracle that does not exist. The
+**large** populations are `solidity` (54% of 13,455 → ~6,200 fixable rows), `julia` (~25,000 substantive
+edges, unmeasured rate) and `php` (77% of 32,409 absent → the `uses`/`calls` receiver problem already
+documented). By population × yield, solidity and php are where the rows are.
+
 ### 1.11 STORE-FREE RESOLUTION CENSUS — the first per-lane fixability measurement for lanes with no store (2026-12-13)
 
 P1's question is "why did this edge not resolve?". A store answers with `bindingPolicy`; **the corpus can
@@ -470,6 +519,9 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
+| `S2-28` | julia | **UNSATURATED**: 48.8% @150 vs 56.5% @300 (7.7pt). Corpus is 1,556 files; the window has not converged. | A | BLOCKED on a wider run — no number may be quoted until it does |
+| `S2-29` | scala | **UNSATURATED**: 45.1% @150 vs 61.6% @300 (**16.5pt**). Corpus is 18,446 files — the largest in the workstream, and the strongest evidence that sample size changes the answer. | A | BLOCKED on a wider run, or on a store (which the lock prevents) |
 | `S2-25` | meta | **P3 ORACLES ARE BLOCKED BY THE MACHINE, NOT BY DESIGN.** Checked every toolchain the plan assumes: `solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc`, `scalac` are **all absent**; only `clang`, `node`, `python3` exist. So `objective-c` is the ONLY lane whose plan-specified oracle can run today. The other nine need either an install or a different oracle (a parser in another language, a schema check, a corpus invariant). | A | **BLOCKED** — reported, not worked around. Do not claim a wrong-rate for a lane with no oracle. |
 | `S2-26` | meta | **A store-free resolution census exists** (`resolution-census.ts`): classifies every emitted target into BINDABLE-SAME-FILE / CROSS-FILE-UNIQUE / AMBIGUOUS / ABSENT-OR-EXTERNAL / NOT-A-NAME, closes arithmetic, prints per-kind and a SUBSTANTIVE subtotal excluding `contains`. | A | **FIXED** — four lanes measured (§1.11); it is a LOWER BOUND on fixability, never a coverage number |
 | `S2-23` | protobuf | **`overrides` has never been observed firing** — its trigger is two declarations in one message claiming the same field number, and the lane's page records exactly 1 site in the whole population (a file `protoc` rejects). Two corpora measured, neither contains it. | A | NOT STARTED — needs a targeted fixture at the site the page names, not a wider corpus sweep |
