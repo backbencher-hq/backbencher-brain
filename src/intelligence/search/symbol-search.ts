@@ -114,6 +114,16 @@ type Phase = {
   substring: boolean
   /** JS-side case fold, for queries SQL cannot fold (non-ASCII). */
   fold?: "equal" | "prefix" | "substring"
+  /**
+   * SRCH-013: the phase's SQL predicate is case-INSENSITIVE by construction
+   * (`LIKE` with no pragma change, or a NOCASE clause) and must therefore be
+   * re-decided byte-exactly in JS. A COLLATE on the LEFT operand does NOT do
+   * this — measured on the index copy: `name LIKE ? COLLATE BINARY` still
+   * returned 19 rows for `arpspoofer` where a byte-exact comparison returns 0,
+   * because SQLite's LIKE ignores the left-operand collation and is ASCII-case-
+   * insensitive unless the deprecated `case_sensitive_like` pragma is ON.
+   */
+  byteExact?: "prefix" | "substring"
 }
 
 // Rows the noise filter would remove anyway are filtered in SQL where the rule
@@ -277,6 +287,11 @@ function compareCodeUnits(a: string, b: string): number {
 
 function buildPhases(query: string, exact: boolean, caseSensitive: boolean, unicodeQuery: boolean): Phase[] {
   if (unicodeQuery) {
+    // SRCH-013 (non-ASCII facet): when the caller asked for a CASE-SENSITIVE
+    // search, the JS-side decision cannot be `toLowerCase() ===` — that fold is
+    // the very thing being opted out of. The SQL clause still narrows, and the
+    // byte-exact rule decides, exactly as it does on the ASCII path.
+    if (caseSensitive) return unicodePhases(query, exact, "byte")
     // SQL cannot fold these, so each phase narrows with the query's ASCII prefix
     // (still an index-backed range scan when the query starts with ASCII) and
     // the accept/reject decision is made in JS with the SAME toLowerCase() the
@@ -322,16 +337,73 @@ function buildPhases(query: string, exact: boolean, caseSensitive: boolean, unic
   if (caseSensitive) {
     return [
       { clause: "s.name = ?", relevance: 3, value: query, substring: false },
-      // Indexed range scan, not instr(): `instr(name, ?)` is a full table scan
-      // for every query (EXPLAIN QUERY PLAN: `SCAN brain_symbol`).
-      { clause: "s.name LIKE ? ESCAPE '\\'", relevance: 2, value: escapeLike(query) + "%", substring: false },
-      { clause: "s.name LIKE ? ESCAPE '\\'", relevance: 1, value: "%" + escapeLike(query) + "%", substring: true },
+      // SRCH-013 — CASE SENSITIVITY HAD TO BE MOVED OUT OF SQL.
+      //
+      // These two phases were `s.name LIKE ?` with no COLLATE, and `LIKE` is
+      // ASCII-case-INSENSITIVE in SQLite unless the deprecated
+      // `case_sensitive_like` pragma is ON (this process never sets it; the
+      // index copy's pragma reads 0). So the prefix and substring phases of the
+      // case-SENSITIVE branch accepted every case variant and `caseSensitive`
+      // alone changed nothing: measured on the reference index, `arpspoofer`
+      // answered `totalMatches=19` at BOTH settings while the byte-exact match
+      // set is 0. `exact:true` was correct only because its clause is
+      // `s.name = ?`, a byte comparison.
+      //
+      // `COLLATE BINARY` on the LEFT operand does NOT fix it — measured:
+      // `name LIKE ? COLLATE BINARY` still returns the 19 rows. The honest
+      // split is the one the engine already uses for case folding: let SQL
+      // narrow the transferred rows, and decide the accept/reject in JS with
+      // byte-exact comparisons (`byteExact`), exactly like `fold` decides the
+      // case-INsensitive path.
+      { clause: "s.name LIKE ? COLLATE NOCASE ESCAPE '\\'", relevance: 2, value: escapeLike(query) + "%", substring: false, byteExact: "prefix" },
+      { clause: "s.name LIKE ? COLLATE NOCASE ESCAPE '\\'", relevance: 1, value: "%" + escapeLike(query) + "%", substring: true, byteExact: "substring" },
     ]
   }
   return [
     { clause: "s.name = ? COLLATE NOCASE", relevance: 3, value: query, substring: false },
     { clause: "s.name LIKE ? COLLATE NOCASE ESCAPE '\\'", relevance: 2, value: escapeLike(query) + "%", substring: false },
     { clause: "s.name LIKE ? COLLATE NOCASE ESCAPE '\\'", relevance: 1, value: "%" + escapeLike(query) + "%", substring: true },
+  ]
+}
+
+/**
+ * SRCH-013: the unicode phases, emitted once and shared by both case rules.
+ *
+ * `rule` names which JS decision decides the row: `fold` lowercases both sides
+ * (the default, case-insensitive contract), `byte` compares UTF-16 bytes
+ * (`caseSensitive:true`). The SQL narrowing is identical — it must only ever be
+ * a SUPERSET of the answer, and it is index-backed where an ASCII head exists.
+ */
+function unicodePhases(query: string, exact: boolean, rule: "fold" | "byte"): Phase[] {
+  const asciiPrefix = longestAsciiPrefix(query)
+  const narrow = asciiPrefix.length >= 2
+  const tag = (kind: "equal" | "prefix" | "substring") =>
+    rule === "fold"
+      ? { clause: "", fold: kind }
+      : { clause: "", byteExact: (kind === "equal" ? "substring" : kind) as "prefix" | "substring" }
+  const phase = (clause: string, relevance: number, value: string, substring: boolean, kind: "equal" | "prefix" | "substring"): Phase => {
+    const decision = tag(kind)
+    const kept: Phase = { clause, relevance, value, substring }
+    if (decision.fold) kept.fold = decision.fold
+    if (decision.byteExact) kept.byteExact = decision.byteExact
+    return kept
+  }
+  if (exact) {
+    return narrow
+      ? [phase("s.name LIKE ? ESCAPE '\\'", 3, escapeLike(asciiPrefix) + "%", false, "equal")]
+      : [phase("LENGTH(s.name) = LENGTH(?)", 3, query, false, "equal")]
+  }
+  if (narrow) {
+    return [
+      phase("s.name LIKE ? ESCAPE '\\'", 3, escapeLike(asciiPrefix) + "%", false, "equal"),
+      phase("s.name LIKE ? ESCAPE '\\'", 2, escapeLike(asciiPrefix) + "%", false, "prefix"),
+      phase("1 = 1", 1, "", true, "substring"),
+    ]
+  }
+  return [
+    phase("LENGTH(s.name) = LENGTH(?)", 3, query, true, "equal"),
+    phase("LENGTH(s.name) >= LENGTH(?)", 2, query, true, "prefix"),
+    phase("LENGTH(s.name) >= LENGTH(?)", 1, query, true, "substring"),
   ]
 }
 
@@ -398,7 +470,11 @@ async function runPhase(
   }
   if (!phase.substring) {
     const rows = raw.prepare(`${base} AND ${phase.clause} LIMIT ?`).all(projectId, ...params, phase.value, ctx.fetchCap) as Candidate[]
-    return { rows, truncated: rows.length >= ctx.fetchCap }
+    // SRCH-013: a case-sensitive PREFIX phase narrows in SQL with NOCASE and is
+    // therefore decided byte-exactly here, before the cap is reported — the cap
+    // must describe rows that can still MATCH, not rows the fold let through.
+    const kept = phase.byteExact ? filterByteExact(rows, phase, ctx.query) : rows
+    return { rows: kept, truncated: rows.length >= ctx.fetchCap }
   }
   // Substring predicates cannot use the name index, so the id set is fetched
   // first and only those ids are joined — the join-inside-the-scan form measured
@@ -434,7 +510,12 @@ async function runPhase(
       .all(...chunk, ...params) as Candidate[]
     rows.push(...page)
   }
-  return { rows, truncated: idRows.length >= ctx.idCap }
+  // SRCH-013: the substring phase of the case-SENSITIVE branch narrows with a
+  // NOCASE LIKE, so its acceptance is decided byte-exactly here. The id cap was
+  // spent on a superset, which is the honest direction for a cap: it can only
+  // over-report "more may exist", never invent a match.
+  const decided = phase.byteExact ? filterByteExact(rows, phase, ctx.query) : rows
+  return { rows: decided, truncated: idRows.length >= ctx.idCap }
 }
 
 const SELECT_COLUMNS = `SELECT s.id, s.file_id AS fileId, s.name, s.symbol_type AS symbolType,
@@ -471,6 +552,22 @@ function filterFolded(rows: Candidate[], phase: Phase, query: string): Candidate
     if (phase.fold === "prefix") return name.startsWith(needle)
     return name.includes(needle)
   })
+}
+
+/**
+ * SRCH-013: the byte-exact accept/reject rule for a case-SENSITIVE search.
+ *
+ * `LIKE` cannot express this in SQLite without the deprecated
+ * `case_sensitive_like` pragma, and attaching `COLLATE BINARY` to the LEFT
+ * operand does not change that (measured: still case-insensitive). So the SQL
+ * clause is only a NARROWING device here, and this function is the rule — the
+ * same division of labour `filterFolded` already performs for the
+ * case-insensitive path.
+ */
+function filterByteExact(rows: Candidate[], phase: Phase, query: string): Candidate[] {
+  if (phase.byteExact === "prefix") return rows.filter((row) => row.name.startsWith(query))
+  if (phase.byteExact === "substring") return rows.filter((row) => row.name.includes(query))
+  return rows
 }
 
 function applyFreshness(raw: any, results: SearchResults): void {

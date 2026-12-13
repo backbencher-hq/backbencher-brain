@@ -517,10 +517,24 @@ async function searchContentBounded(
     // It also runs when the FTS call returned nothing and no earlier phase found
     // a row — the trigram tokenizer can miss camelCase/partial tokens that the
     // substring rule matches, and a silent miss here is an under-answered set.
-    const ftsCameBackEmpty = contentFtsReady && trimmed.length >= 3 && broadIds.length === 0 && byId.size === 0
-    if (!deferPhrase && (!contentFtsReady || trimmed.length < 3 || ftsCameBackEmpty)) {
-      push(fetchByIds(raw, projectId, sqlNeedleIds(trimmed), idFilterSql, idFilterParams))
-    }
+    //
+    // SRCH-011 — THIS PHASE IS NO LONGER OPTIONAL WHEN A NAME ALREADY MATCHED.
+    // The gate used to be `... || ftsCameBackEmpty`, and `ftsCameBackEmpty`
+    // requires `byId.size === 0` while the `deferPhrase` guard above suppresses
+    // it for every multi-word query. So on this corpus (55,832 symbols, giant
+    // path, four phases) the BODY subset was never searched whenever the name
+    // phases found anything: the answer then declared a complete count
+    // (`truncated:false`, no reason) over a set the documented rule did not
+    // produce. Measured before this fix: `content{"query":"ArpSpoofer"}` →
+    // `total:1` (`ArpSpoofer` itself), while the index holds 19 name matches
+    // and 30 four-field matches; `wallet` → 1 of 32; `class` → 5 of 210;
+    // `forwarding` → 7 of 62.
+    //
+    // It runs once, costs one indexed-needle scan (measured on the reference
+    // index: 69–101 ms for `handle`/`forwarding`/a three-word phrase, returning
+    // 0–510 ids), and `sqlNeedleIds` already marks the answer truncated when its
+    // own cap fires. Skipping it is not a bound — it is a silent rule change.
+    push(fetchByIds(raw, projectId, sqlNeedleIds(trimmed), idFilterSql, idFilterParams))
   }
 
   // ── terms route, parity with the classic path ─────────────────────────────

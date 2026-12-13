@@ -34,9 +34,12 @@ current source. Symbol/content/symbol modes query the indexed `brain_symbol` /
 | `regex` | `regex-search.ts` via `regex:true` | Indexed symbol names matched against a JS `RegExp` source | production-before-tests, complexity, path, name |
 
 `regex` is reachable only through `symbols` mode with `regex: true`. `symbol` mode
-returns the complete match set by default and pages over it when `limit` is given;
-`file` mode requires an indexed project-relative `filePath`. Empty queries, path
-escapes and unindexed file paths are refused at the public boundary.
+**pages**: an omitted `limit` is a declared default page of 15 (`pageLimit`, with
+`pageLimitIsDefault: true`), and `truncated`/`truncationReason: "page-limit"`/
+`nextOffset` say whether that page is the whole match set; `totalMatches` always
+names the true set size. `file` mode requires an indexed project-relative
+`filePath`. Empty queries, path escapes and unindexed file paths are refused at
+the public boundary.
 
 ## Options (and which modes honour them)
 
@@ -49,13 +52,13 @@ accepted set — never silently ignored.
 | `query` | string | — | symbols, content, symbol | search term; in symbol mode an alias for `symbolName`; a `RegExp` source when `regex:true` |
 | `symbolName` | string | — | symbol | exact symbol name |
 | `filePath` | string | — | symbol, file | symbol disambiguation; file-mode target (project-relative) |
-| `limit` | number | 15 | symbols, content, symbol | page size, 0–2000; `0` returns no rows, `>2000` is refused (never clamped); symbol mode without `limit` returns the COMPLETE set |
+| `limit` | number | 15 | symbols, content, symbol | page size, 0–2000; `0` returns no rows, `>2000` is refused (never clamped); symbol mode without `limit` uses a declared default page of 15 (`pageLimitIsDefault:true`) — `totalMatches` still names the whole set |
 | `offset` | number | 0 | symbols, content, symbol | pagination offset (symbol mode with `limit`) |
 | `language` | string | — | symbols, content | case-insensitive filter against the indexed language vocabulary; an unknown value is an error naming the vocabulary |
 | `symbolKind` | string | — | symbols, content | case-insensitive filter against the indexed `symbol_type` vocabulary; an unknown value is an error |
 | `includeContent` | boolean | false | symbols | attach a snippet per result (engine cap 12 lines; the symbols text renderer shows 8) |
 | `exact` | boolean | false | symbols | whole-name match only; obeys `caseSensitive`; cannot be combined with `regex` |
-| `caseSensitive` | boolean | false | symbols | case-sensitive matching; default folds every Unicode case pair |
+| `caseSensitive` | boolean | false | symbols | case-sensitive matching across exact, prefix and substring phases (byte-exact for ASCII and for names containing non-ASCII); default folds every Unicode case pair |
 | `regex` | boolean | false | symbols | treat `query` as a JavaScript `RegExp` source matched against names |
 | `refresh` | boolean | auto | symbols, content, symbol | `false` opts out of the bounded inline auto-refresh of stale files; `file` never auto-refreshes and refuses this option |
 
@@ -174,11 +177,17 @@ command, because it does not accept `refresh`.
   string. A genuinely empty match set still says `no results`; an empty PAGE over
   a non-empty set says so and names the count.
 - Content scans are bounded by phase caps on large corpora; a capped phase sets
-  `truncated`.
+  `truncated`. The match rule is the documented four fields (name, qualified
+  name, docstring, stored body) on BOTH the classic and the bounded path — a name
+  hit never suppresses the body phase, so a body-only word is reachable whether
+  or not a symbol name also matched (SRCH-011).
 - Regex matching scans at most 20,000 candidate names and runs under a 2,000 ms
   matching budget enforced by terminating the worker. A cut scan returns a
   declared bounded answer ("this is NOT a complete answer"), never a silent empty
-  page. Worker startup is not charged to the matching budget.
+  page, and its count is a FLOOR — `totalMatchesAtLeast` with
+  `totalMatchesComplete:false` — so a match that sorted past the cap cannot read
+  as an unqualified miss (SRCH-012). Worker startup is not charged to the
+  matching budget.
 - `symbol` mode with a `filePath` the index does not contain is a named refusal
   (`filePath is not indexed: <path>`), not an empty success — an unknown file and
   a file with no such symbol are different answers.
@@ -200,6 +209,16 @@ same matching loop inline and declares `unisolated-scan`.
 ## Verification
 
 ```bash
+# The two gates this tool owns. `bounds-gate.ts` asserts what a match COUNT means
+# (SRCH-002/003/004/006/008/009); `contract-gate.ts` asserts the three mode
+# contracts a second sweep measured (SRCH-011/012/013) on BOTH content paths — the
+# giant corpus is required for SRCH-011/012, which a small fixture cannot reach.
+BB_DATA_DIR=$PWD/validation/tools/bb_search/bbdata BB_NO_AUTO_REFRESH=1 \
+  npx tsx validation/tools/bb_search/work/bounds-gate.ts \
+  $PWD/validation/tools/bb_search/work/project-cap $PWD/validation/tools/bb_search/work/project
+BB_DATA_DIR=$PWD/validation/tools/bb_search/bbdata BB_NO_AUTO_REFRESH=1 \
+  npx tsx validation/tools/bb_search/work/contract-gate.ts \
+  $PWD/validation/tools/bb_search/work/project "" <corpus-root>/bettercap $PWD/.bbdata-readonly
 BB_DATA_DIR=$PWD/validation/tools/bb_search/bbdata BB_NO_AUTO_REFRESH=1 \
   bun --preload ./validation/tools/bb_search/work/harness-redirect.ts ./script/verify-search-modes.ts
 BB_DATA_DIR=$PWD/validation/tools/bb_search/bbdata BB_NO_AUTO_REFRESH=1 \

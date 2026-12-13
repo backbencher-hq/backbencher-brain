@@ -1,0 +1,56 @@
+{
+  "failures": 2,
+  "checks": 10,
+  "results": [
+    {
+      "label": "SRCH-013: caseSensitive:false finds a mixed-case name spelled in lower case",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"1\",\"returned\":\"1\",\"truncated\":\"false\",\"staleCount\":\"0\"}"
+    },
+    {
+      "label": "SRCH-013: caseSensitive:true does NOT return the case-insensitive set",
+      "ok": true,
+      "detail": "case-insensitive=1 case-sensitive=0"
+    },
+    {
+      "label": "SRCH-013: caseSensitive:true still finds the exact byte-exact name",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"1\",\"returned\":\"1\",\"truncated\":\"false\",\"staleCount\":\"0\"}"
+    },
+    {
+      "label": "SRCH-013: the case-sensitive PREFIX phase is byte-exact too (not only the substring phase)",
+      "ok": true,
+      "detail": "handleR=2 handler=0"
+    },
+    {
+      "label": "SRCH-011: a needle that appears ONLY in a symbol body is reachable, and its host is returned",
+      "ok": true,
+      "detail": "{\"total\":1,\"returned\":1,\"first\":\"bodyOnlyHost\"}"
+    },
+    {
+      "label": "SRCH-011: a name match does NOT shadow the body phase (both the name and body-only rows are returned)",
+      "ok": true,
+      "detail": "{\"total\":2,\"names\":[\"bodyCarrier\",\"shadowTargetEntry\"]}"
+    },
+    {
+      "label": "SRCH-011: the four-field content count is declared complete",
+      "ok": true,
+      "detail": "{\"total\":2,\"truncated\":false,\"pageCut\":false}"
+    },
+    {
+      "label": "SRCH-012: a scan-cap answer labels its count a FLOOR (totalMatchesAtLeast), never a plain total",
+      "ok": true,
+      "detail": "{\"searchMode\":\"symbols\",\"totalMatches\":\"47\",\"returned\":\"5\",\"truncated\":\"false\",\"staleCount\":\"0\"}"
+    },
+    {
+      "label": "SRCH-011 (giant/bounded path): the four-field count is complete, and the two body-only rows are in it",
+      "ok": false,
+      "detail": "{\"expected\":8,\"total\":1,\"returned\":1}"
+    },
+    {
+      "label": "SRCH-011 (giant/bounded path): rows reachable ONLY through a body match are returned",
+      "ok": false,
+      "detail": "[\"grabberJob\"]"
+    }
+  ]
+}

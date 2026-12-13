@@ -245,10 +245,28 @@ export async function searchRegex(projectId: ProjectID, rawPattern: string, opti
   // The number of rows the pattern matched, and the number that were ranked and
   // can be shown. They differ when a cap fired, and reporting only the smaller
   // one would under-report the match set with no marker.
+  //
+  // SRCH-012 — WHEN THE SCAN CAP FIRES, THIS NUMBER IS A FLOOR, NOT A TOTAL.
+  // The candidate read is `LIMIT REGEX_SCAN_CAP + 1` over a table-ordered scan,
+  // so on a corpus larger than the cap a match in the unscanned remainder is
+  // invisible to the count: `totalMatches` then equalled the CAP EXACTLY and
+  // looked like a complete match set. Measured before this fix on the reference
+  // index (55,832 rows in scope, 35,832 past the 20,000-row slice):
+  // regex `.`* answered `totalMatches=20000` with no floor label, and a symbol
+  // that exists, `^AppRoutingModule$` (modules/ui/ui/main.js:87), answered
+  // "no results" with `totalMatches=0`. The zero case is the dangerous one: a
+  // genuine miss and a match the cap never reached were byte-identical. The
+  // engine now publishes the same two facts `symbols` mode already publishes
+  // (SRCH-002): the count is `totalMatchesAtLeast`, and `totalMatchesComplete`
+  // is false. `symbols` mode renders both into its `[match-set]` line.
   results.totalMatches = matchedRowCount
   results.rankedMatches = matched.length
-  // How far the scan got, so a bounded answer can say "stopped after N".
-  if (timeBudgetReached) results.scannedRows = rows.length
+  // How far the scan got, so a bounded answer can say "stopped after N". Set for
+  // a scan-cap as well as a time-budget: the cap is exactly the case where the
+  // caller needs to know the remainder was never examined (SRCH-012).
+  if (rowCapReached || timeBudgetReached) results.scannedRows = rows.length
+  results.totalMatchesComplete = !rowCapReached
+  if (rowCapReached) results.totalMatchesAtLeast = true
   for (const row of page) {
     results.push({
       file: row.relativePath,

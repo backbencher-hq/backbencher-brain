@@ -120,8 +120,9 @@ Unified indexed retrieval for symbol lists, content, exact symbol source, or fil
 
 - Content search is lexical over the indexed symbol corpus (name, qualified name, docstring and the stored bounded body). It is not full-text file search and it is not semantic — use bb_ask for semantic discovery.
 - A body-only word is unreachable when the index was built by an analyzer that does not store symbol bodies. `bodyCoverage` reports how much of the corpus carries a searchable body so 'nothing matched' is distinguishable from 'nothing could match'.
-- Regex matching scans at most 20,000 candidate symbol names under a 2,000 ms matching budget. A cut scan is reported as `truncated` with `truncationReason` and is never presented as a complete answer.
-- `symbol` mode returns the complete match set unless `limit` is given; with `limit` it pages over that complete set (`totalMatches` always names the whole set).
+- Regex matching scans at most 20,000 candidate symbol names under a 2,000 ms matching budget. A cut scan is reported as `truncated` with `truncationReason`, and its count is labelled a FLOOR (`totalMatchesAtLeast` + `totalMatchesComplete:false`) so a match the cap never reached cannot read as an unqualified miss (SRCH-012).
+- `symbol` mode PAGES: an omitted `limit` is a declared default page of 15 (`pageLimit`, `pageLimitIsDefault:true`), and `truncated`/`truncationReason:page-limit`/`nextOffset` say whether that page is the whole set. `totalMatches` always names the true set size, so a default page is never mistaken for the complete answer (SRCH-008).
+- A second sweep measured two count-truth defects and fixed them: a `content` answer's four-field count is complete over name/qualified-name/docstring/body even when a NAME already matched (SRCH-011), and a regex answer cut by the 20,000-row scan cap labels its count `totalMatchesAtLeast` with `totalMatchesComplete:false` instead of publishing the cap value as a total (SRCH-012).
 - Results reflect the index and may be stale. Stale/missing files are flagged per row and in the freshness block, and the remediation names the manual reindex command.
 
 ## Performance
