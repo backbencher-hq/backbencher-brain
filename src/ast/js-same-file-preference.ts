@@ -216,6 +216,23 @@ export function applyJsSameFilePreference(
   //
   // Restricting to these two keeps the pass off BORN-NULL rows, where "this file declares the
   // name" is weaker evidence — the row may never have been a project-internal reference at all.
+  //
+  // ── LANGUAGE SCOPE, WHICH THIS QUERY DID NOT HAVE ─────────────────────────────────────────────
+  //
+  // Without the `sf.language` predicate below, the pass rebinds rows of EVERY language under a
+  // JavaScript label. MEASURED fleet-wide before the fix: **java 17, go 92, c 1 — 110
+  // non-JavaScript rows carrying a `js-*` bindingBasis**.
+  //
+  // The BINDINGS were correct — each target name was unique in its file — so no number was wrong.
+  // The EVIDENCE was: a reader auditing a Go row would be told a JavaScript rule produced it.
+  //
+  // Found by the java lane, which reported it rather than patching another owner's file because
+  // fixing it "would move other lanes' numbers without measuring them". Correct on both counts, and
+  // the fleet measurement above is the one it asked for.
+  //
+  // This is ledger §30/§31/§32's defect shape inverted: those three EXCLUDED rows a guard needed to
+  // see; this one INCLUDED rows a pass must not touch. Both come from a selection that does not
+  // match the scope it declares.
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id, r.relationship_type AS t, r.target_external AS te,
@@ -223,9 +240,12 @@ export function applyJsSameFilePreference(
               tf.relative_path AS trp,
               COALESCE(json_extract(r.metadata, '$.bindingPolicy'), '') AS pol
          FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file   sf ON sf.id = ss.file_id
          LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
          LEFT JOIN brain_file   tf ON tf.id = ts.file_id
         WHERE r.project_id = ?
+          AND lower(COALESCE(sf.language, '')) IN ('javascript', 'jsx')
           AND r.relationship_type IN ('calls','uses','instantiates','references')
           AND (
                 (r.target_symbol_id IS NOT NULL AND r.is_cross_file = 1)
