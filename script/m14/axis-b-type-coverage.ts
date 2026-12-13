@@ -138,6 +138,7 @@ const cells: Cell[] = []
  * Measured and printed rather than dropped: an omitted population reads as a clean store.
  */
 const unattributedRows = new Map<string, number>()
+const fileLevelRows = new Map<string, number>()
 const noStore: string[] = []
 const noStatusRow: string[] = []
 const partialStores: string[] = []
@@ -148,6 +149,60 @@ function readStoreStatus(db: any): string | null {
     .prepare("SELECT status FROM brain_index_status WHERE project_id <> '__schema__' LIMIT 1")
     .get() as any
   return row ? String(row.status ?? "") || null : null
+}
+
+/**
+ * FILE-LEVEL RELATIONSHIP ROWS — the half of a language the symbol-scoped query was dropping.
+ *
+ * `edges` above comes from `JOIN brain_symbol ss ON ss.id = r.source_symbol_id`. An INNER JOIN
+ * through `source_symbol_id` silently drops every row whose SOURCE is a FILE rather than a
+ * declaration. Those rows are real and they name their language in their own id:
+ *
+ *     <projectId>:rel:file:<relativePath>:<target>:<kind>:<line>
+ *
+ * MEASURED understatement before this fix, per language:
+ *
+ *     typescript +608,619 (+54.9%)      ruby  +5,529  (+50.9%)
+ *     java        +42,848 (+5.6%)       c     +4,075  (+3.8%)
+ *     kotlin       +3,660 (+2.5%)       swift   +445  (+2.3%)
+ *     go           +1,451 (+0.5%)       dart       0
+ *
+ * Two languages were understated by more than half, and it survived thirteen rounds because the
+ * understatement is NOT uniform: a rounding error for most languages, enormous for the largest
+ * store. The swift lane found it in its own census after quoting "imports 0.0%" for six rounds from
+ * a 3-row denominator. See ledger §32.
+ */
+const LANG_EXTENSIONS: Record<string, string[]> = {
+  typescript: [".ts", ".tsx"], javascript: [".js", ".jsx", ".mjs", ".cjs"],
+  java: [".java"], kotlin: [".kt", ".kts"], swift: [".swift"], go: [".go"],
+  rust: [".rs"], ruby: [".rb"], python: [".py"], c: [".c", ".h"],
+  cpp: [".cpp", ".hpp", ".cc", ".hh", ".cxx"], csharp: [".cs"], elixir: [".ex", ".exs"],
+  dart: [".dart"], r: [".r"], scala: [".scala"], clojure: [".clj", ".cljs"],
+  php: [".php"],
+}
+
+/** The `<kind>:<line>` tail, which may itself carry trailing `:site:<n>` fields. */
+const FILE_ROW_TAIL = /:([a-z_]+):(\d+)(?::.*)?$/
+
+/**
+ * Source path from a file-level row id.
+ *
+ * A single anchored regex is NOT enough: real ids carry extra fields and a target can contain a
+ * colon (`amdX ./base/common/platform.js:*`), so an anchored pattern matched only 235,071 of
+ * 608,619 TypeScript rows. Splitting on the known `:rel:file:` marker and the known `<kind>:<line>`
+ * tail, then taking the first colon-delimited segment as the path, matches all of them.
+ */
+function sourcePathFromRowId(id: string): string | null {
+  const marker = ":rel:file:"
+  const at = id.indexOf(marker)
+  if (at < 0) return null
+  const rest = id.slice(at + marker.length)
+  const tail = FILE_ROW_TAIL.exec(rest)
+  if (!tail) return null
+  const before = rest.slice(0, tail.index)
+  const firstColon = before.indexOf(":")
+  if (firstColon <= 0) return null
+  return before.slice(0, firstColon)
 }
 
 for (const lang of TOP15) {
@@ -292,9 +347,61 @@ for (const lang of TOP15) {
         inbound: Number(dir?.inbound ?? 0),
       })
     }
-    unattributedRows.set(lang, Number(unattributed?.n ?? 0))
+    // ── MERGE THE FILE-LEVEL ROWS INTO THE SAME LANGUAGE LINES ─────────────────────────────────
+    //
+    // The query above sees only rows whose source is a DECLARATION. File-level rows carry no source
+    // symbol, so the INNER JOIN dropped them — 608,619 TypeScript rows, 54.9% of that language's
+    // true population. They are attributed here from the source path in their own row id, and
+    // merged into the SAME (language, kind) cells so the contract still closes per cell.
+    //
+    // Bucketing is shared with the symbol-scoped query: external is the same three-key test,
+    // by_design is "a policy exists and it is not external", and GAP is defined POSITIVELY (every
+    // key absent) so a null cannot defeat it — ledger §23.
+    const fileLevel = db.prepare(`
+      SELECT r.id AS id, r.relationship_type AS t, r.target_symbol_id AS tid, r.metadata AS md
+        FROM brain_relationship r
+       WHERE r.project_id = ?
+         AND (r.source_symbol_id IS NULL
+              OR r.source_symbol_id NOT IN (SELECT id FROM brain_symbol))
+    `).all(proj) as Array<{ id: string; t: string; tid: string | null; md: string | null }>
+
+    const exts = LANG_EXTENSIONS[lang] ?? [`.\${lang}`]
+    let fileAttributed = 0
+    for (const f of fileLevel) {
+      const path = sourcePathFromRowId(String(f.id))
+      if (!path) continue
+      const lower = path.toLowerCase()
+      if (!exts.some((e) => lower.endsWith(e.toLowerCase()))) continue
+      fileAttributed++
+      let md: any = null
+      try { md = JSON.parse(f.md ?? "{}") } catch { md = null }
+      const isExt = md != null && (
+        md.isExternalTarget === 1 || md.isExternalTarget === true || md.isExternalTarget === "1" || md.isExternalTarget === "true" ||
+        md.externalReason != null ||
+        String(md.bindingPolicy ?? "").startsWith("declared-external"))
+      const isGap = md != null && md.bindingPolicy == null && md.isExternalTarget == null && md.externalReason == null
+
+      const key = `${lang}\u0000${String(f.t)}`
+      let cell = cells.find((c) => `${c.lang}\u0000${c.type}` === key)
+      if (!cell) {
+        cell = { lang, type: String(f.t), edges: 0, resolved: 0, external: 0, byDesign: 0, internalUnresolved: 0, outbound: 0, inbound: 0 }
+        cells.push(cell)
+      }
+      cell.edges++
+      cell.outbound++          // the source IS this language's file
+      if (f.tid != null) cell.resolved++
+      else if (isExt) cell.external++
+      else if (isGap) cell.internalUnresolved++
+      else cell.byDesign++
+    }
+    if (fileAttributed > 0) fileLevelRows.set(lang, fileAttributed)
+
+    // `unattributed` is now narrower: a file-level row that names no path we can read, or names a
+    // language outside this line's extensions. It is still reported rather than dropped.
+    unattributedRows.set(lang, Math.max(Number(unattributed?.n ?? 0) - fileAttributed, 0))
   } finally { try { db.close() } catch {} }
 }
+
 
 // ── the report ───────────────────────────────────────────────────────────────
 const pct = (n: number, d: number) => (d ? ((n / d) * 100).toFixed(1) : "0.0")
