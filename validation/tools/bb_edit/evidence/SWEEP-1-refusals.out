@@ -123,9 +123,9 @@
   PASS [refactor/invalid-name:"has-dash"] plan-stage refusal carries refusedBeforeWriting
   PASS [refactor/invalid-name:""] call was REFUSED
   PASS [refactor/invalid-name:""] ZERO BYTES CHANGED on disk (whole-tree sha256)
-[INFO] [00:13:02] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [00:13:03] [ast-engine] language grammar allocated {"language":"typescript"}
-[INFO] [00:13:03] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+[INFO] [05:59:28] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [05:59:28] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [05:59:28] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
   PASS [refactor/invalid-name:"class"] call was REFUSED
   PASS [refactor/invalid-name:"class"] ZERO BYTES CHANGED on disk (whole-tree sha256)
   PASS [refactor/invalid-name:"class"] envelope claims nothing left committed
@@ -187,12 +187,12 @@
   PASS [write/target-is-a-directory] plan-stage refusal carries refusedBeforeWriting
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:13:08] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:13:13] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: re-pointed 5 cross-file edge(s) into re-parsed files
+[INFO] [05:59:30] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:32] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 3 cross-file edge(s) into re-parsed files
   bounded: resolved 6 relationship row(s) in changed files or their importers
-[WARN] [00:13:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:13:14] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [05:59:32] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [05:59:32] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [CONTROL/valid-edit] the valid edit SUCCEEDS
   PASS [CONTROL/valid-edit] exactly one file changed (the control is live)
   PASS [CONTROL/valid-edit] the changed file is src/a.ts
@@ -202,12 +202,12 @@
   PASS [path/protected] node_modules/dep.js is unchanged
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:13:17] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:13:21] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:34] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:35] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 5 cross-file edge(s) into re-parsed files
   bounded: resolved 6 relationship row(s) in changed files or their importers
-[WARN] [00:13:22] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:13:22] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [05:59:35] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [05:59:35] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [refactor/keyword-name-rollback] the call was refused
   PASS [refactor/keyword-name-rollback] the file holds its ORIGINAL bytes again
   PASS [refactor/keyword-name-rollback] the new name is NOT on disk

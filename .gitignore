@@ -299,3 +299,12 @@ validation/tools/bb_edit/fixtures/sweep/escape-link
 validation/tools/bb_edit/fixtures/sweep/src/rodir/
 validation/tools/bb_edit/work/mutants/
 validation/r-lane/.bak/
+
+# bb_edit probe state: Go build caches and armed-writer handshake markers are
+# created at run time by sweep5/sweep6 and must never be committed.
+validation/tools/bb_edit/work/gocache/
+validation/tools/bb_edit/work/gocache-cold/
+validation/tools/bb_edit/work/gocache-cold2/
+validation/tools/bb_edit/fixtures/*/race-ready
+validation/tools/bb_edit/fixtures/*/race-go
+validation/tools/bb_edit/fixtures/sweep/src/sealed/

@@ -2493,27 +2493,53 @@ async function commitPlan(projectPath: string, projectId: string, request: EditR
   // write, closes that — `change.before` remains what the PLAN saw (a lossy
   // string, which is fine for a diff preview) while the bytes are what ROLLBACK
   // restores.
-  const snapshots = new Map(changes.map((change) => [change.path, snapshotOf(change.path)]))
   // The invariant every mode's plan must hold, asserted rather than assumed: one
   // change per file. Two entries for one path would each be planned from the same
   // pre-edit bytes, so the write loop would replace the file twice and keep only
   // the second — a lost update with no error. `batch` refuses this by entry index
   // while planning (`planBatch`); this is the backstop for every other mode.
-  if (snapshots.size !== changes.length) {
+  // Derived from the PLAN, not from a disk read: this is a property of the request,
+  // and it must be knowable before any file is touched.
+  {
     const seen = new Set<string>()
     const dupes = changes.filter((change) => (seen.has(change.path) ? true : (seen.add(change.path), false))).map((change) => relativeTo(projectPath, change.path))
-    throw new Error(`bb_edit wrote nothing: two planned changes target the same file (${[...new Set(dupes)].join(", ")}) — a plan defect, not a request defect: each change is resolved against the file's pre-edit bytes, so only one of them could ever be applied.`)
+    if (dupes.length > 0) {
+      throw new Error(`bb_edit wrote nothing: two planned changes target the same file (${[...new Set(dupes)].join(", ")}) — a plan defect, not a request defect: each change is resolved against the file's pre-edit bytes, so only one of them could ever be applied.`)
+    }
   }
   const envelope = plannedEnvelope(projectPath, plan)
   const envelopeByAbs = new Map(changes.map((change, i) => [change.path, envelope.entries[i]]))
-  // the plan and this commit are two reads of the same files with a
-  // window between them, and until now nothing in that window was checked. The
-  // bytes about to be replaced must be the bytes the plan was computed from, or
-  // the write applies spans resolved against content that is no longer there —
-  // a silent partial overwrite of someone else's edit. Checked for the WHOLE
-  // batch before the first write, so a mismatch refuses without half-applying
-  // (this is the one failure the rollback envelope cannot express: there is
-  // nothing to roll back to, because the file moved out from under the plan).
+  // D — bounded build verification context. The BASELINE runs before the first
+  // write, so a tree that was already broken is never attributed to this edit; a
+  // failure AFTER the write restores every committed file through the catch below.
+  // Only multi-file all-Go refactors get a build leg (`goBuildContext` returns null
+  // otherwise), and when no check applies the answer says `attempted:false` with
+  // the reason — a skipped check is never reported as verified.
+  const buildContext = plan.verification ? goBuildContext(projectPath, changes) : null
+  const buildBaseline = buildContext ? runGoBuild(buildContext.dir) : null
+  // THE PRE-IMAGE CHECK HAPPENS HERE — AFTER the build baseline, IMMEDIATELY before
+  // the first write — and the ordering is the whole point.
+  //
+  // The plan and this commit are two reads of the same files, and the bytes about
+  // to be replaced must be the bytes the plan was computed from or the write applies
+  // spans resolved against content that is no longer there: a silent overwrite of
+  // someone else's edit. That check used to run ABOVE the build baseline, which is
+  // the one step in this function that can take MINUTES (`go build ./...` on a real
+  // module, bounded at 120 s). Everything after the check and before the write is
+  // unchecked window, and a multi-file all-Go refactor had a whole compiler run in
+  // it.
+  //
+  // MEASURED (validation/tools/bb_edit/work/sweep6-build-window.ts): a separate
+  // process rewrote a planned target at ~900 ms, inside a build made slow with real
+  // compile work; the refactor answered `OK`, reported 3 files / 3 sites renamed,
+  // and the concurrent writer's bytes were GONE in 3 of 3 arms. The snapshot and the
+  // comparison are therefore taken together at the last possible moment, so the
+  // window between proving the bytes and replacing them is the write loop itself.
+  //
+  // `snapshots` is also what ROLLBACK restores, so taking it here is what makes a
+  // restore put back the bytes this commit actually replaced rather than bytes from
+  // before the build.
+  const snapshots = new Map(changes.map((change) => [change.path, snapshotOf(change.path)]))
   const moved = preImageMismatches(
     projectPath,
     preImages,
@@ -2524,14 +2550,6 @@ async function commitPlan(projectPath: string, projectId: string, request: EditR
       `bb_edit wrote nothing: ${moved.length} target file(s) changed on disk between planning and committing — ${moved.join(", ")}. The edit was planned from those bytes, so applying it now would overwrite content it never read; re-run the edit to re-plan against the current file.`,
     )
   }
-  // D — bounded build verification context. The BASELINE runs before the first
-  // write, so a tree that was already broken is never attributed to this edit; a
-  // failure AFTER the write restores every committed file through the catch below.
-  // Only multi-file all-Go refactors get a build leg (`goBuildContext` returns null
-  // otherwise), and when no check applies the answer says `attempted:false` with
-  // the reason — a skipped check is never reported as verified.
-  const buildContext = plan.verification ? goBuildContext(projectPath, changes) : null
-  const buildBaseline = buildContext ? runGoBuild(buildContext.dir) : null
   // which files were ACTUALLY replaced on disk, as opposed to merely
   // planned. A file whose write never happened needs no restore, and trying to
   // restore one is actively harmful: if the write failed because the directory is

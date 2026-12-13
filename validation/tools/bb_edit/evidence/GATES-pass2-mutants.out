@@ -1,0 +1,29 @@
+# bb_edit gate-4 mutants, second pass (canonical runner: bun run)
+# loadavg at run time: see report; every arm restored the source and asserted its sha256
+
+## ARM 1 — format-truth (a property pass 1 never planted)
+MUTANT: edit-engine.ts  formatted: formatting !== undefined && formatting.length > 0 && formatting.every((e) => e.ok)
+                    ->  formatted: request.format !== false
+  bun run script/m13/verify-edit-unit.ts  -> exit 1  :: E7: KNOWN-GAP (103/107 passed, 25 negatives)
+  source restored (sha256 pinned) then:
+  bun run script/m13/verify-edit-unit.ts  -> exit 0  :: E7: VERIFIED (107/107 passed, 25 negatives)
+
+## ARM 2 — vacuity audit: EMPTY the collection the gate iterates
+MUTANT: tool-validation.ts  EDIT_OPTIONS_BY_MODE  ->  {}   (no modes at all)
+  bun run script/m13/verify-edit-boundary.ts -> exit 1 :: E1: KNOWN-GAP (57/67 passed, 33 negatives)
+  bun run script/m13/verify-edit-docs.ts     -> exit 1 :: E12: KNOWN-GAP (75/77 passed, 2 negatives)
+  source restored then:
+  bun run script/m13/verify-edit-boundary.ts -> exit 0 :: E1: VERIFIED (151/151 passed, 33 negatives)
+  bun run script/m13/verify-edit-docs.ts     -> exit 0 :: E12: VERIFIED (83/83 passed, 2 negatives)
+
+## The 10 named boundary failures under the emptied table (proof the gate reached its assertions)
+  write rejects mode-irrelevant symbolName [negative: does not accept: symbolName]
+  update rejects mode-irrelevant position [negative: does not accept: position]
+  insert rejects mode-irrelevant symbolName [negative: does not accept: symbolName]
+  delete rejects mode-irrelevant newContent [negative: does not accept: newContent]
+  refactor rejects mode-irrelevant position [negative: does not accept: position]
+  matrix: a misplaced option names the mode that accepts it (update + position)
+  overwrite: another mode refuses it by name and names the mode that takes it
+  batch: rejects a top-level symbolName (a batch carries no per-file options)
+  batch: rejects a top-level content
+  batch: an entry's irrelevant option is refused BY NAME, with the entry index

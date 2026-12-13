@@ -1,0 +1,166 @@
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:04:16] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:04:22] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        go in-module package imports: disposed 2 of 2 (no-package-dir 0, already-decided 0)
+        EN-4 bindingBasis backfill: 0 contains + 2 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 423ms [plan=linear largest-intermediate=6006]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 9ms
+        ⚠ context 100% of 6 reachable rows, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 54ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:04:26] [project-health] project health computed {"projectId":"64b7ad62541874f759c723120de258eaba6f7838","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(17ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 35ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 2 row(s) — 2 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6,007 row(s) of 6,007 symbol(s) in 185ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 35ms
+[INFO] [06:04:26] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [06:04:26] [ast-engine] language grammar allocated {"language":"go"}
+[INFO] [06:04:26] [ast-engine] language parser loaded {"language":"go","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-go.wasm"}
+[brain] preparing the parallel worker pool (3 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:04:30] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:04:32] [parallel-indexer] worker pool complete {"files":3,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 1 cross-file edge(s) into re-parsed files
+  bounded: resolved 4 relationship row(s) in changed files or their importers
+[INFO] [06:04:32] [project-health] project health computed {"projectId":"64b7ad62541874f759c723120de258eaba6f7838","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+  PASS [build-window/control] an undisturbed cross-package rename SUCCEEDS
+  PASS [build-window/control] and it renamed the call site in the OTHER package
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:04:33] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:04:40] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        go in-module package imports: disposed 2 of 2 (no-package-dir 0, already-decided 0)
+        EN-4 bindingBasis backfill: 0 contains + 2 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 571ms [plan=linear largest-intermediate=6006]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 6 reachable rows, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 51ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:04:43] [project-health] project health computed {"projectId":"d78e1ab2c8ddc0429b5711b779cff772b5aaf604","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(10ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 19ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 2 row(s) — 2 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6,007 row(s) of 6,007 symbol(s) in 134ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 39ms
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:04:46] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:04:52] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        go in-module package imports: disposed 2 of 2 (no-package-dir 0, already-decided 0)
+        EN-4 bindingBasis backfill: 0 contains + 2 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 569ms [plan=linear largest-intermediate=6006]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 6 reachable rows, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 58ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:04:56] [project-health] project health computed {"projectId":"4e36d30006e522ac9621d407d160743689b375bb","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(11ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 21ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 2 row(s) — 2 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6,007 row(s) of 6,007 symbol(s) in 114ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 38ms
+[brain] preparing the parallel worker pool (4 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:04:59] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:05:05] [parallel-indexer] worker pool complete {"files":4,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        go in-module package imports: disposed 2 of 2 (no-package-dir 0, already-decided 0)
+        EN-4 bindingBasis backfill: 0 contains + 2 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 662ms [plan=linear largest-intermediate=6006]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+  enriching done 100%
+  ✅ Enriched 6 relationships (0 patterns) in 9ms
+        ⚠ context 100% of 6 reachable rows, 2 unresolved targets — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 79ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:05:09] [project-health] project health computed {"projectId":"73484966829eb58ca29ca7243407fe4b4de8c3f2","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":1,"bottlenecks":0}
+  ✓ taint(1ms) + health(8ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 18ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 2 row(s) — 2 specifier(s) name no indexed file, 0 name no symbol
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 6,007 row(s) of 6,007 symbol(s) in 84ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 22ms
+  fired=  771ms dur= 1723ms refused markerSurvived=true renamed=false
+  fired=  958ms dur= 1884ms refused markerSurvived=true renamed=false
+  fired= 1168ms dur= 1904ms refused markerSurvived=true renamed=false
+  PASS [build-window/race] the interloper actually landed inside the call (the window was entered)
+  PASS [build-window/race] a concurrent write inside the build window is NOT silently clobbered
+  PASS [build-window/race] when the interloper lands in the window the edit REFUSES
+  PASS [build-window/race] the refusal names the changed-on-disk cause
+{
+  "title": "SWEEP-6 pre-image race inside the build window",
+  "verdict": "GREEN",
+  "passed": 6,
+  "checks": 6,
+  "arms": [
+    "build-window/control",
+    "build-window/race"
+  ],
+  "failures": []
+}

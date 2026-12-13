@@ -1,41 +1,41 @@
-[INFO] [00:24:23] [parallel-indexer] ✅ Removed 2 deleted files from brain index
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:24] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:25] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:27] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:40] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:41] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 122ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 109ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:42] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 21ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 10ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 8ms
+  ✓ gravity in 5ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:28] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(28ms)
+[INFO] [05:59:42] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(13ms)
   [6/10] integrity & freshness…
-  ✓ health check in 52ms
+  ✓ health check in 37ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 33ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 42ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 11ms
-[INFO] [00:24:28] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
-[INFO] [00:24:28] [ast-engine] language grammar allocated {"language":"typescript"}
-[INFO] [00:24:28] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
+  ✓ planner stats (ANALYZE) in 7ms
+[INFO] [05:59:42] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [05:59:42] [ast-engine] language grammar allocated {"language":"typescript"}
+[INFO] [05:59:42] [ast-engine] language parser loaded {"language":"typescript","wasmPath":"<corpus-root>/mcp/backbencher-brain/wasm/tree-sitter-typescript.wasm"}
   PASS [2-rollback/commit-stage] the mid-commit failure is REFUSED
   PASS [2-rollback/commit-stage] the refusal names the validation failure
   PASS [2-rollback/commit-stage] a file WAS written then restored (committed>0, restored==committed)
@@ -47,157 +47,162 @@
   PASS [2-rollback/commit-stage] rolledBack is true and failed is empty
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:30] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:30] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:33] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:43] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:43] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:45] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 86ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 63ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:33] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:45] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 17ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 5ms
+  ✓ gravity in 3ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:33] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(6ms)
+[INFO] [05:59:45] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(5ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
+  ✓ health check in 6ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 7ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 3ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 9ms
+  ✓ planner stats (ANALYZE) in 4ms
   PASS [2b-rollback/three-files] refused
   PASS [2b-rollback/three-files] all three targets were written then restored
   PASS [2b-rollback/three-files] ZERO BYTES CHANGED across the whole tree
   PASS [2b-rollback/three-files] no temp file leaked
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:35] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:35] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:38] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:46] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:46] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:47] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 83ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 64ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:38] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:48] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 8ms
+  ✓ gravity in 5ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:38] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(6ms)
+[INFO] [05:59:48] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
+  ✓ health check in 7ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
   ✓ vector blobs: 0/0 promoted in 4ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 13ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 5ms
   PASS [3-dryrun/update] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
   PASS [3-dryrun/update] the whole tree is hash-identical after the dry run
   PASS [3-dryrun/update] answer says dryRun:true and committed:0
   PASS [3-dryrun/update] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:40] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:40] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:42] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:49] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:49] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:50] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 159ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 74ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:43] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:50] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 12ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 9ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 5ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:43] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(10ms)
+[INFO] [05:59:50] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(5ms)
   [6/10] integrity & freshness…
-  ✓ health check in 10ms
+  ✓ health check in 8ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 4ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 7ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 25ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:45] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:47] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:52] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:53] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 4 cross-file edge(s) into re-parsed files
   bounded: resolved 6 relationship row(s) in changed files or their importers
-[WARN] [00:24:48] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:24:48] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [05:59:53] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [05:59:53] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/update] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/update] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/update] the real run reported validated:true
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:49] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:49] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:53] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:54] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:54] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:55] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 100ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 76ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:54] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:56] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 9ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
   ✓ gravity in 6ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:54] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(0ms) + health(6ms)
+[INFO] [05:59:56] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(5ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  ✓ health check in 13ms
+  ⚠️  Index health: 84% — 3 warnings (run bb_health(integrity=true) for details)
+    ❌ Index Completeness: The indexer recorded this run's status as "partial". An index marked partial is INCOMPLETE, and every count this report makes describes only the part that was written.
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 6ms
+  ✓ vector blobs: 0/0 promoted in 4ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 6ms
   [10/10] planner stats (ANALYZE)…
   ✓ planner stats (ANALYZE) in 7ms
   PASS [3-dryrun/insert] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
@@ -206,415 +211,426 @@
   PASS [3-dryrun/insert] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:24:56] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:24:56] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:24:59] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:57] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [05:59:57] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [05:59:58] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 102ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 68ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:24:59] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [05:59:58] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 9ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 10ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
   ✓ gravity in 7ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:24:59] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(5ms)
+[INFO] [05:59:58] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(4ms)
   [6/10] integrity & freshness…
   ✓ health check in 10ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 4ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 9ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 6ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 7ms
+  ✓ planner stats (ANALYZE) in 6ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:01] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:04] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [05:59:59] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:00] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 2 cross-file edge(s) into re-parsed files
   bounded: resolved 6 relationship row(s) in changed files or their importers
-[WARN] [00:25:04] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:25:04] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:01] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:01] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/insert] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/insert] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/insert] the real run reported validated:true
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:06] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:06] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:09] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:02] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:02] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:03] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 100ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 58ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:09] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 5ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:09] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(6ms)
+[INFO] [06:00:03] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 8ms
+  ✓ health check in 6ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 6ms
+  ✓ vector blobs: 0/0 promoted in 2ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 4ms
   PASS [3-dryrun/delete] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
   PASS [3-dryrun/delete] the whole tree is hash-identical after the dry run
   PASS [3-dryrun/delete] answer says dryRun:true and committed:0
   PASS [3-dryrun/delete] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:11] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:11] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:13] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:04] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:04] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:05] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 86ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 51ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:13] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:06] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 11ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:13] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(16ms)
+[INFO] [06:00:06] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
+  ✓ health check in 5ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
   ✓ vector blobs: 0/0 promoted in 4ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 4ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:15] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:17] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:06] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:08] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 1 cross-file edge(s) into re-parsed files
   bounded: resolved 3 relationship row(s) in changed files or their importers
-[WARN] [00:25:17] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":18,"totalRelationships":21}
-[INFO] [00:25:17] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":78,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:08] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":20,"totalRelationships":23}
+[INFO] [06:00:08] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/delete] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/delete] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/delete] the real run reported validated:true
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:19] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:19] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:21] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:09] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:09] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:10] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 93ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 64ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:22] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:10] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 16ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:22] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(8ms)
+[INFO] [06:00:10] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(4ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
+  ✓ health check in 7ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 4ms
   PASS [3-dryrun/refactor] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
   PASS [3-dryrun/refactor] the whole tree is hash-identical after the dry run
   PASS [3-dryrun/refactor] answer says dryRun:true and committed:0
   PASS [3-dryrun/refactor] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:23] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:23] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:26] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:11] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:11] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:13] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 83ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 63ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:26] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:13] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 5ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:26] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(6ms)
+[INFO] [06:00:13] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 10ms
+  ✓ health check in 7ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 11ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 4ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:29] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:31] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:14] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:15] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 1 cross-file edge(s) into re-parsed files
   bounded: resolved 6 relationship row(s) in changed files or their importers
-[WARN] [00:25:31] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:25:31] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:16] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:16] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/refactor] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/refactor] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/refactor] the real run reported validated:true
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:33] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:33] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:36] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:17] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:17] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:18] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 94ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 63ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:36] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:18] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 11ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 7ms
+  ✓ gravity in 3ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:36] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(6ms)
+[INFO] [06:00:18] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(2ms)
   [6/10] integrity & freshness…
-  ✓ health check in 10ms
+  ✓ health check in 6ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 6ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 4ms
   PASS [3-dryrun/write-create] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
   PASS [3-dryrun/write-create] the whole tree is hash-identical after the dry run
   PASS [3-dryrun/write-create] answer says dryRun:true and committed:0
   PASS [3-dryrun/write-create] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:38] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:38] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:40] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:19] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:19] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:21] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 121ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 63ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:41] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:21] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 21ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 7ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 10ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:41] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(14ms)
+[INFO] [06:00:21] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 28ms
+  ✓ health check in 8ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 10ms
+  ✓ vector blobs: 0/0 promoted in 2ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 12ms
+  ✓ planner stats (ANALYZE) in 3ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:43] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:46] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:22] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:23] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: resolved 1 relationship row(s) in changed files or their importers
-[WARN] [00:25:46] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":20,"totalRelationships":25}
-[INFO] [00:25:46] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:23] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":22,"totalRelationships":27}
+[INFO] [06:00:23] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/write-create] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/write-create] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/write-create] the real run reported validated:true
-[INFO] [00:25:47] [parallel-indexer] ✅ Removed 1 deleted files from brain index
+[INFO] [06:00:23] [parallel-indexer] ✅ Removed 1 deleted files from brain index
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:48] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:48] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:51] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:24] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:24] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:26] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  embeddings: swept 1 orphan vector(s) whose symbol no longer exists
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 82ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 70ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:51] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:26] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 23ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 8ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 18ms
+  ✓ gravity in 5ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:51] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(23ms)
+[INFO] [06:00:26] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(4ms)
   [6/10] integrity & freshness…
-  ✓ health check in 19ms
+  ✓ health check in 11ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 9ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 13ms
+  ✓ planner stats (ANALYZE) in 5ms
   PASS [3-dryrun/batch] dry run was NOT refused (a refused-vs-refused compare would prove nothing)
   PASS [3-dryrun/batch] the whole tree is hash-identical after the dry run
   PASS [3-dryrun/batch] answer says dryRun:true and committed:0
   PASS [3-dryrun/batch] answer does NOT claim validated/reindexed work it skipped
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:25:54] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:25:54] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:25:57] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:27] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:27] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:28] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 87ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 54ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:25:57] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:28] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 21ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 9ms
+  ✓ gravity in 3ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:25:57] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(4ms) + health(5ms)
+[INFO] [06:00:28] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(2ms)
   [6/10] integrity & freshness…
-  ✓ health check in 13ms
+  ✓ health check in 6ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 2ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 15ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 7ms
+  ✓ planner stats (ANALYZE) in 6ms
 [brain] preparing the parallel worker pool (2 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:00] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:02] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:29] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:30] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: re-pointed 6 cross-file edge(s) into re-parsed files
   bounded: resolved 7 relationship row(s) in changed files or their importers
-[WARN] [00:26:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:26:03] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:30] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:30] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [3-dryrun/batch] the real run landed exactly the files the dry plan named
   PASS [3-dryrun/batch] every 'after' the dry run reported IS the byte content on disk
   PASS [3-dryrun/batch] the real run reported validated:true
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:05] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:05] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:08] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:31] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:31] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:32] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 85ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 52ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:26:09] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:33] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:26:09] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(9ms)
+[INFO] [06:00:33] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 9ms
+  ✓ health check in 4ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 5ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
+  ✓ planner stats (ANALYZE) in 3ms
   PASS [4-guard/threshold-fires] the truncating write is REFUSED
   PASS [4-guard/threshold-fires] the refusal names the guard and BOTH line counts
   PASS [4-guard/threshold-fires] the refusal NAMES the overwrite option
@@ -624,404 +640,245 @@
   PASS [4-guard/threshold-fires] ZERO BYTES CHANGED
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:11] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:11] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:14] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:33] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:33] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:35] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 71ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 53ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:26:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:35] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 9ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 5ms
+  ✓ gravity in 3ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:26:14] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(14ms)
+[INFO] [06:00:35] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 11ms
+  ✓ health check in 8ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 5ms
+  ✓ planner stats (ANALYZE) in 3ms
 [brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:16] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:18] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:36] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:37] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   bounded: resolved 1 relationship row(s) in changed files or their importers
-[WARN] [00:26:18] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":8,"totalRelationships":13}
-[INFO] [00:26:18] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[WARN] [06:00:37] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":10,"totalRelationships":15}
+[INFO] [06:00:37] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   PASS [4-guard/overwrite-true] overwrite:true permits the replacement
   PASS [4-guard/overwrite-true] the file really holds the new bytes
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:20] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:20] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:23] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:38] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:38] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:39] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 208ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 66ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:26:23] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:40] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 19ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:26:23] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(0ms) + health(5ms)
+[INFO] [06:00:40] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(2ms)
   [6/10] integrity & freshness…
-  ✓ health check in 13ms
+  ✓ health check in 8ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 3ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 7ms
+  ✓ planner stats (ANALYZE) in 3ms
   PASS [4-guard/create-only] overwrite:false refuses an existing file
   PASS [4-guard/create-only] the create-only refusal names the file and `overwrite: true`
   PASS [4-guard/create-only] the file is untouched
   PASS [4-guard/create-only] ZERO BYTES CHANGED
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:25] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:25] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:27] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:41] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:41] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:42] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 78ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 54ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:26:27] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:42] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 12ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
-  [3/10] computing gravity scores…
-  ✓ gravity in 6ms
-  [4/10] analyzing taint flows & security…
-        security leads: 0 (tier leads; not findings)
-  [5/10] computing project health…
-[INFO] [00:26:27] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(14ms)
-  [6/10] integrity & freshness…
-  ✓ health check in 13ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
-  [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
-  [8/10] resolving the import lane…
-  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
-  [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 9ms
-  [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-[brain] preparing the parallel worker pool (1 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:28] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:30] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: re-pointed 12 cross-file edge(s) into re-parsed files
-  bounded: resolved 12 relationship row(s) in changed files or their importers
-[WARN] [00:26:30] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:26:30] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  PASS [4-guard/small-edit-passes] a one-line change to a 12-line file is ALLOWED
-  PASS [4-guard/small-edit-passes] and it landed
-[brain] preparing the parallel worker pool (5 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:32] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:32] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:35] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  [1/10] resolving cross-file relationships…
-        EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 75ms [plan=linear largest-intermediate=22]
-  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
-  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
-  enriching reading 0%
-  enriching counting 0%
-[WARN] [00:26:35] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-  enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
-  [3/10] computing gravity scores…
-  ✓ gravity in 5ms
-  [4/10] analyzing taint flows & security…
-        security leads: 0 (tier leads; not findings)
-  [5/10] computing project health…
-[INFO] [00:26:35] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(0ms) + health(6ms)
-  [6/10] integrity & freshness…
-  ✓ health check in 14ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
-  [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 5ms
-  [8/10] resolving the import lane…
-  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
-  [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 7ms
-  [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-[brain] preparing the parallel worker pool (1 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:37] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:39] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: re-pointed 12 cross-file edge(s) into re-parsed files
-  bounded: resolved 12 relationship row(s) in changed files or their importers
-[WARN] [00:26:39] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:26:39] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  PASS [4-guard/majority-kept-passes] a 11-of-12-line replacement is ALLOWED without overwrite
-[brain] preparing the parallel worker pool (5 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:41] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:41] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:44] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  [1/10] resolving cross-file relationships…
-        EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 81ms [plan=linear largest-intermediate=22]
-  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
-  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
-  enriching reading 0%
-  enriching counting 0%
-[WARN] [00:26:44] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-  enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 10ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
-  [3/10] computing gravity scores…
-  ✓ gravity in 6ms
-  [4/10] analyzing taint flows & security…
-        security leads: 0 (tier leads; not findings)
-  [5/10] computing project health…
-[INFO] [00:26:44] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(5ms)
-  [6/10] integrity & freshness…
-  ✓ health check in 13ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
-  [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
-  [8/10] resolving the import lane…
-  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
-  [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
-  [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-[brain] preparing the parallel worker pool (1 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:45] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:47] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: resolved 1 relationship row(s) in changed files or their importers
-[WARN] [00:26:48] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":20,"totalRelationships":25}
-[INFO] [00:26:48] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  PASS [4-guard/new-file] creating a NEW file is allowed
-  PASS [4-guard/new-file] and the file exists on disk
-[INFO] [00:26:48] [parallel-indexer] ✅ Removed 1 deleted files from brain index
-[brain] preparing the parallel worker pool (5 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:49] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:49] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:51] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  embeddings: swept 1 orphan vector(s) whose symbol no longer exists
-  [1/10] resolving cross-file relationships…
-        EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 84ms [plan=linear largest-intermediate=22]
-  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
-  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
-  enriching reading 0%
-  enriching counting 0%
-[WARN] [00:26:52] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-  enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 11ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
-  [3/10] computing gravity scores…
-  ✓ gravity in 6ms
-  [4/10] analyzing taint flows & security…
-        security leads: 0 (tier leads; not findings)
-  [5/10] computing project health…
-[INFO] [00:26:52] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(0ms) + health(5ms)
-  [6/10] integrity & freshness…
-  ✓ health check in 14ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
-  [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
-  [8/10] resolving the import lane…
-  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
-  [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 8ms
-  [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-[brain] preparing the parallel worker pool (2 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:53] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:56] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: re-pointed 6 cross-file edge(s) into re-parsed files
-  bounded: resolved 7 relationship row(s) in changed files or their importers
-[WARN] [00:26:56] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:26:56] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  PASS [5-batch/valid] the valid batch succeeds
-  PASS [5-batch/valid] both entries landed on disk
-  PASS [5-batch/valid] envelope committed 2 / restored 0
-[brain] preparing the parallel worker pool (5 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:26:57] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:26:57] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:26:59] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  [1/10] resolving cross-file relationships…
-        EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 75ms [plan=linear largest-intermediate=22]
-  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
-  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
-  enriching reading 0%
-  enriching counting 0%
-[WARN] [00:26:59] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-  enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 8ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
-  [3/10] computing gravity scores…
-  ✓ gravity in 6ms
-  [4/10] analyzing taint flows & security…
-        security leads: 0 (tier leads; not findings)
-  [5/10] computing project health…
-[INFO] [00:26:59] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(3ms)
-  [6/10] integrity & freshness…
-  ✓ health check in 9ms
-  · index health: 83% — embedding coverage deferred until the embedding drain finishes
-  [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
-  [8/10] resolving the import lane…
-  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
-  [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
-  [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-  PASS [5-batch/plan-stage-invalid] refused
-  PASS [5-batch/plan-stage-invalid] the refusal names ENTRY 1
-  PASS [5-batch/plan-stage-invalid] the FIRST entry did not land
-  PASS [5-batch/plan-stage-invalid] ZERO BYTES CHANGED
-  PASS [5-batch/plan-stage-invalid] refusedBeforeWriting is declared
-[brain] preparing the parallel worker pool (5 files)…
-[brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:27:01] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:27:01] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:27:03] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  [1/10] resolving cross-file relationships…
-        EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 71ms [plan=linear largest-intermediate=22]
-  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
-  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
-  enriching reading 0%
-  enriching counting 0%
-[WARN] [00:27:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-  enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 9ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
   ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:27:03] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[INFO] [06:00:42] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   ✓ taint(1ms) + health(2ms)
   [6/10] integrity & freshness…
-  ✓ health check in 7ms
+  ✓ health check in 8ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 2ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-  PASS [5-batch/duplicate-target] refused
-  PASS [5-batch/duplicate-target] the refusal says both entries resolve to one file
-  PASS [5-batch/duplicate-target] ZERO BYTES CHANGED
+  ✓ planner stats (ANALYZE) in 3ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:00:43] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:44] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 12 cross-file edge(s) into re-parsed files
+  bounded: resolved 12 relationship row(s) in changed files or their importers
+[WARN] [06:00:44] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:44] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  PASS [4-guard/small-edit-passes] a one-line change to a 12-line file is ALLOWED
+  PASS [4-guard/small-edit-passes] and it landed
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:27:05] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:27:05] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:27:06] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:45] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:45] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:46] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 65ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 57ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:27:06] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:47] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:00:47] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(2ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 8ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 4ms
+[brain] preparing the parallel worker pool (1 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:00:47] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:49] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 12 cross-file edge(s) into re-parsed files
+  bounded: resolved 12 relationship row(s) in changed files or their importers
+[WARN] [06:00:49] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:49] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  PASS [4-guard/majority-kept-passes] a 11-of-12-line replacement is ALLOWED without overwrite
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:00:50] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:50] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:51] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 54ms [plan=linear largest-intermediate=24]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:00:51] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
   ✅ Enriched 5 relationships (0 patterns) in 7ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:27:07] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  ✓ taint(1ms) + health(4ms)
+[INFO] [06:00:51] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(3ms)
   [6/10] integrity & freshness…
-  ✓ health check in 7ms
+  ✓ health check in 9ms
   · index health: 83% — embedding coverage deferred until the embedding drain finishes
   [7/10] vector blobs…
-  ✓ vector blobs: 0/0 promoted in 4ms
+  ✓ vector blobs: 0/0 promoted in 2ms
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 3ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 6ms
-[brain] preparing the parallel worker pool (2 files)…
+  ✓ planner stats (ANALYZE) in 4ms
+[brain] preparing the parallel worker pool (1 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:27:08] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:27:10] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
-  bounded: re-pointed 7 cross-file edge(s) into re-parsed files
-  bounded: resolved 7 relationship row(s) in changed files or their importers
-[WARN] [00:27:10] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
-[INFO] [00:27:10] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
-  PASS [5-batch/files-fanout] the fan-out batch succeeds
-  PASS [5-batch/files-fanout] BOTH files received the entry
+[INFO] [06:00:52] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:53] [parallel-indexer] worker pool complete {"files":1,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: resolved 1 relationship row(s) in changed files or their importers
+[WARN] [06:00:54] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":22,"totalRelationships":27}
+[INFO] [06:00:54] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  PASS [4-guard/new-file] creating a NEW file is allowed
+  PASS [4-guard/new-file] and the file exists on disk
+[INFO] [06:00:54] [parallel-indexer] ✅ Removed 1 deleted files from brain index
 [brain] preparing the parallel worker pool (5 files)…
 [brain] ✓ worker pool available — using 7 workers with 45s timeouts
-[INFO] [00:27:12] [parallel-indexer] worker pool fork test passed — using parallel workers
-[INFO] [00:27:12] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
-[INFO] [00:27:14] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+[INFO] [06:00:54] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:54] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:00:56] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  embeddings: swept 1 orphan vector(s) whose symbol no longer exists
   [1/10] resolving cross-file relationships…
         EN-4 bindingBasis backfill: 3 contains + 0 structural
-  ✓ resolved in 73ms [plan=linear largest-intermediate=22]
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 58ms [plan=linear largest-intermediate=24]
   ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
   [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
   enriching reading 0%
   enriching counting 0%
-[WARN] [00:27:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":19,"totalRelationships":24}
+[WARN] [06:00:56] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
   enriching done 100%
-  ✅ Enriched 5 relationships (0 patterns) in 9ms
-        ⚠ context 100% of 5 reachable rows (19 sources dangle), 19 dangling sources — declared, not hidden
+  ✅ Enriched 5 relationships (0 patterns) in 5ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
   [3/10] computing gravity scores…
-  ✓ gravity in 6ms
+  ✓ gravity in 4ms
   [4/10] analyzing taint flows & security…
         security leads: 0 (tier leads; not findings)
   [5/10] computing project health…
-[INFO] [00:27:14] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":79,"techDebtScore":100,"codeQualityScore":91,"languages":2,"bottlenecks":0}
+[INFO] [06:00:56] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
   ✓ taint(1ms) + health(3ms)
   [6/10] integrity & freshness…
   ✓ health check in 8ms
@@ -1031,9 +888,178 @@
   [8/10] resolving the import lane…
   ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
   [9/10] content-search index (FTS5 trigram)…
-  ✓ content-search index: 23 row(s) of 23 symbol(s) in 6ms
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
   [10/10] planner stats (ANALYZE)…
-  ✓ planner stats (ANALYZE) in 7ms
+  ✓ planner stats (ANALYZE) in 3ms
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:00:57] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:58] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 6 cross-file edge(s) into re-parsed files
+  bounded: resolved 7 relationship row(s) in changed files or their importers
+[WARN] [06:00:58] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:00:58] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  PASS [5-batch/valid] the valid batch succeeds
+  PASS [5-batch/valid] both entries landed on disk
+  PASS [5-batch/valid] envelope committed 2 / restored 0
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:00:59] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:00:59] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:01:00] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 53ms [plan=linear largest-intermediate=24]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:01:00] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:01:00] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(2ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 3ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 3ms
+  PASS [5-batch/plan-stage-invalid] refused
+  PASS [5-batch/plan-stage-invalid] the refusal names ENTRY 1
+  PASS [5-batch/plan-stage-invalid] the FIRST entry did not land
+  PASS [5-batch/plan-stage-invalid] ZERO BYTES CHANGED
+  PASS [5-batch/plan-stage-invalid] refusedBeforeWriting is declared
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:01:01] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:01:01] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:01:03] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 68ms [plan=linear largest-intermediate=24]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:01:03] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 9ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:01:03] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(0ms) + health(4ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 6ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 6ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 5ms
+  PASS [5-batch/duplicate-target] refused
+  PASS [5-batch/duplicate-target] the refusal says both entries resolve to one file
+  PASS [5-batch/duplicate-target] ZERO BYTES CHANGED
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:01:04] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:01:04] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:01:05] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 54ms [plan=linear largest-intermediate=24]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:01:05] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 6ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 3ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:01:05] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(3ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 5ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 2ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 4ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 4ms
+[brain] preparing the parallel worker pool (2 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:01:06] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:01:07] [parallel-indexer] worker pool complete {"files":2,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  bounded: re-pointed 7 cross-file edge(s) into re-parsed files
+  bounded: resolved 7 relationship row(s) in changed files or their importers
+[WARN] [06:01:07] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+[INFO] [06:01:07] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  PASS [5-batch/files-fanout] the fan-out batch succeeds
+  PASS [5-batch/files-fanout] BOTH files received the entry
+[brain] preparing the parallel worker pool (5 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [06:01:08] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [06:01:08] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":4,"types":0}
+[INFO] [06:01:10] [parallel-indexer] worker pool complete {"files":5,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet (the kind mapping needs a re-index; refusing here would withdraw every correct edge)
+  ✓ resolved in 85ms [plan=linear largest-intermediate=24]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [06:01:10] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"1b47e15b","danglingSources":21,"totalRelationships":26}
+  enriching done 100%
+  ✅ Enriched 5 relationships (0 patterns) in 8ms
+        ⚠ context 100% of 5 reachable rows (21 sources dangle), 21 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 4ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [06:01:10] [project-health] project health computed {"projectId":"1b47e15ba47eb1935f7eb35a19f9d132c5a2be8a","complexityScore":95,"maintainabilityScore":80,"techDebtScore":100,"codeQualityScore":92,"languages":2,"bottlenecks":0}
+  ✓ taint(1ms) + health(4ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 7ms
+  · index health: 83% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 4ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 0 symbol(s), 0 package name(s) of 0 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 25 row(s) of 25 symbol(s) in 5ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 6ms
   PASS [5-batch/files-fanout] a repeated path in `files` is REFUSED
   PASS [5-batch/files-fanout] and nothing was written
 {

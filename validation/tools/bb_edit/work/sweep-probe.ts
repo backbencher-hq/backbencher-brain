@@ -117,15 +117,7 @@ export function resetFixture(): void {
     if (canonical.has(name)) continue
     try { unlinkSync(path.join(FX, "src", name)) } catch { /* directory: ignore */ }
   }
-  writeFileSync(path.join(FX, "package.json"), `{ "name": "edit-fx-sweep", "version": "0.0.1", "private": true }\n`)
-  writeFileSync(path.join(FX, "src/a.ts"), A_TS)
-  writeFileSync(path.join(FX, "src/b.ts"), B_TS)
-  writeFileSync(path.join(FX, "src/pair.ts"), PAIR_TS)
-  writeFileSync(path.join(FX, "src/big.ts"), BIG_TS)
-  mkdirSync(path.join(FX, "node_modules"), { recursive: true })
-  writeFileSync(path.join(FX, "node_modules/dep.js"), "export const dep = 1\n")
-  mkdirSync(path.join(FX, ".git/hooks"), { recursive: true })
-  writeFileSync(path.join(FX, ".git/hooks/pre-commit"), "#!/bin/sh\n")
+  restoreTrackedFixtures()
   // The symlink points at a directory this lane owns, so if a future regression
   // ever wrote through it the damage stays inside the lane's own scratch tree.
   mkdirSync(path.join(LANE, "work/escape-target"), { recursive: true })
@@ -133,6 +125,50 @@ export function resetFixture(): void {
   try { unlinkSync(link) } catch { /* absent on first run */ }
   symlinkSync(path.join(LANE, "work/escape-target"), link)
 }
+
+/**
+ * Restore every TRACKED fixture file to its canonical content, and do it on the
+ * way OUT as well as on the way in.
+ *
+ * The per-arm reset was not enough. Several arms deliberately exercise SUCCESSFUL
+ * edits, so whichever arm ran last left the fixture holding a probe's value —
+ * `x + 5555` reached a COMMITTED baseline, which then reads as a real source diff
+ * to every later `git status` and invites a lane to commit debris. Resetting on
+ * entry hid this from the probe's own verdict and exposed it only to the working
+ * tree.
+ *
+ * `process.on("exit")` runs synchronously for both a clean exit and a non-zero
+ * one, which is what a probe needs: the tree must be canonical whether the verdict
+ * was GREEN, RED, or a crash.
+ */
+const TRACKED: Array<[string, () => string]> = [
+  ["package.json", () => `{ "name": "edit-fx-sweep", "version": "0.0.1", "private": true }\n`],
+  ["src/a.ts", () => A_TS],
+  ["src/b.ts", () => B_TS],
+  ["src/pair.ts", () => PAIR_TS],
+  ["src/big.ts", () => BIG_TS],
+  ["node_modules/dep.js", () => "export const dep = 1\n"],
+  [".git/hooks/pre-commit", () => "#!/bin/sh\n"],
+]
+
+export function restoreTrackedFixtures(): void {
+  for (const [rel, content] of TRACKED) {
+    try {
+      const full = path.join(FX, rel)
+      mkdirSync(path.dirname(full), { recursive: true })
+      writeFileSync(full, content())
+    } catch { /* best effort: a restore that throws must not mask the verdict */ }
+  }
+  // Files an arm created are NOT tracked, so they are removed rather than written.
+  try {
+    for (const name of readdirSync(path.join(FX, "src"))) {
+      if (["a.ts", "b.ts", "pair.ts", "big.ts"].includes(name)) continue
+      try { unlinkSync(path.join(FX, "src", name)) } catch { /* dir */ }
+    }
+  } catch { /* no src dir yet */ }
+}
+
+process.on("exit", () => { restoreTrackedFixtures() })
 
 /** Re-index the fixture so a symbol resolved by an earlier arm cannot be read as
  *  stale by the next one. The probe sets BB_NO_AUTO_REFRESH=1 (a measurement must
