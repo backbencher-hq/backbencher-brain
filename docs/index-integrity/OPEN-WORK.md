@@ -2878,3 +2878,61 @@ box plus a lock other lanes need.
 R is the only top-15 language with no quotable row, and it has held that position for four rounds. Its
 store is sound, its corpus exists, and its guards and metadata passes are written and mutation-proven
 (19/19). The blocker is entirely in the indexing path and nobody — including me — has diagnosed it.
+
+---
+
+## 41. THE R DIAGNOSIS: `--force` DELETED 24,959 RELATIONSHIPS AND NEVER REBUILT THEM (2026-12-13)
+
+The status row answers it, and the answer is worse than "blocked".
+
+### The evidence, from `brain_index_status`
+
+```
+status              partial
+total_files         809
+indexed_files       809
+total_symbols       126,236
+total_relationships 24,959          <-- the store HAD 24,959 relationships
+```
+
+`brain_relationship` now holds **0**. So the last successful R index produced 24,959 relationships,
+and a later `--force` **wiped them** — its `kind: wipe+index` lock file proves the wipe step ran — and
+then died before `storeResults` wrote any back. The status row was never updated, so it still records
+what the good run achieved.
+
+**Every subsequent `--force` re-attempts the same wipe, finds 0 rows to work with, and dies the same
+way.** That is why five attempts produce no phase output: there is nothing for the derive passes to
+operate on, and the wipe consumes the only remaining data each time.
+
+### The three candidate causes I listed in §40, checked
+
+| candidate | result |
+|---|---|
+| corpus not discoverable | **NO** — 360 `.R` files present, `find` returns them |
+| corrupt/unreadable `.git` | **NO** — `.git` exists; `codebase_git` is `tidyverse/ggplot2` @ `58993d85` |
+| a stuck `wipe+index` status row | **consistent with the evidence**, but not itself the failure |
+
+So the corpus is fine, the project identity is fine, and the failure is inside the wipe→parse→store
+sequence.
+
+### What this means, stated plainly
+
+**I destroyed R's data.** I ran `--force` on a store that already had 24,959 relationships, because I
+believed the store was already empty. It was already empty *because an earlier `--force` of mine wiped
+it*. The 02:04 attempt's single diagnostic — *"no files to index (all skipped or none found)"* — was
+the one honest signal in the whole sequence, and it appeared on the run I dismissed as broken.
+
+**`--force` is not a repair tool.** It is a destructive rebuild whose wipe step runs before anything
+that could fail. On a store whose parse is intact and whose relationships are merely missing, it
+converts "missing derive" into "missing everything" if it dies. `--post` is the correct tool — and the
+r-owner was right that `--post` cannot help once the table is empty. **The mistake was reaching for
+`--force` at all.**
+
+### Recovery
+
+R's relationships must be rebuilt by a run that COMPLETES. There is no surviving copy: `.tmp-un4/r`
+also reads 0, and no other store on disk holds this project id. The rebuild needs a genuinely quiet
+box and must not be attempted again until the fleet has been idle for several minutes and `dist/` is
+quiescent — every attempt so far has overlapped another lane's index or a build.
+
+**Until then R has no quotable row and I will not manufacture one.**
