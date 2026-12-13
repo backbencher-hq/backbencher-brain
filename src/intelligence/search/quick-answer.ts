@@ -1250,7 +1250,26 @@ function retrievalResult(
     if (truncated) combinedAnswer += `\`\`\`\n${truncated}\n\`\`\`\n\n`
     sources.push({ file: res.file, line: res.line, context: res.symbolName + (res.stale ? " (STALE)" : "") + (res.missing ? " (MISSING)" : "") })
   }
-  combinedAnswer += `\n— Use bb_search for precise symbol lookup: "bb_search(query='${query}')".\n`
+  // ── UNIQ-001: DO NOT ECHO THE SENTENCE INTO A NAME-INDEX QUERY ─────────────
+  // The old clause was `bb_search(query='<the caller's whole sentence>')`. `bb_search`
+  // matches symbol NAMES, and a natural-language sentence is not a name, so that command
+  // returns NOTHING: MEASURED on bettercap, `bb_search` with 3 of 3 NL probes answered
+  // `totalMatches=0`. A pointer that costs the reader a round trip and teaches them the
+  // wrong door is worse than no pointer — it is the same "forced" failure ASK-019 was
+  // scoped to avoid, on the arm ASK-019 deliberately did not touch.
+  //
+  // The fix keeps the DOOR and drops the FALSE ARGUMENT. `bb_search` is still the right
+  // place to look, and its honest use here is a SHORT NAME the reader can take from the
+  // answer itself — the matched terms are already printed in the note above ("every word
+  // you used (http, proxy)"), so the reader is not stranded for a query string.
+  //
+  // `mode="file"` is a SEPARATE and legitimate capability (read an indexed file by path)
+  // and is untouched: UNIQ-001 is about handing a sentence where a name belongs, not about
+  // the file reader.
+  const searchableTerms = (semantic.metadata.termMatch?.topMatched ?? []).filter((t) => t.length > 1).slice(0, 2)
+  combinedAnswer += searchableTerms.length > 0
+    ? `\n— To look a NAME up rather than ask a question, \`bb_search\` is the dedicated door (exact, prefix and substring symbol-name matching). A short term from this answer works as a query — e.g. ${searchableTerms.map((t) => `\`bb_search(query='${t}')\``).join(" or ")}.\n`
+    : `\n— To look a NAME up rather than ask a question, \`bb_search\` is the dedicated door (exact, prefix and substring symbol-name matching). Pass a SHORT NAME, not this sentence: \`bb_search\` matches symbol names, so a natural-language question returns nothing.\n`
   combinedAnswer += `— Use bb_search with mode="file" to read any indexed file.`
 
   const measured = semantic.results.map((r) => (typeof r.similarity === "number" ? r.similarity : null)).filter((s): s is number => s !== null)

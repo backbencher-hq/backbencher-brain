@@ -1,0 +1,8 @@
+ARM fallback: method=keyword-fallback
+ARM fallback: suggested queries = ["where is the HTTP proxy ssl stripper"]
+    bb_search(query='where is the HTTP proxy ssl stripper') -> totalMatches=0
+ARM exact-name: method=exact-name
+
+UNIQ-001 SEARCH POINTER: FAIL (2)
+  - the fallback arm ECHOES the whole sentence as a bb_search query (MUTANT: sentence echo restored)
+  - the fallback arm suggests bb_search(query='where is the HTTP proxy ssl stripper') but it returns totalMatches=0 — a dead pointer
