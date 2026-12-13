@@ -606,3 +606,50 @@ scoped as a design note rather than attempted.
 The lane's own closing caution stands and is recorded: **coverage rose, but by_design fell**, so
 this is a classification win, not a resolution win. Every one of the 5,119 rows is a named refusal
 with arity-correct evidence, not a binding.
+
+---
+
+## C#: GAP 10,893 → 2,555, BEATING ITS OWN PROJECTION (2026-12-13 17:20)
+
+The arm-3 re-post completed all 21 phases, exit 0, and the projection converted:
+
+```
+csharp symbol-scoped  101,831 = 36,873 resolved + 10,214 external + 52,189 by_design + 2,555 GAP
+                      contract PASSES
+```
+
+| | before | after |
+|---|---:|---:|
+| GAP | 10,893 | **2,555** |
+| external | 3,990 | 10,214 |
+| resolved | 41,141 | 36,873 |
+
+**The lane projected 2,763 and the store reads 2,555** — 208 better. The projection was a probe
+measurement, and the store run found 208 more the probe could not see.
+
+**C# is now the second-smallest GAP among the large languages**, behind java's 2,564 and ahead of
+go's 8,682. Three large languages are now under 3,000.
+
+### What the numbers actually say, stated carefully
+
+Resolved FELL 41,141 → 36,873 while external ROSE 3,990 → 10,214. That is arm 3 doing exactly what
+it was designed to do: **re-label rather than resolve**. Every row it touched was already
+`target_symbol_id IS NULL`, so it could not create a binding — it moved unexplained rows into a
+named externality with 100.00% name-on-line falsification. Internal coverage is therefore
+**unchanged in kind**: this is a classification win, and quoting the GAP drop as a resolution gain
+would be false.
+
+The lane's own two refutations are what make the 10,214 trustworthy rather than merely large:
+- **alias handling:** `using Foo = Newtonsoft.Json.Bar;` makes a bare spelling mean PROJECT code;
+  20 alias names enumerated, 12 bound to project code, 28 rows refused rather than mis-declared
+- **a strict oracle that caught its own bugs:** its first pass flagged 2 corpus-declared names and
+  both were regex defects (`delegate object X` — `object` is the return type; a prose comment reading
+  `class object`). Comments stripped, re-run: **0 of 553**
+
+### Remaining 2,555
+
+Itemised by the lane as ~10,429 bare refs needing an assembly reference list the store does not
+model, 179+179 parent-namespace refusals, and 29 file-level. The 26,756 member-position rows stay
+withdrawn — `x.Trim()` needs receiver typing this store does not carry, which is the same wall go,
+java and kotlin all hit at ~8,000 rows each. That is **one architectural question across four
+languages**, not four defects, and it belongs in a schema decision rather than four lane fixes.
