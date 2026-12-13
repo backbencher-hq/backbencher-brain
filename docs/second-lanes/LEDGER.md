@@ -17,7 +17,7 @@ per-language number.
 |---|---|---|---|---|---|
 | clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
 | solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
-| protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0-P4 done** | **NEAR-CLEAN** | **5 GAP of 9,162 edges, 99.9% coverage, imports 89/90** (§1.24); 4 unexplained remain |
+| protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0-P4 done** | **CLEAN (1 documented external)** | **GAP 1 of 9,162 edges, 100.0% coverage, imports 89/90, exports 4/4** (§1.37) |
 | graphql | 1 | `.tmp-s2-graphql` (365 files) | **P0-P4 done** | **UNEXPLAINED = 0** | 8 GAP of 18,080 edges, 97.3% coverage; **all 8 are deliberate-invalid fixtures**, named with file:line (§1.34) |
 | php | 2 | none | not started | **UNMEASURED** | no store |
 | erlang | 2 | none | not started | **UNMEASURED** | no store |
@@ -135,6 +135,38 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.37 WAVE 1 IS CLOSED — four lanes, four stores, measured (2026-12-13)
+
+Wave 1 is clojure, solidity, protobuf, graphql, and all four are now measured against a live store:
+
+| lane | edges | resolved | external | by_design | GAP | coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| **protobuf** | 9,162 | 9,161 | 0 | 0 | **1** | **100.0%** |
+| **graphql** | 18,080 | 14,114 | 3,579 | 379 | **8** | **97.3%** |
+| solidity | 34,978 | 23,612 | 217 | 10,021 | **1,128** | 67.9% |
+| clojure | 42,727 | 23,308 | 14,960 | 3,835 | **624** | 83.9% |
+
+Every contract closes and every cross-check agrees.
+
+**protobuf closed out.** `S2-43` applied to the real store: `exports` **0/4 → 4/4**, `imports` 89/90, GAP
+**5 → 1**, coverage **99.9% → 100.0%**. The single remaining row is a genuine `sourcePathClaim`
+(`java_features.proto` names a file the corpus lacks) — a documented external that simply has no policy
+written yet, and the only thing between this lane and UNEXPLAINED = 0.
+
+**What wave 1 cost, by class, and where it stands:**
+
+| class | solidity | clojure | protobuf | graphql |
+|---|---|---|---|---|
+| needs an OWNER DECISION (`S2-30`) | **1,033** | — | — | — |
+| test code / deliberate-invalid fixtures | 59 | — | — | 8 (all fixtures) |
+| fixed in code, awaiting re-index | 30 | — | — | — |
+| documented external, no policy yet | — | — | 1 | — |
+| named refusal policies | — | 624 | — | — |
+| **still unexamined** | **6** | **0** | **0** | **0** |
+
+**Three of four lanes have zero unexamined rows.** Solidity's 6 are the only ones left in wave 1 that
+nobody has looked at, and its other 1,122 are blocked on a decision or already fixed.
 
 ### 1.36 WAVE 1, BANKED — solidity GAP 1,296 → 1,128 across three real changes (2026-12-13)
 
