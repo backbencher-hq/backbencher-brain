@@ -1,0 +1,17 @@
+{
+  "language": "solidity",
+  "gap": 1579,
+  "closes": true,
+  "causes": [
+    {
+      "cause": "unexplained",
+      "rows": 1414,
+      "basis": "no discriminator in metadata; needs a code read"
+    },
+    {
+      "cause": "import-no-target",
+      "rows": 165,
+      "basis": "an import row whose module reference has no import table row"
+    }
+  ]
+}

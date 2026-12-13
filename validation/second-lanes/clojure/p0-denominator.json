@@ -1,0 +1,35 @@
+{
+  "db": ".tmp-un3/clojure/projects/5dbb05e1d5d80d506223c7524a20e0e7db02063f/brain.db",
+  "store": {
+    "status": "complete",
+    "totalFiles": 382,
+    "indexedFiles": 382,
+    "totalRelationships": 44730,
+    "indexingErrors": "[]",
+    "quickCheck": "ok"
+  },
+  "unparsedFileLevelRows": 0,
+  "unattributed": {
+    "rows": 737,
+    "note": "file-level rows with no source symbol: attributed by routing the id's path, counted here for the ones no language claims"
+  },
+  "languages": [
+    {
+      "language": "clojure",
+      "edges": 42729,
+      "resolved": 23332,
+      "external": 14960,
+      "byDesign": 2573,
+      "residualPolicy": 0,
+      "gap": 1864,
+      "gapUnexplained": 1864,
+      "coverage": 84,
+      "contract": "closes",
+      "crossCheck": "agrees",
+      "crossCheckOther": null,
+      "verdict": "POPULATION-NOT-QUOTABLE",
+      "quoteBlockingReason": "1864 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP)"
+    }
+  ],
+  "contractFailed": false
+}

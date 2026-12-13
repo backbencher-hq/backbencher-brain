@@ -1,0 +1,382 @@
+# SECOND LANES — the ledger
+
+The durable record for the ten languages assigned to this workstream. The chat transcript is an action
+log and is expected to be lost; this file is the record. Nothing is removed from it except by being
+FIXED and marked so with its commit.
+
+**Plan:** [PLAN.md](./PLAN.md) — phases, the disclosure rule, the twelve binding rules, wave order.
+**Instrument:** `validation/second-lanes/instrument/denominator.ts` — the only permitted source of a
+per-language number.
+**Last verified:** 2026-12-13, HEAD `05301bdcc` (lead's recon only; no lane has started).
+
+---
+
+## 0. Status at founding
+
+| lane | wave | store | phase | verdict | quote-blocking reason |
+|---|---|---|---|---|---|
+| clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
+| solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
+| protobuf | 1 | none | not started | **UNMEASURED** | no store |
+| graphql | 1 | none | not started | **UNMEASURED** | no store |
+| php | 2 | none | not started | **UNMEASURED** | no store |
+| erlang | 2 | none | not started | **UNMEASURED** | no store |
+| lua | 2 | none | not started | **UNMEASURED** | no store |
+| julia | 2 | none | not started | **UNMEASURED** | no store |
+| objective-c | 3 | none | not started | **UNMEASURED** | no store, and 0 fixtures in the fleet |
+| scala | 3 | `.tmp-small-langs/bb-data-scala` (unknown state) | not started | **UNMEASURED** | store state unverified; `scala3` corpus is 18,446 files |
+
+`UNMEASURED` is used deliberately and is not `0`. A language with no store has no number, and writing
+`0` there is the fabrication this ledger exists to prevent.
+
+---
+
+## 1. MEASURED BASELINES (lead, 2026-12-13, read-only)
+
+Both stores below were measured with a read-only handle, `PRAGMA quick_check = ok`, `status = complete`,
+`indexing_errors = []`. Figures are **router-attributed** (`detectLanguageFromPath`, plus file-level
+rows merged by parsing the id) — the PLAN §2 rule — and are recorded as the founding baseline. They are
+`[A]` (instrument completeness) and **say nothing about correctness**; that is P3.
+
+### 1.1 clojure
+
+Measured by `validation/second-lanes/instrument/denominator.ts` (contract closes, both arms agree):
+
+```
+edges 42,729 = resolved 23,332 + external 14,960 + gap 4,437
+coverage 84.0%   (denominator 27,769)
+GAP: 4,437 = named-policy 2,573 + UNEXPLAINED 1,864
+external 14,960 of which 3,675 ALSO carry a bound target (the flag is not exclusive of resolution)
+file-level rows merged: 474 (resolved 262, external 65)
+```
+
+| kind | edges | resolved | gap | unexplained |
+|---|---:|---:|---:|---:|
+| calls | 21,149 | 11,475 | 1,560 | 291 |
+| contains | 7,112 | 6,991 | 121 | 120 |
+| references | 6,007 | 3,312 | 130 | 81 |
+| **uses** | **2,724** | **0** | **2,538** | **1,288** |
+| exports | 1,592 | 182 | 0 | 0 |
+| imports | 1,176 | 557 | 47 | 43 |
+| instantiates | 1,088 | 528 | 16 | 16 |
+| implements | 1,015 | 258 | 25 | 25 |
+| **overrides** | **863** | **28** | **0** | **0** |
+| extends | 2 | 0 | 0 | 0 |
+| renders | 1 | 1 | 0 | 0 |
+
+**The two facts that matter.** `uses` resolves **0 of 2,724** — a whole kind, not a slice. `overrides`
+28/863 is the same shape at a smaller scale. And 14,960 rows are flagged external, so `external` is
+carrying a quarter of the population: any coverage claim must subtract it, which is why coverage reads
+84.0% here and not the 96.8% the pre-promotion prototype printed (that prototype had a NULL bug — §1.4).
+
+### 1.2 solidity
+
+Measured by the same instrument (contract closes, both arms agree):
+
+```
+edges 40,684 = resolved 26,962 + external 92 + gap 13,630
+coverage 66.4%   (denominator 40,592)
+GAP: 13,630 = named-policy 11,151 + UNEXPLAINED 2,479
+```
+
+| kind | edges | resolved | gap | unexplained |
+|---|---:|---:|---:|---:|
+| **uses** | **20,131** | **9,166** | **10,965** | 79 |
+| calls | 8,059 | 6,507 | 1,460 | 1,243 |
+| contains | 7,698 | 7,698 | 0 | 0 |
+| references | 1,686 | 1,597 | 89 | 45 |
+| **imports** | **1,065** | **0** | **1,065** | **1,065** |
+| exports | 601 | 601 | 0 | 0 |
+| extends | 583 | 538 | 45 | 45 |
+| overrides | 573 | 571 | 2 | 2 |
+| decorates | 132 | 132 | 0 | 0 |
+| implements | 104 | 104 | 0 | 0 |
+| instantiates | 52 | 48 | 4 | 0 |
+
+**`imports` is 1,065 edges, 0 resolved, 0 external, 1,065 unexplained — the entire kind.**
+The policy distribution from the store-wide view (pre-attribution, so it spans other languages) names
+`withdrawn-unproven-receiver` 22,943 and `terminal-local-binding` 15,930 as the dominant receiver-side
+refusals; P1 will re-cut those against the attributed population before any of them is called fixable.
+
+### 1.3 The denominator defect, measured — why §2 of the plan is a hard gate
+
+| store | naive `COUNT(*)` | router-attributed | stolen |
+|---|---:|---:|---:|
+| clojure | 44,730 | 42,729 | 2,001 |
+| solidity | 96,427 | 40,684 | 55,743 |
+
+The solidity store holds 899 files of which 457 are `.sol`; **36,453 rows have `source_symbol_id IS
+NULL`**, invisible to any `INNER JOIN` through the symbol — the exact mechanism that made a language
+read as a part of itself last round. File-level ids use a different separator shape
+(`<projectId>:rel:file:<path>:<target>:<kind>:<line>`), which is why a naive path/extension test also
+mis-routes them (first attempt: 0 of 36,453 matched `.sol`, because the extension sits inside the path
+segment, not at the row-id tail).
+
+A second, subtler attribution error: the router returns **no language** for 19 bash files whose stored
+column says `bash` (they are extensionless or shebang-routed). The instrument reports those rows under
+`<unrouted>` rather than guessing, and that population is 447 rows in the clojure store — declared, not
+folded into clojure.
+
+### 1.4 A defect the instrument found in ITSELF, on its first run
+
+The cross-check arm exists to be able to disagree. On the first run it did: arm 1 said clojure had
+**2,573** named-policy rows and arm 2 said **10**.
+
+Cause: `NULL IN (1,'1','true')` evaluates to NULL, so in arm 2 the clause
+`NOT (<external predicate>)` was also NULL for rows with no `isExternalTarget` key, the CASE fell
+through, and 2,563 rows were silently counted as neither external nor named-policy. The predicate is
+now `COALESCE(json_extract(...),0) IN (...)`, and both arms agree to the row.
+
+**Two consequences, both already applied:** clojure's coverage is **84.0%**, not the 96.8% the
+pre-promotion prototype printed (the prototype carried the same NULL bug); and 3,675 rows are flagged
+external **and** bound, so `external` and `resolved` are not mutually exclusive and a coverage
+denominator must be stated explicitly rather than inferred.
+
+---
+
+## 2. OPEN WORK
+
+### 1.6 P2 SOLIDITY `imports` — LANDED, 0 → 900 bound (2026-12-13)
+
+**The highest-yield fix in the workstream, and it was three defects stacked, not one.** Each was found
+by measurement contradicting the previous answer, never by reading code.
+
+| # | defect | evidence |
+|---|---|---|
+| 1 | **The row loader dropped every solidity row before the planner saw it.** `loadImportInputs` filtered `instr(target_external,':') > 0`, and a solidity target is a bare path — so 0 of 1,065 rows were ever loaded. This is the *third* instance of the same defect in this file (python had it identically). | resolver reported `scanned 806` of 1,727 imports rows until the loader admitted `importProjectFile` |
+| 2 | **`splitImportTarget` needs `<path>:<item>`** and returns null for a bare path, so even a loaded row hit `continue` unplanned. | the arm was reached by 900 rows and bound 0 |
+| 3 | **The module symbol is named after its FILE** (`Math.sol`), not `"module"` — so a name-keyed lookup bound nothing. | the arm reached 900 rows and still bound 0; the symbols were `name='Math.sol', symbol_type='module'` |
+
+**The fix** is one branch keyed on the analyzer's OWN claim (`metadata.importProjectFile`) plus an index
+column keyed on symbol **type**. It refuses unless the claimed file is indexed and declares exactly one
+module symbol, and it is unreachable for any lane that does not write that key (measured: only solidity
+900 and yaml 21 carry it, and both spell colon-free targets).
+
+```
+BEFORE  solidity imports 1,065  resolved 0     (0.0%)   GAP 2,479  coverage 66.4%
+AFTER   solidity imports 1,065  resolved 900   (84.5%)  GAP 1,579  coverage 68.6%
+        rows bound to anything other than the claimed file's module symbol: 0
+```
+
+**Falsifier:** `validation/second-lanes/solidity/verify-p2-import-arm.ts` — 6 checks, all pass; with the
+arm disabled it exits **1**, restored it exits **0**. It proves binding, and four distinct refusals
+(unindexed claim, no module symbol, ambiguous module set, colon-bearing row untouched).
+
+**Reproduce:**
+
+```bash
+npx tsx validation/second-lanes/solidity/verify-p2-import-arm.ts                       # 6/6, exit 0
+npx tsx validation/second-lanes/solidity/p2-apply.ts "$(find .tmp-un3/solidity -name brain.db)" \
+  .tmp-s2-work/solidity-copy.db 6b3253974092a12e1af624d99066b9d5f2154159               # 900 of 1,065, 0 fabricated
+npx tsx validation/second-lanes/instrument/denominator.ts .tmp-s2-work/solidity-copy.db solidity
+```
+
+**What this does NOT claim.** Coverage rose 66.4% → 68.6% and GAP fell 2,479 → 1,579, measured on a
+**copy** of the store, not a re-index. It is not yet in any store (`R6`), so the live number is
+unchanged until the lead re-indexes under the mutex from a pinned build. The remaining 165 imports are
+the `sourcePathClaim` population — the analyzer already proved nothing the project admits resolves them
+(`forge-std/Test.sol`, `@openzeppelin/contracts/…`), so they are a **declared-external** class that was
+never declared. That is `S2-13`.
+
+### 1.5 P1 FAULT CENSUS — the fixable table (lead, 2026-12-13)
+
+The census assigns **every GAP row exactly one named cause**, and fails if the causes do not sum to
+the instrument's GAP. Both lanes close exactly.
+
+```
+clojure   GAP 1,864 = 1,727 symbol-scoped + 137 file-level
+solidity  GAP 2,479 = 2,479 symbol-scoped + 0 file-level
+```
+
+#### clojure — 1,864 GAP
+
+| cause | rows | share | basis | fixable by |
+|---|---:|---:|---|---|
+| `interop-receiver-undeclared` | **1,238** | 66.4% | `metadata.owner=interop-receiver-not-written`: the member's receiver type is **not written in this file**, so no declaration in the population can be its target | **a refusal, not a resolver** — the row must be *named*, not bound |
+| `resolver-miss-bare-call` | 291 | 15.6% | `metadata.isGeneralCall=true`: a function-position call the name model did not bind | resolver work |
+| `unexplained` | 211 | 11.3% | no discriminator in metadata | a code read |
+| `needs-external-flag` | 124 | 6.7% | `metadata.isLibraryDep=true`: already classified as a library dependency, but no `isExternalTarget` written | analyzer flag fix |
+
+**The headline is not "1,238 can be resolved".** `interop-receiver-not-written` is the analyzer's own
+marker for a receiver whose type the file never states (`(.toUpperCase s)` — the class is inferred, not
+written). The store already carries a `withdrawn-owner-without-provable-member` policy on **607** such
+rows from an earlier pass, so the vocabulary exists and **1,238 rows carry the marker but never
+received the policy** — they are marked and unlabeled. That is `R3`'s exact defect: a result with no
+name. Closing it is a **disposition**, and it does not raise coverage (a refusal never does), which is
+the honest direction.
+
+#### solidity — 2,479 GAP
+
+| cause | rows | share | basis | fixable by |
+|---|---:|---:|---|---|
+| `unexplained` | **1,414** | 57.0% | no discriminator in metadata | a code read |
+| `import-no-target` | **1,065** | 43.0% | every solidity `imports` row is unbound | **resolver work — measured fixable, see below** |
+
+**The `imports` class is the most valuable finding of the round.** Measured:
+
+```
+solidity imports total                       1,065
+  carry metadata.importProjectFile             921   <- the analyzer ALREADY resolved the path
+  ...and a FILE exists at that path            900
+  ...and that file declares a `module` symbol  900  (100%)
+  honestly declare sourcePathClaim (no file)   165
+```
+
+So **900 of 1,065 solidity imports name a path the analyzer itself resolved to a project file that
+exists, and that file already carries a `module` symbol** — and the row is still unbound. That is a
+resolver arm, not a language limitation. The 165 with `sourcePathClaim` are the opposite: the analyzer
+already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`,
+`@openzeppelin/contracts/...`), so those are a **declared-external** population that was never
+declared.
+
+The root cause is visible in source: `real-solidity-analyzer.ts:3401` emits the `imports` relationship
+with `{ pathTarget: true }`, and its own comment says "the gate's declaration key space cannot resolve
+it — 932 rows read `unresolved` by construction". The analyzer knew, and nothing downstream consumed
+`importProjectFile`.
+
+**Ordering from this census (`population × yield`):**
+
+1. **solidity `imports`** — 900 bindable rows in one arm, evidence already in metadata. Highest yield in
+   the workstream.
+2. **clojure `interop-receiver-undeclared`** — 1,238 rows already marked, needing a name not a binding;
+   closes the `R3` defect and takes UNEXPLAINED toward 0 without touching coverage.
+3. **clojure `needs-external-flag`** — 124, tiny and mechanical.
+4. **solidity `unexplained` 1,414** — the largest single body of work and the least understood; needs a
+   code read before any estimate.
+
+| id | lane | item | axis | state |
+|---|---|---|---|---|
+| `S2-1` | meta | **Promote the prototype instrument.** | A | **FIXED** — `validation/second-lanes/instrument/denominator.ts` is in the repo with the cross-check arm, the contract assert, `--json`, `--all` and `--kinds`. It immediately found a NULL bug **in its own second arm** (§1.4), which is the arm doing its job. `accept_cmd`: `npx tsx validation/second-lanes/instrument/denominator.ts "$(find .tmp-un3/clojure -name brain.db)" clojure --json` · `accept_exit`: 0 · proof: both stores print `contract: closes · cross-check: agrees`. |
+| `S2-2` | clojure | **`uses` resolver arm: 0 of 2,724 resolved**, 1,288 unexplained. P1 must decide whether `uses` in clojure means namespace-alias deref (`alias/sym`) or var deref, and whether 2,724 rows are even the right population. | A→B | **P1 DECIDED, not fixed** — the `uses` GAP splits 1,250 `by_design` + 1,288 GAP; of the GAP, **1,238 are `interop-receiver-undeclared`** (a marked refusal with no policy) and 50 are `resolver-miss-bare-call`. The kind is not mis-modeled; it is under-*labeled*. Fix is a disposition, tracked as `S2-11`. |
+| `S2-3` | clojure | **1,864 unexplained rows** — no flag, no policy. P1 assigns a cause to every one; P2 fixes or names them. | A | NOT STARTED |
+| `S2-4` | clojure | `overrides` 28 of 863. `protocol`-implemented methods are not declared overrides in the language; either the kind is wrong for clojure or the resolution is. Decide from the AST, never from text. | A | NOT STARTED |
+| `S2-5` | solidity | **`imports` 1,065 edges, 0 resolved.** | A→B | **FIXED (code, not yet in a store)** — 3 stacked defects (loader colon-filter, `splitImportTarget`, name-vs-type module lookup) → **0 → 900 bound, 0 fabricated**; falsifier `verify-p2-import-arm.ts` 6/6, red when disabled. §1.6. `R6` owed: needs a re-index under the mutex before the live number moves. |
+| `S2-6` | solidity | **2,479 unexplained** of 13,630 GAP, clustering on `calls` (1,243). | A | NOT STARTED |
+| `S2-7` | solidity | The two receiver policies (`withdrawn-unproven-receiver`, `terminal-local-binding`) must each be **classified** as *convertible* (typed receiver exists in the AST) or *defensible refusal*, with a written basis per class. | A→B | NOT STARTED |
+| `S2-8` | meta | **Objective-C has 0 fixtures and 0 differential** in the fleet. Its first deliverable is a corpus + oracle, never a coverage number. | A | NOT STARTED |
+| `S2-9` | meta | Differential baseline carries **0** entries for all ten lanes. Nine lanes need an oracle built (clojure has `clj-kondo` available). | B | NOT STARTED |
+| `S2-10` | scala | Corpus is 18,446 `.scala` and the store state is unverified. P0 must state `indexed / admitted` before anything else is claimed. | A | NOT STARTED |
+| `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. Close the vocabulary gap: the marked rows get the policy. Does NOT raise coverage — a refusal never does. | A | NOT STARTED — the P1-recommended #2 by population×yield |
+| `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
+| `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
+| `S2-12` | meta | **The instrument restated a taxonomy that already existed.** `src/ast/binding-policy-taxonomy.ts` documents the same NULL trap the instrument hit independently. The instrument now imports it. Any future census must import it too, never re-spell the predicate. | A | **FIXED** — imports `isByDesignPolicy`/`byDesignPolicySql`/`declaredExternalSql`/`gapSql`/`unattributedRowsSql` |
+
+**Not ours, reported not fixed.** Findings inside the top-15 languages are handed to the owner in the
+chat and never edited here. If P1 crosses a shared file (`src/ast/language-detection.ts`,
+`src/ast/parallel-indexer.ts`, `src/brain/schema-ddl.ts`), the change is proposed to the owner first —
+those are the top-15 lanes' live paths.
+
+---
+
+## 3. DECISION LOG
+
+| # | date | decision | why |
+|---|---|---|---|
+| D1 | 2026-12-13 | Language set is the ten above; top-15 untouched. | Owner's assignment, and 470+ commits of live work in those paths. |
+| D2 | 2026-12-13 | Every number routes through `detectLanguageFromPath` + file-level id parse. `COUNT(*)` is banned as a denominator. | Measured above: naive counts steal 2,001 (clojure) and 55,743 (solidity), and file-level rows are invisible to the standard `INNER JOIN`. |
+| D3 | 2026-12-13 | The contract (`edges = resolved + external + refused + gap`) is asserted by the instrument, and a run whose buckets do not sum is INVALID. | It caught three parsing bugs in one script in the prior round; it is the self-test. |
+| D4 | 2026-12-13 | Four lanes per wave, never five; the lead runs P0 and P1 itself. | Owner's 4-agent constraint, and a measurement done by the interested party is how a wrong denominator ships. |
+| D5 | 2026-12-13 | Wave 1 = clojure, solidity, protobuf, graphql. | Two stores exist (instrument proven against them) and two are smallest/most structural (shape of a finished lane established early). |
+| D6 | 2026-12-13 | Docs are part of DONE, not a follow-up. A resolver change updates `docs/analyzers/<lang>.md`'s ontology table in the same commit. | The page is the declaration of the ontology the code implements; leaving them disagreeing is the defect class the docs gate exists for. |
+| D7 | 2026-12-13 | `UNMEASURED` and `0` are distinct words in this ledger. | A language with no store has no number; writing `0` is fabrication. |
+| D8 | 2026-12-13 | **One taxonomy, imported, never restated.** The instrument reads `src/ast/binding-policy-taxonomy.ts`; no census re-spells the by-design/external/gap predicate. | It documents the same NULL trap the instrument hit independently; two spellings is how the campaign's prefix lists drifted. A row neither external nor by-design is counted as `residualPolicy` (its own column, currently 0), never silently folded. |
+| D9 | 2026-12-13 | **`residualPolicy` is derived by subtraction, never by negation.** | `NOT A AND NOT B AND NOT C` over nullable predicates is exactly the shape that produced the campaign's measured `GAP 0` defect; subtraction over a closed partition cannot be defeated by NULL. Caught live: 1,727 phantom rows. |
+| D10 | 2026-12-13 | **A census must agree with the instrument to the row, or name why.** Both P1 censuses close exactly (1,864 / 2,479). | The census re-derives the GAP population by a second path; disagreement found two real bugs in one round (137 rows dropped by a mis-aliased column). |
+
+---
+
+## 4. PROGRESS LOG
+
+Newest first. One entry per landed change, each with the command that re-derives its number.
+
+### 2026-12-13 (3) — P1 fault census for wave 1's two live lanes; the instrument now reads the canonical taxonomy
+
+**The most important finding of the round is not a number: this project already had a canonical
+binding-policy taxonomy, and the instrument was reinventing it.** `src/ast/binding-policy-taxonomy.ts`
+is the one place that decides whether an unresolved row is a RESULT or a GAP, and its header documents
+*the identical NULL trap the instrument hit on its first run* — down to the same measured symptom. The
+instrument now imports `isByDesignPolicy`, `byDesignPolicySql`, `declaredExternalSql`, `gapSql` and
+`unattributedRowsSql` instead of restating the predicate. Two spellings of one taxonomy is how the
+campaign's hand-written prefix lists drifted apart; this lane will not add a third.
+
+**Three defects the cross-check arm caught in the instrument during this round, in order:**
+
+| # | defect | symptom | fix |
+|---|---|---|---|
+| 1 | `NULL IN (...)` is NULL | named-policy read **10** where the truth was **2,573** | `COALESCE(...)`; then the taxonomy's own builders |
+| 2 | arm 2 **assigned** `b.gap` instead of adding, dropping file-level GAP | **137-row** disagreement (clojure) | add, never assign |
+| 3 | `residualPolicy` by negation over nullable predicates | **1,727** phantom residual rows where the truth was **0** | derive by subtraction over a closed partition |
+
+All three were found by the arm disagreeing with itself, not by reading code. That is the arm earning
+its place, and it is the second time in two rounds that a number would have shipped wrong.
+
+**P1 is complete for both live lanes and both close exactly** (`docs/second-lanes/LEDGER.md` §1.5):
+
+- **clojure GAP 1,864** → `interop-receiver-undeclared` 1,238 · `resolver-miss-bare-call` 291 ·
+  `unexplained` 211 · `needs-external-flag` 124. The 1,238 are the analyzer's own
+  `interop-receiver-not-written` marker on rows **never given a policy**, while 607 sibling rows already
+  carry `withdrawn-owner-without-provable-member` — the vocabulary exists and 1,238 rows are marked but
+  unlabeled. That is an `R3` defect, and closing it is a **disposition**, not a binding.
+- **solidity GAP 2,479** → `unexplained` 1,414 · `import-no-target` 1,065, and the import class is
+  **measured fixable**: 921 rows already carry `metadata.importProjectFile`, **900** of those name a
+  file that exists, and **900 of 900** declare a `module` symbol. The analyzer resolved the path and
+  nothing downstream consumed it (`real-solidity-analyzer.ts:3401`, whose own comment concedes "932 rows
+  read `unresolved` by construction").
+
+Evidence written: `validation/second-lanes/{clojure,solidity}/p0-denominator.json` and `p1-census.json`.
+Reproduce:
+
+```bash
+npx tsx validation/second-lanes/instrument/denominator.ts "$(find .tmp-un3/clojure  -name brain.db)" clojure  --kinds
+npx tsx validation/second-lanes/clojure/p1-census.ts            "$(find .tmp-un3/clojure  -name brain.db)" clojure
+npx tsx validation/second-lanes/instrument/denominator.ts "$(find .tmp-un3/solidity -name brain.db)" solidity --kinds
+npx tsx validation/second-lanes/solidity/p1-census.ts           "$(find .tmp-un3/solidity -name brain.db)" solidity
+```
+
+### 2026-12-13 (2) — the instrument promoted, and it corrected two numbers
+
+Landed: `validation/second-lanes/instrument/denominator.ts` (S2-1 closed). Read-only, attributing
+through the indexer's own router, with two independent arms and a contract assert.
+
+It found a defect in itself on the first run (§1.4): arm 2 undercounted named-policy rows **2,573 → 10**
+because `NULL IN (...)` is NULL in SQL. Both arms now agree, and the fix changed a published number:
+
+| | before (prototype) | after (instrument) |
+|---|---:|---:|
+| clojure coverage | 96.8% | **84.0%** |
+| clojure external | 18,635 | **14,960** |
+
+The 96.8% was never quoted to the owner as a result, but it was in the ledger for twenty minutes — which
+is exactly the window this campaign's whole discipline exists to close. **A number that has not been
+cross-checked is not a number.**
+
+Reproduce both baselines:
+
+```bash
+npx tsx validation/second-lanes/instrument/denominator.ts "$(find .tmp-un3/clojure  -name brain.db)" clojure  --kinds
+npx tsx validation/second-lanes/instrument/denominator.ts "$(find .tmp-un3/solidity -name brain.db)" solidity --kinds
+```
+
+### 2026-12-13 (1) — founding recon (lead)
+
+- Measured both available stores read-only (§1). No writes, no index runs.
+- Found and quantified the denominator defect that this ledger now gates on (§1.3).
+- Established the harness limits this workstream runs under:
+  - **`git` is broken in this session.** The environment carries `GIT_CONFIG_COUNT=4` with a missing
+    `GIT_CONFIG_KEY_0`, so `git` fails with `error: missing config key GIT_CONFIG_KEY_0`. Prefixing a
+    command with `unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_CONFIG_KEY_1
+    GIT_CONFIG_VALUE_1 GIT_CONFIG_KEY_2 GIT_CONFIG_VALUE_2 GIT_CONFIG_KEY_3 GIT_CONFIG_VALUE_3;`
+    restores it. **No lane may conclude "no changes" from a failed `git status`.**
+  - `path` values on `brain_relationship` join through `brain_symbol → brain_file.relative_path`;
+    `detectLanguageFromPath` returns the language **string directly** (not an object).
+- Filed `S2-1` … `S2-10`.
+
+---
+
+## 5. HOW TO READ THIS LEDGER
+
+- A row is `FIXED` only with `fix_commit`, the `accept_cmd`, and the `accept_exit`. A fix without a
+  before/after pair is not a fix.
+- A percentage never appears without its population, its `COVERAGE`, and its verdict.
+- `[A]` results are instrument completeness and are never presented as progress on `[B]` correctness.
+- `UNEXPLAINED` is the defect. `refused-*` with evidence is a result. `external` on the merits is a result.

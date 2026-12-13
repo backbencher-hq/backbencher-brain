@@ -139,6 +139,16 @@ export interface ImportResolutionIndex {
   defaultExportByFile: Map<string, string>
   /** file id -> symbol name -> symbol ids */
   symbolsByFile: Map<string, Map<string, string[]>>
+  /**
+   * file id -> the ids of the file's own file-dependency symbol(s), i.e. its `module` declaration.
+   *
+   * Exists because a FILE-DEPENDENCY import (a lane that emits `imports <file> -> <specifier>` with no
+   * colon, such as solidity) names a FILE and not a declaration, so the only honest target is that
+   * file's module symbol. This is keyed by SYMBOL TYPE, never by name: the module symbol is named
+   * after the file (`Math.sol`), so a name lookup for "module" binds nothing — measured on the
+   * OpenZeppelin store, 900 rows reached that branch and 0 bound.
+   */
+  fileDependencySymbols?: Map<string, string[]>
   /** file relative_path basename (no extension) -> file ids */
   fileByTail: Map<string, string[]>
 }
@@ -148,7 +158,7 @@ export interface ImportResolution {
   symbolId: string
   fileId: string
   /** Why it resolved — recorded so a reader can audit the decision, not just trust it. */
-  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file"
+  via: "unique-file+unique-symbol" | "unique-file+qualified-leaf" | "default-export-of-target" | "importer-relative-unique-file" | "analyzer-claimed-project-file"
 }
 
 const PROBE_SUFFIXES = [
@@ -269,7 +279,7 @@ export function resolveSpecifierPath(
  */
 export function buildImportResolutionIndex(
   files: Array<{ fileId: string; relativePath: string; language?: string }>,
-  symbols: Array<{ fileId: string; name: string; symbolId: string }>,
+  symbols: Array<{ fileId: string; name: string; symbolId: string; symbolType?: string }>,
   imports: Array<{ fileId: string; importPath: string }>,
   /**
    * Exported names per file, as (fileId, name) pairs. Callers derive these from
@@ -289,6 +299,17 @@ export function buildImportResolutionIndex(
     const arr = fileByTail.get(stem) ?? []
     arr.push(f.fileId)
     fileByTail.set(stem, arr)
+  }
+
+  // file id -> its own `module` symbol ids. Selects by TYPE, never by name: a module symbol is
+  // named after its file (`Math.sol`), so the name is not a usable key. A file with no module
+  // symbol, or with several, is absent here and the caller refuses rather than picking one.
+  const fileDependencySymbols = new Map<string, string[]>()
+  for (const s of symbols) {
+    if (s.symbolType !== FILE_DEPENDENCY_SYMBOL_TYPE) continue
+    const arr = fileDependencySymbols.get(s.fileId) ?? []
+    arr.push(s.symbolId)
+    fileDependencySymbols.set(s.fileId, arr)
   }
 
   const symbolsByFile = new Map<string, Map<string, string[]>>()
@@ -340,7 +361,7 @@ export function buildImportResolutionIndex(
     if (e.isDefault && e.symbolId) defaultExportByFile.set(e.fileId, e.symbolId)
   }
 
-  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile, languageByFile }
+  return { pathTargets, filePath, fileIdByPath, symbolsByFile, fileByTail, exportsByFile, defaultExportByFile, languageByFile, fileDependencySymbols }
 }
 
 /**
@@ -443,6 +464,17 @@ export function splitImportTarget(targetExternal: string): { path: string; item:
 }
 
 /**
+ * The symbol name a FILE-DEPENDENCY import binds to.
+ *
+ * A file-scope `imports` edge names a module, not a declaration, so the only honest target is the
+ * file's own `module` symbol. Measured on the OpenZeppelin store: every one of the 900 import rows
+ * whose `metadata.importProjectFile` names an indexed file has exactly one `module` symbol at that
+ * path, so this lookup is decisive rather than approximate — and the caller requires `length === 1`,
+ * so a file with no module symbol (or several) stays unbound instead of being guessed.
+ */
+const FILE_DEPENDENCY_SYMBOL_TYPE = "module"
+
+/**
  * Plan the updates. Pure: no DB, no I/O — every decision is a function of the
  * index, which is what makes it exhaustively testable.
  */
@@ -477,7 +509,39 @@ export function planImportResolutions(
       if (!item) continue
     } else {
       const split = splitImportTarget(row.target_external ?? "")
-      if (!split) continue
+      if (!split) {
+        // ── A FILE-DEPENDENCY SPELLED AS A BARE PATH, RESOLVED BY THE ANALYZER ALREADY ────────
+        //
+        // `splitImportTarget` needs `<module>:<item>`. Solidity spells an import as the module
+        // SPECIFIER alone (`../../utils/math/Math.sol`) — no colon at all — so every solidity return
+        // hit this `continue` and was never planned. MEASURED on the OpenZeppelin store: 0 of its
+        // 1,065 `imports` rows contained a colon, and 0 of 1,065 had ever bound.
+        //
+        // The analyzer has ALREADY resolved the specifier: `fileClaimForTarget` writes
+        // `metadata.importProjectFile` (project-relative) when the file exists, and
+        // `metadata.sourcePathClaim` when it does not. MEASURED: 921 carry importProjectFile, 900 name
+        // a file that EXISTS, and 900 of those 900 declare a `module` symbol at that path.
+        //
+        // The target of such an edge is the FILE, so the symbol is that file's own `module`
+        // declaration — the same node every other lane binds a file dependency to. This is keyed on
+        // the ANALYZER'S OWN CLAIM, never on a text test of the specifier: a lane that does not write
+        // `importProjectFile` is untouched (measured: only solidity 900 and yaml 21 carry it, and
+        // both spell colon-free targets, so no colon-bearing family can reach this branch).
+        const claimed = (row.metadata as { importProjectFile?: unknown } | null)?.importProjectFile
+        if (typeof claimed === "string" && claimed.length > 0) {
+          const claimedId = index.fileIdByPath.get(claimed)
+          // The module symbol is NAMED AFTER THE FILE, not "module" — measured: the symbol for
+          // `contracts/utils/math/Math.sol` is `name='Math.sol'`, `symbol_type='module'`. Keying on the
+          // name "module" bound nothing (900 rows reached this branch and 0 bound). So the symbol is
+          // selected by its TYPE, and the caller still requires exactly ONE module symbol in the file.
+          const modules = claimedId ? index.fileDependencySymbols?.get(claimedId) : undefined
+          if (claimedId && modules && modules.length === 1) {
+            out.push({ id: row.id, symbolId: modules[0]!, fileId: claimedId, via: "analyzer-claimed-project-file" })
+            seen.add(row.id)
+          }
+        }
+        continue
+      }
       path = split.path
       item = split.item
     }
@@ -738,7 +802,7 @@ function rankLeafCandidates(
  */
 interface ImportResolutionInputs {
   files: Array<{ fileId: string; relativePath: string; language: string }>
-  symbols: Array<{ symbolId: string; fileId: string; name: string; isDeclaration: number }>
+  symbols: Array<{ symbolId: string; fileId: string; name: string; isDeclaration: number; symbolType?: string }>
   imports: Array<{ fileId: string; importPath: string }>
   rows: ImportTargetRow[]
   exports: Array<{ fileId: string; name: string; isDefault?: boolean; symbolId?: string }>
@@ -767,7 +831,8 @@ function loadImportInputs(
          FROM brain_file WHERE project_id = ?`,
     ).all(projectId) as ImportResolutionInputs["files"]
     const symbols = db.prepare(
-      `SELECT id AS symbolId, file_id AS fileId, name AS name, COALESCE(is_declaration, 0) AS isDeclaration
+      `SELECT id AS symbolId, file_id AS fileId, name AS name, COALESCE(is_declaration, 0) AS isDeclaration,
+                symbol_type AS symbolType
          FROM brain_symbol WHERE project_id = ?`,
     ).all(projectId) as ImportResolutionInputs["symbols"]
     const imports = db.prepare(
@@ -791,7 +856,8 @@ function loadImportInputs(
         WHERE r.project_id = ? AND r.relationship_type = 'imports'
           AND r.target_external IS NOT NULL
           AND (instr(r.target_external, ':') > 0
-               OR json_extract(r.metadata, '$.module') IS NOT NULL)
+               OR json_extract(r.metadata, '$.module') IS NOT NULL
+               OR json_extract(r.metadata, '$.importProjectFile') IS NOT NULL)
           ${opts.unresolvedOnly ? "AND r.target_symbol_id IS NULL" : ""}`,
     ).all(projectId) as ImportTargetRow[]
     for (const r of rows) {
@@ -1852,7 +1918,19 @@ export function resolveImportTargets(
     if (planned.has(r.id)) continue
     const t = r.target_external ?? ""
     const i = t.lastIndexOf(":")
-    if (i <= 0) { bump("no-colon-in-target"); continue }
+    if (i <= 0) {
+      // A colon-free target is a FILE DEPENDENCY. If the analyzer claimed a project file, the
+      // branch above already tried and failed for a NAMED reason — report which one, so the next
+      // reader is not sent to the wrong gate (the same defect the importer-relative comment below
+      // describes). Without a claim the row is simply not a symbol-level import at all.
+      const claim = (r.metadata as { importProjectFile?: unknown } | null)?.importProjectFile
+      bump(
+        typeof claim === "string" && claim.length > 0
+          ? "file-dependency-claim-did-not-bind"
+          : "no-colon-in-target",
+      )
+      continue
+    }
     const item = t.slice(i + 1)
     if (item === "*") { bump("namespace-star-no-single-target"); continue }
     const spec = t.slice(0, i)

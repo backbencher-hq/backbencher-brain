@@ -1,0 +1,27 @@
+{
+  "language": "clojure",
+  "gap": 1864,
+  "closes": true,
+  "causes": [
+    {
+      "cause": "interop-receiver-undeclared",
+      "rows": 1238,
+      "basis": "metadata.owner=interop-receiver-not-written: the member's receiver type is not written in this file, so no declaration can be its target"
+    },
+    {
+      "cause": "resolver-miss-bare-call",
+      "rows": 291,
+      "basis": "metadata.isGeneralCall=true: a plain function-position call the name model did not bind"
+    },
+    {
+      "cause": "unexplained",
+      "rows": 211,
+      "basis": "no discriminator in metadata; needs a code read"
+    },
+    {
+      "cause": "needs-external-flag",
+      "rows": 124,
+      "basis": "metadata.isLibraryDep=true: the analyzer already classified this as a library dependency but wrote no isExternalTarget"
+    }
+  ]
+}
