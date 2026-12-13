@@ -2774,3 +2774,53 @@ ships only `parser.c`/`scanner.c`, no `.wasm`, and is on npm under none of three
 unavailable by measurement** — and the JS grammar bump is itself net −2 (2,966 → 2,964 clean parses).
 Closing it needs an emscripten build of that `parser.c`, which is a build-pipeline change outside the
 lane.
+
+---
+
+## 39. `--post` CANNOT FILL AN EMPTY TABLE — AND I TOLD A LANE IT COULD (2026-12-13)
+
+I advised the R lane to recover with `bb index --post` instead of a costly `--force`. **That advice
+was wrong**, and the lane refuted it with code rather than deferring to me.
+
+### The code fact
+
+```
+INSERT OR IGNORE INTO brain_relationship   ->  parallel-indexer.ts:5902   (storeResults, the parse phase)
+relationship INSERTs in the derive region  ->  0        verified by counting lines 11600-12800
+every post-pass                            ->  pure UPDATE brain_relationship
+```
+
+So `--post` is exactly right for a store damaged **mid-derive** — which is why it worked for
+JavaScript, where the rows existed and needed re-updating. It is exactly wrong for a store whose
+`brain_relationship` is **empty**: there is nothing to update. `--post` would run all 11 phases,
+print ✓, exit 0, and leave 0 rows — **a confident clean zero**, which is the failure mode this
+campaign keeps catching. The lane's words: *"I would rather say that again than run `--post` against
+an empty table and report a pass."*
+
+### The generalisable rule
+
+**`--post` fixes a broken DERIVE. `--force` fixes a missing PARSE or a wiped TABLE.** The two are not
+interchangeable, and the difference is one query:
+
+```sql
+SELECT COUNT(*) FROM brain_relationship;   -- 0 means --post cannot help
+```
+
+### Two things I got wrong about the mutex
+
+1. **It prevents concurrent indexes; it does not prevent a run dying from saturation.** The lane ran
+   at `nice -n 15` on a 15 GB box at load 8.47 with 10 GB used and 0 free — `nice` lowers CPU
+   priority and does nothing for memory.
+2. **A held lock is not evidence the holder is alive.** I read `HELD by 'r-rebuild'` as "your process
+   is running"; it was a lock whose owner had already exited. The lane correctly refused to release it
+   blindly, because an unlabelled `release` would have deleted `dart-post3`'s lock instead.
+
+### How the retry is now sequenced
+
+Not by polling and self-starting — a lane that self-starts is how four indexers ran concurrently this
+morning. The Lead sends an explicit GO when the fleet lock reads FREE, the dart post has finished, and
+`dist/` is quiet; the lane then acquires, runs without `nice`, captures the full log with its EXIT
+line, verifies it still owns the lock, and releases.
+
+**Required before any number is reported:** `brain_relationship > 0`, `quick_check` ok, contract
+closes. An empty table is reported as an empty table.
