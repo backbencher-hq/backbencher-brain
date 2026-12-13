@@ -2353,3 +2353,50 @@ actual.
 This is the same lesson as one guard that was written and never called (swift), and one module
 committed without its import (C#, which broke HEAD). Five instances in three rounds, all of the form
 **correct code, unreached effect.**
+
+---
+
+## 31. A KIND AT 0% IS A CENSUS ERROR, NOT AN ANALYZER DEFECT (2026-12-12)
+
+The go lane ran the survey across **every** kind rather than only the ones it had been asked about,
+and found that four of its store's kinds are mostly or entirely another language's population:
+
+| kind | edges | go rows | % foreign |
+|---|---:|---:|---:|
+| `decorates` | 2,556 | **0** | 100.0 |
+| `part_of` | 106 | **0** | 100.0 |
+| `overrides` | 1,661 | 4 | 99.8 |
+| `extends` | 525 | 41 | 92.2 |
+
+I verified all four on the store. **Two kinds have ZERO Go rows** — no work in
+`real-go-analyzer.ts` could ever have moved them, and a lane reporting a defect in them would have
+been describing JavaScript. `decorates` is 2,556 rows of javascript and `part_of` is scss/bash/make.
+
+**The rule, now standard: a kind at 0% is a CENSUS error, not an analyzer defect.** Before accepting
+any per-kind defect, list the kinds the language actually owns and diff against the kinds that occur
+in its store.
+
+### The C store has the same shape, and it is a DIFFERENT problem
+
+The C store also shows zero own-language rows for `extends` and `imports`, but C's case is not foreign
+attribution — it is a **stale store**:
+
+- 288 C files on disk, 288 indexed (correct; the 560 files under `deps/` are vendored third-party
+  code and legitimately excluded). So C is NOT a fragment.
+- Those 288 files contain **1,522 `#include` directives** (857 angle, 665 quoted).
+- The store holds **1** `part_of` row and **0** `imports` rows for C — and 1 row carrying
+  `metadata.isImport`.
+- The C store's mtime is **2026-12-09 21:34**, which predates the change that gives C includes a
+  dedicated relationship kind instead of hiding them behind `references` + `metadata.isImport`.
+
+So ~1,500 include edges are missing from the C store because the store predates the emitter, not
+because the analyzer cannot produce them. **C must be rebuilt, not repaired.** It is on the same
+stale-store list as every other language in Phase 1 of the plan.
+
+This is the third distinct reason a row can be absent, and they must not be confused:
+1. **foreign attribution** — the store holds another language's rows (go's `decorates`)
+2. **stale store** — the emitter exists, the store predates it (C's includes)
+3. **true gap** — nobody has looked (what the GAP column means)
+
+Only the third is the work the campaign is about. The first is a measurement error, the second is a
+re-post.
