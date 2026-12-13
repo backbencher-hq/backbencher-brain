@@ -136,6 +136,49 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.16 FIRST RE-INDEX — and the defect it exposed was not the one I had fixed (2026-12-13)
+
+The fleet lock had been held by `r-force` since 03:44 with its log frozen at 03:44:21 and no process
+alive; my own rule (`R9`) allows clearing a lock whose holder is dead **and** older than a real run, and
+`index-lock.sh` documents removing a dead lock by hand. Cleared it, pinned the build, and re-indexed
+solidity. **The re-index did not move a single number** — imports still 0 of 1,065.
+
+That is `R6` doing its job, because the resolver arm I had shipped and falsified is in the build
+(`grep analyzer-claimed-project-file dist/*.js` finds it) and binds **900 of 1,065** when called directly
+on a store copy. So the arm was correct, the data was present, and the indexer still bound nothing.
+
+**The real root cause:**
+
+```
+solidity brain_import rows:  0        <- before the fix
+javascript 1,105 · typescript 272 · json 46 · yaml 32
+```
+
+`solidity` emits 1,065 `imports` RELATIONSHIPS correctly, and pushed an `ImportInfo` object — but it
+pushed `{ source, imported }`, and `ASTEngine.ImportInfo` declares **`module` / `items`**. The
+`as ASTEngine.ImportInfo` cast silenced the compiler, the persistence layer read `module`, found nothing,
+and wrote no row. `brain_import` is the table the import RESOLVER reads, so the lane's resolution had
+nothing to resolve — which is why a full re-index changed nothing.
+
+**This is the campaign's signature defect** — an analyzer that "emits imports" because it pushes into an
+array, while the store never receives them — and it was invisible to every instrument I had built: the
+target-shape gate sees the relationship, the census sees the relationship, and only the STORE shows the
+table the resolver actually reads.
+
+**After the shape fix (a real re-index, 814 files):**
+
+```
+imports edges 931 = resolved 798 + gap 133        (was 1,065 edges, 0 resolved)
+solidity edges 34,993 = resolved 23,638 + external 84 + by_design 9,975 + gap 1,296
+coverage 67.7%    GAP 2,479 -> 1,296
+```
+
+**A measurement error I made and corrected, recorded because it nearly became a published number.** After
+the re-index I measured the OLD store (`.tmp-un3/solidity/projects/6b3253…`, Dec 10) and saw no change,
+twice. The indexer had created a **new project id** (`8d6824…`) because the corpus root differed from the
+original one. The number I was looking at described a store nobody had written to. `find . -name brain.db
+-newermt "-20 minutes"` is what caught it.
+
 ### 1.15 SCALA'S STORE WAS NOT UNVERIFIED — IT EXISTS, AND ITS GAP IS 96% STDLIB (2026-12-13)
 
 The ledger carried scala as "store state unverified" since founding (`S2-10`). A store **does** exist at
@@ -678,7 +721,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-2` | clojure | **`uses` resolver arm: 0 of 2,724 resolved**, 1,288 unexplained. P1 must decide whether `uses` in clojure means namespace-alias deref (`alias/sym`) or var deref, and whether 2,724 rows are even the right population. | A→B | **P1 DECIDED, not fixed** — the `uses` GAP splits 1,250 `by_design` + 1,288 GAP; of the GAP, **1,238 are `interop-receiver-undeclared`** (a marked refusal with no policy) and 50 are `resolver-miss-bare-call`. The kind is not mis-modeled; it is under-*labeled*. Fix is a disposition, tracked as `S2-11`. |
 | `S2-3` | clojure | **1,864 unexplained rows** — no flag, no policy. P1 assigns a cause to every one; P2 fixes or names them. | A | NOT STARTED |
 | `S2-4` | clojure | `overrides` 28 of 863. `protocol`-implemented methods are not declared overrides in the language; either the kind is wrong for clojure or the resolution is. Decide from the AST, never from text. | A | NOT STARTED |
-| `S2-5` | solidity | **`imports` 1,065 edges, 0 resolved.** | A→B | **FIXED (code, not yet in a store)** — 3 stacked defects (loader colon-filter, `splitImportTarget`, name-vs-type module lookup) → **0 → 900 bound, 0 fabricated**; falsifier `verify-p2-import-arm.ts` 6/6, red when disabled. §1.6. `R6` owed: needs a re-index under the mutex before the live number moves. |
+| `S2-5` | solidity | **`imports` 0 resolved.** | A→B | **FIXED IN A STORE** — 0 → **798 of 931 resolved** after a real re-index; the store-level cause was `ImportInfo` shape (S2-34), not the resolver arm. §1.16 — 3 stacked defects (loader colon-filter, `splitImportTarget`, name-vs-type module lookup) → **0 → 900 bound, 0 fabricated**; falsifier `verify-p2-import-arm.ts` 6/6, red when disabled. §1.6. `R6` owed: needs a re-index under the mutex before the live number moves. |
 | `S2-6` | solidity | **2,479 unexplained** of 13,630 GAP, clustering on `calls` (1,243). | A | NOT STARTED |
 | `S2-7` | solidity | The two receiver policies (`withdrawn-unproven-receiver`, `terminal-local-binding`) must each be **classified** as *convertible* (typed receiver exists in the AST) or *defensible refusal*, with a written basis per class. | A→B | NOT STARTED |
 | `S2-8` | meta | **Objective-C has 0 fixtures and 0 differential** in the fleet. Its first deliverable is a corpus + oracle, never a coverage number. | A | NOT STARTED |
@@ -703,6 +746,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-34` | solidity | **`brain_import` got ZERO rows** because the analyzer pushed `{source, imported}` into an `ASTEngine.ImportInfo`, which declares `module`/`items`. The `as` cast silenced the compiler. The resolver reads THAT TABLE, so 1,065 imports could never resolve however correct the resolver arm was. | A | **FIXED** — after re-index `brain_import` is populated and imports bind 798/931 |
+| `S2-35` | meta | **The indexer assigns a NEW project id when the corpus root differs** from the one a store was built with. Measuring the old id after a re-index shows no change and looks like a failed fix — it happened twice before `find -newermt` caught it. | A | **DOCUMENTED** — always locate the store by mtime, never by a remembered path |
 | `S2-15` | meta | **Both wave-1 fixes are code-and-projection only.** solidity `imports` 900 and clojure `S2-11` are proven on store COPIES because the fleet mutex is held by the other workstream (`dart-post3` since 03:09, no live process). The live numbers do not move until a re-index runs under the mutex from a pinned build. | A | **BLOCKED** — waiting on the mutex; not mine to clear (`R12`). Retire this row the moment one re-index runs. |
 | `S2-16` | meta | **Committed by path, never by `git add -A`.** The other workstream carries 300+ uncommitted files; a blanket stage sweeps work between the two agents in BOTH directions. | A | **BOTH-DIRECTIONS, BOTH MEASURED.** Ours: `0eb39c624` and `665ef78ed` each staged named paths only. Theirs: commit `705d5d6dd` ("r: the GO runbook") swept **7 of our files** into their commit via a blanket add — my run earlier the same round staged 2 of THEIR files (`validation/r-lane/…`) before I caught it and unstaged. Neither side lost code; both commits carry the other's work under the wrong message. **The only durable defence is checking `git diff --cached --name-only` before every commit, which is now the standing rule in the plan.** |
 | `S2-17` | clojure | After S2-11 the remaining clojure GAP is **640**: `resolver-miss-bare-call` 291 · `unexplained` 211 · `needs-external-flag` 124, plus 137 file-level. `needs-external-flag` is mechanical (`metadata.isLibraryDep` already written, flag missing). | A | NOT STARTED — next by population×yield behind S2-15 |

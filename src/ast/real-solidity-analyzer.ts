@@ -1864,11 +1864,29 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
           } else if (names.length === 0 && !alias) {
             importEdges.push({ name: "*", path: rawPath, line })
           }
+          // --- THE SHAPE IS `ImportInfo`, AND THIS OBJECT WAS NOT ONE (SOL-32, 2026-12-13) -------
+          //
+          // `ASTEngine.ImportInfo` declares `module`, `items`, `isDefault`, `isNamespaceImport`,
+          // `alias`, `path`, `importedNames` — and NOT `source` / `imported`, which is what this push
+          // wrote. The `as ASTEngine.ImportInfo` cast silenced the compiler, and the persistence layer
+          // reads `module`, so the row was written with an empty path and dropped.
+          //
+          // MEASURED on the OpenZeppelin store: solidity `brain_import` rows = **0**, while the
+          // analyzer had been emitting 1,065 `imports` RELATIONSHIPS with a correct specifier and an
+          // `importProjectFile` claim. `brain_import` is the table the import RESOLVER reads, so the
+          // lane's import resolution had nothing to resolve — which is why 1,065 rows stayed unbound
+          // through a full re-index even though the resolver arm is correct and binds 900 of them when
+          // given the data.
+          //
+          // This is the campaign's signature defect: an analyzer that "emits imports" because it pushes
+          // into an array, while the store never receives them.
           imports.push({
-            source: rawPath,
-            imported: alias ? alias.text : (anySource ? "*" : (names[0] ?? rawPath)),
-            line,
+            module: rawPath,
+            items: names.length > 0 ? names : ["*"],
             isDefault: names.length === 0 && !alias,
+            isNamespaceImport: anySource,
+            ...(alias ? { alias: alias.text } : {}),
+            path: rawPath,
             metadata: { soliditySpecific: true, namedImports: names, isNamespaceImport: anySource },
           } as ASTEngine.ImportInfo)
           break

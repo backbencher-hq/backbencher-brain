@@ -1,0 +1,7 @@
+== solidity P1 fault census
+  GAP population 1296 (symbol-scoped 1296 + file-level 0)
+  causes sum to 1296 -> CLOSES
+    unexplained                     1163  89.7%
+      basis: no discriminator in metadata; needs a code read
+    import-no-target                 133  10.3%
+      basis: an `imports` row whose specifier was resolved to a project file by the analyzer (metadata.importProjectFile) but never bound to that file's module symbol
