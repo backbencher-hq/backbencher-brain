@@ -1,0 +1,36 @@
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 63 nodes, 127 links
+  ok   recon: file, no filter — total === scopeMatches - noiseRemoved
+  ok   recon: file, no filter — returnedNodes equals the nodes delivered
+  ok   recon: file, no filter — returned <= original <= total
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 5 nodes, 2 links
+  ok   recon: file, kind filter — total === scopeMatches - noiseRemoved
+  ok   recon: file, kind filter — returnedNodes equals the nodes delivered
+  ok   recon: file, kind filter — returned <= original <= total
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 20 nodes, 15 links
+  ok   recon: file, node bound — total === scopeMatches - noiseRemoved
+  ok   recon: file, node bound — returnedNodes equals the nodes delivered
+  ok   recon: file, node bound — returned <= original <= total
+  ok   recon: file, node bound — a short page declares truncation
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 2 links
+  ok   recon: file, kind + bound — total === scopeMatches - noiseRemoved
+  ok   recon: file, kind + bound — returnedNodes equals the nodes delivered
+  ok   recon: file, kind + bound — returned <= original <= total
+  ok   recon: file, kind + bound — a short page declares truncation
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 10 nodes, 16 links
+  ok   recon: module, bound — total === scopeMatches - noiseRemoved
+  ok   recon: module, bound — returnedNodes equals the nodes delivered
+  ok   recon: module, bound — returned <= original <= total
+  ok   recon: module, bound — a short page declares truncation
+[INFO] [06:42:47] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:42:47] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 149 links
+  FAIL recon: project, noise segment — total === scopeMatches - noiseRemoved — scopeMatches=51478 noiseRemoved=53528 total=0
+  ok   recon: project, noise segment — returnedNodes equals the nodes delivered
+  FAIL recon: project, noise segment — returned <= original <= total — returned=50 original=100 total=0
+  ok   recon: the battery exercised cases where a bound or filter actually bit
+
+RED (2 failure(s))

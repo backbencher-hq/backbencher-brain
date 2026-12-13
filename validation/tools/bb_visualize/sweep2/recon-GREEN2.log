@@ -1,0 +1,50 @@
+[INFO] [06:47:39] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:39] [dependency-graph-visualizer] ✅ Graph Data Generated: 63 nodes, 127 links
+  ok   recon: file, no filter — total === scopeMatches - noiseRemoved
+  ok   recon: file, no filter — returnedNodes equals the nodes delivered
+  ok   recon: file, no filter — returned <= original <= total
+  ok   recon: file, no filter — totalNodesAvailable >= the nodes delivered
+[INFO] [06:47:39] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:39] [dependency-graph-visualizer] ✅ Graph Data Generated: 5 nodes, 2 links
+  ok   recon: file, kind filter — total === scopeMatches - noiseRemoved
+  ok   recon: file, kind filter — returnedNodes equals the nodes delivered
+  ok   recon: file, kind filter — returned <= original <= total
+  ok   recon: file, kind filter — totalNodesAvailable >= the nodes delivered
+[INFO] [06:47:39] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:39] [dependency-graph-visualizer] ✅ Graph Data Generated: 20 nodes, 15 links
+  ok   recon: file, node bound — total === scopeMatches - noiseRemoved
+  ok   recon: file, node bound — returnedNodes equals the nodes delivered
+  ok   recon: file, node bound — returned <= original <= total
+  ok   recon: file, node bound — totalNodesAvailable >= the nodes delivered
+  ok   recon: file, node bound — a short page declares truncation
+[INFO] [06:47:39] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:39] [dependency-graph-visualizer] ✅ Graph Data Generated: 4 nodes, 2 links
+  ok   recon: file, kind + bound — total === scopeMatches - noiseRemoved
+  ok   recon: file, kind + bound — returnedNodes equals the nodes delivered
+  ok   recon: file, kind + bound — returned <= original <= total
+  ok   recon: file, kind + bound — totalNodesAvailable >= the nodes delivered
+  ok   recon: file, kind + bound — a short page declares truncation
+[INFO] [06:47:39] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:39] [dependency-graph-visualizer] ✅ Graph Data Generated: 10 nodes, 16 links
+  ok   recon: module, bound — total === scopeMatches - noiseRemoved
+  ok   recon: module, bound — returnedNodes equals the nodes delivered
+  ok   recon: module, bound — returned <= original <= total
+  ok   recon: module, bound — totalNodesAvailable >= the nodes delivered
+  ok   recon: module, bound — a short page declares truncation
+[INFO] [06:47:40] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:40] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 149 links
+  ok   recon: project, noise segment — total === scopeMatches - noiseRemoved
+  ok   recon: project, noise segment — returnedNodes equals the nodes delivered
+  ok   recon: project, noise segment — returned <= original <= total
+  ok   recon: project, noise segment — totalNodesAvailable >= the nodes delivered
+  ok   recon: project, noise segment — a short page declares truncation
+[INFO] [06:47:40] [dependency-graph-visualizer] 🌐 Generating Polyglot Dependency Graph Data...
+[INFO] [06:47:40] [dependency-graph-visualizer] ✅ Graph Data Generated: 100 nodes, 156 links
+  ok   recon: project, overlapping excl — total === scopeMatches - noiseRemoved
+  ok   recon: project, overlapping excl — returnedNodes equals the nodes delivered
+  ok   recon: project, overlapping excl — returned <= original <= total
+  ok   recon: project, overlapping excl — totalNodesAvailable >= the nodes delivered
+  ok   recon: project, overlapping excl — a short page declares truncation
+  ok   recon: the battery exercised cases where a bound or filter actually bit
+
+GREEN (0 failure(s))

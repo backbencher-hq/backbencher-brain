@@ -1,0 +1,12 @@
+bb_visualize SECOND SWEEP — gate baseline, 2026-12-13T11:42:00Z, load1=10.98
+BB_DATA_DIR=validation/tools/bb_visualize/bbdata-gate (writable; SYS-026)
+
+V1 contract    (bun)   V1: VERIFIED (15/15 passed, 4 negatives)
+V2 fidelity    (tsx)   V2: VERIFIED (24/24 passed, 6 negatives)
+V5 options     (tsx)   V5: VERIFIED (114/114 passed, 28 negatives)
+V7 views       (tsx)   V7: VERIFIED (79/79 passed, 10 negatives)
+V8 owner-fold  (bun)   V8: VERIFIED (29/29 passed, 8 negatives)
+V9 honesty     (bun)   V9: VERIFIED (29/29 passed, 9 negatives)
+
+Runner note: honesty and owner-fold use import.meta.dir and CRASH under npx tsx
+(path argument undefined). That is the documented Bun-only trap, not a product defect.

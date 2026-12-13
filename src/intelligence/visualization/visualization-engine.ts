@@ -612,11 +612,21 @@ function countNoiseExcludedSymbols(
   }
   const lang = languageClause(request)
   const kind = kindClause(request)
+  // ONE POPULATION WITH `countAvailableSymbols` (VIZ-014). That count applies
+  // `drawableClause()` — a symbol no page can ever draw is not in the set the pages
+  // walk — and this one did not, so it measured the PRE-drawability population. An
+  // exclusion covering a file with many non-drawable symbols could then report MORE
+  // removed than the scope had matched, the subtraction below went negative, and the
+  // clamp filed the contradiction as a plausible zero. MEASURED on bettercap with
+  // `excludePatterns:["modules"]`: scopeMatches 51478, noiseRemoved 53528 (which
+  // included 4,317 non-drawable symbols), published total 0, and the same payload
+  // returned 50 nodes. The reconciliation rule promises both numbers come from one
+  // population; this is where that promise is kept.
   const rows = raw
     .prepare(
       `SELECT f.relative_path AS path, COUNT(*) AS symbols
          FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
-        WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}
+        WHERE s.project_id = ? AND ${where}${lang.where}${kind.where}${drawableClause()}
         GROUP BY f.relative_path`,
     )
     .all(projectId, ...lang.params, ...kind.params, ...params) as Array<{ path: string; symbols: number }>

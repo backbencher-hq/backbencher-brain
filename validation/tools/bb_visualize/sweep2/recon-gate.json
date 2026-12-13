@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_visualize",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "generatedAt": "2026-12-13T11:48:10.327Z",
+  "rows": [
+    {
+      "case": "file, no filter",
+      "args": {
+        "scope": "file",
+        "target": "session/session.go",
+        "format": "json"
+      },
+      "totalNodesAvailable": 63,
+      "originalNodes": 63,
+      "returnedNodes": 63,
+      "deliveredNodes": 63,
+      "truncated": false,
+      "totalReconciliation": {
+        "scopeMatches": 63,
+        "noiseRemoved": 0,
+        "noiseRemovedByRule": {},
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 0,
+        "byPattern": {},
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "node_modules",
+          ".git",
+          ".next",
+          ".turbo",
+          ".cache",
+          "coverage",
+          "dist",
+          "build",
+          "out",
+          "target",
+          "vendor",
+          "__pycache__"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "file, kind filter",
+      "args": {
+        "scope": "file",
+        "target": "session/session.go",
+        "symbolKinds": [
+          "function"
+        ],
+        "format": "json"
+      },
+      "totalNodesAvailable": 5,
+      "originalNodes": 5,
+      "returnedNodes": 5,
+      "deliveredNodes": 5,
+      "truncated": false,
+      "totalReconciliation": {
+        "scopeMatches": 5,
+        "noiseRemoved": 0,
+        "noiseRemovedByRule": {},
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 0,
+        "byPattern": {},
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "node_modules",
+          ".git",
+          ".next",
+          ".turbo",
+          ".cache",
+          "coverage",
+          "dist",
+          "build",
+          "out",
+          "target",
+          "vendor",
+          "__pycache__"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "file, node bound",
+      "args": {
+        "scope": "file",
+        "target": "session/session.go",
+        "maxNodes": 10,
+        "format": "json"
+      },
+      "totalNodesAvailable": 63,
+      "originalNodes": 20,
+      "returnedNodes": 10,
+      "deliveredNodes": 10,
+      "truncated": true,
+      "totalReconciliation": {
+        "scopeMatches": 63,
+        "noiseRemoved": 0,
+        "noiseRemovedByRule": {},
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 0,
+        "byPattern": {},
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "node_modules",
+          ".git",
+          ".next",
+          ".turbo",
+          ".cache",
+          "coverage",
+          "dist",
+          "build",
+          "out",
+          "target",
+          "vendor",
+          "__pycache__"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "file, kind + bound",
+      "args": {
+        "scope": "file",
+        "target": "session/session.go",
+        "symbolKinds": [
+          "function"
+        ],
+        "maxNodes": 2,
+        "format": "json"
+      },
+      "totalNodesAvailable": 5,
+      "originalNodes": 4,
+      "returnedNodes": 2,
+      "deliveredNodes": 2,
+      "truncated": true,
+      "totalReconciliation": {
+        "scopeMatches": 5,
+        "noiseRemoved": 0,
+        "noiseRemovedByRule": {},
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 0,
+        "byPattern": {},
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "node_modules",
+          ".git",
+          ".next",
+          ".turbo",
+          ".cache",
+          "coverage",
+          "dist",
+          "build",
+          "out",
+          "target",
+          "vendor",
+          "__pycache__"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "module, bound",
+      "args": {
+        "scope": "module",
+        "target": "session",
+        "maxNodes": 5,
+        "format": "json"
+      },
+      "totalNodesAvailable": 502,
+      "originalNodes": 10,
+      "returnedNodes": 5,
+      "deliveredNodes": 5,
+      "truncated": true,
+      "totalReconciliation": {
+        "scopeMatches": 502,
+        "noiseRemoved": 0,
+        "noiseRemovedByRule": {},
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 0,
+        "byPattern": {},
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "node_modules",
+          ".git",
+          ".next",
+          ".turbo",
+          ".cache",
+          "coverage",
+          "dist",
+          "build",
+          "out",
+          "target",
+          "vendor",
+          "__pycache__"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "project, noise segment",
+      "args": {
+        "scope": "project",
+        "excludePatterns": [
+          "modules"
+        ],
+        "maxNodes": 50,
+        "format": "json"
+      },
+      "totalNodesAvailable": 2267,
+      "originalNodes": 100,
+      "returnedNodes": 50,
+      "deliveredNodes": 50,
+      "truncated": true,
+      "totalReconciliation": {
+        "scopeMatches": 51478,
+        "noiseRemoved": 49211,
+        "noiseRemovedByRule": {
+          "modules": 49211
+        },
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 49211,
+        "byPattern": {
+          "modules": 49211
+        },
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "modules"
+        ],
+        "includesTestFiles": true
+      }
+    },
+    {
+      "case": "project, overlapping excl",
+      "args": {
+        "scope": "project",
+        "excludePatterns": [
+          "modules",
+          "session"
+        ],
+        "maxNodes": 50,
+        "format": "json"
+      },
+      "totalNodesAvailable": 1765,
+      "originalNodes": 100,
+      "returnedNodes": 50,
+      "deliveredNodes": 50,
+      "truncated": true,
+      "totalReconciliation": {
+        "scopeMatches": 51478,
+        "noiseRemoved": 49713,
+        "noiseRemovedByRule": {
+          "modules": 49211,
+          "session": 502
+        },
+        "rule": "total = scopeMatches - noiseRemoved; both counted over the same scope predicate, and noiseRemoved is produced by the projection's own noiseRule, not a second copy of it"
+      },
+      "excluded": {
+        "symbols": 49713,
+        "byPattern": {
+          "modules": 49211,
+          "session": 502
+        },
+        "byRule": {},
+        "suffixes": [
+          ".d.ts",
+          ".min.js",
+          ".map"
+        ],
+        "patterns": [
+          "modules",
+          "session"
+        ],
+        "includesTestFiles": true
+      }
+    }
+  ],
+  "failures": [],
+  "load1": 13.19,
+  "verdict": "GREEN"
+}
