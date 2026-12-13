@@ -35,7 +35,7 @@ import { indexProjectParallel, wipeProjectData } from "../../ast/parallel-indexe
 import { getAnalysisHistory } from "../analysis/run-history"
 import { Config } from "../../config/config"
 import { describeEmbeddingConfig } from "../../setup/setup-show"
-import { buildEmbeddingDiagnosis, renderChainSummary, type EmbeddingDiagnosis } from "../../brain/semantic/embedding-diagnosis"
+import { buildEmbeddingDiagnosis, renderChainSummary, embeddingChainVerdict, type EmbeddingDiagnosis } from "../../brain/semantic/embedding-diagnosis"
 import { planEmbeddingSpaces, type EmbeddingSpacePlan } from "../../brain/semantic/embedding-spaces"
 
 export interface HealthWarning { code: string; message: string; severity: "warning" | "error" }
@@ -2288,8 +2288,14 @@ function renderTiming(t: UnifiedHealthReport["timing"]): string {
  *
  * Splits on a full stop followed by whitespace or end, so a decimal point or a
  * path like `bb index <dir>.` is not mistaken for a sentence end.
+ *
+ * EXPORTED because it is the unit under test. `verify-actionability` asserted
+ * this behaviour by looking for a decimal on whichever check happened to fail on
+ * a fixture, which made the gate depend on a measured ratio and flake (3 green /
+ * 1 red across four identical runs). A renderer's contract is tested by calling
+ * it, so the function is reachable; the gate now drives it directly.
  */
-function firstSentence(text: string): string {
+export function firstSentence(text: string): string {
   const trimmed = text.trim()
   let cut = trimmed.length
   for (let i = 0; i < trimmed.length; i++) {
@@ -2595,7 +2601,28 @@ export function formatUnifiedHealth(report: UnifiedHealthReport): string {
     // `bb health --verbose` to check embeddings is not told a different story
     // than the one `bb doctor` just gave them.
     if (report.embeddingChain) {
-      lines.push(`embedding chain: ${report.embeddingChain.disabled ? "disabled (BB_EMBEDDING_DISABLED) — local only" : report.embeddingChain.remoteReady ? "remote ready" : "remote NOT usable"}`)
+      // THE SAME VERDICT EVERY OTHER SURFACE PRINTS.
+      //
+      // This line used to be `disabled ? "…" : remoteReady ? "remote ready" : "remote
+      // NOT usable"` — a two-state ternary over a six-cause diagnosis. MEASURED
+      // (validation/tools/bb_health/work/sweep2/chain-verdict-divergence.mts):
+      // for six distinct not-ready causes — auth rejected 401/403, provider
+      // timed out, rate limited 429, endpoint/model not found 404, no key at
+      // all, configured-but-unreachable — bb_health printed ONE sentence,
+      // "remote NOT usable", while `embeddingChainVerdict()` names FIVE, each
+      // with the fix that applies. So the tool an operator reaches for first was
+      // the only surface that sent all six to the same place.
+      //
+      // That collapse is exactly what embeddingChainVerdict() exists to prevent:
+      // its own banner says reporting an auth failure as "not reachable" "would
+      // send the user to check their network for a rejected key". `bb doctor`,
+      // `bb setup show` and the CLI all call it; bb_health was the exception, so
+      // a user comparing the two commands got two different stories about one
+      // provider — the SYS-024 shape.
+      //
+      // `report.embeddingChain` is already a full EmbeddingDiagnosis, so this is
+      // the shared derivation applied, not a second implementation of it (§0.8b).
+      lines.push(`embedding chain: ${embeddingChainVerdict(report.embeddingChain)}`)
       for (const line of renderChainSummary(report.embeddingChain)) lines.push(line)
       for (const p of report.embeddingChain.problems.filter((x) => !x.message.startsWith("No embedding provider is configured"))) {
         lines.push(`embedding problem: ${p.envVar ? `${p.envVar}: ` : ""}${p.message}`)

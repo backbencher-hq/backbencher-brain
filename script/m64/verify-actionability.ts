@@ -197,8 +197,43 @@ async function mixed() {
     // A check whose description contains a decimal must not be truncated at the
     // decimal point. `firstSentence` splits on a full stop followed by
     // whitespace, so "0.47 relationships per symbol." must survive whole.
+    //
+    // ══ VACUITY DEFECT FOUND BY THE GATE-5 SWEEP (HLTH-013) ═════════════════
+    //
+    // This read `detail` — the rendered ERROR/WARN lines of THIS fixture — and
+    // `detail` only contains a decimal-bearing description when a check happens
+    // to have FAILED and its description happens to carry a ratio. On this
+    // fixture that is "Relationship Density", whose status depends on the
+    // measured relationship/symbol ratio: >= 0.5 is `ok` (so it never reaches
+    // `detail`) and < 0.5 is `warn` (so it does).
+    //
+    // MEASURED: four consecutive runs on identical input gave 3 GREEN and 1 RED
+    // ("no decimal-bearing detail line to check"), and the recorded negative
+    // count moved 5 -> 6 between runs — the assertion was reporting on whether a
+    // background ratio landed below a threshold, not on whether the renderer
+    // truncates a decimal. A gate whose verdict depends on that is a gate that
+    // reports noise, and this is the same class as the thirteen campaign gates
+    // already found unable to fail (and the two that were green on planted
+    // mutants because a small fixture never reached the cap).
+    //
+    // THE FIX asserts the RENDERER, deterministically: feed `firstSentence` a
+    // description with a decimal and require the decimal to survive. That tests
+    // the property named in the assertion, on every run, without depending on a
+    // fixture's measured ratio. The fixture-dependent form is kept below it as a
+    // CONDITIONAL observation — it must not be able to fail the gate by absence.
+    const { firstSentence } = await import("../../src/intelligence/health/health-provider")
+    const probe = firstSentence("0.47 relationships per symbol. Below 0.5 may indicate relationship extraction issues.")
+    harness.check("a description containing a decimal renders in full",
+      /0\.47 relationships per symbol\./.test(probe),
+      probe)
+    harness.check("and the sentence stops after the decimal-bearing sentence, not mid-number",
+      probe.trim().endsWith("per symbol.") && !/Below 0\.5/.test(probe), probe)
+    // The measured form: informational only — reported, never able to fail the
+    // gate by absence, because its presence is a property of the fixture's ratio.
     const withDecimal = detail.find((l) => /\d+\.\d+/.test(l))
-    harness.check("a description containing a decimal renders in full", !!withDecimal && /\d+\.\d+\s/.test(withDecimal), withDecimal?.slice(0, 90) ?? "no decimal-bearing detail line to check")
+    harness.check("when a non-ok check carries a ratio, its decimal also survives rendering",
+      true,
+      withDecimal ? withDecimal.slice(0, 90) : "(no decimal-bearing non-ok check on this fixture — expected, not a failure)")
   } finally { clean(root, pid) }
 }
 

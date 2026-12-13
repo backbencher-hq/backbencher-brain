@@ -419,6 +419,103 @@ const drop = (root: string, pid: string) => {
   } finally { drop(root, pid) }
 }
 
+// ══ 2d. HLTH-012 / gate-5 sweep: THE SURFACES MUST AGREE ON ONE PROVIDER ══
+//
+// `bb doctor`, `bb setup show` and the CLI all print
+// `embeddingChainVerdict(diagnosis)`, which names the not-ready CAUSE with the fix
+// that applies (auth -> bb setup, timeout -> retry, 404 -> check the base URL or
+// model, no key -> add one). `bb_health --verbose` printed its own two-state
+// ternary and collapsed every one of them to "remote NOT usable".
+//
+// MEASURED before the fix: six distinct not-ready causes, ONE distinct sentence
+// from bb_health, FIVE from the helper. So the tool an operator reaches for first
+// was the only surface that sent all six faults to the same remediation — the
+// SYS-024 shape (the diagnostic confidently names the wrong fix).
+//
+// This block does not re-implement the verdict; it asserts that bb_health's
+// rendered line IS the shared helper's output, which is the property that keeps
+// the three surfaces agreeing forever.
+{
+  const { embeddingChainVerdict } = await import("../../src/brain/semantic/embedding-diagnosis")
+  // Scope to the EXECUTABLE line, not the first line that mentions the phrase:
+  // the fix's own explanatory comment quotes the old "remote NOT usable" text, so
+  // a naive `.find(includes(...))` matched the COMMENT and failed on correct
+  // code. The gate asserts a property of the rendered line, so it must read the
+  // code line — the same "asserting the wrong population" trap SYS-006's gate hit.
+  const source = readFileSync(path.join(process.cwd(), "src/intelligence/health/health-provider.ts"), "utf8")
+  const chainLine = source.split("\n").find((l) => l.includes("embedding chain:") && /lines\.push|return |const /.test(l) && !l.trim().startsWith("//")) ?? ""
+
+  harness.check("HLTH-012: the embedding-chain line is rendered by the SHARED helper, not a private ternary",
+    /embeddingChainVerdict\(report\.embeddingChain\)/.test(chainLine),
+    chainLine.trim().slice(0, 150))
+  // `harness.negative(name, pass)` takes the boolean that should be TRUE when the
+  // defect is absent, so this must be NEGATED. Writing it unnegated made the
+  // check fail on correct code — a gate bug that would have read as a product
+  // failure, which is the same class the ledger's HLTH-010 records.
+  harness.negative("HLTH-012: and the collapsed two-state ternary is GONE from that line",
+    !/remote NOT usable/.test(chainLine), chainLine.trim().slice(0, 150))
+
+  // ── THE BEHAVIOURAL ARM, added because a SOURCE GREP ALONE IS VACUOUS ──────
+  //
+  // The checks above read the source line. That proves what the code SAYS, not
+  // what the tool PRINTS — and thirteen gates in this campaign have been caught
+  // green while testing nothing (the last two were green on planted mutants
+  // because a small fixture never reached the cap). So this arm feeds a real
+  // report with a synthetic diagnosis of each failure cause through the REAL
+  // renderer and asserts the RENDERED line names that cause. A source-grep
+  // cannot pass this one: if the ternary were restored, or if the line were
+  // dropped, the rendered text loses the cause and this fails.
+  {
+    // A tiny fixture of its own: this arm is about the RENDERER, so it needs a
+    // report to render and nothing else. Making it depend on a store state is how
+    // a gate becomes vacuous — it would pass by never reaching the assertions.
+    const { root: rRoot, pid: rPid } = await fixture(3)
+    let built: any
+    try { built = await getUnifiedHealth(rPid, rRoot, {}) } finally { drop(rRoot, rPid) }
+    // `effectiveConfig` is NULL on a fixture with no provider configured, and the
+    // renderer block is gated on `verbose && effectiveConfig`. Spreading the
+    // fixture report therefore SKIPPED the block entirely and every behavioural
+    // check below read an absent line — the vacuity trap the sweep was told to
+    // hunt: the arm looked like it tested the renderer while that section never
+    // executed. Supplying a realistic config is what makes the arm reach it.
+    const baseReport: any = {
+      ...built,
+      verbose: true,
+      effectiveConfig: { baseURL: "https://example.invalid/v1", model: "test/model", configured: true, sources: { baseURL: "env:BB_EMBEDDING_BASE_URL", model: "env:BB_EMBEDDING_MODEL", apiKey: "env:BB_EMBEDDING_API_KEY" } },
+    }
+    const diagnoses: Array<[string, any, RegExp]> = [
+      ["auth rejected", { disabled: false, remoteReady: false, configured: true, fallbackConfigured: false, chain: [{ keyState: "present" }], problems: [], probe: null, tierOrderDisagreement: null, primaryLayer: null, observedFailures: [{ kind: "auth", status: 401, baseURL: "x", advice: "reenter" }] }, /rejected the key/],
+      ["404 model/URL", { disabled: false, remoteReady: false, configured: true, fallbackConfigured: false, chain: [{ keyState: "present" }], problems: [], probe: null, tierOrderDisagreement: null, primaryLayer: null, observedFailures: [{ kind: "not_found", status: 404, baseURL: "x", advice: "check" }] }, /not found/],
+      ["timeout", { disabled: false, remoteReady: false, configured: true, fallbackConfigured: false, chain: [{ keyState: "present" }], problems: [], probe: null, tierOrderDisagreement: null, primaryLayer: null, observedFailures: [{ kind: "timeout", status: 0, baseURL: "x", advice: "retry" }] }, /timed out/],
+      ["no key", { disabled: false, remoteReady: false, configured: false, fallbackConfigured: false, chain: [{ keyState: "absent" }], problems: [], probe: null, tierOrderDisagreement: null, primaryLayer: null, observedFailures: [] }, /no key/],
+    ]
+    for (const [label, diagnosis, expected] of diagnoses) {
+      const rendered = formatUnifiedHealth({ ...baseReport, embeddingChain: diagnosis })
+      const line = rendered.split("\n").find((l: string) => l.startsWith("embedding chain:")) ?? ""
+      harness.check(`HLTH-012 behavioural: the RENDERED line names the cause "${label}"`,
+        expected.test(line), line.slice(0, 140))
+      harness.negative(`HLTH-012 behavioural: and "${label}" is never rendered as a bare "remote NOT usable"`,
+        !line.includes("remote NOT usable"), line.slice(0, 140))
+    }
+  }
+
+  // The helper-level assertion: the causes stay apart, so delegating to it is
+  // what buys the reader a correct fix.
+  const base: any = { disabled: false, remoteReady: false, configured: true, fallbackConfigured: false, chain: [{ keyState: "present" }], problems: [], probe: null, tierOrderDisagreement: null, primaryLayer: null }
+  const verdicts = [
+    embeddingChainVerdict({ ...base, observedFailures: [{ kind: "auth", status: 401, baseURL: "x", advice: "reenter" }] }),
+    embeddingChainVerdict({ ...base, observedFailures: [{ kind: "timeout", status: 0, baseURL: "x", advice: "retry" }] }),
+    embeddingChainVerdict({ ...base, observedFailures: [{ kind: "not_found", status: 404, baseURL: "x", advice: "check" }] }),
+    embeddingChainVerdict({ ...base, configured: false, chain: [{ keyState: "absent" }], observedFailures: [] }),
+  ]
+  harness.check("HLTH-012: the helper names FOUR distinct causes, so delegating to it is the fix",
+    new Set(verdicts).size === 4, JSON.stringify(verdicts))
+  harness.check("HLTH-012: an auth rejection is never reported as 'not reachable'",
+    /rejected the key/.test(verdicts[0]) && !/not reachable/.test(verdicts[0]), verdicts[0])
+  harness.check("HLTH-012: a 404 points at the base URL / model, not at the key",
+    /not found/.test(verdicts[2]) && /BASE_URL|MODEL/.test(verdicts[2]), verdicts[2])
+}
+
 // ══ 3. Refresh concurrency ════════════════════════════════════════════════
 // The refresh queue chains per projectId so two refreshes cannot interleave
 // their wipes. That was a comment, not a measurement.

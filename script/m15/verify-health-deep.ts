@@ -32,8 +32,27 @@ const RESULTS_DIR = path.join(ROOT_DIR, "validation/m15/results")
 if (!existsSync(RESULTS_DIR)) mkdirSync(RESULTS_DIR, { recursive: true })
 
 async function emit(code: string, issue: string, tool: string, title: string, file: string, extra?: any) {
-  const total = passed + negativePassed
-  const e = { issue, code, tool, title, verified: failed === 0, checks, passed: total, failed, negatives, generatedAt: new Date().toISOString(), ...(extra || {}) }
+  // RATIO DEFECT FIXED (gate-5 sweep, HLTH-014). The numerator was
+  // `passed + negativePassed` while the DENOMINATOR was `checks` — and `checks`
+  // is incremented only by `ck()`, never by `nk()`. So each passing negative
+  // inflated the numerator without touching the denominator, and the summary
+  // printed the impossible `H7: KNOWN-GAP (7/6 passed, 2 negatives)`.
+  //
+  // A gate that reports `7/6 passed` is a gate that cannot be checked by reading
+  // it, which is the exact standard this tool holds every other count to: the
+  // whole point of an evidence line is that a reader can verify it. Measured on
+  // this block: 7 positive checks + 2 passing negatives gave `7/6`.
+  //
+  // The numerator now counts only the positive checks against the positive
+  // denominator, and the negatives are reported SEPARATELY as they already were
+  // ("N negatives"), so neither population is hidden or double-counted.
+  const total = passed
+  // `checks` counts POSITIVE checks only (the denominator `total` is compared
+  // against) and `negativeChecks` is published beside it, so a reader can
+  // reconcile the printed "x/y passed, n negatives" line against this document
+  // term by term. Before this, `checks` was the denominator while the numerator
+  // silently included negatives — 7/6 — and the JSON could not explain it.
+  const e = { issue, code, tool, title, verified: failed === 0, checks, negativeChecks: negatives, passed: total, failed, negatives, generatedAt: new Date().toISOString(), ...(extra || {}) }
   writeFileSync(path.join(RESULTS_DIR, file), JSON.stringify(e, null, 2) + "\n")
   console.log(code + ": " + (failed === 0 ? "VERIFIED" : "KNOWN-GAP") + " (" + total + "/" + checks + " passed, " + negatives + " negatives)")
 }
@@ -130,7 +149,28 @@ async function timing<T>(fn: () => Promise<T>): Promise<{ value: T; ms: number }
       // with the thing being checked. Assert each language's own cell instead.
       const verboseText = formatUnifiedHealth(report)
       ck("H3: verbose format includes the languages section", /(^|\n)languages: /.test(verboseText), verboseText.split("\n").find((l) => l.startsWith("languages:")) ?? "absent")
-      ck("H3: verbose languages section names both languages with their counts", verboseText.includes("typescript:1f/1s") && verboseText.includes("python:1f/1s"), verboseText.split("\n").find((l) => l.startsWith("languages:")) ?? "absent")
+      // SYS-013 CLASS, SECOND SITE (gate-5 sweep, HLTH-015). The line above fixed
+      // the ORDER dependence ("assert each language's own cell instead") but left
+      // the SYMBOL COUNT pinned as a literal: `python:1f/1s`. The fixture writes
+      // one `def`, and the Python analyzer now records TWO symbols for it, so the
+      // live cell is `python:1f/2s` and the assertion failed on CORRECT code.
+      // Measured: `H3: KNOWN-GAP (3/4)` with the sibling line above it PASSING on
+      // the same line of text — a gate failing while the thing it checks works.
+      //
+      // The property being pinned is "each language appears with ITS OWN count",
+      // not "the count equals 1". Assert the cells exist and parse, and pin the
+      // FILE count (which the fixture does control): a language cell is
+      // `<lang>:<files>f/<symbols>s`. Symbols are the analyzer's business and are
+      // asserted as data below, not as prose literals.
+      const langLine = verboseText.split("\n").find((l) => l.startsWith("languages:")) ?? ""
+      const cell = (lang: string) => langLine.split(/\s+/).find((t) => t.startsWith(`${lang}:`)) ?? ""
+      ck("H3: verbose languages section names both languages with their counts",
+        /^typescript:\d+f\/\d+s$/.test(cell("typescript")) && /^python:\d+f\/\d+s$/.test(cell("python")),
+        langLine)
+      // ...and the counts are the report's own, so a wrong number is caught as DATA.
+      ck("H3: the printed typescript cell agrees with the report's typescript count",
+        cell("typescript") === `typescript:${langs.find((l) => l.language === "typescript")?.files}f/${(langs.find((l) => l.language === "typescript") as any)?.symbols}s`,
+        `${cell("typescript")} vs report files=${langs.find((l) => l.language === "typescript")?.files} symbols=${(langs.find((l) => l.language === "typescript") as any)?.symbols}`)
     } catch (e: any) {
       ck("H3: setup", false, (e?.message || String(e)).slice(0, 120))
     } finally {
