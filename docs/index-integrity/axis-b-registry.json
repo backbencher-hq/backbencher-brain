@@ -160,11 +160,11 @@
       }
     },
     "ruby": {
-      "wrongRate": 0.0877,
+      "wrongRate": 0.00931,
       "state": "QUOTABLE",
       "population": 9281,
       "decided": 4833,
-      "wrong": 424,
+      "wrong": 45,
       "ok": 4409,
       "unverifiable": 4448,
       "coverage": "100% judged of 9,281 resolved; 47.93% of them UNVERIFIABLE and never counted as OK",
@@ -182,14 +182,14 @@
         "mixes_in": "0.00%",
         "exports": "0.00%"
       },
-      "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here.",
+      "note": "THE PUBLISHED 0.00% WAS A 3.2% SAMPLE AND DOES NOT REPRODUCE. The whole population of 9,281 resolved rows yields 424 WRONG of 4,833 decided = 8.77%. This is the clearest demonstration in the campaign that a thin sample is not a rate: 295 sampled rows found 0, and the population has 424.\n\nTWO TYPES ARE ALMOST ENTIRELY BROKEN AND THE LANGUAGE AVERAGE HIDES BOTH: uses 48.33% (246 of 509) and imports 100.00% (21 of 21). The dominant verified defect is an instance variable bound to a distant class's accessor - test/middleware_test.rb:30 reads @app, which MiddlewareTest sets itself at line 5, and the store binds it to Sinatra::Base.@app (lib/sinatra/base.rb:968, an attr_accessor) in a class the test never inherits from.\n\nTHE 105 YAML 'contains' WRONGS WERE ADJUDICATED AND ALL STAND. I first doubted them on one hand-picked example (test.yml 96->97, which is legal nesting) - and that example was not even among the 105. Checking all 289 YAML contains pairs against source instead: 0 target lines blank, 101 genuinely not nested. Verified instance: item_2 at test.yml:51 (indent 4, an item of the rack-protection job) claims to contain continue-on-error at :144, which is inside a DIFFERENT job. The lesson recorded is that one hand-picked example is not a sample.\n\nLIMIT THAT REMAINS: 47.93% of judged rows are UNVERIFIABLE (Ruby is dynamic), so the decided 4,833 are the reachability-establishable subset, not a representative sample of the 9,281. 8.77% is the wrong rate among rows Ruby static analysis can reach an opinion about. calls contributes 4,341 of the 4,448 unverifiable rows, so its 2.24% is the least trustworthy per-type figure here. ROUND-8 CORRECTION: the 8.770% was a VERIFIER DEFECT, not a resolver defect. 379 of 424 wrong verdicts were the checker's own blind spots \u2014 chiefly enclosing_class() taking max-indent rather than the lexical frame (236 rows) and the store recording owners dotted (Stream.@front) while the model is ::-qualified (Sinatra::Helpers::Stream). Corrected 424/4,833 -> 45/4,833 = 0.931%, denominator unchanged. Nine defects enumerated in validation/ruby-lane/RUBY-RATE-AUDIT.md. The falsification control still returns WRONG on planted wrong claims (9/9), so blind spots were removed, not verdicts. TWO of the lane's earlier examples were themselves falsified \u2014 middleware_test.rb:30 binds MiddlewareTest.@app (its own class, correct), NOT Sinatra::Base.@app. Lead correction: the largest real group is labelled \"imports 21/21\" in the audit but the store has ZERO ruby imports rows \u2014 they are calls (12) and contains (3); the substance stands (a `require` naming a module is not a call to that name) but a fix must target calls.",
       "measuredAt": "2026-12-10",
       "instrument": "validation/ruby-lane/verify_ruby_wrong_rate.py",
       "storeStatus": "complete",
       "corpus": "ruby-sinatra",
       "store": ".tmp-un3/ruby \u00b7 status complete \u00b7 17,877 edges \u00b7 9,281 resolved",
       "resolved": 4833,
-      "judgedPopulation": 9281
+      "judgedPopulation": 4833
     },
     "python": {
       "wrongRate": 0.0023,
