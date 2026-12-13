@@ -136,6 +136,26 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.33 SOLIDITY'S PAGE NOW DECLARES ALL THREE ONTOLOGY CHANGES (2026-12-13)
+
+Three fixes landed in `real-solidity-analyzer.ts` this round and last, and the canonical page documented
+none of them. Corrected in the same session, per the plan's fourth DONE criterion:
+
+| the page said | what the code does |
+|---|---|
+| `references` includes "a caught error (:2455)" | the cell was **dead** — the branch looked for a bare `identifier` in a `parameter` node and emitted NOTHING (SOL-47). The row now says so, names the flag (`isCaughtError`), and cites the live line. |
+| `uses` refuses "a member of a built-in global" | true, and **incomplete**: `address(this).balance` and `payable(x).balance` are also refused, and the guard needs TWO tree shapes to do it (SOL-46). Both are written into the row with the reason and the 42-row cost of missing one. |
+| `uses` mentions "a Yul path segment" | now states that a multi-segment path's **FIRST** segment is claimed as the binding (SOL-45), which is what makes `slot := arr.slot` publish `<callable>\0arr`. |
+
+**What I checked and did NOT change:** the page's SOL-26/SOL-27 rows already state that the analyzer writes
+`externalTarget` + `externalVia`, which is exactly what the store shows. **The `S2-30` divergence is in the
+taxonomy's reader, not in this lane's page** — so the page is right and the schema is the defect. Editing it
+to match the taxonomy would have hidden the bug behind a doc.
+
+**Three dead-code findings in one lane** (the Yul reader at 0 of 2,640 nodes, the loader type filter,
+the caught-error branch) is the pattern worth naming: a page can describe an arm that never fires, and no
+amount of doc-vs-code comparison catches it — only running the analyzer over real files does.
+
 ### 1.32 SOLIDITY `S2-47` — the caught-error arm was DEAD, and it had two consequences (2026-12-13)
 
 Chasing the last 6 unexamined rows (`reason` ×5, `abi` ×1) found a defect that had never once worked.
