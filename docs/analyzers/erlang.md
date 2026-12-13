@@ -1520,6 +1520,29 @@ Not modeled (deliberately): `!` send (parses as `binary_op_expr` — no symbol
 edge), macro expansion CONTENTS (unparseable by design — recorded as grammar
 limitations), pattern-position record literals and member reads.
 
+## Fixability — SATURATED, so this lane now has a quotable number
+
+Measured with `validation/second-lanes/instrument/saturation.ts` over `bb_tests/repositories/otp`, and
+**re-run by the lead** rather than accepted from a lane report:
+
+```
+erlang @  300 files · substantive  59,182 · fixable 69.6%
+erlang @  600 files · substantive  85,428 · fixable 69.1%
+erlang @1,200 files · substantive 171,461 · fixable 70.8%
+-> SATURATED: 70.8% is quotable (last two readings agree within 2pt)
+```
+
+**Why this is the number and not the others.** The gate refuses a rate when the last two windows differ by
+more than 2 points, and this lane was refused at 2.3pt spacing earlier. Note what the table shows: the
+population **more than doubled** (85,428 → 171,461) while the ratio moved 1.7pt. That is what saturation
+means, and it is why a fixability ratio cannot be quoted from a narrow window — a 300-file sample reports
+the sample, not the language.
+
+The `ABSENT-OR-EXTERNAL` population is fully classified and nothing in it is unexplained
+(`validation/second-lanes/erlang/p1-absent-classes.txt`): remote call 72.4% (module-qualified, external by
+construction) · bare-name 19.8% · preprocessor builtin macro 7.6% (`?MODULE`/`?LINE` are expanded before
+compilation, so no declaration can ever exist) · language BIF 0.1% · undeclared ALL-CAPS 0.1%.
+
 ## Differential ground truth
 
 - Ground truth: `validation/m12/ground-truth/erlang.json` — `truthSource: manual_audit`, source `Service.erl` (positive) + `Negative.erl` (negative), inputs digest `d9f612f17026`, 62 files.

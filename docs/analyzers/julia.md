@@ -3673,6 +3673,28 @@ rather than print a whole-population table over a population it knows is short. 
 `emitted 9/10` on one run and `emitted 0/10` on the next with no line on screen saying which
 population either run measured.
 
+## Fixability — SATURATED by CORPUS EXHAUSTION, so this lane now has a quotable number
+
+Measured with `validation/second-lanes/instrument/saturation.ts` over `bb_tests/repositories/julia`, and
+**re-run by the lead** rather than accepted from a lane report:
+
+```
+julia @  600 files · substantive 119,343 · fixable 59.2%
+julia @1,200 files · substantive 157,990 · fixable 56.3%
+julia @2,400 files · substantive 157,990 · fixable 56.3%
+-> SATURATED: 56.3% is quotable (identical population at both windows)
+```
+
+**The population is IDENTICAL at 1,200 and 2,400 files**, which means the corpus is exhausted at 1,200 and
+the second window cannot add information. The gate accepts saturation on either condition — readings that
+agree, or a population that stops growing — and this lane satisfies the second.
+
+**Earlier readings were 56.5% @300, 59.2% @600, 56.3% @1,200** and the gate REFUSED a number because the
+last two differed by 2.9pt against a 2pt bar. **The refusal was correct at the time and is superseded
+correctly now**: the 2.9pt span was a small-N artifact of the 600-file window, not a diverging measurement,
+and the 1,200 → 2,400 step is what proves it. A gate that refused this lane and then admitted it on
+evidence is the gate working, not the gate being beaten.
+
 ## Gates re-run on current shared machinery, 2026-10-05
 
 Every number this file publishes was re-derived on this date, on this commit, against the corpus the

@@ -136,6 +136,21 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.44 THE PAGES NOW CARRY THE TWO NEW NUMBERS (2026-12-13)
+
+A quotable figure that exists only in the ledger is not done — the plan makes `docs/analyzers/<lang>.md`
+part of the deliverable, and both lanes' pages had to state what the lane now claims.
+
+| page | added |
+|---|---|
+| `erlang.md` | a Fixability section with all three windows, the population-doubling observation, and the fully-classified absent bucket (72.4% remote call · 19.8% bare · 7.6% preprocessor macro · 0.1% BIF) |
+| `julia.md` | a Fixability section stating that the saturation is **corpus exhaustion**, and explicitly that the earlier 2.9pt refusal was CORRECT and is superseded on evidence — a gate that refuses then admits on evidence is working, not beaten |
+| `php.md` | the `part_of` cell's claim "operand VALUES compose (never source text)" was **half-true** and is corrected: the concatenation arm composed a bare name by its TEXT, which is how `ROOT_PATHapp/...` was published. The cell now states the magic-constant rule the code implements. |
+
+**That last row is the pattern worth naming.** The page said the right thing; the code did half of it; and
+the page's own wording is what made the half-look complete. Three of this workstream's dead-arm findings
+were the same shape — a document describing an intent the code did not carry out.
+
 ### 1.43 PHP: A CONSTANT'S NAME IS NOT ITS VALUE — a fabricated path, found by opening the bucket (2026-12-13)
 
 Splitting php's `bare-name-absent` population surfaced a target that cannot exist:
