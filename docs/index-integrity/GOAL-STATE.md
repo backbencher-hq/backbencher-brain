@@ -203,3 +203,69 @@ exactly why the mutex exists — it was added after those two started. R is queu
 Six lanes ran, four of them indexed concurrently, and **nothing was corrupted** (`quick_check` ok on
 every store). But that was luck plus memory headroom, not design — and the one lane that *did* hang
 held a lock for 34 minutes doing nothing. The mutex is the right fix and it arrived one round late.
+
+---
+
+## ROUND 2 FINAL — 2026-12-13 03:45
+
+### Fleet, last quiet measurement
+
+```
+TOP-15  4,071,918 edges = 2,569,450 resolved + 515,378 external + 866,540 by_design + 120,550 GAP
+        internal coverage 72.2%                                   contract PASSES
+```
+
+GAP has fallen **174,986 → 120,550** across the campaign. Dart's row below is not yet in that number
+because its post-processing did not finish.
+
+### Landed and verified this round (8 commits)
+
+| commit | what |
+|---|---|
+| `053765eab` | Kotlin `decorates`-annotation guard **wired** (was written, falsified, no call site) |
+| `88708b37c` | **Fleet index mutex** — atomic `mkdir`, refuses and names the holder |
+| `258ecd374` | re-post driver adopts the mutex |
+| `0ac02a696` | **Go in-module package disposition** — 5,119 rows decided, not prose |
+| `b5f802e77` | (java) file-level emission path carries its own gap — GAP 9,196 → 2,564 |
+| `323c1e220` | (csharp) the external arm could not see file-level rows — 32.4% → **38.00%** |
+| `4846feaa2` | ledger §36 — the orphaned writer was my own uncollected job |
+| `b268d1c29` | ledger §39 — `--post` cannot fill an empty table, and I told a lane it could |
+
+### Dart: coverage 51.0% → **63.4%** from corpus widening, post incomplete
+
+The corpus hypothesis was right. Indexing `packages/flutter_test` and the engine's `lib/ui` (the
+dart-corpus lane's plan, executed via a wider root with the C++ engine excluded) moved the store from
+454,075 to **755,304 dart edges** with **478,510 resolved**:
+
+```
+dart  755,304 = 478,510 resolved + 0 external + 227,101 by_design + 49,693 GAP   coverage 63.4%
+```
+
+Two honest caveats: `external` is 0 because the external arm never ran (the post died at phase 8 of
+10), and GAP is *higher* in absolute terms (29,811 → 49,693) because the population is 1.66x larger —
+the rate is what improved. This is the same shape as the fleet's own file-level correction: a bigger
+denominator with a better ratio is progress; a smaller denominator with a better ratio is arithmetic.
+
+### The round's most valuable output was a correction to me
+
+Three lanes refuted me with evidence and every one was right:
+
+1. **kotlin** — my ordering hypothesis for the production→test failures was wrong; the real cause is
+   `multi-lang-type-refusals.ts:122`, whose kind list omits `contains` and `decorates` entirely. It
+   tested rather than implemented my one-line "fix", which would have been a no-op.
+2. **r** — my `--post` advice was wrong. `INSERT OR IGNORE INTO brain_relationship` is at
+   `parallel-indexer.ts:5902` in the parse phase; the derive path contains **zero** relationship
+   INSERTs. `--post` on an empty table runs 11 phases, prints ✓, exits 0, and leaves 0 rows.
+3. **r again** — a held fleet lock is not evidence its holder is alive, and it correctly refused an
+   unlabelled `release` that would have deleted `dart-post3`'s lock.
+
+### What is still not done
+
+- **R has no quotable row.** `--force` dispatched; the store is sound and the retry is a normal parse.
+- **Dart's post did not finish** (died at phase 8/10 under memory pressure), so its `external` column
+  is 0 and its derived data is stale. The tree core is complete.
+- **Four `--post`/`--force` runs died this round** (TypeScript ×2, R, dart) — all on a box that has
+  been at load 6–23 continuously. The remedy that has actually worked is
+  `script/apply-guards.ts`, which applies guard passes directly with no index run at all.
+- **No language meets all ten criteria.** Kotlin is closest at 9 of 10, blocked on a store that
+  predates its own kind mapping.
