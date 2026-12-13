@@ -109,26 +109,82 @@ export function applyMultiLangTypeRefusals(rawDb: any, projectId: string): Multi
     isTestFile.set(String(f.id), Number(f.itf) === 1 || isTestFileCandidate(String(f.p), String(f.lang)))
   }
 
+  /**
+   * ── FILE-LEVEL ROWS WERE INVISIBLE TO THIS GUARD, AND THE JOIN IS WHY ──────────────────────────
+   *
+   * The original query inner-joined `brain_symbol ss ON ss.id = r.source_symbol_id` and required
+   * `r.source_symbol_id IS NOT NULL`. A row emitted at FILE scope has no source symbol, so the guard
+   * could not see it — STRUCTURALLY, at any ordering. This is the same defect shape as the coverage
+   * instrument's own inner join (ledger §32) and as `multi-lang-type-refusals`' kind list omitting
+   * `contains`/`decorates` (ledger §30): a selection that silently excludes the rows it exists to
+   * protect.
+   *
+   * MEASURED on the R store: 23 production→test rows exist as FILE-LEVEL rows and the guard refused
+   * 0 of them. Ten of those account for ten of the eighteen WRONG verdicts in R's accuracy pass —
+   * the rate read 1.241% instead of 0.555% because a known guard gap was being counted as a
+   * resolution error.
+   *
+   * The source file is recovered from the row id, which already encodes it:
+   *     <projectId>:rel:file:<relPath>:<target>:<kind>:<line>[:site:<n>]
+   * The parse splits on the known `:rel:file:` marker and the known `<kind>:<line>` tail, then takes
+   * the first colon-delimited segment — the same approach the coverage instrument needed, because an
+   * anchored regex matches only ~39% of real ids (a target can contain a colon).
+   *
+   * 1,151 of R's 1,174 file-level test-targeted rows are TEST→TEST and are correctly left alone; only
+   * 23 are production→test. The direction test is unchanged, it now just has a source file to apply
+   * it to.
+   */
+  const FILE_MARKER = ":rel:file:"
+  const KIND_LINE_TAIL = /:([a-z_]+):(\d+)(?::.*)?$/
+  const sourcePathFromRowId = (id: string): string | null => {
+    const at = id.indexOf(FILE_MARKER)
+    if (at < 0) return null
+    const rest = id.slice(at + FILE_MARKER.length)
+    const tail = KIND_LINE_TAIL.exec(rest)
+    if (!tail) return null
+    const before = rest.slice(0, tail.index)
+    const firstColon = before.indexOf(":")
+    return firstColon > 0 ? before.slice(0, firstColon) : null
+  }
+
+  /** The same test-file rule `isTestFileCandidate` applies to stored files, for a bare path. */
+  const isTestPath = (p: string, lang: string | null): boolean => isTestFileCandidate(p, lang)
+
   const prodRows = rawDb
     .prepare(
       `SELECT r.id AS id, r.target_symbol_id AS tid,
               ss.file_id AS srcFile, ts.file_id AS tgtFile
          FROM brain_relationship r
-         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_symbol ts ON ts.id = r.target_symbol_id
         WHERE r.project_id = ?
           AND r.target_symbol_id IS NOT NULL
-          AND r.source_symbol_id IS NOT NULL
           AND r.relationship_type IN ('calls','uses','references','instantiates','imports','exports','extends','implements','overrides')`,
     )
-    .all(projectId) as Array<{ id: string; tid: string; srcFile: string; tgtFile: string }>
+    .all(projectId) as Array<{ id: string; tid: string; srcFile: string | null; tgtFile: string }>
+
+  /** Language of a stored file, so a row-id path is judged by the same rule as a stored one. */
+  const fileLang = new Map<string, string | null>()
+  for (const f of fileRows as Array<{ id: string; p: string; lang: string | null }>) {
+    fileLang.set(String(f.id), f.lang ?? null)
+  }
 
   for (const r of prodRows) {
     out.scanned++
     const targetIsTest = isTestFile.get(String(r.tgtFile)) === true
     if (!targetIsTest) continue
     // the direction is the invariant: production -> test is refused, test -> production is not
-    if (isTestFile.get(String(r.srcFile)) === true) continue
+    if (r.srcFile != null) {
+      if (isTestFile.get(String(r.srcFile)) === true) continue
+    } else {
+      // A FILE-LEVEL row: there is no source symbol, so the source path comes from the row id.
+      const srcPath = sourcePathFromRowId(String(r.id))
+      // A row whose path cannot be read is NOT refused — refusing on an unreadable source would be a
+      // guess, and this guard refuses on a proven direction, not on an unknown one.
+      if (srcPath == null) continue
+      const tgtLang = fileLang.get(String(r.tgtFile)) ?? null
+      if (isTestPath(srcPath, tgtLang)) continue
+    }
     unbind.run(
       "refused-production-to-test-declaration",
       "production-code-cannot-depend-on-a-test-declaration-the-dependency-runs-the-other-way",
