@@ -251,6 +251,30 @@ Why a given language reaches zero is decided by the shared symbol byte-range and
 symbol-kind contract, which this tool does not own.]
 ```
 
+### What the coverage figure does and does not describe
+
+The ratio is drawn from stored symbols, and three things bound it:
+
+- **Files that yielded no symbol are named, not dropped.** A file can be indexed
+  and still produce nothing — a large minified-style asset, or a file over the
+  indexer's 1 MiB full-AST limit. Such a file is invisible in a symbol ratio, so
+  the line reports it explicitly (`1 of 378 file(s) yielded no symbol at all`)
+  rather than letting the percentage imply the file population was fully
+  described.
+- **Every exclusion is attributed to the limit that caused it**, because a reader
+  acts on them differently: `container symbol(s) (not an executable unit)`,
+  `symbol(s) over the 64 KiB engine body limit`, `symbol(s) with no byte range in
+  a file over the indexer's 1 MiB full-AST limit`, and `symbol(s) with no byte
+  range in a parsed file`. The last two are the reason a language can be reported
+  as never analysed, and they have different owners — the indexer's size tiering
+  versus the analyzer's range contract — so they are never merged into one count.
+- **"Scanned and clean" is qualified whenever anything was excluded.** It is a
+  claim about the symbols that were analysed. A symbol over the 64 KiB body limit
+  can hold a real source→sink pair that the engine never sees; when that is
+  possible the line says `genuinely scanned and clean AMONG THE SYMBOLS ANALYSED —
+  see the exclusions below, which were NOT examined, so this is not a clean result
+  for the whole language`.
+
 Three states are therefore distinguishable on the read: a language that produced
 leads, a language that was scanned and clean, and a language that was never
 analysed. The third is declared as a **known gap in the pipeline, not in this

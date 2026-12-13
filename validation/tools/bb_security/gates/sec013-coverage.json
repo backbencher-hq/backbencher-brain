@@ -4,10 +4,10 @@
   "row": "SEC-013",
   "status": "verified",
   "verifierCommand": "npx tsx script/m13/verify-security-coverage.ts",
-  "passed": 15,
+  "passed": 21,
   "failed": 0,
-  "negativeCases": 6,
-  "generatedAt": "2026-12-12T05:00:33.569Z",
+  "negativeCases": 12,
+  "generatedAt": "2026-12-13T07:49:36.185Z",
   "notes": "asserts the coverage declaration distinguishes ANALYSED+LEADS, ANALYSED+CLEAN and NOT ANALYSED per language",
   "rows": [
     {
@@ -18,12 +18,12 @@
     {
       "id": "S13.2",
       "status": "ok",
-      "detail": "the answer carries a [coverage: ...] declaration (1 line(s))"
+      "detail": "the answer carries a [coverage: ...] declaration (2 line(s))"
     },
     {
       "id": "S13.3",
       "status": "ok",
-      "detail": "the declaration reports reachable-vs-total per language ([coverage: bash 1/2 symbol(s) reachable in 1 file(s), 0 lead(s); javascript 2/2 symbol(s) reachable in 1 file(s), 0 lead)"
+      "detail": "the declaration reports reachable-vs-total per language ([coverage: bash 1/2 symbol(s) reachable, 0 lead(s); javascript 2/2 symbol(s) reachable, 1 of 2 file(s) yielded no symbol)"
     },
     {
       "id": "S13.4",
@@ -48,7 +48,7 @@
     {
       "id": "S13.8",
       "status": "ok",
-      "detail": "the answer NAMES the language nothing reached ([coverage: NOT ANALYSED — dart (1 file(s), 1 symbol(s), 0 reachable). These are languages bb_securit)"
+      "detail": "the answer NAMES the language nothing reached ([coverage: NOT ANALYSED — dart (1 file(s), 1 symbol(s), 0 reachable, 1 container symbol(s) (not an e)"
     },
     {
       "id": "S13.9",
@@ -63,7 +63,7 @@
     {
       "id": "S13.11",
       "status": "ok",
-      "detail": "the NOT-ANALYSED sentence names the byte-range/kind contract as the cause and its owner"
+      "detail": "the NOT-ANALYSED sentence says the cause lives outside this tool, not that scanning more would fix it"
     },
     {
       "id": "S13.12",
@@ -84,6 +84,36 @@
       "id": "S13.15",
       "status": "ok",
       "detail": "a project with no leads-tier language has no NOT-ANALYSED claim"
+    },
+    {
+      "id": "S13.16",
+      "status": "ok",
+      "detail": "files that produced NO symbol are named, not silently dropped from the denominator"
+    },
+    {
+      "id": "S13.17",
+      "status": "ok",
+      "detail": "the answer declares what it excluded from reachable, in its own sentence"
+    },
+    {
+      "id": "S13.18",
+      "status": "ok",
+      "detail": "a container exclusion is named as a container, not lumped with a size exclusion"
+    },
+    {
+      "id": "S13.19",
+      "status": "ok",
+      "detail": "an unusable symbol is attributed to a NAMED limit, not left as a bare count ([coverage: excluded from reachable — javascript: 1 symbol(s) over the 64 KiB engine body limit.])"
+    },
+    {
+      "id": "S13.20",
+      "status": "ok",
+      "detail": "when symbols were excluded, the scanned-and-clean claim is qualified to the analysed subset"
+    },
+    {
+      "id": "S13.21",
+      "status": "ok",
+      "detail": "the same answer names what was excluded, so the qualification resolves"
     }
   ]
 }

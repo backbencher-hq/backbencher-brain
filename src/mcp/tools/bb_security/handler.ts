@@ -286,39 +286,101 @@ const SECURITY_CONTAINER_KINDS_FOR_COVERAGE = new Set([
  */
 interface LanguageCoverage {
   language: string
+  /** Files the index holds for this language — the denominator, including files that yielded no symbols. */
   files: number
+  /** Files that yielded at least one stored symbol. */
+  filesWithSymbols: number
+  /** Files the index holds that yielded NO symbol at all, so they contributed nothing to any count. */
+  filesWithoutSymbols: number
   symbols: number
   reachable: number
+  /** Excluded because the kind is a container, not an executable unit. */
+  excludedContainer: number
+  /** Excluded because the body exceeds the engine's 64 KiB limit. */
+  excludedTooLarge: number
+  /** Excluded because no byte range is stored, split by the two causes that produce it. */
+  excludedNoRangeOversizeFile: number
+  excludedNoRangeSmallFile: number
   leads: number
 }
 
 function readLanguageCoverage(raw: any, projectId: string): LanguageCoverage[] | null {
   try {
+    // The four exclusions are counted SEPARATELY, because they are four different
+    // facts a reader acts on differently:
+    //
+    //   excludedContainer          "not an executable unit" — correct by design,
+    //                              members are analysed through their own symbols
+    //   excludedTooLarge           "too big to slice" — an engine limit (64 KiB)
+    //   excludedNoRangeOversizeFile "no byte range, and the FILE is over the indexer's
+    //                              1 MiB full-AST limit" — the range was never
+    //                              produced because the file took the structural
+    //                              fallback path
+    //   excludedNoRangeSmallFile   "no byte range in a file the indexer parsed
+    //                              normally" — the analyzer does not publish ranges
+    //
+    // The last two are the reason a language can be reported as never analysed, and
+    // they have DIFFERENT owners: the first is the indexer's size tiering, the second
+    // is the analyzer's range contract. Collapsing them into one "not reachable"
+    // count is the same two-causes-one-sentence defect this declaration exists to
+    // remove, one layer down.
+    //
+    // `brain_file.size_bytes` is what separates them, so the split is a measurement
+    // over stored rows and not a guess. A file with NO symbols at all is counted in
+    // `filesWithoutSymbols` for the same reason: it is invisible in a symbol ratio
+    // yet it is part of the population the percentage claims to describe.
     const rows = raw
       .prepare(
         `SELECT f.language AS language,
                 COUNT(DISTINCT f.id) AS files,
                 COUNT(s.id) AS symbols,
+                SUM(CASE WHEN s.id IS NULL THEN 1 ELSE 0 END) AS files_without_symbols,
                 SUM(CASE WHEN s.byte_start IS NOT NULL AND s.byte_end IS NOT NULL
                           AND s.byte_end > s.byte_start
-                          AND (s.byte_end - s.byte_start) <= ?
+                          AND (s.byte_end - s.byte_start) <= 65536
                           AND LOWER(COALESCE(s.symbol_type, '')) NOT IN (${[...SECURITY_CONTAINER_KINDS_FOR_COVERAGE].map(() => "?").join(",")})
-                     THEN 1 ELSE 0 END) AS reachable
+                     THEN 1 ELSE 0 END) AS reachable,
+                SUM(CASE WHEN s.byte_start IS NOT NULL AND s.byte_end IS NOT NULL
+                          AND s.byte_end > s.byte_start
+                          AND LOWER(COALESCE(s.symbol_type, '')) IN (${[...SECURITY_CONTAINER_KINDS_FOR_COVERAGE].map(() => "?").join(",")})
+                     THEN 1 ELSE 0 END) AS excluded_container,
+                SUM(CASE WHEN s.byte_start IS NOT NULL AND s.byte_end IS NOT NULL
+                          AND s.byte_end > s.byte_start
+                          AND (s.byte_end - s.byte_start) > 65536
+                     THEN 1 ELSE 0 END) AS excluded_too_large,
+                SUM(CASE WHEN (s.byte_start IS NULL OR s.byte_end IS NULL OR s.byte_end <= s.byte_start)
+                          AND f.size_bytes > 1048576
+                     THEN 1 ELSE 0 END) AS excluded_no_range_oversize,
+                SUM(CASE WHEN (s.byte_start IS NULL OR s.byte_end IS NULL OR s.byte_end <= s.byte_start)
+                          AND (f.size_bytes IS NULL OR f.size_bytes <= 1048576)
+                     THEN 1 ELSE 0 END) AS excluded_no_range_small
          FROM brain_file f
          LEFT JOIN brain_symbol s ON s.file_id = f.id
          WHERE f.project_id = ?
          GROUP BY f.language`,
       )
-      .all(64 * 1024, ...SECURITY_CONTAINER_KINDS_FOR_COVERAGE, projectId) as Array<any>
+      .all(...SECURITY_CONTAINER_KINDS_FOR_COVERAGE, ...SECURITY_CONTAINER_KINDS_FOR_COVERAGE, projectId) as Array<any>
     const byLanguage = new Map<string, LanguageCoverage>()
     for (const row of rows) {
       const language = String(row.language ?? "").trim().toLowerCase()
       if (!language) continue
+      // A language with only symbol-less files still has a file count, and the
+      // LEFT JOIN gives it one NULL-symbol row per file, so the file count is
+      // recovered from the symbol-less tally rather than read as zero.
+      const files = Number(row.files ?? 0)
+      const filesWithoutSymbols = Number(row.files_without_symbols ?? 0)
+      const symbols = Number(row.symbols ?? 0)
       byLanguage.set(language, {
         language,
-        files: Number(row.files ?? 0),
-        symbols: Number(row.symbols ?? 0),
+        files,
+        filesWithoutSymbols,
+        filesWithSymbols: symbols === 0 && filesWithoutSymbols > 0 ? 0 : files - filesWithoutSymbols,
+        symbols,
         reachable: Number(row.reachable ?? 0),
+        excludedContainer: Number(row.excluded_container ?? 0),
+        excludedTooLarge: Number(row.excluded_too_large ?? 0),
+        excludedNoRangeOversizeFile: Number(row.excluded_no_range_oversize ?? 0),
+        excludedNoRangeSmallFile: Number(row.excluded_no_range_small ?? 0),
         leads: 0,
       })
     }
@@ -357,18 +419,80 @@ function coverageDeclaration(raw: any, projectId: string): string {
   const unanalysed = claimed.filter((entry) => entry.reachable === 0)
   const analysed = claimed.filter((entry) => entry.reachable > 0)
 
-  const detail = analysed
-    .map((entry) => `${entry.language} ${entry.reachable}/${entry.symbols} symbol(s) reachable in ${entry.files} file(s), ${entry.leads} lead(s)`)
-    .join("; ")
-
   const parts: string[] = []
-  if (detail) parts.push(`[coverage: ${detail}. A reachable symbol is one the pipeline could slice a body for; leads are what those bodies produced, so a language with reachable symbols and 0 leads was genuinely scanned and clean.]`)
-  if (unanalysed.length > 0) {
-    const names = unanalysed.map((entry) => `${entry.language} (${entry.files} file(s), ${entry.symbols} symbol(s), 0 reachable)`).join(", ")
+
+  if (analysed.length > 0) {
+    const detail = analysed
+      .map((entry) => {
+        const bits: string[] = [
+          `${entry.language} ${entry.reachable}/${entry.symbols} symbol(s) reachable`,
+        ]
+        // Files that yielded no symbols are part of the population the ratio is
+        // drawn from, so they are named rather than silently excluded from the
+        // denominator: a language can show a high reachable share while whole
+        // files in it contributed nothing.
+        if (entry.filesWithoutSymbols > 0) {
+          bits.push(`${entry.filesWithoutSymbols} of ${entry.files} file(s) yielded no symbol at all`)
+        }
+        bits.push(`${entry.leads} lead(s)`)
+        return bits.join(", ")
+      })
+      .join("; ")
+    // "scanned and clean" is a claim about the symbols that were ANALYSED, and it
+    // must not be read as a clean bill for the whole language while symbols in it
+    // went unexamined. Measured: a symbol holding a real `req.query` -> `exec`
+    // pair, over the 64 KiB body limit, produced no lead because the engine never
+    // saw it — and the language line then read "genuinely scanned and clean".
+    // The claim is qualified whenever any symbol was excluded.
+    const anyExcluded = analysed.some(
+      (entry) =>
+        entry.excludedContainer + entry.excludedTooLarge + entry.excludedNoRangeOversizeFile + entry.excludedNoRangeSmallFile > 0,
+    )
     parts.push(
-      `[coverage: NOT ANALYSED — ${names}. These are languages bb_security declares as leads-tier, and NOT ONE of their symbols could be handed to the engine: the pipeline analyses a symbol only when the analyzer published a byte range for it AND its kind is an executable unit (containers and their members are analysed through their own symbols). ` +
-        `A zero lead count for them is an ABSENCE OF ANALYSIS, not a clean result, and this tool cannot currently lower that count by scanning more. ` +
-        `Why a given language reaches zero is decided by the shared symbol byte-range and symbol-kind contract, which this tool does not own.]`,
+      `[coverage: ${detail}. A reachable symbol is one the pipeline could slice a body for; leads are what those bodies produced, so a language with reachable symbols and 0 leads was ${
+        anyExcluded
+          ? "genuinely scanned and clean AMONG THE SYMBOLS ANALYSED — see the exclusions below, which were NOT examined, so this is not a clean result for the whole language"
+          : "genuinely scanned and clean"
+      }.]`,
+    )
+    // The exclusions, each named for what it is. A reader acts differently on
+    // "too big to slice" than on "not an executable unit", and both differently
+    // from "the file took the indexer's structural fallback path".
+    const excluded = analysed
+      .map((entry) => {
+        const bits: string[] = []
+        if (entry.excludedContainer > 0) bits.push(`${entry.excludedContainer} container symbol(s) (not an executable unit)`)
+        if (entry.excludedTooLarge > 0) bits.push(`${entry.excludedTooLarge} symbol(s) over the 64 KiB engine body limit`)
+        if (entry.excludedNoRangeOversizeFile > 0) bits.push(`${entry.excludedNoRangeOversizeFile} symbol(s) with no byte range in a file over the indexer's 1 MiB full-AST limit`)
+        if (entry.excludedNoRangeSmallFile > 0) bits.push(`${entry.excludedNoRangeSmallFile} symbol(s) with no byte range in a parsed file`)
+        return bits.length > 0 ? `${entry.language}: ${bits.join(", ")}` : ""
+      })
+      .filter(Boolean)
+      .join("; ")
+    if (excluded) parts.push(`[coverage: excluded from reachable — ${excluded}.]`)
+  }
+
+  if (unanalysed.length > 0) {
+    // The cause matters and the two are separable: a file over the indexer's
+    // 1 MiB full-AST limit is indexed STRUCTURALLY and yields no byte range, while
+    // a small parsed file yields no range because its analyzer does not publish
+    // one. The first is the indexer's size tiering; the second is the analyzer's
+    // range contract. Saying only "0 reachable" would make two different owners
+    // look like one defect.
+    const names = unanalysed
+      .map((entry) => {
+        const bits = [`${entry.files} file(s)`, `${entry.symbols} symbol(s)`, "0 reachable"]
+        if (entry.excludedContainer > 0) bits.push(`${entry.excludedContainer} container symbol(s) (not an executable unit)`)
+        if (entry.excludedNoRangeOversizeFile > 0) bits.push(`${entry.excludedNoRangeOversizeFile} symbol(s) in over-1 MiB files (no range published by the structural fallback)`)
+        if (entry.excludedNoRangeSmallFile > 0) bits.push(`${entry.excludedNoRangeSmallFile} symbol(s) in parsed files (analyzer publishes no range)`)
+        return `${entry.language} (${bits.join(", ")})`
+      })
+      .join(", ")
+    parts.push(
+      `[coverage: NOT ANALYSED — ${names}. These are languages bb_security declares as leads-tier, and NOT ONE of their symbols could be handed to the engine. ` +
+        `A zero lead count for them is an ABSENCE OF ANALYSIS, not a clean result. ` +
+        `The two causes are named separately because they have different owners: a file over the indexer's 1 MiB full-AST limit is indexed structurally and publishes no byte range, while a parsed file publishes none because its analyzer does not. ` +
+        `Neither is fixable inside this tool.]`,
     )
   }
   return parts.length > 0 ? `\n${parts.join("\n")}` : ""
