@@ -33,10 +33,19 @@ import { execFileSync } from "node:child_process"
 
 const lang = process.argv[2]!
 const corpus = process.argv[3]!
-const tol = Number(process.argv[4] ?? 2) // percentage points
+// positional args only — the --windows= flag must not be read as a tolerance
+const positional = process.argv.slice(2).filter((a) => !a.startsWith("--"))
+const tol = Number(positional[2] ?? 2) // percentage points
 if (!lang || !corpus) { console.error("usage: saturation.ts <language> <corpusDir> [tolerance]"); process.exit(2) }
 
-const WINDOWS = [60, 150, 300]
+// WINDOWS are configurable because a large corpus cannot saturate at 300: julia moved 46.2 -> 48.8 -> 56.5
+// across 60/150/300 and was still climbing, which is the census telling you the window is too small to
+// quote. Hardcoding the ladder would have made "UNSATURATED" a permanent verdict rather than an
+// instruction to look wider. Pass `--windows=300,600,1200`.
+const winArg = process.argv.find((a) => a.startsWith("--windows="))
+const WINDOWS = winArg
+  ? winArg.slice("--windows=".length).split(",").map(Number).filter((n) => Number.isFinite(n) && n > 0)
+  : [60, 150, 300]
 type Reading = { window: number; edges: number; substantive: number; rate: number }
 const readings: Reading[] = []
 

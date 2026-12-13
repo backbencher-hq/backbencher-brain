@@ -214,6 +214,26 @@ UNSATURATED with both readings and neither is quotable.
 | php | 32,409 | **23.5%** | SATURATED (13.4% @60 was the artifact above) |
 | scala | — | — | **UNSATURATED** (45.1% @150 vs 61.6% @300, 16.5pt) |
 
+**Widening the window, because "UNSATURATED" is an instruction and not a verdict.** The 60/150/300 ladder
+is now configurable (`--windows=300,600,1200`); a large corpus cannot converge at 300, and hardcoding the
+ladder would have made UNSATURATED permanent rather than a prompt to look wider.
+
+```
+julia @ 300  substantive  71,575  fixable 56.5%
+julia @ 600  substantive 119,343  fixable 59.2%
+julia @1200  substantive 157,990  fixable 56.3%     -> 2.9pt apart, CONVERGING (was 7.7pt)
+
+scala @ 300  substantive  93,835  fixable 61.6%
+scala @ 600  substantive 167,299  fixable 59.9%
+scala @1200  substantive 251,712  fixable 51.6%     -> 8.3pt apart, still DIVERGING
+```
+
+**julia is near-convergence at 56.3% (2.9pt), but still fails the 2pt bar and keeps no number.** scala is
+the opposite case and the more interesting one: it moved **61.6 → 59.9 → 51.6** — now falling, not rising —
+across a 10.2-point spread on an 18,446-file corpus. A rate that reverses direction with sample size has
+not converged in any useful sense, and reporting 51–62% for it would be reporting the window. Scala keeps
+no number this round.
+
 **Two lanes are honestly UNSATURATED and get no number.** julia and scala are large corpora (1,556 and
 18,446 files) whose window had not converged; scala moved **16.5 points** between the last two readings,
 which is the strongest evidence in the table that a bigger sample changes the answer. Reporting them as
@@ -567,8 +587,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-30` | **FLEET (escalated)** | **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
 | `S2-31` | solidity | The remaining unexplained classes after S2-30: `imports` 1,065 (fixed in code by S2-5, awaiting re-index), `uses` 79, `references` 45, `extends` 45. | A | BLOCKED on S2-15 (lock) and S2-30 (escalation) |
 | `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
-| `S2-28` | julia | **UNSATURATED**: 48.8% @150 vs 56.5% @300 (7.7pt). Corpus is 1,556 files; the window has not converged. | A | BLOCKED on a wider run — no number may be quoted until it does |
-| `S2-29` | scala | **UNSATURATED**: 45.1% @150 vs 61.6% @300 (**16.5pt**). Corpus is 18,446 files — the largest in the workstream, and the strongest evidence that sample size changes the answer. | A | BLOCKED on a wider run, or on a store (which the lock prevents) |
+| `S2-28` | julia | **NEAR-CONVERGENT, no number yet.** 56.5% @300 → 59.2% @600 → **56.3% @1200** (2.9pt apart, was 7.7pt). The bar is 2pt. | A | **PROGRESS** — one more widening should settle it; do not quote 56.3% until it does |
+| `S2-29` | scala | **DIVERGING, and that is a finding**: 61.6% @300 → 59.9% @600 → **51.6% @1200** — a 10.2-point spread that now moves DOWNWARD. A rate that reverses direction with sample size has not converged in any useful sense. Corpus 18,446 files, the largest here. | A | **BLOCKED** — wants a store (the lock) or a principled sample frame, not a bigger window |
 | `S2-25` | meta | **P3 ORACLES ARE BLOCKED BY THE MACHINE, NOT BY DESIGN.** Checked every toolchain the plan assumes: `solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc`, `scalac` are **all absent**; only `clang`, `node`, `python3` exist. So `objective-c` is the ONLY lane whose plan-specified oracle can run today. The other nine need either an install or a different oracle (a parser in another language, a schema check, a corpus invariant). | A | **BLOCKED** — reported, not worked around. Do not claim a wrong-rate for a lane with no oracle. |
 | `S2-26` | meta | **A store-free resolution census exists** (`resolution-census.ts`): classifies every emitted target into BINDABLE-SAME-FILE / CROSS-FILE-UNIQUE / AMBIGUOUS / ABSENT-OR-EXTERNAL / NOT-A-NAME, closes arithmetic, prints per-kind and a SUBSTANTIVE subtotal excluding `contains`. | A | **FIXED** — four lanes measured (§1.11); it is a LOWER BOUND on fixability, never a coverage number |
 | `S2-23` | protobuf | **`overrides` has never been observed firing** — its trigger is two declarations in one message claiming the same field number, and the lane's page records exactly 1 site in the whole population (a file `protoc` rejects). Two corpora measured, neither contains it. | A | NOT STARTED — needs a targeted fixture at the site the page names, not a wider corpus sweep |
