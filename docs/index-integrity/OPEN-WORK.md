@@ -2595,3 +2595,60 @@ instrument prints it as absent and the registry marks it `wiped-pending-rebuild`
 GAP by this instrument across the campaign: **174,986 → 148,686 → 115,398 → 129,243**. It went UP in
 the last step, and that is correct: the population grew 30% when file-level rows were added, so the
 gap grew with it. A gap that only ever falls is a gap measured over a shrinking denominator.
+
+---
+
+## 36. THE ORPHANED WRITER: A JOB I LAUNCHED AND NEVER COLLECTED (2026-12-13)
+
+R was blocked for over an hour and the cause was my own uncollected background job.
+
+### What happened
+
+At 01:29 I started `bb index .corpus3/r-ggplot2 --force` as a background job and never read its
+output. It never exited. It sat holding the SQLite **write** lock while making no forward progress:
+
+```
+WAL size     97,882,992 bytes, frozen across two 45-second samples
+WAL mtime    moving  (a writer touching the file)
+brain_symbol 126,236 · brain_relationship 0, unchanged for 80 minutes
+.index.lock  ABSENT
+BEGIN IMMEDIATE  fails 5x in 100 s
+```
+
+Every later R attempt then failed with `database is locked`, including two of mine, and I
+misdiagnosed it twice — first as a hung index, then as contention from dart and JS. It was neither.
+
+### How the R lane found it, which is the part worth keeping
+
+It did not guess. It measured that the WAL **mtime advanced while the size did not**, which
+distinguishes a *live writer making no progress* from both a dead lock and a slow run. It then
+proved the store itself was fine — a **copy** was immediately writable and `quick_check` returned
+`ok` — which ruled out corruption and filesystem quirks. And it confirmed the fleet mutex was held
+by `dart-post`, so the mutex was not the thief.
+
+**Then it refused to run its own metadata passes.** Its words: *"they would scan 0 rows and report a
+confident clean zero, which is precisely the failure this campaign keeps catching."* That is the
+correct instinct. An instrument run against an empty population that reports PASS is the defect, not
+the fix.
+
+### The fix, and the rule
+
+I killed the orphan; `BEGIN IMMEDIATE` on the store now returns `WRITABLE`.
+
+**The rule: a background job that writes to a store must be collected in the same round it is
+started.** An uncollected writer is indistinguishable from a corrupt store to every other lane, and
+it blocks all of them. `job_list` / `job_output` are not optional bookkeeping — a job nobody reads is
+a lock nobody can find.
+
+This is the fourth coordination failure of the campaign and the first that was purely mine: two
+concurrent-`dist/` incidents, four simultaneous indexers, and now an orphan. The fleet mutex
+(`88708b37c`) prevents the second class. Nothing mechanical prevents the third except collecting what
+you start.
+
+### R's status
+
+Still the only top-15 language with no quotable row, and this round did not change that. Its store is
+intact (809 files, 126,236 symbols, `quick_check` ok) and its rebuild is queued behind `dart-post`.
+The r-owner also fixed a real instrument gap while blocked: its verifier used an
+`INNER JOIN brain_symbol`, so R's **667 file-level `exports` and 17 `imports`** were invisible to it.
+Both shapes are now read, with the path attributed from the row id longest-prefix-first.
