@@ -1,0 +1,8 @@
+TIER   fact: Handler -> Entry | bridge=import-path | tier=inferred
+       source: pkg/handler.go imports "scripts" = true; scripts/run.js exports Entry = true
+MEMBER own=0 member=1 silent=true
+UNPAIR stored=1 unpairable=1 absent=false
+
+XLNG PASS-2: FAIL (2)
+  - the import-path fact reports tier "inferred" but the shared table evidences "null"
+  - the import-path fact fell to `inferred` — the ladder collapsed a real bridge (the higher tiers are unreachable in practice)

@@ -1,0 +1,7 @@
+TIER   fact: Handler -> Entry | bridge=import-path | tier=import_based
+       source: pkg/handler.go imports "scripts" = true; scripts/run.js exports Entry = true
+MEMBER own=0 member=1 silent=false
+UNPAIR stored=1 unpairable=1 absent=false
+
+XLNG PASS-2: FAIL (1)
+  - silentItselfButNotItsMembers is not true for a symbol whose ONLY facts are its members'

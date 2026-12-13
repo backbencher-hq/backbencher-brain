@@ -1,0 +1,6 @@
+TIER   fact: Handler -> Entry | bridge=import-path | tier=import_based
+       source: pkg/handler.go imports "scripts" = true; scripts/run.js exports Entry = true
+MEMBER own=0 member=1 silent=true
+UNPAIR stored=1 unpairable=1 absent=false
+
+XLNG PASS-2: PASS — higher tier reached and source-verified; member rows separated; unpairable row counted
