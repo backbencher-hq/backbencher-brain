@@ -136,6 +136,26 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.19 THE DOCS NOW DECLARE WHAT THE CODE DOES (2026-12-13)
+
+The plan makes the canonical page part of DONE, and until this round **five of the pages disagreed with
+the code** — each one a defect the docs gate exists to catch. Corrected in the same round as the work:
+
+| page | what it said | what the code does |
+|---|---|---|
+| `solidity.md` | `import-site: ImportInfo[]` carries **(`source`, `imported`)** | it carries **`module` / `items`**; the old spelling silenced the compiler and wrote **0** `brain_import` rows (SOL-32). Cell now states the shape, the cast, and the measured consequence (imports 798/931). |
+| `clojure.md` | CLJ-D87 refused the interop rows and that was that | **CLJ-D87-B**: the marker had no policy, 1,238 rows sat in GAP; now GAP 1,864 → 624. Plus **-C** (a libspec is a vector, not a name) and **-D** (`new`'s argument must be a symbol). |
+| `objective-c.md` | nothing about `isSystem` | **`isSystem` answers one question** and is `true` for a clang module; it was `false`, which made every `@import` a quoted include naming no file. Oracle falsifier: 6 rows. |
+| `protobuf.md` | "a path is not a symbol, so no target resolution is attempted" | true of a symbol, **wrong about the entity**: protobuf's file-level symbol is `namespace` (106 of them, 0 `module`), so the fleet arm keyed on `"module"` made its whole import population unbindable. Now 89/89. |
+| `graphql.md` | counts from a 1,905-file census walk | unchanged, and **a second block was added** for the 365-file store run (18,080 edges, 8 GAP, 97.3%) rather than overwriting a different corpus's numbers. Stated which is which. |
+
+**Every number written into these pages was re-derived from the store after writing it**, not copied from
+the ledger. `graphql 18,080 / 8 / 97.3%` and `protobuf 9,162 / 92 / 99.0%` both reproduce.
+
+**One page deliberately NOT touched:** `graphql.md`'s census table (156,754 edges over 1,905 files). It is
+a different measurement of a different corpus and is not stale — overwriting it with a 365-file store run
+would have replaced a census with a sample.
+
 ### 1.18 WAVE 1 IS NOW FOUR LANES WITH FOUR STORES — graphql and protobuf indexed (2026-12-13)
 
 Wave 1 is meant to be four lanes. Only clojure and solidity had stores; graphql and protobuf had **none**

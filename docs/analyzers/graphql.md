@@ -320,6 +320,21 @@ counters that read 0 for the wrong reason** below.
 walks disagree by 58 edges in 156,754 (0.037%) and by 1–3 files on four types, so both
 file counts are given. Neither column is the arbiter's 4-file sample.
 
+**A STORE MEASUREMENT, SEPARATE FROM THE CENSUS WALK ABOVE (2026-13, `gql-genqlient`, 365 files).**
+The columns below come from a 1,905-file census walk; this row is a different corpus measured through the
+store, and the two must not be read as one table:
+
+```
+graphql  365 files   18,080 edges = 14,114 resolved + 3,579 external + 379 by_design + 8 GAP
+         coverage 97.3% (denominator 14,501)     contract closes, both arms agree
+P1 census: 8 GAP rows, all `unexplained` — this is the entire remaining work on this corpus
+```
+
+By edges and GAP this is the healthiest lane in the second-lanes workstream: 8 unresolved rows against
+18,080 edges. Note the SHAPE difference from the census walk, which is the reason both are stated: a
+365-file store run reports `contains` 6,239 and `references` 7,138, while the 1,905-file walk reports
+`uses` 49,268 — different corpora, not different code.
+
 | type | verdict | edges (census) | files (census) | files (sixq) | the measurement it rests on |
 |---|---|---|---|---|---|
 | `uses` | **EMITTED** | 49,268 | 1,436 | 1,433 | 9 roles; `field_selection` 36,749 |
