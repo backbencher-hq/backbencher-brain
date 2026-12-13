@@ -38,6 +38,7 @@ import { applyMultiLangTypeRefusals } from "../src/ast/multi-lang-type-refusals"
 import { applyKotlinDecoratesAnnotationGuard } from "../src/ast/kotlin-decorates-annotation-guard"
 import { applyKotlinExternalDeclaration } from "../src/ast/kotlin-external-declaration"
 import { applyElixirQualifiedCallRebind } from "../src/ast/elixir-qualified-call-rebind"
+import { applyElixirErlangModuleExternal } from "../src/ast/elixir-erlang-module-external"
 import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
@@ -133,6 +134,7 @@ total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGua
 // bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
 // external", it is "the pass that declares externality never ran".
 total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
+total += report("elixir erlang-module external", applyElixirErlangModuleExternal(db as any, pid))
 total += report("elixir qualified-call rebind", applyElixirQualifiedCallRebind(db as any, pid))
 total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
 
