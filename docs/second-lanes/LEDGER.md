@@ -17,8 +17,8 @@ per-language number.
 |---|---|---|---|---|---|
 | clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
 | solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
-| protobuf | 1 | none | **P0 emission census** | **UNMEASURED** | no store; emission measured (§1.10): 5,742 relationships over 60 files, `exports` proven to fire on a corpus that has `import public` |
-| graphql | 1 | none | **P0 emission census** | **UNMEASURED** | no store; emission measured (§1.10): 17,302 relationships over 60 files, 6 kinds firing |
+| protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 92 GAP, 88 of them one fixed class (§1.18); 99.0% coverage |
+| graphql | 1 | `.tmp-s2-graphql` (365 files) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 8 GAP of 18,080 edges, 97.3% coverage — the healthiest lane here; 8 rows all `unexplained` |
 | php | 2 | none | not started | **UNMEASURED** | no store |
 | erlang | 2 | none | not started | **UNMEASURED** | no store |
 | lua | 2 | none | not started | **UNMEASURED** | no store |
@@ -135,6 +135,37 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.18 WAVE 1 IS NOW FOUR LANES WITH FOUR STORES — graphql and protobuf indexed (2026-12-13)
+
+Wave 1 is meant to be four lanes. Only clojure and solidity had stores; graphql and protobuf had **none**
+and had never been measured from one. Both are now indexed and measured:
+
+| lane | files | edges | resolved | external | by_design | GAP | coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **graphql** | 365 | 18,080 | 14,114 | 3,579 | 379 | **8** | **97.3%** |
+| **protobuf** | 805 | 9,162 | 9,068 | 0 | 2 | 92 | **99.0%** |
+
+Both contracts close, both arms agree, both P1 censuses close exactly (graphql 8, protobuf 92).
+
+**graphql is the healthiest lane in the workstream and needs almost nothing**: 8 GAP rows, all
+`unexplained`, against 18,080 edges. Its own census is the entire remaining work.
+
+**protobuf's 92 is 88 rows of ONE class, and it was a real defect in my resolver.** Every protobuf
+`imports` row carries `metadata.importProjectFile` (88 of 89) and resolves to an indexed `.proto` path —
+but the store declares **106 `namespace` symbols and ZERO `module` symbols**, and my file-dependency arm
+was keyed on `"module"` alone. So protobuf's entire import population was unbindable *by construction*.
+Fixed by making the key a preference list `["module", "namespace"]` (the FILE-level entity must win where a
+lane emits both), the falsifier extended to 7 checks including a namespace-only file, and the resolver now
+**binds all 89 on a store copy**.
+
+**A MISTAKE I MADE, AND IT IS THE ONE THE MUTEX EXISTS FOR.** While working protobuf I released a lock
+(`s2-pb3`) after seeing no `bb index` in `ps` and a log that had stopped — and the job system later
+reported that run had in fact still been alive (`index=124`, timeout). I then started `s2-pb4` on the SAME
+store, so two indexers overlapped. The store survived (`quick_check: ok`, counts intact), but that is luck,
+not design — exactly what `script/index-lock.sh`'s header forbids. **A stopped log and an empty `ps` grep
+are not proof a run is dead**; the holder's own token is. The lock is now the other workstream's
+(`dart-post-final`), so the final derived pass on protobuf is deferred rather than pushed.
 
 ### 1.17 CLOJURE'S PROJECTION BECAME A STORE FACT — GAP 1,864 → 624, same corpus (2026-12-13)
 
@@ -776,6 +807,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-36` | **protobuf** | **The file-dependency arm was keyed on `"module"` only.** protobuf declares **106 `namespace` symbols and 0 `module`**, so its whole import population (89 rows, all carrying `importProjectFile` and resolving to an indexed `.proto` path) was unbindable by construction. | A | **FIXED (code)** — key is now `["module","namespace"]` with module winning; falsifier at 7 checks; resolver binds 89/89 on a store copy. Store pass deferred: lock is the other workstream's |
+| `S2-37` | meta | **I released a lock while its indexer was still alive.** `s2-pb3` looked dead (empty `ps`, stopped log) and the job system later reported `index=124` — it was timing out, not finished. I then started `s2-pb4` on the same store: two indexers overlapping. `quick_check: ok` and the counts survived, but by luck. | A | **RECORDED AS MY DEFECT** — a stopped log and an empty `ps` are not proof of death; the holder's own token is (`R9`) |
 | `S2-34` | solidity | **`brain_import` got ZERO rows** because the analyzer pushed `{source, imported}` into an `ASTEngine.ImportInfo`, which declares `module`/`items`. The `as` cast silenced the compiler. The resolver reads THAT TABLE, so 1,065 imports could never resolve however correct the resolver arm was. | A | **FIXED** — after re-index `brain_import` is populated and imports bind 798/931 |
 | `S2-35` | meta | **The indexer assigns a NEW project id when the corpus root differs** from the one a store was built with. Measuring the old id after a re-index shows no change and looks like a failed fix — it happened twice before `find -newermt` caught it. | A | **DOCUMENTED** — always locate the store by mtime, never by a remembered path |
 | `S2-15` | meta | **Both wave-1 fixes are code-and-projection only.** solidity `imports` 900 and clojure `S2-11` are proven on store COPIES because the fleet mutex is held by the other workstream (`dart-post3` since 03:09, no live process). The live numbers do not move until a re-index runs under the mutex from a pinned build. | A | **BLOCKED** — waiting on the mutex; not mine to clear (`R12`). Retire this row the moment one re-index runs. |

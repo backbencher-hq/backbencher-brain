@@ -71,11 +71,17 @@ const check = (name: string, cond: boolean, detail = "") => {
   const plan = planImportResolutions([row({}, target)], mkIndex())
   check("5 colon-bearing row never reaches the new branch", plan.every((p) => p.via !== "analyzer-claimed-project-file"), JSON.stringify(plan))
 }
+// 5b. a `namespace`-level file-dependency symbol binds when there is no `module` (protobuf's shape)
+{
+  const idx = mkIndex({ fileDependencySymbols: new Map([[fileId, [fileId + ":ns:1"]]]) as any })
+  const plan = planImportResolutions([row({ importProjectFile: PATH })], idx)
+  check("5b binds a file that declares only a namespace symbol (protobuf)", plan.length === 1, JSON.stringify(plan))
+}
 // 6. MUTANT: without the claim (the pre-fix row shape) nothing binds
 {
   const plan = planImportResolutions([row({})], mkIndex())
   check("6 MUTANT without the claim: 0 bindings (pre-fix behaviour)", plan.length === 0, JSON.stringify(plan))
 }
 
-console.log(failed === 0 ? `\nPASS (6/6)` : `\nFAIL (${failed}/6)`)
+console.log(failed === 0 ? `\nPASS (7/7)` : `\nFAIL (${failed}/7)`)
 process.exit(failed === 0 ? 0 : 1)

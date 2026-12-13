@@ -304,12 +304,18 @@ export function buildImportResolutionIndex(
   // file id -> its own `module` symbol ids. Selects by TYPE, never by name: a module symbol is
   // named after its file (`Math.sol`), so the name is not a usable key. A file with no module
   // symbol, or with several, is absent here and the caller refuses rather than picking one.
+  // Keyed by file, preferring `module` over `namespace` so the FILE-level entity wins where a lane
+  // emits both. The preference is applied at BUILD time: the first type that yields a symbol for a
+  // file is the one recorded, so a later `namespace` can never displace a `module`.
   const fileDependencySymbols = new Map<string, string[]>()
-  for (const s of symbols) {
-    if (s.symbolType !== FILE_DEPENDENCY_SYMBOL_TYPE) continue
-    const arr = fileDependencySymbols.get(s.fileId) ?? []
-    arr.push(s.symbolId)
-    fileDependencySymbols.set(s.fileId, arr)
+  for (const wantedType of FILE_DEPENDENCY_SYMBOL_TYPES) {
+    for (const s of symbols) {
+      if (s.symbolType !== wantedType) continue
+      if (fileDependencySymbols.has(s.fileId)) continue
+      const arr = fileDependencySymbols.get(s.fileId) ?? []
+      arr.push(s.symbolId)
+      fileDependencySymbols.set(s.fileId, arr)
+    }
   }
 
   const symbolsByFile = new Map<string, Map<string, string[]>>()
@@ -473,6 +479,19 @@ export function splitImportTarget(targetExternal: string): { path: string; item:
  * so a file with no module symbol (or several) stays unbound instead of being guessed.
  */
 const FILE_DEPENDENCY_SYMBOL_TYPE = "module"
+
+/**
+ * The symbol TYPES a file-dependency import may bind to, in preference order.
+ *
+ * `module` is the fleet's file-level entity (`real-solidity-analyzer.ts` names it after the file).
+ * `namespace` is protobuf's — measured on the pb-reference store: 106 `namespace` symbols, **0
+ * `module`**, and every one of the 89 unbound `imports` rows resolves to an indexed `.proto` path by
+ * suffix. Keying only on `module` made protobuf's whole import population unbindable by construction.
+ *
+ * The order matters where a lane emits both: a `module` is the file and a `namespace` is usually the
+ * PACKAGE (`google.protobuf`), so the file-level entity must win.
+ */
+const FILE_DEPENDENCY_SYMBOL_TYPES = ["module", "namespace"] as const
 
 /**
  * Plan the updates. Pure: no DB, no I/O — every decision is a function of the

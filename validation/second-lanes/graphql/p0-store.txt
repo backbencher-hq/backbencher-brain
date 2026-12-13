@@ -1,0 +1,16 @@
+== graphql
+  edges 18080 = resolved 14114 + external 3579 + by_design 379 + residual-policy 0 + gap 8
+  coverage 97.3%  (denominator 14501)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (8 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    references     edges    7138  resolved    3575  by_design      1  residual    0  GAP      2
+    contains       edges    6239  resolved    6239  by_design      0  residual    0  GAP      0
+    overrides      edges    1905  resolved    1905  by_design      0  residual    0  GAP      0
+    uses           edges    1160  resolved     803  by_design    332  residual    0  GAP      6
+    exports        edges    1135  resolved    1089  by_design     46  residual    0  GAP      0
+    implements     edges     503  resolved     503  by_design      0  residual    0  GAP      0
+
+store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 1178
+unattributed (no source symbol, no language claims them): 1178
+CONTRACT CLOSES — buckets sum, both arms agree
