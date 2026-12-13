@@ -4,21 +4,21 @@
   "corpus": "<corpus-root>/bettercap",
   "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
   "question": "When the walk stops on its clock, does the answer declare the counts it publishes as FLOORS?",
-  "generatedAt": "2026-12-12T01:51:42.364Z",
+  "generatedAt": "2026-12-13T06:19:55.586Z",
   "rows": [
     {
       "symbol": "Run",
       "unboundedTotalCallers": 425,
       "clockCut": {
-        "totalCallers": 1,
-        "returnedCallers": 1,
+        "totalCallers": 0,
+        "returnedCallers": 0,
         "timeBudgetExhausted": true,
         "totalsAreLowerBounds": true,
         "truncationReasons": [
           "walk-time-budget-exhausted"
         ]
       },
-      "load1": 11.68
+      "load1": 9.72
     },
     {
       "symbol": "Exec",
@@ -32,7 +32,7 @@
           "walk-time-budget-exhausted"
         ]
       },
-      "load1": 11.68
+      "load1": 9.72
     },
     {
       "symbol": "Start",
@@ -46,7 +46,7 @@
           "walk-time-budget-exhausted"
         ]
       },
-      "load1": 11.68
+      "load1": 9.74
     },
     {
       "symbol": "Stop",
@@ -60,7 +60,7 @@
           "walk-time-budget-exhausted"
         ]
       },
-      "load1": 11.68
+      "load1": 9.74
     }
   ],
   "skipped": 0,

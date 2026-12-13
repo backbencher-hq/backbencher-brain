@@ -1,0 +1,18 @@
+ENGINE-PATCH EVIDENCE — bb_impact inherits the omission the handler fix cannot reach
+corpus: bettercap project 4c7590f1cba319aac298a50453c0ec440f2dc857
+load1=22.21  at=2026-12-13T05:56:21Z
+
+1) bb_impact via the PUBLIC tool door (createToolHandlers):
+   symbol    engineTruncated  reason                    totalsAreLowerBounds
+   Exec      true             caller-budget-exhausted   FALSE
+   Session   true             caller-budget-exhausted   FALSE
+
+2) the count it reports IS a floor (same walk, fan-out budget raised):
+   Exec     bb_impact returnedCallers=69  | engine total @callerBudget50=138  @3000=850  floor=true
+   Session  bb_impact returnedCallers=98  | engine total @callerBudget50=340  @3000=1000 floor=true
+
+3) WHY the handler fix cannot reach it:
+   src/lsp/impact.ts:1741  totalsAreLowerBounds: summary?.totalsAreLowerBounds === true
+   — reads the ENGINE summary directly; bb_impact never passes through
+     src/mcp/tools/bb_graph/handler.ts, where walkBoundFloorsCounts() lives.
+   src/lsp/impact.ts:1063 sets timeBudgetMs: IMPACT_WALK_TIME_CEILING_MS (1500).

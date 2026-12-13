@@ -1,0 +1,9 @@
+GRPH-012 public-door verification — bettercap 1981 files / 55829 symbols / 112221 relationships
+load1=12.52  at=2026-12-12T02:40:19Z
+{"symbol":"Run","edgeLimit":5000}              total= 554 lower=true  walkReasons=["caller-budget-exhausted","callee-budget-exhausted"]
+{"symbol":"Run","maxEdges":5000}               total= 425 lower=true  walkReasons=["caller-site-limit-at-depth","caller-budget-exhausted","callee-site-limit-at-depth","callee-budget-exhausted"]
+{"symbol":"Run","maxEdges":20}                 total=  20 lower=true  walkReasons=["caller-site-limit-at-depth","total-edge-limit"]
+{"symbol":"Run","edgeLimit":5,"maxEdges":5000} total=  54 lower=true  walkReasons=["caller-site-limit-at-depth","callee-site-limit"]
+{"symbol":"Run","timeBudgetMs":1}              total=   0 lower=true  walkReasons=["walk-time-budget-exhausted"]
+{"symbol":"Exec","edgeLimit":5000}             total= 138 lower=true  walkReasons=["caller-budget-exhausted"]
+{"symbol":"Update","edgeLimit":5000,"maxEdges":5000} total=  38 lower=false walkReasons=[]

@@ -1,0 +1,15 @@
+  ok   setup: site clip (edgeLimit) really cuts this walk (the count moves when the bound is relaxed)
+  ok   GRPH-012: site clip (edgeLimit) makes the counts FLOORS
+  ok   setup: wall clock (timeBudgetMs) really cuts this walk (the count moves when the bound is relaxed)
+  ok   GRPH-012: wall clock (timeBudgetMs) makes the counts FLOORS
+  ok   setup: whole-answer cap (maxEdges) really cuts this walk (the count moves when the bound is relaxed)
+  ok   GRPH-012: whole-answer cap (maxEdges) makes the counts FLOORS
+  ok   setup: the fan-out case fires ONLY the fan-out bound (so it isolates it)
+  ok   setup: the fan-out budget really cuts this walk (the count moves when the bound is raised)
+  ok   GRPH-012: fan-out budget makes the counts FLOORS
+  ok   GRPH-012: the two public-door answers on one symbol agree that counts are floors
+  ok   GRPH-012 control: a walk with NO bound firing does not claim floors
+  ok   GRPH-012 control: that control is genuine (its reason list is empty)
+  ok   GRPH-012: a transport cut is NOT a walk bound (the byte budget alone does not floor the totals)
+
+GREEN (0 failure(s))

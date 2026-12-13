@@ -1,0 +1,62 @@
+[brain] preparing the parallel worker pool (8 files)…
+[brain] ✓ worker pool available — using 7 workers with 45s timeouts
+[INFO] [21:41:05] [parallel-indexer] worker pool fork test passed — using parallel workers
+[INFO] [21:41:06] [parallel-indexer] project index built {"lang":"typescript","exts":".ts","files":7,"types":2}
+[INFO] [21:41:12] [parallel-indexer] worker pool complete {"files":8,"workers":1,"workerKills":0,"watchdogDeferrals":0,"parentStalledMs":0}
+  [1/10] resolving cross-file relationships…
+        EN-4 bindingBasis backfill: 3 contains + 0 structural
+  ✓ resolved in 387ms [plan=linear largest-intermediate=535]
+  ✓ cross-language: 0 evidenced of 0 language-conflicting edges [no mechanism fired]
+  [2/10] enriching relationships (the why: role, pattern, layer, criticality)…
+  enriching reading 0%
+  enriching counting 0%
+[WARN] [21:41:14] [relationship-enrichment] relationship enrichment: dangling source edges cannot be enriched {"projectId":"0a41a410","danglingSources":271,"totalRelationships":538}
+  enriching enriching 50%
+  enriching done 100%
+  ✅ Enriched 267 relationships (1 patterns) in 132ms
+        patterns: adapter 1
+        ⚠ context 100% of 267 reachable rows (271 sources dangle), 271 dangling sources — declared, not hidden
+  [3/10] computing gravity scores…
+  ✓ gravity in 16ms
+  [4/10] analyzing taint flows & security…
+        security leads: 0 (tier leads; not findings)
+  [5/10] computing project health…
+[INFO] [21:41:14] [project-health] project health computed {"projectId":"0a41a410693fc5485b174d31a87c3eaaf155e16a","complexityScore":95,"maintainabilityScore":0,"techDebtScore":100,"codeQualityScore":65,"languages":2,"bottlenecks":0}
+  ✓ taint(2ms) + health(33ms)
+  [6/10] integrity & freshness…
+  ✓ health check in 40ms
+  · index health: 78% — embedding coverage deferred until the embedding drain finishes
+  [7/10] vector blobs…
+  ✓ vector blobs: 0/0 promoted in 5ms
+  [8/10] resolving the import lane…
+  ✓ import lane: 5 symbol(s), 0 package name(s) of 5 row(s)
+  [9/10] content-search index (FTS5 trigram)…
+  ✓ content-search index: 270 row(s) of 270 symbol(s) in 95ms
+  [10/10] planner stats (ANALYZE)…
+  ✓ planner stats (ANALYZE) in 23ms
+ok   fixture: hot has more stored sites than the default limit — stored hot sites=260
+ok   capped: tool answered — edges=200 err=false
+ok   capped: returned edges reach the declared limit — edges=200 edgeLimit=200
+ok   capped: truncated is TRUE — truncated=true
+ok   capped: truncationReason names the site limit — reason=caller-site-limit+caller-budget-exhausted
+ok   capped: the TRUE total is reported — callersIfUncapped=260 stored=260
+ok   capped: the total is not the returned count — 260 vs 200
+ok   capped: returned count is labelled a floor — totalsAreLowerBounds=true (declared, not silent)
+ok   uncapped: answers all sites — edges=3 stored=3
+ok   uncapped: no total is invented — callersIfUncapped=null
+ok   uncapped: zero capped queries — cappedQueries=0
+ok   uncapped: is NOT labelled a floor — totalsAreLowerBounds=false (an uncapped answer has no bound to floor)
+ok   uncapped: the filter that scoped this answer is declared as a FILTER, not as truncation — filterNarrowed=true filterReason=relationshipTypes:calls truncated=false reason=null
+ok   fixture: the default-filter check is non-vacuous (a non-call row is stored against cold) — stored kinds=["calls","implements"]
+ok   default filter: the un-narrowed answer applies every stored kind and loses no visible row — applied=["calls","extends","implements","uses","instantiates","overrides","contains","references","imports","exports","decorates","renders","mixes_in","part_of"] storedKinds=["calls","implements"] edges=5 visible(all kinds)=4
+ok   uncapped: truncated is FALSE (the flag can be false) — truncated=false reason=null
+ok   deterministic: same question, same site set (two calls, one process) — equal=true
+ok   mutation: with 100 rows deleted the capped expectation breaks — edges=160 truncated=true total=null (stored now 160)
+ok   mutation: below the cap, no total is invented and the cap reason is gone — callersIfUncapped=null reason=caller-budget-exhausted
+ok   mutation: the declared total tracks the data across the cap boundary — callersIfUncapped=210 expected=210
+ok   mutation: restoring the rows restores the declared answer — edges=200 total=260
+FAIL raiseable: edgeLimit=1000 returns EVERY site, and the site cap no longer fires — edges=185 edgeLimit=1000 reason=caller-budget-exhausted+payload-byte-budget-exhausted
+ok   raiseable: the traversal budget is still declared as its own reason — truncated=true reason=caller-budget-exhausted+payload-byte-budget-exhausted
+ok   no bare truncation: every truncated answer names a bound — checked 7 answers
+
+FAIL: 23/24 checks passed

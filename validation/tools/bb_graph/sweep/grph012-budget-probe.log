@@ -1,0 +1,4 @@
+callerBudget=50    totalCallers=  554 deeper=  553 depleted=true  lower=false
+callerBudget=100   totalCallers= 1075 deeper= 1074 depleted=true  lower=false
+callerBudget=200   totalCallers= 1212 deeper= 1211 depleted=true  lower=false
+callerBudget=400   totalCallers= 2072 deeper= 2071 depleted=true  lower=false

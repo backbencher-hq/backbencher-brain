@@ -1,0 +1,48 @@
+  ok   arith: default — exact+cascaded+deeper === totalCallers
+  ok   arith: default — exact+cascaded+deeper === totalCallees
+  ok   arith: default — returnedCallers <= totalCallers
+  ok   arith: default — returnedCallees <= totalCallees
+  ok   arith: default — declared returnedCallers equals delivered rows
+  ok   arith: site clip — exact+cascaded+deeper === totalCallers
+  ok   arith: site clip — exact+cascaded+deeper === totalCallees
+  ok   arith: site clip — returnedCallers <= totalCallers
+  ok   arith: site clip — returnedCallees <= totalCallees
+  ok   arith: site clip — declared returnedCallers equals delivered rows
+  ok   arith: clock — exact+cascaded+deeper === totalCallers
+  ok   arith: clock — exact+cascaded+deeper === totalCallees
+  ok   arith: clock — returnedCallers <= totalCallers
+  ok   arith: clock — returnedCallees <= totalCallees
+  ok   arith: clock — declared returnedCallers equals delivered rows
+  ok   arith: fan-out — exact+cascaded+deeper === totalCallers
+  ok   arith: fan-out — exact+cascaded+deeper === totalCallees
+  ok   arith: fan-out — returnedCallers <= totalCallers
+  ok   arith: fan-out — returnedCallees <= totalCallees
+  ok   arith: fan-out — declared returnedCallers equals delivered rows
+  ok   arith: whole-answer — exact+cascaded+deeper === totalCallers
+  ok   arith: whole-answer — exact+cascaded+deeper === totalCallees
+  ok   arith: whole-answer — returnedCallers <= totalCallers
+  ok   arith: whole-answer — returnedCallees <= totalCallees
+  ok   arith: whole-answer — declared returnedCallers equals delivered rows
+  ok   arith: clean walk — exact+cascaded+deeper === totalCallers
+  ok   arith: clean walk — exact+cascaded+deeper === totalCallees
+  ok   arith: clean walk — returnedCallers <= totalCallers
+  ok   arith: clean walk — returnedCallees <= totalCallees
+  ok   arith: clean walk — declared returnedCallers equals delivered rows
+  ok   arith: callees only — exact+cascaded+deeper === totalCallers
+  ok   arith: callees only — exact+cascaded+deeper === totalCallees
+  ok   arith: callees only — returnedCallers <= totalCallers
+  ok   arith: callees only — returnedCallees <= totalCallees
+  ok   arith: callees only — declared returnedCallers equals delivered rows
+  ok   arith: callers only — exact+cascaded+deeper === totalCallers
+  ok   arith: callers only — exact+cascaded+deeper === totalCallees
+  ok   arith: callers only — returnedCallers <= totalCallers
+  ok   arith: callers only — returnedCallees <= totalCallees
+  ok   arith: callers only — declared returnedCallers equals delivered rows
+  ok   arith: many copies — exact+cascaded+deeper === totalCallers
+  ok   arith: many copies — exact+cascaded+deeper === totalCallees
+  ok   arith: many copies — returnedCallers <= totalCallers
+  ok   arith: many copies — returnedCallees <= totalCallees
+  ok   arith: many copies — declared returnedCallers equals delivered rows
+  ok   arith: the battery exercised a walk where a REAL bound fired (not only clean walks)
+
+GREEN (0 failure(s))

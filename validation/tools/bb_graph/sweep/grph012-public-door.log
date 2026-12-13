@@ -1,0 +1,11 @@
+GRPH-012 — public-door reproduction, bettercap (1981 files / 55829 symbols / 112221 relationships)
+load1=12.08  at=2026-12-12T02:04:22Z
+
+{"symbol":"Run","edgeLimit":5000}
+  => {"totalCallers":554,"returnedCallers":64,"callerBudgetExhausted":true,"calleeBudgetExhausted":true,"totalsAreLowerBounds":false}
+{"symbol":"Run","maxEdges":5000}
+  => {"totalCallers":425,"returnedCallers":63,"callerBudgetExhausted":true,"calleeBudgetExhausted":true,"totalsAreLowerBounds":true}
+{"symbol":"Run","direction":"callees","edgeLimit":5000}
+  => {"totalCallers":0,"returnedCallers":0,"callerBudgetExhausted":false,"calleeBudgetExhausted":true,"totalsAreLowerBounds":false}
+{"symbol":"Exec","edgeLimit":5000}
+  => {"totalCallers":138,"returnedCallers":138,"callerBudgetExhausted":true,"calleeBudgetExhausted":false,"totalsAreLowerBounds":false}

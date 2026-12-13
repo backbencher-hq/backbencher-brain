@@ -38,6 +38,6 @@
       "detail": "returnedCallers=0 rows=0; returnedCallees=0 calleeRows=0"
     }
   ],
-  "load1": 11.49,
+  "load1": 9.6,
   "verdict": "GREEN"
 }

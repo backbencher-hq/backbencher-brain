@@ -85,7 +85,7 @@ back as an empty answer that reads as evidence about the graph.
 | `file` | unset | Pins WHICH copy: an exact indexed project-relative or absolute path. `disambiguatedBy` becomes `"file"`. | — |
 | `direction` | `"both"` | `callers` (skip the callee walk entirely — measurably cheaper), `callees`, or `both`. | an unknown direction is refused |
 | `maxDepth` | `5` (max `10`) | Expansion depth. See the table above. | fractional values are **refused, never floored**; `< 1` refused |
-| `edgeLimit` | `200` (max `5000`) | Per-query call-site limit. Reaching it sets `truncated` and reports the root's uncapped count. | whole numbers only |
+| `edgeLimit` | `200` (max `5000`) | Per-query call-site limit. Reaching it sets `truncated` and reports the root's uncapped count. **Raising it can return FEWER rows** — see below. | whole numbers only |
 | `maxEdges` | `1000` (max `5000`) | Hard bound on the whole answer across directions and depths. A value BELOW `edgeLimit` is honored, not raised. | fractional values refused, never floored |
 | `timeBudgetMs` | `0` — **no clock bound** | Wall-clock ceiling. Checked between statements, never inside one, so a run that hits it returns a **declared SAMPLE** (`timeBudgetExhausted`). Leaving it unset keeps the answer reproducible and byte-identical on a re-run. | — |
 | `includeCrossLanguage` | `true` | `false` removes edges the indexer marked cross-language; the count removed is reported per direction. | — |
@@ -206,6 +206,27 @@ answer looks complete: on the 1,981-file bettercap index,
 **425** — a sample, and it is declared as one (`timeBudgetExhausted: true`,
 `totalsAreLowerBounds: true`, `truncationReasons: ["walk-time-budget-exhausted"]`).
 Gate: `npx tsx validation/tools/bb_graph/verify-clock-floor.ts`.
+
+**Raising `edgeLimit` can return FEWER rows — and the answer already tells you why.**
+(GRPH-013.) A larger site allowance lets the walk produce MORE edges, so
+`totalCallers`/`totalCallees` rise; on a byte-bound corpus the transport budget then
+has more to drop, and since it keeps a *slice* of each array, the delivered page can
+shrink. Measured on bettercap:
+
+| `edgeLimit` | `Run` returned rows | `Run` engine total | `Session` returned rows | `Session` engine total |
+|---:|---:|---:|---:|---:|
+| 50 | 161 | 387 | 177 | 240 |
+| 200 | 118 | 800 | 125 | 736 |
+| 500 | 111 | 961 | 122 | 898 |
+
+**The engine is monotonic; only the transport cut inverts it.** With the payload
+ceiling raised (`BB_PAYLOAD_BUDGET_BYTES=8388608`) the same probe is strictly
+increasing — `Run` 263 → 325 → 425 → 554 at `edgeLimit` 50/100/200/500 — so a
+smaller page here is a fact about the payload budget, never about the graph being
+smaller. Read `truncationReasons`: `payload-byte-budget-exhausted` present means the
+TRANSPORT bound is what limited you, and `droppedRows`/`droppedByArray` say how much
+it took. Do not conclude that the site cap is what limited the answer without
+checking which reason fired.
 
 ## Performance
 

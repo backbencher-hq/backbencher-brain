@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_graph",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "question": "Does totalsAreLowerBounds become true whenever ANY bound cut the walk, and stay false when none did?",
+  "generatedAt": "2026-12-13T06:19:46.657Z",
+  "rows": [
+    {
+      "bound": "site clip (edgeLimit)",
+      "args": {
+        "symbol": "Run",
+        "edgeLimit": 5,
+        "maxEdges": 5000
+      },
+      "cutTotal": 54,
+      "openTotal": 554,
+      "countIsProvablyFloor": true,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-site-limit-at-depth",
+        "callee-site-limit"
+      ]
+    },
+    {
+      "bound": "wall clock (timeBudgetMs)",
+      "args": {
+        "symbol": "Run",
+        "timeBudgetMs": 1,
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "cutTotal": 1,
+      "openTotal": 554,
+      "countIsProvablyFloor": true,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "walk-time-budget-exhausted"
+      ]
+    },
+    {
+      "bound": "whole-answer cap (maxEdges)",
+      "args": {
+        "symbol": "Run",
+        "edgeLimit": 5000,
+        "maxEdges": 20
+      },
+      "cutTotal": 20,
+      "openTotal": 554,
+      "countIsProvablyFloor": true,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "total-edge-limit"
+      ]
+    },
+    {
+      "bound": "fan-out budget (public door)",
+      "symbol": "Exec",
+      "totalCallers": 138,
+      "totalsAreLowerBounds": true,
+      "walkReasons": [
+        "caller-budget-exhausted"
+      ]
+    },
+    {
+      "bound": "fan-out budget (engine floor proof)",
+      "callerBudget50": 138,
+      "callerBudget2000": 1009,
+      "countIsProvablyFloor": true
+    },
+    {
+      "bound": "public-door pair",
+      "edgeLimit": {
+        "totalCallers": 554,
+        "lower": true
+      },
+      "maxEdges": {
+        "totalCallers": 425,
+        "lower": true
+      }
+    },
+    {
+      "bound": "negative control (no bound)",
+      "symbol": "Update",
+      "total": 38,
+      "lower": false,
+      "reasons": []
+    },
+    {
+      "bound": "transport-only cut",
+      "total": 38,
+      "lower": false,
+      "dropped": 157,
+      "reasons": [
+        "payload-byte-budget-exhausted"
+      ]
+    }
+  ],
+  "failures": [],
+  "load1": 9.52,
+  "verdict": "GREEN"
+}

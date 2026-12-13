@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "tool": "bb_graph",
+  "corpus": "<corpus-root>/bettercap",
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "generatedAt": "2026-12-13T06:19:38.541Z",
+  "rows": [
+    {
+      "case": "default",
+      "args": {
+        "symbol": "Run"
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 424,
+      "totalCallers": 425,
+      "exactCallees": 25,
+      "cascadedCallees": 0,
+      "deeperCallees": 350,
+      "totalCallees": 375,
+      "returnedCallers": 63,
+      "returnedCallees": 55,
+      "returnedEdges": 118,
+      "deliveredCallers": 63,
+      "deliveredCallees": 55,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-site-limit-at-depth",
+        "caller-budget-exhausted",
+        "callee-site-limit-at-depth",
+        "callee-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    },
+    {
+      "case": "site clip",
+      "args": {
+        "symbol": "Run",
+        "edgeLimit": 5,
+        "maxEdges": 5000
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 53,
+      "totalCallers": 54,
+      "exactCallees": 5,
+      "cascadedCallees": 0,
+      "deeperCallees": 0,
+      "totalCallees": 5,
+      "returnedCallers": 54,
+      "returnedCallees": 5,
+      "returnedEdges": 59,
+      "deliveredCallers": 54,
+      "deliveredCallees": 5,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-site-limit-at-depth",
+        "callee-site-limit"
+      ]
+    },
+    {
+      "case": "clock",
+      "args": {
+        "symbol": "Run",
+        "timeBudgetMs": 1,
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 329,
+      "totalCallers": 330,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallees": 0,
+      "totalCallees": 0,
+      "returnedCallers": 167,
+      "returnedCallees": 0,
+      "returnedEdges": 167,
+      "deliveredCallers": 167,
+      "deliveredCallees": 0,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "walk-time-budget-exhausted",
+        "caller-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    },
+    {
+      "case": "fan-out",
+      "args": {
+        "symbol": "Run",
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 553,
+      "totalCallers": 554,
+      "exactCallees": 25,
+      "cascadedCallees": 0,
+      "deeperCallees": 382,
+      "totalCallees": 407,
+      "returnedCallers": 64,
+      "returnedCallees": 47,
+      "returnedEdges": 111,
+      "deliveredCallers": 64,
+      "deliveredCallees": 47,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-budget-exhausted",
+        "callee-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    },
+    {
+      "case": "whole-answer",
+      "args": {
+        "symbol": "Run",
+        "edgeLimit": 5000,
+        "maxEdges": 20
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 19,
+      "totalCallers": 20,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallees": 0,
+      "totalCallees": 0,
+      "returnedCallers": 20,
+      "returnedCallees": 0,
+      "returnedEdges": 20,
+      "deliveredCallers": 20,
+      "deliveredCallees": 0,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "total-edge-limit"
+      ]
+    },
+    {
+      "case": "clean walk",
+      "args": {
+        "symbol": "Update",
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 4,
+      "cascadedCallers": 0,
+      "deeperCallers": 34,
+      "totalCallers": 38,
+      "exactCallees": 19,
+      "cascadedCallees": 0,
+      "deeperCallees": 100,
+      "totalCallees": 119,
+      "returnedCallers": 38,
+      "returnedCallees": 119,
+      "returnedEdges": 157,
+      "deliveredCallers": 38,
+      "deliveredCallees": 119,
+      "totalsAreLowerBounds": false,
+      "truncationReasons": []
+    },
+    {
+      "case": "callees only",
+      "args": {
+        "symbol": "Run",
+        "direction": "callees",
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 0,
+      "cascadedCallers": 0,
+      "deeperCallers": 0,
+      "totalCallers": 0,
+      "exactCallees": 25,
+      "cascadedCallees": 0,
+      "deeperCallees": 382,
+      "totalCallees": 407,
+      "returnedCallers": 0,
+      "returnedCallees": 190,
+      "returnedEdges": 190,
+      "deliveredCallers": 0,
+      "deliveredCallees": 190,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "callee-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    },
+    {
+      "case": "callers only",
+      "args": {
+        "symbol": "Run",
+        "direction": "callers",
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 1,
+      "cascadedCallers": 0,
+      "deeperCallers": 553,
+      "totalCallers": 554,
+      "exactCallees": 0,
+      "cascadedCallees": 0,
+      "deeperCallees": 0,
+      "totalCallees": 0,
+      "returnedCallers": 137,
+      "returnedCallees": 0,
+      "returnedEdges": 137,
+      "deliveredCallers": 137,
+      "deliveredCallees": 0,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    },
+    {
+      "case": "many copies",
+      "args": {
+        "symbol": "String",
+        "edgeLimit": 5000,
+        "maxEdges": 5000
+      },
+      "exactCallers": 19,
+      "cascadedCallers": 0,
+      "deeperCallers": 254,
+      "totalCallers": 273,
+      "exactCallees": 10,
+      "cascadedCallees": 0,
+      "deeperCallees": 10,
+      "totalCallees": 20,
+      "returnedCallers": 177,
+      "returnedCallees": 12,
+      "returnedEdges": 189,
+      "deliveredCallers": 177,
+      "deliveredCallees": 12,
+      "totalsAreLowerBounds": true,
+      "truncationReasons": [
+        "caller-budget-exhausted",
+        "payload-byte-budget-exhausted"
+      ]
+    }
+  ],
+  "failures": [],
+  "verdict": "GREEN"
+}
