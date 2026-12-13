@@ -136,6 +136,36 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.47 CLOJURE GAP 624 → 502 — the analyzer had the answer in a neighbouring key (2026-12-13)
+
+The lane's census carried a bucket called `needs-external-flag`, 122 rows, with the basis *"the analyzer
+already classified this as a library dependency but wrote no isExternalTarget"*. That is `R3`'s exact
+defect: **the evidence was on the row and the policy was not.**
+
+`isLibraryDep: true` is written at **five** call sites in `real-clojure-analyzer.ts`. Every edge passes
+through one helper, `pushRel`, so the translation belongs there and nowhere else — a fix at one of five
+sites would be the defect `R5` names. The input key is kept as written, so nothing that reads
+`isLibraryDep` loses it.
+
+```
+clojure: edges 42,727 = resolved 23,113 + external 15,329 + by_design 3,783 + GAP 502
+         coverage 84.4% (denominator 27,398)   contract closes   cross-check agrees
+BEFORE:  GAP 624 · external 14,960
+P1 census now: resolver-miss-bare-call 291 · unexplained 211 · CLOSES at 502
+          the `needs-external-flag` bucket is ABSENT — 122 rows left the GAP
+```
+
+**The falsifier caught my own miscount before it became a claim.** Its first run reported **4,197
+anomalies**; investigating showed the test was adding two different populations together —
+`isExternalTarget` rows written by ANOTHER proof, and `isLibraryDep` rows missing the translation. They are
+now counted separately, and the anomaly count is 0. A test that cannot tell "a different mechanism" from
+"my fix missed a site" is the same class of defect as the bucket it was written to close.
+
+```
+verify-library-dep-flag.ts: PASS 4/4, 5,556 rows flagged (4,197 of them by another proof)
+  exit 1 with the fix reverted · exit 0 restored
+```
+
 ### 1.46 LUA HAS A STORE AT LAST — `uses` is 31 GAP of 2,535, and a shared-file defect found (2026-12-13)
 
 `S2-40` (local reads given `terminal-local-binding`) had a falsifier since round 21 and no store proof
@@ -1666,6 +1696,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
 | `S2-32` | objective-c | **`module_import` wrote `isSystem: false`** for a clang module, publishing `@import AFNetworking;` as a QUOTED include that names no file. One boolean manufactured 6 false defects. | A | **FIXED (code)** — `isSystem: true`; oracle 44 unresolved → **0**, falsifier reinstates 6 |
 | `S2-33` | objective-c | **The workstream's only P3 oracle exists and now clears the denominator bar**: both named corpora, **867 DECIDED rows, 0 unresolved, wrong-rate 0.00%**, contract closes on each. | B | **CRITERION 7 MET IN KIND AND DENOMINATOR** — for the header-dependency class only; clang cannot adjudicate `calls`, the control arm does not parse `Example/main.m`, and 15 rows are UNVERIFIABLE for want of an ObjC SDK |
+| `S2-51` | clojure | **122 rows carried `isLibraryDep: true` and no `isExternalTarget`** — the analyzer had classified them as library dependencies and the taxonomy reads the other key. Five call sites, one chokepoint. | A | **FIXED IN A STORE** — GAP 624 → **502**, external 14,960 → 15,329, the `needs-external-flag` bucket is absent from the census. Falsifier 4/4, red when reverted. §1.47 |
 | `S2-50` | **shared file** | **`repairContainsTargets` drops every file-level `contains` row** via an INNER JOIN on `source_symbol_id`. Measured on lua: 1,254 file-level rows, **690 unresolved**, each naming a same-file declaration. Same shape as the denominator's documented 38%-invisible join. | A | **PROPOSED + MY EDIT REVERTED** — [PROPOSAL-contains-file-level.md](./PROPOSAL-contains-file-level.md); `parallel-indexer.ts` is not mine to edit |
 | `S2-30` | **FLEET (escalated)** | **[PROPOSAL WRITTEN](./PROPOSAL-S2-30-external-key.md)** — options A (teach the store both spellings, one place, cannot produce a wrong binding, retroactive) and B (make three lanes write the read key, prospective, and two of the three lanes are outside this workstream). Numbers re-derive via `validation/second-lanes/instrument/verify-s2-30.ts`. **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
 | `S2-31` | solidity | The remaining unexplained classes after S2-30. | A | **SUPERSEDED** — the census no longer has an unexplained column for this lane: GAP 1,095 now decomposes fully as 1,033 `S2-30` + 53 test code + 9 fixed-in-code (§1.38, `p1-gap-decomposition.ts` CLOSES) |

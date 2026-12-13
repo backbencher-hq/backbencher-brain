@@ -1,21 +1,21 @@
 == clojure
-  edges 42727 = resolved 23323 + external 14960 + by_design 3820 + residual-policy 0 + gap 624
-  coverage 84.0%  (denominator 27767)
+  edges 42727 = resolved 23113 + external 15329 + by_design 3783 + residual-policy 0 + gap 502
+  coverage 84.4%  (denominator 27398)
   contract: closes   cross-check: agrees
-  verdict: POPULATION-NOT-QUOTABLE  (624 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
-    calls          edges   21149  resolved   11475  by_design   1269  residual    0  GAP    291
+  verdict: POPULATION-NOT-QUOTABLE  (502 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    calls          edges   21149  resolved   11460  by_design   1284  residual    0  GAP    291
     contains       edges    7112  resolved    6981  by_design     11  residual    0  GAP    120
-    references     edges    6006  resolved    3313  by_design     48  residual    0  GAP     80
+    references     edges    6006  resolved    3154  by_design      0  residual    0  GAP      0
     uses           edges    2724  resolved       0  by_design   2488  residual    0  GAP     50
     exports        edges    1592  resolved     182  by_design      0  residual    0  GAP      0
-    imports        edges    1175  resolved     557  by_design      4  residual    0  GAP     42
+    imports        edges    1175  resolved     521  by_design      0  residual    0  GAP      0
     instantiates   edges    1088  resolved     528  by_design      0  residual    0  GAP     16
     implements     edges    1015  resolved     258  by_design      0  residual    0  GAP     25
     overrides      edges     863  resolved      28  by_design      0  residual    0  GAP      0
     extends        edges       2  resolved       0  by_design      0  residual    0  GAP      0
     renders        edges       1  resolved       1  by_design      0  residual    0  GAP      0
 
-store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+store: {"status":"complete","totalFiles":382,"indexedFiles":382,"totalRelationships":44728,"indexingErrors":"[]","quickCheck":"ok"}
 file-level rows that could not be parsed: 0 of 737
 unattributed (no source symbol, no language claims them): 737
 CONTRACT CLOSES — buckets sum, both arms agree

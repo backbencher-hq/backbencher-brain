@@ -1026,9 +1026,22 @@ export class RealClojureAnalyzer implements ASTEngine.LanguageAnalyzer {
       // M59 (#825): the line joins the edge at construction (M60.P1's
       // emit surface reads `line_number:` from the analyzer source) — the
       // name-bearing node's 1-based line, never 0, absent when underivable.
+      // --- ONE CHOKEPOINT, SO THE LIBRARY-DEP FLAG REACHES EVERY SITE (R5) ---------------------
+      //
+      // `isLibraryDep: true` is written at FIVE call sites in this file and NOT ONE of them wrote
+      // `isExternalTarget`, which is the key `binding-policy-taxonomy.ts` and the `target_basis`
+      // generated column actually read. So 122 rows that the analyzer had already classified as a
+      // library dependency sat in GAP while carrying the answer in a neighbouring key.
+      //
+      // Every edge passes through this helper, so the translation belongs HERE and not at the five
+      // sites — a fix that reached one of five call sites would be exactly the defect R5 names.
+      // The input key is kept as written, so nothing that reads `isLibraryDep` loses it.
+      const withExternal = metadata.isLibraryDep === true && metadata.isExternalTarget === undefined
+        ? { ...metadata, isExternalTarget: true, externalReason: "clojure-library-dependency" }
+        : metadata
       const rel: ASTEngine.UniversalRelationship = {
         source, target, type, confidence,
-        metadata: callArity === undefined ? metadata : { ...metadata, callArity },
+        metadata: callArity === undefined ? withExternal : { ...withExternal, callArity },
         ...(typeof line === "number" && line > 0 ? { line_number: line } : {}),
       }
       relationships.push(rel)
