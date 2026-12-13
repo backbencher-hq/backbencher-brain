@@ -60,8 +60,19 @@ function isNameTarget(t: string): boolean {
 
 /** The name a resolver would look for: the LEAF of a qualified target. */
 function leaf(t: string): string {
-  const afterSlash = t.includes("/") ? t.slice(t.lastIndexOf("/") + 1) : t
-  return afterSlash.includes(".") ? afterSlash.slice(afterSlash.lastIndexOf(".") + 1) : afterSlash
+  // --- AN ERLANG MFA IS `module:function/arity`, AND THIS SPLIT ON `/` RETURNED THE ARITY --------
+  //
+  // `io:format/2` -> `2`. So every erlang remote call was classified ABSENT (the "name" `2` declares
+  // nothing anywhere) and the lane looked 28.6% unfixable when it was mostly module-qualified calls.
+  // MEASURED on otp/lib: 7,913 of 8,191 absent rows were this shape, i.e. 96.6% of the bucket was an
+  // artifact of one split.
+  //
+  // The order is now: strip a trailing `/arity` FIRST (it is never part of a name in any language here),
+  // then take the last `:`/`.` segment.
+  const withoutArity = t.replace(/\/\d+$/, "")
+  const afterSlash = withoutArity.includes("/") ? withoutArity.slice(withoutArity.lastIndexOf("/") + 1) : withoutArity
+  const afterColon = afterSlash.includes(":") ? afterSlash.slice(afterSlash.lastIndexOf(":") + 1) : afterSlash
+  return afterColon.includes(".") ? afterColon.slice(afterColon.lastIndexOf(".") + 1) : afterColon
 }
 
 const lang = process.argv[2]!

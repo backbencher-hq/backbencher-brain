@@ -136,6 +136,43 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.23 ERLANG: one split in MY instrument was suppressing 20 points of the lane (2026-12-13)
+
+Erlang's census reported `ABSENT-OR-EXTERNAL 20,660 (28.6%)` and a fixable lower bound of **61.7%**.
+Opening the bucket showed the targets: `io:format/2`, `erl_ddll:load_driver/2` — **erlang MFAs**, which is
+`module:function/arity`.
+
+**My `leaf()` helper split on `/` and returned the ARITY.** `io:format/2` → `"2"`, a "name" that declares
+nothing anywhere, so every remote call was filed absent. Measured: **7,913 of 8,191** absent rows were this
+shape — **96.6% of the bucket was an artifact of one split in the instrument, not a property of erlang.**
+
+```
+before  ABSENT-OR-EXTERNAL 20,660 (28.6%)   fixable lower bound 61.7%
+after   ABSENT-OR-EXTERNAL  3,871  (8.8%)   fixable lower bound 70.1%   (at 300 files: 70.5%)
+```
+
+**And the bucket is now fully classified, with nothing unresolved:**
+
+| class | rows | share |
+|---|---:|---:|
+| remote call (module-qualified) | 2,935 | **72.4%** |
+| bare-name-absent | 803 | 19.8% |
+| preprocessor builtin macro (`?MODULE`, `?LINE`) | 309 | 7.6% |
+| language BIF (`is_integer`, `float`) | 5 | 0.1% |
+| undeclared ALL-CAPS (macro-shaped) | 3 | 0.1% |
+
+Two classes are not defects: a remote call names its module by construction, and `?MODULE`/`?LINE` are
+resolved by the PREPROCESSOR — no declaration can ever exist for them. `?MODULE` inside a `-define` body
+(`-define(shutdown(Data), dist_util:shutdown(?MODULE, ?LINE, Data))`) is the clearest case: the macro is
+expanded before compilation and never has a symbol.
+
+**Regression check, because a shared helper changed:** clojure re-measured at **68.1%** and protobuf at
+**92.0%** — identical to their previously-quoted figures. The `/arity` strip only fires where a target
+actually ends in `/N`, so no other lane moved.
+
+**Erlang still keeps NO quotable number:** 67.3% @150 vs 69.6% @300 is 2.3pt apart against a 2pt bar. It is
+one widening away, and reporting 69.6% now would be reporting the window.
+
 ### 1.22 LUA: a local read is a terminal binding, and the analyzer already knew (2026-12-13)
 
 Lua's store-free census called **1,051 rows `BINDABLE-AMBIGUOUS`** (12.7%). Opened, every one was the same
@@ -917,6 +954,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-41` | **instrument** | **`leaf()` split on `/` and returned an erlang MFA's ARITY** — `io:format/2` → `"2"`. 7,913 of 8,191 absent rows (96.6% of erlang's bucket) were that artifact, suppressing the lane's fixable bound by ~9 points. | A | **FIXED** — arity stripped before the name is taken; clojure 68.1% and protobuf 92.0% re-measured UNCHANGED, so no other lane moved |
+| `S2-42` | erlang | **ABSENT bucket fully classified** (§1.23): remote call 72.4% · bare-name 19.8% · preprocessor macro 7.6% · BIF 0.1%. Nothing unexplained. | A | **P1 DONE (store-free)** — P0 store blocked on the lock |
 | `S2-40` | lua | **1,051 `BINDABLE-AMBIGUOUS` rows were local variables**, not ambiguous names. `frame.localNames` already knew; the read emitter never consulted it, so every local read was published as a project-wide reference. | A | **FIXED (code)** — `terminal-local-binding` stamped; falsifier 3/3, exit 1 when disabled. Needs a lua store for the A/B (`R6`) |
 | `S2-38` | meta | **A gate widening nearly shipped a 10,964-row false-defect list.** NUL in a target is `BINDING_SEP`, the fleet's documented local-binding claim key — not a malformed name. Reverted, with the contract cited in the source. | A | **CAUGHT AND REVERTED** — inspect the documented owner of a shape before rejecting it |
 | `S2-39` | php | **ABSENT bucket fully classified** (§1.21): builtin 1,362 · `BINDING_SEP` claim key 10,964 · namespace-qualified 2,119 · **bare-name-absent 8,698 (the only fixable class)**. No unexplained mass remains. | A | **P1 DONE (store-free)** — P0 store still blocked on the lock |

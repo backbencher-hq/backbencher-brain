@@ -1,0 +1,23 @@
+absent targets 4055
+  remote-call (module-qualified)               2935  72.4%
+  bare-name-absent                              803  19.8%
+  preprocessor-builtin-macro                    309  7.6%
+  language-bif                                    5  0.1%
+  unresolved-ALL-CAPS (macro-shaped, undeclared)      3  0.1%
+
+samples:
+  [preprocessor-builtin-macro] test_driver.erl references -> MODULE
+  [preprocessor-builtin-macro] asn1_db.erl references -> MODULE
+  [preprocessor-builtin-macro] asn1_db.erl references -> MODULE
+  [preprocessor-builtin-macro] asn1_db.erl references -> MODULE
+  [bare-name-absent] asn1_app.erl implements -> application
+  [bare-name-absent] asn1_records.hrl references -> integer
+  [bare-name-absent] asn1_records.hrl references -> atom
+  [bare-name-absent] asn1_records.hrl references -> atom
+  [language-bif] asn1ct_check.erl references -> is_integer
+  [language-bif] testUniqueObjectSets.erl references -> is_integer
+  [language-bif] ct.erl references -> float
+  [language-bif] test_server.erl references -> float
+  [unresolved-ALL-CAPS (macro-shaped, undeclared)] ct_property_test.hrl references -> LET
+  [unresolved-ALL-CAPS (macro-shaped, undeclared)] cth_log_redirect.erl references -> DEFAULT_FORMATTER
+  [unresolved-ALL-CAPS (macro-shaped, undeclared)] cth_log_redirect.erl references -> DEFAULT_FORMAT_CONFIG
