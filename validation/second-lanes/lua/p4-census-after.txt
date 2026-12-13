@@ -1,0 +1,7 @@
+== lua P1 fault census
+  GAP population 1675 (symbol-scoped 472 + file-level 1203)
+  causes sum to 1675 -> CLOSES
+    unexplained                     1641  98.0%
+      basis: no discriminator in metadata; needs a code read
+    import-no-target                  34  2.0%
+      basis: an `imports` row whose specifier was resolved to a project file by the analyzer (metadata.importProjectFile) but never bound to that file's module symbol

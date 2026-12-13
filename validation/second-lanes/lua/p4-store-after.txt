@@ -1,0 +1,19 @@
+== lua
+  edges 8270 = resolved 5228 + external 737 + by_design 630 + residual-policy 0 + gap 1675
+  coverage 69.4%  (denominator 7533)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (1675 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    uses           edges    2535  resolved    2018  by_design    471  residual    0  GAP     31
+    calls          edges    2289  resolved    1096  by_design     39  residual    0  GAP    450
+    contains       edges    2209  resolved    1519  by_design      0  residual    0  GAP    690
+    references     edges     944  resolved     406  by_design     73  residual    0  GAP    447
+    imports        edges     168  resolved      99  by_design     35  residual    0  GAP     34
+    exports        edges      94  resolved      64  by_design      7  residual    0  GAP     23
+    instantiates   edges      19  resolved      15  by_design      4  residual    0  GAP      0
+    extends        edges      11  resolved      10  by_design      1  residual    0  GAP      0
+    overrides      edges       1  resolved       1  by_design      0  residual    0  GAP      0
+
+store: {"status":"complete","totalFiles":122,"indexedFiles":122,"totalRelationships":8462,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 4072
+unattributed (no source symbol, no language claims them): 4072
+CONTRACT CLOSES — buckets sum, both arms agree

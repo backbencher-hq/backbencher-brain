@@ -136,6 +136,38 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.46 LUA HAS A STORE AT LAST — `uses` is 31 GAP of 2,535, and a shared-file defect found (2026-12-13)
+
+`S2-40` (local reads given `terminal-local-binding`) had a falsifier since round 21 and no store proof
+until now. The lock freed, the lane was indexed, and the fix is a store fact:
+
+```
+lua plenary (122 files, 8,462 edges): resolved 5,228 · external 737 · by_design 630 · GAP 1,675
+  uses        2,535 edges   2,018 resolved    471 by_design   GAP   31   <- the S2-40 fix working
+  calls       2,289 edges   1,096 resolved     39 by_design   GAP  450
+  contains    2,209 edges   1,519 resolved      0 by_design   GAP  690
+  references    944 edges     406 resolved     73 by_design   GAP  447
+```
+
+**`uses` at 31 GAP of 2,535 is the lane's cleanest kind**, and it is what the local-binding policy bought.
+
+**Then the 690 `contains` rows turned out to be a SHARED-FILE defect, and I reverted my own fix for it.**
+`repairContainsTargets` (`src/ast/parallel-indexer.ts:4708`) joins `brain_symbol` on `source_symbol_id`
+INNER, so **every row whose source is a FILE is removed before the loop** — the loop even carries
+`if (!r.sid) continue`, which can never fire. Measured: 1,254 file-level `contains` rows, 564 bound,
+**690 unresolved**, and every sampled one names a symbol declared in that same file
+(`lua/plenary/popup/init.lua` → `Border`, held as a `variable`).
+
+This is the SAME shape `denominator.ts` documents for the whole store ("38% of the store, invisible to that
+join"). I wrote the LEFT JOIN and the file-level branch, ran `tsc` (exit 0) — then **reverted it**, because
+`parallel-indexer.ts` is one of the three shared files this workstream may not edit. Recorded as
+**[PROPOSAL-contains-file-level.md](./PROPOSAL-contains-file-level.md)** with the exact SQL, the measurement
+and the open question (should the file-level branch require `owner_symbol_id IS NULL`?).
+
+**A correction to how I have been working:** I nearly committed a file the goal names in the same sentence
+as "proposed to the owner, not edited". The rule is not "be careful with shared files" — it is "do not
+edit them". The revert is the deliverable here, not the patch.
+
 ### 1.45 SOLIDITY'S UNEXAMINED COLUMN IS ZERO — GAP 1,296 → 1,086 (2026-12-13)
 
 The lock freed, so the queued force-index ran and every fix from the last four rounds is now a store fact:
@@ -1634,6 +1666,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
 | `S2-32` | objective-c | **`module_import` wrote `isSystem: false`** for a clang module, publishing `@import AFNetworking;` as a QUOTED include that names no file. One boolean manufactured 6 false defects. | A | **FIXED (code)** — `isSystem: true`; oracle 44 unresolved → **0**, falsifier reinstates 6 |
 | `S2-33` | objective-c | **The workstream's only P3 oracle exists and now clears the denominator bar**: both named corpora, **867 DECIDED rows, 0 unresolved, wrong-rate 0.00%**, contract closes on each. | B | **CRITERION 7 MET IN KIND AND DENOMINATOR** — for the header-dependency class only; clang cannot adjudicate `calls`, the control arm does not parse `Example/main.m`, and 15 rows are UNVERIFIABLE for want of an ObjC SDK |
+| `S2-50` | **shared file** | **`repairContainsTargets` drops every file-level `contains` row** via an INNER JOIN on `source_symbol_id`. Measured on lua: 1,254 file-level rows, **690 unresolved**, each naming a same-file declaration. Same shape as the denominator's documented 38%-invisible join. | A | **PROPOSED + MY EDIT REVERTED** — [PROPOSAL-contains-file-level.md](./PROPOSAL-contains-file-level.md); `parallel-indexer.ts` is not mine to edit |
 | `S2-30` | **FLEET (escalated)** | **[PROPOSAL WRITTEN](./PROPOSAL-S2-30-external-key.md)** — options A (teach the store both spellings, one place, cannot produce a wrong binding, retroactive) and B (make three lanes write the read key, prospective, and two of the three lanes are outside this workstream). Numbers re-derive via `validation/second-lanes/instrument/verify-s2-30.ts`. **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
 | `S2-31` | solidity | The remaining unexplained classes after S2-30. | A | **SUPERSEDED** — the census no longer has an unexplained column for this lane: GAP 1,095 now decomposes fully as 1,033 `S2-30` + 53 test code + 9 fixed-in-code (§1.38, `p1-gap-decomposition.ts` CLOSES) |
 | `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
