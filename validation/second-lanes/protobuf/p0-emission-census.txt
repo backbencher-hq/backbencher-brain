@@ -1,0 +1,17 @@
+[INFO] [03:38:36] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [03:38:36] [ast-engine] language grammar allocated {"language":"protobuf"}
+[INFO] [03:38:36] [ast-engine] language parser loaded {"language":"protobuf","wasmPath":"/tmp/bb-wasm_tree-sitter-protobuf_tree-sitter-protobuf.wasm_27_ew9ji639r"}
+== protobuf emission census (store-free)
+  corpus files found 60 · parsed 60 · symbols 4812 · relationships 5742
+  targets that are PATH-shaped: 41
+  by kind:
+    contains          4752  no-target     0
+    references         947  no-target     0
+    imports             41  no-target     0
+    exports              2  no-target     0
+  by evidenceClass:
+    structural             5701
+    import_based           41
+
+  NOTE: this is an EMISSION census, not a coverage number. No store exists for this lane, so
+  there are no resolution buckets to report and GAP is UNMEASURED, which is not 0.

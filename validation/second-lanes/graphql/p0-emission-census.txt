@@ -1,0 +1,18 @@
+[INFO] [03:38:37] [ast-engine] tree-sitter core initialized {"wasmFile":"/tmp/bb-ts-core.wasm"}
+[INFO] [03:38:37] [ast-engine] language grammar allocated {"language":"graphql"}
+[INFO] [03:38:37] [ast-engine] language parser loaded {"language":"graphql","wasmPath":"/tmp/bb-wasm_tree-sitter-graphql_tree-sitter-graphql.wasm_73_ewa6c0wlk"}
+== graphql emission census (store-free)
+  corpus files found 60 · parsed 60 · symbols 7189 · relationships 17302
+  targets that are PATH-shaped: 0
+  by kind:
+    references        6929  no-target     0
+    contains          6036  no-target     0
+    overrides         1880  no-target     0
+    exports           1090  no-target     0
+    uses               872  no-target     0
+    implements         495  no-target     0
+  by evidenceClass:
+    structural             17302
+
+  NOTE: this is an EMISSION census, not a coverage number. No store exists for this lane, so
+  there are no resolution buckets to report and GAP is UNMEASURED, which is not 0.

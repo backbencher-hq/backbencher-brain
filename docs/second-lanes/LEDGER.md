@@ -17,8 +17,8 @@ per-language number.
 |---|---|---|---|---|---|
 | clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
 | solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
-| protobuf | 1 | none | not started | **UNMEASURED** | no store |
-| graphql | 1 | none | not started | **UNMEASURED** | no store |
+| protobuf | 1 | none | **P0 emission census** | **UNMEASURED** | no store; emission measured (§1.10): 5,742 relationships over 60 files, `exports` proven to fire on a corpus that has `import public` |
+| graphql | 1 | none | **P0 emission census** | **UNMEASURED** | no store; emission measured (§1.10): 17,302 relationships over 60 files, 6 kinds firing |
 | php | 2 | none | not started | **UNMEASURED** | no store |
 | erlang | 2 | none | not started | **UNMEASURED** | no store |
 | lua | 2 | none | not started | **UNMEASURED** | no store |
@@ -135,6 +135,37 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.10 P0 FOR THE TWO WAVE-1 LANES WITH NO STORE — protobuf and graphql (2026-12-13)
+
+Wave 1 is four lanes and only two have stores. The other two have had **no baseline at all**. They still
+cannot be indexed (the lock is held), but an emission census runs on the analyzer, and it is the number a
+P0 row needs before any store claim is made. **It is not a coverage number** — with no store there are no
+resolution buckets, so GAP is `UNMEASURED`, which is not `0`.
+
+```
+protobuf  (pb-reference, 60 files): 4,812 symbols · 5,742 relationships
+   contains 4,752 · references 947 · imports 41 · exports 2
+graphql   (gql-genqlient, 60 files): 7,189 symbols · 17,302 relationships
+   references 6,929 · contains 6,036 · overrides 1,880 · exports 1,090 · uses 872 · implements 495
+```
+
+**The finding that made this worth doing: protobuf's `exports` reads ZERO on the first corpus and is
+NOT broken.** `pb-googleapis` contains **no `import public`** anywhere (0 of its files), and `import
+public` is the only construct that emits `exports` — so a 60-file window there reports an absent kind.
+Re-run against `pb-reference`, which holds the corpus's 4 `import public` sites, and **`exports` fires**.
+
+That distinction is the whole reason this workstream exists: *a kind at zero* and *a kind that cannot
+fire* look identical in a table and are opposite facts. The lane's own page already states the
+population (`protobuf.md`: `imports` 1,561 · `exports` 4 · `overrides` 1), so the zero was consistent
+with the documented reality rather than evidence of a defect — but only after measuring both corpora.
+
+`overrides` remains absent from both windows; its trigger is **two declarations in one message claiming
+the same field number**, which the page records at exactly **1** site in the whole population (a file
+`protoc` rejects). Not measured here; recorded as `S2-23` rather than claimed.
+
+**Both lanes are `UNMEASURED` for P1** and must not be reported otherwise: no store means no GAP, no
+by-design count, no coverage.
 
 ### 1.9 A STORE-FREE GATE FOR ALL TEN LANES — and the one real defect it found (2026-12-13)
 
@@ -397,6 +428,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-23` | protobuf | **`overrides` has never been observed firing** — its trigger is two declarations in one message claiming the same field number, and the lane's page records exactly 1 site in the whole population (a file `protoc` rejects). Two corpora measured, neither contains it. | A | NOT STARTED — needs a targeted fixture at the site the page names, not a wider corpus sweep |
+| `S2-24` | meta | **A store-free SYMBOL-shape gate now exists** (`symbol-shape.ts`): the solidity `()` defect was a SYMBOL defect that surfaced as an EDGE defect, so the edge gate would have fixed the symptom. 10/10 lanes clean; exit 1 with the defect reinstated. | A | **FIXED** — `validation/second-lanes/instrument/symbol-shape.ts --all` |
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
