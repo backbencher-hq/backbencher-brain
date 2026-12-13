@@ -2526,3 +2526,72 @@ A reader trusting either of the first two would have re-run the whole 51-minute 
 a reader trusting only the store would have missed that the derived phases (enrichment, gravity,
 health, FTS) are still stale. **Both facts are needed.** Recorded with the heap fix (`a9eb4d009`)
 so the next run finishes cleanly instead of needing this deduction at all.
+
+---
+
+## 34. THE CORRECTED FLEET TABLE — AND WHY TYPESCRIPT READ 97.3% (2026-12-13 01:20)
+
+Store quiescent, no process writing, contract verified. This supersedes every table before it.
+
+### The table
+
+```
+TOP-15  4,071,918 edges = 2,562,748 resolved + 506,685 external + 873,242 by_design + 129,243 GAP
+        internal coverage 71.9%                                    contract PASSES
+```
+
+| language | edges | resolved | external | by_design | GAP | internal cov |
+|---|---:|---:|---:|---:|---:|---:|
+| typescript | 1,717,408 | 1,591,582 | 81,313 | 37,566 | 6,947 | **97.3%** |
+| dart | 454,075 | 225,405 | 12,275 | 186,584 | 29,811 | 51.0% |
+| java | 804,824 | 302,457 | 271,747 | 221,424 | 9,196 | 56.7% |
+| go | 314,300 | 94,427 | 53,913 | 152,063 | 13,897 | 36.3% |
+| javascript | 302,761 | 48,812 | 44,977 | 181,101 | 27,871 | 18.9% |
+| kotlin | 147,951 | 101,722 | 25,085 | 15,445 | 5,699 | 82.8% |
+| c | 110,346 | 93,866 | 4,781 | 4,037 | 7,662 | 88.9% |
+| csharp | 108,258 | 34,439 | 1,929 | 58,936 | 12,954 | 32.4% |
+| cpp | 33,652 | 27,139 | 543 | 2,423 | 3,547 | 82.0% |
+| rust | 27,799 | 20,731 | 3,785 | 28 | 3,255 | 86.3% |
+| swift | 19,784 | 6,916 | 2,009 | 9,460 | 1,399 | 38.9% |
+| ruby | 16,396 | 8,457 | 368 | 2,032 | 5,539 | 52.8% |
+| python | 9,227 | 3,090 | 2,947 | 2,126 | 1,064 | 49.2% |
+| elixir | 5,137 | 3,705 | 1,013 | 17 | 402 | 89.8% |
+| **r** | — | — | — | — | **MID-REBUILD** | — |
+
+### The TypeScript 97.3% is real, and it was checked because it looked wrong
+
+A jump from 62.7% to 97.3% is exactly the kind of number that should be distrusted, so it was
+verified against the store directly rather than accepted from the instrument:
+
+```
+symbol-scoped  1,108,794 edges   1,057,248 resolved
+file-level       608,612 edges     534,333 resolved
+                 ------------     -----------
+                 1,717,406         1,591,581   (instrument printed 1,717,408 / 1,591,582)
+```
+
+The two agree to two rows. TypeScript genuinely resolves at 97.3% once its whole population is
+counted — the instrument had been reporting 62.7% over the 65% of it that hangs off a declaration.
+
+### What now carries the least weight
+
+**JavaScript at 18.9%** is the true worst-covered language, and **its row is the least trustworthy in
+the table**: its store was degraded by a mid-run `dist/` rebuild (`2,994` resolved against a previous
+`23,742`), so the 18.9% describes a damaged store, not the language. It must be re-indexed before its
+row is quoted.
+
+**C# 32.4%** is the worst *sound* number: its store is intact and its root cause is known (the r1
+guard compared a namespace to a file path and withdrew 100% of what it scanned), with the fix
+probe-measured at 36.19%.
+
+### R is absent, deliberately
+
+Its store holds 809 files and 126,236 symbols but **0 relationships**, status `partial` — the §20
+reindex signature. Reporting it as 0% would be a lie and omitting it silently would be worse, so the
+instrument prints it as absent and the registry marks it `wiped-pending-rebuild`.
+
+### The trend that matters
+
+GAP by this instrument across the campaign: **174,986 → 148,686 → 115,398 → 129,243**. It went UP in
+the last step, and that is correct: the population grew 30% when file-level rows were added, so the
+gap grew with it. A gap that only ever falls is a gap measured over a shrinking denominator.
