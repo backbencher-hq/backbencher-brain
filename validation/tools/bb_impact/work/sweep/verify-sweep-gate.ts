@@ -252,6 +252,48 @@ async function main() {
     negative("G6 ground truth: the independent walk returned a non-empty set", rows.some((x) => x.truthTotal > 0))
   }
 
+  // ── G7 · A TRUNCATED ANSWER MUST NOT DECLARE ITS COUNTS EXACT (IMP-021) ──
+  // `totalsAreLowerBounds` answers one question: "did a bound cut the walk, so
+  // are the engine's counts floors?". Reading it straight from the engine meant
+  // it answered only for the bounds the ENGINE flags internally (site clip,
+  // total-edge cap, count-scan ceiling, and the clock once GRPH-009's patch
+  // lands) — and NOT for `caller-budget-exhausted` / `callee-budget-exhausted`,
+  // which is the bound that actually fires on `bb_impact`'s own path. The
+  // published total (`totalCountIfKnown`) is measured by the component's
+  // COMPLETENESS walk and is exact; the ENGINE's row counts are what get cut.
+  // Both facts are published, so a reader is told the engine rows are a sample
+  // and the total is a census. Measured: Exec/Session/NewBoolParameter all
+  // publish `truncated:true` beside `totalsAreLowerBounds:false`.
+  {
+    const roots = ["Exec", "Session", "NewBoolParameter"]
+    const offenders: string[] = []
+    const measured: any[] = []
+    for (const symbol of roots) {
+      const r = await call({ symbol })
+      if (!r.ok) continue
+      const s = r.payload.summary
+      const t = s.traversal ?? {}
+      measured.push({
+        symbol,
+        truncated: s.truncated,
+        totalsAreLowerBounds: t.totalsAreLowerBounds,
+        engineTruncationReason: t.engineTruncationReason,
+        totalCountIfKnown: s.totalCountIfKnown,
+        engineCallerRows: t.engineCallerRows,
+      })
+      if (s.truncated === true && t.totalsAreLowerBounds === false) offenders.push(symbol)
+    }
+    check(
+      "G7 bounds: a walk that a bound cut never declares its engine counts exact",
+      measured.length > 0 && offenders.length === 0,
+      offenders.length ? `truncated:true beside totalsAreLowerBounds:false on ${offenders.join(", ")}` : "",
+    )
+    // The predicate must be able to fire: at least one measured root must be
+    // genuinely truncated, or this arm is vacuous on a corpus where no bound bit.
+    negative("G7 bounds: at least one measured root really was truncated (otherwise the arm is vacuous)", measured.some((m) => m.truncated === true), JSON.stringify(measured))
+    evidence.lowerBounds = measured
+  }
+
   writeFileSync(join(EVIDENCE, "IMP-017-sweep-gate.json"), JSON.stringify({ schemaVersion: 1, tool: "bb_impact", corpus: CORPUS, passed, failed, negatives, failures }, null, 2))
   console.log(`\nbb_impact SWEEP GATE: ${failed === 0 ? "GREEN" : "RED"} (${passed} passed, ${failed} failed, ${negatives} negatives)`)
   process.exit(failed === 0 ? 0 : 1)

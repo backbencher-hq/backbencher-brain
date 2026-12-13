@@ -1759,6 +1759,32 @@ export async function traverseGraph(
     edgesByType[edge.relationshipType] = (edgesByType[edge.relationshipType] ?? 0) + 1
   }
 
+  // ── ONE DERIVATION FOR "THE COUNTS BELOW ARE FLOORS" ─────────────────────
+  //
+  // `totalsAreLowerBounds` answers exactly one question: did a bound cut this
+  // walk, so are the counts in this summary samples rather than censuses? It is
+  // derived here, from `reasons` — the ONE list every bound appends through
+  // `noteReason` — because this is the only scope that sees all of them.
+  //
+  // It used to be set by only three of the bounds (the count-scan ceiling and
+  // the two site clips), so the two FAN-OUT budgets (`caller-budget-exhausted`,
+  // `callee-budget-exhausted`) and the clock left it false while cutting the
+  // walk. Measured on the public door: a fan-out cut root answered
+  // `truncated: true` beside `totalsAreLowerBounds: false`, and raising
+  // `callerBudget` from 50 to 200 lifted its engine total from 69 to 108 — a
+  // figure that moved was published as a census. Both other consumers then
+  // inherited the lie: `bb_graph` had a handler-side re-derivation bolted on
+  // (GRPH-012) and `bb_impact` read this field straight through (IMP-021), so
+  // the same fact had two derivations and disagreed between doors.
+  //
+  // `payload-byte-budget-exhausted` is deliberately NOT a reason this engine
+  // records — it is added at the tool layer AFTER the walk, because a transport
+  // cut leaves these totals intact on purpose so a reader can see "1,000 edges,
+  // 63 delivered". A reason that ever needs to mean "the transport cut it" must
+  // not be appended to `reasons`, or it would make every byte-capped answer
+  // claim its counts are floors.
+  totalsAreLowerBounds = totalsAreLowerBounds || reasons.size > 0
+
   return {
     callers,
     callees,

@@ -1,0 +1,100 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "rows": [
+    {
+      "symbol": "Exec",
+      "rootId": "4c7590f1cba319aac298a50453c0ec440f2dc857:core/core.go:Exec:37",
+      "totalCountIfKnown": 93,
+      "independentTotal": 93,
+      "independentDirect": 37,
+      "directCount": 37,
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "reason": "traversal: caller-budget-exhausted",
+      "countVerification": {
+        "ran": true,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": true,
+        "complete": false
+      },
+      "engineCallerRows": 69
+    },
+    {
+      "symbol": "Session",
+      "rootId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/session.go:Session:72",
+      "totalCountIfKnown": 144,
+      "independentTotal": 144,
+      "independentDirect": 1,
+      "directCount": 1,
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "reason": "traversal: caller-budget-exhausted",
+      "countVerification": {
+        "ran": true,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": true,
+        "complete": false
+      },
+      "engineCallerRows": 98
+    },
+    {
+      "symbol": "NewBoolParameter",
+      "rootId": "4c7590f1cba319aac298a50453c0ec440f2dc857:session/module_param.go:NewBoolParameter:53",
+      "totalCountIfKnown": 164,
+      "independentTotal": 164,
+      "independentDirect": 18,
+      "directCount": 18,
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "reason": "traversal: caller-budget-exhausted",
+      "countVerification": {
+        "ran": true,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": false,
+        "complete": false
+      },
+      "engineCallerRows": 77
+    },
+    {
+      "symbol": "NewArpSpoofer",
+      "rootId": "4c7590f1cba319aac298a50453c0ec440f2dc857:modules/arp_spoof/arp_spoof.go:NewArpSpoofer:35",
+      "totalCountIfKnown": 20,
+      "independentTotal": 20,
+      "independentDirect": 18,
+      "directCount": 18,
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "reason": null,
+      "countVerification": {
+        "ran": false,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": false,
+        "complete": null
+      },
+      "engineCallerRows": 20
+    },
+    {
+      "symbol": "createMockLAN",
+      "rootId": "4c7590f1cba319aac298a50453c0ec440f2dc857:network/lan_test.go:createMockLAN:25",
+      "totalCountIfKnown": 17,
+      "independentTotal": 17,
+      "independentDirect": 17,
+      "directCount": 17,
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "reason": null,
+      "countVerification": {
+        "ran": false,
+        "skipped": false,
+        "timedOut": false,
+        "boundarySuspect": false,
+        "complete": null
+      },
+      "engineCallerRows": 17
+    }
+  ]
+}

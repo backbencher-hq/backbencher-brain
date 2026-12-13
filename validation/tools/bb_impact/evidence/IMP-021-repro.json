@@ -1,0 +1,81 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "rows": [
+    {
+      "symbol": "Exec",
+      "truncated": true,
+      "truncationReason": "traversal: caller-budget-exhausted",
+      "truncationReasons": [
+        "traversal: caller-budget-exhausted"
+      ],
+      "totalsAreLowerBounds": false,
+      "engineCallerRows": 69,
+      "callersIfUncapped": null,
+      "totalCountIfKnown": 93,
+      "shownCount": 63,
+      "directCount": 37,
+      "engineTruncationReason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "Session",
+      "truncated": true,
+      "truncationReason": "traversal: caller-budget-exhausted",
+      "truncationReasons": [
+        "traversal: caller-budget-exhausted"
+      ],
+      "totalsAreLowerBounds": false,
+      "engineCallerRows": 98,
+      "callersIfUncapped": null,
+      "totalCountIfKnown": 144,
+      "shownCount": 96,
+      "directCount": 1,
+      "engineTruncationReason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewBoolParameter",
+      "truncated": true,
+      "truncationReason": "traversal: caller-budget-exhausted",
+      "truncationReasons": [
+        "traversal: caller-budget-exhausted"
+      ],
+      "totalsAreLowerBounds": false,
+      "engineCallerRows": 77,
+      "callersIfUncapped": null,
+      "totalCountIfKnown": 164,
+      "shownCount": 75,
+      "directCount": 18,
+      "engineTruncationReason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewArpSpoofer",
+      "truncated": false,
+      "truncationReason": null,
+      "truncationReasons": [],
+      "totalsAreLowerBounds": false,
+      "engineCallerRows": 20,
+      "callersIfUncapped": null,
+      "totalCountIfKnown": 20,
+      "shownCount": 20,
+      "directCount": 18,
+      "engineTruncationReason": null
+    },
+    {
+      "symbol": "createMockLAN",
+      "truncated": false,
+      "truncationReason": null,
+      "truncationReasons": [],
+      "totalsAreLowerBounds": false,
+      "engineCallerRows": 17,
+      "callersIfUncapped": null,
+      "totalCountIfKnown": 17,
+      "shownCount": 17,
+      "directCount": 17,
+      "engineTruncationReason": null
+    }
+  ],
+  "truncatedButDeclaredExact": [
+    "Exec",
+    "Session",
+    "NewBoolParameter"
+  ]
+}

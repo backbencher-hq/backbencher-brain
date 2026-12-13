@@ -1,0 +1,92 @@
+{
+  "label": "before",
+  "corpus": "<corpus-root>/bettercap",
+  "impact": [
+    {
+      "symbol": "Exec",
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 93,
+      "reason": "traversal: caller-budget-exhausted"
+    },
+    {
+      "symbol": "Session",
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 144,
+      "reason": "traversal: caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewBoolParameter",
+      "truncated": true,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 164,
+      "reason": "traversal: caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewArpSpoofer",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 20,
+      "reason": null
+    },
+    {
+      "symbol": "createMockLAN",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 17,
+      "reason": null
+    },
+    {
+      "symbol": "NewWiFi",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCountIfKnown": 33,
+      "reason": null
+    }
+  ],
+  "graph": [
+    {
+      "symbol": "Exec",
+      "truncated": true,
+      "totalsAreLowerBounds": true,
+      "totalCallers": 69,
+      "reason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "Session",
+      "truncated": true,
+      "totalsAreLowerBounds": true,
+      "totalCallers": 98,
+      "reason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewBoolParameter",
+      "truncated": true,
+      "totalsAreLowerBounds": true,
+      "totalCallers": 77,
+      "reason": "caller-budget-exhausted"
+    },
+    {
+      "symbol": "NewArpSpoofer",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCallers": 20,
+      "reason": null
+    },
+    {
+      "symbol": "createMockLAN",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCallers": 17,
+      "reason": null
+    },
+    {
+      "symbol": "NewWiFi",
+      "truncated": false,
+      "totalsAreLowerBounds": false,
+      "totalCallers": 33,
+      "reason": null
+    }
+  ]
+}

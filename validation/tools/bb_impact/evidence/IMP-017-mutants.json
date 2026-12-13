@@ -1,7 +1,7 @@
 {
   "baseline": "GREEN",
-  "mutants": 6,
-  "caught": 6,
+  "mutants": 7,
+  "caught": 7,
   "restoredGreen": true,
   "results": [
     {
@@ -47,6 +47,15 @@
       "expectedFailure": "plain-language scope statement",
       "exitCode": 1,
       "matchedFailureLine": "FAIL: G4 ambiguity: a plain-language scope statement rides the summary — null",
+      "red": true
+    },
+    {
+      "id": "M-S7-lower-bounds-always-false",
+      "defect": "a bound-cut walk still declares its engine counts exact (the IMP-021 defect)",
+      "file": "src/lsp/impact.ts",
+      "expectedFailure": "never declares its engine counts exact",
+      "exitCode": 1,
+      "matchedFailureLine": "FAIL: G7 bounds: a walk that a bound cut never declares its engine counts exact — truncated:true beside totalsAreLowerBounds:false on Exec, Session, NewBoolParameter",
       "red": true
     },
     {

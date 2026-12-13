@@ -92,6 +92,18 @@ const MUTANTS: Mutant[] = [
     expectGateFailIncludes: "plain-language scope statement",
   },
   {
+    // IMP-021. The pre-fix read forwarded the engine flag straight through, and
+    // the engine set it for only three of the bounds — so a walk cut by the
+    // FAN-OUT budget published `truncated: true` beside `false`. Freezing the
+    // flag to false is that defect, exactly.
+    id: "M-S7-lower-bounds-always-false",
+    defect: "a bound-cut walk still declares its engine counts exact (the IMP-021 defect)",
+    file: IMPACT,
+    find: "      totalsAreLowerBounds: summary?.totalsAreLowerBounds === true,",
+    replace: "      totalsAreLowerBounds: false,",
+    expectGateFailIncludes: "never declares its engine counts exact",
+  },
+  {
     id: "M-S6-directcount-inflated",
     defect: "the direct count is inflated so it does not match an independent walk",
     file: IMPACT,

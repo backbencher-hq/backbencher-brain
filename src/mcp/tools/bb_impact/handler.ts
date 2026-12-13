@@ -183,7 +183,18 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
           ...impact.budget,
           nodeBudgetMeans: "bounds the dependent NODES in data.impact[] — NOT the graph engine's caller rows (summary.traversal.engineCallerRows)",
         },
-        traversal: { ...traversalRest, engineCallerRows },
+        traversal: {
+          ...traversalRest,
+          engineCallerRows,
+          // IMP-021: two numbers in one payload, counted over DIFFERENT
+          // populations, and a reader compares them by default. `totalCountIfKnown`
+          // comes from the component's unbounded completeness walk and is exact
+          // whenever it is a number; `engineCallerRows` is what the bounded
+          // engine walk returned and is a SAMPLE when the flag beside it is true.
+          // Said in words, next to both, so neither is read as the other.
+          countsMeans:
+            "engineCallerRows is the bounded graph walk's own row count and is a SAMPLE when totalsAreLowerBounds is true; totalCountIfKnown is measured by a separate unbounded completeness walk and is a census (countVerification.complete reports whether that measurement finished)",
+        },
         cascade: impact.cascade,
         // L5: the WHY behind an empty set. The component computes it; without this
         // line the handler's summary is a WHITELIST and the declaration died at the

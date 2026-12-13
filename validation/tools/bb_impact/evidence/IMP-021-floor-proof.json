@@ -1,0 +1,123 @@
+{
+  "corpus": "<corpus-root>/bettercap",
+  "project": "4c7590f1cba319aac298a50453c0ec440f2dc857",
+  "out": [
+    {
+      "symbol": "Exec",
+      "perBudget": [
+        {
+          "callerBudget": 50,
+          "totalCallers": 69,
+          "callerBudgetExhausted": true,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [
+            "caller-budget-exhausted"
+          ],
+          "distinctDependents": 69
+        },
+        {
+          "callerBudget": 200,
+          "totalCallers": 108,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 108
+        },
+        {
+          "callerBudget": 1000,
+          "totalCallers": 108,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 108
+        },
+        {
+          "callerBudget": 5000,
+          "totalCallers": 108,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 108
+        }
+      ]
+    },
+    {
+      "symbol": "Session",
+      "perBudget": [
+        {
+          "callerBudget": 50,
+          "totalCallers": 98,
+          "callerBudgetExhausted": true,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [
+            "caller-budget-exhausted"
+          ],
+          "distinctDependents": 98
+        },
+        {
+          "callerBudget": 200,
+          "totalCallers": 146,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 146
+        },
+        {
+          "callerBudget": 1000,
+          "totalCallers": 146,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 146
+        },
+        {
+          "callerBudget": 5000,
+          "totalCallers": 146,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 146
+        }
+      ]
+    },
+    {
+      "symbol": "NewBoolParameter",
+      "perBudget": [
+        {
+          "callerBudget": 50,
+          "totalCallers": 77,
+          "callerBudgetExhausted": true,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [
+            "caller-budget-exhausted"
+          ],
+          "distinctDependents": 77
+        },
+        {
+          "callerBudget": 200,
+          "totalCallers": 181,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 181
+        },
+        {
+          "callerBudget": 1000,
+          "totalCallers": 181,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 181
+        },
+        {
+          "callerBudget": 5000,
+          "totalCallers": 181,
+          "callerBudgetExhausted": false,
+          "totalsAreLowerBounds": false,
+          "truncationReasons": [],
+          "distinctDependents": 181
+        }
+      ]
+    }
+  ]
+}

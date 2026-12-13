@@ -219,6 +219,21 @@ export interface ImpactResult {
     /** The engine walk's declared wall-clock deadline and whether it fired. */
     walkTimeBudgetMs: number | null
     walkTimeExhausted: boolean
+    /** TRUE when a bound cut the ENGINE's walk, so the engine's own row counts
+     *  (`engineCallerRows`) are a SAMPLE, not a census.
+     *
+     *  This is deliberately about the ENGINE's population, not about
+     *  `totalCountIfKnown` — which is measured by a SEPARATE, unbounded
+     *  completeness walk and is therefore exact whenever it is a number. The two
+     *  numbers sit in one payload and a reader will compare them, so the units
+     *  are stated rather than left to be inferred (see `budget.nodeBudgetMeans`
+     *  for the same discipline one key away).
+     *
+     *  IMP-021: this used to be forwarded straight from the engine, which set it
+     *  for only three of the bounds — so a walk cut by either FAN-OUT budget
+     *  published `truncated: true` beside `false` here. The engine now derives
+     *  it from the ONE reason list every bound appends to, and this component
+     *  forwards that single derivation instead of keeping a second one. */
     totalsAreLowerBounds: boolean
     dedupedAtToolLayer: { cascadeRepeatsCollapsed: number; spellingVariantsCollapsed: number } | null
     /** IMP-012: stored caller rows the walk REMOVED because they are hard-noise
