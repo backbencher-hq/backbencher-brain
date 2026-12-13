@@ -136,6 +136,25 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.26 LUA'S PAGE NOW DECLARES THE POLICY ITS CODE WRITES (2026-12-13)
+
+`docs/analyzers/lua.md` documented `uses` as "the binding it denotes is written nowhere (§6)" — true before
+`S2-40`, false after it. The page now declares `bindingPolicy: "terminal-local-binding"` for a read of a
+lexically visible local, with the mechanism (`frame.localNames`, inherited by the closure rule) and the
+measurement (2,172 stamped / 89 unstamped / 0 false).
+
+**Two pages were checked and needed no edit, and recording that is as useful as recording a fix:**
+
+| page | status |
+|---|---|
+| `erlang.md` | already documents `?MODULE`/`?LINE` preprocessor macros (23 mentions) — the 309-row class in §1.23 is already declared |
+| `php.md` | already declares the claim key at `:232` — *"target spelled `<source>\u0000<binding>` with `metadata.localBinding`"* |
+
+**I first reported php.md as MISSING that declaration, and I was wrong.** My `grep` looked for the words
+`bindingPolicy|BINDING_SEP|claim key`; the page spells the mechanism as the literal `\u0000` escape and
+names the flag `localBinding`. The check was too narrow, not the doc. That is the fourth time in this
+workstream that an instrument of mine was wrong about this tree, and the second time this round.
+
 ### 1.25 PROTOBUF'S LAST FOUR ROWS — and the loader filter that made them unreachable (2026-12-13)
 
 After `S2-36` landed, protobuf's GAP was 5: four `exports` and one `imports`. Opening them showed the four
