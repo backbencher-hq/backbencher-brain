@@ -1,0 +1,37 @@
+doc: every document misstated its own counts, because the summary was written
+before the trimming and never rewritten
+
+DOC-016, from the second independent sweep. This is the bb_health defect class
+in the one tool that emits prose: a wrong number in a column is a wrong number,
+a wrong number in a sentence is a wrong claim that reads as measured.
+
+summarize() ran once, before any bound, and the sentence was never recomputed.
+The document is then trimmed twice — the per-section evidence cap, then the
+budget pass — so the delivered summary described a document that was never sent.
+Measured on bettercap, project mode said "94 cited claim(s) across 5 section(s)
+from 1144 source(s)" for a payload carrying 19 facts and 18 citations. All 14 of
+14 mode and target cases misstated both the claim count and the source count.
+
+composeSummary() now rebuilds the sentence inside writeQuality, after the
+citations are filtered and the sections trimmed, from the arrays the caller
+receives. The scope counts and the Subject prefix are carried as data rather
+than re-parsed out of the provisional sentence; the first version of this fix
+used a regex to find the scope phrase and verify-regex-policy.ts correctly
+flagged it as a new use in tool code, so it was removed.
+
+The gate's own self-test caught a vacuity trap in the gate before it shipped,
+the fourteenth this campaign and mine. The per-section assertion parsed
+"source(s)" against prose that reads "resting on N sources" or "1 source", so it
+returned null and the guard skipped the check entirely: it could not fail.
+Corrected to read both wordings and to assert rather than skip, the live corpus
+went from 104 checks to 166, and the mutant's red went from 76/104 to 138/166.
+The self-test is now 11/11 and covers the singular case explicitly.
+
+Red first: 138/166 with the pre-fix summary restored, 166/166 after. Also
+measured this pass, none a defect: forced budgets drop no required section and
+name the shortfall; includeExamples and includeDiagrams record a not-observed
+unknown and invent nothing; absent targets are refused by name at exit 1 while
+valid ones answer at exit 0; refresh:false still carries the freshness block and
+declares the opt-out. tsc clean, MCP VERIFY: ALL PASS, per-tool door 40/40,
+citation invariants PASS, matrix 37/37, sweep 43/43, freshness-truth 24/24,
+budget-bytes 42/42, declared absence 6/6, regex policy 0 new.

@@ -183,6 +183,15 @@ export interface DocResult {
   mode: DocMode
   title: string
   summary: string
+  /**
+   * The scope the summary sentence describes, carried as DATA so the sentence can
+   * be rebuilt after trimming without re-parsing its own prose (which would need a
+   * regex, banned in tool code by the charter). Set by the generator; absent on a
+   * result the caller constructs by hand.
+   */
+  summaryScope?: { files: number; symbols: number }
+  /** The `Subject: …` sentence, preserved verbatim when the summary is rebuilt. */
+  summaryPrefix?: string
   sections: DocSection[]
   citations: DocCitation[]
   unknowns: DocUnknown[]
@@ -2552,13 +2561,18 @@ function makeResult(args: MakeResultArgs): DocResult {
     ? `${baseTitle} (union of ${args.subject.subjects} indexed symbols)`
     : baseTitle
   const baseSummary = summarize(mode, args.files.length, args.symbols.length, sections, citations.length)
-  const summary = mode === "symbol" && args.subject ? `${symbolSubjectSentence(args.subject, String(request.target ?? ""))}${baseSummary}` : baseSummary
+  const summaryPrefix = mode === "symbol" && args.subject ? symbolSubjectSentence(args.subject, String(request.target ?? "")) : ""
+  const summary = `${summaryPrefix}${baseSummary}`
 
   const result: DocResult = {
     schemaVersion: "1",
     mode,
     title,
     summary,
+    // Carried as data so `composeSummary` can rebuild the sentence after trimming
+    // without re-parsing its own prose.
+    summaryScope: { files: args.files.length, symbols: args.symbols.length },
+    summaryPrefix,
     sections,
     // Replaced by the surviving set below; the provisional list keeps the
     // object well-formed for the first measurement.
@@ -2627,6 +2641,20 @@ function makeResult(args: MakeResultArgs): DocResult {
     keptCitations = keptByReference()
     result.citations = keptCitations
     const droppedCitations = citations.length - keptCitations.length
+    // THE SUMMARY DESCRIBES THE PAYLOAD, NOT THE WORK.
+    //
+    // `summarize` was called once, before any bound had run, so every count in
+    // that sentence was a count of what the generator COLLECTED. The document is
+    // then trimmed twice — the per-section evidence cap keeps `limit` facts, and
+    // the budget pass drops more — so the sentence went out describing a
+    // document that was never sent. MEASURED on bettercap `project` mode:
+    //   "94 cited claim(s) across 5 section(s) from 1144 source(s)"
+    // for a payload carrying 19 facts and 18 citations. 14 of 14 mode/target
+    // cases misstated BOTH the claim count and the source count.
+    //
+    // Rebuilt here, from the finished arrays, so the sentence and the body cannot
+    // disagree — the same rule the quality block follows one line below.
+    result.summary = composeSummary(result)
     const stale = keptCitations.filter((citation) => citation.freshness === "stale").length
     const missing = keptCitations.filter((citation) => citation.freshness === "missing").length
     const brokenCitations = keptCitations.filter((citation) => citationBroken(projectPath, args.reader, citation))
@@ -3090,6 +3118,27 @@ function summarize(mode: DocMode, fileCount: number, symbolCount: number, sectio
   return emptySections.length
     ? `${base} No indexed evidence was found for: ${emptySections.join(", ")}.`
     : base
+}
+
+/**
+ * The summary sentence, rebuilt from the FINISHED result.
+ *
+ * The scope counts (files, symbols) describe the selection and cannot move after
+ * this point; the claim and source counts are read off the arrays the caller
+ * actually receives. `summarize` is still used for the provisional sentence the
+ * generator needs before trimming, but the delivered one is this.
+ *
+ * The scope counts and the `Subject: …` prefix are carried as DATA on the result
+ * (`summaryScope`, `summaryPrefix`) rather than re-parsed out of the provisional
+ * sentence. Re-parsing needed a pattern to find the scope phrase, and a pattern
+ * over this tool's own prose would be a new regex in tool code — the charter bans
+ * that, and it is unnecessary here because the generator already knows both
+ * values. Data in, sentence out; one derivation.
+ */
+function composeSummary(result: DocResult): string {
+  const scope = result.summaryScope
+  const base = summarize(result.mode, scope?.files ?? 0, scope?.symbols ?? 0, result.sections, result.citations.length)
+  return `${result.summaryPrefix ?? ""}${base}`
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

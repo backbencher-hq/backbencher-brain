@@ -94,12 +94,12 @@
     {
       "mode": "file",
       "answered": true,
-      "bytes": 5870
+      "bytes": 5869
     },
     {
       "mode": "module",
       "answered": true,
-      "bytes": 4807
+      "bytes": 4806
     },
     {
       "mode": "feature",
@@ -109,17 +109,17 @@
     {
       "mode": "api",
       "answered": true,
-      "bytes": 11599
+      "bytes": 11810
     },
     {
       "mode": "project",
       "answered": true,
-      "bytes": 7810
+      "bytes": 8019
     },
     {
       "mode": "coverage",
       "answered": true,
-      "bytes": 6523
+      "bytes": 6522
     },
     {
       "refusal": "unknown mode",

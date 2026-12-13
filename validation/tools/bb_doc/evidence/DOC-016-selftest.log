@@ -1,0 +1,14 @@
+  ok: correct document passes the source-count rule
+  ok: a summary claiming 1144 sources for 2 citations is REJECTED
+  ok: correct document passes the claim-count rule
+  ok: a summary claiming 94 claims for 2 facts is REJECTED
+  ok: a correct section passes both rules
+  ok: a section claiming 9 claims for 2 facts is REJECTED
+  ok: a section claiming 7 sources for 2 used citations is REJECTED
+  ok: explanatory prose in an EMPTY section is not treated as a count
+  ok: a section that holds facts but states no count is caught by the literal-absence rule
+  ok: a SINGULAR '1 source' section passes when it uses 1 citation
+  ok: a singular section overstating its sources is REJECTED
+
+SELF-TEST: 11/11 checks passed
+SELF-TEST: PASS — every predicate rejects its lie and accepts the truth

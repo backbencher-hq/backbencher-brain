@@ -1,0 +1,171 @@
+PROSE vs FACTS — every stated count against the payload it describes
+corpus <corpus-root>/bettercap
+  ok: symbol:ArpUpdate: summary's claim count equals the facts in the body
+  ok: symbol:ArpUpdate: summary's section count equals the sections in the body
+  ok: symbol:ArpUpdate: summary's source count equals the citations emitted
+  ok: symbol:ArpUpdate/api: prose claim count equals this section's facts
+  ok: symbol:ArpUpdate/api: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:ArpUpdate/behavior: prose claim count equals this section's facts
+  ok: symbol:ArpUpdate/behavior: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:ArpUpdate/dependencies: prose claim count equals this section's facts
+  ok: symbol:ArpUpdate/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:ArpUpdate/tests: prose claim count equals this section's facts
+  ok: symbol:ArpUpdate/tests: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:ArpUpdate/limitations: prose claim count equals this section's facts
+  ok: symbol:ArpUpdate/limitations: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:NewArpSpoofer: summary's claim count equals the facts in the body
+  ok: symbol:NewArpSpoofer: summary's section count equals the sections in the body
+  ok: symbol:NewArpSpoofer: summary's source count equals the citations emitted
+  ok: symbol:NewArpSpoofer/api: prose claim count equals this section's facts
+  ok: symbol:NewArpSpoofer/api: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:NewArpSpoofer/behavior: prose claim count equals this section's facts
+  ok: symbol:NewArpSpoofer/behavior: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:NewArpSpoofer/dependencies: prose claim count equals this section's facts
+  ok: symbol:NewArpSpoofer/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:NewArpSpoofer/tests: prose claim count equals this section's facts
+  ok: symbol:NewArpSpoofer/tests: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:NewArpSpoofer/limitations: prose claim count equals this section's facts
+  ok: symbol:NewArpSpoofer/limitations: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:Run: summary's claim count equals the facts in the body
+  ok: symbol:Run: summary's section count equals the sections in the body
+  ok: symbol:Run: summary's source count equals the citations emitted
+  ok: symbol:Run/api: prose claim count equals this section's facts
+  ok: symbol:Run/api: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:Run/behavior: prose claim count equals this section's facts
+  ok: symbol:Run/behavior: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:Run/dependencies: prose claim count equals this section's facts
+  ok: symbol:Run/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:Run/tests: prose claim count equals this section's facts
+  ok: symbol:Run/tests: prose's stated source count equals the distinct citations its facts use
+  ok: symbol:Run/limitations: prose claim count equals this section's facts
+  ok: symbol:Run/limitations: prose's stated source count equals the distinct citations its facts use
+  ok: file:network/arp.go: summary's claim count equals the facts in the body
+  ok: file:network/arp.go: summary's section count equals the sections in the body
+  ok: file:network/arp.go: summary's source count equals the citations emitted
+  ok: file:network/arp.go/overview: prose claim count equals this section's facts
+  ok: file:network/arp.go/overview: prose's stated source count equals the distinct citations its facts use
+  ok: file:network/arp.go/public-symbols: prose claim count equals this section's facts
+  ok: file:network/arp.go/public-symbols: prose's stated source count equals the distinct citations its facts use
+  ok: file:network/arp.go/dependencies: prose claim count equals this section's facts
+  ok: file:network/arp.go/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: file:network/arp.go/risks: prose claim count equals this section's facts
+  ok: file:network/arp.go/risks: prose's stated source count equals the distinct citations its facts use
+  ok: file:modules/ble/ble_recon.go: summary's claim count equals the facts in the body
+  ok: file:modules/ble/ble_recon.go: summary's section count equals the sections in the body
+  ok: file:modules/ble/ble_recon.go: summary's source count equals the citations emitted
+  ok: file:modules/ble/ble_recon.go/overview: prose claim count equals this section's facts
+  ok: file:modules/ble/ble_recon.go/overview: prose's stated source count equals the distinct citations its facts use
+  ok: file:modules/ble/ble_recon.go/public-symbols: prose claim count equals this section's facts
+  ok: file:modules/ble/ble_recon.go/public-symbols: prose's stated source count equals the distinct citations its facts use
+  ok: file:modules/ble/ble_recon.go/dependencies: prose claim count equals this section's facts
+  ok: file:modules/ble/ble_recon.go/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: file:modules/ble/ble_recon.go/risks: prose claim count equals this section's facts
+  ok: file:modules/ble/ble_recon.go/risks: prose's stated source count equals the distinct citations its facts use
+  ok: file:main.go: summary's claim count equals the facts in the body
+  ok: file:main.go: summary's section count equals the sections in the body
+  ok: file:main.go: summary's source count equals the citations emitted
+  ok: file:main.go/overview: prose claim count equals this section's facts
+  ok: file:main.go/overview: prose's stated source count equals the distinct citations its facts use
+  ok: file:main.go/public-symbols: prose claim count equals this section's facts
+  ok: file:main.go/public-symbols: prose's stated source count equals the distinct citations its facts use
+  ok: file:main.go/dependencies: prose claim count equals this section's facts
+  ok: file:main.go/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: file:main.go/risks: prose claim count equals this section's facts
+  ok: file:main.go/risks: prose's stated source count equals the distinct citations its facts use
+  ok: module:network: summary's claim count equals the facts in the body
+  ok: module:network: summary's section count equals the sections in the body
+  ok: module:network: summary's source count equals the citations emitted
+  ok: module:network/purpose: prose claim count equals this section's facts
+  ok: module:network/purpose: prose's stated source count equals the distinct citations its facts use
+  ok: module:network/entry-points: prose claim count equals this section's facts
+  ok: module:network/entry-points: prose's stated source count equals the distinct citations its facts use
+  ok: module:network/public-surface: prose claim count equals this section's facts
+  ok: module:network/public-surface: prose's stated source count equals the distinct citations its facts use
+  ok: module:network/module-graph: prose claim count equals this section's facts
+  ok: module:network/module-graph: prose's stated source count equals the distinct citations its facts use
+  ok: module:modules: summary's claim count equals the facts in the body
+  ok: module:modules: summary's section count equals the sections in the body
+  ok: module:modules: summary's source count equals the citations emitted
+  ok: module:modules/purpose: prose claim count equals this section's facts
+  ok: module:modules/purpose: prose's stated source count equals the distinct citations its facts use
+  ok: module:modules/entry-points: prose claim count equals this section's facts
+  ok: module:modules/entry-points: prose's stated source count equals the distinct citations its facts use
+  ok: module:modules/public-surface: prose claim count equals this section's facts
+  ok: module:modules/public-surface: prose's stated source count equals the distinct citations its facts use
+  ok: module:modules/module-graph: prose claim count equals this section's facts
+  ok: module:modules/module-graph: prose's stated source count equals the distinct citations its facts use
+  ok: feature:session: summary's claim count equals the facts in the body
+  ok: feature:session: summary's section count equals the sections in the body
+  ok: feature:session: summary's source count equals the citations emitted
+  ok: feature:session/entry-points: prose claim count equals this section's facts
+  ok: feature:session/entry-points: prose's stated source count equals the distinct citations its facts use
+  ok: feature:session/flow: prose claim count equals this section's facts
+  ok: feature:session/flow: prose's stated source count equals the distinct citations its facts use
+  ok: feature:session/components: prose claim count equals this section's facts
+  ok: feature:session/components: prose's stated source count equals the distinct citations its facts use
+  ok: feature:session/test-coverage: prose claim count equals this section's facts
+  ok: feature:session/test-coverage: prose's stated source count equals the distinct citations its facts use
+  ok: api:http: summary's claim count equals the facts in the body
+  ok: api:http: summary's section count equals the sections in the body
+  ok: api:http: summary's source count equals the citations emitted
+  ok: api:http/endpoints: a section with no stated count holds no facts
+  ok: api:http/endpoints: an empty section states no source count
+  ok: api:http/inputs-outputs: a section with no stated count holds no facts
+  ok: api:http/inputs-outputs: an empty section states no source count
+  ok: api:http/errors: a section with no stated count holds no facts
+  ok: api:http/errors: an empty section states no source count
+  ok: api:http/examples: a section with no stated count holds no facts
+  ok: api:http/examples: an empty section states no source count
+  ok: api:http/dependencies: prose claim count equals this section's facts
+  ok: api:http/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: api:modules: summary's claim count equals the facts in the body
+  ok: api:modules: summary's section count equals the sections in the body
+  ok: api:modules: summary's source count equals the citations emitted
+  ok: api:modules/endpoints: prose claim count equals this section's facts
+  ok: api:modules/endpoints: prose's stated source count equals the distinct citations its facts use
+  ok: api:modules/inputs-outputs: prose claim count equals this section's facts
+  ok: api:modules/inputs-outputs: prose's stated source count equals the distinct citations its facts use
+  ok: api:modules/errors: a section with no stated count holds no facts
+  ok: api:modules/errors: an empty section states no source count
+  ok: api:modules/examples: a section with no stated count holds no facts
+  ok: api:modules/examples: an empty section states no source count
+  ok: api:modules/dependencies: prose claim count equals this section's facts
+  ok: api:modules/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: project: summary's claim count equals the facts in the body
+  ok: project: summary's section count equals the sections in the body
+  ok: project: summary's source count equals the citations emitted
+  ok: project/architecture: prose claim count equals this section's facts
+  ok: project/architecture: prose's stated source count equals the distinct citations its facts use
+  ok: project/inventory: prose claim count equals this section's facts
+  ok: project/inventory: prose's stated source count equals the distinct citations its facts use
+  ok: project/risks: prose claim count equals this section's facts
+  ok: project/risks: prose's stated source count equals the distinct citations its facts use
+  ok: project/documentation-map: prose claim count equals this section's facts
+  ok: project/documentation-map: prose's stated source count equals the distinct citations its facts use
+  ok: project/dependencies: prose claim count equals this section's facts
+  ok: project/dependencies: prose's stated source count equals the distinct citations its facts use
+  ok: coverage:network: summary's claim count equals the facts in the body
+  ok: coverage:network: summary's section count equals the sections in the body
+  ok: coverage:network: summary's source count equals the citations emitted
+  ok: coverage:network/documented: prose claim count equals this section's facts
+  ok: coverage:network/documented: prose's stated source count equals the distinct citations its facts use
+  ok: coverage:network/undocumented: prose claim count equals this section's facts
+  ok: coverage:network/undocumented: prose's stated source count equals the distinct citations its facts use
+  ok: coverage:network/stale: prose claim count equals this section's facts
+  ok: coverage:network/stale: prose's stated source count equals the distinct citations its facts use
+  ok: coverage:network/unsupported: a section with no stated count holds no facts
+  ok: coverage:network/unsupported: an empty section states no source count
+  ok: coverage: summary's claim count equals the facts in the body
+  ok: coverage: summary's section count equals the sections in the body
+  ok: coverage: summary's source count equals the citations emitted
+  ok: coverage/documented: prose claim count equals this section's facts
+  ok: coverage/documented: prose's stated source count equals the distinct citations its facts use
+  ok: coverage/undocumented: prose claim count equals this section's facts
+  ok: coverage/undocumented: prose's stated source count equals the distinct citations its facts use
+  ok: coverage/stale: prose claim count equals this section's facts
+  ok: coverage/stale: prose's stated source count equals the distinct citations its facts use
+  ok: coverage/unsupported: prose claim count equals this section's facts
+  ok: coverage/unsupported: prose's stated source count equals the distinct citations its facts use
+
+PROSE VS FACTS: 166/166 checks passed
+PROSE VS FACTS: PASS — every stated count equals the payload it describes
