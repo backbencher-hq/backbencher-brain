@@ -35,6 +35,9 @@ import { applyCrossFileContainsRefusal } from "../src/ast/cross-file-contains-re
 import { applyReflexiveEdgeRefusal } from "../src/ast/reflexive-edge-refusal"
 import { applyOverrideSelfEdgeRefusal } from "../src/ast/override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "../src/ast/multi-lang-type-refusals"
+import { applyKotlinDecoratesAnnotationGuard } from "../src/ast/kotlin-decorates-annotation-guard"
+import { applyKotlinExternalDeclaration } from "../src/ast/kotlin-external-declaration"
+import { applyProductionToTestRebind } from "../src/ast/production-to-test-rebind"
 import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
 import { applyR1ScopingRefusal, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
 
@@ -105,6 +108,13 @@ total += report("reflexive edges", applyReflexiveEdgeRefusal(db as any, pid))
 total += report("override self-edge", applyOverrideSelfEdgeRefusal(db as any, pid, langs))
 total += report("super self-binding", applySuperSelfBindingRefusal(db as any, pid, langs))
 total += report("multi-lang type refusals", applyMultiLangTypeRefusals(db as any, pid))
+// AFTER the refusal, by design: the rebind acts on rows the refusal has already cleared.
+total += report("production-to-test rebind", applyProductionToTestRebind(db as any, pid))
+total += report("kotlin decorates-annotation", applyKotlinDecoratesAnnotationGuard(db as any, pid))
+// The language-scoped EXTERNAL declaration arms. They carry the bulk of a healthy by_design
+// bucket, and without them a re-posted store reads external = 0 — which is not "nothing is
+// external", it is "the pass that declares externality never ran".
+total += report("kotlin external declaration", applyKotlinExternalDeclaration(db as any, pid))
 total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
 
 if (apply) {
