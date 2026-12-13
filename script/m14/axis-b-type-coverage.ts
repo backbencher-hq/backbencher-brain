@@ -106,7 +106,13 @@ const STORES: Record<string, string | null> = {
   typescript: ".tmp-ts-lane/bb-data/projects/14458e3b109b975bf3601a82a4f378cedebb6aef/brain.db",
   go: ".tmp-go-whole/data/projects/a34162e6b12cabecb3e7286e0bce59652cbf1331/brain.db",
   // Located on disk and measured; all three were previously reported as absent.
-  javascript: ".tmp-js-lane/bb-react-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db",
+  // REPOINTED at the lane's request, with the corpus identity PROVEN rather than assumed:
+  // file-set diff 7,004 common / 4 rebuild-only / 0 fleet-only, and the four rebuild-only files are
+  // exactly the ones that TIMED OUT in the older store (ReactFlightClient, ReactFizzConfigDOM,
+  // ReactFizzServer, ReactFlightServer). computeDbFingerprint matched a fresh disk walk at
+  // 196ab64796dd2dda0f82bbe91badad28a36fc3e3. So this is the SAME corpus with a parse defect fixed,
+  // not a wider one, and the two stores' rates ARE comparable.
+  javascript: ".tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db",
   dart: ".tmp-dart/flutter/projects/701fe119f75be5a354d92d833b7c18df3eebbe5a/brain.db",
   rust: ".tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db",
   // A store NOW EXISTS for csharp (rebuilt by its owner from `.corpus2/newtonsoft` at commit
@@ -420,7 +426,7 @@ for (const c of cells) {
 }
 
 let T = { edges: 0, resolved: 0, external: 0, byDesign: 0, gap: 0 }
-const langGap: Array<{ lang: string; gap: number; cov: number }> = []
+const langGap: Array<{ lang: string; gap: number; cov: number; edges: number; resolved: number; external: number }> = []
 
 for (const lang of TOP15) {
   const list = byLang.get(lang)
@@ -435,7 +441,7 @@ for (const lang of TOP15) {
   const cov = internal ? (r / internal) * 100 : 0
 
   T.edges += e; T.resolved += r; T.external += x; T.byDesign += d; T.gap += g
-  langGap.push({ lang, gap: g, cov })
+  langGap.push({ lang, gap: g, cov, edges: e, resolved: r, external: x })
 
   const entry = reg?.languages?.[lang]
   const judged = entry?.judgedPopulation ?? entry?.resolved
@@ -462,7 +468,27 @@ for (const lang of TOP15) {
 console.log("")
 console.log("─".repeat(118))
 const internalAll = T.edges - T.external
-console.log(`  TOP-15      edges ${T.edges.toLocaleString()}  resolved ${T.resolved.toLocaleString()} (${pct(T.resolved, internalAll)}% of internal)`)
+// TWO RATIOS, BECAUSE THE SUBTRACTED ONE FLATTERS.
+//
+// `resolved / (edges - external)` sets every external row aside before dividing. That is defensible
+// on the merits — an external dependency is not the project's to resolve — but it is NOT the
+// coverage of the lane, and quoting it alone lets two very different stores share one number.
+//
+// The second-lanes instrument found this on clojure: 84.4% net against 54% raw, because 36% of that
+// population left the denominator before the division (commit 9e3469edd). Applying the same test here
+// shows the effect is large and UNEVEN:
+//
+//     java    37.5% raw vs 57.4% net   (34.6% of its edges are external)
+//     python  33.5% raw vs 49.2% net   (31.9%)
+//     r       36.5% raw vs 48.3% net   (24.5%)
+//     TOP-15  58.8% raw vs 67.5% net   (12.9%)
+//
+// Both are printed on the same line, RAW first, so neither can be read without the other.
+console.log(
+  `  TOP-15      edges ${T.edges.toLocaleString()}  resolved ${T.resolved.toLocaleString()}  ` +
+    `RAW ${pct(T.resolved, T.edges)}%  NET-of-external ${pct(T.resolved, internalAll)}%  ` +
+    `(external share ${pct(T.external, T.edges)}%)`,
+)
 console.log(`              external ${T.external.toLocaleString()}  by-design ${T.byDesign.toLocaleString()}  INTERNAL UNRESOLVED ${T.gap.toLocaleString()}`)
 console.log("")
 const contract = T.resolved + T.external + T.byDesign + T.gap
@@ -476,7 +502,14 @@ console.log("")
 langGap.sort((a, b) => a.cov - b.cov)
 console.log("  WORST INTERNAL COVERAGE FIRST — these are analyzer work, not measurement work:")
 for (const l of langGap.slice(0, 8)) {
-  console.log(`      ${l.lang.padEnd(11)} ${l.cov.toFixed(1).padStart(5)}% internal coverage, GAP ${l.gap.toLocaleString().padStart(8)}`)
+  // RAW first, then net. Sorting by the flattering number would reorder this list: java is 37.5%
+  // raw but 57.4% net, so the two rankings are not the same list.
+  const raw = l.edges > 0 ? (100 * l.resolved) / l.edges : 0
+  const extShare = l.edges > 0 ? (100 * l.external) / l.edges : 0
+  console.log(
+    `      ${l.lang.padEnd(11)} RAW ${raw.toFixed(1).padStart(5)}%  NET ${l.cov.toFixed(1).padStart(5)}%  ` +
+      `(external ${extShare.toFixed(1).padStart(4)}% of edges)  GAP ${l.gap.toLocaleString().padStart(8)}`,
+  )
 }
 console.log("")
 console.log("  A rate without its judged population is not a rate. The bracket on each language line")
