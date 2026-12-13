@@ -51,6 +51,20 @@ export enum SymbolKind {
    * as errors in files that neither side had touched in this merge.
    */
   Instance = "instance",
+  /**
+   * A CLASSIFICATION ANNOTATION — Kotlin `annotation class`, Java `@interface`, C# attribute class.
+   *
+   * A distinct kind is required, not a preference: an annotation is not a supertype a class can
+   * extend, and a `decorates` edge whose target is an annotation is the ONLY well-formed shape of
+   * that edge. Measured on the kotlin store before this kind existed: `annotation class` was stored
+   * as `class`, so a correct `@InternalApi` use and a wrong `@Role -> constructor` were
+   * INDISTINGUISHABLE by `symbol_type`, and a guard refusing a `decorates` edge to a non-annotation
+   * target could not be written at all.
+   *
+   * Appended last and string-valued, so no existing kind value changes and every consumer that
+   * branches on `class` keeps its current behaviour until a caller chooses to read the new kind.
+   */
+  Annotation = "annotation",
 }
 
 // ============================================================================

@@ -573,6 +573,13 @@ export namespace ASTEngine {
     // `contains` derivation. String-valued and appended last, so no
     // existing kind value changes.
     Instance = "instance",
+    /**
+     * A classification annotation (Kotlin `annotation class`, Java `@interface`, C# attribute
+     * class). Kept in LOCKSTEP with `src/ast/types.ts` — the two enums are duplicated declarations
+     * of one concept and tsc compares them structurally, so a member in one and not the other makes
+     * every `UniversalSymbol` unassignable across the boundary.
+     */
+    Annotation = "annotation",
   }
 
   export interface Parameter {

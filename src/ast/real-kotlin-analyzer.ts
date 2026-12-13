@@ -2309,9 +2309,28 @@ export class RealKotlinAnalyzer implements ASTEngine.LanguageAnalyzer {
       else if (modifiers[i] === "open") isOpen = true
     }
 
+    // ── `annotation class` IS A KIND, NOT A CLASS (kotlin lane, 2026-12-12) ──────────────────
+    //
+    // Measured defect this repairs. Grammar probe on the pinned wasm: `annotation class InternalApi`
+    // parses as `class_declaration` whose `modifiers` holds ONE `class_modifier` with text
+    // `annotation`. `extractModifiers` already collected that word — so the fact was present and
+    // simply not read when the kind was chosen, and every annotation class was published as `class`.
+    //
+    // Consequence, measured on the store: 1,416 kotlin symbols were `class`, ZERO were `annotation`,
+    // and `annotation class ExperimentalDatabaseMigrationApi / ExperimentalKeywordApi / InternalApi`
+    // (Annotations.kt:13/25/44) all read `class`. With the kind absent, a CORRECT `@InternalApi` use
+    // and a WRONG `@Role -> constructor` decoration were indistinguishable by `symbol_type`, so no
+    // guard could refuse the second without also refusing the first. The kind is the prerequisite.
+    //
+    // KIND ONLY. Nothing else about the symbol changes: same name, same range, same scope, same
+    // owner, same decorators, same metadata. `annotation` is also NOT added to
+    // `CONTAINER_TYPES_LOOKUP` (parallel-indexer.ts), deliberately: an annotation class is not a
+    // container a member is owned by, and a store whose containment changed shape would show it as
+    // an ownership diff rather than a kind diff — see the report for the before/after census.
+    const isAnnotationClass = modifiers.includes("annotation")
     const symbol: ASTEngine.UniversalSymbol = {
       name: className,
-      kind: ASTEngine.SymbolKind.Class,
+      kind: isAnnotationClass ? ASTEngine.SymbolKind.Annotation : ASTEngine.SymbolKind.Class,
       range: this.symbolRange(node),
       // Scope = package + enclosing types, EXCLUDING this class's own name,
       // so a class is never a container of itself.
