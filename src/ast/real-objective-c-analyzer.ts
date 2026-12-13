@@ -561,7 +561,23 @@ export class RealObjectiveCAnalyzer implements ASTEngine.LanguageAnalyzer {
               isObjCImport: true,
               isObjCModuleImport: true,
               isImport: true,
-              isSystem: false,
+              // --- A CLANG MODULE IS NOT A QUOTED INCLUDE, AND `isSystem: false` SAID IT WAS -----
+              //
+              // `isSystem` answers ONE question: does this dependency live on a SYSTEM search path
+              // (angle brackets / a module map) rather than beside the importing file (quotes)?
+              // A clang module — `@import AFNetworking;` — is answered by clang's own module cache and
+              // its search paths; the source has no file to point at, and there is no `"AFNetworking.h"`
+              // in the importing directory by construction.
+              //
+              // The first version wrote `isSystem: false`, so every module import was published as a
+              // QUOTED include. MEASURED on afnetworking: `@import AFNetworking` then reads as a quoted
+              // include naming a file that does not exist, and an oracle checking "does this quoted
+              // include resolve?" counts it UNRESOLVED — a false defect manufactured by one boolean.
+              //
+              // The analyzer's own `part_of` branch for this same construct already carries the typed
+              // distinction (`isObjCModuleImport: true`); the flag here was simply the one that had not
+              // been asked the question.
+              isSystem: true,
               module: modName,
               fileLevel: true,
             },

@@ -136,6 +136,46 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.14 THE FIRST P3 ORACLE IN THIS WORKSTREAM — objective-c, adjudicated by clang (2026-12-13)
+
+Nine of the ten lanes have **no oracle**, because the toolchains do not exist on this machine (`solc`,
+`clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc`, `scalac` all absent — `S2-25`). Objective-c does:
+`clang 18.1.3` is installed and is the lane's plan-specified oracle. So this is the only lane where a
+**wrong-rate** — criterion 7 of DONE — can exist today, and it is the only P3 evidence in the workstream.
+
+```
+script/second-lanes/objc-oracle.sh <corpus-root>/bb_tests/repositories/afnetworking 60
+  header claims        154   (of 154 extracted)
+  resolved (quoted)     83
+  external (system)     71
+  UNRESOLVED (quoted)    0
+  contract: 154 = 83 + 71 + 0 -> CLOSES
+```
+
+**It found a real defect, and the defect was one boolean.** The `module_import` branch (`@import
+AFNetworking;`) wrote `isSystem: false`, so every clang module was published as a **quoted include** —
+and a quoted include names a file, so the oracle counted it unresolved. The flag answers one question:
+does this dependency live on a SYSTEM search path or beside the importing file? A clang module is
+answered by clang's own module cache; it has no file by construction. Now `isSystem: true`; **6 rows moved
+from unresolved to external**.
+
+**Three false-positive classes were found in the ORACLE, not the analyzer** — the discipline that matters:
+
+| gate/oracle flaw | what the corpus said |
+|---|---|
+| extractor took any row flagged `isObjCImport` | each `#import` is published 3× (imports + references twin + part_of), and only `imports` carries `isSystem` — so system headers counted twice, once wrongly as *quoted*. 456 claims reduced to **154 real ones**. |
+| `part_of` targets counted as headers | `part_of` names the FRAMEWORK (`Foundation`), not a header path |
+| include resolved only from `dirname(importer)` | `#import "AFAppDotNetAPIClient.h"` names a file in a **sibling** directory on Xcode's search path — 44 "unresolved" were the oracle manufacturing defects. Fixed to search the corpus include path: **44 → 0**. |
+
+**Falsifier:** reinstating `isSystem: false` makes the oracle report **6 unresolved**; restored, **0**.
+
+**What this does and does not establish.** It is a REAL differential on the header-dependency class — the
+one edge family `clang -fsyntax-only` can adjudicate without a call graph. It is not a wrong-rate over the
+whole lane: `clang` cannot confirm a `calls` edge points at the right declaration, and the control arm
+reports that it does **not** parse `Example/main.m` (a partial corpus), so the floor is deliberately
+unused. 154 decided rows is also **below the plan's 500** — so criterion 7 is met in *kind* and not yet in
+*denominator*.
+
 ### 1.13 A FLEET-WIDE KEY DIVERGENCE, found from solidity's GAP — ESCALATED, NOT FIXED (2026-12-13)
 
 Working solidity's 1,414 unexplained rows, the first thing to open was the largest part of it: **1,243
@@ -584,6 +624,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-32` | objective-c | **`module_import` wrote `isSystem: false`** for a clang module, publishing `@import AFNetworking;` as a QUOTED include that names no file. One boolean manufactured 6 false defects. | A | **FIXED (code)** — `isSystem: true`; oracle 44 unresolved → **0**, falsifier reinstates 6 |
+| `S2-33` | objective-c | **The workstream's only P3 oracle exists** (`objc-oracle.sh`, clang 18.1.3). 154 decided header claims, 0 unresolved, contract closes. | B | **DONE IN KIND, NOT IN DENOMINATOR** — 154 < the plan's 500, and clang cannot adjudicate `calls`; the control arm does not parse `Example/main.m`, so no floor is claimed |
 | `S2-30` | **FLEET (escalated)** | **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
 | `S2-31` | solidity | The remaining unexplained classes after S2-30: `imports` 1,065 (fixed in code by S2-5, awaiting re-index), `uses` 79, `references` 45, `extends` 45. | A | BLOCKED on S2-15 (lock) and S2-30 (escalation) |
 | `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
