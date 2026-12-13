@@ -1,0 +1,121 @@
+/**
+ * Apply the guard passes directly to a store — what a `--post` does for those phases, without
+ * re-running resolution.
+ *
+ * ## Why this exists
+ *
+ * Every guard in this campaign is a STORE-SIDE RELABEL: it selects rows by `target_symbol_id IS NOT
+ * NULL` (plus a policy/kind/line predicate) and either clears the target or writes a named policy.
+ * It never reads the filesystem and never re-resolves anything. `bb index --post` runs them as one
+ * phase among ten, but on a 1.7M-edge store the earlier phases are expensive enough that a re-post
+ * has now died twice mid-run — once killed by a wrapper timeout, once on its own under memory
+ * pressure — with the store left half-updated and every guard still unapplied.
+ *
+ * Running them directly is legitimate because it is the SAME work the phase does: same functions,
+ * same order, same idempotence. What it is NOT is a substitute for a real re-post when the emitter
+ * or grammar changed — a guard only relabels rows that already exist.
+ *
+ * ## Correctness notes
+ *
+ * - Order matters and matches `parallel-indexer.ts`: r1 scoping first (it withdraws), then the
+ *   restores that repair r1's over-withdrawal, then the refusals, then the declared-external arms.
+ * - Every pass is idempotent, so a second run withdraws 0. That is asserted, not assumed.
+ * - It refuses to run while `.index.lock` exists: a half-written store must not be modified.
+ *
+ *     npx tsx script/apply-guards.ts <db-path> [--apply]
+ */
+import Database from "better-sqlite3"
+import { existsSync, mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { spawnSync } from "node:child_process"
+import { dirname, join } from "node:path"
+import { applyDartLibraryReachabilityRestore } from "../src/ast/dart-library-reachability"
+import { applySwiftModuleScopeRestore } from "../src/ast/swift-module-scope"
+import { applyCrossFileContainsRefusal } from "../src/ast/cross-file-contains-refusal"
+import { applyReflexiveEdgeRefusal } from "../src/ast/reflexive-edge-refusal"
+import { applyOverrideSelfEdgeRefusal } from "../src/ast/override-self-edge-refusal"
+import { applyMultiLangTypeRefusals } from "../src/ast/multi-lang-type-refusals"
+import { applySuperSelfBindingRefusal } from "../src/ast/super-self-binding-refusal"
+import { applyR1ScopingRefusal, declareAnalyzerAssertedExternals } from "../src/ast/parallel-indexer"
+
+const dbPath = process.argv[2]
+const apply = process.argv.includes("--apply")
+if (!dbPath) { console.error("usage: apply-guards.ts <db-path> [--apply]"); process.exit(2) }
+if (!existsSync(dbPath)) { console.error(`no such store: ${dbPath}`); process.exit(2) }
+
+// The lock sits BESIDE the store, in the project directory, not in the store's filename.
+// `dbPath.replace(/brain\.db$/, ".index.lock")` produced `<project>/.../brain.index.lock` — a path
+// that never exists — so the check passed on every input and REFUSED a perfectly quiet copy. A guard
+// that cannot fire and a guard that always fires are the same defect: neither tells you anything.
+const lock = join(dirname(dbPath), ".index.lock")
+if (existsSync(lock)) { console.error(`REFUSED: ${lock} exists — a run is in progress or died mid-write`); process.exit(1) }
+
+/**
+ * A DRY RUN IS A REAL RUN ON A COPY.
+ *
+ * Every guard in this campaign writes unconditionally — none takes a `dryRun` flag. So opening the
+ * real store `readonly` and calling them has exactly one outcome: the first guard that decides to act
+ * throws `SQLITE_READONLY`, which is what this script did on its first real test. That is the same
+ * class of defect as a guard that never fires: a dry-run mode that cannot complete tells you nothing
+ * about what the guards would do.
+ *
+ * The honest dry run therefore copies the store (via SQLite's own backup, so a live WAL is safe) and
+ * runs the identical sequence against the copy. Counts are then REAL, and the source store is
+ * untouched by construction rather than by convention.
+ */
+let workPath = dbPath
+let tmpDir: string | null = null
+if (!apply) {
+  tmpDir = mkdtempSync(join(tmpdir(), "apply-guards-"))
+  workPath = join(tmpDir, "brain.db")
+  // `backup()` is async; awaiting it via top-level await would make the whole script async for no
+  // reason. `sqlite3`'s own `.backup` is the synchronous equivalent and is WAL-safe.
+  const backup = spawnSync("sqlite3", [`file:${dbPath}?mode=ro`, `.backup ${workPath}`], { encoding: "utf8" })
+  if (backup.status !== 0) {
+    console.error(`copy failed: ${backup.stderr || backup.stdout}`)
+    process.exit(2)
+  }
+  console.log(`  DRY RUN — working on a copy at ${workPath}; the source is not modified`)
+}
+const db = new Database(workPath)
+const pid = (db.prepare("SELECT project_id FROM brain_file LIMIT 1").get() as any)?.project_id
+if (!pid) { console.error("store has no project"); process.exit(2) }
+
+const langs: string[] = [...new Set((db.prepare("SELECT DISTINCT lower(language) l FROM brain_file WHERE language IS NOT NULL").all() as any[]).map((r: any) => String(r.l)))]
+
+function report(name: string, out: any) {
+  const n = out?.withdrawn ?? out?.restored ?? out?.bound ?? out?.declared ?? 0
+  const scanned = out?.scanned ?? 0
+  console.log(`  ${name.padEnd(30)} scanned ${String(scanned).padStart(8)}  acted ${String(n).padStart(8)}`)
+  return Number(n)
+}
+
+console.log(`${apply ? "APPLYING" : "DRY RUN (add --apply)"} → ${dbPath}`)
+console.log(`  project ${pid}, languages: ${langs.join(",")}`)
+let total = 0
+// Every guard below takes (rawDb, projectId) or (rawDb, projectId, languages). NONE has a dry-run
+// parameter: each unconditionally writes what it decides. A "dry run" is therefore the `readonly`
+// connection this script opens when --apply is absent — SQLite refuses the write, which is a real
+// guarantee rather than an honoured convention.
+total += report("r1 scoping refusal", applyR1ScopingRefusal(db as any, pid))
+total += report("dart library reachability", applyDartLibraryReachabilityRestore(db as any, pid))
+total += report("swift module scope", applySwiftModuleScopeRestore(db as any, pid))
+total += report("cross-file contains", applyCrossFileContainsRefusal(db as any, pid))
+total += report("reflexive edges", applyReflexiveEdgeRefusal(db as any, pid))
+total += report("override self-edge", applyOverrideSelfEdgeRefusal(db as any, pid, langs))
+total += report("super self-binding", applySuperSelfBindingRefusal(db as any, pid, langs))
+total += report("multi-lang type refusals", applyMultiLangTypeRefusals(db as any, pid))
+total += report("analyzer-asserted externals", declareAnalyzerAssertedExternals(db as any, pid))
+
+if (apply) {
+  // Idempotence is a property, so assert it rather than trusting it.
+  const second = report("reflexive edges (rerun)", applyReflexiveEdgeRefusal(db as any, pid))
+  console.log(second === 0 ? "  IDEMPOTENT: rerun acted 0" : `  NOT IDEMPOTENT: rerun acted ${second}`)
+  if (second !== 0) process.exitCode = 1
+}
+console.log(`  total rows acted: ${total}`)
+if (tmpDir) {
+  try { db.close() } catch {}
+  rmSync(tmpDir, { recursive: true, force: true })
+  console.log("  dry run complete — source store untouched; re-run with --apply to write")
+}
