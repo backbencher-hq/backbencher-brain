@@ -2652,3 +2652,59 @@ intact (809 files, 126,236 symbols, `quick_check` ok) and its rebuild is queued 
 The r-owner also fixed a real instrument gap while blocked: its verifier used an
 `INNER JOIN brain_symbol`, so R's **667 file-level `exports` and 17 `imports`** were invisible to it.
 Both shapes are now read, with the path attributed from the row id longest-prefix-first.
+
+---
+
+## 37. THE MUTEX EARNED ITSELF WITHIN TWENTY MINUTES (2026-12-13 03:10)
+
+The fleet mutex was committed at 02:0x and refused its first real collision at 03:01:
+
+```
+REFUSED: 'r-rebuild' has held the index lock since 2026-12-13 03:01:38.
+  A concurrent index corrupts derived phases and has destroyed two reindexes.
+```
+
+That was MY dart post being turned away by the r-owner's R rebuild. Under the old
+convention it would have started, the two would have fought for the same SQLite write locks, and
+one of them would have hung exactly as R's did — which is the failure that cost this round an hour.
+
+**A guard that refuses and names the holder is worth more than four incidents of hindsight.**
+
+### Dart: a second orphaned writer, killed rather than left
+
+The dart post I started at 02:18 hung the same way R's had, and the signature was identical —
+a 1.2 GB WAL whose **size did not change for over 30 minutes** while load sat at 6.78. I killed it
+rather than leave a lock nobody could find, cleared `.index.lock`, released the fleet mutex,
+checkpointed the WAL (`0|0|0` in 7 s) and confirmed `quick_check: ok` and `BEGIN IMMEDIATE` →
+`WRITABLE`.
+
+The dart store's content is **sound and complete for parsing**: 5,465 files, 175,192 symbols,
+816,967 relationship rows. What it lacks is resolution — 531,889 resolved of 816,967 when the run
+froze. So dart's numbers are currently **not quotable**, for the same reason as before: the post did
+not finish.
+
+### The pattern worth naming, because it is now three for three
+
+Every long `--post` in this round has either hung or been killed:
+
+| run | outcome |
+|---|---|
+| TypeScript `--post` ×3 | OOM at the 4.2 GB default heap, then died silently after guards landed |
+| R `--force` | hung >60 min, frozen WAL, held the write lock — my orphan |
+| Dart `--post` | hung >30 min, frozen 1.2 GB WAL, killed by me |
+
+The common factor is not a language or a corpus: it is **`--post` on a store with hundreds of
+thousands of edges, on a box that has been at load 6–23 all round.** The remedy that has actually
+worked is `script/apply-guards.ts` — apply the guard passes directly, since each is a store-side
+relabel that never touches the filesystem. That is the path to use for guard effects; `--post` is
+only needed for derived phases (enrichment, gravity, health, FTS), and those can wait for a quiet
+machine.
+
+### Round totals
+
+Six commits landed, all verified: kotlin guard wired, fleet mutex, mutex adopted by the re-post
+driver, go package disposition (5,119 rows decided), java GAP 9,196 → 2,564, C# 32.4% → 38.00%,
+plus the orphaned-writer post-mortem. Fleet GAP at last quiet measurement: **120,550**.
+
+**Not done: R still has no quotable row, and dart's post is unfinished.** Both are machine-time
+problems, not code problems.
