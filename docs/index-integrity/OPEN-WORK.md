@@ -3175,8 +3175,16 @@ The lane's own evidence is decisive and I did not need to trade a fourth attempt
   `466,012 + 21,778 + 239,599 + 27,915 = 755,304` PASS, 63.5% internal
 - what is absent is health, taint, integrity, FTS — **none of which feeds the census**
 
-So dart is quotable at 63.5% with the explicit statement that health/gravity/FTS answers from that
-store are **unavailable rather than wrong**.
+So dart is quotable at 63.5% with the explicit statement that **health, taint, integrity and FTS**
+answers from that store are **unavailable rather than wrong**.
+
+**CORRECTION, and the dart lane caught it:** my first version of the sentence above said
+"health/**gravity**/FTS". Gravity is NOT missing — it completed in that same run (24,647 ms) and
+`brain_symbol.gravity_score` is populated for **175,192 of 175,192** symbols (avg 21.4352), verified
+directly. I had propagated an over-broad claim exactly the way the lane's own earlier "enrichment
+failed" propagated — from one absent artefact to a family. **Gravity and embeddings are usable from
+this store; health, taint, integrity and FTS are not.** That distinction is the difference between
+a lane trusting a good artefact and rewriting a script to recompute one it already has.
 
 ### Three examples of one rule, now all mechanical
 
