@@ -402,3 +402,94 @@ Three lanes lost runs to `dist/` rebuilds and one to a mutex bypass of mine. Bot
 
 I rebuilt `dist/` myself under the lock at 05:59 so no lane had to time it. That is the pattern:
 **the Lead owns builds and sequencing; lanes own their language.**
+
+---
+
+## ROUND 3 — WHAT HAPPENED, AND THE ONE FINDING THAT NEEDS ATTENTION (2026-12-13 11:30)
+
+### Fleet, measured on a free mutex
+
+```
+TOP-15  4,083,309 edges = 2,413,332 resolved + 526,293 external + 1,020,728 by_design + 122,956 GAP
+        contract PASSES
+```
+
+| language | edges | resolved | cov | GAP | own wrong-rate |
+|---|---:|---:|---:|---:|---:|
+| typescript | 1,717,408 | 1,427,621 | 87.7% | 6,947 | 0.000% |
+| java | 804,824 | 302,072 | 57.4% | **2,564** | 0.001% |
+| dart | 454,075 | 225,405 | 51.0% | 29,811 | 3.840% |
+| go | 314,300 | 94,427 | 36.3% | 13,897 | 1.005% |
+| javascript | 302,761 | 48,812 | 18.9% | 27,871 | 4.613% |
+| kotlin | 147,951 | 101,256 | 82.4% | 5,699 | 0.000% |
+| c | 110,346 | 93,794 | 88.8% | 7,662 | 0.066% |
+| csharp | 108,258 | 41,141 | 39.5% | 10,893 | 0.003% |
+| cpp | 33,652 | 27,139 | 82.0% | 3,547 | 0.140% |
+| rust | 27,799 | 20,731 | 86.3% | 3,255 | 0.020% |
+| swift | 19,784 | **11,532** | **64.9%** | 1,399 | 2.010% |
+| ruby | 16,396 | 8,450 | 52.7% | 5,539 | 0.931% |
+| r | 11,391 | 4,157 | 48.3% | 2,406 | **0.558%** |
+| python | 9,227 | 3,090 | 49.2% | 1,064 | 0.230% |
+| elixir | 5,137 | 3,705 | 89.8% | 402 | 0.100% |
+
+### The guards are now IN the stores, not just in the code
+
+This round I applied `apply-guards.ts --apply` to seven stores under the fleet mutex. Every one was
+idempotent on rerun (asserted, not assumed):
+
+| store | rows acted | notable |
+|---|---:|---|
+| typescript | 163,961 | 38,936 multi-lang + 65 reflexive |
+| java | 385 | 2 reflexive + 106 multi-lang |
+| swift | 4,686 | **4,651 module-scope restores → coverage 38.9% → 64.9%** |
+| c | 76 | 21 reflexive + 53 multi-lang |
+| kotlin | 466 | 405 reflexive + 61 multi-lang |
+| ruby | 10 | 4 reflexive + 6 multi-lang |
+
+**Swift's jump is the round's clearest win and it is legitimate**: `swift-module-scope` restored
+4,621 bindings that `applyR1ScopingRefusal` had withdrawn on a JS/Python import-reachability premise
+that does not hold for Swift's module semantics. Coverage 38.9% → **64.9%**, GAP unchanged at 1,399
+because the restored rows were re-binds of already-GAP-classified rows.
+
+### THE FINDING THAT NEEDS ATTENTION: the production→test guard may be over-refusing
+
+TypeScript's multi-lang pass withdrew **38,936 rows**. I verified the refusal is real — 0 retain a
+target, and all carry the reason code. But I then asked a harder question the guard does not ask
+itself, and the answer is uncomfortable:
+
+```
+refused rows with a target name:            38,936
+  exactly ONE production declaration exists  -> 1,304  REBINDABLE
+  MULTIPLE production declarations exist     -> 36,762  ambiguous
+  no production declaration                  ->   870  correctly refused
+```
+
+**796 of 865 distinct refused names have a production declaration somewhere in the project.** Examples:
+`$clear`, `$reveal`, `map`, `keys` are each declared in production (e.g. `mainThreadDiagnostics.ts`,
+`extHost.protocol.ts`) AND in a test file. The guard refuses because the row's *bound* target happened
+to be the test copy — but a production declaration of that name existed and was the better answer.
+
+**This is not necessarily wrong.** The guard refuses the BINDING, not the name, and binding the test
+copy of `$clear` is genuinely incorrect. But the campaign's own standard — from the Kotlin lane's
+`refused-field-vs-method-rebind` work — is that a correct refusal should be followed by a **rebind to
+the production candidate where one is unambiguous**. That work recovered 1,220 rows on exactly this
+pattern and was recorded as a win.
+
+**1,304 rows have exactly one production declaration and are rebindable today.** The other 36,762 are
+ambiguous by name and cannot be rebound without a real resolution pass.
+
+**Recommendation: this is next round's first work item, not a defect to paper over.** The guard is
+correct to refuse; it is incomplete because it stops at refusal.
+
+### Where the campaign actually stands
+
+- **All 15 languages have a quotable row.** That precondition was met this round and it had been
+  missing since round 1.
+- **12 of 15 are QUOTABLE in the registry**; R is `RECORDED-NOT-QUOTABLE` (its store is partial) and
+  TypeScript is `POPULATION-NOT-QUOTED` pending a full re-measure.
+- **No language meets all ten criteria.** Kotlin remains closest at 9 of 10 — criterion 5 blocked on
+  5 `decorates` rows needing an analyzer kind mapping that is written but not yet in a store.
+- **The three largest GAPs are three different problems**: dart 29,811 (corpus boundary; widening
+  measured −66.7% on same-population rows), javascript 27,871 (artifact of twice-damaged stores;
+  recovery proven), go 13,897 (5,119 now carry a named disposition, awaiting a store re-post).
+- **81 commits unpushed.**
