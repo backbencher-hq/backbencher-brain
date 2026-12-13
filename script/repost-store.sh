@@ -56,6 +56,26 @@ echo "  BB_DATA_DIR=$DATA_DIR"
 echo "  log=$LOG"
 ! : > "$LOG"
 
+# ── MEMORY: THE DEFAULT HEAP IS 4.2 GB AND THE LARGEST STORE NEEDS MORE ────────────────────────
+#
+# The TypeScript re-post (1,717,413 edges) died three ways before this script existed:
+#   1. killed by `timeout` at 50 minutes with the store unchanged
+#   2. killed by `| tail` masking the exit code, so failure read as success
+#   3. FATAL ERROR: Ineffective mark-compacts near heap limit — JavaScript heap out of memory
+#      at 4,091 MB, which is Node's default ceiling on this host (measured: 4,288 MB).
+#
+# The guards themselves COMPLETED on the third run — `reflexive edges: withdrew 65 of 65`,
+# `multi-lang type refusals: withdrew 3406` — and the abort came later, in a derived phase. So the
+# work landed and the process died after it, which is the worst combination to observe from outside:
+# the log ends in a core dump while the store is actually correct.
+#
+# The fix is one flag. `NODE_OPTIONS` is honoured by the `bin/bb` shebang process, so the heap can be
+# raised without editing the binary.
+: "${BB_HEAP_MB:=12288}"
+export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=${BB_HEAP_MB}"
+echo "  heap ceiling raised to ${BB_HEAP_MB} MB (default is ~4,288 MB and the largest store OOMs there)"
+
+
 BB_DATA_DIR="$DATA_DIR" nice -n 10 "$HERE/bin/bb" index "$CORPUS" --post >>"$LOG" 2>&1
 code=$?
 echo "EXIT=$code" >> "$LOG"
