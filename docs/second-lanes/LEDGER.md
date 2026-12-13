@@ -136,6 +136,36 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.27 DONE AUDIT — 0 of 10 lanes meet all seven criteria, and the gap is two decisions (2026-12-13)
+
+The plan defines DONE as seven criteria SIMULTANEOUSLY per lane. Sixteen rounds of lane work have produced
+a lot of evidence and no lane that meets the definition, so the lead audited all ten against it:
+**[DONE-AUDIT.md](./DONE-AUDIT.md)**.
+
+The result, stated plainly: **0 of 10 lanes are DONE.**
+
+| criterion | lanes meeting it |
+|---|---|
+| 1 contract closes on a lead re-run | 9 (not php/erlang/lua/julia — no stores) |
+| 2 coverage printed with every excluded file reasoned | 4 saturated; julia and scala UNSATURATED |
+| 3 UNEXPLAINED = 0 or every row named | **0 named in full** — solidity 1,163, scala 4,666 open |
+| 4 wrong-rate ≥500 decided, 3 control arms | **1** — objective-c, 0/867 |
+| 5 no regex added | **10** |
+| 6 a mutant that fails when reverted | 5 lanes where a fix landed |
+| 7 page matches the code | 8 |
+
+**Criterion 4 is the binding constraint and it is not a coding problem.** Nine lanes have no oracle because
+`solc`, `clj-kondo`, `erlc`, `php`, `luac`, `julia`, `protoc`, `scalac` are not installed (`S2-25`). A
+wrong-rate needs a tool that knows the language better than the analyzer; it cannot be manufactured.
+
+**A number in my own first draft of the audit was wrong.** I wrote protobuf's unexplained as **1** — the GAP
+after `S2-43`'s projection was applied to a copy — and the live store says **4**. That is the same error this
+workstream exists to catch, made in the document that audits for it. Corrected, and the correction is
+recorded in the audit itself rather than silently.
+
+**The achievable ceiling without owner decisions is six of seven criteria on all ten lanes.** The two
+decisions are `S2-30` (external key) and the oracle question; neither is mine to make.
+
 ### 1.26 LUA'S PAGE NOW DECLARES THE POLICY ITS CODE WRITES (2026-12-13)
 
 `docs/analyzers/lua.md` documented `uses` as "the binding it denotes is written nowhere (§6)" — true before
