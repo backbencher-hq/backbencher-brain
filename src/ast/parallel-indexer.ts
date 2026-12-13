@@ -26,6 +26,7 @@ import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refu
 import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
+import { applyProductionToTestRebind } from "./production-to-test-rebind"
 import { applyJsSameFilePreference } from "./js-same-file-preference"
 import { applyJsImportProvableRebind } from "./js-import-provable-rebind"
 import { applyDartLibraryReachabilityRestore } from "./dart-library-reachability"
@@ -13324,6 +13325,41 @@ export async function runPostProcessing(
         }
       } catch (mlrErr: any) {
         log.warn("multi-lang type refusals failed", { error: mlrErr?.message })
+      }
+      // ── A CORRECT REFUSAL IS NOT A COMPLETE OUTCOME ─────────────────────────────────────────
+      //
+      // `applyMultiLangTypeRefusals` withdraws any edge whose target is a declaration in a TEST
+      // file, and the verdict is right about the BINDING. But it refuses and stops: on the
+      // TypeScript store it withdrew 38,936 rows in one pass.
+      //
+      // Asking the question it does not ask — was there a better candidate? — gives 1,304 rows
+      // where EXACTLY ONE production declaration of the same name exists. 796 of 865 distinct
+      // refused names have a production declaration somewhere; `$clear`, `$reveal`, `map`, `keys`
+      // are each declared in production (`mainThreadDiagnostics.ts`, `extHost.protocol.ts`) AND in
+      // a test file. The guard refused because the row's bound target happened to be the test copy.
+      //
+      // The kotlin, rust and java lanes each built exactly this pass for exactly this shape, and
+      // recovered 2,703 rows between them that a refusal alone would have discarded. The kotlin
+      // header states the ordering rule: "This runs BEFORE the refusal... Run the other way round,
+      // the refusal withdraws the recoverable rows along with the unrecoverable ones."
+      //
+      // HERE THE ORDER IS INVERTED, and that is the point of the difference: this pass needs the
+      // refusal to have run first, because the refusal is what clears `target_symbol_id` and writes
+      // the policy that identifies a refused row. Running it first would see nothing.
+      //
+      // ONLY UNAMBIGUOUS ROWS MOVE. 33,462 rows have several production candidates and stay
+      // refused — rebinding those would be the arbitrary pick among peers this campaign exists to
+      // remove — and 799 have none. Both counts are reported rather than folded into a total.
+      try {
+        const ptr = applyProductionToTestRebind(rawDb as any, projectId)
+        if (ptr.rebound > 0) {
+          _log.log(
+            `        production-to-test rebind: recovered ${ptr.rebound} of ${ptr.scanned} refused ` +
+              `(kept ambiguous ${ptr.keptAmbiguous}, no production candidate ${ptr.keptNoCandidate})`,
+          )
+        }
+      } catch (ptrErr: any) {
+        log.warn("production-to-test rebind failed", { error: ptrErr?.message })
       }
       // TYPESCRIPT i13 SCOPING REFUSAL. A TypeScript module is CLOSED: a cross-file reference is
       // legal only if the source file can REACH the target's module - by importing it, by
