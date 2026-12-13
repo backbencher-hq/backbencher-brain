@@ -147,7 +147,24 @@ const child = spawnSync(cmd, [...prefix, gate.script, ...passthrough], {
   cwd: ROOT,
   stdio: "inherit",
   timeout: 30 * 60_000,
-  env: { ...process.env },
+  // ── PIN THE DATA DIR, OR A GATE DIES ON THE READ-ONLY HOME ─────────────────
+  // 27 m13 gates call `indexProjectParallel` and never set `BB_DATA_DIR`, so they
+  // default to `~/.bb` and try to write there. In a sandbox `HOME` is read-only
+  // (SYS-018), so they die with `EROFS: mkdir '/home/<user>/.bb/projects/<id>'` and
+  // surface as a Bun stack trace — indistinguishable from a real gate failure.
+  //
+  // Measured: `bun run script/m13/verify-health-integrity.ts` unpinned -> exit 1
+  // with that EROFS; the SAME command with BB_DATA_DIR pinned -> 19/19 VERIFIED,
+  // exit 0. Two more sampled the same way (verify-edit-atomicity, verify-doc-modes):
+  // exit 1 -> exit 0.
+  //
+  // This is the right chokepoint because every gate goes through here. A caller who
+  // deliberately wants another store still wins: an explicit BB_DATA_DIR in the
+  // environment is respected, and only an UNSET one is defaulted.
+  env: {
+    ...process.env,
+    BB_DATA_DIR: process.env.BB_DATA_DIR ?? path.join(ROOT, ".bbdata-gate-runner"),
+  },
 })
 
 if (child.error) {
