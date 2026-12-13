@@ -41,15 +41,41 @@ case "${1:-}" in
       echo "  If that process is gone, run: script/index-lock.sh status  then remove $LOCK by hand." >&2
       exit 1
     fi
+    # ── OWNERSHIP TOKEN ────────────────────────────────────────────────────────────────────────
+    #
+    # The lock is a directory, so ACQUISITION is race-free. That alone does not make OWNERSHIP safe:
+    # on 2026-12-13 a second lane took the mutex at 04:33:44 while R's rebuild was still running and
+    # still growing its WAL, because `release <label>` compared a textual label and the departing
+    # lane's label no longer matched. A mutex that can be taken from a live holder is worse than no
+    # mutex, because the collision then LOOKS coordinated.
+    #
+    # So acquisition mints a random token, prints it, and release REQUIRES it. A lane that cannot
+    # present the token is refused — which is the only way to distinguish "I am the owner leaving"
+    # from "someone else's lock happens to have my label".
+    token=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
     echo "$label" > "$LOCK/holder"
+    echo "$token" > "$LOCK/token"
     date '+%Y-%m-%d %H:%M:%S' > "$LOCK/since"
     echo "lock acquired by '${label}'"
+    echo "TOKEN=$token"
+    echo "  release with: script/index-lock.sh release ${label} ${token}"
     ;;
   release)
     label="${2:-}"
+    token="${3:-}"
     holder=$(cat "$LOCK/holder" 2>/dev/null || echo "")
+    held_token=$(cat "$LOCK/token" 2>/dev/null || echo "")
     if [ -z "$holder" ]; then echo "no lock held"; exit 0; fi
-    if [ -n "$label" ] && [ "$label" != "$holder" ]; then
+    # A token, when the lock has one, is authoritative: it cannot be guessed and cannot survive a
+    # hand-over. A lock from before this change has no token file and falls back to the label.
+    if [ -n "$held_token" ]; then
+      if [ "$token" != "$held_token" ]; then
+        echo "REFUSED: the lock is held by '${holder}' and you did not present its token." >&2
+        echo "  A live holder still owns this lock. Do not force it: a stolen mutex makes a" >&2
+        echo "  collision look coordinated. Wait, or check 'script/index-lock.sh status'." >&2
+        exit 1
+      fi
+    elif [ -n "$label" ] && [ "$label" != "$holder" ]; then
       echo "REFUSED: lock is held by '${holder}', not '${label}'" >&2; exit 1
     fi
     rm -rf "$LOCK"; echo "lock released (was '${holder}')"
