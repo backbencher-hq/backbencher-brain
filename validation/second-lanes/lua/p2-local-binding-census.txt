@@ -1,0 +1,2 @@
+plenary.nvim: 113 files · uses stamped terminal-local-binding 2172 · unstamped 363
+  (store-free measurement of the S2-40 fix; the store A/B is still queued behind the fleet lock)

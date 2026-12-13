@@ -136,6 +136,23 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.40 LUA'S FIX IS MEASURED ACROSS ITS CORPUS — 85.7% of reads now carry a disposition (2026-12-13)
+
+`S2-40` has had a falsifier since round 21 but no corpus measurement, because its store A/B keeps landing
+behind the fleet lock. A store-free run over the whole lane answers the question that matters:
+
+```
+plenary.nvim: 113 files · uses stamped terminal-local-binding 2,172 · unstamped 363
+```
+
+**2,172 of 2,535 `uses` rows (85.7%) now name a disposition** where before none did — and the 363 unstamped
+are the correct remainder, because they are reads of names the frame could not prove are local. That is
+`R3` working as intended: a refusal with a named policy is finished work, and a row with no policy is the
+bug. The 363 are the population a later pass would have to look at.
+
+This is **not** the store A/B. It is a corpus measurement of the analyzer's own output, and it is labelled
+that way in the evidence file rather than in the ledger's store-backed columns.
+
 ### 1.39 SOLIDITY'S LAST UNEXAMINED ROW NAMED — `abi` is a NAMESPACE, not a value (2026-12-13)
 
 The single row left in solidity's "still unexamined" column was `uses -> "abi"` at
