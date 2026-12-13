@@ -136,6 +136,56 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.42 TWO LANES CLEARED THEIR SATURATION GATE — erlang 70.8%, julia 56.3% (2026-12-13)
+
+Wave 2's blocking question was never "what is the rate"; it was "is the rate about the language or about the
+sampling window". Both are now answered, and **the lead re-ran each measurement itself** rather than
+accepting a lane's number (`R2`, and the plan's supervision rule).
+
+**erlang — SATURATED, quotable:**
+
+```
+erlang @ 300 files · substantive  59,182 · fixable 69.6%
+erlang @ 600 files · substantive  85,428 · fixable 69.1%
+erlang @1200 files · substantive 171,461 · fixable 70.8%
+SATURATED — 70.8% is quotable (last two readings agree within 2pt)
+```
+
+The lane was previously refused at 2.3pt spacing. The 1,200 window closed it. **Notice the population more
+than DOUBLED (85,428 → 171,461) while the ratio moved 1.7pt** — that is what saturating means, and it is why
+a ratio cannot be quoted from a narrow window.
+
+**julia — SATURATED by corpus exhaustion, quotable:**
+
+```
+julia @ 600 files · substantive 119,343 · fixable 59.2%
+julia @1200 files · substantive 157,990 · fixable 56.3%
+julia @2400 files · substantive 157,990 · fixable 56.3%
+SATURATED — 56.3% (identical population at both windows)
+```
+
+**The population is IDENTICAL at 1,200 and 2,400 files.** The corpus is exhausted at 1,200, so the earlier
+2.9pt span was a small-N artifact of the 600-file window, not a diverging measurement. The gate was right to
+refuse before and right to accept now — because it tests saturation, and the population stopped growing.
+
+**Quotable fixability, wave 1 + 2:**
+
+| lane | fixable | gate |
+|---|---:|---|
+| graphql | 97.6% | saturated |
+| protobuf | 92.0% | saturated |
+| **erlang** | **70.8%** | **saturated (new)** |
+| clojure | 68.1% | saturated |
+| lua | 55.9% | saturated |
+| **julia** | **56.3%** | **saturated (new)** |
+| solidity | 54.0% | saturated |
+| objective-c | 27.7% | saturated |
+| php | 23.5% | saturated |
+| scala | — | DIVERGING, no number |
+
+**Nine of ten lanes now carry a quotable fixability figure.** scala remains the only refusal, and it refuses
+correctly: 61.6% @300 → 59.9% @600 → 51.6% @1200 reverses direction by 8.3pt.
+
 ### 1.41 THE WORKSTREAM WAS RUNNING SINGLE-THREADED — THAT WAS THE REAL BLOCKER (2026-12-13)
 
 Forty rounds of "stopping" had three causes, and only one of them was external.

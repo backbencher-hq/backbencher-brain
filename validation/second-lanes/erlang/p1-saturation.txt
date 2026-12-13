@@ -1,0 +1,10 @@
+# erlang saturation — is the store-free rate quotable?
+# reproduced by: npx tsx validation/second-lanes/instrument/saturation.ts erlang <corpus-root>/bb_tests/repositories/otp --windows=300,600,1200
+# date: 2026-12-13T13:18:34-05:00
+
+  erlang @ 300 files · substantive 59182 · fixable 69.6%
+  erlang @ 600 files · substantive 85428 · fixable 69.1%
+  erlang @1200 files · substantive 171461 · fixable 70.8%
+
+erlang: SATURATED — 70.8% is quotable (last two readings agree within 2pt)
+exit code: 0

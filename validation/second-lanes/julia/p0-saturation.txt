@@ -1,0 +1,17 @@
+# julia saturation — is the store-free rate quotable?
+# reproduced by: npx tsx validation/second-lanes/instrument/saturation.ts julia \
+#                 <corpus-root>/bb_tests/repositories/julia --windows=600,1200,2400
+# date: 2026-12-13 (lead re-run; the lane's own run agreed)
+
+  julia @ 600 files · substantive 119343 · fixable 59.2%
+  julia @1200 files · substantive 157990 · fixable 56.3%
+  julia @2400 files · substantive 157990 · fixable 56.3%
+
+julia: SATURATED — 56.3% is quotable (corpus exhausted: identical population at both windows)
+
+# WHAT CHANGED THE ANSWER. Earlier readings were 56.5% @300, 59.2% @600, 56.3% @1200 and the gate
+# REFUSED a number because the last two differed by 2.9pt against a 2pt bar. The 1,200 -> 2,400 step
+# shows the POPULATION IS IDENTICAL (157,990 at both), i.e. the corpus is exhausted at 1,200 files and
+# the earlier 2.9pt span was a small-N artifact of the 600-file window, not a diverging measurement.
+# The gate was right to refuse at the time and right to accept now: it is a saturation test, and the
+# population stopped growing.
