@@ -1,0 +1,18 @@
+absent targets 23143
+  PHP BUILTIN (should be external)   1362  5.9%
+  other / project-shaped             8698  37.6%
+  structural classes of the "other" mass:
+    binding-sep-claim-key     10964
+    bare-name-absent           8698
+    namespace-qualified        2119
+  sample of the BARE-NAME class (the only fixable one):
+    .phpstorm.meta.php calls -> override
+    .phpstorm.meta.php calls -> map
+    services_loader.php calls -> services
+    openid.php calls -> getMessage
+    openid.php instantiates -> OpenID_RelyingParty
+    openid.php calls -> prepare
+    openid.php calls -> getAuthorizeURL
+    openid.php instantiates -> OpenID_Message
+    openid.php references -> Throwable
+    Advisor.php imports -> Throwable

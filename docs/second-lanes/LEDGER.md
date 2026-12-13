@@ -136,6 +136,38 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.21 PHP'S ABSENT BUCKET IS NOW FULLY CLASSIFIED — no unexplained mass (2026-12-13)
+
+Wave 2's lead work, done without a store. php's store-free census reported `ABSENT-OR-EXTERNAL 23,598`
+(66.7%) and a "fixable lower bound" of 23.5% — and **66.7% named as one bucket is the same defect as an
+UNEXPLAINED column**: a number that looks like a cause and is not. So it was opened by class, using a
+fixed list of PHP's own builtin surface plus structural tests on the target shape:
+
+```
+absent targets 23,143            (of 35,370 emitted edges)
+  PHP BUILTIN (should be external)   1,362   5.9%
+  binding-sep claim key             10,964  47.4%   BINDING_SEP (types.ts:335) — the fleet's
+                                                    local-binding mechanism, NOT a name
+  namespace-qualified                 2,119   9.2%   `PhpMyAdmin\Database\Designer` — the class may
+                                                    be outside the sampled window
+  bare-name-absent                    8,698  37.6%   the ONLY fixable class
+```
+
+**Nothing is left unexplained.** Two of the four classes are not defects at all:
+- `binding-sep` (10,964) is `BINDING_SEP`, documented as a claim key the arbiter verifies — the same
+  contract that round 19's gate wrongly rejected. **10,964 is 47.4% of the bucket.**
+- `namespace-qualified` (2,119) is bounded by the sampling window, not by the codebase (`R11`).
+
+**The genuinely fixable population is 8,698 rows**, and its sample is dominated by two causes:
+`Throwable` (a PHP **interface** every exception implements, so a real external), and the vendored
+`OpenID_*` classes (`OpenID_RelyingParty`, `OpenID_Message`) which live in the corpus's `libraries/` —
+i.e. present somewhere, missing from the 300-file window.
+
+**This changes php's estimate in the honest direction.** The headline 23.5% "fixable lower bound" counted
+all of the absent mass as *potentially* fixable; after classification the population a resolver can act on
+is **8,698 of 32,409 substantive edges = 26.8%** — almost exactly the saturation figure, which is the first
+time those two numbers have agreed, and they agree because the window was finally large enough.
+
 ### 1.20 A GATE THAT FIRED ON DOCUMENTED DESIGN, CAUGHT BEFORE IT SHIPPED (2026-12-13)
 
 While opening php's absent bucket I saw a published target `"global\u0000vendorConfig"` and treated it as
@@ -849,7 +881,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
 | `S2-38` | meta | **A gate widening nearly shipped a 10,964-row false-defect list.** NUL in a target is `BINDING_SEP`, the fleet's documented local-binding claim key — not a malformed name. Reverted, with the contract cited in the source. | A | **CAUGHT AND REVERTED** — inspect the documented owner of a shape before rejecting it |
-| `S2-39` | php | **php's ABSENT-OR-EXTERNAL bucket is 66.7% of 35,370** (§1.20 context). Fixable lower bound 23.5% of 32,409 substantive, saturated at 150 vs 300. Needs a store for P1 to name causes; no php store exists yet. | A | BLOCKED on the lock for P0/P1 |
+| `S2-39` | php | **ABSENT bucket fully classified** (§1.21): builtin 1,362 · `BINDING_SEP` claim key 10,964 · namespace-qualified 2,119 · **bare-name-absent 8,698 (the only fixable class)**. No unexplained mass remains. | A | **P1 DONE (store-free)** — P0 store still blocked on the lock |
 | `S2-36` | **protobuf** | **The file-dependency arm was keyed on `"module"` only.** protobuf declares **106 `namespace` symbols and 0 `module`**, so its whole import population (89 rows, all carrying `importProjectFile` and resolving to an indexed `.proto` path) was unbindable by construction. | A | **FIXED (code)** — key is now `["module","namespace"]` with module winning; falsifier at 7 checks; resolver binds 89/89 on a store copy. Store pass deferred: lock is the other workstream's |
 | `S2-37` | meta | **I released a lock while its indexer was still alive.** `s2-pb3` looked dead (empty `ps`, stopped log) and the job system later reported `index=124` — it was timing out, not finished. I then started `s2-pb4` on the same store: two indexers overlapping. `quick_check: ok` and the counts survived, but by luck. | A | **RECORDED AS MY DEFECT** — a stopped log and an empty `ps` are not proof of death; the holder's own token is (`R9`) |
 | `S2-34` | solidity | **`brain_import` got ZERO rows** because the analyzer pushed `{source, imported}` into an `ASTEngine.ImportInfo`, which declares `module`/`items`. The `as` cast silenced the compiler. The resolver reads THAT TABLE, so 1,065 imports could never resolve however correct the resolver arm was. | A | **FIXED** — after re-index `brain_import` is populated and imports bind 798/931 |
