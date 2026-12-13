@@ -269,3 +269,72 @@ Three lanes refuted me with evidence and every one was right:
   `script/apply-guards.ts`, which applies guard passes directly with no index run at all.
 - **No language meets all ten criteria.** Kotlin is closest at 9 of 10, blocked on a store that
   predates its own kind mapping.
+
+---
+
+## ROUND 2 CLOSE — 2026-12-13 04:50
+
+### Committed this round (14), every one verified
+
+| commit | what |
+|---|---|
+| `053765eab` | Kotlin `decorates`-annotation guard **wired** — was written, falsified, had no call site |
+| `88708b37c` | Fleet index mutex (atomic `mkdir`) |
+| `258ecd374` | re-post driver adopts the mutex |
+| `0ac02a696` | **Go in-module package disposition** — 5,119 rows decided instead of prose |
+| `b5f802e77` | (java) file-level emission path gap — 9,196 → 2,564 |
+| `323c1e220` | (csharp) external arm blind to file-level rows — 32.4% → 38.00% |
+| `4846feaa2` | §36 the orphaned writer was my own uncollected job |
+| `b268d1c29` | §39 `--post` cannot fill an empty table, and I said it could |
+| `663a282e5` | §40 R's blocker undiagnosed; five identical failures |
+| `4b5e4cd76` | §41 **`--force` destroyed R's 24,959 relationships — my doing** |
+| `9626f0288` | §42 the mutex was bypassed |
+| `986f508cc` | **mutex release now requires an acquisition token** |
+
+### Fleet, last quiet measurement
+
+```
+4,071,918 edges = 2,569,450 resolved + 515,378 external + 866,540 by_design + 120,550 GAP
+internal coverage 72.2%           contract PASSES
+```
+
+GAP across the campaign: **174,986 → 120,550**. Dart reached **63.4%** coverage from corpus
+widening alone (51.0% before), with its post incomplete at phase 8/10.
+
+### The four corrections lanes made to me, all with evidence
+
+1. **kotlin** — my ordering hypothesis for production→test failures was wrong. The real cause is
+   `multi-lang-type-refusals.ts:122`, whose kind list omits `contains` and `decorates`. It *tested*
+   my one-line fix instead of implementing it; it would have been a no-op.
+2. **r** — my `--post` advice was wrong: relationship INSERTs exist only in the parse phase
+   (`parallel-indexer.ts:5902`), so `--post` on an empty table runs 11 phases, prints ✓, exits 0 and
+   leaves 0 rows.
+3. **r** — a held lock is not evidence its holder is alive, and it refused an unlabelled release that
+   would have deleted another lane's lock.
+4. **r** — its own checker restated the by-design policy rule as `LIKE 'refused-%'`, so a
+   `terminal-local-binding` row fell into GAP. It fixed it by importing `gapSql()` and deleted the
+   duplicate checker. Fourth instrument wrong before the store was.
+
+### The failure that matters most: I destroyed R's data
+
+`brain_index_status` records `total_relationships = 24,959` from R's last good run. The table holds
+**0**. My `--force` ran its wipe step and died before `storeResults` wrote anything back — and I chose
+`--force` because I believed the store was already empty, when it was empty because an earlier
+`--force` of mine had wiped it.
+
+**`--force` is not a repair tool.** Its wipe precedes anything that can fail, so on a store whose parse
+is intact and whose relationships are merely missing, it converts a missing derive into missing
+everything. `--post` is correct — and the r-owner was right that it cannot help once the table is
+empty. The mistake was reaching for `--force` at all, on a store I had not measured first.
+
+R's rebuild is **in flight right now** — WAL grew 168,952 → 74,852,192 bytes over 65 minutes with no
+freeze, the first R run all night that visibly works. A run in flight is not a measurement.
+
+### What is still not done
+
+- **No language meets all ten criteria.** Kotlin is closest at 9 of 10, blocked on a store that
+  predates its own kind mapping.
+- **R has no quotable row.** Rebuild in flight.
+- **Dart's post is incomplete** — `external` is 0 because that arm never ran; GAP is 49,693 on a 1.66×
+  larger population (rate improved, absolute count rose).
+- **The mutex token fix needs adoption** by `repost-store.sh`'s trap, which still passes only a label.
