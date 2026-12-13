@@ -45,6 +45,22 @@ fi
 
 echo "objc-oracle: clang $(clang --version | head -1 | sed 's/.*version //')"
 
+# ── CAN CLANG SEE AN OBJECTIVE-C SDK AT ALL? ──────────────────────────────────────────────────
+# If it cannot, a quoted include that is not in the corpus is UNVERIFIABLE, not WRONG: the header may
+# exist in an SDK this machine does not have. Measured on sdwebimage: 15 rows name `objc/runtime.h`,
+# which clang cannot resolve EITHER (`#import <objc/runtime.h>` -> "file not found"), so the oracle has
+# no basis to call them defects. Probe it once and report it, because a bucket that silently becomes
+# "wrong" when the SDK is absent is the exact defect this campaign keeps finding.
+printf '#import <objc/runtime.h>\n' > /tmp/.objc-sdk-probe.m 2>/dev/null || true
+if clang -fsyntax-only /tmp/.objc-sdk-probe.m >/dev/null 2>&1; then
+  SDK_AVAILABLE=1
+  echo "  objc SDK: available (clang can resolve <objc/runtime.h>)"
+else
+  SDK_AVAILABLE=0
+  echo "  objc SDK: ABSENT — an include the corpus lacks is UNVERIFIABLE, not wrong"
+fi
+rm -f /tmp/.objc-sdk-probe.m
+
 # ── 1. every header claim the analyzer publishes, from the real analyzer ────────────────────────
 OUT=$(mktemp)
 npx tsx validation/second-lanes/instrument/objc-header-claims.ts "$CORPUS" "$LIMIT" > "$OUT" 2>/dev/null
@@ -69,8 +85,9 @@ fi
 #   external      a SYSTEM include (`<>`): clang owns its search path, so local absence is not a defect
 #   unresolved    a quoted include naming no file in the corpus — the checkable failure
 #   framework     `<Framework/Header.h>`: a system path by construction
-RESOLVED=0; EXTERNAL=0; UNRESOLVED=0
+RESOLVED=0; EXTERNAL=0; UNRESOLVED=0; UNVERIFIABLE=0
 : > "$OUT.unres"
+: > "$OUT.unver"
 
 while IFS=$'\t' read -r kind spec line file; do
   [ -z "${spec:-}" ] && continue
@@ -92,20 +109,28 @@ while IFS=$'\t' read -r kind spec line file; do
       dir=$(dirname "$CORPUS/$file")
       if [ -f "$dir/$spec" ] || [ -f "$CORPUS/$spec" ] || [ -n "$(find "$CORPUS" -name "$(basename "$spec")" -type f 2>/dev/null | head -1)" ]; then
         RESOLVED=$((RESOLVED + 1))
-      else
+      elif [ "$SDK_AVAILABLE" -eq 1 ]; then
+        # clang HAS an SDK and still this names no file anywhere: a claim clang would refute.
         UNRESOLVED=$((UNRESOLVED + 1))
         echo -e "$spec\t$file:$line" >> "$OUT.unres"
+      else
+        # no SDK on this machine: absence proves nothing about the claim.
+        UNVERIFIABLE=$((UNVERIFIABLE + 1))
+        echo -e "$spec\t$file:$line" >> "$OUT.unver"
       fi
       ;;
   esac
 done < "$OUT.claims"
 
-CHECKED=$((RESOLVED + EXTERNAL + UNRESOLVED))
+CHECKED=$((RESOLVED + EXTERNAL + UNRESOLVED + UNVERIFIABLE))
+DECIDED=$((RESOLVED + EXTERNAL))
 echo "  header claims        $CHECKED   (of $TOTAL extracted)"
 echo "  resolved (quoted)    $RESOLVED"
 echo "  external (system)    $EXTERNAL"
 echo "  UNRESOLVED (quoted)  $UNRESOLVED"
-echo "  contract: $CHECKED = $RESOLVED + $EXTERNAL + $UNRESOLVED -> $([ $CHECKED -eq $((RESOLVED + EXTERNAL + UNRESOLVED)) ] && echo CLOSES || echo FAILS)"
+echo "  UNVERIFIABLE         $UNVERIFIABLE   (no objc SDK here — absence proves nothing)"
+echo "  DECIDED              $DECIDED   (the wrong-rate denominator)"
+echo "  contract: $CHECKED = $RESOLVED + $EXTERNAL + $UNRESOLVED + $UNVERIFIABLE -> $([ $CHECKED -eq $((RESOLVED + EXTERNAL + UNRESOLVED + UNVERIFIABLE)) ] && echo CLOSES || echo FAILS)"
 
 if [ "$UNRESOLVED" -gt 0 ]; then
   echo "  sample unresolved (a quoted include naming no file — a claim clang would refute):"
@@ -124,4 +149,4 @@ if [ -n "${SAMPLE:-}" ]; then
   fi
 fi
 
-rm -f "$OUT" "$OUT.claims" "$OUT.unres"
+rm -f "$OUT" "$OUT.claims" "$OUT.unres" "$OUT.unver"

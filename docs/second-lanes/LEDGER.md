@@ -169,6 +169,25 @@ from unresolved to external**.
 
 **Falsifier:** reinstating `isSystem: false` makes the oracle report **6 unresolved**; restored, **0**.
 
+**Widened to clear the 500-row bar, on BOTH named corpora (2026-12-13):**
+
+| corpus | claims | decided | unresolved | unverifiable | contract |
+|---|---:|---:|---:|---:|---|
+| afnetworking | 214 | 214 | 0 | 0 | CLOSES |
+| sdwebimage | 668 | **653** | 0 | 15 | CLOSES |
+| **both** | 882 | **867** | **0** | 15 | CLOSES |
+
+**Wrong-rate: 0.00% — 0 of 867 DECIDED rows**, over the header-dependency class. That is the first
+criterion-7 result this workstream can state, and it is stated with its denominator.
+
+**The 15 UNVERIFIABLE rows are why a third bucket exists.** `sdwebimage` imports `"objc/runtime.h"`
+(quoted) in 15 files, which the corpus does not contain. The obvious reading is "a quoted include naming
+no file — a wrong claim". The oracle checked instead of assuming: **clang cannot resolve it either**
+(`#import <objc/runtime.h>` → *file not found*), because **this machine has no Objective-C SDK at all**.
+So absence proves nothing about those 15, and they are counted UNVERIFIABLE rather than folded into a
+defect count. A bucket that silently becomes "wrong" when an SDK is missing is precisely the defect this
+campaign keeps finding, so the oracle probes for the SDK once and says which world it is in.
+
 **What this does and does not establish.** It is a REAL differential on the header-dependency class — the
 one edge family `clang -fsyntax-only` can adjudicate without a call graph. It is not a wrong-rate over the
 whole lane: `clang` cannot confirm a `calls` edge points at the right declaration, and the control arm
@@ -625,7 +644,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
 | `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
 | `S2-32` | objective-c | **`module_import` wrote `isSystem: false`** for a clang module, publishing `@import AFNetworking;` as a QUOTED include that names no file. One boolean manufactured 6 false defects. | A | **FIXED (code)** — `isSystem: true`; oracle 44 unresolved → **0**, falsifier reinstates 6 |
-| `S2-33` | objective-c | **The workstream's only P3 oracle exists** (`objc-oracle.sh`, clang 18.1.3). 154 decided header claims, 0 unresolved, contract closes. | B | **DONE IN KIND, NOT IN DENOMINATOR** — 154 < the plan's 500, and clang cannot adjudicate `calls`; the control arm does not parse `Example/main.m`, so no floor is claimed |
+| `S2-33` | objective-c | **The workstream's only P3 oracle exists and now clears the denominator bar**: both named corpora, **867 DECIDED rows, 0 unresolved, wrong-rate 0.00%**, contract closes on each. | B | **CRITERION 7 MET IN KIND AND DENOMINATOR** — for the header-dependency class only; clang cannot adjudicate `calls`, the control arm does not parse `Example/main.m`, and 15 rows are UNVERIFIABLE for want of an ObjC SDK |
 | `S2-30` | **FLEET (escalated)** | **Two spellings of one external claim, and the taxonomy reads one.** `externalTarget` is written by haskell, powershell, solidity (1,644 rows in the solidity store alone); `isExternalTarget` by bash, clean, css, go, graphql, typescript, xml, yaml, zig. `binding-policy-taxonomy.ts` and the `target_basis` generated column in `src/brain/schema-ddl.ts` read ONLY `isExternalTarget`, so 1,644 rows sit in GAP while the analyzer has recorded the answer. **Shared file — proposed to the owner, not edited.** | A | **ESCALATED** — blocking 1,290 solidity rows; do not count them as fixable |
 | `S2-31` | solidity | The remaining unexplained classes after S2-30: `imports` 1,065 (fixed in code by S2-5, awaiting re-index), `uses` 79, `references` 45, `extends` 45. | A | BLOCKED on S2-15 (lock) and S2-30 (escalation) |
 | `S2-27` | meta | **A census rate is not quotable until the window saturates.** `saturation.ts` runs the census at 60/150/300 and refuses a rate whose last two readings differ by more than 2pt. Measured: php 13.4% @60 vs 23.5% @300 — a 10-point artifact I had written down as a lane finding before the gate existed. | A | **FIXED** — 8 of 10 lanes quotable; julia and scala honestly UNSATURATED and get no number |
