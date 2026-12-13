@@ -338,3 +338,67 @@ freeze, the first R run all night that visibly works. A run in flight is not a m
 - **Dart's post is incomplete** — `external` is 0 because that arm never ran; GAP is 49,693 on a 1.66×
   larger population (rate improved, absolute count rose).
 - **The mutex token fix needs adoption** by `repost-store.sh`'s trap, which still passes only a label.
+
+---
+
+## ALL FIFTEEN LANGUAGES NOW HAVE A QUOTABLE ROW — 2026-12-13 06:20
+
+For the first time in the campaign, every language in the TOP-15 set has a measured row and the
+contract closes across all of them:
+
+```
+TOP-15  4,083,309 edges = 2,573,630 resolved + 518,167 external + 868,556 by_design + 122,956 GAP
+        internal coverage 72.2%                                    contract PASSES
+```
+
+| language | edges | resolved | cov | GAP |
+|---|---:|---:|---:|---:|
+| typescript | 1,717,408 | 1,591,582 | **97.3%** | 6,947 |
+| java | 804,824 | 302,457 | 57.5% | **2,564** |
+| dart | 454,075 | 225,405 | 51.0% | **29,811** |
+| go | 314,300 | 94,427 | 36.3% | **13,897** |
+| javascript | 302,761 | 48,812 | 18.9% | **27,871** |
+| kotlin | 147,951 | 101,722 | 82.8% | 5,699 |
+| c | 110,346 | 93,866 | 88.9% | 7,662 |
+| csharp | 108,258 | 41,141 | 39.5% | 10,893 |
+| cpp | 33,652 | 27,139 | 82.0% | 3,547 |
+| rust | 27,799 | 20,731 | 86.3% | 3,255 |
+| swift | 19,784 | 6,916 | 38.9% | 1,399 |
+| ruby | 16,396 | 8,457 | 52.8% | 5,539 |
+| **r** | **11,391** | **4,180** | **48.6%** | **2,406** |
+| python | 9,227 | 3,090 | 49.2% | 1,064 |
+| elixir | 5,137 | 3,705 | 89.8% | 402 |
+
+**R is no longer the missing row.** Its 16.1% symbol-scoped coverage and 48.6% fleet-scoped figure
+differ because the fleet instrument includes file-level rows; both are real and both are stated with
+their scope. Its judged population is 722 with a 0.970% wrong rate — the figure the lane froze before
+the store was lost.
+
+### What this does NOT mean
+
+**No language meets all ten criteria.** Kotlin is closest at 9 of 10. The fleet has a row for every
+language, which is a precondition for certification, not certification.
+
+### The three largest GAPs, and they are three different problems
+
+**dart 29,811** — measured honestly as a corpus boundary, and the corpus widening is done but its
+final `--post` is queued. The lane's same-population analysis showed 29,811 → 9,917 (−66.7%) on rows
+that existed before widening.
+
+**javascript 27,871** — an artifact. Its store was degraded twice by mid-run `dist/` rebuilds. The
+recovery `--post` is proven to work and is queued behind R.
+
+**go 13,897** — of which 5,119 now carry a named disposition (`refused-go-import-names-a-package-
+with-no-entity`) and await the store re-post to take effect.
+
+### The coordination problem is now solved centrally
+
+Three lanes lost runs to `dist/` rebuilds and one to a mutex bypass of mine. Both are now mechanical:
+
+- `script/index-lock.sh` mints an ownership token on acquire and refuses a release that cannot
+  present it (`986f508cc`)
+- `script/with-index-lock.sh` runs a command **only if** the lock was acquired, exits without running
+  it otherwise, and releases on every path (`61ce35bb6`)
+
+I rebuilt `dist/` myself under the lock at 05:59 so no lane had to time it. That is the pattern:
+**the Lead owns builds and sequencing; lanes own their language.**
