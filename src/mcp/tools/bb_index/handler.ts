@@ -128,7 +128,7 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         const { runPostProcessing } = await import("../../../ast/parallel-indexer")
         try {
             const post = await runPostProcessing(projectId as any, { logger: { log: () => {}, write: () => {} } })
-            return textResult(JSON.stringify({ mode: "post", path: projectRelative(projectPath, raw), phases: post.phases, totalMs: post.totalMs, integrityHealth: post.integrityHealth }, null, 2))
+            return textResult(JSON.stringify({ mode: "post", path: projectRelative(projectPath, raw), phases: post.phases, totalMs: post.totalMs, integrityHealth: post.integrityHealth, repairedEdges: post.repairedEdges, unresolvedAfterResolve: post.unresolvedAfterResolve }, null, 2))
         } catch (e: any) {
             return textResult(`bb_index mode=post failed: ${e?.message}`, true)
         }

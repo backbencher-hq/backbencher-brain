@@ -1,0 +1,179 @@
+SWEEP 3 — bb_index round-2 sweep, second pass (campaign gate 5)
+Date: 2026-12-13 · node v24.24.0 · dist verified fresh (verify-dist-freshness.ts) before every run
+Fixtures: validation/tools/bb_index/** only. SampleApp never touched. No reindex of any shared store.
+Environment: /proc/loadavg recorded per batch (4–15 during this pass).
+
+PRE-EXISTING GATE: BB INDEX: PASS — was 51 checks on entry, 57 after this pass, exit 0.
+  LEDGER: PASS (273 rows, exit 0) · REGEX POLICY: PASS · TOOL DOCS: PASS --only bb_index
+  npx tsc --noEmit: this lane's files 0 errors.
+
+================================================================================
+1 · THE RECONCILE PASS — does a plain `bb index` actually backfill embeddings?
+================================================================================
+CLAIM under test (src/setup/doctor.ts:369): "run bb index — its embedding reconcile pass
+backfills the configured model (best-effort, resumes on the next run; bb health reports
+BACKFILL PENDING until complete)."
+
+MEASURED on a 12-symbol fixture with a live configured provider (nvidia/nemotron-3.5-embed-8b):
+
+  cold index                       coverage 12/12
+  delete 5 of 12 vectors           coverage  7/12   (the "lost coverage" state)
+  PLAIN `bb index` (unchanged tree)  -> "embeddings: 5 of 12 symbol(s) have no vector yet under
+                                         nvidia/nemotron-3.5-embed-8b; backfilling (existing
+                                         vectors kept)…  ✓ re-embedded 5/5 pending symbols"
+                                      coverage  7 -> 12   ** BACKFILLED, claim HOLDS
+  repeat: empty the table entirely   coverage  0 -> 12   ** resumes and converges
+
+So the documented remedy is TRUE for the CLI. That is the item-1 measurement and it is GREEN.
+
+BUT the same pass is NOT reachable through the tool the descriptor and bb_health point at:
+  bb_index {mode:"dir"}   on the same store: candidates:0, outcome:"no-op", coverage 7 -> 7
+  bb_index {mode:"file"}  : unchanged, coverage 7 -> 7
+  bb_index {mode:"post"}  : coverage 7 -> 7
+  bb_health {refresh:true}: coverage 2 -> 2
+  CLI `bb index --post`   : coverage 0 -> 0
+  CLI `bb index`          : coverage 0 -> 4   ** the ONLY mechanism that backfills
+
+ROOT CAUSE: `reconcileEmbeddingModel` is called from `cmdIndex` in src/cli/index.ts:507, i.e.
+only on the full CLI index path. It is not part of `runPostProcessing` and is not called by any
+bb_index handler branch. The post pass's 11 phases contain no embedding phase; its `vectorBlobs`
+phase calls `backfillEmbeddingBlobs`, which selects `WHERE embedding_blob IS NULL` FROM
+brain_semantic_embedding — it can only fill the blob form of a vector that already EXISTS, never
+create a missing one.
+
+=> FILE AS IDX-024. The defect is in the ADVICE, not the backfill: three remediation strings in
+   src/brain/brain-index-health.ts told the caller to use bb_index mode=post for exactly this
+   finding, and following that instruction changes coverage by 0. Corrected to name the mechanism
+   that works (a plain `bb index` run) and to state that post does not embed.
+
+================================================================================
+2 · WHAT `--force` ACTUALLY DESTROYS — before/after row diff
+================================================================================
+Method: content fingerprint of every fact table before and after, with DECLARED volatile columns
+and nested JSON time keys normalised. Two independent fixtures.
+
+  15-file fixture:            files 15->15 · symbols 30->30 · relationships 60->60 ·
+                              imports 0->0 · embeddings 30->30        LOST: nothing
+  120-file / 960-symbol:      files 120->120 · symbols 960->960 · relationships 2640->2640 ·
+                              imports 0->0 · embeddings 960->960      LOST: nothing
+
+Relationship IDENTITY is byte-identical across --force (diff of
+`id|type|source_symbol_id|target_symbol_id` for all 2640 rows: 0 lines changed). Repeat --force
+runs are stable. `brain_index_status` settles to one row.
+
+FINDING: on these fixtures --force loses NOTHING and re-creates EVERYTHING. The descriptor's
+warning ("the full re-parse, not the required first step") is not understated here. The 24,959-
+relationship loss recorded elsewhere did not reproduce; no defect filed for it, and this is the
+measurement that says so.
+
+INSTRUMENT NOTE (corrected, not reported as data): the first run of this probe reported
+`brain_relationship: CONTENT differs` across a --force that had preserved every relationship
+identity. The diff was `metadata`'s own `inferredAt`/`inputVersions` — a column-NAME volatile
+test cannot see time keys inside JSON. Fixed by normalising them. This is IDX-004's lesson and
+the fourth instrument bug this lane has had to withdraw.
+
+================================================================================
+3 · `mode=post` SEMANTICS
+================================================================================
+(a) a FILE path is REFUSED BY NAME:
+    "mode=post: /…/src/top.ts is a file — mode=post re-derives the phases of the PROJECT, so
+     `path` must be the project root or a directory inside it (pass the project path or ".")."
+(b) a NESTED DIRECTORY inside the project is ACCEPTED: {"path":"src/deep/nested","mode":"post"}
+    -> 11 phase rows, totalMs 311, integrityHealth 100.
+(c) THE REPORT MUST SAY THE PHASES RAN, AND A NO-OP MUST BE DISTINGUISHABLE FROM A REPAIR:
+    ** THIS WAS THE DEFECT. ** Induce staleness (detach every target_symbol_id), run post -> 4
+    edges repaired and the store is clean; run post again on the clean store -> the two answers
+    were IDENTICAL in every field a caller can read:
+        repair: {phases:11, totalMs:310, integrityHealth:100}
+        no-op : {phases:11, totalMs:309, integrityHealth:100}
+    Only `totalMs` differed, by 1 ms of noise. The repair counts existed but every arm fed them to
+    `_log.log`, and the handler passes a SILENT logger to protect JSON-RPC framing — so on the MCP
+    door the evidence was discarded.
+    => FILE AS IDX-023 and FIX: count bound edges at the phase BOUNDARY (one derivation from the
+       store, not a sum of arm counters that can double-count), publish `repairedEdges` and
+       `unresolvedAfterResolve` on the post answer.
+    AFTER: repair -> {"repairedEdges":4,"unresolvedAfterResolve":0}; no-op -> {"repairedEdges":0,
+           "unresolvedAfterResolve":0}. The two states are now distinguishable.
+
+================================================================================
+4 · PARTIAL FAILURE HONESTY, AND RECOVERY
+================================================================================
+Make src/b.ts unreadable (chmod 000) after editing it, then dir-mode reindex:
+  {"outcome":"partial","errors":1,
+   "errorDetail":[{"file":"src/b.ts","error":"EACCES: permission denied, open '/…/src/b.ts'"}],
+   "candidates":2,"processed":1,"deleted":0,"unchanged":0,"declined":0,"skipped":0}
+
+  outcome = partial (§ correct), errorDetail names the file (§ correct), and the file path is
+  PROJECT-RELATIVE — IDX-021's derivation working on the error surface.
+
+  ACCOUNTING: candidates(2) = processed+deleted+unchanged+declined+skipped(1) + errors(1). It
+  balances once `errors` counts as a bucket, so no candidate silently disappears.
+
+  RECOVERY (the defect this item is aimed at — a file that stays broken silently):
+    RUN 2, still chmod 000 -> candidates:1, errors:1, outcome:"partial"  (still a candidate)
+    RUN 3, chmod 644       -> candidates:1, processed:1, errors:0, outcome:"indexed"
+                              stored symbol okB3 present
+    mode=file behaves identically: broken -> partial/EACCES; repaired -> indexed, symbol stored.
+
+  FINDING: partial failure is honest AND self-healing. Nothing stays silently broken.
+
+================================================================================
+5 · GATE 4 — RED BEFORE GREEN, THREE MUTANTS, AND ONE THAT CAUGHT MY OWN GATE
+================================================================================
+M14 (revert IDX-023 — drop the repair counts from the post answer)
+    RED:  python3 work/mutate.py apply M14-post-no-repair-count
+          -> gate exit **1**, 3 FAIL:
+             "a post that repaired edges REPORTS the number it repaired — induced=8 reported=undefined"
+             "…reports what REMAINS unbound — remaining=undefined store=0"
+             "a post with NOTHING to do reports repairedEdges:0 — repairedEdges=undefined"
+    `induced=8` is the NON-VACUITY PROOF: a real repair happened and the answer could not say so.
+    GREEN: restore -> exit **0**, 51/51.
+
+M15 (revert IDX-024 — restore the false `mode:"post"` embedding advice)
+    THE FIRST VERSION OF THIS MUTANT STAYED GREEN, and that is recorded rather than hidden: my
+    mutant still contained the words "bb index" and "does NOT embed", so a substring assertion
+    was satisfied by text that was still the defect. Rewritten as an exact pre-fix revert.
+    THE SECOND RED WAS ALSO GREEN, for a second reason: the gate emptied the store, so it only
+    ever exercised the ZERO-coverage arm, while the mutant was planted in the PARTIAL-coverage
+    arm (`pct < 50`) — a branch the gate never ran. Fixed by selecting the partial arm
+    explicitly (leave a strict subset of vectors) and restoring coverage before it.
+    RED (final): exit **1**, 2 FAIL —
+      "the PARTIAL-coverage remediation also names `bb index`, not mode=post —
+       [ARM=partial][Embedding Coverage] status=warn pct=33.3"
+    GREEN: restore -> exit **0**, 57/57 (3 zero-arm + 3 partial-arm assertions).
+
+  This is the thirtieth-plus "gate that could not fail" in the campaign, and it was MINE, caught
+  in my own new check by running the mutant before claiming green.
+
+================================================================================
+6 · DEFECTS FROM THIS PASS
+================================================================================
+IDX-023 (high)   mode=post could not report what it repaired — a repairing run and a no-op run
+                 were identical except 1 ms of timing. FIXED (repairedEdges +
+                 unresolvedAfterResolve, counted from the store at the phase boundary).
+                 RED-before-GREEN: M14 -> exit 1, 3 FAIL (induced=8). Restored -> exit 0, 51/51.
+IDX-024 (medium) three embedding-coverage remediation strings advised `bb_index mode=post`, which
+                 measurably cannot backfill (post has no embedding phase; vectorBlobs only
+                 promotes existing rows). Measurement: post 0 -> 0, plain index 0 -> 4.
+                 FIXED (text now names `bb index`, and states post does NOT embed).
+                 RED-before-GREEN: M15 -> exit 1, 2 FAIL (partial arm, pct=33.3). Restored ->
+                 exit 0, 57/57.
+
+Row count: 24 rows (IDX-001..024). Both new rows closed by a mutant that could have failed.
+
+================================================================================
+7 · WHAT THIS PASS DID **NOT** FIND (the measurement, not an assurance)
+================================================================================
+- `--force` is non-destructive on a 15-file and a 120-file/960-symbol fixture: 0 rows lost,
+  relationship identity byte-identical, embeddings fully re-created.
+- The CLI reconcile backfill is real and resumes: 7/12 -> 12/12 -> (empty) 0 -> 12.
+- mode=post refuses a file path, accepts a nested directory, and repairs induced staleness
+  (unbound 4 -> 0, repeatable).
+- Partial failure is declared (`outcome: partial` + `errorDetail` naming the file, paths
+  project-relative) and self-healing on the next run in both dir and file mode.
+- The candidate accounting balances once `errors` is counted as a bucket.
+
+FILES: src/mcp/tools/bb_index/handler.ts (post answer), src/ast/parallel-indexer.ts
+(PostProcessingResult + phase-boundary count), src/brain/brain-index-health.ts (remediation text),
+src/mcp/tools/bb_index/descriptor.ts, docs/tools/bb_index.md (regenerated), verify-bb-index.ts,
+work/mutate.py (M14/M15), work/p2-force-probe.ts, work/p2-emb-remediation.ts.

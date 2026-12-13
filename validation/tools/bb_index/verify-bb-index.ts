@@ -306,6 +306,74 @@ const main = () => {
   const emptyPath = call({ path: "" })
   check("IDX-007", "an empty path is REFUSED by the handler's own guard", emptyPath.isError && /bb_index requires path/.test(emptyPath.raw), emptyPath.raw.slice(0, 140))
 
+  // ── IDX-024 · `mode:post` does NOT embed, and no remedy may claim it does ──
+  //
+  // The measurement that motivates this: a store emptied of vectors answers
+  // `Embedding Coverage: status=error`, and the remediation used to tell the caller to run
+  // `bb_index {mode:"post"}`. MEASURED: post has 11 phases and none of them embeds — the
+  // `vectorBlobs` phase only fills `embedding_blob` on rows that already exist — so following
+  // that instruction changed coverage by exactly 0. The gate asserts the answer names a
+  // mechanism that WORKS, and that post is explicitly declared not to be one.
+  {
+    // Reach the EMPTY-VECTOR branch deliberately: the remedy text only matters when coverage
+    // is actually broken, and asserting over the "all covered" row would be a green check
+    // over a branch that never runs. The fixture's vectors are deleted here and restored by
+    // the next full index the gate performs, so no later arm is disturbed.
+    const gdb = new Database(db)
+    gdb.prepare("DELETE FROM brain_semantic_embedding").run()
+    gdb.close()
+    const health = execFileSync(
+      "npx",
+      ["tsx", path.join(LANE, "work/p2-emb-remediation.ts"), FIX],
+      { cwd: REPO, env: env(), encoding: "utf8", timeout: 300_000, maxBuffer: 1 << 26 },
+    )
+    check("IDX-024", "the empty-vector branch was really reached (not a vacuous pass)", /vectors_in_store=0/.test(health) && /status=error|status=warn/.test(health), health.split("\n").slice(0, 3).join(" | "))
+    check(
+      "IDX-024",
+      "the embedding remediation names `bb index` (a run that actually reconciles)",
+      /plain index run|bb index/.test(health) && /reconcile|backfill/i.test(health),
+      health.slice(0, 240),
+    )
+    check(
+      "IDX-024",
+      "the remediation states that mode=post does NOT embed",
+      /does NOT embed|does not embed/i.test(health),
+      health.slice(0, 240),
+    )
+    // ── THE PARTIAL-COVERAGE ARM, WHICH IS A DIFFERENT STRING ──────────────────────────────
+    //
+    // The check has separate remediation text for zero-coverage and for partial coverage
+    // (`pct < 50`). Emitting only the first left the second untested: measured — a mutant that
+    // restored the false `mode:"post"` advice in the PARTIAL arm stayed GREEN over the
+    // zero-vector assertions above. So the partial arm is exercised by leaving a strict subset
+    // of vectors in place, and the two arms are asserted separately.
+    // The zero-vector arm above deleted every vector, so the store has nothing to make a
+    // STRICT SUBSET from. Restore coverage with the one mechanism that backfills (a plain index
+    // run — the same fact IDX-024 records) before exercising the partial arm, otherwise the
+    // probe's own guard skips it and these three assertions would be green over a branch that
+    // never ran. That vacuity is what the first RED of this row exposed.
+    cli(["index", FIX, "--no-setup"])
+    const partial = execFileSync(
+      "npx",
+      ["tsx", path.join(LANE, "work/p2-emb-remediation.ts"), FIX, "partial"],
+      { cwd: REPO, env: env(), encoding: "utf8", timeout: 300_000, maxBuffer: 1 << 26 },
+    )
+    check("IDX-024", "the PARTIAL-coverage arm was really reached", /partial_arm_rows_kept=/.test(partial) && /\[ARM=partial\].*status=(error|warn|ok)/.test(partial), partial.split("\n").slice(0, 3).join(" | "))
+    const partialRemediation = (partial.match(/\[ARM=partial\][\s\S]*/) ?? [""])[0]
+    check(
+      "IDX-024",
+      "the PARTIAL-coverage remediation also names `bb index`, not mode=post",
+      /bb index/.test(partialRemediation) && !/mode: "post" \} \(CLI/.test(partialRemediation),
+      partialRemediation.slice(0, 240),
+    )
+    check(
+      "IDX-024",
+      "the PARTIAL-coverage remediation says mode=post does NOT embed",
+      /does NOT embed|does not embed/i.test(partialRemediation),
+      partialRemediation.slice(0, 240),
+    )
+  }
+
   // ── IDX-021 · report paths are PROJECT-RELATIVE against every input spelling ──
   //
   // The descriptor promises "Paths in the report are PROJECT-RELATIVE, so the same request
@@ -371,6 +439,16 @@ const main = () => {
   check("IDX-006", "mode:post runs and reports its phases", Array.isArray(post.json?.phases) && post.json.phases.length > 0, JSON.stringify(post.json?.phases?.length))
   check("IDX-006", "mode:post did NOT re-parse (symbol rows unchanged)", Number(q(`SELECT COUNT(*) c FROM brain_symbol`)[0].c) === symBeforePost, "symbol count moved")
   check("IDX-006", "mode:post RE-DERIVED the relationships", repaired === 0, `unresolved ${broken} -> ${repaired}`)
+  // ── IDX-023 · a post that REPAIRED must be distinguishable from a post with nothing to do ──
+  //
+  // This is the gap the phase list could not close: before IDX-023 both answers were
+  // `{phases:11, totalMs:~310, integrityHealth:100}`, so the two were identical except a
+  // millisecond of noise. The guard is the `broken > 0` precondition ABOVE — without an induced
+  // repair there is nothing to distinguish and an assertion here would pass over two no-ops.
+  check("IDX-023", "a post that repaired edges REPORTS the number it repaired", broken > 0 && post.json?.repairedEdges === broken, `induced=${broken} reported=${post.json?.repairedEdges}`)
+  check("IDX-023", "a post that repaired edges reports what REMAINS unbound", post.json?.unresolvedAfterResolve === repaired, `remaining=${post.json?.unresolvedAfterResolve} store=${repaired}`)
+  const postAgain = call({ path: ".", mode: "post" })
+  check("IDX-023", "a post with NOTHING to do reports repairedEdges:0 (the two states differ)", postAgain.json?.repairedEdges === 0, `repairedEdges=${JSON.stringify(postAgain.json?.repairedEdges)}`)
   // If a future fixture carries a target that genuinely names no declaration (an alias, an
   // external module member), post-mode cannot bind it and must not pretend to. That case is
   // asserted to be DECLARED rather than silent: the row keeps target_external and its

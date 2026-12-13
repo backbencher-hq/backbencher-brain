@@ -111,6 +111,25 @@ MUTANTS = {
         "from": '                        unchanged: 0,\n                        declined: 0,\n                        skipped: 0,\n                        outcome: "no-op",',
         "to":   '                        unchanged: true as any,\n                        outcome: "no-op",',
     },
+    # M14: revert IDX-023 — drop the repair counts from the post answer, which is the pre-fix
+    #      shape: a post that repaired 4 edges and one that repaired none become identical again.
+    "M14-post-no-repair-count": {
+        "file": "src/mcp/tools/bb_index/handler.ts",
+        "shared": False,
+        "from": 'integrityHealth: post.integrityHealth, repairedEdges: post.repairedEdges, unresolvedAfterResolve: post.unresolvedAfterResolve }',
+        "to":   'integrityHealth: post.integrityHealth }',
+    },
+    # M15: revert IDX-024 — restore the EXACT pre-fix advice, which is the whole defect:
+    #      "Generate embeddings with the bb_index tool ... mode: post". A mutant that merely LOOKS
+    #      different while still naming `bb index` proves nothing: the FIRST version of this mutant
+    #      did exactly that and the gate stayed GREEN over it — recorded here because a gate that
+    #      passes its own mutant is the defect class this campaign keeps finding.
+    "M15-embed-remedy-post": {
+        "file": "src/brain/brain-index-health.ts",
+        "shared": False,
+        "from": '? `Generate embeddings with a plain index run: \`bb index "<project path>"\` — its embedding reconcile pass backfills the configured model over the kinds already targeted; kinds that never appear in the embedding table need an analyzer that emits a snippet for them, not a reindex. mode=post does NOT embed, so it cannot close this gap.`',
+        "to":   '? `Generate embeddings with the bb_index tool: { path: "<project path>", mode: "post" } (CLI: bb index "<project path>").`',
+    },
     # M4: make a no-op WRITE (bump a row) so the byte-identity arm can fail.
     "M4-noop-writes": {
         "file": "src/mcp/tools/bb_index/handler.ts",

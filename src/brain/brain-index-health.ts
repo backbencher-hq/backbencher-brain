@@ -1066,9 +1066,18 @@ export async function checkEmbeddingCoverage(rawDb: any, projectId: ProjectID): 
       // M64.I4: this said `bb2 brain --post`. There is no `bb2` binary and no
       // `brain` subcommand — the CLI registers tool/index/setup/show/doctor/
       // stats/status/projects/search/health/onboard/mcp/version, so the advice
-      // sent a user to a command that cannot be typed. The real interface is
-      // the bb_index tool's post mode, which re-runs the derived phases.
-      remediation: "Generate embeddings with the bb_index tool: { path: \"<project path>\", mode: \"post\" } (CLI: bb index \"<project path>\").",
+      // sent a user to a command that cannot be typed.
+      //
+      // IDX-024: the advice was then pointed at the bb_index tool's POST mode, and that is
+      // still wrong for THIS finding — measured, not reasoned. Post runs eleven derived
+      // phases and NONE of them embeds: `vectorBlobs` only fills `embedding_blob` on rows
+      // that already exist (`backfillEmbeddingBlobs` selects `WHERE embedding_blob IS NULL`
+      // FROM brain_semantic_embedding — it cannot create a missing vector). So against a
+      // store emptied of vectors: `bb_index {mode:"post"}` left coverage at 0, and so did
+      // mode:file and mode:dir; only a plain `bb index` run (whose CLI `cmdIndex` calls
+      // `reconcileEmbeddingModel` after the drain) moved it 0 -> 4. The remedy has to name
+      // the mechanism that works, and it is the ordinary index run, not a derived pass.
+      remediation: "Generate embeddings with a plain index run: `bb index \"<project path>\"` — its embedding reconcile pass backfills the configured model (best-effort, resumes on the next run). mode=post re-derives relationships/health and does NOT embed, so it cannot close this gap.",
     }
   }
 
@@ -1158,7 +1167,8 @@ export async function checkEmbeddingCoverage(rawDb: any, projectId: ProjectID): 
       percentage: 0,
       threshold: { warn: 50, error: 20 },
       description: `The embedding table exists for this project but holds no vectors, so semantic search is keyword-only. ${totalSymbols} symbols are indexed.`,
-      remediation: "Generate embeddings with the bb_index tool: { path: \"<project path>\", mode: \"post\" } (CLI: bb index \"<project path>\").",
+      // IDX-024: same correction as the arm above — post does not embed; a plain index run does.
+      remediation: "Generate embeddings with a plain index run: `bb index \"<project path>\"` — its embedding reconcile pass backfills the configured model. mode=post re-derives relationships/health and does NOT embed.",
     }
   }
 
@@ -1188,7 +1198,7 @@ export async function checkEmbeddingCoverage(rawDb: any, projectId: ProjectID): 
     threshold: { warn: 50, error: 20 },
     description: `${embedded} of ${targetSymbols} embeddable symbols have vectors (${Math.round(overallShare * 10) / 10}% of all ${totalSymbols} symbols; ${kindDesc || "no kinds embedded"}). Counts DISTINCT entities, not rows, so a symbol embedded by several models counts once. Kinds absent from the embedding table are never attempted — that share of the gap is not a coverage failure. Models: ${modelDesc || "none"}.`,
     remediation: pct < 50
-      ? `Generate embeddings with the bb_index tool: { path: "<project path>", mode: "post" } (CLI: bb index "<project path>"). This closes the gap over the kinds already targeted; kinds that never appear in the embedding table need an analyzer that emits a snippet for them, not a reindex.`
+      ? `Generate embeddings with a plain index run: \`bb index "<project path>"\` — its embedding reconcile pass backfills the configured model over the kinds already targeted; kinds that never appear in the embedding table need an analyzer that emits a snippet for them, not a reindex. mode=post does NOT embed, so it cannot close this gap.`
       : undefined,
   }
 }

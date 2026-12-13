@@ -12207,6 +12207,22 @@ export interface PostProcessingResult {
   phases: PostProcessingPhaseTiming[]
   totalMs: number
   integrityHealth: number | null
+  /**
+   * IDX-023 — WHAT THE POST PASS ACTUALLY REPAIRED.
+   *
+   * `mode:"post"` exists to remediate a stale derived surface, so "did it repair anything" is
+   * the question a caller runs it to answer. Before this field the answer carried only phase
+   * timings, so a run that repaired N edges and a run that had nothing to do were identical
+   * except for a millisecond of noise — measured: repairing post `{phases:11, totalMs:310,
+   * integrityHealth:100}` against a no-op post `{phases:11, totalMs:309, integrityHealth:100}`.
+   *
+   * Both numbers are derived from the store at the phase boundary, never from an arm's own
+   * counter, because an arm can bind a row a later arm re-withdraws. `unresolvedAfterResolve`
+   * is published beside it so "repaired 0" cannot be read as "nothing is wrong": 0 repaired
+   * with 0 unresolved is convergence, 0 repaired with N unresolved is a pass that did not help.
+   */
+  repairedEdges: number
+  unresolvedAfterResolve: number
 }
 
 export async function runPostProcessing(
@@ -12243,6 +12259,11 @@ export async function runPostProcessing(
     phases.push({ name, ms, outcome })
   }
   let integrityHealth: number | null = null
+  // IDX-023: what the relationships phase actually repaired, and what remained unbound after it.
+  // Declared here so the value survives to the answer even when the phase fails (0 repaired is a
+  // measured fact, not a missing one).
+  let repairedEdges = 0
+  let unresolvedAfterResolve = 0
 
   // Phase heartbeat: a phase that runs for tens of seconds must never look hung.
   // Every 5s it says the phase is still alive and for how long; the interval is
@@ -12262,6 +12283,36 @@ export async function runPostProcessing(
   try {
     _log.log("  [1/10] resolving cross-file relationships…")
     let _t = Date.now()
+    // ── IDX-023: THE REPAIR THE RELATIONSHIPS PHASE DOES WAS INVISIBLE TO ITS CALLER ──────────
+    //
+    // `mode:"post"` exists precisely to REMEDIATE a stale derived surface, so "did it repair
+    // anything" is the question a caller runs it to answer. Every arm below computes its own
+    // count and hands it to `_log.log` — and the MCP handler passes a SILENT logger
+    // (`{ log: () => {}, write: () => {} }`) to keep stdout clean for JSON-RPC framing. So on the
+    // door an agent actually uses, all of that evidence was discarded, and a post that repaired
+    // 4 edges was byte-identical to a post that repaired nothing: only `totalMs` differed, by 1 ms
+    // of noise. That is the "reports how many, not what happened" shape the tool's own descriptor
+    // forbids, on the one mode whose entire purpose is repair.
+    //
+    // MEASURED before this fix: induce staleness (detach every `target_symbol_id`), run post →
+    // 4 edges repaired, answer `{phases:11, totalMs:310, integrityHealth:100}`; run post again on
+    // the now-clean store → `{phases:11, totalMs:309, integrityHealth:100}`. The two answers are
+    // identical in every field a caller can read.
+    //
+    // The number is counted ONCE, at the phase boundary, from the rows the phase actually
+    // changed — not summed from the arms' own counters, because an arm can bind a row another arm
+    // then re-withdraws and a sum would double-count or overstate. This is the §0.8b single
+    // derivation: the store is the truth, the arms' logs are commentary. The measurable thing a
+    // resolve pass CHANGES is how many stored edges carry a bound target, so that is what is
+    // counted: an edge with `target_symbol_id` NULL is one the index could not resolve, and the
+    // delta across the phase is exactly what this run repaired.
+    const unboundBeforeRelationships = Number(
+      (rawDb
+        .prepare(
+          "SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND target_symbol_id IS NULL AND target_external IS NOT NULL",
+        )
+        .get(projectId) as any)?.c ?? 0,
+    )
     try {
       const relStats = await withHeartbeat("cross-file resolution", () => resolveRelationships(projectId))
       // ── r1 SCOPING MUST RUN HERE, AFTER THE NAME PASS, NOT IN `storeResults` ──────────────
@@ -13384,6 +13435,16 @@ export async function runPostProcessing(
         log.warn("analyzer-asserted external declaration failed", { error: aaeErr?.message })
       }
       recordPhase("relationships", Date.now() - _t, "ok")
+      // IDX-023: publish what the phase repaired, as ONE number derived from the store.
+      const unboundAfterRelationships = Number(
+        (rawDb
+          .prepare(
+            "SELECT COUNT(*) AS c FROM brain_relationship WHERE project_id = ? AND target_symbol_id IS NULL AND target_external IS NOT NULL",
+          )
+          .get(projectId) as any)?.c ?? 0,
+      )
+      repairedEdges = Math.max(0, unboundBeforeRelationships - unboundAfterRelationships)
+      unresolvedAfterResolve = unboundAfterRelationships
       // The plan's own numbers ride the phase line because the scaling gate
       // (`script/perf/verify-scaling-linear.ts`) parses THIS line: it has to read
       // what the pass did, not a replica of what some plan was expected to do.
@@ -13722,7 +13783,10 @@ export async function runPostProcessing(
     log.warn("failed to compute project health or resolve taints", { error: err })
   }
 
-  return { phases, totalMs: Date.now() - start, integrityHealth }
+  // IDX-023: the repair counts ride the answer, so a caller can tell a post that REPAIRED the
+  // derived surface from one that had nothing to do. They are counted from the store at the phase
+  // boundary, so the answer reports what happened rather than replaying an arm's own claim.
+  return { phases, totalMs: Date.now() - start, integrityHealth, repairedEdges, unresolvedAfterResolve }
   } finally {
     if (lock) await lock.release().catch(() => {})
   }
