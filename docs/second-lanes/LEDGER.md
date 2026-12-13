@@ -136,6 +136,36 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.17 CLOJURE'S PROJECTION BECAME A STORE FACT — GAP 1,864 → 624, same corpus (2026-12-13)
+
+`S2-11` (the interop-receiver rows getting their policy) was proven on a store COPY in round 3. Re-indexed
+to make it real, and the first attempt produced **a number I refused to publish**:
+
+```
+new store:  edges 18,190  gap 147  coverage 74.9%
+```
+
+That looks like a huge win and is **incomparable**. The store the baseline came from indexed 382 files
+(299 clojure + 29 javascript + bash/html); my re-index had pointed at a DIFFERENT corpus (141 clojure +
+**190 java**). The 42,729 → 18,190 fall in edges was a corpus change, not a fix. `S2-35` again.
+
+So I located the store's actual corpus (`.corpus3/clojure-clojurescript`, 296 clj + 31 js = the 382 files)
+and re-indexed THAT, giving a like-for-like A/B:
+
+```
+                     edges    resolved  external  by_design   GAP
+before (Dec 8)      42,729    23,332    14,960     2,573     1,864
+after  (today)      42,727    23,323    14,960     3,820       624
+```
+
+**Edges are within 2 of each other, so the populations are the same.** GAP fell **1,864 → 624**, and the
+P1 census confirms the mechanism: `interop-receiver-undeclared` — 1,238 rows in the baseline — **is now
+absent from the census entirely**, exactly as projected. Coverage is unchanged at **84.0%**, which is the
+correct direction for a refusal (`R4`).
+
+Remaining clojure GAP, all named: `resolver-miss-bare-call` 291 · `unexplained` 211 ·
+`needs-external-flag` 122 (file-level 123 of the 624 are unmodified from baseline).
+
 ### 1.16 FIRST RE-INDEX — and the defect it exposed was not the one I had fixed (2026-12-13)
 
 The fleet lock had been held by `r-force` since 03:44 with its log frozen at 03:44:21 and no process
@@ -727,7 +757,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-8` | meta | **Objective-C has 0 fixtures and 0 differential** in the fleet. Its first deliverable is a corpus + oracle, never a coverage number. | A | NOT STARTED |
 | `S2-9` | meta | Differential baseline carries **0** entries for all ten lanes. Nine lanes need an oracle built (clojure has `clj-kondo` available). | B | NOT STARTED |
 | `S2-10` | scala | Corpus is 18,446 `.scala`; `COVERAGE` must be stated before any rate. | A | **FIXED** — the store exists and the coverage is now stated: **281 of 18,446 files = 1.5%**, so its 73.7% is a slice figure and is NOT quotable as scala coverage. What is quotable is the GAP composition (§1.15) |
-| `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. | A | **FIXED (code + projection, not yet in a store)** — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
+| `S2-11` | clojure | **1,238 rows carried the interop marker and NO `bindingPolicy`.** | A | **FIXED IN A STORE** — like-for-like A/B on the same 382-file corpus: GAP **1,864 → 624**, edges within 2, `interop-receiver-undeclared` gone from the census, coverage unchanged at 84.0%. §1.17 — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
 | `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
 | `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
