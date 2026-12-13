@@ -31,9 +31,29 @@ BUILD_LOCK="$HERE/.fleet-build.lock"
 
 case "${1:-}" in
   build-start)
+    # ── SELF-DEADLOCK: A BUILD RUN FROM INSIDE A HELD INDEX LOCK WAITED ON ITSELF ────────────────
+    #
+    # On 2026-12-13 I took the fleet index lock as `lead-dist-rebuild` and then ran `npm run build`.
+    # `prebuild` waited for `.fleet-index.lock` — the lock the SAME SHELL was holding — so the build
+    # blocked on itself for 27 minutes while every lane in the fleet queued behind it. The guard had
+    # no way to tell "another index is running" from "the caller IS the index".
+    #
+    # `BB_INDEX_LOCK_HOLDER` lets a wrapper declare that it already owns the lock. When it matches the
+    # lock's own holder file, the wait is skipped — the caller has already serialised itself, and
+    # waiting is strictly wrong. Any other value still waits, so this cannot be used to jump a queue.
+    if [ -d "$INDEX_LOCK" ] && [ -n "${BB_INDEX_LOCK_HOLDER:-}" ]; then
+      holder=$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo "")
+      if [ "$holder" = "$BB_INDEX_LOCK_HOLDER" ]; then
+        echo "  build guard: caller already holds the index lock as '${holder}' — no wait needed"
+      else
+        echo "REFUSED: this build declares holder '${BB_INDEX_LOCK_HOLDER}' but the lock is held by '${holder}'." >&2
+        exit 1
+      fi
+    fi
+
     # Wait for any in-flight index to finish, up to a bounded time, then report rather than race.
     waited=0
-    while [ -d "$INDEX_LOCK" ]; do
+    while [ -d "$INDEX_LOCK" ] && [ "${BB_INDEX_LOCK_HOLDER:-}" != "$(cat "$INDEX_LOCK/holder" 2>/dev/null || echo '')" ]; do
       if [ "$waited" -ge 1800 ]; then
         echo "REFUSED: an index has held the fleet lock for over 30 minutes; not building into it." >&2
         echo "  Holder: $(cat "$INDEX_LOCK/holder" 2>/dev/null || echo unknown)" >&2

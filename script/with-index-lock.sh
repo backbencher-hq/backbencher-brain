@@ -53,6 +53,10 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+# Declare this process as the index-lock holder so a build started INSIDE a guarded run cannot
+# deadlock waiting for the lock it already owns (script/build-lock.sh reads this).
+export BB_INDEX_LOCK_HOLDER="$LABEL"
+
 "$@"
 code=$?
 echo "COMMAND_EXIT=$code"
