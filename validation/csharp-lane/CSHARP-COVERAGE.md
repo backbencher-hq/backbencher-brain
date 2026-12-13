@@ -341,3 +341,110 @@ The 26,756 member-position rows the r1 pass keeps withdrawn remain a genuine res
 | `dist/` | rebuilt (`npm run build` / `npx tsup`) so the shipped binary actually carries the fix |
 
 `tsc --noEmit`: **0 errors** in C# files.
+
+---
+
+# ROUND 3 — THE 10,893 GAP CLASSIFIED ON THE WHOLE POPULATION
+
+Lock held by `kotlin-reindex` for the whole round (12:10 onward), and `with-index-lock.sh` correctly
+REFUSED my re-post. So arm 3 below is **MEASURED ON PROBE**, not on the store. The store still reads
+exactly the lead's row: 108,258 / 41,141 / 3,990 / 52,234 / GAP 10,893.
+
+## The whole population, using `gapSql()` (positive predicate)
+
+| form | rows |
+|---|---:|
+| symbol-source | 10,685 |
+| **file-level** | **208** |
+| **TOTAL GAP** | **10,893** |
+
+| kind | rows | using-directive? |
+|---|---:|---|
+| references | 3,206 | no (bare) |
+| calls | 2,271 | no (bare) |
+| instantiates | 2,157 | no (bare) |
+| uses | 1,394 | no (bare) |
+| decorates | 1,380 | no (bare) |
+| imports | 179 | yes — parent-namespace refusal |
+| references | 179 | yes — parent-namespace refusal |
+| implements | 82 | no (bare) |
+| extends | 45 | no (bare) |
+
+## The decisive measurement for the largest class
+
+| test on the 10,458 bare-name rows | rows |
+|---|---:|
+| name declared **anywhere** in the project | **0** |
+| name declared **nowhere** (provable-external candidates) | **10,458** |
+
+Zero again — the same 0/0/0 shape that settled kotlin, go and java. The resolver had nothing to pick.
+
+## But "declared nowhere" alone is NOT a proof — two refutations found
+
+**(1) Alias refutation.** `using Foo = Newtonsoft.Json.Bar;` makes `Foo` a local name for PROJECT
+code while no declaration carries the spelling `Foo`. Enumerated from the corpus: 20 alias names, of
+which **12 are bound to project code** (`Action Assert BindingFlags ErrorEventArgs Extensions
+JsonConstructor LogService MemberTypes Staff StreamWriter User ValidationEventArgs`). Measured cost of
+the guard: **28 rows refused.**
+
+**(2) The stricter oracle.** A claimed name is refuted if corpus source DECLARES it. First pass found
+2 apparent hits; both were **false positives in my own oracle regex** — `delegate object X` (object is
+the return type) and a prose comment containing "class object". Re-run with comments stripped and the
+name read as the token immediately after the keyword: **0 of 553 distinct claimed names are corpus
+declarations.**
+
+## The two classes, and why one is fenced off
+
+| class | rows | decision |
+|---|---:|---|
+| bare TYPE-position, declared nowhere, non-alias | **8,130** | **DECLARED EXTERNAL (arm 3, this round)** |
+| bare `calls` — member position | 2,271 | **FENCED OFF** — `x.Trim()` resolves on the receiver's type, which the row does not record |
+| alias-refused | 28 | left in GAP |
+| parent-namespace refusals (using + file-level + imports) | 358 | left in GAP |
+| file-level other | 29 | left in GAP |
+
+`calls` is excluded structurally, not by threshold: the kind is not in `CSHARP_TYPE_POSITION_KINDS`.
+
+## MEASURED ON PROBE — arm 3
+
+| | rows |
+|---|---:|
+| bare type-position rows scanned | 8,158 |
+| **declared** | **8,130** |
+| refused — project-bound alias | 28 |
+| refused — project declares the name | 0 |
+
+## Falsification — arm 3
+
+| test | result |
+|---|---|
+| target name ON the row's own line | **8,130 / 8,130 = 100.00%** |
+| name is a corpus-declared type (strict oracle, comments stripped) | **0 / 553 distinct names** |
+
+Six rows read by eye, all genuine type-position external uses:
+`ReadOnlySpan<byte> bytes` (FuzzTests.cs:77) · `StringWriter? writer = null;` (JsonPosition.cs:133) ·
+`StringBuilder sb = new StringBuilder(capacity);` (JsonPosition.cs:132).
+
+## PROJECTED vs MEASURED — kept separate
+
+| | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| **MEASURED** (store today) | 108,258 | 41,141 | 3,990 | 52,234 | 10,893 |
+| **PROJECTED** (store + arm 3, probe-measured) | 108,258 | 41,141 | **12,120** | 52,234 | **2,763** |
+
+Internal coverage unchanged at **38.00%** (arm 3 re-labels rows; it resolves none — every statement is
+scoped `target_symbol_id IS NULL`). Resolved+external **41.69% → 49.20%**. GAP **−74.6%**.
+
+The projection is a projection: it needs a `--post` that the lock prevented. It is not a store number
+and must not be entered in the fleet table as one.
+
+## NOT STARTED, BY INSTRUCTION — the member-position design note
+
+| | |
+|---|---:|
+| r1-withdrawn member-position rows | 26,756 |
+| of the GAP, bare `calls` (member position) | 2,271 |
+
+Deciding either requires the RECEIVER's static type, which `brain_relationship` does not store. That
+is an architectural item — receiver typing would have to be captured at parse time or derived from a
+type-inference pass — and it is scoped here with counts only. Not attempted.

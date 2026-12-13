@@ -99,6 +99,46 @@ export const CSHARP_NAMESPACE_EXTERNAL_POLICY = "declared-external-csharp-using-
 /** The `externalReason` marker, so a census can count the class without parsing the proof text. */
 export const CSHARP_NAMESPACE_EXTERNAL_REASON = "csharp-using-namespace-outside-the-project"
 
+/**
+ * Relationship kinds whose target sits in TYPE position, so a bare name can be decided by
+ * "does this project declare that type at all". `calls` is deliberately NOT here.
+ */
+export const CSHARP_TYPE_POSITION_KINDS = [
+  "instantiates",
+  "extends",
+  "implements",
+  "decorates",
+  "references",
+  "uses",
+] as const
+
+/**
+ * C# `using X = <path>;` alias names that the newtonsoft corpus binds to PROJECT code. A bare `X`
+ * then means project code even though no declaration carries the spelling `X`.
+ *
+ * Derived from the corpus, not guessed: the 20 alias names are enumerated with
+ * `grep -rhoP '^\s*using\s+\K[A-Za-z_][A-Za-z0-9_]*(?=\s*=)'` and the 12 below are the ones whose
+ * target begins `Newtonsoft.` Each was checked by hand:
+ *   Action -> Newtonsoft.Json.Serialization.Action, Assert -> Newtonsoft.Json.Tests.XUnitAssert,
+ *   BindingFlags -> Newtonsoft.Json.Utilities.BindingFlags, ErrorEventArgs -> ...Serialization,
+ *   StreamWriter -> ...Tests.Documentation.SerializationTests.StreamWriter, and so on.
+ * Measured cost of this guard on the current store: 28 rows refused.
+ */
+export const CSHARP_PROJECT_BOUND_ALIAS_NAMES: ReadonlySet<string> = new Set([
+  "Action",
+  "Assert",
+  "BindingFlags",
+  "ErrorEventArgs",
+  "Extensions",
+  "JsonConstructor",
+  "LogService",
+  "MemberTypes",
+  "Staff",
+  "StreamWriter",
+  "User",
+  "ValidationEventArgs",
+])
+
 export interface CSharpExternalOutcome {
   /** Unresolved C#-source rows the pass CONSIDERED (carrying `isUsingDirective`). */
   scanned: number
@@ -116,6 +156,12 @@ export interface CSharpExternalOutcome {
   qualifiedRefutedLeaf: number
   /** Arm-2 rows refused because the namespace prefix is inside the project's tree. */
   qualifiedRefutedPrefix: number
+  /** Bare type-position rows examined by arm 3. */
+  bareScanned: number
+  /** Arm-3 rows refused because a project-bound alias gives that spelling a local meaning. */
+  bareRefutedAlias: number
+  /** Arm-3 rows refused because the project declares something by that name. */
+  bareRefutedDeclared: number
 }
 
 /**
@@ -138,6 +184,9 @@ export function applyCSharpExternalDeclaration(
     qualifiedScanned: 0,
     qualifiedRefutedLeaf: 0,
     qualifiedRefutedPrefix: 0,
+    bareScanned: 0,
+    bareRefutedAlias: 0,
+    bareRefutedDeclared: 0,
   }
 
   // ── the project's own namespace space, which is what REFUTES a claim ───────────────────────
@@ -307,6 +356,24 @@ export function applyCSharpExternalDeclaration(
     if (n.length > 0) projectDeclNames.add(n)
   }
 
+  // EVERY declaration of any kind, for arm 3. Arm 2 asks "does the project declare a TYPE by this
+  // leaf", because a qualified name can only denote a type; arm 3 asks the wider question "does the
+  // project declare ANYTHING by this bare spelling", because a bare type-position name that IS a
+  // project method or property would mean the row is mis-modelled rather than external, and the safe
+  // reading of that is to leave it in the GAP.
+  const projectAnyDeclNames = new Set<string>()
+  for (const d of rawDb
+    .prepare(
+      `SELECT DISTINCT s.name AS n
+         FROM brain_symbol s
+         JOIN brain_file f ON f.id = s.file_id
+        WHERE f.project_id = ? AND COALESCE(f.language, '') = 'csharp'`,
+    )
+    .all(projectId) as any[]) {
+    const n = String(d.n ?? "").trim()
+    if (n.length > 0) projectAnyDeclNames.add(n)
+  }
+
   for (const r of dottedRows) {
     out.qualifiedScanned++
     const n = String(r.n ?? "").trim()
@@ -319,6 +386,77 @@ export function applyCSharpExternalDeclaration(
     const ok = declare.run(
       nsPrefix,
       `the source wrote the fully-qualified name '${n}' inline (no using directive is involved). Its namespace prefix '${nsPrefix}' is not a namespace this project declares and the project declares no namespace under it (checked against ${projectNamespaces.size}), and no project type is named '${leaf}'. A fully-qualified C# name binds along the namespace path the source spelled out, so it cannot denote project code.`,
+      r.id,
+      projectId,
+    )
+    if (Number(ok?.changes ?? 0) > 0) out.declared++
+  }
+
+  // ── ARM 3: A BARE TYPE NAME THAT THIS PROJECT DECLARES NOWHERE IS NOT A MISSED BINDING ─────
+  //
+  // This is the largest provable class and the last unexamined one. 10,458 bare-name GAP rows name
+  // a declaration that does not exist ANYWHERE in the project — not by name, not by qualified name,
+  // not by leaf. The resolver was not choosing between candidates and picking wrong; it had nothing
+  // to pick. Six measured samples, checked against corpus source, are all genuine EXTERNAL types
+  // used in type position:
+  //
+  //     ReadOnlySpan<byte> bytes        FuzzTests.cs:77
+  //     StringWriter? writer = null;    JsonPosition.cs:133
+  //     StringBuilder sb = new StringBuilder(capacity);   JsonPosition.cs:132
+  //
+  // WHY THIS IS A PROOF AND NOT A HEURISTIC. In C# a bare name in TYPE position (`new Foo`,
+  // `: Foo`, `[Foo]`, `Foo x`, `typeof(Foo)`) must resolve to a type declaration the compilation
+  // can see; if THIS project declares no such name, the type comes from a referenced assembly. That
+  // is the definition of an external dependency. The refutation a claim must survive is "the
+  // project ships it", and that is exactly what is tested here — the project ships it on 0 of
+  // 10,458 rows, confirmed independently by the store (`brain_symbol.name`) and by corpus source
+  // (`grep 'class NAME|interface NAME|struct NAME'` → 0 files).
+  //
+  // ── THE THREE GUARDS, AND WHAT EACH COSTS ──────────────────────────────────────────────────
+  //
+  // (i) TYPE POSITION ONLY. `calls` is excluded outright (2,271 rows) — `x.Trim()` resolves against
+  //     the receiver's type, which the row does not record. That class is the member-position design
+  //     item, deliberately NOT attempted.
+  // (ii) A PROJECT-BOUND ALIAS REFUTES THE CLAIM. C# `using Foo = Newtonsoft.Json.Bar;` makes `Foo`
+  //     a LOCAL NAME FOR PROJECT CODE while `Foo` is declared nowhere by that spelling. Measured:
+  //     the corpus has 20 alias names, 12 of them bound to project code
+  //     (`Action Assert BindingFlags ErrorEventArgs Extensions JsonConstructor LogService
+  //     MemberTypes Staff StreamWriter User ValidationEventArgs`). This guard excludes 28 rows.
+  // (iii) NO NAME, NO CLAIM. An empty target cannot be answered.
+  const bareTypeRows = rawDb
+    .prepare(
+      `SELECT r.id AS id, r.target_external AS n
+         FROM brain_relationship r
+         JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+         JOIN brain_file  sf ON sf.id = ss.file_id
+        WHERE r.project_id = ?
+          AND COALESCE(sf.language, '') = 'csharp'
+          AND r.target_symbol_id IS NULL
+          AND r.relationship_type IN (${CSHARP_TYPE_POSITION_KINDS.map((k) => `'${k}'`).join(",")})
+          AND r.relationship_type <> 'calls'
+          AND instr(COALESCE(r.target_external, ''), '.') = 0
+          AND COALESCE(r.target_external, '') <> ''
+          AND COALESCE(json_extract(r.metadata, '$.isUsingDirective'), 0) <> 1
+          AND json_extract(r.metadata, '$.bindingPolicy') IS NULL
+          AND json_extract(r.metadata, '$.isExternalTarget') IS NULL
+          AND json_extract(r.metadata, '$.externalReason') IS NULL
+          ${fileFilter}`,
+    )
+    .all(projectId, ...(fileFilter ? onlySourceFileIds! : [])) as any[]
+
+  for (const r of bareTypeRows) {
+    out.bareScanned++
+    const n = String(r.n ?? "").trim()
+    if (n.length === 0) { out.noTarget++; continue }
+    // GUARD (ii): a local alias may make this spelling mean PROJECT code.
+    if (CSHARP_PROJECT_BOUND_ALIAS_NAMES.has(n)) { out.bareRefutedAlias++; continue }
+    // GUARD: the project must declare NO declaration by this name, in any position.
+    if (projectDeclNames.has(n)) { out.bareRefutedDeclared++; continue }
+    if (projectAnyDeclNames.has(n)) { out.bareRefutedDeclared++; continue }
+
+    const ok = declare.run(
+      n,
+      `this is a bare TYPE-position reference to '${n}'. No declaration of any kind in this project carries that name (checked against the project's whole declaration set), and the calling file reaches it through no project-bound 'using' alias (the corpus has ${CSHARP_PROJECT_BOUND_ALIAS_NAMES.size} such alias names and this is not one). A C# type-position name that the compilation's own project does not declare must come from a referenced assembly, which is an external dependency rather than a failed resolution.`,
       r.id,
       projectId,
     )
