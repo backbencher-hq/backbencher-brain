@@ -1,0 +1,214 @@
+{
+ "store": ".tmp-r-lane/projects/c2f62d5408a8cc747accd26132610e6a10ab6a64/brain.db",
+ "corpus": ".corpus3/r-ggplot2",
+ "examined": 4180,
+ "verdicts": null,
+ "totals": {
+  "resolved": 4180,
+  "ok": 1433,
+  "wrong": 18,
+  "unverifiable": 2729,
+  "decided": 1451,
+  "wrongRateOfDecided": 0.012405237767057202
+ },
+ "perType": {
+  "calls": {
+   "resolved": 513,
+   "ok": 410,
+   "wrong": 16,
+   "unverifiable": 87,
+   "reasons": {
+    "ok": {
+     "function-valued-target-invoked": 410
+    },
+    "wrong": {
+     "production-source-bound-to-a-test-only-declaration": 10,
+     "target-name-absent-from-line": 6
+    },
+    "unverifiable": {
+     "target-is-a-factory-call-or-unclassified": 87
+    }
+   },
+   "wrong_samples": [
+    {
+     "src": "R/compat-plyr.R:227",
+     "line": "if (all(by %in% names(res))) {",
+     "boundTo": "all",
+     "in": "tests/testthat/test-facet-grid-.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-facet-grid-.R; R's lexical scoping makes that name unreachable from here"
+    },
+    {
+     "src": "R/compat-plyr.R:231",
+     "line": "res <- res[intersect(c(fallback_order, names(res)), names(res))]",
+     "boundTo": "c",
+     "in": "tests/testthat/test-facet-grid-.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-facet-grid-.R; R's lexical scoping makes that name unreachable from here"
+    },
+    {
+     "src": "R/geom-sf.R:304",
+     "line": "detect_missing(data, c(geom$required_aes, geom$non_missing_aes))",
+     "boundTo": "c",
+     "in": "tests/testthat/test-facet-grid-.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-facet-grid-.R; R's lexical scoping makes that name unreachable from here"
+    },
+    {
+     "src": "R/facet-grid-.R:298",
+     "line": "rev_order <- function(x) factor(x, levels = rev(ulevels(x)))",
+     "boundTo": "rev",
+     "in": "tests/testthat/test-coord-polar.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-coord-polar.R; R's lexical scoping makes that name unreachable from here"
+    },
+    {
+     "src": "R/fortify-map.R:49",
+     "line": "df[stats::complete.cases(df$lat, df$long), ]",
+     "boundTo": "cases",
+     "in": "R/utilities.R",
+     "why": "the target name does not occur on the row's line"
+    },
+    {
+     "src": "R/fortify-map.R:119",
+     "line": "vec_slice(df, stats::complete.cases(df$lat, df$long))",
+     "boundTo": "cases",
+     "in": "R/utilities.R",
+     "why": "the target name does not occur on the row's line"
+    },
+    {
+     "src": "R/scale-manual.R:210",
+     "line": "x <- intersect(x, c(names(values), NA)) %||% character()",
+     "boundTo": "c",
+     "in": "tests/testthat/test-facet-grid-.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-facet-grid-.R; R's lexical scoping makes that name unreachable from here"
+    },
+    {
+     "src": "R/properties.R:28",
+     "line": "if (all(value %in% options)) {",
+     "boundTo": "all",
+     "in": "tests/testthat/test-facet-grid-.R",
+     "why": "a production file bound to a declaration in tests/testthat/test-facet-grid-.R; R's lexical scoping makes that name unreachable from here"
+    }
+   ]
+  },
+  "exports": {
+   "resolved": 667,
+   "ok": 666,
+   "wrong": 1,
+   "unverifiable": 0,
+   "reasons": {
+    "ok": {
+     "declares-target": 666
+    },
+    "wrong": {
+     "export-line-does-not-declare-target": 1
+    },
+    "unverifiable": {}
+   },
+   "wrong_samples": [
+    {
+     "src": "R/ggproto.R:204",
+     "line": "`[[.ggproto` <- `$.ggproto`",
+     "boundTo": "[[.ggproto",
+     "in": "R/ggproto.R"
+    }
+   ]
+  },
+  "contains": {
+   "resolved": 2665,
+   "ok": 39,
+   "wrong": 0,
+   "unverifiable": 2626,
+   "reasons": {
+    "ok": {
+     "owner-link": 39
+    },
+    "wrong": {},
+    "unverifiable": {
+     "no-owner-link": 2623,
+     "empty-target-name": 3
+    }
+   },
+   "wrong_samples": []
+  },
+  "uses": {
+   "resolved": 240,
+   "ok": 239,
+   "wrong": 1,
+   "unverifiable": 0,
+   "reasons": {
+    "ok": {
+     "name-present-on-line": 239
+    },
+    "wrong": {
+     "target-name-absent-from-line": 1
+    },
+    "unverifiable": {}
+   },
+   "wrong_samples": [
+    {
+     "src": "R/theme.R:516",
+     "line": "if (is.unit(elements$legend.margin) && !is_margin(elements$legend.margin)) {",
+     "boundTo": "margin",
+     "in": "R/margins.R",
+     "why": "the target name does not occur on the row's line"
+    }
+   ]
+  },
+  "imports": {
+   "resolved": 17,
+   "ok": 1,
+   "wrong": 0,
+   "unverifiable": 16,
+   "reasons": {
+    "ok": {
+     "import-names-target": 1
+    },
+    "wrong": {},
+    "unverifiable": {
+     "not-an-import-line": 16
+    }
+   },
+   "wrong_samples": []
+  },
+  "references": {
+   "resolved": 21,
+   "ok": 21,
+   "wrong": 0,
+   "unverifiable": 0,
+   "reasons": {
+    "ok": {
+     "name-present-on-line": 21
+    },
+    "wrong": {},
+    "unverifiable": {}
+   },
+   "wrong_samples": []
+  },
+  "implements": {
+   "resolved": 39,
+   "ok": 39,
+   "wrong": 0,
+   "unverifiable": 0,
+   "reasons": {
+    "ok": {
+     "s3-method-implements-named-generic": 39
+    },
+    "wrong": {},
+    "unverifiable": {}
+   },
+   "wrong_samples": []
+  },
+  "extends": {
+   "resolved": 18,
+   "ok": 18,
+   "wrong": 0,
+   "unverifiable": 0,
+   "reasons": {
+    "ok": {
+     "name-present-on-line": 18
+    },
+    "wrong": {},
+    "unverifiable": {}
+   },
+   "wrong_samples": []
+  }
+ }
+}

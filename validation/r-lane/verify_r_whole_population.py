@@ -274,7 +274,8 @@ def main():
         if sample and verdict == "wrong" and len(st["wrong_samples"]) < a.limit_samples:
             st["wrong_samples"].append(sample)
 
-    for rid, rt, tgt, line, src in rows:
+    # 6 columns since the file-level extension added `source_external`; unpack by position.
+    for rid, rt, tgt, line, src, _src_ext in rows:
         st = per[rt]; st["resolved"] += 1; examined += 1
         t = sym.get(tgt)
         if not t:

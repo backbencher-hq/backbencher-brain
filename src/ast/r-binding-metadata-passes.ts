@@ -137,7 +137,7 @@ function nsOf(rel: string | null | undefined): "R" | "tests" | "other" {
  * idempotent: a row already carrying `same-file` is not in the population and cannot be
  * re-classified. A row with irrefutable evidence for neither base keeps its ambiguous marker.
  */
-export function applyRTiebreakBasis(rawDb: any, projectId: string): RTiebreakResult {
+export function applyRTiebreakBasis(rawDb: any, projectId: string, dryRun = false): RTiebreakResult {
   const out: RTiebreakResult = {
     scanned: 0,
     sameFile: 0,
@@ -203,7 +203,7 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string): RTiebreakRes
     // package namespace. A declaration in the caller's OWN file is therefore the referent
     // whenever one exists — no other file's copy can shadow it. This is a proof, not a ranking.
     if (String(t.fileId) === String(s.fileId)) {
-      mark.run(
+      if (!dryRun) mark.run(
         "same-file",
         "same-file",
         "the target is declared in the caller's own file, which R's lexical scoping searches " +
@@ -237,7 +237,7 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string): RTiebreakRes
         .filter((c) => String(c.fileId) !== String(t.fileId))
         .every((c) => nsOf(c.rel) === "tests")
       if (allRivalsUnreachable) {
-        mark.run(
+        if (!dryRun) mark.run(
           "namespace-reach",
           "namespace-reach",
           "a production source; the winning candidate is the only one under R/, and every rival " +
@@ -277,6 +277,7 @@ export function applyRTiebreakBasis(rawDb: any, projectId: string): RTiebreakRes
 export function applyRGapReasonCodes(
   rawDb: any,
   projectId: string,
+  dryRun = false,
 ): RGapReasonResult {
   const out: RGapReasonResult = {
     scanned: 0,
@@ -329,7 +330,7 @@ export function applyRGapReasonCodes(
 
     // Band 1: written `pkg::fn` — package code by construction.
     if (name.includes("::")) {
-      mark.run("target-names-a-package-function", r.id, projectId)
+      if (!dryRun) mark.run("target-names-a-package-function", r.id, projectId)
       out.namespaceQualified++
       out.written++
       continue
@@ -340,7 +341,7 @@ export function applyRGapReasonCodes(
     // into a set, never matched with a substring LIKE (`%::alpha` would otherwise "prove"
     // `x::alphabeta`, the substring-before-boundary error this campaign keeps repeating).
     if (qualifiedTails.has(name)) {
-      mark.run("target-proven-package-by-qualified-usage", r.id, projectId)
+      if (!dryRun) mark.run("target-proven-package-by-qualified-usage", r.id, projectId)
       out.provenByQualifiedUsage++
       out.written++
       continue
@@ -348,7 +349,7 @@ export function applyRGapReasonCodes(
 
     // Band 3: no qualified usage anywhere. The round-3 measurement is the evidence that no
     // project declaration carries this name — so the code asserts what was actually tested.
-    mark.run("target-names-no-project-declaration", r.id, projectId)
+    if (!dryRun) mark.run("target-names-no-project-declaration", r.id, projectId)
     out.noProjectDeclaration++
     out.written++
   }
@@ -360,10 +361,11 @@ export function applyRGapReasonCodes(
 export function applyRBindingMetadataPasses(
   rawDb: any,
   projectId: string,
+  dryRun = false,
 ): { tiebreak: RTiebreakResult; gapReasons: RGapReasonResult } {
   return {
-    tiebreak: applyRTiebreakBasis(rawDb, projectId),
-    gapReasons: applyRGapReasonCodes(rawDb, projectId),
+    tiebreak: applyRTiebreakBasis(rawDb, projectId, dryRun),
+    gapReasons: applyRGapReasonCodes(rawDb, projectId, dryRun),
   }
 }
 
@@ -556,8 +558,13 @@ if (IS_ENTRY_POINT) {
     )
     process.exit(2)
   }
+  // DRY RUN MUST NOT WRITE. The first version opened the db `readonly: true` and then ran the
+  // UPDATEs anyway, so it failed on the FIRST write with SQLITE_READONLY instead of reporting what
+  // it would do — and a dry run that dies mid-way is one restructure away from a half-applied
+  // store. `dryRun` now makes every pass COUNT and skip the write, and the connection is genuinely
+  // read-only as a second line of defence: if a future edit forgets the flag, SQLite refuses it.
   const db = new Database(dbPath, { readonly: !apply })
-  const res = applyRBindingMetadataPasses(db, projectId)
+  const res = applyRBindingMetadataPasses(db, projectId, !apply)
   db.close()
   if (ARGS.includes("--json")) console.log(JSON.stringify(res, null, 2))
   else {
