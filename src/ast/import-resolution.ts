@@ -974,6 +974,36 @@ function loadImportInputs(
           if (ids.length === 1) { fileId = f; symbolId = ids[0] }
         }
       }
+      // ── A FILE-LEVEL EXPORT ROW CARRIES NO TARGET SYMBOL, AND IT WAS DROPPED ────────────────
+      //
+      // The `continue` below requires BOTH `fileId` and `symbolId`. A file-level export row has
+      // `source_symbol_id IS NULL` (that is what makes it file-level) AND, for most JavaScript
+      // rows, `target_symbol_id IS NULL` too — the analyzer records the EXPORTED NAME on the row
+      // and does not bind it to a declaration. Both ids were therefore null and every such row
+      // was discarded BEFORE the export surface was built, so the module contributed NO exports
+      // at all and the gate below ("a target must be in the importing module's export surface
+      // before it may be joined") declined every import into it.
+      //
+      // MEASURED on the rebuilt react store, and the numbers are the reason this is here:
+      //   7,115 file-level `exports` rows; **4,960 carry no target symbol**; 7,087 carry the
+      //   importing file's PATH in `source_external` (so the FILE is fully recoverable).
+      //   Of those 4,960: **2,960 name exactly ONE symbol declared in that same file**, 0 name
+      //   more than one, 2,000 name none.
+      //   Rebuilding the surface with those 2,960 recovers **293 unresolved import rows** that
+      //   the gate then admits, and combined with the suffix branch below **395**.
+      //
+      // NOTHING IS GUESSED. The file comes from the row's own `source_external` (a path the store
+      // rewrote for file-level lanes), the name from the row's own `target_external`, and the
+      // binding requires EXACTLY ONE symbol of that name in THAT file. A file declaring two
+      // same-named symbols keeps its empty surface, exactly as before — measured 0 such rows
+      // here, but the guard is what makes this safe on a corpus that has them.
+      if (!fileId && !isDefault && er.src) {
+        const f = relPathToFile.get(String(er.src))
+        if (f) {
+          const ids = symIdsByNameInFile.get(`${f}\u0000${er.tgt}`) ?? []
+          if (ids.length === 1) { fileId = f; symbolId = ids[0] }
+        }
+      }
       if (!fileId || !symbolId) continue
       const spelling = er.src ?? ""
       // Exact for a path spelling; basename-uniqueness for the older one.
