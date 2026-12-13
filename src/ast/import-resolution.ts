@@ -872,7 +872,7 @@ function loadImportInputs(
               ss.file_id AS sourceFileId
          FROM brain_relationship r
          LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
-        WHERE r.project_id = ? AND r.relationship_type = 'imports'
+        WHERE r.project_id = ? AND r.relationship_type IN ('imports','exports')
           AND r.target_external IS NOT NULL
           AND (instr(r.target_external, ':') > 0
                OR json_extract(r.metadata, '$.module') IS NOT NULL

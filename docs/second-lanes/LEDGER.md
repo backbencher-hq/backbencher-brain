@@ -136,6 +136,37 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.25 PROTOBUF'S LAST FOUR ROWS — and the loader filter that made them unreachable (2026-12-13)
+
+After `S2-36` landed, protobuf's GAP was 5: four `exports` and one `imports`. Opening them showed the four
+were `import public` RE-EXPORTS carrying BOTH a correct `target_external` AND a correct
+`metadata.importProjectFile` — the same evidence every bound row has — and the resolver never considered
+them.
+
+**The row loader admitted only `relationship_type = 'imports'`.** Its WHERE clause already tests
+`json_extract(metadata,'$.importProjectFile') IS NOT NULL`, which these four satisfy exactly; they were
+excluded by the TYPE filter one clause earlier. That is `S2-5`'s defect twice over: the same loader, the
+same shape of exclusion, a different type.
+
+```
+                            before        after
+protobuf edges              9,162         9,162
+resolved                    9,157         9,161
+GAP                             5             1
+coverage                    99.9%         100.0%
+```
+
+**Blast radius measured before the change, not assumed:** `exports` rows carrying `importProjectFile` are
+**4 in the protobuf store, 0 in solidity, 0 in graphql**. A one-line widening of the type filter, and the
+resolver reports `resolved: 4` — the fix and the affected population agree to the row.
+
+**The remaining row is a genuine `sourcePathClaim`** (`google/protobuf/java_features.proto` names a file
+the corpus does not contain) — the documented external class, and `S2-13`'s sibling.
+
+**This is a PROJECTION, not yet a store fact.** `typescript-guards` holds the lock, so the change is proven
+on a consistent copy (SQLite backup API — a plain `cp` of a 730 MB store produced `SQLITE_CORRUPT`, which is
+itself worth knowing) and the live store still reads GAP 5.
+
 ### 1.24 PROTOBUF LANDED — imports 0/90 → 89/90, GAP 92 → 5 (2026-12-13)
 
 The lock freed this round, and protobuf's deferred derived pass finally ran. It also confirmed something
@@ -980,6 +1011,8 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-43` | **resolver** | **The import row loader admitted only `imports`, not `exports`** — the same `S2-5` shape a second time. Four protobuf `import public` re-exports carried both a correct target and `importProjectFile` and were unreachable by construction. | A | **FIXED (projection)** — resolver `resolved: 4`; protobuf GAP 5 → 1, coverage 100.0% on a consistent copy. Store apply blocked on the lock |
+| `S2-44` | meta | **A plain `cp` of an open 730 MB SQLite store yields `SQLITE_CORRUPT`.** Use the backup API (`db.backup(path)`) for any store copy; a byte copy taken mid-WAL is not a store. | A | **FIXED** — every copy this workstream makes now goes through `db.backup` |
 | `S2-41` | **instrument** | **`leaf()` split on `/` and returned an erlang MFA's ARITY** — `io:format/2` → `"2"`. 7,913 of 8,191 absent rows (96.6% of erlang's bucket) were that artifact, suppressing the lane's fixable bound by ~9 points. | A | **FIXED** — arity stripped before the name is taken; clojure 68.1% and protobuf 92.0% re-measured UNCHANGED, so no other lane moved |
 | `S2-42` | erlang | **ABSENT bucket fully classified** (§1.23): remote call 72.4% · bare-name 19.8% · preprocessor macro 7.6% · BIF 0.1%. Nothing unexplained. | A | **P1 DONE (store-free)** — P0 store blocked on the lock |
 | `S2-40` | lua | **1,051 `BINDABLE-AMBIGUOUS` rows were local variables**, not ambiguous names. `frame.localNames` already knew; the read emitter never consulted it, so every local read was published as a project-wide reference. | A | **FIXED (code)** — `terminal-local-binding` stamped; falsifier 3/3, exit 1 when disabled. Needs a lua store for the A/B (`R6`) |
