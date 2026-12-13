@@ -12,6 +12,7 @@ import { applyKotlinFieldVsMethodRebind } from "./kotlin-field-vs-method-rebind"
 import { applyKotlinPropertyCallRefusal } from "./kotlin-calls-to-property-refusal"
 import { applyKotlinAnonymousContainerRefusal } from "./kotlin-anonymous-container-refusal"
 import { applyKotlinExternalDeclaration } from "./kotlin-external-declaration"
+import { applyKotlinDecoratesAnnotationGuard } from "./kotlin-decorates-annotation-guard"
 import { applyCSharpExternalDeclaration } from "./csharp-external-declaration"
 import { applyCSharpR1NamespaceReachability } from "./csharp-r1-namespace-reachability"
 import { applyRustFieldVsMethodRebind } from "./rust-field-vs-method-rebind"
@@ -13121,6 +13122,38 @@ export async function runPostProcessing(
         }
       } catch (kxdErr: any) {
         log.warn("kotlin external declaration failed", { error: kxdErr?.message })
+      }
+      // ── KOTLIN: A `decorates` EDGE MUST NAME AN ANNOTATION, AND AN ANNOTATION IS A KIND ────────
+      //
+      // `decorates` asserts a declaration CARRIES an annotation, so a well-formed edge targets an
+      // `annotation class`. Measured on the store: of 164 resolved `decorates` rows, 122 targeted a
+      // `class`, 38 a `constructor` and 4 a `type` — ZERO an annotation, because the analyzer
+      // published `annotation class` as `class` and every use then bound by NAME:
+      //     @Tag   -> entity `Tag`'s constructor  (the file imports org.junit.jupiter.api.Tag)
+      //     @Order -> project class `Order`       (the file imports org.junit.jupiter.api.*)
+      //     @Role  -> a class `Role` in a TEST file
+      //
+      // THE ORDER IS THE POINT. The analyzer now maps `annotation class` to SymbolKind.Annotation;
+      // BEFORE that mapping this guard refuses all 164, the 107 CORRECT ones included. The module
+      // carries an INTERLOCK that returns without acting while the project holds no `annotation`
+      // symbols, so a store that has not been re-indexed cannot lose its correct edges — and the
+      // skip is LOGGED rather than silent, because a guard that quietly does nothing is the defect
+      // this campaign has now found five times.
+      try {
+        const kda = applyKotlinDecoratesAnnotationGuard(rawDb as any, projectId)
+        if (kda.skippedNoAnnotationKind) {
+          _log.log(
+            `        kotlin decorates guard: SKIPPED — this store holds no 'annotation' symbols yet ` +
+              `(the kind mapping needs a re-index; refusing here would withdraw every correct edge)`,
+          )
+        } else if (kda.scanned > 0) {
+          _log.log(
+            `        kotlin decorates guard: refused ${kda.refused} of ${kda.scanned} resolved decorates rows ` +
+              `(kept ${kda.keptAnnotation} rows whose target IS an annotation)`,
+          )
+        }
+      } catch (kdaErr: any) {
+        log.warn("kotlin decorates annotation guard failed", { error: kdaErr?.message })
       }
       // ── C#: DECLARE THE EXTERNALS THE ANALYZER PROVED, PER ROW ─────────────────────────────
       //
