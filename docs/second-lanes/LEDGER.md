@@ -136,6 +136,43 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.22 LUA: a local read is a terminal binding, and the analyzer already knew (2026-12-13)
+
+Lua's store-free census called **1,051 rows `BINDABLE-AMBIGUOUS`** (12.7%). Opened, every one was the same
+shape: `uses -> i`, `-> v`, `-> n`, `-> state`, `-> k`. **0 of 1,051 could be tie-broken by the importing
+file's own imports** — because they are not ambiguous names, they are **local variables**, which the
+language has already answered.
+
+`real-lua-analyzer.ts` tracks them: `frame.localNames` holds every `local x` in scope, and the closure rule
+at `:395` inherits the enclosing frame's set. The READ emitter simply never consulted it, so a read of a
+lexically visible local was published as if it named a project-wide declaration.
+
+**The fix stamps `bindingPolicy: "terminal-local-binding"`** — the fleet's existing spelling (php and
+clojure rows carry the same value through the shared taxonomy). Nothing is resolved that the analyzer
+cannot prove; 1,051 "ambiguous" rows become a named disposition (`R3`).
+
+```
+npx tsx validation/second-lanes/lua/verify-local-policy.ts <plenary.nvim> 120
+  PASS 1 local reads ARE stamped terminal-local-binding   2,172 rows
+  PASS 2 global reads are NOT stamped                        89 rows
+  PASS 3 no global read was wrongly stamped                    0
+  exit 1 with the fix disabled, 0 restored
+```
+
+**THE ORACLE WAS WRONG FOUR TIMES BEFORE IT WAS RIGHT, and each version accused correct code.** Recorded
+because it is the same failure this workstream keeps finding in other instruments: a test whose model of
+the language is thinner than the language.
+
+| # | oracle gap | false accusation | the truth |
+|---|---|---|---|
+| 1 | parameters not modelled | **790 rows** "wrongly stamped" | `array(state, args, level)` — `state` IS a parameter, and a parameter is a local |
+| 2 | nested parameter lists | 59 | `function(_stat, ...)` inside another call's parentheses |
+| 3 | `local a, b = …` | 39 | only the first name was captured; `local result, crumbs = …` missed `crumbs` |
+| 4 | (fixed) | 0 | — |
+
+Every step the CODE was correct and the TEST was incomplete. Two of the four gaps were found only because
+check 3 refused to pass — a gate that could not go green on its own author's assumption is what caught them.
+
 ### 1.21 PHP'S ABSENT BUCKET IS NOW FULLY CLASSIFIED — no unexplained mass (2026-12-13)
 
 Wave 2's lead work, done without a store. php's store-free census reported `ABSENT-OR-EXTERNAL 23,598`
@@ -880,6 +917,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
+| `S2-40` | lua | **1,051 `BINDABLE-AMBIGUOUS` rows were local variables**, not ambiguous names. `frame.localNames` already knew; the read emitter never consulted it, so every local read was published as a project-wide reference. | A | **FIXED (code)** — `terminal-local-binding` stamped; falsifier 3/3, exit 1 when disabled. Needs a lua store for the A/B (`R6`) |
 | `S2-38` | meta | **A gate widening nearly shipped a 10,964-row false-defect list.** NUL in a target is `BINDING_SEP`, the fleet's documented local-binding claim key — not a malformed name. Reverted, with the contract cited in the source. | A | **CAUGHT AND REVERTED** — inspect the documented owner of a shape before rejecting it |
 | `S2-39` | php | **ABSENT bucket fully classified** (§1.21): builtin 1,362 · `BINDING_SEP` claim key 10,964 · namespace-qualified 2,119 · **bare-name-absent 8,698 (the only fixable class)**. No unexplained mass remains. | A | **P1 DONE (store-free)** — P0 store still blocked on the lock |
 | `S2-36` | **protobuf** | **The file-dependency arm was keyed on `"module"` only.** protobuf declares **106 `namespace` symbols and 0 `module`**, so its whole import population (89 rows, all carrying `importProjectFile` and resolving to an indexed `.proto` path) was unbindable by construction. | A | **FIXED (code)** — key is now `["module","namespace"]` with module winning; falsifier at 7 checks; resolver binds 89/89 on a store copy. Store pass deferred: lock is the other workstream's |
