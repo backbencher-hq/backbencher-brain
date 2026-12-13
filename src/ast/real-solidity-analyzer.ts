@@ -2246,7 +2246,21 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
             meta.getterSynthesised = true
             meta.getterVisibility = "public"
             meta.getterIsPayable = meta.stateMutability === "payable"
-            const getterName = `${name}()`
+            // --- A NAME IS AN IDENTIFIER; `()` IS A CALL, NOT A NAME (SOL-31, 2026-12-13) ------
+            //
+            // The synthesised getter is published under the variable's own name. The first version
+            // wrote `${name}()` — the DISPLAY spelling — into `brain_symbol.name`, so a public
+            // constant `DEFAULT_ADMIN_ROLE` produced a SYMBOL literally named `DEFAULT_ADMIN_ROLE()`
+            // and the `contains`/`references` edges pointed at it.
+            //
+            // MEASURED on the OpenZeppelin store: 84 symbols whose name ends in `()`. That is not a
+            // cosmetic wart — no consumer can resolve it (it is not a declaration name), an
+            // `extends`/`implements`/`imports` target can never match it, and every page that prints
+            // the symbol shows `ADMIN_ROLE()` as though the function were named that way.
+            //
+            // The getter IS a real method on the contract, so the symbol stays; only its NAME is the
+            // identifier. The call-shape lives where it belongs, on the reader's side.
+            const getterName = name
             const getter = pushSymbol(getterName, ASTEngine.SymbolKind.Method, node, {
               ...meta,
               isSynthesisedGetter: true,

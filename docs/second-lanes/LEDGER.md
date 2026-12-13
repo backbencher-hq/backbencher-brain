@@ -136,6 +136,54 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.9 A STORE-FREE GATE FOR ALL TEN LANES — and the one real defect it found (2026-12-13)
+
+The fleet index lock has been held by the other workstream since 03:09, so no lane can be indexed. That
+is not a reason to stop measuring: the analyzer is a pure parse→analyze, and **the technique that found
+the clojure defects needs no store**. So it is now an instrument.
+
+```
+npx tsx validation/second-lanes/instrument/target-shape.ts --all
+  clojure 11,113 · solidity 6,293 · php 4,172 · erlang 8,073 · lua 4,369 · julia 26,666
+  graphql 17,302 · protobuf 2,194 · objective-c 6,891 · scala 10,209   relationships
+  MALFORMED 0 in every lane                                          exit 0
+```
+
+**The defect it found (solidity, 84 symbols).** A public state variable synthesises a getter, and the
+emitter wrote the getter's **display spelling** into `brain_symbol.name`:
+
+```ts
+const getterName = `${name}()`      // -> a SYMBOL literally named `DEFAULT_ADMIN_ROLE()`
+```
+
+Measured on the OpenZeppelin store: **84 symbols whose name ends in `()`**. Not cosmetic — no consumer
+can match that as a declaration, and every page that prints it shows a function called
+`ADMIN_ROLE()`. Fixed to the identifier; the relationship count went **6,302 → 6,293**, i.e. nine
+self-edges vanished now that owner and getter share a name, which is the right direction.
+
+**Four false positives were found and fixed IN THE GATE, not in the analyzers** — and that distinction is
+the point. The gate must not override a documented contract:
+
+| what the gate flagged | the truth |
+|---|---|
+| `calls -> "/"` in `clojure/core.clj` | `/` is clojure's division function. My path rule was too broad. |
+| 6 php + 4 erlang `part_of -> path` | `part_of` is *defined* as a FILE relationship (`src/ast/types.ts`). |
+| 28 erlang `'$handle_undefined_function'` | erlang quotes atoms; that is a real exported function name. |
+| 54 objective-c `references -> Header.h` | documented contract: `docs/analyzers/objective-c.md` names the cell, the `reasonCode` and the count (902). |
+
+**And one silent zero, caught in the gate's own output.** `--all` first reported
+`graphql: files 0, MALFORMED 0` — a lane with no input printing the shape of a clean lane. The default
+corpus pointed at a repo with **no `.graphql` files at all**. Fixed the corpus (now 60 files, 17,302
+relationships) **and** made zero input a FAILURE named `UNMEASURED, not clean`. That is the campaign's
+oldest defect shape — a zero that means "nothing was measured" — reproduced inside the gate written to
+catch it.
+
+**Falsifier:** reinstating the solidity `${name}()` defect makes the gate exit **1**; restored it exits
+**0**.
+
+**This gate is a P3 building block, not a replacement for P3.** It answers one question — *is the string
+a name at all?* It does not answer whether a name resolves; that needs an oracle per language.
+
 ### 1.8 P2 CLOJURE — two more malformed-target root causes, found only by widening the run (2026-12-13)
 
 Neither was in the P1 census, and neither was visible from the store. Both were found by pointing a
@@ -347,6 +395,9 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-11` | clojure | **1,238 rows carry the analyzer's `interop-receiver-not-written` marker and NO `bindingPolicy`**, while 607 sibling rows already carry `withdrawn-owner-without-provable-member`. | A | **FIXED (code + projection, not yet in a store)** — policy stamped in the emitter; real-corpus oracle **1,432/1,432** labeled (reverted → 0/1,432), store projection GAP **1,727 → 503**, CLOSES. Coverage unchanged by design. §1.7. Blocked on the same re-index as S2-5. |
 | `S2-13` | solidity | **165 imports carry `metadata.sourcePathClaim`** — the analyzer already proved nothing the project admits resolves the specifier (`forge-std/Test.sol`, `@openzeppelin/contracts/…`). They should be `declared-external`, not GAP. Doing so moves rows OUT of the coverage denominator, so it needs the `R4` argument written: these are genuinely third-party, and the analyzer's own claim is the evidence. | B | NOT STARTED — the last `imports` class after S2-5 |
 | `S2-14` | meta | **The loader's colon filter was the third instance of one defect in `import-resolution.ts`** (python, then solidity). Any future lane emitting a colon-free `imports` target will be silently dropped by the same predicate. It now admits `importProjectFile`; a lane with a DIFFERENT colon-free spelling still needs its own admission and will otherwise vanish. | A | NOT STARTED — documented, not generalized, because generalizing without a second measured case is how one lane's rule becomes fifty lanes' rule |
+| `S2-20` | solidity | **84 symbols were published with `()` in their NAME** — the synthesised getter for a public state variable wrote its display spelling into `brain_symbol.name` (`ADMIN_ROLE()`). Every consumer that resolves a declaration could never match it. | A | **FIXED (code, not in a store)** — name is now the identifier; relationships 6,302 → 6,293 (nine self-edges gone). Gate: `target-shape.ts`, exit 1 with the defect reinstated. |
+| `S2-21` | meta | **A store-free shape gate exists for all ten lanes.** The fleet lock blocks indexing, not analysis: the analyzer is a pure parse→analyze, so the invariant "every published target is a NAME" runs over real corpora with no store. 10/10 lanes, 0 malformed. | A | **FIXED** — `validation/second-lanes/instrument/target-shape.ts --all` |
+| `S2-22` | meta | **`part_of` and `references` legitimately carry FILE targets.** The gate flagged 60 such rows across php/erlang/objective-c before their contracts were read; `part_of` is defined as a file relationship and objective-c's `references`/header-path cell is documented with its own reasonCode and a measured count. Gate now aligns with the contract instead of overriding it. | A | **FIXED** — `PATH_KINDS` = imports/exports/part_of/references |
 | `S2-18` | clojure | **A TARGET MUST BE A NAME** — two root causes found by that invariant (§1.8): (A) a vector-of-vectors `#?@` payload published as a namespace; (B) `(new (.-foo x))` published as a constructed type. Gate: `p2-verify-malformed.ts`, exit 1 with either guard removed. | A | **FIXED (code, not in a store)** — 0 malformed over 400 corpus files; the invariant should be promoted to a fleet-wide gate (it applies to every analyzer, not just clojure). |
 | `S2-19` | meta | **`needs-external-flag` (124 rows) must NOT be flagged external as a batch.** Measured: 0 of 124 names a namespace the project declares, so they are genuinely third-party — but 2 of them were MALFORMED targets (§1.8), i.e. they are analyzer bugs wearing a library's name. Flagging the population before the malformed rows were fixed would have declared a bug external. | A | **DECIDED, not executed** — S2-18 first, then re-measure; `R4` requires the merits argument per class, not per batch. |
 | `S2-15` | meta | **Both wave-1 fixes are code-and-projection only.** solidity `imports` 900 and clojure `S2-11` are proven on store COPIES because the fleet mutex is held by the other workstream (`dart-post3` since 03:09, no live process). The live numbers do not move until a re-index runs under the mutex from a pinned build. | A | **BLOCKED** — waiting on the mutex; not mine to clear (`R12`). Retire this row the moment one re-index runs. |
