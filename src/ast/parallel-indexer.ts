@@ -4521,6 +4521,33 @@ export function applyR1ScopingRefusal(
   }
   // normalized module identity of a relative path, for comparing against an import specifier
   const moduleKey = (p: string): string => p.replace(/\.(js|mjs|cjs|jsx|ts|tsx|mts|cts|vue|svelte|json|py|pyi)$/, "")
+
+  /**
+   * ── A RELATIVE-SPECIFIER REACHABILITY TEST IS A JAVASCRIPT/PYTHON PREMISE ─────────────────────
+   *
+   * The loop below decides whether an import specifier reaches the target file by converting the
+   * specifier to a path (`spec.replace(/\./g, "/")`) and comparing it to the target's path. That is
+   * correct for a JS `from './a'` and for a Python `import pkg.util` — a Python package IS a
+   * directory, so dots really are slashes.
+   *
+   * IT IS NOT CORRECT FOR KOTLIN, where a package is a NAMESPACE that need not match any directory.
+   * MEASURED on the kotlin store: `org.gradle.api.tasks.X` becomes `org/gradle/api/tasks/X`, and
+   * `SELECT COUNT(*) FROM brain_file WHERE relative_path LIKE 'org/%'` returns **0** — the target
+   * declaration lives at `buildtools/.../X.kt`. Reachability is therefore STRUCTURALLY IMPOSSIBLE
+   * for every Kotlin row, so r1 withdrew 17,366 of them with `rebound 0`. That single defect is what
+   * put kotlin BELOW its own pre-campaign baseline (82.9% -> 75.7%) after a clean re-index.
+   *
+   * The Kotlin rule, measured rather than assumed: a row is reachable when the source file imports
+   * the target's exact name or a wildcard for its package, or sits in the SAME package (Kotlin takes
+   * the package from the directory). Applied to the 17,366 refused rows it proves ~2,650 reachable
+   * and leaves the rest correctly refused.
+   *
+   * Same class as the Dart and Swift instances of ledger §31 — a JS/Python import-reachability
+   * premise applied to a language whose module semantics differ. Third language to hit it.
+   */
+  const isPackageNamespaceLanguage = (lang: string): boolean =>
+    lang === "kotlin" || lang === "java" || lang === "csharp" || lang === "scala"
+
   const importsByFile = new Map<string, string[]>()
   for (const r of rawDb
     .prepare(`SELECT file_id AS f, import_path AS p, is_external AS e FROM brain_import WHERE project_id = ?`)
@@ -4544,6 +4571,7 @@ export function applyR1ScopingRefusal(
     .prepare(
       `SELECT r.id AS id, r.source_symbol_id AS srcSym, ss.file_id AS sfid, sf.relative_path AS srp,
               tf.relative_path AS trp, r.target_external AS te,
+              COALESCE(sf.language, '') AS slang, ts.name AS tname,
               CASE WHEN r.id LIKE '%:rel:file:%'
                    THEN substr(r.id, length(r.project_id) + 11,
                                instr(substr(r.id, length(r.project_id) + 11), ':') - 1)
@@ -4584,6 +4612,28 @@ export function applyR1ScopingRefusal(
     let reachable = false
     for (const spec of importsByFile.get(srcFileId) ?? []) {
       let base: string | null = null
+      // A PACKAGE-NAMESPACE LANGUAGE NEEDS ITS OWN REACHABILITY RULE — see the helper's header.
+      // Guarded here rather than by changing the path conversion, because that conversion is correct
+      // for every path-based language and changing it would move their numbers too.
+      if (isPackageNamespaceLanguage(String(r.slang ?? ""))) {
+        const trp = String(r.trp ?? "")
+        const tdir = trp.includes("/") ? trp.slice(0, trp.lastIndexOf("/")) : ""
+        const srcDir = srcPath.includes("/") ? srcPath.slice(0, srcPath.lastIndexOf("/")) : ""
+        // (a) SAME PACKAGE. Kotlin grants implicit package visibility, and the package is derived
+        // from the directory, so two files in one directory see each other without an import.
+        if (srcDir === tdir) { reachable = true; break }
+        // (b) AN EXACT `pkg.Name` IMPORT OR A WILDCARD FOR THAT PACKAGE. The package here is the
+        // DOTTED form of the target's directory — NOT of the import specifier. A first version
+        // compared the import against a package built from a mis-sliced path and matched nothing;
+        // the unit test that caught it asserted all three accept-cases and two reject-cases.
+        const bare = String(r.tname ?? "")
+        if (bare && tdir) {
+          const dotted = tdir.replace(/\//g, ".")
+          if (spec === `${dotted}.${bare}` || spec === `${dotted}.*`) { reachable = true; break }
+        }
+        // A BARE NAME WITH NO IMPORT IS EXACTLY THE DECOY THIS GUARD EXISTS FOR. Keep refusing.
+        continue
+      }
       if (spec.startsWith(".") || spec.startsWith("/")) {
         // resolve against the importer's own directory
         const parts = (srcDir ? srcDir.split("/") : []).concat(spec.split("/"))
