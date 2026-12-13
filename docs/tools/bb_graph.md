@@ -66,7 +66,7 @@ Per-symbol dependency graph over the canonical graph engine: callers, callees, p
     },
     "edgeLimit": {
       "type": "number",
-      "description": "Per-symbol call-site limit for one edge query (default 200, max 5000; whole numbers only). Reaching it is declared in `summary.truncated` with `summary.truncationReason` and the root's true count in `summary.callersIfUncapped`/`summary.calleesIfUncapped` — the limit is never a silent cap. Raise it to receive more sites in one answer."
+      "description": "Per-symbol call-site limit for one edge query (default 200, max 5000; whole numbers only). Reaching it is declared in `summary.truncated` with `summary.truncationReason` and the root's true count in `summary.callersIfUncapped`/`summary.calleesIfUncapped` — the limit is never a silent cap. RAISING IT CAN REDUCE THE DELIVERED PAGE (GRPH-013), and that is not a contradiction: a larger site allowance lets the walk produce MORE edges (`totalCallers`/`totalCallees` rise), and the TRANSPORT budget then has more to drop, so the page may shrink. `summary.truncated` is what says which bound bound you — read `truncationReasons` for `payload-byte-budget-exhausted` (the transport cut) before concluding that the site cap is what limited the answer."
     }
   },
   "required": [
