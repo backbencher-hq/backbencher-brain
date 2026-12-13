@@ -1,0 +1,7 @@
+== protobuf P1 fault census
+  GAP population 5 (symbol-scoped 5 + file-level 0)
+  causes sum to 5 -> CLOSES
+    unexplained                        4  80.0%
+      basis: no discriminator in metadata; needs a code read
+    import-no-target                   1  20.0%
+      basis: an `imports` row whose specifier was resolved to a project file by the analyzer (metadata.importProjectFile) but never bound to that file's module symbol

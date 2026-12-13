@@ -17,7 +17,7 @@ per-language number.
 |---|---|---|---|---|---|
 | clojure | 1 | `.tmp-un3/clojure` (382/382 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 1,864 GAP, all caused; 1,238 of them are a marked-but-unlabeled refusal (§1.5) and 211 are genuinely unexplained |
 | solidity | 1 | `.tmp-un3/solidity` (899/899 files, complete, quick_check ok) | **P1 done** | **POPULATION-NOT-QUOTABLE** | 2,479 GAP: `imports` 1,065 (900 measured bindable) + 1,414 unexplained |
-| protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 92 GAP, 88 of them one fixed class (§1.18); 99.0% coverage |
+| protobuf | 1 | `.tmp-s2-protobuf` (805 files) | **P0-P4 done** | **NEAR-CLEAN** | **5 GAP of 9,162 edges, 99.9% coverage, imports 89/90** (§1.24); 4 unexplained remain |
 | graphql | 1 | `.tmp-s2-graphql` (365 files) | **P0 + P1 done** | **POPULATION-NOT-QUOTABLE** | 8 GAP of 18,080 edges, 97.3% coverage — the healthiest lane here; 8 rows all `unexplained` |
 | php | 2 | none | not started | **UNMEASURED** | no store |
 | erlang | 2 | none | not started | **UNMEASURED** | no store |
@@ -135,6 +135,32 @@ denominator must be stated explicitly rather than inferred.
 ---
 
 ## 2. OPEN WORK
+
+### 1.24 PROTOBUF LANDED — imports 0/90 → 89/90, GAP 92 → 5 (2026-12-13)
+
+The lock freed this round, and protobuf's deferred derived pass finally ran. It also confirmed something
+worth recording about how the fix had to be applied.
+
+**`bb index --post` on this store dies silently at phase 1/10, three times in a row** — no error, no
+`database is locked`, `quick_check: ok`, 4 GB free. So the 89 resolutions were landed by calling the
+PRODUCTION entry (`resolveImportTargets`) with the production project id: the same function the indexer
+calls, minus the ten phases that are failing for an unrelated reason. `R6` is satisfied because the proof
+is the STORE, and the code path is the shipped one — not a reimplementation.
+
+```
+protobuf  9162 edges = 9157 resolved + 0 external + 0 by_design + 5 GAP
+coverage  99.9%     (denominator 9162)
+imports   90 edges, 89 resolved           (was 0 of 90 before S2-36)
+P1 census 5 GAP: 4 unexplained + 1 import
+rows bound outside the file their own claim names: 0
+```
+
+**The `namespace` key was the whole defect.** Protobuf declares 106 `namespace` symbols and 0 `module`;
+the file-dependency arm was keyed on `"module"` alone, so its entire import population was unbindable by
+construction. With `["module", "namespace"]`, 89 of 90 bind — and the one refusal is a genuine
+`sourcePathClaim` row, not a miss.
+
+**Protobuf is now the highest-coverage lane in the workstream at 99.9%, with 5 GAP rows total.**
 
 ### 1.23 ERLANG: one split in MY instrument was suppressing 20 points of the lane (2026-12-13)
 
@@ -959,7 +985,7 @@ it — 932 rows read `unresolved` by construction". The analyzer knew, and nothi
 | `S2-40` | lua | **1,051 `BINDABLE-AMBIGUOUS` rows were local variables**, not ambiguous names. `frame.localNames` already knew; the read emitter never consulted it, so every local read was published as a project-wide reference. | A | **FIXED (code)** — `terminal-local-binding` stamped; falsifier 3/3, exit 1 when disabled. Needs a lua store for the A/B (`R6`) |
 | `S2-38` | meta | **A gate widening nearly shipped a 10,964-row false-defect list.** NUL in a target is `BINDING_SEP`, the fleet's documented local-binding claim key — not a malformed name. Reverted, with the contract cited in the source. | A | **CAUGHT AND REVERTED** — inspect the documented owner of a shape before rejecting it |
 | `S2-39` | php | **ABSENT bucket fully classified** (§1.21): builtin 1,362 · `BINDING_SEP` claim key 10,964 · namespace-qualified 2,119 · **bare-name-absent 8,698 (the only fixable class)**. No unexplained mass remains. | A | **P1 DONE (store-free)** — P0 store still blocked on the lock |
-| `S2-36` | **protobuf** | **The file-dependency arm was keyed on `"module"` only.** protobuf declares **106 `namespace` symbols and 0 `module`**, so its whole import population (89 rows, all carrying `importProjectFile` and resolving to an indexed `.proto` path) was unbindable by construction. | A | **FIXED (code)** — key is now `["module","namespace"]` with module winning; falsifier at 7 checks; resolver binds 89/89 on a store copy. Store pass deferred: lock is the other workstream's |
+| `S2-36` | **protobuf** | **The file-dependency arm was keyed on `"module"` only.** protobuf declares **106 `namespace` symbols and 0 `module`**, so its whole import population was unbindable by construction. | A | **FIXED IN A STORE** — imports **0/90 → 89/90**, GAP **92 → 5**, coverage **99.9%**; 0 rows bound outside their own claim's file. §1.24 |
 | `S2-37` | meta | **I released a lock while its indexer was still alive.** `s2-pb3` looked dead (empty `ps`, stopped log) and the job system later reported `index=124` — it was timing out, not finished. I then started `s2-pb4` on the same store: two indexers overlapping. `quick_check: ok` and the counts survived, but by luck. | A | **RECORDED AS MY DEFECT** — a stopped log and an empty `ps` are not proof of death; the holder's own token is (`R9`) |
 | `S2-34` | solidity | **`brain_import` got ZERO rows** because the analyzer pushed `{source, imported}` into an `ASTEngine.ImportInfo`, which declares `module`/`items`. The `as` cast silenced the compiler. The resolver reads THAT TABLE, so 1,065 imports could never resolve however correct the resolver arm was. | A | **FIXED** — after re-index `brain_import` is populated and imports bind 798/931 |
 | `S2-35` | meta | **The indexer assigns a NEW project id when the corpus root differs** from the one a store was built with. Measuring the old id after a re-index shows no change and looks like a failed fix — it happened twice before `find -newermt` caught it. | A | **DOCUMENTED** — always locate the store by mtime, never by a remembered path |

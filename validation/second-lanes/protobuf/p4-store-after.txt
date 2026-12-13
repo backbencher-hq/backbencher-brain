@@ -1,0 +1,14 @@
+== protobuf
+  edges 9162 = resolved 9157 + external 0 + by_design 0 + residual-policy 0 + gap 5
+  coverage 99.9%  (denominator 9162)
+  contract: closes   cross-check: agrees
+  verdict: POPULATION-NOT-QUOTABLE  (5 rows carry no bindingPolicy, no isExternalTarget and no externalReason (GAP))
+    contains       edges    7635  resolved    7635  by_design      0  residual    0  GAP      0
+    references     edges    1433  resolved    1433  by_design      0  residual    0  GAP      0
+    imports        edges      90  resolved      89  by_design      0  residual    0  GAP      1
+    exports        edges       4  resolved       0  by_design      0  residual    0  GAP      4
+
+store: {"status":"unknown","totalFiles":0,"indexedFiles":0,"totalRelationships":0,"indexingErrors":"[]","quickCheck":"ok"}
+file-level rows that could not be parsed: 0 of 19265
+unattributed (no source symbol, no language claims them): 19265
+CONTRACT CLOSES — buckets sum, both arms agree
