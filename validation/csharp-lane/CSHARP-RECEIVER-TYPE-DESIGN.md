@@ -154,3 +154,88 @@ cost are unaffected.
 - It does not claim the 20,567 variable-receiver rows are unresolvable in principle — only that the
   store cannot decide them today and the declaration they depend on is usually not a symbol.
 - The four-language table is per-store policy counts, not a deduplicated fleet total.
+
+---
+
+# ROUND 4 — THE 2,545 BECAME 2,460 MEASURED (and the projection was 85 too optimistic)
+
+**Implemented, re-posted, MEASURED.** The rebind pass ships as
+`src/ast/csharp-static-qualifier-rebind.ts`, wired in `parallel-indexer.ts` immediately after the
+r1 namespace-reachability pass.
+
+## The projection was wrong, in the safe direction
+
+| | rows |
+|---|---:|
+| design-note PROJECTION (qualifier has ≥1 class, member count 1 across all of them) | 2,545 |
+| **MEASURED (qualifier names EXACTLY ONE class, then exactly one member)** | **2,460** |
+
+The 85-row gap is one guard I had not separated in the note: 15 of the 74 distinct qualifier names
+map to **more than one** project class, and my note's count collapsed them. This round splits the
+guard in two — (a) qualifier → exactly one class, then (b) exactly one member in that class — which
+is what the note's own recommendation asked for.
+
+## The measured funnel on the live store
+
+| guard | rows in | rows out |
+|---|---:|---:|
+| withdrawn `calls` rows scanned | — | 26,756 |
+| (a) qualifier does not name a project class → variable receiver, NOT touched | 26,756 | 21,225 |
+| (a) qualifier names >1 project class → ambiguous | 4,911 | 620 |
+| (b) class declares >1 member of that name → overloaded | 4,911→ | 2,358 |
+| (b) class declares no such member | — | 85 |
+| (c) calling file declares the qualifier's name → shadowed | — | 8 |
+| **REBOUND** | | **2,460** |
+
+## MEASURED — the store after re-post
+
+| | edges | resolved | external | by_design | GAP |
+|---|---:|---:|---:|---:|---:|
+| before this round | 108,258 | 41,029 | 12,120 | 52,346 | 2,763 |
+| **after (MEASURED)** | **108,258** | **43,489** | 12,120 | **49,886** | **2,763** |
+| Δ | 0 | **+2,460** | 0 | **−2,460** | **0** |
+
+**RAW 37.90% → 40.17%. NET (resolved + external) 49.09% → 51.37%.**
+
+**The rebind assertion passes both ways** — this is the check the brief demanded:
+`Δresolved == rebound` exactly (+2,460), `Δby_design == −2,460`, `ΔGAP == 0`. A relabel would have
+moved by_design without moving resolved; this one moved resolved, and the GAP did not change because
+every rebound row was already in by_design, not in the gap.
+
+## Falsification — three arms, on the live store
+
+| test | result |
+|---|---|
+| full call expression ON the row's own line | **2,460 / 2,460 = 100.00%**, 0 off-line |
+| target's OWNER is the qualifier class | **2,460 correct, 0 wrong** |
+| PLANTED wrong target (expression repointed to a class that does not declare the member) | row stays **UNBOUND**; rebound falls 2,460 → 2,459 |
+
+All 11 derived phases printed `✓`, run exit 0, `PRAGMA quick_check` = **ok**.
+
+## Java does NOT port — measured, 0 rows
+
+Task asked to report, not edit. On `.tmp-java-lane/bb-ship` (Guava):
+
+| test | rows |
+|---|---:|
+| `refused-java-static-receiver-overloads` rows with a `javaCallExpression` | 5,845 |
+| — qualifier names a **unique** project class | **0** |
+| — qualifier names a class declared **more than once** | 5,837 |
+
+Java's top qualifiers are Guava names that the corpus itself declares several times — `ImmutableList`
+alone exists as **3** separate classes (`TypeToken` 560, `ImmutableList` 320, `ImmutableMap` 299).
+The discriminator that carries C# resolves nothing on that store. The lane's file was not touched.
+
+## An instrument defect found before the store was — again
+
+The first version of the pass rebound **0** rows while its internal maps were correctly sized
+(classes 1,453, member keys 12,966). An identical Python reproduction of the same logic returned
+2,468, which located it: a **NUL byte** had been written into the key-separator template literal, so
+every `Map.get` missed. The separator is now `\u0001` and the source is pure ASCII.
+
+## What remains fenced off, unchanged
+
+- **20,231 variable receivers (98.4% of 20,567)** — no same-file symbol for the qualifier; the store
+  cannot say what type the receiver is. Schema decision, not a lane fix.
+- **2,358 overloaded static members** — need argument matching, a larger item.
+- **620 ambiguous qualifiers** — more than one project class of that name.
