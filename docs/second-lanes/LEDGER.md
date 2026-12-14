@@ -136,6 +136,33 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.63 LUA'S MIS-BINDS SURVIVE THE RE-INDEX — the claims pass is correct and still loses (2026-12-14)
+
+The resolver fix was committed, the store was rebuilt, and **52 cross-file mis-binds are still there**. That
+is worth recording precisely, because it is the third variant of one ordering defect.
+
+```
+lua after re-index:  imports bound 121 of 179 claims
+rows bound to a file OTHER than their importProjectFile: 52
+  by basis:  i13-ranked 39 · structural-declared-both-ends 7 · r2-bare-name 6
+```
+
+**`applyImportFileClaims` runs correctly and detaches.** The problem is that `i13-ranked`
+(`parallel-indexer.ts:9396`) is a LATER pass whose UPDATE re-binds any row whose `target_symbol_id IS NULL`
+by matching `target_external` against `_res_best` — and **it carries no claim check at all**. So a row the
+claims pass just detached is immediately re-bound to the same-leaf symbol it was detached from.
+
+This is the same class as `S2-LUA-54` (the earlier ordering finding) but one layer out: not two passes inside
+the resolver, but the resolver versus the indexer-wide ranked pass that runs after it. **The fix belongs in
+`i13-ranked`'s WHERE clause** — a row carrying `importProjectFile` naming a different file must not be
+re-bound by a leaf rank — but `parallel-indexer.ts` is a SHARED FILE this workstream may not edit, so it is
+proposed rather than applied.
+
+**What this does NOT change:** lua's criterion 4 did improve on re-index (5.026% → 4.447%, 43 wrong of 967),
+the analyzer's claim is being written (159 of 179 imports), and the earlier lua fix is not wrong — it is
+**overridden**. The honest reading is that the lane's wrong-rate will not reach zero while a later pass
+undoes its fix.
+
 ### 1.62 CLOJURE QUALIFIED BINDING FIXED — and a reported "dead arm" that was my harness's fault (2026-12-14)
 
 **The fix is real.** A qualified reference like `cljs.env/with-compiler-env` now binds:
