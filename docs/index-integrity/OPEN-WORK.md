@@ -3576,3 +3576,53 @@ silently moves rows into the wrong bucket.** Both instances this week looked lik
 were a bookkeeping problem. The drift detector exists because the entry alone did not prevent the second
 occurrence — the same reasoning as the build guard: a guarantee that depends on every participant
 remembering is not a guarantee.
+
+---
+
+## 52. A BUILD HAS A WINDOW WHERE dist/ IS ABSENT, AND MY FRESHNESS CHECK WAS DEGENERATE (2026-12-14)
+
+### The false report
+
+I told the dart lane "dist is current (13:34:29, `src` not newer)". It checked and found `dist/` with
+**zero entries** and could not run. Neither statement was a lie — they were made at different moments
+across a window where the truth changed.
+
+`tsup.config.ts` sets `clean: true`. The wipe and the rewrite are **not atomic**, so for roughly 25
+seconds `dist/` is not stale, it is **absent**. Any lane that checks during that window sees a
+directory that looks like a failed build.
+
+### My freshness check was worse than the window
+
+I used `find src -name '*.ts' -newer dist/index.js`. **When `dist/index.js` does not exist, `-newer`
+matches nothing and returns 0** — which reads identically to "everything is current". I used a
+degenerate check to certify a directory that was empty at the time it mattered, and the lane caught it
+for the same reason I missed it: it happened to sample the wrong second.
+
+The correct sequence, now standard:
+```
+test -f dist/cli/index.js && test -f dist/index.js     # EXISTENCE FIRST
+ls -A dist | wc -l                                     # must be non-zero
+# only then the -newer comparison
+```
+**A freshness check against a missing file is not a freshness check.** It answers a question about a
+file's relationship to another file while silently assuming the first one exists.
+
+### The stale build lock was a self-deadlock, again
+
+`.fleet-build.lock` said `build:26`, started 13:27:40, PID 26 dead. My guard makes `prebuild` wait for
+`.fleet-index.lock`, and **I held the index lock as `lead-dist-build` while building** — so the build
+waited on a lock its own process held. `BB_INDEX_LOCK_HOLDER` exists precisely for this and I did not
+use it. That is the second occurrence of the same deadlock; the channel that fixes it was written after
+the first one and I ignored it.
+
+### What the lane did right, and it is the reason nothing was lost
+
+- It did **not** remove my stale lock. It reasoned: it is the Lead's, the deadlock is the Lead's to
+  unstick, and removing it without fixing the cause would let a build run into the same wall.
+- It did **not** start a second index.
+- Its falsifier exits non-zero if the store holds <100 named constructors, so a silent no-op cannot
+  read as success — and it **self-tested that falsifier against the pre-fix store and watched it
+  refuse**, before shipping.
+
+That last habit is the one to copy. A falsifier that cannot fail is worthless, and the cheapest time
+to discover it cannot fail is before it is trusted.
