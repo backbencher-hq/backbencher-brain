@@ -1,0 +1,6 @@
+lock acquired by 'kotlin-rebind'
+TOKEN=d248add64f2588d5
+  release with: script/index-lock.sh release kotlin-rebind d248add64f2588d5
+APPLY run 1: {"scanned":16966,"boundByImport":613,"boundByPackage":1467,"overloadsUnprovable":1663,"noDiscriminator":13221,"refusedMemberCandidate":2}
+APPLY run 2: {"scanned":14886,"boundByImport":0,"boundByPackage":0,"overloadsUnprovable":1663,"noDiscriminator":13221,"refusedMemberCandidate":2}
+COMMAND_EXIT=0
