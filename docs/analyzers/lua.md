@@ -1946,3 +1946,140 @@ mostly NOT lexical — multiSymbol 41,851 → B1 11,473, **B2b 29,274 (70%)**, B
 marker signature is `luaSpecific` alone, i.e. it carries no receiver. LUA-G5 already names the fix
 the analyzer computes and throws away (`callee()`'s shape, `:2177`), and that is where the B2b mass
 for `calls` should be attacked.
+
+---
+
+### LUA-54 — a `require` names a MODULE, and three resolvers matched it as a SYMBOL NAME. 40 wrong edges.
+
+**Measured on plenary.nvim (122 lua files), store `.tmp-s2-lua`.** The lane's own source oracle
+(`validation/second-lanes/lua/oracle-lua.ts`) read **1,266 decided · 64 wrong · 5.055%**. The 64 were
+three families and exactly two causes; this section is the resolver cause (45 rows: 37 cross-file
+mis-binds + 8 unbound) plus the analyzer cause for the 14 that survived a resolver-only fix.
+
+#### The defect, on one row
+
+```
+lua/luassert/spy.lua:2   require("luassert.assert")
+  metadata.importProjectFile = lua/luassert/assert.lua     <- CORRECT; the analyzer statted it
+  target_symbol_id          -> lua/luassert/array.lua      <- WRONG; shares only the LEAF `assert`
+```
+
+The store held, on the row itself, the evidence that refuted its own target. Nine rows were this
+exact pair; `plenary.compat` -> `job.lua` (4), `say` -> `array.lua` (6), `plenary.async.async` ->
+`async_lib/api.lua` (5), `plenary.async.util`/`async_lib.util` -> `luassert/util.lua` (4),
+`plenary.window.border` -> `float.lua` (2), and `structural-declared-both-ends` on
+`luassert.namespaces`/`assertions`/`modifiers` -> `scripts/generate_luassert_types.lua` (4).
+
+A **WRONG BINDING IS WORSE THAN NO BINDING**: `bb_graph` and `bb_impact` report it as truth, and the
+row's own `importProjectFile` is the disproof.
+
+#### Why the existing fix could not reach it
+
+`applyImportFileClaims` (import-resolution.ts) already implements exactly the right rule and was
+written FOR this defect — and `verify-import-binding.ts` shows it detaching 46 such rows. It still
+did not hold, for a reason that generalises:
+
+> `resolveImportTargets` loads its row population with `unresolvedOnly: true`. A row that one of
+> the NAME arms had ALREADY BOUND is therefore not in the claims pass's population at all.
+
+So the ordering mattered and nothing in the lane asserted it. The claims pass cleans up what the
+name arms have not yet touched; the name arms re-bind the rest. The durable fix is upstream: **the
+name arms must never see a `lua_require` row across a file boundary.** A module specifier and a
+symbol name are different namespaces, so any match between them is a coincidence by construction.
+
+#### The fix
+
+`src/ast/import-resolution.ts` — one rule, `moduleSpecifierRowSql`, applied to every arm that binds a
+`lua_require` row by name: `resolveNameTargets` (4 arms), `resolveDottedTargets` (3 arms) and
+`resolveRankedBareNameTargets`. The scope is the marker THIS analyzer writes
+(`metadata.relationshipType = "lua_require"`), **not** `relationship_type = 'imports'` — because
+other lanes' `imports` rows legitimately bind by name (`<specifier>:<item>` in
+javascript/typescript, `metadata.module` in python). A blanket refusal would have taken their
+correct bindings to fix this one's.
+
+The same-file alias is preserved: `local ffi = require("ffi")` binds INSIDE its file and is not a
+coincidence, so the allowance is `candidate file == the requiring file`.
+
+A second arm (`applyImportFileClaims`' refutation) covers the **claimless** case: a module the corpus
+does not contain has no claim to enforce, so nothing refutes it and the name arms matched a leaf —
+`require("ffi")` in `lua/plenary/path.lua` bound to the `ffi` LOCAL in `lua/plenary/strings.lua`,
+`require("jit.profile")` in `profile/p.lua` to `profile` in `profile.lua`. That arm does NOT trust
+`is_cross_file`: every `lua_require` row is file-scope (`source_symbol_id IS NULL`), and the
+recompute step joins the source SYMBOL, so all four such rows were stored with `is_cross_file = 0`
+while plainly crossing files. A guard trusting the flag would have decided nothing and reported
+success. The source file is recovered from the ROW ID by the shared `jsRowSourceFile` parser.
+
+#### The analyzer side: 8 unbound rows, and then 14
+
+`luaModuleBases` derived its `luaRoot` base from the REQUIRING FILE's own path, so a file under
+`tests/` (no `lua/` segment) got no base that could name anything:
+
+```
+tests/plenary/iterators_spec.lua   require("plenary.iterators")   the file is lua/plenary/iterators.lua
+  root        -> plenary/iterators.lua                    absent
+  fileDir     -> tests/plenary/plenary/iterators.lua      absent
+  fileDir+lua -> tests/plenary/lua/plenary/iterators.lua  absent
+```
+
+None of the three can name it, so the row carried no claim. The fix adds `<root>/lua/` as a base
+when the file has no `lua/` segment of its own — Neovim's runtimepath rule, and the same reason
+`luaRoot` exists for files that are under `lua/`. It cannot shadow `luaRoot`, which already wins for
+those files. **Measured: 14/14** of the store's claim-less rows now get a claim naming the file the
+module really is.
+
+This half requires a re-index to reach an existing store: a claim is analyzer output, and the
+resolver passes cannot invent one. The table below reports both the store as found and what the
+analyzer now produces.
+
+#### Result
+
+| | ARM 1 plant-target | ARM 2 plant-plant | ARM 3 control-open | decided | wrong | rate |
+|---|---|---|---|---|---|---|
+| before | 134 · 45 wrong | 1123 · 16 | 9 · 3 wrong | 1266 | 64 | 5.055% |
+| resolver fixed (store as found) | 134 · 14 | 1123 · 16 | 9 · **0** | 1266 | 30 | 2.370% |
+| + analyzer claims modelled (post-reindex) | 134 · **0** | 1123 · 16 | 9 · **0** | 1266 | 16 | 1.264% |
+| + the oracle's own two instrument defects fixed | **134 · 0** | **812 · 0** | **9 · 0** | 955 | **0** | **0.000%** |
+
+#### The last 16 were the ORACLE, not the analyzer
+
+Worth recording separately, because fixing the instrument is what took the remaining 16 to zero and
+each was a re-run of a class the oracle's own header already warns about:
+
+1. **`print` scored as a project function (11 rows).** `print` is Lua 5.4 §6.1's own global. The
+   corpus SHADOWS it once, deliberately, at `lua/plenary/busted.lua:35` — so `uniqueLeaf("print")`
+   was non-empty and every bare `print` became "declared once, unbound". A shadow is FILE-SCOPED:
+   inside `scandir.lua` that name is still the builtin, and none of the 11 calling files declares
+   it. This is guard #4 (`String`/`Int` scored as graphql misses) with an extra turn: the name IS
+   declared in the corpus, so the exclusion must be about WHAT THE NAME MEANS, not about whether it
+   is declared anywhere. Now excluded per file, so a genuine miss inside `busted.lua` still scores.
+
+2. **Receiver calls scored as bare calls (5 rows).** `parse.auth(...)`, `parse.url(...)`,
+   `parse.response(...)`, `l:push(4)`, `M.sleep(ms)` — the store's `target_external` is the LEAF, so
+   they arrived as `auth`/`url`/`response`/`push`/`sleep`. The existing guard read
+   `metadata.externalReceiver`, which an UNBOUND row does not carry — a resolved-only field read as
+   if universal (ledger 1.52 #1), so on exactly the population being scored it could never fire.
+   The receiver is now read from the SOURCE line, stripped of comments and strings.
+
+ARM 2's decided count falls 1123 -> 812 because 311 rows become undecidable. That is the correct
+direction — those rows never were decidable by a name-keyed arm — and the arm still clears the
+plan's 500 floor on its own.
+
+#### The falsifier
+
+`validation/second-lanes/lua/verify-module-binding.ts` runs the REAL passes over a COPY of the store
+in pipeline order and checks five things: (a) no `lua_require` row binds outside its own claim;
+(b) no claimless cross-file binding of a non-corpus module (ARM 3's three); (c) the same-file alias
+SURVIVES, so (a)+(b) cannot be satisfied by a mass detach; (d) the analyzer claims the real `lua/`
+file for a `require` written outside `lua/`, read through the production `parseFile` entry point;
+(e) ORDER INDEPENDENCE — the name arms are re-run after the claims pass and (a) must not increase.
+Clause (e) is the one that would have caught the original defect: the claims pass ALONE zeroes (a)
+on this store, so a falsifier stopping there would have gone green while the pipeline's later passes
+put the mis-binds back.
+
+Observed RED both ways, as required:
+
+```
+npx tsx validation/second-lanes/lua/verify-module-binding.ts                  -> exit 0
+npx tsx validation/second-lanes/lua/verify-module-binding.ts --revert=resolver -> exit 1  (a, b FAIL)
+npx tsx validation/second-lanes/lua/verify-module-binding.ts --revert=analyzer -> exit 1  (d FAIL)
+```

@@ -50,6 +50,62 @@ const LUA_STR_METHODS = new Set([
   "byte", "char", "insert", "remove", "concat", "sort", "unpack", "pack", "getn", "tostring",
 ])
 
+/** ── THE LUA BASIC LIBRARY'S OWN GLOBALS (Lua 5.4 §6.1) ────────────────────────────────────────
+ *
+ * A BARE `print(...)` IS A CALL TO THE STANDARD LIBRARY, NOT TO A PROJECT DECLARATION — and this
+ * arm was scoring it as a miss.
+ *
+ * MEASURED, and it was 11 of the last 16 misses on the plenary corpus: `print` appears as a bare
+ * call in `scandir.lua:164`, `path.lua:758`, `benchmark/init.lua:120`, `memory_profiler.lua:883`,
+ * `compatibility.lua:6`, `test_harness.lua:182/228`, `large_job_spec.lua:38`, `path_spec.lua:361`,
+ * `popup_spec.lua:157` and `update_filetypes_from_github.lua:56`.
+ *
+ * WHY THE ORACLE HAD NOT CAUGHT IT. Its guard #4 above excludes a call whose NAME is in
+ * `LUA_STDLIB`/`LUA_HOST`, and `uniqueLeaf(name)` decides whether a bare call is decidable at all.
+ * `print` is declared exactly once in this corpus — `lua/plenary/busted.lua:35` SHADOWS it, on
+ * purpose, so the test harness can print reliably — so `uniqueLeaf("print")` was non-empty and all
+ * 11 sites became "declared once, unbound". But a global SHADOWED IN ONE FILE is still the builtin
+ * in every OTHER file; the shadow is file-scoped and does not reach `scandir.lua`. None of the 11
+ * calling files declares `print` itself (checked: `^print *=` matches 0 of them).
+ *
+ * This is the same class as #4 (`String`/`Int` scored as graphql misses) with one extra turn: the
+ * name IS declared in the corpus, so the exclusion has to be about WHAT THE NAME MEANS, not about
+ * whether it is declared anywhere.
+ *
+ * These are excluded as UNDECIDABLE, never folded in as pass — a bare `print` says nothing about
+ * the project either way. */
+const LUA_BASIC_GLOBALS = new Set([
+  "print", "error", "assert", "pcall", "xpcall", "type", "tostring", "tonumber", "ipairs", "pairs",
+  "next", "select", "setmetatable", "getmetatable", "rawget", "rawset", "rawequal", "rawlen",
+  "collectgarbage", "dofile", "load", "loadfile", "unpack", "_G", "_VERSION",
+])
+
+/** The STRIPPED text of one line of one corpus file, or undefined.
+ *
+ *  STRIPPED, not raw: a call inside a comment or a string is not a call, and the declaration scan
+ *  above already reads its lines through `stripComments` for exactly that reason. A second reader
+ *  that used the raw bytes would be measuring a different file than the one the declarations came
+ *  from. */
+function lineTextAt(file: string, line: number): string | undefined {
+  const raw = sourceByFile.get(file)
+  if (raw === undefined) return undefined
+  if (!Number.isFinite(line) || line < 1) return undefined
+  const cached = strippedLines.get(file) ?? stripComments(raw)
+  strippedLines.set(file, cached)
+  return cached[line - 1]
+}
+const strippedLines = new Map<string, string[]>()
+
+/** A bare call whose name is a basic global is undecidable UNLESS the calling file itself shadows
+ *  it — inside `lua/plenary/busted.lua` `print` really is the project's own function, and scoring
+ *  it there would be correct. Per-file, so the exclusion cannot hide a real miss. */
+const shadowsName = (file: string, name: string): boolean => {
+  const text = sourceByFile.get(file)
+  if (text === undefined) return false
+  return new RegExp(`(?:^|[^\\w.])${name.replace(/[$]/g, "\\$")}[ \\t]*=[ \\t]*function`, "m").test(text) ||
+    new RegExp(`^[ \\t]*(?:local[ \\t]+)?function[ \\t]+${name.replace(/[$]/g, "\\$")}[ \\t]*\\(`, "m").test(text)
+}
+
 // ── corpus scan: what the SOURCE says, independently of the store ──────────────────────────────────
 type Decl = { file: string; line: number; qn: string; leaf: string; kind: "function" | "method" | "table"; form: "function-keyword" | "assignment" }
 const decls: Decl[] = []
@@ -58,6 +114,10 @@ const requiresByFile = new Map<string, Array<{ line: number; mod: string }>>()
 /** source-side call sites with a RECEIVER — ARM 3's independent denominator. */
 const callsByFile = new Map<string, Array<{ line: number; recv: string; name: string }>>()
 const luaFiles: string[] = []
+/** Every file's RAW TEXT, keyed by corpus-relative path. Filled by the corpus scan below so a
+ *  later question about a file's own declarations does not re-read the disk, and so the reader
+ *  answers from the SAME bytes the declarations were taken from. */
+const sourceByFile = new Map<string, string>()
 function walk(d: string) {
   let es: fs.Dirent[]
   try { es = fs.readdirSync(d, { withFileTypes: true }) } catch { return }
@@ -146,6 +206,7 @@ for (const f of luaFiles) {
   let text: string
   try { text = fs.readFileSync(f, "utf8") } catch { continue }
   const rel = path.relative(corpus, f).split(path.sep).join("/")
+  sourceByFile.set(rel, text)
   const lines = stripComments(text)
   const tset = new Set<string>()
   tables.set(rel, tset)
@@ -444,6 +505,42 @@ for (const r of rels) {
   // `target_external` is the LEAF, so `vim.deepcopy(` arrives as `deepcopy`. Ledger 1.52 #7 again:
   // the leaf is not the name. Undecidable for a name-keyed arm.
   if (typeof r.recv === "string" && r.recv !== "") { arm2Un++; why("arm2: call has a receiver, not a bare call"); continue }
+  // ── THE RECEIVER MUST BE READ FROM THE SOURCE, NOT FROM THE ROW ────────────────────────────
+  //
+  // The guard above reads `metadata.externalReceiver`, and an UNBOUND row carries no such key — so
+  // on exactly the population this arm SCORES, the guard is always false and cannot fire. That is
+  // ledger 1.52 #1 in the arm that is supposed to guard it: a resolved-only field read as if it
+  // were universal.
+  //
+  // MEASURED, and it was 5 of the last 16 misses on the plenary corpus — every one a RECEIVER
+  // call the store's `target_external` reduced to its leaf:
+  //     `append(parse.auth(opts.auth))`        -> calls:auth      (receiver `parse`)
+  //     `table.insert(result, parse.url(...))`  -> calls:url       (receiver `parse`)
+  //     `parse.response(j:result(), ...)`       -> calls:response  (receiver `parse`)
+  //     `l:push(4)`                             -> calls:push      (receiver `l`)
+  //     `await(M.sleep(ms))`                    -> calls:sleep     (receiver `M`)
+  // A receiver call cannot be adjudicated by a NAME-keyed arm: `parse.auth` and a bare `auth` are
+  // different questions, and the row only records the leaf. The source is asked instead, exactly
+  // as ARM 3's denominator already does.
+  const callLine = lineTextAt(r.srcfile, Number(r.ln))
+  if (callLine !== undefined && new RegExp(`(?:^|[^\\w.:])[A-Za-z_]\\w*[.:]${name.replace(/[$]/g, "\\$")}\\s*\\(`).test(callLine)) {
+    arm2Un++
+    why("arm2: call has a receiver in the SOURCE, not a bare call")
+    continue
+  }
+  // ── A LUA BASIC-LIBRARY GLOBAL IS NOT A PROJECT FUNCTION ────────────────────────────────────
+  //
+  // `print(...)` is Lua 5.4 §6.1's own global. This corpus SHADOWS it in one file
+  // (`lua/plenary/busted.lua:35`) so the test harness can print reliably — which is why
+  // `uniqueLeaf("print")` was non-empty and every bare `print` became "declared once, unbound"
+  // (11 of the final 16). A shadow is FILE-SCOPED: inside `scandir.lua` that name is still the
+  // builtin, and none of the calling files declares it. Scored per file, so the exclusion cannot
+  // hide a genuine miss inside `busted.lua` itself.
+  if (LUA_BASIC_GLOBALS.has(name) && !shadowsName(r.srcfile, name)) {
+    arm2Un++
+    why("arm2: lua basic-library global (shadowed only in the file that declares it)")
+    continue
+  }
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
   arm2++
   if (bound) continue

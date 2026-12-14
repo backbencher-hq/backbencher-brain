@@ -39,6 +39,7 @@
 import { applyPathAlias, applyPathAliasCandidates, type PathAliasRule } from "./path-aliases"
 import { loadWorkspacePackages } from "./workspace-packages"
 import { sourceFileIdSql } from "../brain/cross-file"
+import { jsRowSourceFile } from "./js-same-file-preference"
 export interface ImportTargetRow {
   /** brain_relationship.id — the row to update. */
   id: string
@@ -548,6 +549,75 @@ const FILE_DEPENDENCY_SYMBOL_TYPE = "module"
  * PACKAGE (`google.protobuf`), so the file-level entity must win.
  */
 const FILE_DEPENDENCY_SYMBOL_TYPES = ["module", "namespace"] as const
+
+/**
+ * A `imports` EDGE'S TARGET IS A MODULE SPECIFIER, NOT A SYMBOL NAME — and the bare-name resolvers
+ * must never decide one by name coincidence.
+ *
+ * THE DEFECT, MEASURED ON THE LUA STORE (`.tmp-s2-lua`, 122 files, 64 wrong of 1,266 decided).
+ * `require("luassert.assert")` in `lua/luassert/spy.lua` carries `importProjectFile =
+ * lua/luassert/assert.lua` (correct) and `target_symbol_id` pointing into **`lua/luassert/array.lua`**,
+ * a file whose only relation to the import is that it also declares something named `assert`. Forty
+ * rows were wrong this way, in three families, and EVERY ONE is the same error the comment above
+ * `applyImportFileClaims` describes — except that the claims pass cannot reach them, for two
+ * different reasons:
+ *
+ *   · `luassert.assert`, `plenary.compat`, `say` — a DOTLESS or DOTTED module whose leaf is declared
+ *     in another file. The claims pass detaches these correctly, but only for rows it can still see:
+ *     `loadImportInputs` is called with `unresolvedOnly: true`, so a row ONE OF THE NAME ARMS ALREADY
+ *     BOUND in the same store is not in its population at all.
+ *   · `ffi` and `jit.profile` (ARM 3's control) — a module the corpus does NOT contain, so the row
+ *     has no `importProjectFile` and the claims pass has no claim to enforce. `ffi` then matches the
+ *     `ffi` LOCAL declared in `lua/plenary/strings.lua` and binds ACROSS FILES to it.
+ *
+ * Both are the same shape: a name that names a MODULE was matched against a name that names a
+ * SYMBOL, and the two namespaces are not the same namespace. `lua/plenary/path.lua`'s
+ * `require("ffi")` says nothing about `lua/plenary/strings.lua`, and `require("luassert.assert")`
+ * says nothing about `array.lua`.
+ *
+ * THE RULE IN ONE SENTENCE: a `lua_require` row may be bound by a NAME arm only when the binding
+ * stays inside the requiring file — the `local log = require("plenary.log")` alias that the require
+ * itself declares — and never across files on a name coincidence.
+ *
+ * ── WHY THE SCOPE IS THE `lua_require` MARKER AND NOT `relationship_type = 'imports'` ────────────
+ *
+ * This file is shared by every lane, and `imports` rows in OTHER lanes legitimately bind by name:
+ *     javascript/typescript  target is `<specifier>:<item>` — the ITEM is a symbol
+ *     python                 the specifier lives in `metadata.module`, the target is the ITEM
+ * A blanket refusal over `imports` would have taken those lanes' correct bindings away to fix this
+ * one's, which is the "fix by widening until the number looks right" defect the ledger names. The
+ * predicate is therefore keyed on the marker THIS analyzer writes (`relationshipType: "lua_require"`,
+ * real-lua-analyzer.ts's `addImport`), so it can only ever reach lua rows. A lane that adopts the
+ * same reasoning writes its own marker; nothing is inferred from the edge's shape.
+ *
+ * NOT RULED OUT: `<specifier>:<item>` rows (the item IS a symbol) and rows whose specifier is in
+ * `metadata.module` — both keep every arm, by the marker being absent.
+ *
+ * MEASURED EFFECT: `validation/second-lanes/lua/verify-import-binding.ts` runs the real passes over a
+ * COPY of the lua store and prints both numbers.
+ */
+function moduleSpecifierRowSql(alias: string): string {
+  return `NOT (${alias}.relationship_type = 'imports'
+               AND json_extract(COALESCE(${alias}.metadata, '{}'), '$.relationshipType') = 'lua_require')`
+}
+
+/**
+ * The same rule as an ALLOWANCE, for arms that already have a candidate in hand: a `lua_require`
+ * row may take a candidate only when that candidate lives in the REQUIRING file.
+ *
+ * `candidateFileExpr` is the arm's own expression for the candidate's file id — every arm spells
+ * that differently (`_res_name.file_id`, `_res_qname.file_id`, a subquery on the picked symbol), so
+ * the caller passes its spelling and this function owns the RULE. Keeping the rule in one place is
+ * what stops the four arms from drifting apart on it.
+ *
+ * A NULL source file is NOT the same file and is refused: a file-scope `imports` row (which is what
+ * this analyzer writes — the source is the file, not a symbol) that cannot name its own file has no
+ * alias to defend, so the coincidence is all that is left and the row stays unbound.
+ */
+function moduleSpecifierSameFileSql(alias: string, candidateFileExpr: string): string {
+  const srcFile = `(SELECT fs.file_id FROM brain_symbol fs WHERE fs.id = ${alias}.source_symbol_id)`
+  return `(${moduleSpecifierRowSql(alias)} OR ${candidateFileExpr} = ${srcFile})`
+}
 
 /**
  * Plan the updates. Pure: no DB, no I/O — every decision is a function of the
@@ -1310,6 +1380,7 @@ export function resolveNameTargets(
       FROM _res_qname_own
       WHERE brain_relationship.target_external = _res_qname_own.qualified_name
         AND _res_qname_own.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
+        AND ${moduleSpecifierRowSql("brain_relationship")}
         AND brain_relationship.target_symbol_id IS NULL
         AND brain_relationship.target_external IS NOT NULL
         AND brain_relationship.project_id = '${projectId}'${scopeClause}
@@ -1341,6 +1412,7 @@ export function resolveNameTargets(
           FROM brain_relationship r
          WHERE r.target_symbol_id IS NULL AND r.target_external IS NOT NULL
            AND r.project_id = '${projectId}'${scopeClause}
+           AND ${moduleSpecifierSameFileSql("r", "c.file_id")}
       )
       UPDATE brain_relationship
       SET target_symbol_id = (
@@ -1376,6 +1448,7 @@ export function resolveNameTargets(
             WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
       FROM _res_qname
       WHERE brain_relationship.target_external = _res_qname.qualified_name
+        AND ${moduleSpecifierRowSql("brain_relationship")}
         AND brain_relationship.target_symbol_id IS NULL
         AND brain_relationship.target_external IS NOT NULL
         AND brain_relationship.project_id = '${projectId}'${scopeClause}
@@ -1390,6 +1463,7 @@ export function resolveNameTargets(
       FROM _res_name
       WHERE brain_relationship.target_external = _res_name.name
         AND _res_name.cnt = 1
+        AND ${moduleSpecifierRowSql("brain_relationship")}
         AND brain_relationship.target_symbol_id IS NULL
         AND brain_relationship.target_external IS NOT NULL
         AND brain_relationship.project_id = '${projectId}'${scopeClause}
@@ -1532,6 +1606,7 @@ export function resolveDottedTargets(
          AND o.file_id = (SELECT file_id FROM brain_symbol WHERE brain_symbol.id = brain_relationship.source_symbol_id LIMIT 1)
          AND brain_relationship.target_symbol_id IS NULL
          AND instr(brain_relationship.target_external, '.') > 0
+         AND ${moduleSpecifierSameFileSql("brain_relationship", "o.file_id")}
          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
     )
     const s3 = db.run(
@@ -1544,6 +1619,7 @@ export function resolveDottedTargets(
        WHERE brain_relationship.target_external = q.suffix
          AND brain_relationship.target_symbol_id IS NULL
          AND instr(brain_relationship.target_external, '.') > 0
+         AND ${moduleSpecifierSameFileSql("brain_relationship", "q.file_id")}
          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
     )
     byStage.suffix = Number(s3own?.changes ?? 0) + Number(s3?.changes ?? 0)
@@ -1590,6 +1666,7 @@ export function resolveDottedTargets(
          AND n.name = l.leaf
          AND n.cnt = 1
          AND brain_relationship.target_symbol_id IS NULL
+         AND ${moduleSpecifierRowSql("brain_relationship")}
          AND brain_relationship.id IN (SELECT rel_id FROM _dt_src)`,
     ).run()
     uniqueLeaf += Number(uniq?.changes ?? 0)
@@ -1815,7 +1892,8 @@ export function resolveRankedBareNameTargets(
          AND r.relationship_type <> 'contains'
          AND r.target_external IS NOT NULL
          AND instr(r.target_external, '.') = 0
-         AND instr(r.target_external, ':') = 0${scopeClause}`,
+         AND instr(r.target_external, ':') = 0
+         AND ${moduleSpecifierRowSql("r")}${scopeClause}`,
     ).run(projectId, ...scopeArgs)
     const scanned = Number(
       (db.prepare(`SELECT COUNT(*) AS c FROM _rn_src`).get() as any)?.c ?? 0,
@@ -2136,6 +2214,91 @@ export function applyImportFileClaims(
       // one bad row must not abandon the pass
     }
   }
+
+  // ── THE REFUTATION ARM: A MODULE THE CORPUS DOES NOT CONTAIN CANNOT BE BOUND ACROSS FILES ─────
+  //
+  // The loop above decides rows that CARRY a claim. A module the corpus does not contain has no
+  // claim to enforce (the analyzer writes `importProjectFile` only where it statted a file on
+  // disk), so it falls through here — and the name arms then bind it by leaf collision:
+  //
+  //   require("ffi")        in lua/plenary/path.lua     -> the `ffi` LOCAL in lua/plenary/strings.lua
+  //   require("jit.profile")in lua/plenary/profile/p.lua -> `profile` in lua/plenary/profile.lua
+  //
+  // Both are WRONG, and worse than unbound: the store asserts a dependency the source does not
+  // have. `ffi` and `jit` are LuaJIT's own modules and `plenary/profile/p.lua` requires LuaJIT's
+  // profiler, not this project's.
+  //
+  // THE RULE: a `lua_require` row that the NAME arms bound ACROSS FILES, and whose module the store
+  // cannot corroborate with a claim, has no evidence for a file — so its target is detached. This is
+  // deliberately narrow, and each clause is load-bearing:
+  //   · `lua_require` only              — see `moduleSpecifierRowSql`'s scope note.
+  //   · claim IS NULL only              — a row that HAS a claim was already decided above; a claim
+  //                                       the store cannot check is still evidence, and re-deciding
+  //                                       it here would be the mirror of the defect.
+  //   · cross-file only                 — the same-file `local x = require("y")` alias is preserved.
+  //   · basis IS a name arm             — a STRUCTURAL basis means the analyzer named both ends
+  //                                       (`structural-declared-both-ends`), which is not a guess.
+  //
+  // MEASURED on the lua store: 3 such rows (`ffi` x2, `jit.profile` x1), all three the oracle's
+  // ARM 3 control population.
+  try {
+    const knownPaths = files.map((f) => String(f.relativePath))
+    const fileRelById = new Map<string, string>()
+    for (const f of files) fileRelById.set(String(f.fileId), String(f.relativePath))
+    // ── `is_cross_file` IS NOT READ HERE, AND THAT IS THE POINT ─────────────────────────────────
+    //
+    // The predicate would be the obvious one and it is WRONG on exactly this population. Every
+    // `lua_require` row is FILE-SCOPE (`source_symbol_id IS NULL`), and the recompute step that
+    // writes `is_cross_file` joins the source SYMBOL — the IDX-017 skip documented beside
+    // `resolveRankedBareNameTargets`. So a row that plainly binds into another file is stored with
+    // `is_cross_file = 0`: measured, all 4 of these rows carry 0 while pointing at
+    // `lua/plenary/strings.lua` / `lua/plenary/profile.lua`. A guard that trusted the flag would
+    // have decided nothing and reported success, which is this campaign's "instrument measures the
+    // wrong population" class. The source file is recovered from the ROW ID instead, by the shared
+    // parser every other lane uses.
+    const candidates = db
+      .prepare(
+        `SELECT r.id AS id, r.target_external AS target, r.metadata AS metadata,
+                (SELECT f.relative_path FROM brain_symbol ts JOIN brain_file f ON f.id = ts.file_id
+                  WHERE ts.id = r.target_symbol_id) AS boundPath
+           FROM brain_relationship r
+          WHERE r.project_id = ?
+            AND r.relationship_type = 'imports'
+            AND json_extract(COALESCE(r.metadata, '{}'), '$.relationshipType') = 'lua_require'
+            AND json_extract(COALESCE(r.metadata, '{}'), '$.importProjectFile') IS NULL
+            AND r.target_symbol_id IS NOT NULL`,
+      )
+      .all(projectId) as Array<{ id: string; target: string | null; metadata: string | null; boundPath: string | null }>
+    const NAME_ARMS = new Set(["i13-ranked", "r2-bare-name", "r2-bare-name-same-file"])
+    const detach = db.prepare(
+      `UPDATE brain_relationship
+          SET target_symbol_id = NULL,
+              metadata = json_set(COALESCE(metadata, '{}'),
+                '$.bindingBasis', 'lua-module-not-in-corpus',
+                '$.bindingEvidence', ?)
+        WHERE id = ?`,
+    )
+    for (const c of candidates) {
+      if (c.boundPath === null) continue
+      let basis: unknown = null
+      try { basis = c.metadata ? (JSON.parse(c.metadata) as Record<string, unknown>).bindingBasis : null } catch { basis = null }
+      // A STRUCTURAL basis means the analyzer named both ends; that is not a name guess and this
+      // arm does not touch it. Only the name arms are refuted.
+      if (typeof basis !== "string" || !NAME_ARMS.has(basis)) continue
+      const srcPath = jsRowSourceFile(String(c.id ?? ""), knownPaths)
+      if (srcPath === null || srcPath === c.boundPath) continue
+      const r = detach.run(
+        "a `require` names a MODULE, and this module is not a file this project carries, so there is no " +
+          "project file for it to be; a symbol of the same name in another file is a name coincidence and " +
+          "is detached rather than kept",
+        c.id,
+      )
+      if (Number((r as { changes?: number })?.changes ?? 0) > 0) out.claimsDetached++
+    }
+  } catch {
+    // a store without the columns this arm reads is not this pass's failure
+  }
+
   return out
 }
 
