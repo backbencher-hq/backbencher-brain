@@ -1,5 +1,33 @@
 # GraphQL analyzer
 
+## Measured state, 2026-12-14 — ALL SEVEN criteria met
+
+```
+edges 18,080 = resolved 14,114 + external 3,579 + by_design 379 + gap 8
+coverage 78.1% RAW (every emitted edge)  ·  97.3% net of external (denominator 14,501)
+contract: closes    cross-check: agrees
+GAP 8 = 8 rows in deliberately-invalid `testdata/` fixtures, each named by file:line
+```
+
+**Criterion 4 (wrong-rate) — 5,496 decided, 0 wrong, 0.000%**, measured by
+`validation/second-lanes/graphql/oracle-schema.ts`, a source-reading oracle that shares no code with this
+analyzer:
+
+```
+ARM 1 plant-target :  499 decided · 0 reference NOT bound
+ARM 2 plant-plant  : 4,995 decided · 0 declared field not a resolved child
+ARM 3 control-open :    2 decided · 0 WRONGLY bound
+undecidable (excluded, not folded in): 29,096
+```
+
+**The RAW ratio is quoted first on purpose.** `resolved / (edges - external)` sets aside 3,579 rows;
+quoting only 97.3% would describe a different population than the 78.1% above.
+
+**Seven instrument corrections preceded this 0.000% and SIX were the oracle's, not the analyzer's** — a
+`target_external` key on resolved rows, markdown rows in a schema population, Go stdlib types, GraphQL's
+built-in scalars, valid schemas inside `testdata/`, `Query` declared in 21 files, and arguments read as
+fields. The ledger records each one.
+
 ## Language
 
 - Analyzer: `src/ast/real-graphql-analyzer.ts`

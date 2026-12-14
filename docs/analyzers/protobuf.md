@@ -12,6 +12,34 @@ pinned** grammar.
 | Probes | `script/m14/tmp/protobuf/` — `run-all.sh` runs every gate. `probe/store-binding.mts` indexes a scratch project through the real store (pass 5). `probe/protoc-oracle.py` adjudicates every `uses` target against `protoc` (pass 8) |
 | Review | `reviews/protobuf/master-review.md` |
 
+## Measured state, 2026-12-14 — ALL SEVEN criteria met
+
+```
+edges 9,162 = resolved 9,152 + external 10 + by_design 0 + gap 0
+coverage 99.9% RAW (every emitted edge)  ·  100.0% net of external (denominator 9,152)
+contract: closes    cross-check: agrees    store: 805/805 files, quick_check ok
+GAP: 0 — no unaccounted rows
+per kind: contains 7,635/7,635 · references 1,433/1,433 · imports 0 GAP · exports 4/4
+```
+
+**Criterion 4 (wrong-rate) — 946 decided, 0 wrong, 0.000%**, measured by
+`validation/second-lanes/protobuf/oracle-protoc-free.ts`, a source-reading oracle that shares no code with
+this analyzer (`protoc` is not installed):
+
+```
+ARM 1 plant-target :  80 decided · 0 NOT bound to their corpus file
+ARM 2 plant-plant  : 619 decided · 0 declared-but-unbound references
+ARM 3 control-open : 247 decided · 0 WRONGLY bound to a project symbol
+undecidable (excluded, not folded in): 170,735
+```
+
+**The oracle caught a defect in this lane's own fix before it shipped**: a first attempt stamped
+`isExternalTarget` on every `option`-modified feature import, and the oracle showed `cpp_options.proto`,
+`cpp_features.proto` and `unittest_custom_options.proto` are IN the corpus and were binding correctly —
+**9 rows declared external while resolvable**. The claim moved from the analyzer (which sees one file and
+cannot know what the corpus holds) to `src/ast/protobuf-external-declaration.ts`, a resolver pass with a
+refutation arm that re-checks the file table on every run.
+
 ## Why this grammar is unusual
 
 **No protobuf grammar is published on npm.** `tree-sitter-protobuf`,
