@@ -136,6 +136,49 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.61 SCALA: THE SEVENTH WRONG-KEY DEFECT — and this one SUPPRESSED ITS OWN FIX (2026-12-14)
+
+scala's GAP is 57,778, the largest in the workstream, so its P1 census was the most load-bearing of the ten.
+The `references` population is now fully classified and **sums to 22,966**:
+
+| cause | rows | share |
+|---|---:|---:|
+| bare/qualified name whose leaf the corpus declares but whose FQN binds to no symbol | 10,655 | 46.4% |
+| unresolved external (third-party spellings) | 3,881 | 16.9% |
+| same-corpus namespace, compiler-internal cross-module | 3,381 | 14.7% |
+| **A. platform namespace claimed under a key the taxonomy does not read** | **2,190** | **9.5%** |
+| `scala.*` namespace declared in the corpus — guard 3 correctly refuses | 1,965 | 8.6% |
+| third-party library external (`org`/`com`/`net`/`io`) | 882 | 3.8% |
+| wildcard import target | 12 | 0.1% |
+| **SUM** | **22,966** | **100%** |
+
+**The 2,190 is the campaign's seventh wrong-key defect, and the first one that is about ORDER rather than
+naming.** `certifyJvmPlatformTargets` certifies `java.*`/`javax.*`/`sun.*` and publishes
+`metadata.languageNamespace`; the store's `target_basis` reads **only** `$.isExternalTarget`
+(`schema-ddl.ts:136-144`). A later pass, `certifyScalaStdlibExternals`, is the one that would have written
+the readable key — **and its guard 5 skipped any edge already carrying `languageNamespace`, which is exactly
+what the JVM pass had just written.** The JVM pass's own claim suppressed the pass that would have published
+it. `java.util.Date` was certified external, and left in the GAP.
+
+That is a genuinely new shape: not "the answer is under the wrong key", but "the right key was about to be
+written and an earlier correct decision blocked it".
+
+**Fix is narrow by construction**: guard 5 no longer counts the JVM pass's OWN FQN-platform claim as foreign
+(no `languageNamespacePolicy` marker, array value, platform-root target). A claim from any other spelling
+(`localBinding`, `importProjectFile`, `importOutsideProject`, bare-type `languageNamespace`) stays foreign,
+and `scala.*` is explicitly NOT adopted. **Reach 4,200 rows** (references 2,190 · imports 1,620 ·
+instantiates 273 · extends 110 · mixes_in 6 · exports 1). **Laundering risk measured at 0** — of 440
+distinct promotable targets, none names a corpus-declared FQN.
+
+Falsifier 4 checks with a positive control each, including the required one that a project-declared
+`class Date` is NOT swept in. **I falsified it myself**: my first attempt used a regex that silently matched
+nothing and the test stayed GREEN — a no-op revert, not a falsification. It goes RED at the actual guard line
+(3271), exit 1, and restores to 0.
+
+**A P1 accounting caveat the lane reported and I am keeping:** the 12,368 `imports` rows in scala's GAP are
+the FILE-LEVEL population (12,220 have no source symbol at all) — a separate emitter question, not a
+`references` cause.
+
 ### 1.60 LUA: A MODULE SPECIFIER IS NOT A SYMBOL NAME — and the pass ORDER was never asserted (2026-12-14)
 
 The lua oracle's 45 unbound requires and 3 wrong bindings were **one root cause**, plus a finding about how

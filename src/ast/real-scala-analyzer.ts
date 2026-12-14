@@ -3248,13 +3248,32 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
     for (const rel of relationships) {
       const md = rel.metadata as Record<string, unknown> | undefined
       if (!md || typeof md !== "object") continue
-      // Guard 5 first, so a claimed edge is never even read for a target shape.
+      // SDJ-22 (2026-12-14): GUARD 5 NO LONGER COUNTS *THIS LANE'S OWN* namespace claim as a foreign
+      // claim. Measured on the large scala store (18,503 scala files): 2,190 GAP `references` rows
+      // carry `metadata.languageNamespace` authored by `certifyJvmPlatformTargets` — a `java.*`
+      // target the lane had ALREADY certified external in the claim spelling the store does not read
+      // (`target_basis` tests exactly `$.isExternalTarget`, schema-ddl.ts:136-144). Because
+      // `languageNamespace` is a member of SCALA_CLAIM_KEYS_ON_EDGE and this pass runs AFTER that
+      // one, every such row was skipped as "already claimed" and left GAP: the same wrong-key
+      // suppression this campaign has found six times, here caused by ORDERING rather than by a
+      // misnamed key. The JVM pass's claim is the same decision this pass publishes, so it is
+      // re-published rather than left unread.
+      //
+      // WHAT IS STILL REFUSED: a claim from any OTHER spelling stays foreign — a `localBinding`, an
+      // `importProjectFile`, an `importOutsideProject` or a bare-type `languageNamespace` (which
+      // carries `languageNamespacePolicy: "strict-absent"` and is a DIFFERENT, priced rule) is never
+      // re-stamped by this pass. Only the JVM pass's FQN-platform claim is adopted, and only when
+      // its own spelling agrees that the target IS under one of those roots.
       let claimed = false
+      const targetEarly = String(rel.target ?? "")
       for (const k of SCALA_CLAIM_KEYS_ON_EDGE) {
-        if (md[k] !== undefined) { claimed = true; break }
+        if (md[k] === undefined) continue
+        if (k === "languageNamespace" && this.isJvmPlatformNamespaceClaim(md, targetEarly)) continue
+        claimed = true
+        break
       }
       if (claimed) continue
-      const target = String(rel.target ?? "")
+      const target = targetEarly
       // Guard 1: a dot is what makes the leading segment a NAMESPACE rather than a name.
       const dot = target.indexOf(".")
       if (dot <= 0) continue
@@ -3273,6 +3292,37 @@ export class RealScalaAnalyzer implements ASTEngine.LanguageAnalyzer {
       certified++
     }
     return certified
+  }
+
+  /**
+   * SDJ-22 (2026-12-14): IS THIS EDGE'S `languageNamespace` CLAIM THE JVM PASS'S PLATFORM CLAIM?
+   *
+   * `certifyJvmPlatformTargets` publishes `languageNamespace` as the FULL platform-root list
+   * (`["java","javax","sun"]`, spelled once at line 3316) on a dotted target rooted at one of those
+   * roots. `certifyScalaPlatformBareTypes` publishes the SAME key with a different meaning — the bare
+   * name list plus `languageNamespacePolicy: "strict-absent"` — which is a priced decision this pass
+   * must not re-open. So the test is not "the key exists", it is "the key exists AND is the JVM pass's
+   * own value", which is what makes the adoption narrow enough to be safe:
+   *
+   *   - the policy marker is absent (the bare pass always writes it);
+   *   - the value is an array (the JVM pass always writes an array);
+   *   - at least one entry is a JVM platform root;
+   *   - the target's own root is in SCALA_JVM_PLATFORM_ROOTS.
+   *
+   * A `scala.*` claim is NOT adopted: the JVM pass never writes one, so a `languageNamespace` on a
+   * `scala.*` target came from somewhere else and stays foreign.
+   */
+  private isJvmPlatformNamespaceClaim(md: Record<string, unknown>, target: string): boolean {
+    if (md["languageNamespacePolicy"] !== undefined) return false
+    const ns = md["languageNamespace"]
+    if (!Array.isArray(ns)) return false
+    const dot = target.indexOf(".")
+    if (dot <= 0) return false
+    if (!SCALA_JVM_PLATFORM_ROOTS.has(target.slice(0, dot))) return false
+    for (const entry of ns) {
+      if (typeof entry === "string" && SCALA_JVM_PLATFORM_ROOTS.has(entry)) return true
+    }
+    return false
   }
 
   private certifyJvmPlatformTargets(
