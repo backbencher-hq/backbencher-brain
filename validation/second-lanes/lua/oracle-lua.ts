@@ -385,6 +385,32 @@ const arm1NoRow: string[] = []
 const undecidableReasons = new Map<string, number>()
 const why = (k: string, n = 1) => undecidableReasons.set(k, (undecidableReasons.get(k) ?? 0) + n)
 
+// ── PARAMETER / LOOP-VARIABLE NAMES PER FILE, FOR ARM 2 ─────────────────────────────────────────
+//
+// ARM 3 already asks "is this receiver a parameter or local in scope of its file?" and ARM 2 has no
+// such question, which is the same arm-shape asymmetry ledger 1.52 records elsewhere. This map is the
+// narrow half of `inScopeByFile` (parameters, `for` variables, implicit `self`) — NOT every `local`,
+// because a `local x = require("plenary.x")` alias IS a defensible project binding and including it
+// would withdraw 124 correctly-bound rows.
+//
+// Hoisted above ARM 1 because ARM 2 runs before `inScopeByFile` is built.
+const paramByFile = new Map<string, Set<string>>()
+for (const f of luaFiles) {
+  const rel = path.relative(corpus, f).split(path.sep).join("/")
+  let text: string
+  try { text = fs.readFileSync(f, "utf8") } catch { continue }
+  const params = new Set<string>()
+  for (const line of stripComments(text)) {
+    const t = line.trim()
+    if (t === "") continue
+    const fn = /function\s*[\w.:\s]*\(([^)]*)\)/.exec(t)
+    if (fn) for (const p of fn[1]!.split(",")) { const nm = p.trim().replace(/^\.\.\./, ""); if (/^[A-Za-z_]\w*$/.test(nm)) params.add(nm) }
+    const fr = /^for\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_]\w*)*)\s*(?:=|in\b)/.exec(t)
+    if (fr) for (const p of fr[1]!.split(",")) params.add(p.trim())
+  }
+  paramByFile.set(rel, params)
+}
+
 // ── ARM 1 — plant-target: `require("plenary.x")` must bind to the corpus file that IS `plenary.x` ────
 //
 // The store's require lane is `imports`. The row names the module in `target_external` and, when it
@@ -539,6 +565,38 @@ for (const r of rels) {
   if (LUA_BASIC_GLOBALS.has(name) && !shadowsName(r.srcfile, name)) {
     arm2Un++
     why("arm2: lua basic-library global (shadowed only in the file that declares it)")
+    continue
+  }
+  // ── A BARE CALL ON A PARAMETER IS NOT A CALL TO A PROJECT FUNCTION ──────────────────────────
+  //
+  // `fn(...)` inside `function M.arify(fn, argc)` is a call of the CALLER-SUPPLIED function, not of
+  // any declaration in the corpus. `uniqueLeaf("fn")` is non-empty only because ONE file happens to
+  // declare `local fn = function()` (`tests/plenary/async/util_spec.lua:9`), which has nothing to do
+  // with `fun.lua:11`; the same shape produced the 4 unbound ARM 2 misses on this corpus.
+  //
+  // ARM 3 HAS THIS GUARD (`arm3: receiver is a parameter/local in scope of its file`) AND ARM 2 DID
+  // NOT — the same name-keyed mistake, caught in one arm and not the other. `self` is included
+  // because it is the implicit parameter of every `function M:f()` (see inScopeByFile).
+  //
+  // THE TWO OUTCOMES ARE NOT THE SAME, so they are not folded together:
+  //   UNBOUND  -> the store was right and the oracle was wrong to score it; UNDECIDABLE, excluded.
+  //   BOUND ACROSS FILES -> the store bound a parameter NAME to a foreign symbol by leaf collision.
+  //               That is a REAL mis-bind the arm was scoring as a PASS (`fun.lua:18` `map` ->
+  //               `lua/plenary/iterators.lua`, `job.lua:333` `cb` -> `lua/plenary/async/util.lua`),
+  //               so it is scored WRONG rather than excluded — an exclusion here would hide it.
+  const paramScope = paramByFile.get(r.srcfile)
+  if (paramScope !== undefined && paramScope.has(name) && !shadowsName(r.srcfile, name)) {
+    const paramTarget = typeof r.tsid === "string" ? symById.get(r.tsid)?.p : undefined
+    if (paramTarget === undefined || paramTarget === r.srcfile) {
+      arm2Un++
+      why("arm2: bare call on a parameter/local of the calling file (unbound)")
+      continue
+    }
+    arm2++
+    arm2Miss++
+    arm2MissRows.push(
+      `calls:${name} src=${r.srcfile}:${r.ln} binds a PARAMETER name to ${paramTarget} — cross-file leaf collision`,
+    )
     continue
   }
   const bound = typeof r.tsid === "string" && r.tsid.length > 0
