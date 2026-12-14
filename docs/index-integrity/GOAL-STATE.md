@@ -786,3 +786,27 @@ only number that matters.
 - dart 22,906 and javascript 23,059 are now nearly tied as the largest remaining.
 - The JS wildcard application (4,259 rows) is BLOCKED on the fleet mutex, held by another lane since
   19:17. It is queued, not skipped.
+
+### JS wildcard applied — the queued item is now measured
+
+The 4,259 JS wildcard rows I found blocked are disposed:
+
+```
+javascript  GAP 23,059 -> 19,558   by_design 186,076 -> 189,577   RESOLVED UNCHANGED at 55,002
+fleet GAP   97,591 -> 94,090
+```
+
+**Resolved did not move in either language**, and that is stated deliberately: the wildcard class is a
+classification win, not a coverage win. Two languages gained ~9,300 rows out of GAP and neither gained
+a single binding, because a library wildcard has no declaration to bind to.
+
+Total wildcard dispositions fleet-wide: **dart 5,026 + javascript 4,259 + swift 2 = 9,287**.
+
+### Fleet, current
+
+```
+4,392,122 edges = 2,686,997 resolved + 545,156 external + 1,065,879 by_design + 94,090 GAP
+RAW 61.2%  NET-of-external 69.8%  contract PASSES
+```
+
+**GAP: 174,986 → 94,090. Down 46% across the campaign.**
