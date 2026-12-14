@@ -725,3 +725,64 @@ concludes the pass is inert. It now knows all six and NAMES the result keys when
 - **Elixir next closest** at 96.3% coverage / GAP 93 — its remaining 75 rows need receiver typing.
 - Three large languages under 9,000 GAP: java 2,564, csharp 2,763, go 8,778.
 - Largest remaining: dart 29,811, javascript 23,059.
+
+---
+
+## ROUND 4: DART'S STORE, AND THE LARGEST CLASS IN THE FLEET (2026-12-13 19:35)
+
+### Fleet
+
+```
+4,392,122 edges = 2,686,997 resolved + 545,156 external + 1,062,378 by_design + 97,591 GAP
+RAW 61.2%  NET-of-external 69.8%  contract PASSES
+```
+
+**GAP: 174,986 → 97,591.** First time under 100,000. RAW coverage 59.8% → 61.2%.
+
+### Two findings, both about measurement rather than resolution
+
+**1. The instrument was reading the WRONG DART STORE.** The fleet line said 454,075 edges / 51.0%
+while the registry, the lane's evidence and its quotable row all described the wide-corpus store at
+755,304 edges / 63.5%. File count is the tell: 2,974 files against 5,465.
+
+This was not a swap to a bigger denominator for its own sake — the dart lane had already established
+same-population comparability (file-set diff 7,004 common / 4 rebuild-only, all four being exactly the
+files that timed out in the older store / 0 fleet-only) and measured GAP on rows present in BOTH
+stores falling 29,811 → 9,917. The wide store is the same corpus with a parse defect fixed.
+
+**Effect: fleet GAP −6,905 and RAW coverage +1.4 points from reading the store the documentation
+already claimed.** Second time this round an instrument path lagged a store the lanes had replaced.
+
+**2. `library:*` is the largest single class found, and no resolver can ever bind it.** Measured
+decisively on the dart store:
+
+```
+rows whose target ends in ':*'          5,009   of which BOUND:  0
+rows naming dart:<lib>:<Symbol>            62   of which BOUND: 53
+```
+
+A library-qualified SYMBOL binds 85% of the time; a library WILDCARD binds exactly never, because a
+library is not a declaration. All 5,009 are `imports` — real edges (the file genuinely depends on
+`dart:async`), with no single declaration as an endpoint. That is a fact about the code, not a
+resolver defect, so it takes a disposition (`by-design-import-names-a-library-wildcard`) rather than
+sitting in GAP reading as "nobody has looked".
+
+Applied fleet-wide where it fires: **dart 5,026 · javascript 4,259 · swift 2 · every other language 0.**
+The module falsifies its own premise on every row — `alreadyResolved` counts any wildcard that ever
+did bind and excludes it. Measured: 0.
+
+```
+dart GAP 27,915 → 22,906   by_design 261,377 → 266,386   RESOLVED UNCHANGED at 466,012
+```
+
+Resolved did not move. This is a classification win and calling it a coverage win would inflate the
+only number that matters.
+
+### Standing
+
+- **1 of 15 CERTIFIED** (java 10/10).
+- **Elixir** next closest: GAP 93, coverage 96.3%.
+- Three large languages under 9,000: java 2,564, csharp 2,763, go 8,778.
+- dart 22,906 and javascript 23,059 are now nearly tied as the largest remaining.
+- The JS wildcard application (4,259 rows) is BLOCKED on the fleet mutex, held by another lane since
+  19:17. It is queued, not skipped.
