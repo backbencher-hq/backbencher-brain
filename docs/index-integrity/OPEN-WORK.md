@@ -3626,3 +3626,65 @@ the first one and I ignored it.
 
 That last habit is the one to copy. A falsifier that cannot fail is worthless, and the cheapest time
 to discover it cannot fail is before it is trusted.
+
+---
+
+## 53. IMPORT REACHABILITY CANNOT PROVE A CALL, AND A RELABEL MUST NOT MOVE `resolved` (2026-12-14)
+
+### The rule, and why it generalises past ruby
+
+I shipped a rebind pass that bound by unique name. The ruby lane tested it on a copy before any live
+apply and found 19 wrong bindings. I added a reachability gate — source must import the target's
+module — and **8 of them still bound**, because `sinatra-contrib/lib/sinatra/streaming.rb` genuinely
+does `require 'sinatra/base'`.
+
+The lane's framing is sharper than mine and it is the one worth keeping:
+
+> **Importing a file does not make a bare method call in it resolve to a method of a class that file
+> declares.** Import reachability proves which FILE a name came from; it cannot prove which OBJECT a
+> call is on.
+
+`streaming.rb` is `module Sinatra` defining helpers; its `close`/`callback`/`closed?` calls are on a
+local stream object, not on `Sinatra::Base`. No import edge can distinguish those, because the
+distinction is a **type** fact and the store records no receiver type.
+
+**THEREFORE, for member-access kinds (`calls`, `uses`, `instantiates`, `references`, `renders`), the
+only provable case is SAME FILE.** Everything else is refused and counted, not bound. Import-shaped
+kinds (`imports`, `exports`, `extends`, `implements`, `decorates`) are about FILES, and there import
+reachability is exactly right.
+
+**This is not a ruby rule.** It applies to every dynamic language in the fleet and to every static one
+whose store lacks receiver types — which is all of them. Any pass that wants to bind a `calls` row
+across files is asserting a type fact it does not have, and must say so or refuse.
+
+Measured: `19 rebound (all wrong)` → `import gate 8 (still wrong)` → `member gate 0 rebound, 19
+keptUnreachable`. The cost on TypeScript was 971 rows that name-uniqueness would have bound; checked,
+and they were never verified recoveries, so the gate refuses on evidence rather than discarding
+proven work.
+
+### The invariant, now code rather than a sentence
+
+The distinguishing property between a **relabel** (move a row between buckets; `resolved` unchanged)
+and a **rebind** (create a binding; `resolved` rises) is `resolved`. After the packageScope pass the
+lane asserted `resolved 9,271 → 9,271` and that assertion is what caught 19 wrong edges hiding inside
+a "GAP fell by 1,653" report.
+
+It is now `src/ast/relabel-invariant.ts`, asserted by `ruby-gate-apply.ts` and pinned by tests that
+cover **both directions**:
+
+| case | resolved | expected | result |
+|---|---|---|---|
+| correct relabel | 9271 → 9271 | OK, delta 0 | PASS |
+| the measured hazard | 9271 → **9290** | VIOLATION +19 | PASS |
+| destroyed binding | 9271 → 9270 | VIOLATION −1 | PASS |
+| empty store (`SUM`→NULL) | null → null | OK, not NaN | PASS |
+
+The check is `delta !== 0`, not `delta > 0`. **A destructive relabel is the same defect pointing the
+other way**, and testing only for growth would miss it.
+
+### The standing rule
+
+**Every pass that does not intend to create bindings must assert `resolved` is unchanged, and the
+assertion must be able to fail in both directions.** Three passes this week moved rows between buckets;
+two of them would have shipped wrong bindings had nobody checked the one number that cannot be moved
+by classification alone.
