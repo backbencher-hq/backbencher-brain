@@ -113,7 +113,16 @@ const STORES: Record<string, string | null> = {
   // 196ab64796dd2dda0f82bbe91badad28a36fc3e3. So this is the SAME corpus with a parse defect fixed,
   // not a wider one, and the two stores' rates ARE comparable.
   javascript: ".tmp-js-lane/bb-js-clean/projects/fff65bc4a20e28eb3eaaf49c7c21f5617556bf36/brain.db",
-  dart: ".tmp-dart/flutter/projects/701fe119f75be5a354d92d833b7c18df3eebbe5a/brain.db",
+  // REPOINTED to the WIDE-corpus store, which is the one the registry documents at 63.5% and the
+  // one the dart lane measured. The earlier path is the narrow `packages/flutter`-only store
+  // (454,075 dart edges); this one indexes the whole checkout minus the C++ engine/dev/examples/docs
+  // (755,304 dart edges). They are DIFFERENT populations and the two rates are not comparable —
+  // the registry note carries the wide-corpus caveat and says so explicitly.
+  //
+  // Same-population evidence from the dart lane, so this is not a swap to a bigger denominator for
+  // its own sake: file-set diff 7,004 common / 4 rebuild-only (all four files that TIMED OUT in the
+  // older store) / 0 fleet-only, and GAP on rows present in BOTH stores fell 29,811 -> 9,917.
+  dart: ".tmp-dart/flutter/projects/dd46081901e0fd907e44a30c9e5a8321dd2e9ff5/brain.db",
   rust: ".tmp-small-langs/bb-data-rust/projects/c8d67d2ab0b33d4d4667c467e1bac7c4ce2bc613/brain.db",
   // A store NOW EXISTS for csharp (rebuilt by its owner from `.corpus2/newtonsoft` at commit
   // 52fa3aef, 951 .cs files, all 11 derived phases complete). It was `null` when this map was
