@@ -136,6 +136,38 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.66 SCALA CRITERION 4 IS NOW QUANTIFIED — 13.186%, and ARM 4 found rows that refute themselves (2026-12-14)
+
+scala was the last lane without a criterion-4 oracle. It has one now, over the **complete** corpus (18,446 of
+18,446 `.scala`, ~15s, no sample and no cap to disclose). **I re-ran every number myself.**
+
+```
+WINDOW: COMPLETE — 18,446 of 18,446 files
+ARM 1 plant-target       :  2,010 decided · 1,375 NOT bound · 1 bound into the WRONG file
+ARM 2 plant-plant        : 12,185 decided ·    24 visible-in-corpus extends not bound
+ARM 3 control-open       :  2,157 decided ·   185 WRONGLY bound
+ARM 4 self-contradiction :    658 decided ·   658 bound AND stamped external
+undecidable (excluded): 28,616      disclosed, NOT scored: 4,335 (the §1.61 adjudicated class)
+DECIDED 17,010 · WRONG 2,243 · 13.186%      quotable
+```
+
+**ARM 4 is a new arm shape and it earned its place.** A row can be bound to a project symbol *and* stamped
+`isExternalTarget: true` — the binding falsifies the claim on its own row. I verified it independently against
+the store: **5,274 rows are bound AND stamped external**, 1,324 of them carrying `externalReason:
+"scala-stdlib"`. Example: `import scala.util.Try` binds `library/src/scala/util/Try.scala:Try` while carrying
+proof text saying the corpus declares no such symbol.
+
+**Eleven corrections, and NONE was the analyzer's** — the pattern that has held for every oracle in this
+campaign: the INNER JOIN dropping all 27,425 file-level imports (falsified: disabling it drops the rate to
+0.197%); `target_symbol_id` non-null NOT meaning correctly bound (2,321 of 3,573 bound rows named a file that
+does not declare the FQN); bare names not decidable; a fixture that declares `package java.lang`; nested
+types; and a **polyglot corpus** where 783 `.java` files declare a default-package `A.B` that a `.scala`
+declares under `package A` — a scala-only scan called that FQN unique and scored 6 correct binds as wrong.
+
+**PROVENANCE LIMIT, stated by the lane and repeated here:** this store was built **2026-12-14 00:45**, and
+commit `bfa01aeaa` (the §1.61 JVM-namespace fix) landed at **14:24**. **The store predates the fix**, so ARM 4
+must not be quoted as a live defect until a re-index runs. The 13.186% is a measurement of the OLD store.
+
 ### 1.65 A THIRD ORDERING DEFECT, AND THIS ONE IS DECISIVE: the dotted resolver never runs on a full index (2026-12-14)
 
 clojure's qualified-binding fix is built into `dist/`, wired, typechecked, and its falsifier passes against
