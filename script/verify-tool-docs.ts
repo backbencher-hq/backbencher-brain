@@ -64,6 +64,17 @@ function artifact(): Record<string, unknown> {
 // registered remediation constants — docs CANNOT drift from code because both
 // sides derive from the same source here.
 export const FRESHNESS_TOOLS: Record<string, { modes: string[]; surfaces: string }> = {
+  // bb_graph HAS a freshness surface and was missing from this table, so the
+  // generated page was rendered by the "no freshness surface" branch and said
+  // "This tool does not report per-file index staleness" — while the live reply
+  // carries `summary.freshness`, `summary.staleEdges` and a `stale` flag on every
+  // edge row. Measured on bettercap: summary.freshness = {fresh,stale,missing,
+  // staleRatio,mode,remediation}. The page denied the field the reply publishes;
+  // verify-tool-page-claims' C4 arm caught it against a real reply.
+  //
+  // It DOES NOT auto-refresh (the graph handler never calls maybeAutoRefresh), so
+  // the manual remediation is stated rather than the registered auto wording.
+  bb_graph: { modes: [], surfaces: "`summary.freshness` block (`{ fresh, stale, missing, staleRatio, mode, remediation }`), `summary.staleEdges` counting edges touching a changed file, and a per-row `stale` flag on every edge (true / false / null when the endpoint file cannot be resolved). Staleness is reported, never auto-repaired" },
   bb_search: { modes: ["symbol", "content", "file"], surfaces: "per-row `stale` flags + `freshness` block (`{ fresh, stale, missing, staleRatio, mode, remediation }`)" },
   // ANLZ-016: the mode list is DERIVED from the registry, not transcribed. It was a
   // hand-written literal of all eleven modes, which is the same defect shape ANLZ-001
@@ -222,6 +233,15 @@ function stalenessSection(tool: any): string {
   // it (the same mistake this branch was added to remove from bb_graph's page).
   if (tool.name === "bb_health") {
     return `${modePart} Staleness surfaces as: ${info.surfaces}. It does not auto-refresh on a read: the report DESCRIBES the index and a reindex happens only when asked for (\`refresh: true\` reindexes before reporting, \`force: true\` wipes and rebuilds first and is destructive, \`wait: false\` detaches it), so a stale report is a measurement, not a repair. When the report names stale or missing files, repair them with the manual interface: run: \`bb index --changed\` (or the \`bb_index\` tool with the project path — incremental, changed files only), or pass \`paths\` to check named files instead of scanning the project. Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in \`src/brain/freshness.ts\`).`
+  }
+  // bb_graph REPORTS staleness per file and per edge, and does NOT auto-refresh.
+  // It needs its own branch for the same reason bb_health/bb_ask/bb_visualize do:
+  // the generic branch below quotes the registered auto-refresh constant, which
+  // put "reads auto-refresh stale files within budget when enabled" in the same
+  // section that says the tool does not — the exact contradiction this generator
+  // has now produced three times. The manual interface is inlined.
+  if (tool.name === "bb_graph") {
+    return `${modePart} Staleness surfaces as: ${info.surfaces}. This tool does NOT auto-refresh: the walk reads the index as it stands, so a stale edge is included and labeled rather than repaired, and the answer always describes the index as of the last run. When \`summary.freshness\` or \`staleEdges\` names changed files, remedy it manually: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only). Detection uses a mtime+size fast path with a content-hash fallback: an edit that leaves both size and mtime unchanged is reported fresh without hashing (same trade-off as git's index stat-cache; accepted, documented in src/brain/freshness.ts).`
   }
   // bb_ask reports staleness but never auto-refreshes, and unlike the graph
   // tools it emits no `freshness` envelope. The two facts are stated so the

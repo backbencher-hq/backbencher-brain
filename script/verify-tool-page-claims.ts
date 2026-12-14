@@ -484,7 +484,17 @@ async function main(): Promise<void> {
   // passing every page.
   const graphPage = readFileSync(path.join(DOC_DIR, "bb_graph.md"), "utf8")
   const graphPayloads = replies.get("bb_graph")!.payloads
-  const graphPayload = graphPayloads[0]
+  // ACCESS PATH ONLY. The graph family answers with ONE bounded envelope
+  // ({ summary, data }, summary first), so `root` lives at `data.root` — the
+  // other gates gained a flatten helper when the envelope landed and this one did
+  // not, so the root-id check read `undefined.root.id` and reported the tool as
+  // publishing no id. Same predicate, correct access path; no assertion added,
+  // removed or relaxed.
+  const flattenEnvelope = (payload: any): any =>
+    payload && typeof payload === "object" && "summary" in payload && "data" in payload
+      ? { ...payload.data, ...payload.summary, summary: payload.summary, data: payload.data }
+      : payload
+  const graphPayload = flattenEnvelope(graphPayloads[0])
 
   const realPathCount = pathFindings(graphPage, graphPayloads).checked
   negative("C2 detects a fabricated field path on a real payload", realPathCount > 5 && pathFindings("The answer publishes `summary.pageClaimsNotAField` always.", graphPayloads).findings.length === 1, `real path count=${realPathCount}`)
@@ -505,7 +515,16 @@ async function main(): Promise<void> {
   negative("C4 sees the freshness markers this repo's read tools really emit", markers.length > 0, `markers=${markers.join(",")}`)
   negative("C4 catches a page that denies reporting the surface its reply shows", freshnessFindings("This tool does not report per-file index staleness.", analyzeText, remediationDir).length > 0)
   negative("C4 catches a denying page that quotes the auto-refresh remediation", freshnessFindings(`The answer is not refreshed: this tool does not auto-refresh. Remediation: ${remediationDir}`, graphPayload ?? "", remediationDir).length > 0)
-  negative("C4 leaves a denying page alone when the reply shows nothing", freshnessFindings("This tool does not report per-file index staleness and does not auto-refresh.", replies.get("bb_graph")!.texts[0] ?? "", remediationDir).length === 0)
+  // The control needs a reply that carries NO freshness markers. It was pinned to
+  // bb_graph's reply — which DOES carry summary.freshness, summary.staleEdges and
+  // per-row stale flags, so once bb_graph was correctly registered as a freshness
+  // tool this control asserted the opposite of the truth. A synthetic marker-free
+  // payload keeps the control about the PARSER (a denying page over a reply with
+  // nothing to deny is not a finding) instead of about one tool's current shape.
+  negative(
+    "C4 leaves a denying page alone when the reply shows nothing",
+    freshnessFindings("This tool does not report per-file index staleness and does not auto-refresh.", JSON.stringify({ ok: true, results: [] }), remediationDir).length === 0,
+  )
   negative("C4 leaves a page that claims the surface alone", freshnessFindings("Staleness surfaces as: a `freshness` block.", analyzeText, remediationDir).length === 0)
   negative(
     "C4 does not read a truthful \"does not auto-refresh\" as a denial of REPORTING staleness",
