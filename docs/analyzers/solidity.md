@@ -949,3 +949,58 @@ Evidence: `validation/second-lanes/solidity/verify-external-flag.ts` — three n
 (mirror, coverage across more than one edge kind, old key preserved). Measured 4,250 rows across 500
 corpus files: 4,250 mirrored, 0 missing, on both `calls` and `extends`. Gate is falsifiable: with the
 mirror call reverted it exits 1; restored it exits 0.
+
+## SOL-REMAP (2026-12-13) — the import specifier is remapped before it is judged absent
+
+Foundry resolves a specifier through the project's own `remappings.txt` **before** it looks for a
+file. This lane tested the specifier literally, so every remapped import named no file, got a
+`sourcePathClaim`, and `src/ast/solidity-external-declaration.ts` promoted it to EXTERNAL as
+`solidity-import-path-outside-corpus`.
+
+MEASURED on `<corpus-root>/bb_tests/repositories/solidity` (367 `.sol` files,
+`remappings.txt` = `@openzeppelin/contracts/=contracts/`): **73** `imports` rows carry a remapped
+specifier, **all 73** were claimed external, and all 73 name a file that exists —
+`@openzeppelin/contracts/utils/Strings.sol` names `contracts/utils/Strings.sol`. **The control is
+the same target files imported relatively (`./Strings.sol`): 798/798 bind.** So the whole wrongness
+was one unapplied table, not 73 judgements, and it is the entire solidity criterion-4 error
+(5.144% → the 73 rows are exactly the wrong set).
+
+### Where the fix is, and why not in the resolver
+
+`src/ast/import-resolution.ts` binds, but it plans from the STORE and its own contract says *"Pure:
+no DB, no I/O"* — `ImportResolutionIndex` carries no project root and no filesystem handle. A
+remapping needs a TABLE that lives in the corpus directory, so the resolver cannot reach it without
+breaking the property that makes it exhaustively testable. The ANALYZER is handed `filePath` and
+`context.projectRoot`, so it can walk up to the directory holding `remappings.txt` — and rewriting
+there is also solc's own order: the remapping is part of what the specifier MEANS, not a fallback
+after the file test failed.
+
+### What changed
+
+| file | change |
+|---|---|
+| `src/ast/solidity-remappings.ts` | new. `readSolidityRemappings(root)` parses `remappings.txt` and, when present, `foundry.toml`'s `remappings = [...]` array (optional, never blocking); `findSolidityRemappingRoot(filePath, projectRoot)` walks up to the declaring directory and stops at `projectRoot`; `applySolidityRemapping(specifier, table)` applies the longest matching prefix. The table is cached per root, so 367 files ask once, not once per row. |
+| `src/ast/real-solidity-analyzer.ts` (:3613 imports block) | the table is read ONCE PER FILE (and only when the file imports something), and `fileClaimForTarget` is called with the REWRITTEN specifier. The row also publishes `importSpecifierRemappedTo`, so a remapped binding is visible in the store rather than only in a count. `importPath` still carries the WRITTEN form — the source said that; the rewrite is the resolution. |
+
+### The rules this does NOT widen
+
+- A RELATIVE specifier (`./x.sol`, `../x.sol`) is never remapped — solc does not remap it either,
+  and rewriting one would relocate a path the source already located.
+- `forge-std=lib/forge-std/src` is a live rule whose target directory holds **0** `.sol` files (empty
+  submodule). The rewrite applies and the existence test still fails, so the row is STILL absent and
+  `sourcePathClaim` still holds. The fix cannot launder a genuinely external import into coverage.
+- A remapped path is never marked external unless the rewritten file genuinely does not exist — the
+  existence test is still `fileClaimForTarget`'s, run against the corpus filesystem.
+
+Evidence: `validation/second-lanes/solidity/verify-remappings.ts` — four checks (a) no
+`@openzeppelin` import whose remapped target exists is claimed external, (b) every such row claims
+the real rewritten path, (c) `forge-std` is still absent, (d) non-vacuity ≥ 20 remapped rows. Checks
+(a) and (b) key their population on the SPECIFIER (a fact of the corpus), not on the analyzer's own
+marker, so reverting the fix FAILS them with the 73 rows named instead of passing on an empty set.
+
+| arm | result |
+|---|---|
+| GREEN (fix in place) | **exit 0** · 103 remapped rows over 56 specifiers · 73 `@openzeppelin` rows, 0 external, 0 wrong claims · 30 `forge-std` rows still absent |
+| RED (fix reverted) | **exit 1** · (d) 0 rows, (a) 73 of 73 still external, (b) 73 checked / 73 wrong, (c) still absent |
+
+`npx tsc --noEmit` exit 0.

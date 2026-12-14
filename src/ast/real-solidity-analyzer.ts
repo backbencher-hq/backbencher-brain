@@ -29,6 +29,7 @@ import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
 import { fileClaimForTarget } from "./file-claim"
 import { isReservedTarget, isPrimitiveTypeToken, ENGINE_FUNCTION_NAMES, EVM_BUILTIN_NAMES, STORE_REFUSED_SYMBOL_NAMES } from "./solidity-reserved-tokens"
+import { applySolidityRemapping, findSolidityRemappingRoot, readSolidityRemappings } from "./solidity-remappings"
 import { buildResolutionTables } from "./project-index"
 // SOL-W8 (depth campaign, D7 CLAIMED): the fleet BINDING_SEP. A function-scope binding has no
 // published declaration in this lane, so the family's claim is the SPELLING that can never be a
@@ -3609,11 +3610,35 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
      * never a resolution, and it is the same treatment `imports` gets in the lanes that have always emitted
      * it. Artifact: validation/m14/verification/TYPE-GAP-PLAN.md, gap 1.
      */
+    /**
+     * SOL-REMAP — THE PROJECT'S OWN REMAPPING TABLE, WHICH `solc` APPLIES BEFORE ITS FILE TEST.
+     *
+     * Foundry resolves `@openzeppelin/contracts/utils/Strings.sol` through `remappings.txt`
+     * (`@openzeppelin/contracts/=contracts/`), so that specifier NAMES
+     * `<root>/contracts/utils/Strings.sol` — a file that exists, and that the same target is imported
+     * relatively elsewhere (`./Strings.sol`) where it binds. This analyzer tested the specifier
+     * literally, found no such file, wrote `sourcePathClaim`, and
+     * `solidity-external-declaration.ts` promoted it to EXTERNAL as
+     * `solidity-import-path-outside-corpus`. MEASURED on the OpenZeppelin corpus: 73 rows, all 73
+     * wrong, and the relative control binds 798/798 — one unapplied table, not 73 judgements.
+     *
+     * Read ONCE PER FILE, not once per edge, and only when the file actually imports something.
+     * `forge-std=lib/forge-std/src` stays unaffected on the merits: the target directory holds no
+     * `.sol` file, so the rewritten candidate still fails the existence test and the row is still
+     * claimed absent — which is the correct answer, and the falsifier checks it.
+     */
+    const remapRoot = importEdges.length > 0 ? findSolidityRemappingRoot(filePath, context?.projectRoot) : null
+    const remapTable = remapRoot !== null ? readSolidityRemappings(remapRoot) : null
     {
       const seenImportPath = new Set<string>()
       for (const e of importEdges) {
         if (!e.path || seenImportPath.has(e.path)) continue
         seenImportPath.add(e.path)
+        // THE SPECIFIER, REMAPPED. `remapped` is what the specifier NAMES once the project's table
+        // is applied. A relative specifier is never remapped (solc does not remap it either), and a
+        // corpus with no table is a no-op — so this can only ADD resolution, never relocate a path
+        // the source already located.
+        const remapped = applySolidityRemapping(e.path, remapTable)
         // THE FILE CLAIM, WHERE THE FILE IS REALLY THERE. An `imports` target is a module
         // SPECIFIER, so the gate's declaration key space cannot resolve it — 932 rows read
         // `unresolved` by construction. That is not the same as "says nothing checkable":
@@ -3627,13 +3652,18 @@ export class RealSolidityAnalyzer implements ASTEngine.LanguageAnalyzer {
               projectRoot: context.projectRoot,
               filePath,
               admittedExtensions: ["sol"],
-              written: e.path,
+              // THE FILE TEST RUNS ON WHAT THE SPECIFIER NAMES, not on the literal spelling.
+              written: remapped ?? e.path,
             })
           : null
         addRel(fileName, e.path, ASTEngine.RelationshipType.Imports, 1.0, e.line, {
           import: true,
           importPath: e.path,
           ...(claim !== null ? { importProjectFile: claim } : {}),
+          // THE REWRITE IS PUBLISHED, NOT HIDDEN. A reader can see this row was resolved through
+          // the project's table rather than from the specifier as written, so a remapped binding is
+          // never mistaken for a literal one and a regression here is visible in the store.
+          ...(remapped !== null ? { importSpecifierRemappedTo: remapped } : {}),
           // SOL-28 — AND WHEN THE PATH IS NOT A PROJECT FILE, THE SOURCE-PATH CLAIM IS THE TRUE ONE:
           // nothing the project ADMITS resolves to this written path (`forge-std/Test.sol`,
           // `@openzeppelin/contracts/utils/math/Math.sol`). Its polarity is the inverse of the file
