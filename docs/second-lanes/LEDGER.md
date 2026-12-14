@@ -136,6 +136,35 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.56 ERLANG'S FIRST INDEX **BUILT 0 FILES FROM 5,102 PARSED** — an indexer defect, not a lane problem (2026-12-13)
+
+Erlang has never had a store, so I tried to build one. The index over `otp/lib` ran 39m39s, parsed
+**5,102 files with 0 errors**, and then reported:
+
+```
+built         0 files · 0 symbols · 0 relationships · 0 imports
+breakdown: 5102 newly parsed | 0 unchanged | 0 skipped | 135 symbol-loss | 0 errors | 0 timeouts
+```
+
+**Zero files built from 5,102 successfully parsed files, with zero errors reported.** That is not "the lane is
+hard"; that is an indexer that loses an entire corpus silently. It is the same failure family as the
+`--skip-post-processing` trap `R6` names — a run that reports success-shaped counters while writing nothing —
+except here the counter (`built 0`) is the only thing that disagrees, and nothing treats it as an error.
+
+**Why this matters beyond erlang.** Three lanes (erlang, julia, objective-c) have never had a store, and
+criterion 1 cannot be met without one. If a 5,102-file corpus builds 0 files, then "no store" may not be a
+scheduling problem at all — it may be an indexer limit that has been silently swallowing these corpora. The
+erlang corpus contains `.c`, `.java`, `.hrl` and `.escript` alongside `.erl` (135 symbol-loss files parsed to
+0 symbols), so a mixed-language tree is a plausible trigger and must be tested.
+
+**Deliberately not worked around.** I did not shrink the corpus to force a number, and I did not quote the
+abandoned run. The invalid store was **renamed `-INVALID` and then deleted** rather than left where a later
+command could measure it — an interrupted index is not a partial measurement.
+
+**Next step:** reproduce on a single-language erlang corpus (`rebar3`, 261 `.erl`, no mixed tree) to separate
+"scale" from "mixed-language tree" as the cause. That is the experiment that decides whether erlang's missing
+store is my problem or the indexer's.
+
 ### 1.55 LUA: 59 CROSS-FILE MIS-BINDS → 0 — a WRONG binding is worse than none (2026-12-13)
 
 The lua oracle's 6.909% was not a diffuse rate. Of its 57 wrong rows, **44 were cross-file mis-binds**, and
