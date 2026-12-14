@@ -136,6 +136,48 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.50 PROTOBUF REACHED GAP 0 — and the ORACLE then caught my own over-claim (2026-12-13)
+
+Protobuf is the first lane in this workstream with **no unaccounted rows**:
+
+```
+edges 9,162 = resolved 9,152 + external 10 + by_design 0 + gap 0
+coverage 99.9% raw · 100.0% net of external   contract closes   cross-check agrees
+census: GAP population 0 -> CLOSES
+per kind: contains 7,635/7,635 · references 1,433/1,433 · imports 0 GAP · exports 4/4
+store: complete, 805 of 805 files, quick_check ok
+```
+
+**I then built the protoc-free oracle (`S2-25` said criterion 4 was blocked without `protoc`) — and it
+immediately reported my own fix as WRONG.**
+
+```
+ARM 1 plant-target : 87 decided · 9 NOT bound to their corpus file
+ARM 2 plant-plant  :  0 decided
+ARM 3 control-open :  3 decided · 2 wrongly bound
+DECIDED 90 · WRONG 11 — only 90 decided, below the 500 floor, so NOT quotable
+```
+
+**Two of those findings were my INSTRUMENTS being wrong and one was my CODE being wrong.**
+
+1. **A false 88.889%.** My first oracle compared `import "google/protobuf/any.proto"` against
+   corpus-relative paths that still carried `src/`. The include root is not the corpus root, so **0 of 90
+   imports matched** and every bound row was reported as a wrong binding. Refusing that number is the point.
+2. **`imports -> "string"` is not a file.** Scalar-type rows were being adjudicated by a FILE oracle.
+   Counted undecidable, not wrong (`R2`).
+3. **The residue was real, and it was mine.** The 9 unbound corpus paths were rows my own
+   `isFeatureImport` patch had stamped `isExternalTarget` on — and `cpp_options.proto`, `cpp_features.proto`
+   and `unittest_custom_options.proto` **are in the corpus and were binding correctly.** I had excused 9
+   resolvable rows.
+
+**The fix moved, it did not shrink.** The analyzer sees ONE FILE and cannot know what the corpus holds, so no
+absence claim belongs there; the emission site keeps only `isFeatureImport`. The disposition moved to
+`src/ast/protobuf-external-declaration.ts`, a RESOLVER pass with a refutation arm that re-checks the file
+table on every run. Falsifier: **6/6**, including *"an IN-CORPUS feature import is declined"* — the exact bug.
+
+**This is the strongest argument in the workstream for building an oracle even when the plan's toolchain is
+absent: the oracle found a defect the coverage metric was hiding, and the coverage metric said 100%.**
+
 ### 1.49 FOUR LANES GIVEN THE EXTERNAL DISPOSITION THEIR ANALYZERS ALREADY KNEW (2026-12-13)
 
 The campaign's recurring defect — **the evidence is on the row and the key the taxonomy reads is absent** —
