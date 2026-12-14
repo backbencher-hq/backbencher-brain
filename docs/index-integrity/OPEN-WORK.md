@@ -3320,3 +3320,77 @@ It made a 27-line edit to `parallel-indexer.ts` — my file — then reverted it
 present (`applyProductionToTestRebind`, `applyNonCodeTargetRebind`, `isPackageNamespaceLanguage`).
 Nothing was lost. The method was wrong, it flagged it rather than leaving it for a reflog, and
 `git restore` was the correct tool. Recorded, not punished.
+
+---
+
+## 48. DART'S CONSTRUCTORS HAD NO NAMES — 9,260 SYMBOLS UNDER ONE LABEL (2026-12-13)
+
+### How it was found
+
+Dart's largest unbound cell is `calls`, 12,768 rows. I ran the campaign's standard test — how many
+resolve by leaf-name uniqueness — and it returned **0 of 12,768**. That zero is the tell: a corpus of
+5,465 files always contains some uniquely-named call target. A zero does not mean "hard"; it means
+the symbols are not there to match.
+
+They were not. **Every one of the 9,260 Dart constructors in the store is named `constructor`.**
+
+### The defect is a name thrown away one line after being computed
+
+The analyzer already does the hard part correctly:
+
+```ts
+const named = directIds.find((id) => id !== owner)
+if (named) { isNamed = true; namedSegment = named }
+```
+
+and then publishes:
+
+```ts
+symbols.push({ name: "constructor", ... metadata: { isNamed, namedSegment, ... } })
+```
+
+`namedSegment` is the answer — for `const Radius.circular(double radius)` it is `circular` — and it
+was buried in metadata while the published name became the constant `constructor`. **623 constructors
+collide on the same `qualified_name` inside a single file**, so two distinct constructors are
+indistinguishable in the graph.
+
+### Consequence, measured
+
+`Radius.circular(...)` cannot bind, because no symbol anywhere is named `circular`. Unbound
+`Class.member` rows in dart, by size:
+
+```
+Radius.circular      227      Rect.fromLTRB       166      Uint8List.fromList   75
+Rect.fromLTWH        164      FlutterError.fromParts 145   String.endsWith      66
+```
+
+2,325 of the 5,314 `Class.member` rows have a class that EXISTS and a segment that is absent as a
+symbol — the constructor-candidate set. The rest are inherited members (`String.startsWith`) which
+need receiver typing, a different problem.
+
+### Verified against the corpus, not asserted
+
+Parsed `engine/src/flutter/lib/ui/geometry.dart` with the shipped grammar and applied the fix's own
+expression to each signature node:
+
+```
+constant_constructor_signature: ids=[Radius,circular]      -> name would be: circular
+constant_constructor_signature: ids=[Radius,elliptical]    -> name would be: elliptical
+factory_constructor_signature:  ids=[Offset,fromDirection] -> fromDirection
+```
+
+### The fix and its blast radius
+
+`name: namedSegment ?? "constructor"`. `SymbolKind.Constructor` is unchanged, so every kind-based
+consumer — pool-worker's constructor test, the member maps, the DT-A named-ctor set — behaves
+identically; only the published NAME becomes truthful. `namedSegment` stays in metadata so
+`Owner.segment` remains derivable without re-parsing.
+
+Checked the other analyzers for the same shape: kotlin, java, csharp and swift contain **0**
+occurrences of `name: "constructor"`. This is Dart-specific.
+
+### Why it survived this long
+
+The wrong name looks like a legitimate KIND label. Nothing failed, no guard fired, no test went red —
+the published node said `constructor` and that reads as true. The only thing that exposed it was
+refusing to accept a zero from a test that should never return zero.
