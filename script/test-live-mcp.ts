@@ -47,8 +47,9 @@ console.log("\n--- bb_search 'startMcpServer' ---\n" + r.text)
 r = await call("bb_search", { mode: "symbol", symbolName: "startMcpServer" })
 console.log("\n--- bb_search symbol 'startMcpServer' ---\n" + r.text.slice(0, 600))
 
-r = await call("bb_analyze", { mode: "callers", target: "startMcpServer" })
-console.log("\n--- bb_analyze callers of startMcpServer ---\n" + r.text)
+// ANLZ-016 retired analyze.callers; bb_graph owns the call-graph question.
+r = await call("bb_graph", { symbol: "startMcpServer", direction: "callers" })
+console.log("\n--- bb_graph callers of startMcpServer ---\n" + r.text)
 
 r = await call("bb_ask", { query: "how does the mcp server start", limit: 3 })
 console.log("\n--- bb_ask ---\n" + r.text.slice(0, 600))

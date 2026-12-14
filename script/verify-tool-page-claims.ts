@@ -372,7 +372,8 @@ const CONSUMER_PY = `def consume_entry():
 const PROBES: ReadonlyArray<{ tool: string; args: Record<string, unknown>; note: string }> = [
   { tool: "bb_search", args: { query: "handle", limit: 5 }, note: "content retrieval page" },
   { tool: "bb_ask", args: { query: "how does the entry point handle a request", limit: 3 }, note: "natural-language answer" },
-  { tool: "bb_analyze", args: { mode: "callers", target: "entry" }, note: "callers mode, JSON" },
+  // ANLZ-016 retired `callers`; `test_impact` is the surviving symbol-target mode.
+  { tool: "bb_analyze", args: { mode: "test_impact", target: "entry" }, note: "test_impact mode, JSON" },
   { tool: "bb_health", args: { history: true }, note: "history=true => { health, history }" },
   { tool: "bb_patterns", args: {}, note: "default orphan/anti-pattern scan" },
   { tool: "bb_security", args: {}, note: "default taint scan" },

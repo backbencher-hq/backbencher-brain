@@ -22,14 +22,15 @@ const CASES: Case[] = [
   // NOTE: bb_graph takes `symbol` (not target/direction) — parameter-shape
   // divergence from bb_analyze callers recorded as an A1 usability finding.
   { name: "bb_graph", args: { symbol: "storeResults", maxDepth: 2 } },
-  { name: "bb_analyze", args: { mode: "callers", target: "storeResults" } },
+  // ANLZ-016 retired analyze.callers; bb_graph above is the surviving call-graph door.
+  { name: "bb_analyze", args: { mode: "test_impact", target: "storeResults" } },
   { name: "bb_analyze", args: { mode: "stats" } },
   { name: "bb_analyze", args: { mode: "test_gaps" } },
   { name: "bb_analyze", args: { mode: "test_mapping" } },
   { name: "bb_analyze", args: { mode: "test_quality" } },
   { name: "bb_analyze", args: { mode: "complexity" } },
   { name: "bb_analyze", args: { mode: "dependencies", filePath: "src/ast/parallel-indexer.ts" } },
-  { name: "bb_analyze", args: { mode: "impact", target: "storeResults" } },
+  { name: "bb_impact", args: { symbol: "storeResults" } },
   { name: "bb_health", args: {} },
   { name: "bb_doc", args: { mode: "symbol", target: "storeResults" } },
   { name: "bb_patterns", args: {} },

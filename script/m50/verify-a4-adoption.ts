@@ -106,7 +106,7 @@ async function main() {
       { from: "A1: unknown or irrelevant options: query (bb_cross_language)", tool: "bb_cross_language", args: { query: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: query (habitual search spelling, bb_graph)", tool: "bb_graph", args: { query: ALIAS_MID }, expect: "ok" },
       { from: "A1: unknown or irrelevant options: target, direction (bb_graph)", tool: "bb_graph", args: { target: ALIAS_MID, direction: "callers" }, expect: "teach" },
-      { from: "A1: analyze family takes target (bb_analyze)", tool: "bb_analyze", args: { mode: "callers", symbol: ALIAS_MID }, expect: "ok" },
+      { from: "A1: analyze family takes target (bb_analyze)", tool: "bb_analyze", args: { mode: "test_impact", symbol: ALIAS_MID }, expect: "ok" },
     ]
     const outcomes: Array<Record<string, unknown>> = []
     for (const r of replays) {

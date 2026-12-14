@@ -57,18 +57,26 @@ await indexProjectParallel(projectId, root, {})
 
 // Per-mode arguments the mode ACCEPTS; asking dependencies for a `target` was
 // how the old corpus leg could pass while answering a refusal.
+//
+// ANLZ-016 retired callers/callees/trace/impact, so the four arms that drove them
+// through both doors are GONE. The retirement is asserted instead (below), so the
+// gate keeps covering the cut rather than merely stopping at seven modes.
 const MODES: Array<[string, Record<string, unknown>]> = [
-  ["callers", { mode: "callers", target: "b" }],
-  ["callees", { mode: "callees", target: "a" }],
-  ["trace", { mode: "trace", target: "a" }],
   ["dependencies", { mode: "dependencies", filePath: "src" }],
   ["stats", { mode: "stats" }],
   ["complexity", { mode: "complexity", target: "src" }],
-  ["impact", { mode: "impact", target: "a" }],
   ["test_mapping", { mode: "test_mapping" }],
   ["test_gaps", { mode: "test_gaps" }],
   ["test_impact", { mode: "test_impact", target: "a" }],
   ["test_quality", { mode: "test_quality" }],
+]
+
+/** The modes ANLZ-016 retired and the door that owns each question now. */
+const RETIRED: Array<[string, string]> = [
+  ["callers", "bb_graph"],
+  ["callees", "bb_graph"],
+  ["trace", "bb_graph"],
+  ["impact", "bb_impact"],
 ]
 
 // ── CLI door: source entry under bun (no dist dependency) ──────────────────
@@ -122,7 +130,14 @@ try {
   const list: any = await client.listTools()
   const analyze = list.tools.find((tool: any) => tool.name === "bb_analyze")
   harness.check("MCP: bb_analyze is advertised", !!analyze, "missing")
-  harness.check("MCP: the advertised schema carries all 11 modes", (analyze?.inputSchema?.properties?.mode?.enum ?? []).length === 11, String((analyze?.inputSchema?.properties?.mode?.enum ?? []).length))
+  harness.check("MCP: the advertised schema carries every surviving mode", (analyze?.inputSchema?.properties?.mode?.enum ?? []).length === MODES.length, `${(analyze?.inputSchema?.properties?.mode?.enum ?? []).length} vs ${MODES.length}`)
+  // The advertised enum must not offer a mode the tool refuses — that is the
+  // "advertised and refused" defect, the mirror of the retired-mode one.
+  harness.check(
+    "MCP: the advertised schema offers no retired mode",
+    RETIRED.every(([mode]) => !(analyze?.inputSchema?.properties?.mode?.enum ?? []).includes(mode)),
+    (analyze?.inputSchema?.properties?.mode?.enum ?? []).join(","),
+  )
   for (const [mode, args] of MODES) {
     const r: any = await client.callTool({ name: "bb_analyze", arguments: args })
     const text = (r?.content ?? []).map((c: any) => c.text ?? "").join("\n")
@@ -130,7 +145,13 @@ try {
     try { json = JSON.parse(text) } catch {}
     harness.check(`MCP ${mode}: answers with JSON and isError=false`, r?.isError !== true && json !== null && text.length > 20, text.slice(0, 120))
   }
-  const refused: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "callers", target: "" } })
+  // The cut must be visible through the MCP door too, with the same helpful text.
+  for (const [mode, sibling] of RETIRED) {
+    const r: any = await client.callTool({ name: "bb_analyze", arguments: { mode, target: "a" } })
+    const text = (r?.content ?? []).map((c: any) => c.text ?? "").join("\n")
+    harness.check(`MCP retired ${mode}: refused with a pointer to ${sibling}`, r?.isError === true && /RETIRED/.test(text) && text.includes(sibling), text.slice(0, 140))
+  }
+  const refused: any = await client.callTool({ name: "bb_analyze", arguments: { mode: "coupling" } })
   harness.negative("MCP: a refused call carries isError:true", refused?.isError === true, JSON.stringify(refused?.content?.[0]?.text ?? "").slice(0, 120))
   await client.close()
 } catch (e: any) {

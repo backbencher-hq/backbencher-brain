@@ -777,7 +777,7 @@ async function main() {
       // success and never as a hang that stalls the whole sweep.
       mark("bb_analyze", { lang: spec.lang, callee: c.name })
       const analyze = await Promise.race([
-        callTool("bb_analyze", { target: c.name, mode: "callers" }),
+        callTool("bb_analyze", { target: c.name, mode: "test_impact" }),
         new Promise<{ parsed: null; text: string }>((resolve) => setTimeout(() => resolve({ parsed: null, text: "__TIMEOUT__" }), 20_000)),
       ])
       let analyzeNote: string

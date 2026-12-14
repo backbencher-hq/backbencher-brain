@@ -161,8 +161,10 @@ async function main() {
       const a = await timed("bb_graph maxDepth=1", () =>
         handlers.bb_graph({ symbol: name, maxDepth: 1 }, { projectId: pid, projectPath: proj }),
       )
-      const b = await timed("bb_analyze callers", () =>
-        handlers.bb_analyze({ target: name, mode: "callers" }, { projectId: pid, projectPath: proj }),
+      // ANLZ-016 retired analyze.callers; the surviving symbol-target mode is used
+      // so this probe still measures a bounded per-symbol answer.
+      const b = await timed("bb_analyze test_impact", () =>
+        handlers.bb_analyze({ target: name, mode: "test_impact" }, { projectId: pid, projectPath: proj }),
       )
       if (a >= boundMs || b >= boundMs) blocked++
     }

@@ -54,9 +54,19 @@ harness.check("generated page exists", doc.length > 500, `len=${doc.length}`)
 harness.check("generated page carries the author header", doc.startsWith("<!--") && doc.includes("Author: Muhammad Ishaq Khan"), doc.slice(0, 60))
 if (registry) {
   harness.check("page description matches the descriptor", doc.includes(registry.description.slice(0, 40)), doc.split("\n").find((line) => line.startsWith("Unified"))?.slice(0, 60) ?? "missing")
-  harness.check("page lists all 11 modes", ["callers", "callees", "trace", "dependencies", "stats", "complexity", "impact", "test_mapping", "test_gaps", "test_impact", "test_quality"].every((mode) => doc.includes(mode)), "missing mode")
+  // ANLZ-016 retired four modes. The page must still NAME them (a reader who
+  // remembers `mode:"callers"` has to find the pointer), but it must present them
+  // as retired rather than as available modes — so this asserts BOTH halves.
+  harness.check(
+    "page lists all 7 surviving modes",
+    ["dependencies", "stats", "complexity", "test_mapping", "test_gaps", "test_impact", "test_quality"].every((mode) => doc.includes(mode)),
+    "missing mode",
+  )
+  harness.check("page presents the four retired modes as retired", ["callers", "callees", "trace", "impact"].every((mode) => doc.includes(mode)) && /RETIRED/.test(doc), "retired modes unmentioned")
   const defaults: any = registry.documentation.defaults
-  harness.check("page carries the real per-mode limit defaults", typeof defaults?.limit === "string" && doc.includes("25 edges per direction") && doc.includes("test_quality") && doc.includes("50"), JSON.stringify(defaults).slice(0, 140))
+  // The graph modes' "25 edges per direction" default went with the graph modes.
+  harness.check("page carries the real per-mode limit defaults", typeof defaults?.limit === "string" && doc.includes("test_quality") && doc.includes("50"), JSON.stringify(defaults).slice(0, 140))
+  harness.check("page does not quote a retired graph-mode default", !doc.includes("25 edges per direction"), "stale 25-edge default present")
 }
 
 // A page that cites a test command must cite one that exists in THIS repo.

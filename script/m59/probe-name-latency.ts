@@ -40,8 +40,9 @@ async function main() {
     await timed(`bb_graph maxDepth=1`, () =>
       handlers.bb_graph({ symbol: name, maxDepth: 1 }, { projectId: pid }),
     )
-    await timed(`bb_analyze callers (maxDepth=3)`, () =>
-      handlers.bb_analyze({ target: name, mode: "callers" }, { projectId: pid }),
+    // ANLZ-016 retired analyze.callers; measure the surviving symbol-target mode.
+    await timed(`bb_analyze test_impact`, () =>
+      handlers.bb_analyze({ target: name, mode: "test_impact" }, { projectId: pid }),
     )
   }
 }

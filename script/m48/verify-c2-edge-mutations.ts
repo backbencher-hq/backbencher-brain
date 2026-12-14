@@ -105,7 +105,9 @@ async function main() {
     { tool: "bb_ask", label: "wrong-typed query does not crash", args: { query: 7 as any }, expect: "calm" },
     // bb_analyze
     { tool: "bb_analyze", label: "unknown mode rejected", args: { mode: "bogus", target: "target" }, expect: "error" },
-    { tool: "bb_analyze", label: "empty target does not crash", args: { mode: "callers", target: "" }, expect: "calm" },
+    // ANLZ-016 retired `callers`; the property is "an empty target is a calm refusal",
+    // so it must be asked of a mode that still ACCEPTS a target.
+    { tool: "bb_analyze", label: "empty target does not crash", args: { mode: "test_impact", target: "" }, expect: "calm" },
     // bb_visualize
     { tool: "bb_visualize", label: "unknown scope rejected", args: { scope: "bogus", target: "target" }, expect: "error" },
     { tool: "bb_visualize", label: "symbol scope missing target rejected", args: { scope: "symbol" }, expect: "error" },
@@ -277,13 +279,17 @@ async function main() {
 
   // ── 5. Concurrency: reads settle while an index runs ────────────────────
   {
-    // sequential control: analyze resolves target WITHOUT an index running
-    const seq = await call("bb_analyze", { mode: "callers", target: "target" })
+    // sequential control: analyze resolves target WITHOUT an index running.
+    // ANLZ-016 retired `mode:"callers"` (it duplicated bb_graph), so this control
+    // now drives the SURVIVING symbol-target mode. The property under test is
+    // "a read settles and returns an answer while nothing is indexing" — which
+    // mode answers is incidental, so retargeting preserves the assertion.
+    const seq = await call("bb_analyze", { mode: "test_impact", target: "target" })
     check("analyze resolves the edited symbol sequentially", !seq.threw && !seq.isError, seq.text.slice(0, 160))
     writeFileSync(path.join(src, "conc.ts"), "export function concFn(): number { return target() }\n")
     const [read1, read2, ix] = await Promise.all([
       call("bb_search", { mode: "symbol", symbolName: "target" }),
-      call("bb_analyze", { mode: "callers", target: "target" }),
+      call("bb_analyze", { mode: "test_impact", target: "target" }),
       call("bb_index", { path: "src/conc.ts", mode: "file" }),
     ])
     check("read during index: search settles without a throw", !read1.threw, read1.text.slice(0, 120))

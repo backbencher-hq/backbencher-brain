@@ -131,8 +131,10 @@ try {
   r = await call("bb_search", { mode: "symbol", symbolName: "handleRequest" })
   check("bb_search symbol mode extracts source", r.text.includes("handleRequest") && r.text.includes("src/app.ts"), r.text.slice(0, 140))
 
-  r = await call("bb_analyze", { mode: "callees", target: "handle" })
-  check("bb_analyze returns graph evidence", r.text.includes('"callees"'), r.text.slice(0, 160))
+  // ANLZ-016 retired analyze.callees (it duplicated bb_graph). The graph-evidence
+  // question now belongs to bb_graph, so the e2e checks THAT door answers it.
+  r = await call("bb_graph", { symbol: "handle", direction: "callees" })
+  check("bb_graph returns callee evidence", r.text.includes("callees"), r.text.slice(0, 160))
 
   r = await call("bb_analyze", { mode: "stats", target: "ignored" })
   check("bb_analyze rejects irrelevant mode options", r.isError && r.text.includes("irrelevant options"), r.text.slice(0, 160))

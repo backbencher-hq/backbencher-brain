@@ -64,7 +64,9 @@ function throws(fn: () => void): string {
 
 /** Minimal valid arguments for the alias pair of a tool. */
 function minimalArgs(tool: string, aliasKey: string, aliasValue: string): Record<string, unknown> {
-  if (tool === "bb_analyze") return { mode: "callers", [aliasKey]: aliasValue }
+  // ANLZ-016 retired `callers`; `test_impact` is the surviving symbol-target mode,
+  // so the alias probe must drive THAT or it validates a mode that now refuses.
+  if (tool === "bb_analyze") return { mode: "test_impact", [aliasKey]: aliasValue }
   if (tool === "bb_doc") return { mode: "symbol", [aliasKey]: aliasValue }
   if (tool === "bb_visualize") return { scope: "symbol", [aliasKey]: aliasValue }
   // bb_annotate requires a body in addition to the symbol (validation only here).
@@ -150,7 +152,7 @@ async function main() {
   check("P5 conflicting symbol/target refused loudly", errConflict.includes("aliases with different values"), errConflict)
   const same = validateToolArguments(graph, { symbol: "a", target: "a" })
   check("P5 agreeing spellings accepted", same.symbol === "a" && !("target" in same), JSON.stringify(same))
-  const errConflict2 = throws(() => validateToolArguments(byName.get("bb_analyze") as any, { mode: "callers", target: "a", symbol: "b" }))
+  const errConflict2 = throws(() => validateToolArguments(byName.get("bb_analyze") as any, { mode: "test_impact", target: "a", symbol: "b" }))
   check("P5 conflicting target/symbol on bb_analyze refused loudly", errConflict2.includes("aliases with different values"), errConflict2)
 
   // ── P7: behavioral equivalence through the production server ───────────
@@ -236,7 +238,7 @@ async function main() {
     { tool: "bb_graph", canonical: { symbol: "aliasMid" }, alias: { target: "aliasMid" } },
     { tool: "bb_impact", canonical: { symbol: "aliasMid" }, alias: { target: "aliasMid" } },
     { tool: "bb_cross_language", canonical: { symbol: "aliasMid" }, alias: { target: "aliasMid" } },
-    { tool: "bb_analyze", canonical: { mode: "callers", target: "aliasMid" }, alias: { mode: "callers", symbol: "aliasMid" } },
+    { tool: "bb_analyze", canonical: { mode: "test_impact", target: "aliasMid" }, alias: { mode: "test_impact", symbol: "aliasMid" } },
     { tool: "bb_doc", canonical: { mode: "symbol", target: "aliasMid", maxTokens: 800 }, alias: { mode: "symbol", symbol: "aliasMid", maxTokens: 800 } },
     { tool: "bb_visualize", canonical: { scope: "symbol", target: "aliasMid" }, alias: { scope: "symbol", symbol: "aliasMid" } },
     { tool: "bb_annotations", canonical: { symbol: "aliasMid" }, alias: { target: "aliasMid" } },
@@ -244,7 +246,7 @@ async function main() {
     { tool: "bb_graph", canonical: { symbol: "aliasMid" }, alias: { query: "aliasMid" } },
     { tool: "bb_impact", canonical: { symbol: "aliasMid" }, alias: { query: "aliasMid" } },
     { tool: "bb_cross_language", canonical: { symbol: "aliasMid" }, alias: { query: "aliasMid" } },
-    { tool: "bb_analyze", canonical: { mode: "callers", target: "aliasMid" }, alias: { mode: "callers", query: "aliasMid" } },
+    { tool: "bb_analyze", canonical: { mode: "test_impact", target: "aliasMid" }, alias: { mode: "test_impact", query: "aliasMid" } },
     { tool: "bb_doc", canonical: { mode: "symbol", target: "aliasMid", maxTokens: 800 }, alias: { mode: "symbol", query: "aliasMid", maxTokens: 800 } },
     { tool: "bb_visualize", canonical: { scope: "symbol", target: "aliasMid" }, alias: { scope: "symbol", query: "aliasMid" } },
     // unknown symbol: both spellings must fail the same way

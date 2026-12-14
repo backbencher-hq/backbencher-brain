@@ -9,59 +9,23 @@
 //   read/write boundary, and the no-regex policy (validation/tools/regex-allowlist.json).
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { ToolHandler, ToolContext, ToolResult, ToolArguments } from "../shared"
-import { derivedStaleness, SECURITY_FINDINGS_WINDOW, SECURITY_SUSPICIOUS_WINDOW, SECURITY_SCAN_CAP, SECURITY_RECORD_RUN_CENSUS_CAP, ANALYZE_GRAPH_WALK_CEILING_MS, textResult, autoRefreshFile, readSnippet, resolveProjectPath, ensureWithinProject, resolveSafeReadPath, readIndexedFile, describeUnknownFilters, } from "../shared"
-import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs"
+import type { ToolHandler } from "../shared"
+import { ANALYZE_GRAPH_WALK_CEILING_MS, textResult } from "../shared"
 import path from "node:path"
 import { BrainDatabase } from "../../../brain/database"
-import { annotationId, annotationReachability, canonicalFilePath } from "../../../brain/annotation-store"
-import { BrainTools, PatternBrainTools } from "../../../ast/tools"
-import { quickAnswer } from "../../../intelligence/search/quick-answer"
-import { detectOrphans } from "../../../intelligence/patterns/orphans"
-import { ASTEngine } from "../../../ast/engine"
-import { checkResultsFreshness, fileUnchangedSince, resolveRowsFreshnessDetailed, buildStalenessEnvelope, FRESHNESS_REMEDIATION, FRESHNESS_REMEDIATION_MANUAL_ONLY, type FreshnessSummary } from "../../../brain/freshness"
-import { CrossLanguageSecurityAnalysis } from "../../../security/cross-language-security"
-import { DependencyGraphVisualizer } from "../../../ast/dependency-graph-visualizer"
-import { CrossLanguageIntelligence } from "../../../ast/cross-language-intelligence"
-import { CrossLanguageMigrationAssistant } from "../../../ast/cross-language-migration-assistant"
-import { indexProjectParallel, reindexFilesParallel, wipeProjectData } from "../../../ast/parallel-indexer"
-import { collectStaleFiles, maybeAutoRefresh, autoRefreshLine } from "../../../ast/auto-refresh"
-import { TOOL_DESCRIPTORS } from "../../tool-registry"
+import { resolveRowsFreshnessDetailed, buildStalenessEnvelope } from "../../../brain/freshness"
 import { testQuality } from "../../../intelligence/testing/quality"
-import { executeEdit, type EditRequest } from "../../../intelligence/edit/edit-engine"
-import { getUnifiedHealth, formatUnifiedHealth } from "../../../intelligence/health/health-provider"
-import { generateDocumentation, formatDocumentation, type DocRequest } from "../../../intelligence/documentation/doc-engine"
-import { visualizeProject, formatVisualization, renderVisualizationStudio, type VisualizationRequest, type VisualizationScope, type VisualizationLayout } from "../../../intelligence/visualization/visualization-engine"
-import { generateMigrationPlans, formatMigrationPlans } from "../../../intelligence/migration/migration-engine"
+
 // The ONE owner of the evidence-tier vocabulary and derivation. The agent
 // door CALLS it. It used to carry a drifted copy of the rule — see the
 // `tierFor` delegation in bb_graph below for the shape of
 // defect a copy-projection is.
-import { classifyTier } from "../../../lsp/evidence_tier"
-import { tierForCrossLanguageEdge, factsFromRows, storedCrossLanguageRows, storedCrossLanguageFactsByName, CROSS_LANGUAGE_DEFAULT_LIMIT, CROSS_LANGUAGE_MAX_LIMIT } from "../../../lsp/cross_language_hover"
+
 import { getProjectStats } from "../../../intelligence/analysis/project-stats"
 import { getFileDependencies, dependencyProvenance, dependencyPageProvenance, normalizeScopePath, scopeFileCount } from "../../../intelligence/analysis/dependencies"
 import { analyzeComplexity } from "../../../intelligence/analysis/complexity"
 import { testMapping, testGaps, testImpact } from "../../../intelligence/testing/test-intel"
-import { makeProvenance } from "../../../intelligence/evidence"
-import type { AnalysisFindingInput } from "../../../intelligence/contracts"
-import {
-  ANALYZE_MODES,
-  LIMIT_MODES,
-  LIMIT_RULES,
-  limitRefusal,
-  limitCeilingRefusal,
-  defaultLimitFor,
-  limitDefaultsLine,
-  type AnalyzeMode,
-  TARGET_MODES,
-  FILEPATH_MODES,
-  TARGET_REQUIRED_MODES,
-  FILE_DISAMBIGUATION_MODES,
-  DEPTH_MODES,
-  isRetiredMode,
-  retiredModeRefusal,
-} from "./contract"
+import { ANALYZE_MODES, LIMIT_MODES, LIMIT_RULES, limitRefusal, limitCeilingRefusal, type AnalyzeMode, TARGET_MODES, FILEPATH_MODES, TARGET_REQUIRED_MODES, FILE_DISAMBIGUATION_MODES, DEPTH_MODES, isRetiredMode, retiredModeRefusal } from "./contract"
 
 export const handler: ToolHandler = async (args, { projectId }) => {
     const mode = String(args.mode ?? "")

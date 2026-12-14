@@ -162,16 +162,23 @@ async function runSuite(): Promise<{ summary: Record<string, unknown> }> {
       // the untouched python symbol — a silence control.
       { key: "ask.stale-signal", tool: "bb_ask", args: { query: "findUser" }, extract: askSummary },
       { key: "ask.fresh-signal", tool: "bb_ask", args: { query: "fetch_user" }, extract: askSummary },
-      { key: "analyze.callers", tool: "bb_analyze", args: { mode: "callers", target: "handleRequest" }, extract: (t) => { const p = JSON.parse(t); const f = envOf(p); return { staleFiles: flaggedNodeFiles(p), envelope: f && typeof f === "object" ? f : undefined } } },
-      { key: "analyze.callees", tool: "bb_analyze", args: { mode: "callees", target: "handleRequest" }, extract: (t) => { const p = JSON.parse(t); const f = envOf(p); return { staleFiles: flaggedNodeFiles(p), envelope: f && typeof f === "object" ? f : undefined } } },
-      { key: "analyze.trace", tool: "bb_analyze", args: { mode: "trace", target: "handleRequest" }, extract: (t) => { const p = JSON.parse(t); const f = envOf(p); return { staleFiles: flaggedNodeFiles(p), envelope: f && typeof f === "object" ? f : undefined } } },
+      // ANLZ-016 RETIRED analyze.callers/callees/trace (they duplicated bb_graph).
+      // A staleness corpus measures WHICH read doors surface a stale file, so the
+      // surviving bb_analyze doors below plus the bb_graph door (added under the
+      // same change) keep the same coverage: the graph question is still asked,
+      // just of the one tool that still answers it.
+      { key: "graph.callers", tool: "bb_graph", args: { symbol: "findUser", direction: "callers" }, extract: (t) => { const p = JSON.parse(t); const f = envOf(p); return { staleFiles: flaggedNodeFiles(p), envelope: f && typeof f === "object" ? f : undefined } } },
       { key: "analyze.dependencies", tool: "bb_analyze", args: { mode: "dependencies", filePath: "src/user-service.ts" }, extract: (t) => { const p = JSON.parse(t); const f = envOf(p); const files = [...(p.dependencies ?? []).filter((d: any) => d.stale === true).map((d: any) => d.file), ...(p.dependents ?? []).filter((d: any) => d.stale === true).map((d: any) => d.file)]; return { staleFiles: files, envelope: f && typeof f === "object" ? f : undefined } } },
       { key: "analyze.stats", tool: "bb_analyze", args: { mode: "stats" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: [], envelope: envOf(p) } } },
       { key: "analyze.complexity", tool: "bb_analyze", args: { mode: "complexity" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: (p.breakdown ?? []).filter((b: any) => b.stale === true).map((b: any) => b.file), envelope: envOf(p) } } },
-      { key: "analyze.impact", tool: "bb_analyze", args: { mode: "impact", target: "findUser" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: (p.affectedFiles ?? []).filter((a: any) => a.stale === true).map((a: any) => a.file), envelope: envOf(p) } } },
+      // ANLZ-016 retired analyze.impact; bb_impact is the surviving door for it.
+      { key: "impact.bounded", tool: "bb_impact", args: { symbol: "findUser" }, extract: (t) => { const p = JSON.parse(t); const rows = p.data?.impact ?? p.impact ?? []; return { staleFiles: rows.filter((a: any) => a.stale === true).map((a: any) => norm(a.filePath ?? a.file)), envelope: envOf(p) } } },
       { key: "analyze.test_mapping", tool: "bb_analyze", args: { mode: "test_mapping" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: [], envelope: envOf(p) } } },
       { key: "analyze.test_quality", tool: "bb_analyze", args: { mode: "test_quality" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: (p.files ?? []).filter((x: any) => x.stale === true).map((x: any) => x.path ?? x.file), envelope: envOf(p) } } },
-      { key: "visualize.project", tool: "bb_visualize", args: { scope: "project", format: "json" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: flagsOf(p.nodes ?? [], "filePath"), envelope: envOf(p), links: p.links, nodes: p.nodes } } },
+      // Bounded envelope ({ summary, data }, summary first): nodes and links live
+      // under `data`, and freshness under `summary`. Reading only the flat fields
+      // reported ZERO stale nodes from a correct answer (an instrument defect).
+      { key: "visualize.project", tool: "bb_visualize", args: { scope: "project", format: "json" }, extract: (t) => { const p = JSON.parse(t); const nodes = p.data?.nodes ?? p.nodes ?? []; const links = p.data?.links ?? p.links ?? []; return { staleFiles: flagsOf(nodes, "filePath"), envelope: p.summary?.freshness ?? envOf(p), links, nodes } } },
       { key: "migrate.plan", tool: "bb_migrate", args: { symbolNames: ["findUser"], targetLanguage: "python", format: "json" }, extract: (t) => { const p = JSON.parse(t); return { staleFiles: (p.plans ?? []).filter((x: any) => x.stale === true).map((x: any) => x.sourceFile), envelope: envOf(p) } } },
       { key: "patterns.all", tool: "bb_patterns", args: { scope: "all", limit: 50 }, extract: textSummary },
       { key: "security.live", tool: "bb_security", args: {}, extract: textSummary },
@@ -181,8 +188,22 @@ async function runSuite(): Promise<{ summary: Record<string, unknown> }> {
     function flaggedNodeFiles(p: any): string[] {
       const out: string[] = []
       for (const n of Object.values(p.nodes ?? {}) as any[]) if (n.stale === true) out.push(norm(n.filePath || n.file))
+      // Flat (legacy) shape: rows carry their own `file`.
       for (const n of p.callers ?? []) if (n.stale === true) out.push(norm(n.filePath || n.file))
       for (const n of p.callees ?? []) if (n.stale === true) out.push(norm(n.filePath || n.file))
+      // BOUNDED ENVELOPE shape ({ summary, data }, summary first). This is what
+      // bb_graph answers with today: a stale row carries `stale:true` on the ROW and
+      // names its endpoint in `from`/`to` as `file:symbol:line` (a string), not a
+      // `file` field. Without this branch the staleness corpus read zero stale files
+      // from the graph door and reported a RECALL failure against a correct answer —
+      // an instrument defect, not a tool defect.
+      const rows = p.data?.callers ?? p.data?.callees ?? p.callers ?? p.callees ?? []
+      for (const r of rows) {
+        if (r?.stale !== true) continue
+        const endpoint = typeof r.from === "string" ? r.from : (r.from?.filePath || r.from?.file || "")
+        const file = endpoint.split(":").slice(0, -2).join(":") || endpoint.split(":")[0]
+        if (file) out.push(norm(file))
+      }
       return out
     }
     // text-mode summary: [stale] marker files + footer counts

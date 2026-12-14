@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-04T01:22:49.197Z",
+  "generatedAt": "2026-12-14T00:27:37.337Z",
   "fixtureLanguages": [
     "typescript",
     "python",
@@ -68,38 +68,8 @@
     "pristine:ask.fresh-signal": {
       "staleFiles": []
     },
-    "pristine:analyze.callers": {
-      "staleFiles": [],
-      "envelope": {
-        "fresh": 1,
-        "stale": 0,
-        "missing": 0,
-        "staleRatio": 0,
-        "mode": "complete",
-        "remediation": ""
-      }
-    },
-    "pristine:analyze.callees": {
-      "staleFiles": [],
-      "envelope": {
-        "fresh": 2,
-        "stale": 0,
-        "missing": 0,
-        "staleRatio": 0,
-        "mode": "complete",
-        "remediation": ""
-      }
-    },
-    "pristine:analyze.trace": {
-      "staleFiles": [],
-      "envelope": {
-        "fresh": 2,
-        "stale": 0,
-        "missing": 0,
-        "staleRatio": 0,
-        "mode": "complete",
-        "remediation": ""
-      }
+    "pristine:graph.callers": {
+      "staleFiles": []
     },
     "pristine:analyze.dependencies": {
       "staleFiles": [],
@@ -134,16 +104,8 @@
         "remediation": ""
       }
     },
-    "pristine:analyze.impact": {
-      "staleFiles": [],
-      "envelope": {
-        "fresh": 1,
-        "stale": 0,
-        "missing": 0,
-        "staleRatio": 0,
-        "mode": "complete",
-        "remediation": ""
-      }
+    "pristine:impact.bounded": {
+      "staleFiles": []
     },
     "pristine:analyze.test_mapping": {
       "staleFiles": [],
@@ -204,7 +166,8 @@
         "missing": 0,
         "staleRatio": 0,
         "mode": "complete",
-        "remediation": ""
+        "remediation": "",
+        "passed": true
       }
     },
     "mutated:search.symbol": {
@@ -217,11 +180,12 @@
         "missing": 0,
         "staleRatio": 1,
         "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:search.content": {
       "staleFiles": [
+        "src/user-service.ts",
         "src/user-service.ts"
       ],
       "envelope": {
@@ -230,7 +194,7 @@
         "missing": 0,
         "staleRatio": 1,
         "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:search.file.fresh": {
@@ -254,7 +218,7 @@
         "missing": 0,
         "staleRatio": 1,
         "mode": "complete",
-        "remediation": "1 stale in this file — run: bb index \"src/user-service.ts\"  (or the bb_index tool with that file path)"
+        "remediation": "1 stale in this file — this read does NOT auto-refresh this file — the rows describe the index as it stands; manual repair: run: bb index --file \"src/user-service.ts\" (or the bb_index tool with that file path)"
       }
     },
     "mutated:search.symbol.deleted": {
@@ -267,7 +231,7 @@
         "missing": 1,
         "staleRatio": 1,
         "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:ask.stale-signal": {
@@ -276,48 +240,15 @@
       ]
     },
     "mutated:ask.fresh-signal": {
-      "staleFiles": []
-    },
-    "mutated:analyze.callers": {
       "staleFiles": [
         "src/user-service.ts"
-      ],
-      "envelope": {
-        "fresh": 0,
-        "stale": 1,
-        "missing": 0,
-        "staleRatio": 1,
-        "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
-      }
+      ]
     },
-    "mutated:analyze.callees": {
+    "mutated:graph.callers": {
       "staleFiles": [
         "src/user-service.ts",
         "src/user-service.ts"
-      ],
-      "envelope": {
-        "fresh": 1,
-        "stale": 1,
-        "missing": 0,
-        "staleRatio": 0.5,
-        "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
-      }
-    },
-    "mutated:analyze.trace": {
-      "staleFiles": [
-        "src/user-service.ts",
-        "src/user-service.ts"
-      ],
-      "envelope": {
-        "fresh": 1,
-        "stale": 1,
-        "missing": 0,
-        "staleRatio": 0.5,
-        "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
-      }
+      ]
     },
     "mutated:analyze.dependencies": {
       "staleFiles": [
@@ -329,7 +260,7 @@
         "missing": 0,
         "staleRatio": 0.5,
         "mode": "complete",
-        "remediation": "1 stale in this file — run: bb index \"src/user-service.ts\"  (or the bb_index tool with that file path)"
+        "remediation": "1 stale in this file — reads auto-refresh this file within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --file \"src/user-service.ts\" (or the bb_index tool with that file path)"
       }
     },
     "mutated:analyze.stats": {
@@ -340,7 +271,7 @@
         "missing": 1,
         "staleRatio": 0.4,
         "mode": "complete",
-        "remediation": "2 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale, 1 missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:analyze.complexity": {
@@ -358,21 +289,13 @@
         "missing": 1,
         "staleRatio": 0.4,
         "mode": "complete",
-        "remediation": "2 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale, 1 missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
-    "mutated:analyze.impact": {
+    "mutated:impact.bounded": {
       "staleFiles": [
         "src/user-service.ts"
-      ],
-      "envelope": {
-        "fresh": 0,
-        "stale": 1,
-        "missing": 0,
-        "staleRatio": 1,
-        "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
-      }
+      ]
     },
     "mutated:analyze.test_mapping": {
       "staleFiles": [],
@@ -382,7 +305,7 @@
         "missing": 1,
         "staleRatio": 0.4,
         "mode": "complete",
-        "remediation": "2 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale, 1 missing — reads auto-refresh stale files within budget when enabled — disable with BB_NO_AUTO_REFRESH=1 or refresh=false; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:analyze.test_quality": {
@@ -410,10 +333,9 @@
         "missing": 1,
         "staleRatio": 0.4,
         "mode": "complete",
-        "remediation": "2 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale, 1 missing — this read does NOT auto-refresh — the rows describe the index as it stands; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       },
       "linkComposition": [
-        true,
         true,
         true,
         true,
@@ -433,7 +355,7 @@
         "missing": 0,
         "staleRatio": 1,
         "mode": "complete",
-        "remediation": "1 stale/missing — run: bb index --changed  (or the bb_index tool with the project path — incremental, changed files only)"
+        "remediation": "1 stale — this read does NOT auto-refresh — the rows describe the index as it stands; manual repair: run: bb index --changed (or the bb_index tool with the project path — incremental, changed files only)"
       }
     },
     "mutated:patterns.all": {
@@ -456,13 +378,9 @@
         "missing": 0,
         "staleRatio": 0,
         "mode": "complete",
-        "remediation": ""
+        "remediation": "",
+        "passed": true
       }
     }
-  },
-  "bbSeal": {
-    "alg": "sha256",
-    "sealedAt": "2026-09-14T23:42:48.482Z",
-    "contentSha256": "3892dad9846cd167183425bfb3d9b3bc1640e40236849920a539fb5102d33f8a"
   }
 }

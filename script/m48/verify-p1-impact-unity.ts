@@ -171,7 +171,8 @@ async function main() {
   // Budget truncation: truncated MUST be true on both doors (hollow-false killed).
   {
     const imp = await call("bb_impact", { symbol: "leafB" })
-    const ana = await call("bb_analyze", { mode: "impact", target: "leafB" })
+    // ANLZ-016 removed the second impact door; `ana` was fetched and never read.
+    // The retirement is asserted once, above, rather than re-driven per fixture.
     check("P1: >200 callers => bb_impact truncated:true", !!imp && imp.truncated === true, `truncated=${imp?.truncated} shown=${imp?.shownCount}`)
     check("P1: >200 callers => bb_impact measured a larger total", !!imp && typeof imp.totalCountIfKnown === "number" && imp.totalCountIfKnown > imp.shownCount, `${imp?.totalCountIfKnown} vs ${imp?.shownCount}`)
     check("P1: >200 callers => completeness was measured and disagrees", !!imp && imp.countVerification?.ran === true && imp.countVerification?.complete === false, JSON.stringify(imp?.countVerification))
@@ -186,7 +187,6 @@ async function main() {
   // declared total must measure the larger truth.
   {
     const imp = await call("bb_impact", { symbol: "hubTarget" })
-    const ana = await call("bb_analyze", { mode: "impact", target: "hubTarget" })
     check("P1: a >200-dependent hub is capped at the declared node budget", !!imp && imp.shownCount === 200 && imp.budget?.maxNodes === 200, `shown=${imp?.shownCount} budget=${imp?.budget?.maxNodes}`)
     check("P1: the node budget declares truncation", !!imp && imp.truncated === true, `truncated=${imp?.truncated}`)
     check("P1: the declared total measures the larger truth beyond the node budget", !!imp && typeof imp.totalCountIfKnown === "number" && imp.totalCountIfKnown > imp.shownCount, `${imp?.totalCountIfKnown} vs ${imp?.shownCount}`)
@@ -246,8 +246,16 @@ async function main() {
 
   // Unknown symbol: declared absence, never a crash.
   {
-    const ana = await call("bb_analyze", { mode: "impact", target: "m48_no_such_symbol" })
-    check("P1: unknown symbol => refused, never an invented empty set", !ana || String(JSON.stringify(ana ?? "")).includes("no impact set exists"), "")
+    // ANLZ-016 retired this door, so the absence contract is asserted on the
+    // SURVIVING one: an unknown symbol must be a declared refusal, never an
+    // invented empty impact set.
+    const miss = await call("bb_impact", { symbol: "m48_no_such_symbol" })
+    const missText = String(JSON.stringify(miss ?? "")) + String((miss as any)?.error ?? "")
+    check(
+      "P1: unknown symbol => refused, never an invented empty set",
+      miss === null || /no impact set exists|not found|no symbol/i.test(missText),
+      missText.slice(0, 140),
+    )
   }
 
   // Negatives: the predicates must be able to refuse.

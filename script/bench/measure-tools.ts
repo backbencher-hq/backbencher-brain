@@ -531,7 +531,8 @@ export function measureRelationships(projectDir: string): RelationshipAxis[] {
   for (const sym of symbols) {
     const grepN = countCallSites(projectDir, sym)
     if (grepN === 0) continue
-    const r = callTool(projectDir, "bb_analyze", { mode: "callers", target: sym })
+    // ANLZ-016 retired analyze.callers — bb_graph is the call-graph door.
+    const r = callTool(projectDir, "bb_graph", { symbol: sym, direction: "callers" })
     if (!r.ok) continue
     // ── PARSE THE JSON, DO NOT COUNT LINES ──────────────────────────────────────────────────
     //

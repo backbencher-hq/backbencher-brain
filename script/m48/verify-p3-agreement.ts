@@ -65,6 +65,21 @@ async function main() {
     try { return flattenEnvelope(JSON.parse(r.content[0].text)) } catch { return null }
   }
   /**
+   * The REFUSAL TEXT of a call, or null when it was accepted.
+   *
+   * A refusal is a first-class answer in this campaign — it carries `isError:true`
+   * and the sentence that teaches the caller where the question moved. `call()`
+   * above collapses that to `null`, which is right for the agreement arms (they
+   * compare answers) but useless for asserting a retirement, where the SENTENCE is
+   * the product. Keeping the two roles apart is why this is a second function
+   * rather than a flag on the first.
+   */
+  const refusalText = async (name: string, args: any): Promise<string | null> => {
+    const r = await (h as any)[name](args, ctx as any)
+    if (!r?.isError) return null
+    return (r.content ?? []).map((c: any) => c.text ?? "").join("\n")
+  }
+  /**
    * The caller's NAME from either door's own endpoint spelling.
    *
    * The two doors answer the same question with DIFFERENT shapes, and this gate
@@ -88,54 +103,69 @@ async function main() {
   const nameSet = (payload: any, rows: any[]) =>
     new Set((rows ?? []).map(nameOf(payload)).filter((n): n is string => typeof n === "string" && n.length > 0))
 
+  // ── Arm 1 · bb_graph vs bb_analyze ────────────────────────────────────────
+  //
+  // ANLZ-016 RETIRED bb_analyze's callers/callees/trace (2026-12-11) because they
+  // duplicated bb_graph and answered it less completely. This arm used to compare
+  // the two doors on those modes; after the cut `bb_analyze` refuses them, so the
+  // arm produced five permanent failures against correct code.
+  //
+  // Deleting the arm would silently DROP the coverage that mattered here — the
+  // question it asked is "do the two doors disagree?" and the answer is now
+  // structural: bb_analyze no longer has a call-graph door at all, and it must say
+  // so helpfully. So the arm is RETARGETED, not removed: it asserts the single
+  // door owns the question (bb_graph resolves the root), and that the retired door
+  // refuses with a pointer rather than answering a second, subtly different set.
   for (const root of ["leaf", "Service", "c1"]) {
     const gr = await call("bb_graph", { symbol: root })
-    const ca = await call("bb_analyze", { mode: "callers", target: root })
-    const ce = await call("bb_analyze", { mode: "callees", target: root })
-    const tr = await call("bb_analyze", { mode: "trace", target: root })
-    check(`P3: bb_graph + bb_analyze resolve ${root}`, !!gr && !!ca && !!ce && !!tr, "")
-    if (!gr || !ca || !ce) continue
-    const gCallers = nameSet(gr, gr.callers)
-    const aCallers = nameSet(ca, ca.callers)
-    check(`P3: caller set identical (${root})`, gCallers.size === aCallers.size && [...gCallers].every((n) => aCallers.has(n)), `graph=${[...gCallers].join(",")} analyze=${[...aCallers].join(",")}`)
-    // Both sides must HAVE published the count: undefined === undefined used to
-    // satisfy this predicate, so a rename on either payload would have been
-    // reported as agreement rather than as a shape change.
-    check(
-      `P3: bb_graph totalCallers == bb_analyze (${root})`,
-      typeof gr.summary?.totalCallers === "number" && gr.summary.totalCallers === ca.summary?.totalCallers,
-      `${gr.summary?.totalCallers} vs ${ca.summary?.totalCallers}`,
-    )
-    // The two doors declare DIFFERENT depths by default: bb_graph's default
-    // maxDepth is 5 while bb_analyze's caller modes run the engine at maxDepth 3
-    // with their own wall-clock ceiling. Comparing truncation flags across two
-    // different questions is not an agreement test, so the graph door is asked
-    // the SAME question (direction=callers, maxDepth=3) for this one predicate.
-    // Interrogated 2026-11-01: graph@default truncated=false, analyze
-    // truncated=true "caller-depth-cap-reached", identical totalCallers — a
-    // depth mismatch, not a data disagreement.
-    const grSameDepth = await call("bb_graph", { symbol: root, direction: "callers", maxDepth: 3 })
-    check(
-      `P3: truncation flags agree on the same declared question (${root})`,
-      !!grSameDepth && (grSameDepth.summary?.truncated ?? false) === (ca.summary?.truncated ?? false),
-      `graph@depth3=${grSameDepth?.summary?.truncated} (${grSameDepth?.summary?.truncationReason ?? "no reason"}) analyze=${ca.summary?.truncated} (${ca.summary?.truncationReason ?? "no reason"})`,
-    )
-    check(`P3: trace resolves ${root}`, !!tr && (tr.summary?.totalCallers ?? tr.callers?.length ?? 0) >= 0, "")
+    check(`P3: bb_graph resolves ${root} (sole owner of the call-graph question)`, !!gr?.summary, "")
+
+    // The cut is the agreement: one door answers, the other names it.
+    for (const retiredMode of ["callers", "callees", "trace"]) {
+      const text = (await refusalText("bb_analyze", { mode: retiredMode, target: root })) ?? ""
+      check(
+        `P3: retired bb_analyze mode "${retiredMode}" refuses and names bb_graph (${root})`,
+        /RETIRED/.test(text) && text.includes("bb_graph"),
+        text.slice(0, 140),
+      )
+    }
   }
 
-  // impact agreement across roots (canonical, after P1)
-  const impAgree = async (root: string) => {
+  // ── Arm 2 · impact agreement ──────────────────────────────────────────────
+  //
+  // ANLZ-016 retired `bb_analyze mode:"impact"` BECAUSE it was the canonical
+  // walk's second door (same computeImpact, same root, same file set) answering
+  // with less. So the "do the two impact doors agree?" question is no longer
+  // answerable by comparing them — there is one door. What still matters, and is
+  // what this arm now asserts, is that the survivor is SELF-CONSISTENT (its
+  // published counts reconcile) and that the retired door refuses by name.
+  //
+  // The reconciliation is the property P1 established and this arm is the only
+  // cross-check of: `totalCountIfKnown` may never be smaller than what was shown.
+  const impSurvives = async (root: string) => {
     const imp = await call("bb_impact", { symbol: root })
-    const ana = await call("bb_analyze", { mode: "impact", target: root })
-    if (!imp || !ana) { check(`P3: impact both resolve ${root}`, false, ""); return }
-    const iFiles = new Set((imp.impact ?? []).map((x: any) => path.basename(x.file)))
-    const aFiles = new Set((ana.affectedFiles ?? []).map((x: any) => path.basename(x.file)))
-    check(`P3: impact file set identical (${root})`, iFiles.size === aFiles.size && [...iFiles].every((f) => aFiles.has(f)), `bb_impact=[${[...iFiles].join(",")}] bb_analyze=[${[...aFiles].join(",")}]`)
-    check(`P3: impact totalSymbols == shownCount (${root})`, ana.totalSymbols === imp.shownCount, `${ana.totalSymbols} vs ${imp.shownCount}`)
-    check(`P3: impact truncated flags equal (${root})`, ana.truncated === imp.truncated, "")
+    if (!imp) { check(`P3: bb_impact resolves ${root} (sole owner of the impact question)`, false, ""); return }
+    const shown = imp.summary?.shownCount
+    const total = imp.summary?.totalCountIfKnown
+    check(
+      `P3: bb_impact published counts reconcile (${root})`,
+      typeof shown === "number" && (total === null || total === undefined || total >= shown),
+      `shownCount=${shown} totalCountIfKnown=${total}`,
+    )
+    check(
+      `P3: bb_impact declares its truncation state (${root})`,
+      typeof imp.summary?.truncated === "boolean",
+      String(imp.summary?.truncated),
+    )
+    const text = (await refusalText("bb_analyze", { mode: "impact", target: root })) ?? ""
+    check(
+      `P3: retired bb_analyze mode "impact" refuses and names bb_impact (${root})`,
+      /RETIRED/.test(text) && text.includes("bb_impact"),
+      text.slice(0, 140),
+    )
   }
-  await impAgree("leaf")
-  await impAgree("Service")
+  await impSurvives("leaf")
+  await impSurvives("Service")
 
   // visualize symbol scope must resolve the same existing root; absence is
   // declared, not invented.

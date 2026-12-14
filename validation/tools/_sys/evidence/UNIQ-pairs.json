@@ -1,0 +1,137 @@
+{
+ "auditor": "uniq-lead",
+ "when": "2026-12-13",
+ "corpus": {
+  "name": "bettercap",
+  "files": 1981,
+  "symbols": 55829,
+  "relationships": 112221,
+  "projectId": "4c7590f1cba319aac298a50453c0ec440f2dc857"
+ },
+ "door": "source-drive: npx tsx src/cli/index.ts tool <tool> (dist/ was being rebuilt concurrently by another lane; SYS-022)",
+ "pairs": [
+  {
+   "id": "P1",
+   "tools": [
+    "bb_ask",
+    "bb_search"
+   ],
+   "question": "exact name: cookietracker",
+   "search": "CookieTracker @ modules/http_proxy/http_proxy_base_cookietracker.go:13 (totalMatches=2)",
+   "ask": "method=exact-name, 1 row, SAME file/symbol",
+   "verdict": "OVERLAPPING-BUT-DECLARED",
+   "note": "bb_ask now emits the bb_search pointer (ASK-019 fix landed mid-audit, quick-answer.ts:973); verified live, 1 mention"
+  },
+  {
+   "id": "P1p",
+   "tools": [
+    "bb_ask",
+    "bb_search"
+   ],
+   "question": "prefix: Cookie",
+   "search": "14 matches (5 shown)",
+   "ask": "method=exact-name, 4 rows, names bb_search",
+   "verdict": "OVERLAPPING-BUT-DECLARED"
+  },
+  {
+   "id": "P1n",
+   "tools": [
+    "bb_ask",
+    "bb_search"
+   ],
+   "question": "natural language: 'where is the HTTP proxy cookie tracker implemented'",
+   "ask": "keyword-fallback; emits  bb_search(query='<the entire sentence>')",
+   "search_on_that_string": "totalMatches=0 returned=0  (3/3 NL queries = 0)",
+   "verdict": "DEFECT UNIQ-001",
+   "note": "the recommended call cannot succeed"
+  },
+  {
+   "id": "P2",
+   "tools": [
+    "bb_graph",
+    "bb_impact"
+   ],
+   "question": "WiFi",
+   "graph": "totalCallers=176, depths 0-4, kinds calls/extends/implements/uses/instantiates/overrides/contains/references/imports/exports/decorates/renders/mixes_in/part_of",
+   "impact": "directCount=8, totalCountIfKnown=40, depths 0-2, kinds calls/instantiates/extends/implements",
+   "verdict": "LEGITIMATELY DISTINCT",
+   "note": "impact direct set is a subset of graph callers but the bounded/ cascaded question differs; neither silently answers the other"
+  },
+  {
+   "id": "P3",
+   "tools": [
+    "bb_patterns",
+    "bb_security"
+   ],
+   "question": "find bad things",
+   "security": "0 stored leads (declared empty; brain_taint_flow=0 rows)",
+   "patterns": "4474 orphans + 313 anti-patterns (god-class, high-complexity-function, long-parameter-list)",
+   "verdict": "LEGITIMATELY DISTINCT",
+   "note": "category sets disjoint; overlap NOT measurable on this corpus because bb_security has 0 leads \u2014 not claimed as absent"
+  },
+  {
+   "id": "P4",
+   "tools": [
+    "bb_analyze",
+    "bb_graph"
+   ],
+   "question": "which tests touch WiFi",
+   "test_impact": "11 directTests, 10 affectedTestFiles",
+   "graph": "57 callers flagged enrichment.isTestCode=true, covering 11/11 (100%) of test_impact directTests",
+   "also": "bb_doc's Tests section reports indexed test evidence for the same symbol",
+   "contract_claim": "descriptor.ts:72,77 \u2014 'the test-intel modes are the ONLY door to test linkage in this tool set'",
+   "verdict": "DEFECT UNIQ-002",
+   "note": "exclusivity claim falsified for test_impact/test_mapping; TRUE for test_gaps/test_quality (project-wide, not reachable by bb_graph)"
+  },
+  {
+   "id": "P5",
+   "tools": [
+    "bb_visualize",
+    "bb_graph"
+   ],
+   "question": "dependency structure",
+   "viz": "scope=module target=network: 631 symbols match, 10 projected, 5 returned, regions/layout/page/links",
+   "graph": "one symbol, depth-bounded, evidence tiers per edge",
+   "verdict": "LEGITIMATELY DISTINCT"
+  },
+  {
+   "id": "P6",
+   "tools": [
+    "bb_doc",
+    "bb_search"
+   ],
+   "question": "WiFi",
+   "doc": "9 cited claims across 5 sections from 52 sources; NO raw source body",
+   "search": "raw file content (5506 chars) / symbol rows; NO claims or citations",
+   "verdict": "LEGITIMATELY DISTINCT"
+  },
+  {
+   "id": "P7",
+   "tools": [
+    "bb_annotate",
+    "bb_annotations"
+   ],
+   "question": "note store",
+   "annotations": "declaredAbsent=true, count=0, own store; no sibling returns this shape",
+   "verdict": "LEGITIMATELY DISTINCT",
+   "note": "write/read of one store; read is not a subset of any sibling's output"
+  },
+  {
+   "id": "P8",
+   "tools": [
+    "bb_edit",
+    "bb_index"
+   ],
+   "question": "mutation",
+   "edit": "dryRun=true: before/after, envelope.atomic, validated/reindexed flags",
+   "index": "path=network -> outcome=indexed exit 0 (reachable AFTER edit dry-run)",
+   "verdict": "LEGITIMATELY DISTINCT"
+  }
+ ],
+ "counts": {
+  "pairs_measured": 8,
+  "defects": 2,
+  "legitimately_distinct": 6,
+  "overlapping_but_declared": 1
+ }
+}
