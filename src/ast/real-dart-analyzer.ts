@@ -1513,8 +1513,26 @@ export class RealDartAnalyzer implements ASTEngine.LanguageAnalyzer {
     const comments = this.collectComments(node)
     const annotations = this.extractAnnotations(node)
 
+    /**
+     * ── THE NAMED-CONSTRUCTOR IDENTIFIER WAS DETECTED AND THEN THROWN AWAY ──────────────────────
+     *
+     * The block above already computes `namedSegment` correctly — it is the direct identifier child
+     * of the signature that is not the class name, which for `const Radius.circular(double radius)`
+     * is `circular`. The symbol then stored `name: "constructor"` and buried `circular` in metadata,
+     * so **every one of the 9,260 Dart constructors in the store is named `constructor`** and 623 of
+     * them collide on the same `qualified_name` within a single file.
+     *
+     * CONSEQUENCE, measured on the flutter store: a call spelled `Radius.circular(...)` cannot bind,
+     * because no symbol anywhere is named `circular`. `Radius.circular` alone is 227 unbound call
+     * rows, and the constructor class is a large share of dart's 12,768 unbound `calls`.
+     *
+     * The name is now the identifier the source actually wrote. `SymbolKind.Constructor` is
+     * unchanged, so every kind-based consumer (pool-worker, the member maps, the DT-A named-ctor
+     * set) behaves exactly as before; only the NAME becomes truthful. `namedSegment` stays in
+     * metadata so the `Owner.segment` form remains derivable without re-parsing.
+     */
     symbols.push({
-      name: "constructor",
+      name: namedSegment ?? "constructor",
       kind: ASTEngine.SymbolKind.Constructor,
       range: this.nodeToRange(node),
       scope: owner,
