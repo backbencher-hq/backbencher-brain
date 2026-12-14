@@ -3688,3 +3688,61 @@ other way**, and testing only for growth would miss it.
 assertion must be able to fail in both directions.** Three passes this week moved rows between buckets;
 two of them would have shipped wrong bindings had nobody checked the one number that cannot be moved
 by classification alone.
+
+---
+
+## 54. DART: THE PARSE CARRIED THE FIX, THE DERIVE DIED, AND THE STORE IS PARTIAL (2026-12-14)
+
+### What survived
+
+The dart owner's `--force` ran 13:47:51 → ~14:41:43 and then stopped. Its owner died mid-investigation
+(TRANSPORT) while it was checking whether the run had stalled. Measured state of the store:
+
+```
+PRAGMA quick_check                                        ok
+constructors: 14,942   named (name <> 'constructor'): 2,031   (13.6%)
+dart edges 884,002     resolved 611,627
+```
+
+**The analyzer fix IS in the store** — 2,031 constructors now carry their own identifier, up from 22.
+The parse phase carried `4c2a203ad` correctly. What did not finish is the derive: the log's last line is
+`[1/10] resolving cross-file relationships… elapsed 21m 18s`, and both the log and the WAL then froze.
+
+### This is the SAME shape as the kotlin incident, and it takes the same repair
+
+`--force` is not a recovery tool: its wipe precedes anything that can fail, and when the derive dies the
+store is left partially derived. The parse succeeded, so the correct repair is **`--post`**, which
+re-runs resolution and every guard WITHOUT re-parsing — keeping the 2,031 named constructors.
+
+The discriminator from ledger §46 applies: `SELECT COUNT(*) FROM brain_relationship` is 884,002, not 0,
+so the rows exist and `--post` can help. A `--force` would discard the parse work that already carries
+the fix.
+
+### Evidence that the run was alive, and why I twice read it as dead
+
+The dart owner produced the baseline I lacked: **phase 1 on this store has taken 110.0 min and 32.6 min
+in its two prior attempts.** At 53 minutes the run was inside its measured range, and my "frozen, 30
+minutes" call was a window with no range attached — the recurring error this campaign.
+
+It did eventually stop: WAL frozen at 14:41:43 across 25 minutes of sampling, log stale 56 minutes, and
+the owning agent dead. **A 20-minute window was not enough to conclude death; 56 minutes was.**
+
+### The lock situation, unresolved and recorded
+
+```
+fleet lock  : HELD by 's2-now' since 14:57:32   (dart-ctor's label was overwritten earlier by 's2-batch' at 14:33:56)
+store lock  : still present, token 15055377…, kind "wipe+index"
+active writer: .tmp-s2-php/.../brain.db-wal    <- a DIFFERENT store, legitimately being indexed
+```
+
+The dart store lock belongs to a dead run and must be cleared before a `--post` can take it; the fleet
+lock currently belongs to a live, actively-writing lane and must NOT be touched. Those are two different
+locks and conflating them is how a store gets corrupted.
+
+### What is owed, in order
+
+1. Clear the dead run's **store** lock after re-confirming `quick_check` ok and no writes for >15 min.
+2. Wait for the **fleet** lock to free honestly — `s2-php` is writing.
+3. Run `--post`, NOT `--force`, with `BB_EMBEDDING_DISABLED=1`.
+4. Hold the result to the measured ceiling: **2,525** constructor-candidate rows.
+5. Do not poll the store during the run — that mistake already destroyed this store once (§50).
