@@ -136,6 +136,42 @@ denominator must be stated explicitly rather than inferred.
 
 ## 2. OPEN WORK
 
+### 1.62 CLOJURE QUALIFIED BINDING FIXED — and a reported "dead arm" that was my harness's fault (2026-12-14)
+
+**The fix is real.** A qualified reference like `cljs.env/with-compiler-env` now binds:
+
+```
+clojure qualified `calls` bound: 108 → 4,829 of 8,396  (1.29% → 57.5%)
+ARM 1  170/170 bind to src/main/clojure/cljs/env.cljc:with-compiler-env:65
+ARM 2  170/170 SURVIVE the deferred applyP02BindingGates
+ARM 3  `clojure.test/is` (1,161 rows, no declaration) stayed unbound
+ARM 3  an ambiguous name (2+ declarations) bound none
+```
+
+**The mechanism was (b), not (a) or (c)** — and it is subtle. The qualified arm exists, is reached, and
+**already binds all 170**; the binding is destroyed one step later. The analyzer stamps `isExternalTarget: 1`
++ `languageNamespacePolicy: 'strict-absent'` on any `ns/name` whose root is `clojure·cljs·js·goog·java·javax`,
+and that policy's precondition — "the project declares nothing with this name" — is a PROJECT fact a
+one-file analyzer cannot check. For these rows it is **false**. `applyP02BindingGates` then refuses every
+`isExternalTarget=1` row (correct for a genuine external), and
+`applyStrictAbsentContradictionRestore` — the guard written for exactly this contradiction — **compares the
+wrong column** (`s.name` instead of `s.qualified_name`), so it reports "the project is silent" about a name
+the project declares. New `src/ast/clojure-qualified-binding.ts` binds on exact `qualified_name` equality
+(declared exactly once) and retires the false claim as one decision.
+
+**A claim in the lane's report was WRONG, and I caught it by testing rather than accepting it.** The lane
+reported that `resolveNameTargets` "throws and is silently disabled", citing
+`import-resolution.ts:1415` referencing a non-existent alias `c`, with `scanned:0, resolved:0` as evidence. I
+reproduced `scanned:0` — but the cause was **my own harness**, not the arm: the pass requires the
+`MinimalDb` interface, whose `db.run(sql, ...)` shim the INDEXER provides and raw `better-sqlite3` does not.
+With the shim in place the arm reports **`scanned: 20,366 · resolved: 9,726`** and moves bound rows
+24,362 → 34,088 on a store copy.
+
+**So the "four dead name arms" finding is withdrawn**, and the one-line alias change it motivated was
+reverted. The underlying observation is still worth keeping: the broad `catch` in that pass returns
+`{scanned:0, resolved:0}` for ANY error, which is indistinguishable from "nothing to do" — a harness that
+omits `db.run` reads as a dead arm. That is a real fragility, and it cost this round real time.
+
 ### 1.61 SCALA: THE SEVENTH WRONG-KEY DEFECT — and this one SUPPRESSED ITS OWN FIX (2026-12-14)
 
 scala's GAP is 57,778, the largest in the workstream, so its P1 census was the most load-bearing of the ten.

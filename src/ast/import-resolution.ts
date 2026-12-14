@@ -38,6 +38,7 @@
 
 import { applyPathAlias, applyPathAliasCandidates, type PathAliasRule } from "./path-aliases"
 import { loadWorkspacePackages } from "./workspace-packages"
+import { applyClojureQualifiedExactBindings } from "./clojure-qualified-binding"
 import { sourceFileIdSql } from "../brain/cross-file"
 import { jsRowSourceFile } from "./js-same-file-preference"
 export interface ImportTargetRow {
@@ -1805,6 +1806,29 @@ export function resolveDottedTargets(
     byStage.rankedLeaf = Number(ranked?.changes ?? 0)
 
     const resolved = byStage.suffix + byStage.uniqueLeaf + byStage.rankedLeaf
+
+    // ── THE CLOJURE `ns/name` ARM RUNS LAST, AND IT RUNS HERE ON PURPOSE ─────────────────────────
+    //
+    // MEASURED: this function ALREADY binds `cljs.env/with-compiler-env` — 170 of 170 on a store
+    // copy, with the real statements — and the store still holds 0 of them, because the row carries
+    // the analyzer's `strict-absent` claim (`isExternalTarget: 1`) and the DEFERRED
+    // `applyP02BindingGates` pass refuses it afterwards. The claim's own precondition is "the
+    // project declares nothing with this name"; for these rows the project declares it exactly once.
+    //
+    // So the repair has to do two things at once — make the binding, AND retire the false claim that
+    // would otherwise destroy it one step later. That is a single decision (they are the same fact),
+    // so it is one call. It is placed at the END of this pass so it sees the bindings the arms above
+    // produced and CONFIRMS them rather than competing with them.
+    //
+    // It is a no-op for every lane that emits no `strict-absent` claim: the population query is
+    // keyed on the claim's own two keys, so a project with no such row scans 0.
+    // See `clojure-qualified-binding.ts` for the whole measurement and the three guards.
+    try {
+      applyClojureQualifiedExactBindings(db, projectId, opts)
+    } catch (e: any) {
+      if (process.env.BB_DEBUG_DOTTED === "1") console.error("clojure qualified exact arm failed:", e?.message)
+    }
+
     drop()
     return { scanned, resolved, byStage }
   } catch (e: any) {

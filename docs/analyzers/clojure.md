@@ -378,3 +378,59 @@ Run against the fixed analyzer it exits **0** (42 claimed); with the fix reverte
 | the correctness gate | `script/m14/clojure/correctness-ratchet.ts` (+ `…/clojure-correctness-thresholds.json`) |
 | parity, per label | `script/m14/clojure/parity.ts` (replaces the F5 harness that stopped finishing) |
 | lane state, decisions, remaining work | `validation/m14/verification/CLOJURE-STATE.md` |
+
+## Qualified references: `ns/name` binds to the declaration whose `qualified_name` equals it
+
+A `calls` edge spelled `ns/name` (Clojure's qualified var reference) bound **108 of 8,396 (1.29%)**
+while `imports` bound 521 of 1,175 (44.34%). The worst case is not an absent declaration: 170 rows
+name `cljs.env/with-compiler-env` and the store holds EXACTLY ONE symbol with that `qualified_name`
+(`src/main/clojure/cljs/env.cljc:65`).
+
+**The gap was (b) — the arm exists, is reached, and already binds. The binding is then destroyed.**
+
+1. `RealClojureAnalyzer`'s CLJ-EX2 block stamps `isExternalTarget: 1` +
+   `languageNamespacePolicy: 'strict-absent'` on every edge whose target root is in the closed
+   language set (`clojure · cljs · js · goog · java · javax`). The policy's precondition is "the
+   PROJECT declares nothing with this name" — a fact a single-file analyzer cannot check, which is
+   why it is called *strict-absent*. For these rows the precondition is **false**.
+2. `applyP02BindingGates` statement 2 then refuses every `isExternalTarget = 1` row (correct for a
+   genuine external target — the L-1 class).
+3. `applyStrictAbsentContradictionRestore` is the guard written for this contradiction and cannot
+   fire: it tests `s.name = r.target_external`, i.e. a symbol *named* `cljs.env/with-compiler-env`.
+   No symbol is named that; the declaration is named `with-compiler-env` with that `qualified_name`.
+   **The guard compares the wrong column**, so it reports "the project is silent" about a name the
+   project declares.
+
+Measured with the real passes on a copy of the store:
+
+| step | bound of 170 |
+|---|---|
+| baseline | 0 |
+| after `resolveDottedTargets` | **170** ← the arm already binds it |
+| after deferred `applyP02BindingGates` | 0 ← the false claim re-refuses it |
+| after strict-absent restore | 0 ← the guard cannot see it |
+
+**Fix site: the resolver, not the analyzer.** Whether a project vendors `cljs.env` is a PROJECT fact;
+suppressing the claim in the single-file analyzer would trade this defect for the L-1 class (a
+`clojure.string/replace` in a non-vendoring project free to bind by LEAF). The resolver is the only
+layer holding both the row's speculative claim and the complete declaration table:
+`src/ast/clojure-qualified-binding.ts` (`applyClojureQualifiedExactBindings`), called at the end of
+`resolveDottedTargets` in `src/ast/import-resolution.ts`.
+
+Rule: **exact `qualified_name` equality, declared exactly once, defeats a `strict-absent` claim** —
+the same rule `script/m14/incoming-rule.ts` already states for the gate ("with decls > 0 the row
+keeps its declaration answer and the claim falls through"). Three guards: exact equality (never a
+suffix or a leaf — a suffix match would bind `analyzer_tests/analyze` to `analyze`); exactly one
+declaration (never `MIN(id)` over several, which turns a coincidence into a deterministic-looking
+answer); and an already-bound row is confirmed or left alone, never re-pointed. The false claim is
+retired only on rows the pass decided, so a genuine external target keeps its marker and its refusal.
+
+**Measured effect** (qualified `calls` bound, same store): **108 → 4,829 of 8,396 (1.29% → 57.5%)**.
+
+**Falsifier:** `validation/second-lanes/clojure/verify-qualified-binding.ts` runs the real
+`resolveDottedTargets` **and** the real `applyP02BindingGates` over a copy of the store. ARM 1
+plant-target (exact `qualified_name` binds, and to *that* symbol), ARM 2 plant-gate (the deferred gate
+must not re-refuse — this is the arm that falsifies the actual defect), ARM 3 control-open (a
+qualified target naming nothing stays unbound, plus an ambiguity control). Fixed: exit **0**, 170/170.
+Fix reverted: exit **1**, ARM 2 FAIL, 0/170 after the gate.
+
