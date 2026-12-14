@@ -39,7 +39,7 @@ If you skip setup or have no key, `bb index` shows exactly this notice (one
 line, non-interactive environments never block on it):
 
 ```
-note: no embedding key — semantic search will use local vectors (weaker). Setup: bb setup
+note: no embedding key — semantic search will answer from keyword search (no vectors). Setup: bb setup
 ```
 
 The wizard runs **once**: an explicit skip is remembered (a `setup_skipped`

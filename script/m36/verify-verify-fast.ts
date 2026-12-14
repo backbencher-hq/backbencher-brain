@@ -113,6 +113,25 @@ const CERTIFIED_GATES = [
   "script/m20/verify-security-adversarial.ts",
   "script/m20/verify-security-history.ts",
   "script/m15/verify-security-deep.ts",
+  // Tier 4 — the TOOL-CONTRACT legs (2026-12-14). Added because a 50-check
+  // regression in exactly these gates sat unread behind a green CI for two days
+  // (SYS-027): ANLZ-016 retired four bb_analyze modes, the gates testing them
+  // went unsatisfiable, and none of them ran on a runner.
+  //
+  // Their certification basis, measured rather than assumed: all four need NO
+  // corpus (0 references to bettercap/SampleApp), spawn NO binary for the first
+  // three (verify-analyze-modes/handler and the retired-mode guard run in-process),
+  // and each is green with BB_DATA_DIR unset under a throwaway HOME. Wall-clock
+  // on the reference box: modes 2s, handler <1s, docs 4s, guard 1s.
+  //
+  // WHY the retirement guard belongs here specifically: it is the check that
+  // would have failed the moment ANLZ-016 landed, in the same commit, and it
+  // costs one second. A guard that only runs locally protects nothing — that is
+  // the whole finding it was written for.
+  "script/m13/verify-analyze-modes.ts",
+  "script/m13/verify-analyze-handler.ts",
+  "script/m13/verify-analyze-docs.ts",
+  "script/tools/verify-retired-mode-gates.ts",
 ]
 
 // ── KNOWN DRIFT, NOT REPAIRED HERE (2026-09-30) ────────────────────────────

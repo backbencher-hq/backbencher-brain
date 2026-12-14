@@ -372,7 +372,19 @@ const mutants: Mutant[] = [
   },
   {
     name: "non-TTY notice removed",
-    mutate: (src) => src.replace('console.log("note: no embedding key — semantic search will use local vectors (weaker). Setup: bb setup")', "/* notice removed */"),
+    // The targeted string is DERIVED from the shipped source, not transcribed.
+    // It used to be a literal copy of the old wording, and commit 60a6b2062
+    // ("docs(setup): stop telling users a local vector fallback exists") changed
+    // the sentence because "local vectors (weaker)" claimed a fallback that does
+    // not exist. The mutant kept pointing at the retired text, so it replaced
+    // nothing, the probe saw the notice still present, and the mutant "survived"
+    // — a gate reporting a product defect that was really a stale literal.
+    // Deriving the needle means a rewording can no longer turn this mutant into
+    // a no-op, which is the §0.3 class in its quietest form.
+    mutate: (src) => {
+      const needle = src.match(/console\.log\("note: no embedding key[^"]*"\)/)?.[0]
+      return needle ? src.replace(needle, "/* notice removed */") : src
+    },
     // The unquiet non-TTY run must emit exactly one honest notice line.
     probe: (m) => m.noticeCount !== 1,
   },

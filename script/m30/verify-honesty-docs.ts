@@ -39,7 +39,23 @@ function check(label: string, condition: boolean, detail = ""): void {
 // Verbatim strings sourced from the implementation (never paraphrased here).
 // ---------------------------------------------------------------------------
 
-const S2_NOTICE = "note: no embedding key — semantic search will use local vectors (weaker). Setup: bb setup"
+// DERIVED, NOT TRANSCRIBED. This was a hardcoded copy of the notice text, so when
+// commit 60a6b2062 reworded it — because "local vectors (weaker)" claimed a
+// fallback that does not exist — this constant kept pointing at the retired
+// sentence and the gate reported the wizard as disagreeing with a stale string.
+// Reading the sentence out of the wizard makes the comparison survive a rewording
+// and still catch a real drift between code and docs.
+const S2_NOTICE = (() => {
+  const src = readFileSync(WIZARD, "utf8")
+  const hit = src.match(/console\.log\("(note: no embedding key[^"]*)"\)/)
+  if (!hit) {
+    // An unparseable source is a FAILURE, never a silent skip: the whole point is
+    // that the docs quote the sentence the code actually emits.
+    console.log("  FAIL: H0: the S2 notice could not be read from the wizard source")
+    process.exit(1)
+  }
+  return hit[1]
+})()
 
 // S3 validation messages, exactly as emitted by mapValidationError / validateKey.
 const S3_MESSAGES: string[] = [
@@ -156,9 +172,14 @@ function makeDocMutants(): DocMutant[] {
 
   // Remove the honest weakness declaration ("weaker" phrasing).
   variants.push({
+    // The needle is the CURRENT declaration, not the retired "(weaker)" suffix.
+    // commit 60a6b2062 removed "(weaker)" because it claimed a local vector
+    // fallback that does not exist; the replacement is the explicit
+    // "(no vectors)" / "keyword search" phrasing. Pointing the mutant at the old
+    // wording made it a no-op that "survived" against correct docs.
     name: "no-key weakness declaration removed",
-    mutate: (src) => src.replace(/\(weaker\)/g, "()"),
-    probe: (src) => !/\(weaker\)|declared weaker|keyword-level/.test(src),
+    mutate: (src) => src.replace(/\(no vectors\)/g, "()").replace(/answer from keyword search/g, "answer quickly"),
+    probe: (src) => !/\(no vectors\)|keyword search|keyword-level/.test(src),
   })
 
   // Paraphrase the S2 notice (must be verbatim, so any paraphrase fails).
