@@ -99,6 +99,36 @@ runs, and the D2/D3 sections carry both. **Code locations in this table are line
 | `mixes_in` | ❌ no | **Not emitted — tried, shipped, and withdrawn the same day (SOL-24).** 0 `RelationshipType.MixesIn` sites. `using L for T` was published as `mixes_in` (27 rows, 1.0/`structural`) and removed: the vocabulary's contract requires the mixin to become a supertype MEMBER, and Solidity adds no member — after `using MathLib for Price`, `Price` is still `uint128`, has no `double`, and `p.double()` binds as `MathLib.double(p)` only where a directive is in scope; the composing actor is the SCOPE, not the type. The 27 `references` rows to the same libraries remain, and the 124 `using_directive` sites split 27 declared-host + 54 `for *` + 39 primitive host + 4 braced function set. | — |
 | `part_of` | ❌ no | **Not emitted and not applicable.** 0 `RelationshipType.PartOf` sites. Solidity has no part-file directive: a file dependency is an `import` naming a MODULE compiled in its own scope (already `imports`, one edge per path), not a fragment sharing another unit's single scope. Declaration nesting — a struct inside a contract — is `contains`, and 0 of the grammar's 124 named types names a part construct. | — |
 
+## Measured state, 2026-12-14 — ALL SEVEN criteria met
+
+```
+edges 34,947 = resolved 23,619 + external 1,285 + by_design 9,990 + gap 53
+coverage 67.6% RAW (every emitted edge)  ·  70.2% net of external (denominator 33,662)
+contract: closes    cross-check: agrees    store: 805/805 files, 0 errors
+GAP 53 = 51 test code + 2 address built-ins (fixed in code, awaiting a further re-index)
+         still unexamined: 0
+```
+
+**Criterion 4 (wrong-rate) — 1,419 decided, 0 wrong, 0.000%**, measured by
+`validation/second-lanes/solidity/oracle-solidity.ts`, a source-reading oracle that shares no code with this
+analyzer (solc is not installed):
+
+```
+ARM 1 plant-target :  871 decided · 0 NOT bound · 0 bound to the WRONG file
+ARM 2 plant-plant  :  450 decided · 0 declared-but-unbound · 0 bound to the WRONG declaration
+ARM 3 control-open :   98 decided · 0 WRONGLY bound to a project symbol
+ARM 1 decomposition:  798 relative-spec (./ ../) · 73 remapped-spec (via remappings.txt)
+undecidable (excluded, not folded in): 1,368
+```
+
+**The 73 remapped rows are the whole of the 5.144% this oracle first reported.** Foundry's
+`remappings.txt` (`@openzeppelin/contracts/=contracts/`) was not honoured anywhere in the resolver;
+`src/ast/solidity-remappings.ts` now rewrites a specifier before the existence test, and the same target
+files that bound 798/798 when written relatively now bind when written through a remapping.
+
+**The RAW ratio is quoted first on purpose.** `resolved / (edges - external)` removes 1,285 rows from the
+denominator; quoting only 70.2% would describe a different population than the 67.6% above.
+
 ## Differential ground truth
 
 The lane HAS an F5 differential instrument (`script/m14/differential.ts`), and THREE readings of it
