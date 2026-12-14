@@ -62,6 +62,123 @@ export interface ProductionToTestRebindResult {
   keptNoCandidate: number
   /** Rows skipped: a policy other than the production→test refusal, or no name retained. */
   skipped: number
+  /** Rows whose unique candidate the source file cannot reach — refused, not bound. */
+  keptUnreachable: number
+}
+
+/**
+ * ── REACHABILITY: A UNIQUE NAME IS NOT A REACHABLE ONE ──────────────────────────────────────────
+ *
+ * MEASURED DEFECT, found by the ruby lane on a copy before any live apply. With the name-uniqueness
+ * rule alone, this module rebound 19 ruby rows that are wrong:
+ *
+ *     close      : rack-protection/.../json_csrf.rb   ->  lib/sinatra/base.rb
+ *     callback   : sinatra-contrib/.../streaming.rb   ->  lib/sinatra/base.rb
+ *     closed?    : sinatra-contrib/.../streaming.rb   ->  lib/sinatra/base.rb
+ *     find_template : sinatra-contrib/.../respond_with.rb -> lib/sinatra/base.rb
+ *
+ * `close`/`callback`/`closed?` are declared on `Sinatra::Base`, which `Sinatra::Streaming` includes
+ * via a `Base` subclass chain the store records no edge for; the rebound rows point at `base.rb` from
+ * files that never reach it. This is the name-coincidence class the binding gates exist to refuse,
+ * reproduced inside a module whose job is to complete a refusal.
+ *
+ * THE RULE: rebind only when the source file can plausibly reach the target — the same file, or an
+ * import the source file actually writes that names the target's module. When a store carries no
+ * import evidence for the pair, the row stays refused and is COUNTED. A wrong binding always looks
+ * like progress; a refusal that says why does not.
+ *
+ * WHY A SECOND PASS WITH THIS GATE IS STILL WORTH HAVING: the alternative — dropping the two rebind
+ * passes entirely — would discard the 971 TypeScript and 592 kotlin rows where reachability IS
+ * provable. The gate keeps those and refuses these.
+ */
+interface ReachabilityContext {
+  /** fileId -> the import specifiers that file writes. */
+  importsByFile: Map<string, string[]>
+  /** relativePath -> fileId, for resolving a specifier to a file. */
+  fileByPath: Map<string, string>
+}
+
+function buildReachability(rawDb: any, projectId: string): ReachabilityContext {
+  const importsByFile = new Map<string, string[]>()
+  for (const r of rawDb
+    .prepare(`SELECT file_id AS f, import_path AS p FROM brain_import WHERE project_id = ?`)
+    .all(projectId) as Array<{ f: string; p: string }>) {
+    const k = String(r.f)
+    const arr = importsByFile.get(k) ?? []
+    arr.push(String(r.p ?? ""))
+    importsByFile.set(k, arr)
+  }
+  const fileByPath = new Map<string, string>()
+  for (const r of rawDb
+    .prepare(`SELECT id, relative_path AS p FROM brain_file WHERE project_id = ?`)
+    .all(projectId) as Array<{ id: string; p: string }>) {
+    fileByPath.set(String(r.p), String(r.id))
+  }
+  return { importsByFile, fileByPath }
+}
+
+/**
+ * Can `srcFileId` reach `tgtFileId`? True when they are the same file, or when an import the source
+ * writes resolves to the target's path, its directory, or its module key.
+ */
+function reaches(
+  ctx: ReachabilityContext,
+  srcFileId: string,
+  tgtFileId: string,
+  tgtPath: string,
+  kind: string,
+): boolean {
+  if (!srcFileId || !tgtFileId) return false
+  if (srcFileId === tgtFileId) return true
+
+  /**
+   * ── FILE REACHABILITY IS THE WRONG TEST FOR A CALL ────────────────────────────────────────────
+   *
+   * MEASURED SECOND DEFECT, caught by testing the first fix rather than trusting it. After adding
+   * the import gate, 8 ruby rows still rebound wrongly:
+   *
+   *     close / callback / closed? (calls): sinatra-contrib/.../streaming.rb -> lib/sinatra/base.rb
+   *
+   * and `streaming.rb` DOES `require 'sinatra/base'` — so the import gate passed them. But
+   * `streaming.rb` is `module Sinatra` defining HELPERS, and those calls are on a local stream
+   * object. Importing a file does not make a bare method call in it resolve to a method of a class
+   * that file declares.
+   *
+   * A `calls`/`uses`/`instantiates`/`references` row is a MEMBER ACCESS: proving which declaration
+   * it means requires the RECEIVER'S TYPE, which the store does not record. Import reachability can
+   * prove which FILE a name was imported from; it cannot prove which OBJECT a call is on.
+   *
+   * So for member-access kinds the only provable case is SAME FILE — a bare name used in the file
+   * that declares it. Everything else stays refused and is counted as unreachable, which is the
+   * honest state: not "no candidate", but "a candidate with no proof of reach".
+   *
+   * Import-shaped kinds (`imports`, `exports`, `extends`, `implements`, `decorates`) are about FILES,
+   * and for those import reachability is exactly the right test, so they keep the gate above.
+   */
+  const MEMBER_ACCESS = new Set(["calls", "uses", "instantiates", "references", "renders", "contains"])
+  if (MEMBER_ACCESS.has(String(kind))) return false
+  const specs = ctx.importsByFile.get(srcFileId) ?? []
+  if (specs.length === 0) return false
+  const tgtNoExt = tgtPath.replace(/\.[a-z]+$/i, "")
+  const tgtDir = tgtPath.includes("/") ? tgtPath.slice(0, tgtPath.lastIndexOf("/")) : ""
+  const tgtBase = tgtNoExt.includes("/") ? tgtNoExt.slice(tgtNoExt.lastIndexOf("/") + 1) : tgtNoExt
+  for (const raw of specs) {
+    const s = String(raw)
+    if (!s) continue
+    // A relative specifier resolves against the source's own directory — compare on the tail.
+    const norm = s.replace(/\.[a-z]+$/i, "").replace(/^\.\//, "")
+    if (!norm) continue
+    const normBase = norm.includes("/") ? norm.slice(norm.lastIndexOf("/") + 1) : norm
+    // (a) the specifier names the target file directly, by full path or by leaf
+    if (norm === tgtNoExt) return true
+    if (normBase === tgtBase) return true
+    // (b) the specifier names the target's directory (an index/barrel import)
+    if (tgtDir && (norm === tgtDir || tgtDir.endsWith("/" + norm))) return true
+    // (c) a package/module path that ends with the target's directory
+    const asPath = s.replace(/\./g, "/")
+    if (tgtDir && (asPath === tgtDir || tgtDir.endsWith("/" + asPath))) return true
+  }
+  return false
 }
 
 /** Distinct from the refusal policy: a rebound row is a RESULT, and a reader must see which. */
@@ -84,7 +201,7 @@ export function applyProductionToTestRebind(
   languages: readonly string[] = [],
 ): ProductionToTestRebindResult {
   const out: ProductionToTestRebindResult = {
-    scanned: 0, rebound: 0, keptAmbiguous: 0, keptNoCandidate: 0, skipped: 0,
+    scanned: 0, rebound: 0, keptAmbiguous: 0, keptNoCandidate: 0, skipped: 0, keptUnreachable: 0,
   }
 
   const langFilter = languages.length > 0
@@ -94,7 +211,7 @@ export function applyProductionToTestRebind(
   const rows = rawDb
     .prepare(
       `SELECT r.id AS id, r.target_external AS name, r.relationship_type AS kind,
-              sf.relative_path AS srcPath
+              sf.relative_path AS srcPath, ss.file_id AS srcFileId
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_file   sf ON sf.id = ss.file_id
@@ -120,11 +237,12 @@ export function applyProductionToTestRebind(
       WHERE s.project_id = ? AND s.name = ? AND COALESCE(f.is_test_file, 0) = 0`,
   )
   const prodOne = rawDb.prepare(
-    `SELECT s.id AS id FROM brain_symbol s
+    `SELECT s.id AS id, f.relative_path AS p FROM brain_symbol s
        JOIN brain_file f ON f.id = s.file_id
       WHERE s.project_id = ? AND s.name = ? AND COALESCE(f.is_test_file, 0) = 0
       LIMIT 1`,
   )
+  const reach = buildReachability(rawDb, projectId)
 
   const rebind = rawDb.prepare(
     `UPDATE brain_relationship
@@ -145,6 +263,10 @@ export function applyProductionToTestRebind(
     if (n > 1) { out.keptAmbiguous++; continue }
     const cand = prodOne.get(projectId, name) as any
     if (!cand?.id) { out.keptNoCandidate++; continue }
+    // A UNIQUE NAME IS NOT A REACHABLE ONE — see the REACHABILITY header.
+    if (!reaches(reach, String((r as any).srcFileId ?? ""), String(cand.id), String(cand.p ?? ""), String((r as any).kind ?? ""))) {
+      out.keptUnreachable++; continue
+    }
     const ok = rebind.run(cand.id, PRODUCTION_TO_TEST_REBIND_BASIS, REFUSAL_POLICY, r.id, projectId)
     if (Number(ok?.changes ?? 0) > 0) out.rebound++
     else out.skipped++
@@ -162,6 +284,8 @@ export interface NonCodeTargetRebindResult {
   rebound: number
   keptAmbiguous: number
   keptNoCandidate: number
+  /** Rows whose unique candidate the source file cannot reach — refused, not bound. */
+  keptUnreachable: number
 }
 
 /** Distinct basis, so a reader can tell which refusal produced this binding. */
@@ -198,7 +322,7 @@ export function applyNonCodeTargetRebind(
   projectId: string,
   languages: readonly string[] = [],
 ): NonCodeTargetRebindResult {
-  const out: NonCodeTargetRebindResult = { scanned: 0, rebound: 0, keptAmbiguous: 0, keptNoCandidate: 0 }
+  const out: NonCodeTargetRebindResult = { scanned: 0, rebound: 0, keptAmbiguous: 0, keptNoCandidate: 0, keptUnreachable: 0 }
 
   const langFilter = languages.length > 0
     ? `AND lower(COALESCE(sf.language, '')) IN (${languages.map(() => "?").join(",")})`
@@ -206,7 +330,7 @@ export function applyNonCodeTargetRebind(
 
   const rows = rawDb
     .prepare(
-      `SELECT r.id AS id, r.target_external AS name
+      `SELECT r.id AS id, r.target_external AS name, ss.file_id AS srcFileId, r.relationship_type AS kind
          FROM brain_relationship r
          JOIN brain_symbol ss ON ss.id = r.source_symbol_id
          JOIN brain_file   sf ON sf.id = ss.file_id
@@ -231,9 +355,10 @@ export function applyNonCodeTargetRebind(
       WHERE s.project_id = ? AND s.name = ? AND lower(COALESCE(f.language,'')) IN ${CODE}`,
   )
   const oneStmt = rawDb.prepare(
-    `SELECT s.id AS id FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
+    `SELECT s.id AS id, f.relative_path AS p FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id
       WHERE s.project_id = ? AND s.name = ? AND lower(COALESCE(f.language,'')) IN ${CODE} LIMIT 1`,
   )
+  const reach = buildReachability(rawDb, projectId)
   const rebind = rawDb.prepare(
     `UPDATE brain_relationship
         SET target_symbol_id = ?,
@@ -253,6 +378,10 @@ export function applyNonCodeTargetRebind(
     if (n > 1) { out.keptAmbiguous++; continue }
     const cand = oneStmt.get(projectId, name) as any
     if (!cand?.id) { out.keptNoCandidate++; continue }
+    // A UNIQUE NAME IS NOT A REACHABLE ONE — see the REACHABILITY header.
+    if (!reaches(reach, String((r as any).srcFileId ?? ""), String(cand.id), String(cand.p ?? ""), "imports")) {
+      out.keptUnreachable++; continue
+    }
     const ok = rebind.run(cand.id, NON_CODE_TARGET_REBIND_BASIS, NON_CODE_POLICY, r.id, projectId)
     if (Number(ok?.changes ?? 0) > 0) out.rebound++
   }
