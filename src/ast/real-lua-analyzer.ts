@@ -237,10 +237,36 @@ function luaModuleBases(fileRel: string): { label: string; base: string }[] {
   const dir = dirOf(fileRel)
   const segs = fileRel.split("/")
   const all: { label: string; base: string }[] = [{ label: "root", base: "" }, { label: "fileDir", base: dir }]
+  let sawLuaSegment = false
   for (let i = 0; i < segs.length - 1; i++) {
-    if (segs[i] === "lua") { all.push({ label: "luaRoot", base: segs.slice(0, i + 1).join("/") + "/" }); break }
+    if (segs[i] === "lua") {
+      sawLuaSegment = true
+      all.push({ label: "luaRoot", base: segs.slice(0, i + 1).join("/") + "/" })
+      break
+    }
   }
   all.push({ label: "fileDir+lua", base: dir + "lua/" })
+  // ── A FILE OUTSIDE ANY `lua/` DIRECTORY STILL RESOLVES AGAINST `<root>/lua/` ─────────────
+  //
+  // `luaRoot` is derived from the REQUIRING FILE's own path, so it exists only when that path
+  // carries a `lua/` segment. A spec under `tests/` or a script under `scripts/` has none, and
+  // every one of its module candidates was therefore wrong by construction:
+  //
+  //   tests/plenary/iterators_spec.lua  require("plenary.iterators")
+  //     fileDir   -> tests/plenary/plenary/iterators.lua     (no)
+  //     root      -> plenary/iterators.lua                   (no)
+  //     fileDir+lua-> tests/plenary/lua/plenary/iterators.lua (no)
+  //   the file is lua/plenary/iterators.lua, which NONE of the three can name.
+  //
+  // MEASURED on the plenary corpus: 8 of 45 unbound require rows were exactly this, all of
+  // them from `tests/` (iterators, functional, collections.py_list, async.structs,
+  // profile.lua_profiler), and every one of those files sits on disk.
+  //
+  // This base is not a guess about this corpus. It is Neovim's runtimepath rule — a plugin's
+  // `<root>/lua/` directory is on `package.path` no matter where the requiring file lives, which
+  // is the same reason `luaRoot` exists for files that ARE under `lua/`. It is added only when
+  // the file has no `lua/` segment of its own, so it can never shadow `luaRoot`.
+  if (!sawLuaSegment) all.push({ label: "projectLuaRoot", base: "lua/" })
   const seen = new Set<string>()
   return all.filter((b) => {
     if (seen.has(b.base)) return false
