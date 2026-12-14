@@ -85,6 +85,22 @@ export const BY_DESIGN_STANDALONE_POLICIES: Readonly<Record<string, string>> = {
   // been coined without registering it here, which is why `unregisteredPolicySql()` below exists.
   "by-design-import-names-a-library-wildcard":
     "the source imported a whole library (`lib:*`), which names no member and so has no symbol target",
+
+  // ── A LATENT MISS, FOUND BY THE GO LANE BEFORE IT MIS-BUCKETED ANYTHING ──────────────────────
+  //
+  // `declared-external-import` is written by TWO sites in parallel-indexer.ts (:5207 and :5344) —
+  // the external-module and stdlib-import promotions — and was registered NOWHERE.
+  //
+  // MEASURED: 1,586 go rows carry it (6,223 store-wide). They bucket CORRECTLY TODAY only because
+  // every one ALSO carries `isExternalTarget = 1`, so `declaredExternalSql()` catches them by that
+  // key rather than by this policy. The miss is therefore LATENT, not a live miscount — but remove
+  // the flag, or let a future reader classify on policy alone, and 6,223 rows fall into GAP.
+  //
+  // This is the dart 5,009-row class one step earlier: not yet mis-bucketed, already unregistered.
+  // The go lane found it, declined to edit this file (shared, and a lane editing it mid-round is how
+  // two versions of one rule appear), and handed it over — which is exactly right.
+  "declared-external-import":
+    "the import names an external module or standard-library package rather than a declaration this project holds",
 }
 
 /**
