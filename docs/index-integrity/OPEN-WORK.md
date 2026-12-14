@@ -3523,3 +3523,56 @@ If progress must be sampled, sample `stat` on the WAL file — size and mtime �
 
 Three re-index attempts (~2.5 hours of machine time), one `--force` that had to be rolled back, and a
 store restored from a 5.2 GB backup. No commits were lost and no other language was affected.
+
+---
+
+## 51. TWO POLICY-STRING DEFECTS, AND THE RULE THAT NOW PREVENTS THEM (2026-12-14)
+
+### A. A policy coined without registering it inflated dart's GAP by 5,009
+
+`by-design-import-names-a-library-wildcard` was written by `library-wildcard-disposition.ts` and began
+`by-design-`, which matched **none of the four registered families** (`refused-`/`withdrawn-`/
+`declined-`/`suppressed-`) and was never added to the standalone list. So **5,009 correctly-disposed
+dart rows counted as GAP** — 22% of dart's entire gap was bookkeeping error, not missing resolution.
+
+Verified the rows are legitimately by-design: `dart:async:*` 591, `dart:ui:*` 460, `dart:math:*` 295,
+`package:file/memory.dart:*` 274, `package:test/test.dart:*` 255. A `lib:*` import names a library, which
+by construction has no member symbol to bind.
+
+**This is the SECOND policy coined without registration**, which is precisely the failure the taxonomy
+exists to prevent — so the fix is not just the entry. `unregisteredPolicySql()` is now a DRIFT DETECTOR
+that a census must run alongside its buckets and require empty. dart's census after the fix reconciles
+to my baseline exactly (by_design 244,092 / GAP 22,906 / unregistered ZERO).
+
+### B. `packageScope` was a fifth earned proof key the store read nowhere (ruby)
+
+`metadata.packageScope = {package, name}` is the fleet's package-scope claim — "this target is a member
+of the DEPENDENCY named `package`, and this project's own manifest declares that dependency." It is
+written by the ruby, cpp, elixir and rust analyzers, each gated on the project's own Gemfile/gemspec
+naming the gem.
+
+`applyP02BindingGates` promoted three keys (`isExternal`, `languageNamespace`, `external`) and
+`packageScope` was **not among them**. Measured: **1,653 ruby rows** in exactly that state — minitest
+1,629, rack 14, tilt 7, rackup 1, rabl 1, eventmachine 1 — 28.8% of that store's GAP. All 1,653 satisfy
+the statement's own unrefutability guard, and all carry `packageScope.name` EQUAL to `target_external`.
+
+Fixed in `924ce06a3` with `externalReason = 'package-scope-promoted'` so provenance names the mechanism
+and stays distinguishable from `claimed-key-promoted`.
+
+**Measured on a copy, applied after: GAP 5,732 → 4,079 = exactly 1,653, resolved UNCHANGED at 9,271.**
+4/4 falsification: project-symbol claim REFUSED · empty package REFUSED · name-mismatch REFUSED ·
+clean-control PROMOTED. Both directions tested, so a guard that never fires and a laundering guard are
+each excluded.
+
+**The precise claim, at the lane's own insistence:** the manifest gate lives in the ANALYZER
+(`rubyTestDslClaim` → `rubyDeclaredGems`), not in the store-side guard. So the true statement is "a gem
+the manifest doesn't name emits no packageScope, so it never reaches this branch" — verified at the
+EMISSION site — not something the guard re-checks. The guard's own defence is the unrefutability test.
+
+### The rule
+
+**A policy string is a contract between a writer and a reader, and coining one without registering it
+silently moves rows into the wrong bucket.** Both instances this week looked like a resolver problem and
+were a bookkeeping problem. The drift detector exists because the entry alone did not prevent the second
+occurrence — the same reasoning as the build guard: a guarantee that depends on every participant
+remembering is not a guarantee.
