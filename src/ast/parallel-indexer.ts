@@ -5419,13 +5419,46 @@ export function applyP02BindingGates(
     `UPDATE brain_relationship
      SET metadata = json_set(COALESCE(metadata, '{}'),
            '$.isExternalTarget', 1,
-           '$.externalReason', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.externalReason'), 'claimed-key-promoted'),
-           '$.externalProof', 'the analyzer published this external claim on metadata.isExternal, the key the incoming gate verifies; this store reads isExternalTarget, so the claim was invisible to it',
+           '$.externalReason', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.externalReason'),
+                CASE WHEN json_extract(COALESCE(metadata, '{}'), '$.packageScope.name') IS NOT NULL
+                       AND json_extract(COALESCE(metadata, '{}'), '$.packageScope.name') = target_external
+                     THEN 'package-scope-promoted' ELSE 'claimed-key-promoted' END),
+           '$.externalProof', CASE WHEN json_extract(COALESCE(metadata, '{}'), '$.packageScope.name') = target_external
+                THEN 'the analyzer published a package-scope claim on metadata.packageScope ({package, name}), gated on this project''s own manifest naming that dependency; the store read no packageScope key at all, so the earned claim was invisible to it'
+                ELSE 'the analyzer published this external claim on metadata.isExternal, the key the incoming gate verifies; this store reads isExternalTarget, so the claim was invisible to it' END,
            '$.bindingPolicy', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy'), 'declared-external'))
      WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
        AND (json_extract(metadata, '$.isExternal') = 1
             OR json_extract(metadata, '$.languageNamespace') IS NOT NULL
-            OR json_extract(metadata, '$.external') = 1)
+            OR json_extract(metadata, '$.external') = 1
+            -- A FIFTH PROOF KEY, AND THE ONE RUBY NEEDS (ruby lane, 2026-12-14).
+            --
+            -- 'metadata.packageScope = {package, name}' is the fleet's package-scope claim: "this
+            -- target is a member of the DEPENDENCY named 'package', and this project's own manifest
+            -- declares that dependency." It is written by the ruby, cpp, elixir and rust analyzers
+            -- (ruby: 'rubyTestDslClaim'/'rubyGemModuleClaim', both gated on the project's Gemfile/
+            -- gemspec actually naming the gem) and it had ZERO consumers in src/ outside those
+            -- analyzers: 'grep -c packageScope src/ast/parallel-indexer.ts' was 0. So a row whose
+            -- own metadata already proved where it comes from read 'unresolved'.
+            --
+            -- MEASURED on the ruby sinatra store (status complete, 17,877 edges): **1,653 rows**
+            -- are in exactly that state - minitest 1,629, rack 14, tilt 7, rackup 1, rabl 1,
+            -- eventmachine 1 - and they are 28.8% of that store's whole 5,732-row GAP. All 1,653
+            -- satisfy this statement's own unrefutability guard (no project symbol bears the name),
+            -- and all 1,653 carry 'packageScope.name' EQUAL to 'target_external' with a non-empty
+            -- package, so the claim is about the same spelling the row is about.
+            --
+            -- WHY IT IS SAFE HERE AND NOT A LAUNDERING LOOP: the claim is vocabulary/dependency
+            -- MEMBERSHIP proved against a manifest, not a binding by name, and the unrefutability
+            -- guard below still refuses every row whose name the project declares. A gem the
+            -- manifest does not name emits no packageScope at all, so it cannot reach this branch.
+            --
+            -- 'externalReason' is 'package-scope-promoted' (not 'claimed-key-promoted') so the
+            -- provenance names the actual mechanism, and this stays distinguishable from the
+            -- isExternal/languageNamespace promotion above.
+            OR (json_extract(metadata, '$.packageScope.name') IS NOT NULL
+                AND COALESCE(json_extract(metadata, '$.packageScope.package'), '') <> ''
+                AND json_extract(metadata, '$.packageScope.name') = target_external))
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
        AND NOT EXISTS (
          SELECT 1 FROM brain_symbol bs
