@@ -3394,3 +3394,71 @@ occurrences of `name: "constructor"`. This is Dart-specific.
 The wrong name looks like a legitimate KIND label. Nothing failed, no guard fired, no test went red —
 the published node said `constructor` and that reads as true. The only thing that exposed it was
 refusing to accept a zero from a test that should never return zero.
+
+---
+
+## 49. THE RECEIVER-TYPE SCHEMA DECISION IS WRONG FOR GO, AND THE TEST IS ONE JOIN (2026-12-13)
+
+I was about to approve a receiver-type column on the argument that go, java, kotlin and C# all hit
+the same wall at ~8,000–27,000 rows each. **The go lane ran one query and destroyed that argument for
+Go:**
+
+```
+SELECT COUNT(*) FROM gap g JOIN brain_symbol m ON m.name = g.leaf;   ->  0
+```
+
+**All 8,682 go GAP rows name a leaf declared NOWHERE in the store** — 63,269 symbols, 41,229 of them
+Go, 1,727 distinct leaf names, zero hits. I reproduced it independently: 0 hit, 8,682 absent.
+
+### Why shape was the wrong evidence, and the lane said so itself
+
+It had classified the residual as receiver typing because **87.7% of the rows are selectors on a
+variable**, and a selector on a variable genuinely does need a static type. That reasoning is correct
+about what a resolver would NEED and silent about whether a target EXISTS to find. Verified at source,
+the three actual causes need no type information at all:
+
+- **function-local anonymous structs** — `ADSConfig` is declared inside another anonymous struct inside
+  a function body (`envoy_bootstrap_hook_test.go:294`). The store carries no symbol for a function-local
+  type, so there is nothing to bind to regardless of typing.
+- **stdlib promoted methods through embedding** — `Unlock` 793 (`sync.Mutex`), `Fatal` 206 + `Skip` 101
+  (`testing.T`), `RLock` 180 (`sync.RWMutex`), `UnixNano` 160 (`time.Time`) = **1,440 verified
+  individually at source**. These are external by construction.
+- **814 rows with no expression recorded** — an analyzer gap, not a resolver question.
+
+### The number that decides the schema
+
+**A receiver-type column would move 0 of go's 8,778.** For go the answer to "does a type close this?"
+is no, and the honest measured reason is that go's residual gap is not receiver typing at all.
+
+### BUT THE TEST DOES NOT GENERALISE THE SAME WAY, AND I CHECKED
+
+Applying the identical join to C# gives the opposite answer:
+
+```
+csharp r1-withdrawn rows:  leaf IN store 50,436  |  leaf absent  0
+go     GAP rows:          leaf IN store      0  |  leaf absent  8,682
+```
+
+So the two languages are NOT the same wall. C#'s 50,436 rows name symbols the store holds — a receiver
+type is exactly what is missing to choose between them, and its own design note independently found
+**2,545 rows decidable today** from static qualifiers with no schema change. Go's rows name nothing.
+
+**The rule, now measured in both directions: before proposing a type-based fix, JOIN THE GAP'S LEAVES
+AGAINST THE SYMBOL TABLE.** Shape tells you what the resolver needs; only the join tells you whether
+there is anything for it to find. The go lane applied this to its own prior conclusion, reversed it,
+and said in its report that it had had it wrong last round.
+
+### Dispositions proposed, not yet implemented
+
+- stdlib/embedded promoted method (1,440 verified) → `declared-external`; same claim the stdlib import
+  path already makes, applied to a method reached through a value.
+- function-local type → `refused-local-type-not-in-population`; the declaration exists only inside a
+  function body.
+- the 814 no-expression rows → the analyzer must record the expression. No disposition is honest until
+  the shape exists.
+
+### A flattering number the lane rejected
+
+Summing a guessed list of plausible stdlib names gives 2,726. `String`, `Error` and `Len` are names a
+project type can also declare, so that list over-claims silently. It reported **1,440** with each leaf
+verified at source instead. That is the right call and the right instinct.
