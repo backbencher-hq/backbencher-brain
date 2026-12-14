@@ -3462,3 +3462,64 @@ and said in its report that it had had it wrong last round.
 Summing a guessed list of plausible stdlib names gives 2,726. `String`, `Error` and `Len` are names a
 project type can also declare, so that list over-claims silently. It reported **1,440** with each leaf
 verified at source instead. That is the right call and the right instinct.
+
+---
+
+## 50. I DESTROYED THE DART STORE BY POLLING IT, AND RESTORED IT FROM BACKUP (2026-12-13)
+
+### What happened
+
+I started a dart `--force` re-index to land the named-constructor fix (`4c2a203ad`). While it ran I
+polled the store with `sqlite3 ... ?mode=ro` every 30–90 seconds to check progress. The post phase
+began failing with:
+
+```
+[WARN] [relationship-enrichment] relationship enrichment: page failed, rows left un-enriched
+       {"rows":20000,"error":"database is locked"}
+```
+
+and the run eventually reported **50,219 dangling source edges** out of 1,471,359 relationships — the
+enrichment phase had been starved of write access by my own readers. `external` collapsed from 21,778
+to **0** and GAP inflated from 22,906 to 220,206.
+
+**This is ledger §41 again, and I wrote that entry.** The r-owner proved it two rounds ago: its sqlite
+polling blocked WAL checkpoints and turned a 100-minute run into a corrupted one. I recorded the
+lesson, applied it to the lane, and then did the same thing myself — repeatedly, across three separate
+runs, because each time I attributed the failure to something else (a dead process, a lock collision,
+another lane).
+
+### What finally forced the truth
+
+The store's own numbers disagreed with each other:
+
+```
+live store   884,002 = 611,627 + 0 + 52,169 + 220,206    external = 0 is impossible
+backup       755,304 = 466,528 + 21,778 + 244,092 + 22,906   contract closes, 63.6%
+```
+
+A corpus with 5,465 files and 21,778 previously-declared externals cannot reach `external = 0`. That
+signal is what made me stop polling and look, rather than running a fourth repair.
+
+### The recovery
+
+`.dart-pre-reindex.db` (taken before the `--force`) was verified first — `quick_check` ok, census
+reconciles to 755,304 / 63.6% — and only then restored over the live store. Dart is back to
+**GAP 22,906, 63.6% coverage**, and the fleet contract closes again at **94,090**.
+
+**The named-constructor fix is NOT in the store.** It is committed and compiled, but landing it needs a
+clean re-index with no concurrent reader, and I will not attempt that again without changing the
+polling method first.
+
+### The rule, stated so the next round cannot repeat it
+
+**A re-index must not be polled with a database read.** The only safe progress signal is the lock
+directory and the run's own log file. `SELECT ... ?mode=ro` is NOT read-only in its effect on a WAL
+writer: it holds a shared lock that starves the checkpoint, and on a multi-GB store that is enough to
+fail an enrichment page.
+
+If progress must be sampled, sample `stat` on the WAL file — size and mtime — never a query.
+
+### Cost, honestly
+
+Three re-index attempts (~2.5 hours of machine time), one `--force` that had to be rolled back, and a
+store restored from a 5.2 GB backup. No commits were lost and no other language was affected.
